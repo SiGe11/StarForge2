@@ -3,7 +3,7 @@
 
 Claude Code's own on-demand loading of nested CLAUDE.md files did not reach the desktop
 session, so this makes it deterministic: on Read/Edit/Write/Grep calls on a file in an
-area, Bash commands that read, run or edit something there, and Unity MCP calls, the
+area, Bash commands that read, run or edit something there (`unity command` included), and Unity MCP calls, the
 area's notes are added to the context, once per session and once per subagent (again
 after a compaction or /clear; not after a resume, whose transcript still holds them).
 Each additionalContext is capped at 10,000 chars, so long files go out in chunks, one
@@ -35,8 +35,8 @@ PATH_EXTRA = [
     (r"Editor/(AgentInbox|BugTrials)", ["Assets/StarForge/Scripts/World", "Assets/StarForge/Scripts/View"], True),
     (r"Tools/make_audio", ["Assets/StarForge/Scripts/View"], False),
 ]
-# words in a command that runs something (editor.sh, the player, a Tools script) or a Unity MCP
-# call -> area dirs; a grep or a heredoc that only mentions them is no trial run
+# words in a command that runs something (editor.sh, `unity command`, the player, a Tools script) or a
+# Unity MCP call -> area dirs; a grep or a heredoc that only mentions them is no trial run
 KEYWORDS = [
     (r"AgentPlay", ["Assets/StarForge/Scripts/World", "Assets/StarForge/Scripts/View"]),
     (r"MechTrials|MechDuel|BayEdgeCases|MechShowcase|MechCombatLook|MechTrackRide|MechDesigns|MechSpeech",
@@ -46,7 +46,7 @@ KEYWORDS = [
     (r"make_audio|fetch_assets|check_licences|measure_music", ["Tools"]),
 ]
 PATH_IN_TEXT = re.compile(r"(?:Assets/StarForge|Tools)/[\w./\-]+")
-RUNS = re.compile(r"editor\.sh|StarForge\.app|Tools/[\w/]+\.py")
+RUNS = re.compile(r"editor\.sh|\bunity\s+command\b|StarForge\.app|Tools/[\w/]+\.py")
 # Commands that only list, count or record files: the paths they name were not read or written.
 # (cp, mv, rm and a redirect write into an area, so they still bring its notes: copying a staged
 # file into Assets/ is how a change lands.)

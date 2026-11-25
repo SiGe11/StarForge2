@@ -11,7 +11,7 @@ You are the skeptical second pair of eyes on a StarForge change (Unity 6000.6, U
 
 ## Scope
 - Review only the files and hunks the caller names: `git diff -- <paths>` (and `git diff --no-index /dev/null <path>` or Read for untracked files). The working tree also holds other sessions' uncommitted work; do not review or blame it. If the caller named no files, list `git status --short`, say you could not tell this change apart, and stop.
-- **Read-only on the repository.** Never edit it, never run `Tools/editor.sh`, Unity, the player, or anything that writes into the tree. A throwaway experiment on a copy in a temp directory (a script, a hook, the arithmetic of a constraint) is welcome when it turns a PLAUSIBLE finding into a CONFIRMED one. Read the surrounding code, callers and the area notes; that is where most defects show.
+- **Read-only on the repository.** Never edit it, never run `Tools/editor.sh`, the Unity CLI (`unity`), Unity, the player, or anything that writes into the tree. A throwaway experiment on a copy in a temp directory (a script, a hook, the arithmetic of a constraint) is welcome when it turns a PLAUSIBLE finding into a CONFIRMED one. Read the surrounding code, callers and the area notes; that is where most defects show.
 - Area notes (`[StarForge area notes ...]` blocks) arrive as you read an area: they hold rules and measured targets the change must keep.
 
 ## Lenses (check every one that the diff touches)

@@ -11,7 +11,7 @@ namespace StarForge.EditorTools
     /// started -- <c>play</c>, an evaluation menu, a <c>call</c> that enters play -- and entering
     /// it turns on the Game view's Mute Audio; the user's own setting comes back when play stops
     /// (or, after a restart mid-run, once the Editor has loaded). Play the user starts by hand is
-    /// left alone however busy the agents are. A session that enters play another way (MCP) calls
+    /// left alone however busy the agents are. A session that enters play another way (the Unity CLI) calls
     /// <see cref="Mute"/> first; a run that should be heard calls <see cref="Hear"/> first. Both
     /// hold for the next play entered within <see cref="WindowMinutes"/>, and only that one.</summary>
     [InitializeOnLoad]
@@ -69,7 +69,7 @@ namespace StarForge.EditorTools
         }
 
         /// <summary>In play: mute until it stops. In edit mode: mute the next play entered within
-        /// <see cref="WindowMinutes"/> (for a session that enters play through MCP).</summary>
+        /// <see cref="WindowMinutes"/> (for a session that enters play through the Unity CLI).</summary>
         public static string Mute()
         {
             if (!EditorApplication.isPlaying) { Stamp(NextKey); return $"the next play mode entered within {WindowMinutes:0} minutes will be muted"; }

@@ -1,5 +1,5 @@
 // AgentInbox.cs — lets command-line tooling drive the open Editor through files,
-// for when no live connection (the Unity MCP bridge) is available.
+// with nothing but these Editor scripts compiling (the Unity CLI needs its package loaded).
 //
 // Drop a text file into Temp/AgentInbox/ named <id>.cmd holding one command:
 //

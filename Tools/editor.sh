@@ -65,7 +65,7 @@ stalled() {
   local quiet=$(( EPOCHREALTIME - $(mtime "$dir/alive") ))
   (( quiet > 300 )) || return 1
   # Busy without the inbox's knowing (Unity's own import on focus, a build started by hand or
-  # through MCP) is not a stall: a modal dialog leaves the Editor idle, an import or build does not.
+  # through the Unity CLI) is not a stall: a modal dialog leaves the Editor idle, an import or build does not.
   (( $(project_cpu) >= 5 )) && return 1
   printf 'the Editor has not polled its inbox for %.0f s and runs no command: a modal dialog, a hang, or AgentInbox not loaded (Editor scripts not compiling?)\n' $quiet
   return 0

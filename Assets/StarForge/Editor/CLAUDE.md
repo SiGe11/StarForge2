@@ -12,7 +12,7 @@
 
 **A texture that arrives in the same refresh as its new rule in `SFAssetPostprocessor` is imported by the old rules** (the script has not compiled yet: `fog_unknown.png` came in sRGB, bilinear, Default): reimport it after the compile (`AssetDatabase.ImportAsset(path, ForceUpdate)`) and read the result back (format, filter, type). A single-channel texture's channel is only in `TextureImporterSettings` (`ReadTextureSettings`, set `singleChannelComponent`, `SetTextureSettings`).
 
-Step 5 (shader variants) uses reflection into Unity's internal recorder (`ShaderUtil`), because RunCommand rejects `System.Reflection`: keep reflection-heavy code in project Editor scripts.
+Step 5 (shader variants) uses reflection into Unity's internal recorder (`ShaderUtil`), kept in a project Editor script so the menu needs no agent.
 
 **A change to every model's look: `ModelSheet.SheetA`/`SheetB`/`SheetC`** (edit mode, about 4 s; `Builds/merge/sheet/<a|b|c>`) photographs all SF_Unit models on both teams, front, back, hurt and half-built, with nothing moving: shoot A and B before the change, C after, and compare with `/usr/bin/python3 Tools/diff_shots.py <a> <c> --group`. Old against old reads exactly 0 except half-built, whose scan runs on the clock. Lit dim so nothing clips, but glow still clips past 1.0, `_Burn` and a loaded Digger's ore glass are not in it, and crystal is swapped for `dark` (it breathes with the clock).
 

@@ -77,6 +77,9 @@ mono_crash.*
 *.unitypackage.meta
 *.app
 *.dmg
+# Debug data Unity writes beside a player it builds (any backend; Builds/ is ignored already)
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip/
 
 # Crashlytics generated file
 crashlytics-build.properties

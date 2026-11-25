@@ -40,7 +40,8 @@
     "**/Tools/blender/CLAUDE.md"
   ],
   "env": {
-    "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT": "300000"
+    "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT": "300000",
+    "UNITY_NO_AGENT_HINTS": "1"
   },
   "hooks": {
     "PreToolUse": [
