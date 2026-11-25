@@ -33,12 +33,12 @@ namespace StarForge.World
         public static Vector3 AimPoint(Unit t) => t.def.flying ? AirPoint(t) :
             t.Ground + Vector3.up * (t.mech != null ? t.def.visualHeight * 0.5f : t.def.radius * 0.6f);
 
-        /// <summary>Where an aircraft is: its height over the ground, or over the water where that is higher
-        /// (its transform rides the terrain, the lake bed included).</summary>
+        /// <summary>Where an aircraft is: its height over its eased ground (Unit.AirBaseY: the terrain or lake under it
+        /// and ahead; its transform rides the terrain, the lake bed included), less its dive.</summary>
         public static Vector3 AirPoint(Unit t)
         {
             var g = t.Ground;
-            g.y = Mathf.Max(g.y, t.World.Map.waterLevel) + t.def.altitude - t.dip;
+            g.y = t.AirBaseY + t.def.altitude - t.dip;
             return g;
         }
 
@@ -268,6 +268,8 @@ namespace StarForge.World
             float dmg = part.damage * core.DamageMul;
             float mul = part.Mul(target);
             Vector3 fwd = new Vector3(Mathf.Sin(shooter.turretYaw), 0f, Mathf.Cos(shooter.turretYaw));
+            // Fired with its own men at risk: its knight judged them worth it (MechCore.FriendsOk).
+            if (g.friendsFor == target && g.friendsRisked > 0) { MechShotsOverFriends++; core.firedOverFriends++; }
 
             switch (part.id)
             {
@@ -317,17 +319,22 @@ namespace StarForge.World
                 }
                 case MechWeapon.Gatling:
                 {
-                    // Every round a hit on what it is aimed at, unless cover stands between (the new combat).
-                    if (MechLineGets(muzzle, target, shooter, dmg * mul)) Damage(target, dmg * mul, shooter.pos, shooter);
-                    Vector3 end = aim + Random3(target.def.radius * 0.5f);
+                    // Every round a hit on what it is aimed at, unless cover stands between (the new combat), or one of
+                    // its own side's men does (friendly fire): he takes it.
+                    var friend = MechBeamFriend(shooter, muzzle, aim, target, core.Range(g));
+                    if (friend != null) MechStrikesFriend(friend, dmg * part.Mul(friend), shooter.pos);
+                    else if (MechLineGets(muzzle, target, shooter, dmg * mul)) Damage(target, dmg * mul, shooter.pos, shooter);
+                    Vector3 end = friend != null ? AimPoint(friend) : aim + Random3(target.def.radius * 0.5f);
                     Raise(new GameEvent { kind = GameEventKind.Beam, unit = shooter, type = UnitType.Mech, team = shooter.team, pos = muzzle, end = end, projectileKind = (int)part.id, scale = 1f });
                     if (g.shots % 6 == 0) Raise(new GameEvent { kind = GameEventKind.Impact, team = shooter.team, pos = end, dir = (end - muzzle).normalized, scale = 0.3f, projectileKind = 0 });
                     break;
                 }
                 case MechWeapon.Laser:
                 {
-                    if (MechLineGets(muzzle, target, shooter, dmg * mul)) Damage(target, dmg * mul, shooter.pos, shooter);
-                    Raise(new GameEvent { kind = GameEventKind.Beam, unit = shooter, type = UnitType.Mech, team = shooter.team, pos = muzzle, end = aim, projectileKind = (int)part.id, scale = 1f });
+                    var friend = MechBeamFriend(shooter, muzzle, aim, target, core.Range(g));
+                    if (friend != null) MechStrikesFriend(friend, dmg * part.Mul(friend), shooter.pos);
+                    else if (MechLineGets(muzzle, target, shooter, dmg * mul)) Damage(target, dmg * mul, shooter.pos, shooter);
+                    Raise(new GameEvent { kind = GameEventKind.Beam, unit = shooter, type = UnitType.Mech, team = shooter.team, pos = muzzle, end = friend != null ? AimPoint(friend) : aim, projectileKind = (int)part.id, scale = 1f });
                     break;
                 }
                 case MechWeapon.Railgun:
@@ -362,13 +369,23 @@ namespace StarForge.World
                         if (DistToSegment(e.pos, a2, b2) > e.def.radius + 0.8f) continue;
                         hitList.Add((Vector2.Dot(e.pos - a2, (b2 - a2).normalized), e));
                     }
+                    // Friendly fire: its own side's men on the line take their share as anyone does.
+                    if (!TacticalRules.LegacyFriendlyFire && !target.def.flying)
+                    {
+                        foreach (var e in MechFriendsNear(shooter))
+                        {
+                            if (e.dying || SanctBlocks(shooter, e) || DistToSegment(e.pos, a2, b2) > e.def.radius + 0.8f) continue;
+                            hitList.Add((Vector2.Dot(e.pos - a2, (b2 - a2).normalized), e));
+                        }
+                    }
                     hitList.Sort(ByAlong);
                     float left = 1f;
                     for (int k = 0; k < hitList.Count && k < 4; k++)
                     {
                         var e = hitList[k].u;
                         float m = part.Mul(e);
-                        Damage(e, dmg * m * left, shooter.pos, shooter, false);
+                        if (e.team == shooter.team && !(e.deserted && Purging(shooter.team))) MechStrikesFriend(e, dmg * m * left, shooter.pos);
+                        else Damage(e, dmg * m * left, shooter.pos, shooter, false);
                         Shove(e, b2 - a2, 8f * left);
                         left *= 0.66f;
                     }
@@ -397,6 +414,21 @@ namespace StarForge.World
                         if (dist > reach) continue;
                         if (dist > 2.5f && Vector2.Dot(d.normalized, f2) < cosHalf) continue;
                         Damage(e, dmg * part.Mul(e), shooter.pos, shooter, false);
+                    }
+                    // Friendly fire: its own side's men in the cone burn as anyone does.
+                    if (!TacticalRules.LegacyFriendlyFire)
+                    {
+                        flameScratch.Clear();
+                        flameScratch.AddRange(MechFriendsNear(shooter));
+                        foreach (var e in flameScratch)
+                        {
+                            if (e.dying || SanctBlocks(shooter, e)) continue;
+                            Vector2 d = e.pos - shooter.pos;
+                            float dist = d.magnitude - e.def.radius;
+                            if (dist > reach) continue;
+                            if (dist > 2.5f && Vector2.Dot(d.normalized, f2) < cosHalf) continue;
+                            MechStrikesFriend(e, dmg * part.Mul(e), shooter.pos);
+                        }
                     }
                     // Where the jet comes down: the grass takes and what stands there may catch.
                     float toTarget = Mathf.Min(reach, shooter.Dist(target));

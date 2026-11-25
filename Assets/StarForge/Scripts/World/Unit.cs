@@ -148,6 +148,9 @@ namespace StarForge.World
             flyHasGoal = false;
             flyVel = Vector2.zero;
             runOut = dip = 0f;
+            airBase = float.NaN;
+            airBaseVel = 0f;
+            crash = null;
             loiterAt = pos;
             if (d.type != UnitType.Ore) oreLeft = 0;
             else if (oreLeft <= 0) oreLeft = NodeCapacity;
@@ -361,6 +364,7 @@ namespace StarForge.World
             Vector2 np = world.ClampToMap(pos + flyVel * dt);
             transform.position = world.Map.Ground(np);
             pos = np;
+            TickAirBase(dt, flyVel);
             float speed = flyVel.magnitude;
             bool aiming = Live(target) && Dist(target) - target.def.radius <= def.range;
             if (speed > 0.6f && !aiming)
@@ -446,6 +450,7 @@ namespace StarForge.World
             Vector2 np = world.ClampToMap(pos + flyVel * dt);
             transform.position = world.Map.Ground(np);
             pos = np;
+            TickAirBase(dt, flyVel);
             bob += speed * dt * 1.2f;
             turretYaw = yaw;
             transform.rotation = Quaternion.Euler(0f, yaw * Mathf.Rad2Deg, 0f);
@@ -668,12 +673,17 @@ namespace StarForge.World
                 return false;
             }
             blockedFor = 0f;
+            // Friendly fire (2026-11-25): a round with a friend in its lane is held (RoundLaneClear); held a while, he takes
+            // the target as one he has no way to: free to choose, another; sent after it (focus fire, a right-click), he
+            // keeps it and, on an attack, walks on for a clear line (held and halted, a back row stood silent).
+            bool laneHeld = !RoundLaneClear();
+            if (laneHeld && FriendHeldLong) { fireBlocked = true; return false; }
             float want = Mathf.Atan2(target.pos.x - pos.x, target.pos.y - pos.y);
             if (HasTurret)
             {
                 float turn = Type == UnitType.Mauler || Type == UnitType.Lancer ? 2.6f : Type == UnitType.Aegis ? 4f : def.turnRate;
                 turretYaw = ApproachAngle(turretYaw, want, turn * dt);
-                if (Mathf.Abs(WrapAngle(want - turretYaw)) < 0.10f && cooldown <= 0f && FriendsAllow()) Fire();
+                if (Mathf.Abs(WrapAngle(want - turretYaw)) < 0.10f && cooldown <= 0f && !laneHeld && FriendsAllow()) Fire();
             }
             else if (def.fixedWing)
             {
@@ -684,7 +694,7 @@ namespace StarForge.World
             {
                 yaw = ApproachAngle(yaw, want, def.turnRate * dt);
                 if (Mathf.Abs(WrapAngle(want - yaw)) < 0.35f && cooldown <= 0f && !Reloading && (def.weapon != WeaponKind.MachineGun || !Moving) &&
-                    (leanSide != GameWorld.RiseOver || posture == Posture.Stand) && FriendsAllow()) Fire();
+                    (leanSide != GameWorld.RiseOver || posture == Posture.Stand) && !laneHeld && FriendsAllow()) Fire();
             }
             return true;
         }

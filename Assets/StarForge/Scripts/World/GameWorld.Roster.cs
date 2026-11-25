@@ -228,12 +228,40 @@ namespace StarForge.World
             });
         }
 
+        /// <summary>The nearest friend on the ground in a flame jet's cone at <paramref name="t"/> (the Scorcher's: its
+        /// width as FireRoster burns it, <paramref name="margin"/> wider: the hold looks half a metre wider than the burn), or null.</summary>
+        public Unit FriendInFlame(Unit s, Unit t, float margin)
+        {
+            Vector2 from = s.pos, axis = t.pos - from;
+            float len = Mathf.Max(0.5f, axis.magnitude);
+            axis /= len;
+            float reach = s.def.range + 1.5f, splash = s.def.splash;
+            Unit best = null;
+            float bestAlong = float.MaxValue;
+            CellRange(from + axis * (reach * 0.5f), reach * 0.5f + splash + LargestRadius, out int x0, out int x1, out int z0, out int z1);
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                    for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
+                    {
+                        var o = i < units.Count ? units[i] : null;
+                        if (o == null || o == s || o.dying || o.team != s.team || o.def.flying || o.def.building || o.Untargetable) continue;
+                        Vector2 r = o.pos - from;
+                        float along = Vector2.Dot(r, axis);
+                        if (along < 0.3f || along - o.def.radius > reach) continue;
+                        float off = Mathf.Abs(r.x * axis.y - r.y * axis.x) - o.def.radius;
+                        if (off > splash * (0.4f + 0.6f * Mathf.Clamp01(along / reach)) + margin || along >= bestAlong) continue;
+                        best = o;
+                        bestAlong = along;
+                    }
+            return best;
+        }
+
         // ------------------------------------------------------------ the wider roster's guns
         Vector3 Muzzle(Unit s, float up, float forward)
         {
             float ang = s.HasTurret ? s.turretYaw : s.yaw;
             Vector3 fwd = new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang));
-            return s.Ground + Vector3.up * (up + (s.def.flying ? s.def.altitude - s.dip : 0f)) + fwd * forward;
+            return (s.def.flying ? AirPoint(s) : s.Ground) + Vector3.up * up + fwd * forward;
         }
 
         /// <summary>The damage multiplier of a definition's gun on what it hits.</summary>
@@ -377,6 +405,14 @@ namespace StarForge.World
                         float width = D.splash * (0.4f + 0.6f * Mathf.Clamp01(along / reach));
                         if (e != t && off > width) continue;
                         Damage(e, dmg * HitMul(D, e) * (e == t ? 1f : 0.7f), s.pos, s);
+                    }
+                    // Friendly fire: the nearest friend in the cone burns too (his gun holds for one there: FriendsAllow).
+                    var burnt = TacticalRules.LegacyFriendlyFire ? null : FriendInFlame(s, t, 0f);
+                    if (burnt != null && !SanctBlocks(s, burnt))
+                    {
+                        FriendRoundHits++;
+                        Damage(burnt, dmg * HitMul(D, burnt) * 0.7f, s.pos, burnt);
+                        if (burnt.dying) FriendRoundKills++;
                     }
                     Vector3 end = Vector3.Lerp(m, aim, 1f) + new Vector3(axis.x, 0f, axis.y) * 0.8f;
                     Raise(new GameEvent { kind = GameEventKind.Beam, unit = s, type = s.Type, team = s.team, pos = m, end = end,

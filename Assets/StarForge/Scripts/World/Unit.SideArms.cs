@@ -236,6 +236,13 @@ namespace StarForge.World
 
         void FirePistolAt(Unit t)
         {
+            // Not past a friend (friendly fire): he looks again in a quarter second.
+            if (!TacticalRules.LegacyFriendlyFire && world.FriendInLane(this, t, TacticalRules.PistolSpread) != null)
+            {
+                pistolReadyAt = world.time + 0.25f;
+                world.RoundsHeldForFriends++;
+                return;
+            }
             pistolReadyAt = world.time + TacticalRules.PistolCooldown;
             pistolAtT = world.time;
             world.FirePistol(this, t);
@@ -291,17 +298,58 @@ namespace StarForge.World
             return (inside || clearing) && line;
         }
 
-        /// <summary>A shell or rocket that could catch his own: he holds it until they are clear.</summary>
+        [System.NonSerialized] Unit laneFor;
+        [System.NonSerialized] float laneLookAt, laneHeldSince = -1f;
+        [System.NonSerialized] bool laneClear = true;
+
+        /// <summary>No friend in the lane his next round at his target may take (GameWorld.FriendInLane), looked at four
+        /// times a second: small arms at the ground only (a homing round, a shell or a rocket has its own rule, FriendsAllow).
+        /// Each look that holds a round is counted (GameWorld.RoundsHeldForFriends).</summary>
+        bool RoundLaneClear()
+        {
+            if (TacticalRules.LegacyFriendlyFire || def.shotSpread <= 0f || !Live(target) || target.def.flying) { laneHeldSince = -1f; return true; }
+            float now = world.time;
+            if (laneFor != target || now >= laneLookAt)
+            {
+                if (laneFor != target) laneHeldSince = -1f;   // a new target's hold starts afresh
+                laneFor = target;
+                laneLookAt = now + 0.25f;
+                laneClear = world.FriendInLane(this, target) == null;
+                if (!laneClear) world.RoundsHeldForFriends++;
+            }
+            if (laneClear) { laneHeldSince = -1f; return true; }
+            if (laneHeldSince < 0f) laneHeldSince = now;
+            return false;
+        }
+
+        /// <summary>A friend has stood in his lane for `TacticalRules.FriendHoldGiveUp` s.</summary>
+        bool FriendHeldLong => laneHeldSince >= 0f && world.time - laneHeldSince >= TacticalRules.FriendHoldGiveUp;
+
+        /// <summary>A shell or rocket that could catch his own: he holds it until they are clear. Since friendly fire
+        /// (2026-11-25) every burst on the ground can catch friends, so any gun with one holds (a gunship's rockets, a
+        /// tower's shell), and a flame jet holds while a friend is in its cone.</summary>
         bool FriendsAllow()
         {
             // A tank's shell (the Mauler's): its own men by the target hold it, as a mortar's do.
             bool shell = Type == UnitType.Mauler;
-            if (def.bodyRadius <= 0f && !shell) return true;
-            if (!shell && def.weapon != WeaponKind.Mortar && def.weapon != WeaponKind.Bazooka) return true;
+            bool ff = !TacticalRules.LegacyFriendlyFire && !target.def.flying;
+            // A round that bursts where it lands: not the Gorehorn's sweep or a creature's claws (they take only enemies),
+            // not the flame (its cone, below), not the lance (one target), not flak at the ground (no burst there).
+            bool burst = ff && def.splash > 0f && def.weapon != WeaponKind.Flamer && def.weapon != WeaponKind.Claws &&
+                         def.weapon != WeaponKind.Gore && def.weapon != WeaponKind.Lance && def.weapon != WeaponKind.Flak;
+            bool flame = ff && def.weapon == WeaponKind.Flamer;
+            if (def.bodyRadius <= 0f && !shell && !burst && !flame) return true;
+            if (!shell && !burst && !flame && def.weapon != WeaponKind.Mortar && def.weapon != WeaponKind.Bazooka) return true;
             if (world.time < friendsLookAt) return friendsClear;
             friendsLookAt = world.time + 0.5f;
             float reach = def.splash + 1.5f;
-            if (def.weapon == WeaponKind.Bazooka || shell)
+            if (flame)
+            {
+                friendsClear = world.FriendInFlame(this, target, 0.5f) == null;
+                if (!friendsClear) world.RoundsHeldForFriends++;
+                return friendsClear;
+            }
+            if (def.weapon == WeaponKind.Bazooka || shell || (burst && def.weapon != WeaponKind.Mortar))
             {
                 friendsClear = world.FriendsClear(this, target.pos, reach, 0.8f);
                 return friendsClear;

@@ -133,6 +133,8 @@ namespace StarForge.World
         [System.NonSerialized] int blindLobsLeft;
         [System.NonSerialized] Unit seenOf, blindOf;
         [System.NonSerialized] float blindFriendsLookAt;
+        /// <summary>A blind or fire-at round held for a friend in its lane, until (its own clock: a cooldown rise plays a shot).</summary>
+        [System.NonSerialized] float blindHoldUntil;
         [System.NonSerialized] bool blindFriendsOk;
         /// <summary>Firing at a point it was ordered to (CmdFireAt), not one it lost a man at.</summary>
         [System.NonSerialized] public bool fireAtOrdered;
@@ -202,7 +204,7 @@ namespace StarForge.World
             }
             float want = Mathf.Atan2(blindAt.x - pos.x, blindAt.y - pos.y);
             yaw = StarForge.SFMath.ApproachAngle(yaw, want, def.turnRate * dt);
-            if (Mathf.Abs(StarForge.SFMath.WrapAngle(want - yaw)) > 0.35f || cooldown > 0f || Reloading) return true;
+            if (Mathf.Abs(StarForge.SFMath.WrapAngle(want - yaw)) > 0.35f || cooldown > 0f || Reloading || now < blindHoldUntil) return true;
             if (def.weapon == WeaponKind.Mortar)
             {
                 if (!world.LobAt(this, blindAt)) return false;
@@ -211,6 +213,14 @@ namespace StarForge.World
             }
             else
             {
+                // Not past a friend (friendly fire): held, and looked at again in a quarter second.
+                if (!TacticalRules.LegacyFriendlyFire &&
+                    world.FriendInLane(this, blindAt, def.shotSpread * TacticalRules.BlindSpreadMul * (1f + 1.2f * Mathf.Min(1f, suppression))) != null)
+                {
+                    blindHoldUntil = now + 0.25f;
+                    world.RoundsHeldForFriends++;
+                    return true;
+                }
                 cooldown = Mathf.Min(cooldown, 0f) + def.cooldown * TacticalRules.BlindCadenceMul;
                 world.FireBlind(this, blindAt);
             }

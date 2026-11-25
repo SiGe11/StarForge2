@@ -273,6 +273,12 @@ namespace StarForge.AI
         /// <summary>The wider roster: Armory research bought, and units trained by type.</summary>
         public int researchBought;
         public readonly int[] trained = new int[(int)UnitType.Count];
+        /// <summary>The air tech step by step (2026-11-25, the user's "AI never creates aircraft"): macro passes that wanted an
+        /// Airfield, of those held by saving for a Foundry, by two sites pending, by the pass's four orders spent, short of
+        /// ore, with no spot its Digger could reach, and Airfields raised; what was trained is in `trained`.</summary>
+        public int airfieldWanted, airfieldSaving, airfieldPending, airfieldBusy, airfieldNoOre, airfieldNoSpot, airfieldRaised;
+        /// <summary>Macro passes in which the army held ore back for a tech building or a tech building's first pick.</summary>
+        public int techSavePasses;
         /// <summary>Waves sent while their Mech was away, and waves gathered on its own Mech.</summary>
         public int mechWindows, stagedWithMech;
         /// <summary>Waves sent at their Mech seen badly hurt, before its bay could mend it.</summary>

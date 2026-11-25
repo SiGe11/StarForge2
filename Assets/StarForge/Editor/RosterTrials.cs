@@ -617,7 +617,8 @@ namespace StarForge.EditorTools
                     var ups = world.factions[t].armyUpgrades;
                     sb.AppendLine($"team {t} ({ai.Dbg.personality}): trained {(built.Length > 0 ? built.ToString() : "nothing new")}; " +
                                   $"original: Trooper {ai.Dbg.trained[(int)UnitType.Trooper]}, Mauler {ai.Dbg.trained[(int)UnitType.Mauler]}, Skimmer {ai.Dbg.trained[(int)UnitType.Skimmer]}, Digger {ai.Dbg.trained[(int)UnitType.Worker]}; " +
-                                  $"standing {standing}; research {ai.Dbg.researchBought} (levels {string.Join("/", ups)}); ore mined {world.factions[t].oreMined}, lost {world.factions[t].lost}, killed {world.factions[t].killed}");
+                                  $"standing {standing}; research {ai.Dbg.researchBought} (levels {string.Join("/", ups)}); ore mined {world.factions[t].oreMined}, lost {world.factions[t].lost}, killed {world.factions[t].killed}; " +
+                                  $"airfield passes: wanted {ai.Dbg.airfieldWanted}, saving {ai.Dbg.airfieldSaving}, 2 pending {ai.Dbg.airfieldPending}, hands {ai.Dbg.airfieldBusy}, ore {ai.Dbg.airfieldNoOre}, no spot {ai.Dbg.airfieldNoSpot}, raised {ai.Dbg.airfieldRaised}");
                 }
                 report = sb.ToString();
             }

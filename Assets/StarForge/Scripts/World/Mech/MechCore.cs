@@ -18,10 +18,12 @@ namespace StarForge.World
     public sealed class MechGun
     {
         public WeaponPart part;
-        /// <summary>The new combat's friends check for a burst gun, kept a quarter second for one target.</summary>
+        /// <summary>The new combat's friends check for a burst gun, kept a quarter second for one target; since friendly
+        /// fire (2026-11-25) for every gun, with how many of its side's men the shot would risk.</summary>
         public Unit friendsFor;
         public float friendsUntil;
-        public bool friendsOk;
+        public bool friendsOk, refusedForFriends;
+        public int friendsRisked;
         public string mount;
         public MountKind kind;
         public bool aux;
@@ -71,6 +73,11 @@ namespace StarForge.World
         [System.NonSerialized] public float shield, dropLeft;
         [System.NonSerialized] public MechIntent intent = MechIntent.Dropping;
         [System.NonSerialized] public string intentText = "";
+        /// <summary>How freely its knight spends his side's men round his guns' targets, 0..1 (MechBrain.FriendSpend:
+        /// his order and temper, pride and mood, and what he is about; set each think, 0 until then: careful).</summary>
+        [System.NonSerialized] public float friendSpend;
+        /// <summary>Looks that held a gun for friends, and shots fired with friends at risk (the brain's one line, the trials).</summary>
+        [System.NonSerialized] public int heldForFriends, firedOverFriends;
         /// <summary>The target the Mech's AI wants shot first (every gun that can reach it prefers it).</summary>
         [System.NonSerialized] public Unit focus;
         /// <summary>Being repaired at the bay this tick (the view draws the arcs).</summary>
@@ -322,7 +329,10 @@ namespace StarForge.World
                 if ((g.retarget -= dt) <= 0f || (g.target != null && !Valid(g, g.target)))
                 {
                     g.retarget = 0.2f + (g.shots & 3) * 0.02f;
+                    g.refusedForFriends = false;
                     g.target = PickTarget(g);
+                    // Idle because every target it could take had its side's men in the way: a hold (the knight's word).
+                    if (g.target == null && g.refusedForFriends) heldForFriends++;
                 }
                 if (g.burstLeft > 0)
                 {
@@ -378,15 +388,41 @@ namespace StarForge.World
              (world.Sees(unit.team, t) && FriendsOk(g, t)));
 
         /// <summary>A burst gun holds while friends are by its target (the flamers' splash is a cone's width, not a
-        /// burst). Asked often (every frame's validity tests), so kept a quarter second for one target.</summary>
+        /// burst). Asked often (every frame's validity tests), so kept a quarter second for one target. Since friendly fire
+        /// (2026-11-25) every gun counts the men it would catch (GameWorld.MechFriendsRisked) and fires if its knight
+        /// will risk that many (FriendsAllowed); held, it looks for another target.</summary>
         bool FriendsOk(MechGun g, Unit t)
         {
-            if (g.part.splash <= 0f || g.part.id == MechWeapon.Flamer || g.part.id == MechWeapon.FlameTower) return true;
-            if (g.friendsFor == t && world.time < g.friendsUntil) return g.friendsOk;
+            if (TacticalRules.LegacyFriendlyFire)
+            {
+                if (g.part.splash <= 0f || g.part.id == MechWeapon.Flamer || g.part.id == MechWeapon.FlameTower) return true;
+                if (g.friendsFor == t && world.time < g.friendsUntil) return g.friendsOk;
+                g.friendsFor = t;
+                g.friendsUntil = world.time + 0.25f;
+                g.friendsRisked = 0;
+                g.friendsOk = world.FriendsClear(unit, t.pos, g.part.splash + 1.5f, 1f);
+                return g.friendsOk;
+            }
+            if (g.friendsFor == t && world.time < g.friendsUntil) { if (!g.friendsOk) g.refusedForFriends = true; return g.friendsOk; }
             g.friendsFor = t;
             g.friendsUntil = world.time + 0.25f;
-            g.friendsOk = world.FriendsClear(unit, t.pos, g.part.splash + 1.5f, 1f);
+            g.friendsRisked = world.MechFriendsRisked(unit, this, g, t);
+            g.friendsOk = g.friendsRisked <= FriendsAllowed(t);
+            // Counted when a gun gives up its own target or the brain's focus, or stands idle for friends (TickGuns),
+            // not every candidate a pick weighed.
+            if (!g.friendsOk && (t == g.target || t == focus)) heldForFriends++;
+            if (!g.friendsOk) g.refusedForFriends = true;
             return g.friendsOk;
+        }
+
+        /// <summary>How many of his side's men the knight will risk on a shot at <paramref name="t"/>: none when careful,
+        /// up to four when he holds them cheap; one more for their Mech or a Mech-killer while he risks any.</summary>
+        public int FriendsAllowed(Unit t)
+        {
+            float s = friendSpend;
+            int n = s < 0.35f ? 0 : s < 0.6f ? 1 : s < 0.8f ? 2 : 4;
+            if (n > 0 && (t.mech != null || t.def.vsMech > 2f)) n++;
+            return n;
         }
 
         bool Aimed(MechGun g, Unit t)

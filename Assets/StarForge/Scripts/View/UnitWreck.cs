@@ -305,6 +305,14 @@ namespace StarForge.View
                     Vector3 heading = vel.sqrMagnitude > 0.5f ? new Vector3(vel.x, 0f, vel.z).normalized : fwd;
                     hull.linearVelocity = new Vector3(vel.x, 0f, vel.z) + k * 1.2f - up * 0.5f;
                     hull.angularVelocity = Vector3.Cross(up, heading) * Random.Range(0.15f, 0.4f) + up * Random.Range(-1.8f, 1.8f);
+                    // A downed aircraft starts its fall on the simulation's way (GameWorld.AirCrash), undamped, so the
+                    // wreck comes down where the crash strikes; it rolls as it goes.
+                    if (unit.crash != null)
+                    {
+                        hull.linearVelocity = unit.crash.vel;
+                        hull.linearDamping = 0f;
+                        hull.angularVelocity += (unit.crash.vel.sqrMagnitude > 0.25f ? new Vector3(unit.crash.vel.x, 0f, unit.crash.vel.z).normalized : fwd) * Random.Range(-2.5f, 2.5f);
+                    }
                     charTo = 0.85f;
                     burnFor = Random.Range(7f, 10f);
                     lieFor = burnFor + 3f;

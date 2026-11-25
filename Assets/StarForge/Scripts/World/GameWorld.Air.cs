@@ -2,6 +2,7 @@
 // rearming, who is on whose tail. The plane's own state is in Unit.Air.cs; numbers in TacticalRules.
 using UnityEngine;
 using StarForge.Sim;
+using static StarForge.SFMath;
 
 namespace StarForge.World
 {
@@ -13,7 +14,116 @@ namespace StarForge.World
         public int SquadFallBacksHeard, SquadAirCallsHeard;
 
         /// <summary>How high a gun on it stands over the ground: a tank's roof, or an aircraft's height.</summary>
-        float GunHeightOf(Unit s) => s.def.flying ? s.def.altitude - s.dip : TacticalRules.TankGunHeight;
+        float GunHeightOf(Unit s) => s.def.flying ? AirPoint(s).y - s.Ground.y : TacticalRules.TankGunHeight;
+
+        // ------------------------------------------------------------ a downed aircraft falls (2026-11-25)
+        /// <summary>An aircraft on its way down: it falls on its way under gravity and strikes what it lands on
+        /// (LandCrash). The world's, not the unit's: the unit is gone 1.3 s after it dies, and the fall from its height
+        /// takes about as long. The view's wreck starts on the same way and falls the same (View/UnitWreck).</summary>
+        public sealed class AirCrash
+        {
+            public Vector3 pos, vel;
+            public int team, unitId;
+            public UnitType type;
+            public bool landed;
+            public float landedAt;
+        }
+        public readonly System.Collections.Generic.List<AirCrash> Crashes = new System.Collections.Generic.List<AirCrash>();
+        readonly System.Collections.Generic.List<Unit> crashBuf = new System.Collections.Generic.List<Unit>();
+        /// <summary>The crash trial's counters, and the last landing (read against where the wreck came down).</summary>
+        public int CrashesBegun, CrashesLanded, CrashesWet, CrashHits, CrashFriendHits, CrashKills;
+        public float CrashDamageDealt;
+        public Vector3 LastCrashAt;
+
+        /// <summary>A downed aircraft starts its fall from where it flew, on its way, knocked a little along the blow
+        /// that downed it (the kill's own direction and force: no random number).</summary>
+        void BeginCrash(Unit u)
+        {
+            Vector2 v = u.flyVel + u.killDir * (u.killForce * 2f);
+            var c = new AirCrash { pos = AirPoint(u), vel = new Vector3(v.x, 0f, v.y), team = u.team, unitId = u.id, type = u.Type };
+            u.crash = c;
+            Crashes.Add(c);
+            CrashesBegun++;
+        }
+
+        void TickCrashes(float dt)
+        {
+            for (int i = Crashes.Count - 1; i >= 0; i--)
+            {
+                var c = Crashes[i];
+                if (c.landed)
+                {
+                    if (time - c.landedAt > 5f) Crashes.RemoveAt(i);
+                    continue;
+                }
+                c.vel.y -= TacticalRules.CrashGravity * dt;
+                Vector3 np = c.pos + c.vel * dt;
+                var flat = new Vector2(np.x, np.z);
+                var inside = ClampToMap(flat);
+                if (inside != flat) { np.x = inside.x; np.z = inside.y; c.vel.x = c.vel.z = 0f; }
+                float ground = Map.HeightAt(inside);
+                float floor = Mathf.Max(ground, Map.waterLevel);
+                if (np.y > floor) { c.pos = np; continue; }
+                // Where along the step it met the ground.
+                float drop = c.pos.y - np.y;
+                float f = drop > 1e-4f ? Mathf.Clamp01((c.pos.y - floor) / drop) : 1f;
+                Vector3 at = Vector3.Lerp(c.pos, np, f);
+                var at2 = new Vector2(at.x, at.z);
+                ground = Map.HeightAt(at2);
+                at.y = Mathf.Max(ground, Map.waterLevel);
+                c.pos = at;
+                c.landed = true;
+                c.landedAt = time;
+                LandCrash(c, ground < Map.waterLevel - 0.3f);
+            }
+        }
+
+        /// <summary>It strikes the ground: everything round where it lands is hurt, friend and foe alike (a friend's
+        /// source is himself, as from a friend's burst: no alarm, no kill for the enemy, a loss to morale); in the lake
+        /// it sinks and hurts nothing. A crash is no gun: the truce does not stop it (none is downed in one).</summary>
+        void LandCrash(AirCrash c, bool wet)
+        {
+            CrashesLanded++;
+            LastCrashAt = c.pos;
+            if (wet) { CrashesWet++; return; }
+            var at = new Vector2(c.pos.x, c.pos.z);
+            float r = TacticalRules.CrashRadius(c.type), dmg = TacticalRules.CrashDamage(c.type);
+            if (!TacticalRules.LegacyFriendlyFire)
+            {
+                crashBuf.Clear();
+                CellRange(at, r + LargestRadius, out int x0, out int x1, out int z0, out int z1);
+                for (int z = z0; z <= z1; z++)
+                    for (int x = x0; x <= x1; x++)
+                        for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
+                        {
+                            var o = i < units.Count ? units[i] : null;
+                            if (o == null || o.dying || o.team > 1 || o.def.flying || o.Untargetable) continue;
+                            if ((o.pos - at).magnitude - (o.def.bodyRadius > 0f ? o.BodyRadius : o.def.radius) <= r) crashBuf.Add(o);
+                        }
+                foreach (var o in crashBuf)
+                {
+                    if (o.dying) continue;
+                    float d = Mathf.Max(0f, (o.pos - at).magnitude - (o.def.bodyRadius > 0f ? o.BodyRadius : o.def.radius));
+                    float k = 1f - 0.8f * Saturate(d / r);
+                    float cls = o.def.building ? TacticalRules.CrashVsStructure : o.def.Heavy ? TacticalRules.CrashVsHeavy
+                              : o.def.bodyRadius > 0f ? (o.posture == Posture.Prone ? 0.6f : 1f) : TacticalRules.CrashVsLight;
+                    bool own = o.team == c.team;
+                    CrashHits++;
+                    if (own) CrashFriendHits++;
+                    CrashDamageDealt += dmg * k * cls;
+                    Damage(o, dmg * k * cls, at, own ? o : null, true);
+                    if (o.dying) CrashKills++;
+                    else if (!o.def.building) Shove(o, o.pos - at, 4f * k);
+                }
+            }
+            Blast(c.pos, r * 0.9f, r * 0.6f, 0.3f, 0.45f);
+            Vector3 way = new Vector3(c.vel.x, 0f, c.vel.z);
+            Raise(new GameEvent
+            {
+                kind = GameEventKind.Impact, team = c.team, pos = c.pos, dir = way.sqrMagnitude > 1e-4f ? way.normalized : Vector3.down,
+                scale = c.type == UnitType.Kestrel ? 2f : 1.6f, projectileKind = 1
+            });
+        }
 
         /// <summary>A cannon round at an aircraft, decided when fired: the nearer its nose is on the target and the
         /// closer, the likelier a hit; a miss flies on and hurts no one.</summary>

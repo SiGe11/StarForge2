@@ -2096,6 +2096,8 @@ namespace StarForge.UI
             "Aircraft outlast anything that cannot shoot up. Bring Aegis tanks, Swifts, Spitters or Marksmen.",
             "Double right-click hurries an order: no cover, no turns, straight there.",
             "A soldier hit too hard, too far from friends, can break and run. Deserters camp behind their base.",
+            "Rounds and blasts hurt your own side too. Your men hold fire while a friend is in the way: give them room.",
+            "A downed aircraft strikes whatever it falls on. Keep your men out from under a fight in the air.",
         };
 
         // The play tips and the lore's (LoreText.Tips) in one rotation.

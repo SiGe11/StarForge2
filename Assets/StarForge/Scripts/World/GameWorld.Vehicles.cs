@@ -249,6 +249,8 @@ namespace StarForge.World
         public void FireTankGun(Unit s, Unit t)
         {
             if (Truce || SanctBlocks(s, t)) return;   // the Quenching's truce (also the Kestrel's gun); the kept twin house
+            // Not past a friend (friendly fire): held, and looked at again after the gun's own wait.
+            if (!TacticalRules.LegacyFriendlyFire && FriendInLane(s, t, TacticalRules.TankGunSpread) != null) { RoundsHeldForFriends++; return; }
             Unit struck = DecideShot(s, t, out Vector3 muzzle, out Vector3 end, out bool stopped, TacticalRules.TankGunSpread, GunHeightOf(s));
             if (shotOre != null) StrikeOre(shotOre, TacticalRules.TankGunDamage * TacticalRules.TankGunMul(s.Type) * WeaponMul(s), end, (end - muzzle).normalized, false);
             TankGunShots++;
@@ -256,7 +258,7 @@ namespace StarForge.World
             {
                 TankGunHits++;
                 float dmg = TacticalRules.TankGunDamage * TacticalRules.TankGunMul(s.Type) * (1f + 0.15f * s.rank) * WeaponMul(s);
-                Damage(struck, struck.def.bodyRadius > 0f ? dmg : struck.def.Heavy || struck.def.building ? dmg * 0.1f : dmg * 0.4f, s.pos, s);
+                RoundStrikes(s, struck, struck.def.bodyRadius > 0f ? dmg : struck.def.Heavy || struck.def.building ? dmg * 0.1f : dmg * 0.4f);
             }
             Tracer(s, muzzle, end, stopped);
             SuppressAlong(s, muzzle, end);

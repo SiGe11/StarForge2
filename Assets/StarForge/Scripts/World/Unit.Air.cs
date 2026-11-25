@@ -15,6 +15,43 @@ namespace StarForge.World
         [System.NonSerialized] public float airWarnedAt = -99f;
         [System.NonSerialized] float airRearmAt, flareReadyAt, lockSince = -1f, breakUntil, breakSide, breakLookAt;
         [System.NonSerialized] Unit lockOn;
+        /// <summary>The ground an aircraft holds its height over (world y): the terrain or lake under it and ahead on its
+        /// way, eased, so it does not copy every rise and dip (TacticalRules.Air*). NaN until it first flies.</summary>
+        [System.NonSerialized] public float airBase = float.NaN;
+        [System.NonSerialized] float airBaseVel;
+        /// <summary>A downed aircraft's fall (GameWorld.Air), for its wreck to start on the same way; null otherwise.</summary>
+        [System.NonSerialized] public GameWorld.AirCrash crash;
+
+        /// <summary>What an aircraft's height is measured from: its eased ground, or (not flown yet, or the old rule) the
+        /// ground or water right under it. AirPoint, its muzzles and the view all take it.</summary>
+        public float AirBaseY => TacticalRules.LegacyAirHeight || float.IsNaN(airBase) ? AirGroundAt(pos) : airBase;
+
+        float AirGroundAt(Vector2 p)
+        {
+            var m = world.Map;
+            return Mathf.Max(m.HeightAt(world.ClampToMap(p)), m.waterLevel);
+        }
+
+        /// <summary>Ease the height's ground toward the highest of what is under it and ahead along <paramref name="vel"/>:
+        /// a crest is climbed for before it comes, a dip is not dropped into. Per second, so 1x and 8x fly alike; no random.</summary>
+        void TickAirBase(float dt, Vector2 vel)
+        {
+            float under = AirGroundAt(pos);
+            if (float.IsNaN(airBase)) { airBase = under; airBaseVel = 0f; }
+            float want = under;
+            float step = TacticalRules.AirAhead / TacticalRules.AirAheadSteps;
+            for (int i = 1; i <= TacticalRules.AirAheadSteps; i++)
+                want = Mathf.Max(want, AirGroundAt(pos + vel * (step * i)));
+            float w = want > airBase ? TacticalRules.AirRise : TacticalRules.AirSettle;
+            airBaseVel += (-w * w * (airBase - want) - 2f * w * airBaseVel) * dt;
+            airBaseVel = Mathf.Clamp(airBaseVel, -TacticalRules.AirClimbMax, TacticalRules.AirClimbMax);
+            airBase += airBaseVel * dt;
+            if (airBase < under - TacticalRules.AirSag)
+            {
+                airBase = under - TacticalRules.AirSag;
+                if (airBaseVel < 0f) airBaseVel = 0f;
+            }
+        }
 
         void TickAir(float dt)
         {
@@ -77,6 +114,14 @@ namespace StarForge.World
             float d = to.magnitude;
             if (d < TacticalRules.SwiftRocketMin || d > TacticalRules.SwiftRocketMax) return;
             if (Mathf.Abs(WrapAngle(Mathf.Atan2(to.x, to.y) - yaw)) > TacticalRules.SwiftRocketCone) return;
+            // Its own men by the target (the Commander sends aircraft to squads in contact): held, looked at again in a
+            // quarter second. The reach covers the burst, the rockets' scatter and the target's lead.
+            if (!TacticalRules.LegacyFriendlyFire && !world.FriendsClear(this, target.pos, TacticalRules.SwiftRocketSplash + 3f, 1f))
+            {
+                rocketReadyAt = now + 0.25f;
+                world.RoundsHeldForFriends++;
+                return;
+            }
             airRockets -= 2;
             rocketReadyAt = now + TacticalRules.SwiftRocketEvery;
             world.FireSwiftRockets(this, target);

@@ -179,6 +179,14 @@ namespace StarForge.Sim
         public static bool LegacyMechReach;
         /// <summary>Old Mech toughness against armour: its frame hull and its damage to tanks as after fb2 (5.3 Maulers).</summary>
         public static bool LegacyMechArmour;
+        // ---- The aircraft and friendly-fire round, 2026-11-25 (README "Tactical combat"). A/B switches like the above.
+        /// <summary>Old flight height: an aircraft copied every rise and dip of the ground under it, and the view also
+        /// lifted it over the ground 3 m ahead and over the lake, which the simulation's aim did not.</summary>
+        public static bool LegacyAirHeight;
+        /// <summary>Old friends: rounds flew past friends, no gun held a round for a friend on its line, a downed aircraft
+        /// hurt nothing where it fell, the Swift's rockets never looked for friends, and the Mech held every burst for
+        /// any friend by its target.</summary>
+        public static bool LegacyFriendlyFire;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetSwitches()
@@ -186,7 +194,30 @@ namespace StarForge.Sim
             // -sffeedbackoff on the player: the round's old rules throughout, so one build measures both (fps A/B).
             bool old = !Application.isEditor && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sffeedbackoff") >= 0;
             LegacyRounds = LegacySmoke = LegacyAir = LegacyMechPower = LegacyMechSensors = LegacyMechReach = LegacyMechArmour = old;
+            LegacyAirHeight = LegacyFriendlyFire = old;
         }
+
+        /// <summary>An aircraft holds its height over the ground under it and ahead (`AirAhead` s of its way, in
+        /// `AirAheadSteps` looks), eased by a critically damped spring: up at `AirRise` rad/s, down at `AirSettle`, at most
+        /// `AirClimbMax` m/s, and never more than `AirSag` m low over the ground right under it.</summary>
+        public const float AirAhead = 2f, AirRise = 2.2f, AirSettle = 0.7f, AirClimbMax = 7f, AirSag = 1f;
+        public const int AirAheadSteps = 4;
+        /// <summary>A downed aircraft falls on its way under gravity and strikes what it lands on: `CrashDamage` at its
+        /// middle, falling to 0.2 of it `CrashRadius` past a body's edge (a man right under a Swift dies, one 2 m off loses half
+        /// his hull: at 90 over 3.5 m it killed all six of a squad packed 1.6 m apart); x`CrashVsLight` on light vehicles,
+        /// x`CrashVsHeavy` on armour, x`CrashVsStructure` on buildings, x0.6 on a man lying flat. Friend and foe alike.</summary>
+        public static float CrashDamage(UnitType t) => t == UnitType.Kestrel ? 100f : 70f;
+        public static float CrashRadius(UnitType t) => t == UnitType.Kestrel ? 4f : 3f;
+        public const float CrashVsLight = 0.7f, CrashVsHeavy = 0.3f, CrashVsStructure = 0.4f, CrashGravity = 9.81f;
+        /// <summary>Friendly fire: a round strikes a friend on its line as it would an enemy. A gun holds its round while a
+        /// friend stands in the lane it may take: within `FriendLaneSigmas` of the shot's error at his range, plus
+        /// `FriendLaneMargin` m and his body, of the line to the target and `FriendLaneBeyond` m past it. Held for
+        /// `FriendHoldGiveUp` s, a free-choosing man takes the target as one he has no way to (another, or he moves).</summary>
+        public const float FriendLaneSigmas = 2.5f, FriendLaneMargin = 0.35f, FriendLaneBeyond = 6f, FriendHoldGiveUp = 2f;
+        /// <summary>A gun firing down from an aircraft looks for friends only this far short of its target (its rounds pass
+        /// over the men under it). Misses fly on past `FriendLaneBeyond` to 1.25 of the gun's reach: a friend far behind the
+        /// enemy is not looked for (a lane to the round's end blocked fire at every enemy line with friends on the far side).</summary>
+        public const float FriendLaneFromAir = 6f;
 
         /// <summary>The Mech's guns under the new combat: 1.3x their reach, never past its own sight (flamers as they were).</summary>
         public const float MechReachMul = 1.3f;

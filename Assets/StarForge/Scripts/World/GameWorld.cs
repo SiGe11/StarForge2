@@ -379,6 +379,7 @@ namespace StarForge.World
             BeginTactical(seed);
             ReckoningTeam = -1;
             avengers.Clear();
+            Crashes.Clear();
             running = true;
             gridCell = MapSize / GRID;
             foreach (var u in FindObjectsByType<Unit>())
@@ -584,14 +585,19 @@ namespace StarForge.World
             }
             else if (d.building) Blast(u.Ground, d.radius * 1.4f, 0f, 0f, 0.7f);
             else if (d.type == UnitType.Mauler || (d.heavyArmour && !d.organic)) Blast(u.Ground, 3.2f, 2.8f, 0.4f, 0.35f);
-            // An aircraft burns where it comes down (its wreck falls: View/UnitWreck), a little
-            // way on along its flight; a creature and a rifleman do not blow up.
-            else if (d.flying && !d.organic) Blast(u.Ground, 1.8f, 1.4f, 0.2f, 0.25f);
+            // An aircraft falls on its way and strikes where it comes down (GameWorld.Air: BeginCrash, LandCrash;
+            // its wreck falls the same: View/UnitWreck); a creature and a rifleman do not blow up.
+            else if (d.flying && !d.organic)
+            {
+                if (TacticalRules.LegacyFriendlyFire) Blast(u.Ground, 1.8f, 1.4f, 0.2f, 0.25f);
+                else BeginCrash(u);
+            }
             else if (d.type == UnitType.Skimmer || d.type == UnitType.Worker || d.type == UnitType.Prospector) Blast(u.Ground, 2.2f, 2.0f, 0.25f, 0.2f);
             Raise(new GameEvent
             {
                 kind = GameEventKind.Death, unit = u, type = d.type, team = u.team,
-                pos = u.Ground + Vector3.up * (d.visualHeight * 0.4f), scale = scale,
+                // An aircraft bursts where it is hit, up in the air; it strikes the ground later (LandCrash).
+                pos = d.flying && !d.organic && !TacticalRules.LegacyFriendlyFire ? AirPoint(u) : u.Ground + Vector3.up * (d.visualHeight * 0.4f), scale = scale,
                 dir = new Vector3(u.killDir.x, 0f, u.killDir.y)
             });
         }
@@ -687,6 +693,7 @@ namespace StarForge.World
             }
 
             UpdateProjectiles(dt);
+            TickCrashes(dt);
             TickCoverLooks(dt);
             TickSquads();
             TickSmoke();
@@ -1422,13 +1429,19 @@ namespace StarForge.World
                 var c = new Vector2(hitAt.x, hitAt.z);
                 if (p.splash > 0f && !p.coverStopped)
                 {
+                    // Friendly fire (2026-11-25): every burst on the ground catches friends too, not only the shells and
+                    // grenades marked so (their guns hold for friends by the target: Unit.FriendsAllow); one at an aircraft
+                    // (flak, a missile) does not -- by the target's layer, as a direct hit on a tall wall bursts metres up --
+                    // and a burst at deserters under the punishment keeps its own rule.
+                    bool friendly = p.friendly || (!TacticalRules.LegacyFriendlyFire && !p.purge &&
+                                                   (t != null ? !t.def.flying : hitAt.y - gy <= 2.5f));
                     for (int i = units.Count - 1; i >= 0; i--)
                     {
                         var e = units[i];
                         if (e == null || e.dying || e.team == 2) continue;
                         // A round fired at deserters catches them only while the punishment is on (a
                         // mortar bomb still in the air when it is called off does not).
-                        bool ownSide = e.team == p.team && p.friendly && !e.def.building && e != p.shooter && !(p.purge && e.deserted && Purging(p.team));
+                        bool ownSide = e.team == p.team && friendly && !e.def.building && e != p.shooter && !(p.purge && e.deserted && Purging(p.team));
                         if (e.team == p.team && !ownSide && !(p.purge && e.deserted && Purging(p.team))) continue;
                         // A burst on the ground does not reach an aircraft overhead, nor flak a tank.
                         if (e.def.flying ? !p.hitsAir : !p.hitsGround) continue;

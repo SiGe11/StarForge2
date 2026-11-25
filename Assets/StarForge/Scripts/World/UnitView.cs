@@ -96,7 +96,8 @@ namespace StarForge.World
         // The Mech-Hunter's flag: cloth (the Mech's standard's), the rigid one while cloth cannot run.
         Transform banner;
         MechBannerCloth bannerCloth;
-        float prevDip, divePitch;
+        float prevAirH, divePitch;
+        bool airPrimed;
         // A creature's blow: seconds since it struck (-1 none), for the body's lunge, gore or swoop.
         float strikeT = -1f;
         int bannerResets;
@@ -470,14 +471,17 @@ namespace StarForge.World
                     float aboveWater = unit.World.Map.waterLevel + hoverHeight * 0.8f - transform.position.y;
                     y = Mathf.Max(y, bodyBaseY + aboveWater);
                 }
+                else if (unit.def.flying && !TacticalRules.LegacyAirHeight)
+                {
+                    // Aloft, bobbing on the air, at the simulation's height (GameWorld.AirPoint: over its eased
+                    // ground, Unit.AirBaseY, less a plane's dive): what is drawn is what is shot at.
+                    y += unit.AirBaseY + hoverHeight - unit.dip - transform.position.y + Mathf.Sin(t * 1.7f + unit.id) * 0.18f;
+                }
                 else if (unit.def.flying)
                 {
-                    // Aloft, bobbing on the air, never lower over a crest than its height over
-                    // the ground a little ahead (the simulation flies it at a fixed height over
-                    // whatever is under it).
-                    // A plane dives a little on its runs (Unit.dip, which the simulation aims at too).
+                    // The old rule (TacticalRules.LegacyAirHeight): over the ground under it, never lower over a crest
+                    // than its height over the ground a little ahead.
                     y += hoverHeight - unit.dip + Mathf.Sin(t * 1.7f + unit.id) * 0.18f;
-                    // Over the lake its height is over the water, not the bed (GameWorld.AirPoint).
                     y = Mathf.Max(y, bodyBaseY + hoverHeight + unit.World.Map.waterLevel - transform.position.y);
                     var ahead = unit.pos + new Vector2(Mathf.Sin(unit.yaw), Mathf.Cos(unit.yaw)) * 3f;
                     if (unit.World.Map.InBounds(ahead))
@@ -571,11 +575,13 @@ namespace StarForge.World
                     prevYaw = unit.yaw;
                     bank = Mathf.Lerp(bank, Mathf.Clamp(-turnRate * 0.35f - lv.x * 2f, -35f, 35f), 1f - Mathf.Exp(-dt * 5f));
                     float pitch = Mathf.Clamp(lv.z * 0.9f, -6f, 10f);
-                    // Nose down into a dive, up as it climbs out.
+                    // Nose down into a dive, up as it climbs out (or over a rise in the ground).
                     if (unit.def.fixedWing)
                     {
-                        float climb = (prevDip - unit.dip) / Mathf.Max(dt, 1e-4f);
-                        prevDip = unit.dip;
+                        float h = (TacticalRules.LegacyAirHeight ? 0f : unit.AirBaseY) - unit.dip;
+                        if (!airPrimed) { prevAirH = h; airPrimed = true; }
+                        float climb = (h - prevAirH) / Mathf.Max(dt, 1e-4f);
+                        prevAirH = h;
                         divePitch = Mathf.Lerp(divePitch, Mathf.Clamp(-climb * 14f, -16f, 16f), 1f - Mathf.Exp(-dt * 6f));
                         pitch = divePitch + 4f;
                     }

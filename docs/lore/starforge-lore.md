@@ -267,6 +267,7 @@ Soldiers of every wing share all of it: they were one Host until the Division.
 | A field celebrant in white at each base on a night map, no unit | The field celebrants nobody aims at |
 | On a Quenching night no gun fires from the darkening to lauds | The Night of the Quenching on Vesper |
 | The verdict on deserters leaning with the knight's order | The orders' repute: the Sable Oath and the Emberguard |
+| How freely the knight's guns spend your soldiers, leaning with his order and with what he is about | Knights are allies of the Host, not its officers: repute leans, the knight's own temper decides |
 | A rare quoted line that pulls against the knight's call | Two voices: the knight's and the core's |
 | On some night maps the lamps go out mid-match and are lit again outward from each Foundry | The Great Liturgy every ninth night: the Taking of the Light |
 | By night a deserter's mast lights are dark; the field net reports contact lost | A deserter cuts the leads of the iron's masts: gone quiet |

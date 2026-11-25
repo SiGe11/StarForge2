@@ -42,6 +42,11 @@ namespace StarForge.World
             Defs.Rebind();
             combatRng = new Rng(seed ^ 0xC0B47u);
             ShotsFired = ShotsHit = 0;
+            FriendRoundHits = FriendRoundKills = RoundsHeldForFriends = 0;
+            CrashesBegun = CrashesLanded = CrashesWet = CrashHits = CrashFriendHits = CrashKills = 0;
+            CrashDamageDealt = 0f;
+            MechShotsOverFriends = MechFriendHits = MechFriendKills = 0;
+            ResetMechFriends();
             SightMs = LinesMs = PicksMs = 0;
             spotNext = 0;
             sweepNext = 0;
@@ -471,7 +476,7 @@ namespace StarForge.World
             {
                 ShotsHit++;
                 if (struck.def.bodyRadius > 0f) StruckIn[(int)struck.mode]++;
-                Damage(struck, ShotDamage(s, struck), s.pos, s);
+                RoundStrikes(s, struck, ShotDamage(s, struck));
             }
             // The long rifle's round is drawn as its own line, from the Fire event.
             bool sniper = D.weapon == WeaponKind.Sniper;
@@ -586,7 +591,7 @@ namespace StarForge.World
             {
                 ShotsHit++;
                 BlindHits++;
-                Damage(struck, ShotDamage(s, struck), s.pos, s);
+                RoundStrikes(s, struck, ShotDamage(s, struck));
             }
             Tracer(s, muzzle, end, stop < 1f);
             SuppressAlong(s, muzzle, end);
@@ -617,11 +622,67 @@ namespace StarForge.World
                     }
         }
 
+        /// <summary>Friendly fire's counters (2026-11-25): rounds that struck a friend, friends they killed, and rounds
+        /// held for a friend in the lane (FriendInLane).</summary>
+        public int FriendRoundHits, FriendRoundKills, RoundsHeldForFriends;
+
+        /// <summary>A round of <paramref name="s"/>'s strikes <paramref name="struck"/>. A friend's source is himself, as
+        /// from a friend's burst: no alarm, no retaliation, no kill for the enemy, and a loss to his side's morale.</summary>
+        void RoundStrikes(Unit s, Unit struck, float dmg)
+        {
+            bool friend = struck.team == s.team;
+            if (friend) FriendRoundHits++;
+            Damage(struck, dmg, s.pos, friend ? struck : s);
+            if (friend && struck.dying) FriendRoundKills++;
+        }
+
+        /// <summary>A friend in the lane a round of his may take to <paramref name="t"/>: within the shot's likely error at
+        /// the friend's range (TacticalRules.FriendLane*, by <paramref name="gun"/>'s spread or his own) of the line from
+        /// him, short of the target or a little past it. Flat, whatever the heights: a careful gun. Friends beside or
+        /// behind him are clear of it.</summary>
+        public Unit FriendInLane(Unit s, Unit t, float gun = 0f) => FriendInLane(s, t.pos, ShotSpread(s, t, gun));
+
+        /// <summary>The same toward a point, for a round with error <paramref name="spread"/> (radians, one deviation).</summary>
+        public Unit FriendInLane(Unit s, Vector2 at, float spread)
+        {
+            Vector2 a = s.pos, ab = at - a;
+            float len = ab.magnitude;
+            if (len < 1e-3f) return null;
+            lineWatch.Restart();
+            Vector2 dir = ab / len;
+            float sd = spread * TacticalRules.FriendLaneSigmas;
+            float reach = len + TacticalRules.FriendLaneBeyond;
+            // From a gunship's height the rounds come down over the men under it: only those near the target are in the way.
+            float from = s.def.flying ? Mathf.Max(0.2f, len - TacticalRules.FriendLaneFromAir) : 0.2f;
+            Unit found = null;
+            float wide = sd * reach + TacticalRules.FriendLaneMargin + LargestRadius;
+            CellRange(a + dir * (reach * 0.5f), reach * 0.5f + wide, out int x0, out int x1, out int z0, out int z1);
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                    for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
+                    {
+                        var o = i < units.Count ? units[i] : null;
+                        if (o == null || o == s || o.dying || o.team != s.team || o.def.flying || o.def.building || o.Untargetable) continue;
+                        Vector2 ao = o.pos - a;
+                        float along = ao.x * dir.x + ao.y * dir.y;
+                        if (along < from || along > reach) continue;
+                        float off = Mathf.Abs(ao.x * dir.y - ao.y * dir.x);
+                        if (off < sd * along + TacticalRules.FriendLaneMargin + o.BodyRadius) { found = o; goto done; }
+                    }
+            done:
+            lineWatch.Stop();
+            LinesMs += lineWatch.Elapsed.TotalMilliseconds;
+            return found;
+        }
+
         /// <summary>The first enemy on the line before <paramref name="stop"/>, which it comes back
         /// shortened to; structures stop a round whichever side they are on, and take it only if they
-        /// are the enemy's. Friends on the line it flies past. Aircraft are not hit this way.</summary>
+        /// are the enemy's. A friend on the line it strikes too (friendly fire, 2026-11-25; under
+        /// TacticalRules.LegacyFriendlyFire it flies past), unless the muzzle is already past him, and
+        /// its own Mech takes none of it. Aircraft are not hit this way.</summary>
         Unit StruckOnLine(Unit s, Vector3 a, Vector3 b, ref float stop)
         {
+            bool friendsTake = !TacticalRules.LegacyFriendlyFire;
             float dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y;
             float flat2 = dx * dx + dz * dz;
             Unit struck = null;
@@ -635,16 +696,18 @@ namespace StarForge.World
                         var o = i < units.Count ? units[i] : null;
                         if (o == null || o == s || o.dying || o.team == 2 || o.def.flying || o.Untargetable) continue;
                         bool enemy = o.team != s.team;
-                        if (!enemy && !o.def.building) continue;
+                        if (!enemy && !o.def.building && !friendsTake) continue;
                         float t = SightMap.RayCircle(a.x, a.z, dx, dz, flat2, o.pos.x, o.pos.y, o.BodyRadius);
                         if (t >= stop) continue;
+                        // A friend the muzzle is inside: the gun is out past him.
+                        if (!enemy && !o.def.building && t <= 0f) continue;
                         // In from the side it may pass over or under; the round's height where it
                         // crosses the body's middle decides.
                         float across = Mathf.Clamp01(t + o.BodyRadius / Mathf.Max(1e-3f, Mathf.Sqrt(flat2)));
                         float y = a.y + dy * across, g = o.Ground.y;
                         if (y < g - 0.1f || y > g + o.BodyHeight) continue;
                         stop = t;
-                        struck = enemy ? o : null;
+                        struck = enemy || (!o.def.building && o.mech == null) ? o : null;
                     }
             return struck;
         }

@@ -859,9 +859,27 @@ namespace StarForge.AI
             //     Thumper and the Marksman), then the tech its personality leans to -- an Airfield
             //     or a Biolab -- and the other one as an answer later: an Airfield against an army
             //     that cannot shoot up, a Biolab once it is rich.
+            // Pure (no random number), so asked before the gate too, for the air tech's counts.
+            UnitType techWant = TechBuildingWanted(s, F);
+            if (techWant == UnitType.Airfield)
+            {
+                Dbg.airfieldWanted++;
+                if (saving) Dbg.airfieldSaving++;
+                else if (s.pending >= 2) Dbg.airfieldPending++;
+                else if (issued >= MaxPerPass) Dbg.airfieldBusy++;
+                else if (F.ore < Need(UnitType.Airfield)) Dbg.airfieldNoOre++;
+            }
+            // The tech it wants comes before the army's next unit (2026-11-25: an air-path AI wanted its Airfield in 388
+            // passes and was short of ore in 218 of them, its army spending each pass's ore first; it raised it at the end
+            // and never paid for a Kestrel). While a tech building it wants, or the first pick of an idle finished Airfield
+            // or Biolab (step 5), waits on ore, step 5's Garrisons and Workshops train only from ore above that price.
+            // Not with their army at its base, nor while saving for a Foundry, and at most `TechSaveFor` s at a time with
+            // `TechSaveRest` s between (a building it never finds room for must not starve the army).
+            bool mayHoard = !saving && s.eArmyNearOurBase < 150f && w.time >= techRestUntil;
+            int techReserve = mayHoard && s.pending < 2 && techWant != UnitType.None && F.ore < Need(techWant) ? Need(techWant) : 0;
             if (issued < MaxPerPass && !saving && s.pending < 2)
             {
-                UnitType want = TechBuildingWanted(s, F);
+                UnitType want = techWant;
                 if (want != UnitType.None && F.ore >= Need(want))
                 {
                     var b = Builder();
@@ -870,7 +888,12 @@ namespace StarForge.AI
                     // ...and only where its builder can walk (the outer ring can be a plateau top or a
                     // clearing no ground unit reaches: a site there stood pending and blocked the rest).
                     if (b != null && ((PlaceNear(want, home, 12f, 30f, out var spot) && w.Reaches(Nearest(b, spot), spot)) ||
-                                      (PlaceNear(want, home, 30f, 46f, out spot) && w.Reaches(Nearest(b, spot), spot))) && Raise(b, want, spot)) issued++;
+                                      (PlaceNear(want, home, 30f, 46f, out spot) && w.Reaches(Nearest(b, spot), spot))) && Raise(b, want, spot))
+                    {
+                        issued++;
+                        if (want == UnitType.Airfield) Dbg.airfieldRaised++;
+                    }
+                    else if (want == UnitType.Airfield) Dbg.airfieldNoSpot++;
                 }
             }
 
@@ -956,32 +979,41 @@ namespace StarForge.AI
                 if (e.Type == UnitType.Garrison)
                 {
                     int skimHave = s.skimmers + s.queuedType[(int)UnitType.Skimmer];
-                    if (skimHave < plan.skimmers && F.ore >= Need(UnitType.Skimmer))
+                    if (skimHave < plan.skimmers && F.ore - techReserve >= Need(UnitType.Skimmer))
                     {
                         if (Train(e, UnitType.Skimmer)) { issued++; s.queuedType[(int)UnitType.Skimmer]++; }
                     }
-                    else if (F.ore >= Need(UnitType.Trooper) &&
+                    else if (F.ore - techReserve >= Need(UnitType.Trooper) &&
                              (rich || s.workshops == 0 || TroopersNow(e, plan.trooperBias)))
                     {
                         var pick = PickInfantry(s);
-                        if (F.ore < Need(pick)) pick = UnitType.Trooper;
+                        if (F.ore - techReserve < Need(pick)) pick = UnitType.Trooper;
                         if (Train(e, pick)) issued++;
                     }
                 }
-                else if (e.Type == UnitType.Workshop && F.ore >= Need(UnitType.Mauler))
+                else if (e.Type == UnitType.Workshop && F.ore - techReserve >= Need(UnitType.Mauler))
                 {
                     var pick = PickTank(s);
                     // Rolled something it cannot afford yet: the base tank, rather than an idle Workshop.
-                    if (F.ore < Need(pick)) pick = UnitType.Mauler;
-                    if (F.ore >= Need(pick) && Train(e, pick)) issued++;
+                    if (F.ore - techReserve < Need(pick)) pick = UnitType.Mauler;
+                    if (F.ore - techReserve >= Need(pick) && Train(e, pick)) issued++;
                 }
                 else if (e.Type == UnitType.Airfield || e.Type == UnitType.Biolab)
                 {
                     var pick = e.Type == UnitType.Airfield ? PickAircraft(s) : PickCreature(s);
                     if (F.ore < Need(pick)) pick = e.Type == UnitType.Airfield ? UnitType.Kestrel : UnitType.Skitter;
                     if (F.ore >= Need(pick) && Train(e, pick)) issued++;
+                    // Idle and short: the army below waits for this pick's ore (the reserve above).
+                    else if (mayHoard && e.queue.Count == 0 && F.ore < Need(pick)) techReserve = Mathf.Max(techReserve, Need(pick));
                 }
             }
+            if (techReserve > 0)
+            {
+                Dbg.techSavePasses++;
+                if (techSaveSince < 0f) techSaveSince = w.time;
+                else if (w.time - techSaveSince > TechSaveFor) { techRestUntil = w.time + TechSaveRest; techSaveSince = -1f; }
+            }
+            else techSaveSince = -1f;
 
             // 5b. Ore under an enemy gun -- a tower or a Mech Bay raised by its base -- costs
             //     Diggers, not ore: they go to ore out of its reach, with a Foundry out of it to
@@ -1426,11 +1458,16 @@ namespace StarForge.AI
         static readonly MechUpgrade[] AttackOrder = { MechUpgrade.Hardpoint, MechUpgrade.Weapons, MechUpgrade.Armour, MechUpgrade.Servos, MechUpgrade.Targeting };
 
         // ------------------------------------------------------------ the wider roster
+        /// <summary>Every tech path raises an Airfield by this (s); the army holds back ore for a tech building or its first
+        /// pick at most `TechSaveFor` s at a time, `TechSaveRest` s apart (RunMacro 2c, 5).</summary>
+        const float LateAirfield = 540f, TechSaveFor = 40f, TechSaveRest = 30f;
+        float techSaveSince = -1f, techRestUntil;
         /// <summary>The tech building it raises next, or None: the Armory once established; then
         /// the tech its personality leans to (an Airfield or a Biolab), and the other later as an
         /// answer -- an Airfield against an army that cannot shoot up, either once rich.</summary>
         UnitType TechBuildingWanted(Snapshot s, Faction F)
         {
+            // (LateAirfield, TechSaveFor/TechSaveRest and the reserve: RunMacro 2c and 5.)
             if (s.garrisons < 1) return UnitType.None;
             int Have(UnitType t) => s.own[(int)t] + s.pendingType[(int)t];
             if (Have(UnitType.Armory) == 0 && w.time >= Personality.armoryAt) return UnitType.Armory;
@@ -1438,8 +1475,10 @@ namespace StarForge.AI
             float aa = theirs > 1f ? s.eAntiAirValue / theirs : 0.5f;
             int path = Personality.techPath;
             bool rich = F.ore > 700;
+            // Every path raises one by `LateAirfield` (2026-11-25, the user's "AI never creates aircraft": off the air
+            // path it came only past 600 s with 700 ore floating, so the armour and bio AIs most matches met never did).
             if (Have(UnitType.Airfield) == 0 && s.workshops >= 1 && w.time >= 300f &&
-                (path == 1 || (w.time >= 480f && theirs > 600f && aa < 0.3f) || (rich && w.time >= 600f)))
+                (path == 1 || (w.time >= 480f && theirs > 600f && aa < 0.3f) || w.time >= LateAirfield))
                 return UnitType.Airfield;
             if (Have(UnitType.Biolab) == 0 && w.time >= 240f && (path == 2 || (rich && w.time >= 540f)))
                 return UnitType.Biolab;

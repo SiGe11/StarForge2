@@ -332,7 +332,7 @@ namespace StarForge.World
             {
                 ShotsHit++;
                 float dmg = TacticalRules.PistolDamage * (1f + 0.15f * s.rank) * WeaponMul(s);
-                Damage(struck, struck.def.bodyRadius > 0f ? dmg : dmg * 0.4f, s.pos, s);
+                RoundStrikes(s, struck, struck.def.bodyRadius > 0f ? dmg : dmg * 0.4f);
             }
             Tracer(s, muzzle, end, stopped);
             SuppressAlong(s, muzzle, end);

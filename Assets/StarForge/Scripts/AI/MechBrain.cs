@@ -195,6 +195,7 @@ namespace StarForge.AI
                 var morale = w.MoraleOf(team);
                 if (morale.deserters.Count > 0) Verdict(m, morale);
             }
+            JudgeFriends(m, core);   // friendly fire: how freely his guns spend his side's men (MechBrain.Friends)
             Think(m, core);
         }
 
