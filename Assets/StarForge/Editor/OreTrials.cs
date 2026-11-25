@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
 
@@ -77,6 +78,19 @@ namespace StarForge.EditorTools
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
             return "OreTrials.Reach" + sb;
         }
+
+        /// <summary>What ore as cover does in real matches (play mode; reloads the scene per map): AI against AI on four
+        /// random maps at 8x, up to 12 game minutes each. Per match: strikes, bursts, chains, outcrops broken, ore lost
+        /// to fire against ore mined, and each side's units and Diggers lost in all and to bursts. Then MatchesReport.</summary>
+        public static string Matches()
+        {
+            if (!EditorApplication.isPlaying) return "not playing";
+            foreach (var old in Object.FindObjectsByType<OreMatchesTrial>(FindObjectsSortMode.None)) Object.Destroy(old.gameObject);
+            OreMatchesTrial.Last = null;
+            new GameObject("OreMatchesTrial").AddComponent<OreMatchesTrial>();
+            return "running; call OreTrials.MatchesReport in about eight minutes";
+        }
+        public static string MatchesReport() => OreMatchesTrial.Last ?? OreMatchesTrial.Progress;
 
         static string Stage<T>(string name) where T : BugTrial
         {
@@ -376,6 +390,92 @@ namespace StarForge.EditorTools
             sb.AppendLine($"  a full outcrop bursting beside a man on Hold: hp lost {string.Join(", ", lost)} (target: about the rule's figure, never a tenth of it)");
             ReleaseStatics();
             report = "OreTrials.Fire\n" + sb;
+        }
+    }
+
+    public sealed class OreMatchesTrial : MonoBehaviour
+    {
+        public static string Last, Progress = "no trial running";
+        public static int Maps = 4;
+        public static float Minutes = 12f;
+        readonly int[] lost = new int[2], diggersLost = new int[2];
+        bool held;
+        bool wasSpectate, wasMemory, wasSkip;
+        uint wasMap;
+
+        void OnEvent(GameEvent e)
+        {
+            if (e.kind != GameEventKind.Death || e.team > 1 || e.unit == null || e.unit.def.building) return;
+            lost[e.team]++;
+            if (e.unit.def.harvester) diggersLost[e.team]++;
+        }
+
+        void OnDestroy()
+        {
+            if (!held) return;
+            MatchSettings.mapSeed = wasMap; MatchSettings.spectate = wasSpectate; MatchSettings.aiMemory = wasMemory; MatchSettings.skipMenu = wasSkip;
+            Time.timeScale = 1f;
+        }
+
+        IEnumerator Start()
+        {
+            DontDestroyOnLoad(gameObject);
+            held = true;
+            wasMap = MatchSettings.mapSeed; wasSpectate = MatchSettings.spectate; wasMemory = MatchSettings.aiMemory; wasSkip = MatchSettings.skipMenu;
+            var rng = new System.Random(20261126);
+            var sb = new StringBuilder($"OreTrials.Matches: AI against AI at 8x, up to {Minutes:0} game minutes, {Maps} random maps\n");
+            int[] sumLost = new int[2], sumDig = new int[2], sumBurstKills = new int[2], sumBurstWorkers = new int[2];
+            int sumBursts = 0, sumStrikes = 0, sumBroken = 0, sumChains = 0; long sumChipped = 0, sumMined = 0; float sumMinutes = 0f;
+            for (int m = 0; m < Maps; m++)
+            {
+                uint mapSeed = (uint)rng.Next(1, int.MaxValue);
+                Progress = $"running: map {m + 1} of {Maps} ({mapSeed})";
+                MatchSettings.mapSeed = mapSeed;
+                MatchSettings.spectate = true;
+                MatchSettings.aiMemory = false;
+                MatchSettings.skipMenu = false;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+                yield return null; yield return null;
+                GameBootstrap boot = null;
+                for (int i = 0; i < 600 && (boot == null || GameWorld.Instance == null); i++) { yield return null; boot = GameBootstrap.Instance; }
+                if (boot == null) { sb.AppendLine($"  map {mapSeed}: no GameBootstrap after the reload"); continue; }
+                yield return new WaitForSecondsRealtime(1f);
+                if (boot.State != MatchState.Playing) boot.StartMatch();
+                yield return new WaitForSecondsRealtime(1f);
+                var world = GameWorld.Instance;
+                lost[0] = lost[1] = diggersLost[0] = diggersLost[1] = 0;
+                world.Event += OnEvent;
+                Time.timeScale = 8f;
+                float t0 = world.time;
+                while (world != null && ReferenceEquals(GameWorld.Instance, world) && world.time - t0 < Minutes * 60f && world.winner < 0)
+                {
+                    Progress = $"running: map {m + 1} of {Maps} ({mapSeed}), {(world.time - t0) / 60f:0.0} min";
+                    yield return null;
+                }
+                Time.timeScale = 1f;
+                if (world == null) { sb.AppendLine($"  map {mapSeed}: the world went away"); continue; }
+                world.Event -= OnEvent;
+                float mins = (world.time - t0) / 60f;
+                int mined = world.factions[0].oreMined + world.factions[1].oreMined;
+                sb.AppendLine($"  map {mapSeed}: {mins:0.0} min, winner {world.winner}; ore struck {world.OreStrikes}x, bursts {world.OreBursts} ({world.OreChains} set off by another), " +
+                              $"outcrops broken {world.OreBroken}, ore lost to fire {world.OreChipped} against {mined} mined; units lost {lost[0]}/{lost[1]} " +
+                              $"(to bursts {world.OreBurstKills[0]}/{world.OreBurstKills[1]}), Diggers and other workers lost {diggersLost[0]}/{diggersLost[1]} " +
+                              $"(to bursts {world.OreBurstWorkerKills[0]}/{world.OreBurstWorkerKills[1]}), burst harm {world.OreBurstHarm[0]:0}/{world.OreBurstHarm[1]:0} hp");
+                for (int t = 0; t < 2; t++)
+                {
+                    sumLost[t] += lost[t]; sumDig[t] += diggersLost[t];
+                    sumBurstKills[t] += world.OreBurstKills[t]; sumBurstWorkers[t] += world.OreBurstWorkerKills[t];
+                }
+                sumBursts += world.OreBursts; sumStrikes += world.OreStrikes; sumBroken += world.OreBroken; sumChains += world.OreChains;
+                sumChipped += world.OreChipped; sumMined += mined; sumMinutes += mins;
+            }
+            int allLost = sumLost[0] + sumLost[1], allDig = sumDig[0] + sumDig[1], burstKills = sumBurstKills[0] + sumBurstKills[1], burstWorkers = sumBurstWorkers[0] + sumBurstWorkers[1];
+            sb.AppendLine($"  in all ({sumMinutes:0} game minutes): ore struck {sumStrikes}x, bursts {sumBursts} ({sumChains} chained, {(sumMinutes > 0 ? sumBursts / sumMinutes : 0f):0.00} a minute), " +
+                          $"outcrops broken {sumBroken}, ore lost to fire {sumChipped} ({(sumMined > 0 ? 100.0 * sumChipped / sumMined : 0):0.0}% of what was mined); " +
+                          $"units killed by bursts {burstKills} of {allLost} lost ({(allLost > 0 ? 100f * burstKills / allLost : 0f):0.0}%), workers {burstWorkers} of {allDig} ({(allDig > 0 ? 100f * burstWorkers / allDig : 0f):0.0}%)");
+            Last = sb.ToString();
+            Debug.Log("[OreMatches] " + Last);
+            Destroy(gameObject);
         }
     }
 }

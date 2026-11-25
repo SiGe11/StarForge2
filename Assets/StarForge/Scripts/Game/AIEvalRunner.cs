@@ -415,6 +415,7 @@ namespace StarForge.Game
                       $"{(massingFrom >= 0f ? $"massing from {massingFrom:0}s (last needed {massedNeed:0}), massed waves {ai.Dbg.massedWaves} ({ai.Dbg.stalledWaves} on a stalled army){(ai.Dbg.firstMassedAt >= 0f ? $" (first at {ai.Dbg.firstMassedAt:0}s)" : "")}" : "never massing")}, waves called off {ai.Dbg.wavesCalledOff}, beaten {ai.Dbg.wavesBeaten} ({ai.Dbg.spentRetreats} spent, {ai.Dbg.massedBeaten} massed), reinforced by {ai.Dbg.reinforcements} groups ({(ai.Dbg.reinforcements > 0 ? ai.Dbg.reinforcedValue / ai.Dbg.reinforcements : 0f):0} each), sweeps {ai.Dbg.sweeps} (longest {ai.Dbg.sweepMsMax:0.0} ms); " +
                       $"AI Diggers lost {diggersLost} ({diggersToMech} by their Mech: {toMechSeen} with it seen in the last 4 s, from {(diggersToMech > 0 ? toMechRange / diggersToMech : 0f):0} m on average, {toMechAtHome} within 40 m of its start, {toMechNearThem} within 60 m of theirs, {toMechByFoundry} within 25 m of a Foundry of its own; their Mech {ModeShares(toMechMode)}; mining {toMechDoing[0]}, carrying {toMechDoing[1]}, walking {toMechDoing[2]}, building {toMechDoing[3]}{BuiltShares()}, other {toMechDoing[4]}){(noDiggersAt >= 0f ? $", none left from {noDiggersAt:0}s" : "")}, moved off guns {ai.Dbg.diggersMoved}, cleared {ai.Dbg.diggersCleared}; " +
                       $"APM {ai.BudgetBySite()}; " +
+                      $"ore: {OreLine()}; " +
                       $"morale: {MoraleLine()}");
             Debug.Log(line);
             gameLines.Add(line);   // the report file carries them: editor.sh shows 120 chars of the log's
@@ -434,6 +435,13 @@ namespace StarForge.Game
 
         /// <summary>Desertions this match (GameWorld.Morale): crises, soldiers who ran, and
         /// how many of them their own Mech went after and put down.</summary>
+        /// <summary>What the ore as cover did (World/GameWorld.Ore.cs): strikes, bursts and chains, outcrops broken, ore lost,
+        /// and the bursts' kills and harm on each side.</summary>
+        string OreLine() =>
+            $"struck {world.OreStrikes}, bursts {world.OreBursts} ({world.OreChains} set off by another), outcrops broken {world.OreBroken}, " +
+            $"{world.OreChipped} ore lost to them; burst kills AI {world.OreBurstKills[1]} ({world.OreBurstWorkerKills[1]} workers), " +
+            $"opponent {world.OreBurstKills[0]} ({world.OreBurstWorkerKills[0]} workers), harm {world.OreBurstHarm[1]:0}/{world.OreBurstHarm[0]:0}";
+
         string MoraleLine()
         {
             string Side(int t)

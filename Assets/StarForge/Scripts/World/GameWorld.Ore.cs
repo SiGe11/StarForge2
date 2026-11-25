@@ -43,6 +43,11 @@ namespace StarForge.World
 
         /// <summary>Counters for trials.</summary>
         public int OreStrikes, OreBursts, OreBroken, OreChipped;
+        /// <summary>What bursts did, by side (the evaluation line, OreTrials.Matches): units killed (Diggers of them, and every
+        /// worker), hit points dealt; bursts set off by another's burst; ore lost to strikes and bursts.</summary>
+        public readonly int[] OreBurstKills = new int[2], OreBurstWorkerKills = new int[2];
+        public readonly float[] OreBurstHarm = new float[2];
+        public int OreChains;
 
         readonly List<Unit> burstsDue = new List<Unit>(16);
         Unit oreBursting;
@@ -54,7 +59,9 @@ namespace StarForge.World
             OreNodes.Clear();
             burstsDue.Clear();
             oreBursting = null;
-            OreStrikes = OreBursts = OreBroken = OreChipped = 0;
+            OreStrikes = OreBursts = OreBroken = OreChipped = OreChains = 0;
+            OreBurstKills[0] = OreBurstKills[1] = OreBurstWorkerKills[0] = OreBurstWorkerKills[1] = 0;
+            OreBurstHarm[0] = OreBurstHarm[1] = 0f;
             foreach (var u in units)
                 if (u != null && u.Type == UnitType.Ore && !u.dying)
                 {
@@ -96,6 +103,7 @@ namespace StarForge.World
                                            : OreBurstChance * damage / 16f * (blast ? 2f : 1f) * brittle;
             if (node.oreBurstAt < 0f && time - node.oreBurstLast >= OreBurstRest && oreRng.F01() < chance)
             {
+                if (chainNear >= 0f) OreChains++;
                 node.oreBurstAt = time + oreRng.Range(OreBurstDelayMin, OreBurstDelayMax);
                 burstsDue.Add(node);
             }
@@ -157,7 +165,13 @@ namespace StarForge.World
                 if (!soldier) k *= e.def.building || e.def.Heavy ? 0.1f : 0.4f;
                 if (k <= 0.01f) continue;
                 // No one's: no kill to credit (the animals' way).
+                float hp0 = e.hp;
                 Damage(e, OreBurstDamage * k, c, null, true);
+                if (e.team < 2)
+                {
+                    OreBurstHarm[e.team] += Mathf.Max(0f, hp0 - Mathf.Max(0f, e.hp));
+                    if (e.dying) { OreBurstKills[e.team]++; if (e.def.harvester) OreBurstWorkerKills[e.team]++; }
+                }
                 if (!e.dying && k > 0.2f && e.def.IsMobile) Shove(e, e.pos - c, 3f * k);
             }
             Raise(new GameEvent { kind = GameEventKind.OreBurst, unit = node, type = UnitType.Ore, team = 2, pos = at, dir = Vector3.up, scale = 1f });
