@@ -19,6 +19,9 @@ namespace StarForge.EditorTools
     public static class MechDeathTrials
     {
         public static string Look() => Start(false);
+        /// <summary>The day staging with no captures (their read-back costs frames): the worst frame, where it fell and
+        /// the GC collections by then, so a hitch can be told from the trial's own.</summary>
+        public static string LookNoShots() { MechDeathLook.NoShots = true; return Start(false); }
 
         public static string LookNight()
         {
@@ -45,10 +48,10 @@ namespace StarForge.EditorTools
 
     public sealed class MechDeathLook : BugTrial
     {
-        public static bool Night;
-        bool night;
+        public static bool Night, NoShots;
+        bool night, noShots;
 
-        void Awake() => night = Night;
+        void Awake() { night = Night; noShots = NoShots; NoShots = false; }
 
         IEnumerator Start()
         {
@@ -116,6 +119,7 @@ namespace StarForge.EditorTools
                 float[] at = { 0.05f, 0.6f, 1.2f, coreAt - 0.12f, coreAt + 0.06f, coreAt + 0.4f, coreAt + 1.0f, coreAt + 2.2f, coreAt + 4.5f, coreAt + 12f, coreAt + 26f };
                 int peak = 0; string peakLine = "";
                 float worst = 0f, worstAt = 0f, sagMax = 0f, whineMax = 0f, floatMax = -9f, floatMin = 9f;
+                int gc0 = System.GC.CollectionCount(0), gcAtWorst = 0;
                 bool detonatedOnTime = false;
                 var warmLine = new StringBuilder();
                 int skipFrames = 0;
@@ -130,13 +134,14 @@ namespace StarForge.EditorTools
                         if (load > peak && fx != null) { peak = load; peakLine = fx.ParticleLoad(); }
                         // The frames after a capture carry its read-back and encode: not the death's cost.
                         if (skipFrames > 0) skipFrames--;
-                        else if (since < coreAt + 3f && Time.unscaledDeltaTime * 1000f > worst) { worst = Time.unscaledDeltaTime * 1000f; worstAt = since; }
+                        else if (since < coreAt + 3f && Time.unscaledDeltaTime * 1000f > worst) { worst = Time.unscaledDeltaTime * 1000f; worstAt = since; gcAtWorst = System.GC.CollectionCount(0) - gc0; }
                         if (w != null && !w.Detonated) sagMax = Mathf.Max(sagMax, standAt.y - w.transform.GetChild(0).position.y);
                         if (w != null && !w.Detonated && since > 0.6f) { float lo = w.LowestAboveGround(); floatMax = Mathf.Max(floatMax, lo); floatMin = Mathf.Min(floatMin, lo); }
                         if (w != null && w.Detonated && !detonatedOnTime) detonatedOnTime = Mathf.Abs(since - coreAt) < 0.25f;
                         whineMax = Mathf.Max(whineMax, AudioDirector.CoreWhinePitch);
                         yield return null;
                     }
+                    if (noShots) { warmLine.Append($"{names[k]} -; "); continue; }
                     // Read back at twice the Game view: the warm, bright pixels say whether fire shows (the fog's
                     // cooled memory greys it), and the frame is saved as it was read.
                     yield return new WaitForEndOfFrame();
@@ -158,7 +163,7 @@ namespace StarForge.EditorTools
                     var rp = w.ReactorPos;
                     sb.AppendLine($"the wreck's ground now: seen by the side {world.Visible(0, new Vector2(rp.x, rp.z))} (the fog lifts by Glare only on screen)");
                 }
-                sb.AppendLine($"worst Editor frame in the first {coreAt + 3f:0.0} s: {worst:0} ms at {worstAt:0.00} s");
+                sb.AppendLine($"worst Editor frame in the first {coreAt + 3f:0.0} s: {worst:0} ms at {worstAt:0.00} s (kill 0, core {coreAt:0.00}); gen-0 GCs by then {gcAtWorst}, in all {System.GC.CollectionCount(0) - gc0}{(noShots ? "; no captures" : "")}");
                 if (w != null)
                 {
                     float throw_ = 0f;

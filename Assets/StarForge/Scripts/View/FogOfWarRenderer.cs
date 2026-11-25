@@ -178,10 +178,15 @@ namespace StarForge.View
             for (int i = 0; i < R * R; i++)
             {
                 float target = seenTarget[i];
+                int tx = i % R, tz = i / R;
                 for (int gi = 0; gi < glareCount; gi++)
                 {
                     ref var gl = ref glares[gi];
-                    float dx = (i % R + 0.5f) * texel - gl.at.x, dz = (i / R + 0.5f) * texel - gl.at.y, rad = gl.radius;
+                    float rad = gl.radius;
+                    float dx = (tx + 0.5f) * texel - gl.at.x;
+                    if (dx > rad || dx < -rad) continue;   // a 22 m disc is a few hundred of the 16,384 texels
+                    float dz = (tz + 0.5f) * texel - gl.at.y;
+                    if (dz > rad || dz < -rad) continue;
                     float d2 = dx * dx + dz * dz;
                     if (d2 >= rad * rad) continue;
                     float fade = gl.strength * (now <= gl.full ? 1f : 1f - (now - gl.full) / Mathf.Max(0.01f, gl.until - gl.full));

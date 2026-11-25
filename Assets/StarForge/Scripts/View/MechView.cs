@@ -100,6 +100,8 @@ namespace StarForge.View
         public Transform Body => body;
         public MechCore Core => core;
         public bool Shown => shown && built;
+        /// <summary>The ground under it as of the last frame it lived: the kill digs its crater before the wreck is made.</summary>
+        float groundBefore = float.NaN;
         public Transform Torso => torso;
         public MechLocomotion Locomotion => loco;
         /// <summary>How far above its landing spot it still is while it comes down (metres).</summary>
@@ -329,9 +331,10 @@ namespace StarForge.View
                 handedOff = true;
                 // The wreck keeps the rigid banner: the cloth would go on swinging on a dead hull.
                 if (bannerCloth != null) { bannerCloth.Destroy(); bannerCloth = null; if (banner != null) banner.gameObject.SetActive(true); }
-                if (shown) MechWreck.Create(this, unit, body, legsRoot, torso, velocity);
+                if (shown) MechWreck.Create(this, unit, body, legsRoot, torso, velocity, groundBefore);
                 return;
             }
+            groundBefore = GroundAt(transform.position);
 
             float dt = Time.deltaTime;
             if (dt > 1e-4f) velocity = Vector3.Lerp(velocity, (transform.position - lastPos) / dt, 0.4f);

@@ -101,15 +101,15 @@ namespace StarForge.View
         static readonly int FlashId = Shader.PropertyToID("_FlashColor");
         static PhysicsMaterial heavyMat;
 
-        public static void Create(MechView view, Unit unit, Transform body, Transform legs, Transform torso, Vector3 velocity)
+        public static void Create(MechView view, Unit unit, Transform body, Transform legs, Transform torso, Vector3 velocity, float groundBefore)
         {
             if (body == null) return;
             var go = new GameObject("Mech Wreck");
             var w = go.AddComponent<MechWreck>();
-            w.Build(view, unit, body, legs, torso, velocity);
+            w.Build(view, unit, body, legs, torso, velocity, groundBefore);
         }
 
-        void Build(MechView view, Unit unit, Transform body, Transform legs, Transform torsoT, Vector3 velocity)
+        void Build(MechView view, Unit unit, Transform body, Transform legs, Transform torsoT, Vector3 velocity, float groundBefore)
         {
             team = unit.team;
             unitId = unit.id;
@@ -125,8 +125,11 @@ namespace StarForge.View
             rot = unit.transform.rotation;
             // GameWorld.Kill has dug the blast's crater by now (before MechView hands the body over): the hull
             // stands on ground that is gone, so it slumps into the hole (the feet's rest heights below are
-            // taken over the crater, so they measure only the knees' fold).
-            craterDrop = Mathf.Clamp(origin.y - map.HeightAt(unit.pos), 0f, 2f) * 0.7f;
+            // taken over the crater, so they measure only the knees' fold). Measured from the ground it lived
+            // on the frame before (not the NavMesh, which craters never move: an old bowl or no new crater at
+            // all, beside a structure, read as a drop).
+            float before = float.IsNaN(groundBefore) ? map.HeightAt(unit.pos) : groundBefore;
+            craterDrop = Mathf.Clamp(before - map.HeightAt(unit.pos), 0f, 2f) * 0.7f;
             k = new Vector3(unit.killDir.x, 0f, unit.killDir.y);
             if (k.sqrMagnitude < 1e-4f) k = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
             k.Normalize();

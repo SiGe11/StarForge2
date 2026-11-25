@@ -460,10 +460,11 @@ namespace StarForge.View
                 Emit(sparks, e.pos + Vector3.up * 1.5f, (Random.onUnitSphere + Vector3.up * 0.8f) * Random.Range(6f, 16f), 0.24f, Random.Range(0.4f, 0.9f), new Color(1f, 0.75f, 0.4f));
             ShakeFrom(e.pos, 0.5f);
             dyingMechs.Add(new DyingMech { id = e.unit.id, born = Time.time, pos = e.pos });
+            // The death's own ground only, for the death's own seconds: a lit disc round it reads as ground in
+            // sight while the enemies on it stay hidden (a burn-time glare, 0.6 over 22 m to 36 s, was dropped:
+            // it showed no more fire than the fog's memory did, 113 warm pixels against 104).
             float core = Time.time + MechWreck.CoreAt(e.unit.id);
-            FogOfWarRenderer.Glare(e.pos, 30f, core + 6f, core + 10f);
-            // Then, weaker and closer, while the wreck burns: the fire and its column stay a landmark.
-            FogOfWarRenderer.Glare(e.pos, 22f, core + 30f, core + 36f, 0.6f);
+            FogOfWarRenderer.Glare(e.pos, 22f, core + 5f, core + 8f);
         }
 
         void DyingMechs(float dt, Vector3 wind)
@@ -621,8 +622,8 @@ namespace StarForge.View
                           dir * Random.Range(1.6f, 3f) + Vector3.up * Random.Range(1.2f, 2f), Random.Range(8f, 11f), Random.Range(8f, 11f),
                           new Color(shade, shade * 0.96f, shade * 0.92f, 0.75f), Random.Range(0f, 360f));
             }
-            // A wall of dust rolling out over dry ground (in water the explosion bursts the water itself).
-            if (world.Map.WaterDepth(new Vector2(g.x, g.z)) <= 0.1f)
+            // A wall of dust rolling out over dry ground (in water the explosion bursts the water itself, past 0.25 m).
+            if (world.Map.WaterDepth(new Vector2(g.x, g.z)) <= 0.25f)
             {
                 var gr = GroundAt(g);
                 if (gr.dustAmount > 0.1f)
