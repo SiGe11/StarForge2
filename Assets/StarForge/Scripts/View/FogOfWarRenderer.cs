@@ -41,12 +41,30 @@ namespace StarForge.View
         [System.NonSerialized] int[] tap0, tap1, texLo, texHi;
         [System.NonSerialized] float[] tapW;
 
+        // A death the player saw keeps its ground in sight a while (presentation only): a Mech that dies alone
+        // takes its own sight with it, and its throes, core and fire were drawn under the fog's cooled memory.
+        // Only the ground's darkening is lifted, never a unit (enemies hide by their own visibility), and only
+        // over ground the side has explored.
+        struct GlareSpot { public Vector2 at; public float radius, strength, born, full, until; }
+        static readonly GlareSpot[] glares = new GlareSpot[4];
+        static int glareCount;
+        /// <summary>Hold the fog off the ground within <paramref name="radius"/> of <paramref name="at"/> until
+        /// <paramref name="full"/> (match clock, Time.time), fading out by <paramref name="until"/>.</summary>
+        public static void Glare(Vector3 at, float radius, float full, float until, float strength = 1f)
+        {
+            if (glareCount == glares.Length) { System.Array.Copy(glares, 1, glares, 0, glares.Length - 1); glareCount--; }
+            glares[glareCount++] = new GlareSpot { at = new Vector2(at.x, at.z), radius = radius, strength = strength, born = Time.time, full = full, until = until };
+        }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ClearGlares() => glareCount = 0;
+
         static readonly int FogTexId = Shader.PropertyToID("_SF_FogTex");
         static readonly int ParamsId = Shader.PropertyToID("_SF_FogParams");
 
         void Awake()
         {
             if (world == null) world = FindAnyObjectByType<GameWorld>();
+            glareCount = 0;   // a rematch reloads the scene with the clock running on
             tex = new Texture2D(R, R, TextureFormat.RGBA32, false, true)
             {
                 wrapMode = TextureWrapMode.Clamp,
@@ -154,9 +172,22 @@ namespace StarForge.View
             float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 7f);
             UpdateTargets();
             bool changed = !uploaded;
+            float now = Time.time, texel = world.MapSize / R;
+            for (int gi = glareCount - 1; gi >= 0; gi--)
+                if (now >= glares[gi].until || now < glares[gi].born) glares[gi] = glares[--glareCount];
             for (int i = 0; i < R * R; i++)
             {
-                seen[i] = Mathf.Lerp(seen[i], seenTarget[i], k);
+                float target = seenTarget[i];
+                for (int gi = 0; gi < glareCount; gi++)
+                {
+                    ref var gl = ref glares[gi];
+                    float dx = (i % R + 0.5f) * texel - gl.at.x, dz = (i / R + 0.5f) * texel - gl.at.y, rad = gl.radius;
+                    float d2 = dx * dx + dz * dz;
+                    if (d2 >= rad * rad) continue;
+                    float fade = gl.strength * (now <= gl.full ? 1f : 1f - (now - gl.full) / Mathf.Max(0.01f, gl.until - gl.full));
+                    target = Mathf.Max(target, Mathf.Min(knownTarget[i], fade * Mathf.Clamp01(1.6f * (1f - Mathf.Sqrt(d2) / rad))));
+                }
+                seen[i] = Mathf.Lerp(seen[i], target, k);
                 known[i] = Mathf.Lerp(known[i], knownTarget[i], k);
                 byte r = (byte)(seen[i] * 255f), g = (byte)(known[i] * 255f);
                 if (r == pixels[i].r && g == pixels[i].g) continue;

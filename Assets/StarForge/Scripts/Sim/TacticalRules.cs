@@ -222,6 +222,23 @@ namespace StarForge.Sim
         /// <summary>The Mech against armour (2026-11-24, the user's "a little of both"): its guns x1.15 on heavy targets
         /// that are not structures (the enemy Mech too), its frame hull x1.10; a bare Mech fell to 5.3 Maulers (target 6-7).</summary>
         public const float MechVsArmour = 1.15f, MechHullMul = 1.10f;
+        /// <summary>The Mech a bit stronger again (2026-11-25, the user's "a bit more stronger"): frame hull only, since
+        /// the scale round cut damage harder than hull on purpose (squads are not erased); shields, nanites and the bay's
+        /// rates as they were. LegacyMechHull keeps fb3's 1.10 and the worth measured with it, LegacyMechArmour the 1.0 before.
+        /// MechDuel, twelve bare designs, the ore round's map: 6.4 Maulers / 10.1 Troopers at 1.10, 7.4 / 12.8 at 1.45.</summary>
+        public const float MechHullMulNew = 1.45f;
+        public static bool LegacyMechHull;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetMechHull() => LegacyMechHull = false;
+        public static float MechHullMulNow => LegacyMechArmour ? 1f : LegacyMechHull ? MechHullMul : MechHullMulNew;
+        /// <summary>A bare Mech's army worth: 150 x the Maulers that kill one (MechDuel, twelve designs, the bracket's
+        /// mean). Defs.ArmyValue(Mech) and everything weighing a Mech as army read it; re-derive it when the duel moves.</summary>
+        public static float MechArmyValue => LegacyMechHull || LegacyMechArmour ? 950f : MechArmyValueNew;
+        public const float MechArmyValueNew = 1110f;   // 7.4 Maulers
+        /// <summary>The Troopers' side of it: what breaks a Mech built to kill armour (Commander.MechNeed's floor), 0.88 of
+        /// the Trooper mean x 50 (450 at 10.2).</summary>
+        public static float MechTrooperWorth => LegacyMechHull || LegacyMechArmour ? 450f : MechTrooperWorthNew;
+        public const float MechTrooperWorthNew = 560f;   // 0.88 x 12.8 Troopers
 
         /// <summary>Phase 8's balance: creatures' hull under the new combat; a tank's machine gun by type (the Aegis
         /// and Ironclad won 12 of 16 duels with it at full weight).</summary>

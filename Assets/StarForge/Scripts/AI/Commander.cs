@@ -90,10 +90,12 @@ namespace StarForge.AI
         /// one built to burn infantry -- what it builds leans that way once it has seen the
         /// guns (Plan) -- scaled by the health it was last seen with (a health bar is there for
         /// anyone to read), and roughly halved when its own Mech, fit, goes in too. (1,750-3,150
-        /// before MechParts.HullScale/GunScale, when a bare Mech took 35-40 Troopers or 21 Maulers.)</summary>
+        /// before MechParts.HullScale/GunScale, when a bare Mech took 35-40 Troopers or 21 Maulers;
+        /// 560-1,110 since the 2026-11-25 hull, 12.8 Troopers / 7.4 Maulers: TacticalRules.MechTrooperWorth
+        /// and MechArmyValue, re-derived from the duel.)</summary>
         float MechNeed(Snapshot s)
         {
-            float worth = Mathf.Lerp(450f, 950f, s.eMechDesignKnown ? s.eMechAntiLight : 0.5f);
+            float worth = Mathf.Lerp(TacticalRules.MechTrooperWorth, Defs.ArmyValue(UnitType.Mech), s.eMechDesignKnown ? s.eMechAntiLight : 0.5f);
             return worth * Mathf.Lerp(0.3f, 1f, s.eMechHpFrac) * (s.mechAlive && s.mechHpFrac > 0.6f ? 0.55f : 1f);
         }
 

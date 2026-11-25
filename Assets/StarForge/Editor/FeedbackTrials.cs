@@ -30,9 +30,9 @@ namespace StarForge.EditorTools
         }
 
         static string Switches() =>
-            $"LegacyRounds={TacticalRules.LegacyRounds} LegacySmoke={TacticalRules.LegacySmoke} LegacyAir={TacticalRules.LegacyAir} LegacyMechPower={TacticalRules.LegacyMechPower} LegacyMechSensors={TacticalRules.LegacyMechSensors} LegacyMechReach={TacticalRules.LegacyMechReach} LegacyMechArmour={TacticalRules.LegacyMechArmour}";
+            $"LegacyRounds={TacticalRules.LegacyRounds} LegacySmoke={TacticalRules.LegacySmoke} LegacyAir={TacticalRules.LegacyAir} LegacyMechPower={TacticalRules.LegacyMechPower} LegacyMechSensors={TacticalRules.LegacyMechSensors} LegacyMechReach={TacticalRules.LegacyMechReach} LegacyMechArmour={TacticalRules.LegacyMechArmour} LegacyMechHull={TacticalRules.LegacyMechHull}";
 
-        static void MechAll(bool old) { TacticalRules.LegacyMechPower = TacticalRules.LegacyMechSensors = TacticalRules.LegacyMechReach = TacticalRules.LegacyMechArmour = old; }
+        static void MechAll(bool old) { TacticalRules.LegacyMechPower = TacticalRules.LegacyMechSensors = TacticalRules.LegacyMechReach = TacticalRules.LegacyMechArmour = TacticalRules.LegacyMechHull = old; }
 
         /// <summary>Every switch to the old rules (until the next play entry), or back to the new.</summary>
         public static string AllOld() { TacticalRules.LegacyRounds = TacticalRules.LegacySmoke = TacticalRules.LegacyAir = true; MechAll(true); return Switches(); }
@@ -47,6 +47,11 @@ namespace StarForge.EditorTools
         public static string MechDuelNew() { MechAll(false); return MechDuel.RunBaseFreshAll() + " | " + Switches(); }
         /// <summary>Power and sensors new, reach old: what the reach alone is worth (read with MechDuelNew).</summary>
         public static string MechDuelNoReach() { MechAll(false); TacticalRules.LegacyMechReach = true; return MechDuel.RunBaseFreshAll() + " | " + Switches(); }
+        /// <summary>Everything new but the 2026-11-25 hull (fb3's 1.10): today's baseline for MechDuelNew.</summary>
+        public static string MechDuelOldHull() { MechAll(false); TacticalRules.LegacyMechHull = true; return MechDuel.RunBaseFreshAll() + " | " + Switches(); }
+        /// <summary>Maulers only (half the time), for tuning MechHullMulNew: old hull, then new.</summary>
+        public static string MechDuelOldHullMaulers() { MechAll(false); TacticalRules.LegacyMechHull = true; return MechDuel.RunBaseFreshAllMaulers() + " | " + Switches(); }
+        public static string MechDuelNewMaulers() { MechAll(false); return MechDuel.RunBaseFreshAllMaulers() + " | " + Switches(); }
         /// <summary>Everything new but the armour tune (fb2's Mech: 5.3 Maulers / 10.3 Troopers on 2026-11-23).</summary>
         public static string MechDuelNoArmour() { MechAll(false); TacticalRules.LegacyMechArmour = true; return MechDuel.RunBaseFreshAll() + " | " + Switches(); }
         /// <summary>The Mech's sensors, old senses against new: riflemen 28 m off lying down, in smoke and standing (the
@@ -84,7 +89,7 @@ namespace StarForge.EditorTools
         protected override void OnDestroy()
         {
             TacticalRules.LegacyRounds = TacticalRules.LegacySmoke = TacticalRules.LegacyAir = false;
-            TacticalRules.LegacyMechPower = TacticalRules.LegacyMechSensors = TacticalRules.LegacyMechReach = TacticalRules.LegacyMechArmour = false;
+            TacticalRules.LegacyMechPower = TacticalRules.LegacyMechSensors = TacticalRules.LegacyMechReach = TacticalRules.LegacyMechArmour = TacticalRules.LegacyMechHull = false;
             base.OnDestroy();
         }
     }

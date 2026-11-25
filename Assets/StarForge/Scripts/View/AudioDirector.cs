@@ -135,8 +135,17 @@ namespace StarForge.View
         // The Mechs: their reactor hum, the flamer's roar, sounds held back a moment.
         AudioSource humSrc, flamerSrc;
         float humNear, flamerNear;
-        struct Pending { public float at; public Vector3 pos; public AudioClip clip; public float volume; }
+        struct Pending { public float at; public Vector3 pos; public AudioClip clip; public float volume, pitch; }
         readonly List<Pending> pending = new List<Pending>(8);
+        // A dying Mech's reactor running away: the hum pitched up into a scream until the core goes (MechWreck's beats).
+        AudioSource coreSrc;
+        float coreFrom = -1f, coreTo = -1f;
+        Vector3 corePos;
+        /// <summary>For trials (MechDeathLook): queued sounds played so far, and the reactor scream's pitch now (0 silent).</summary>
+        public static int LaterPlayed;
+        public static float CoreWhinePitch { get; private set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetDeathCounts() { LaterPlayed = 0; CoreWhinePitch = 0f; }
 
         void Awake()
         {
@@ -162,6 +171,7 @@ namespace StarForge.View
                 tanks[i] = new TankVoice { engine = Loop(bank.engineHeavy), tracks = Loop(bank.engineTracks) };
             hoverSrc = Loop(bank.engineHover);
             humSrc = Loop(bank.mechHum);
+            coreSrc = Loop(bank.mechHum);
             flamerSrc = Loop(bank.mechFlamer);
             birdSrc = gameObject.AddComponent<AudioSource>();
             birdSrc.playOnAwake = false;
@@ -377,7 +387,8 @@ namespace StarForge.View
                     PlayAt(e.pos, bank.crystal, 0.7f, 0.12f, crystal);
                     break;
                 case GameEventKind.Death:
-                    if (!Seen(e.pos)) return;
+                    // A Mech staged by its wreck (shown at its fall: the spotted flag outlives the fog cell) plays.
+                    if (!Seen(e.pos) && !(e.type == UnitType.Mech && MechWreck.Staged(e.unit))) return;
                     Heat(e.pos, 0.4f);
                     QuietBirds(e.pos);
                     if (e.type == UnitType.Ore) { PlayAt(e.pos, bank.crystal, 0.6f, 0.1f); PlayAt(e.pos, crystal, 0.35f, 0.1f); }
@@ -390,10 +401,14 @@ namespace StarForge.View
                     else if (e.unit != null && e.unit.def.organic) { PlayAt(e.pos, bank.stomp, 0.3f, 0.1f); PlayAt(e.pos, bank.thud, 0.2f, 0.1f); }
                     else if (e.type == UnitType.Mech)
                     {
-                        // The reactor: the loudest thing in a match.
-                        PlayAt(e.pos, bank.blastBig != null && bank.blastBig.Length > 0 ? bank.blastBig : bank.bigBoom, 1f, 0.2f, bigBoom);
-                        PlayAt(e.pos, bank.rumble, 0.9f, 0.2f);
-                        PlayAt(e.pos, bank.mechLand, 0.7f, 0.2f);
+                        if (MechWreck.Staged(e.unit)) MechDeathSounds(e);
+                        else
+                        {
+                            // The reactor: the loudest thing in a match.
+                            PlayAt(e.pos, bank.blastBig != null && bank.blastBig.Length > 0 ? bank.blastBig : bank.bigBoom, 1f, 0.2f, bigBoom);
+                            PlayAt(e.pos, bank.rumble, 0.9f, 0.2f);
+                            PlayAt(e.pos, bank.mechLand, 0.7f, 0.2f);
+                        }
                     }
                     else if (e.unit != null && e.unit.def.building)
                     {
@@ -480,7 +495,47 @@ namespace StarForge.View
 
         void PlayAt(Vector3 pos, AudioClip clip, float volume, float minGap) => PlayAt(pos, clip, volume, minGap, (object)clip);
 
-        void PlayAt(Vector3 pos, AudioClip clip, float volume, float minGap, object key)
+        /// <summary>A Mech's death as MechWreck and FXDirector stage it (the same beats, from its id): the breach, the
+        /// reactor running away into a scream with a crack at each cook-off, then the core -- the deepest boom of the
+        /// match, its rolling tail, the wreck coming down -- and the ammunition still going. Queued now, played by the clock.</summary>
+        void MechDeathSounds(GameEvent e)
+        {
+            int id = e.unit.id;
+            float now = Time.time, core = MechWreck.CoreAt(id);
+            PlayAt(e.pos, Take(bank.blast, bank.boom) ?? boom, 0.9f, 0f);
+            PlayAt(e.pos, bank.hitMetal, 0.6f, 0f);
+            coreFrom = now; coreTo = now + core; corePos = e.pos;
+            for (int k = 0; k < MechWreck.CookOffs; k++) Later(now + MechWreck.CookOffAt(id, k), e.pos, Take(bank.boom, bank.blast) ?? boom, 0.55f, 0f);
+            Later(now + core, e.pos, Take(bank.blastBig, bank.bigBoom) ?? bigBoom, 1f, 0.78f);
+            Later(now + core + 0.03f, e.pos, Take(bank.bigBoom, bank.blastBig) ?? bigBoom, 0.9f, 0.62f);
+            Later(now + core + 0.15f, e.pos, Take(bank.rumble, null), 1f, 0.75f);
+            Later(now + core + 1.0f, e.pos, Take(bank.rumble, null), 0.75f, 0.58f);
+            Later(now + core + 1.6f, e.pos, bank.mechLand, 0.75f, 0.85f);
+            Later(now + core + 2.1f, e.pos, Take(bank.crush, bank.thud), 0.6f, 0f);
+            for (int k = 0; k < MechWreck.Afters; k++) Later(now + MechWreck.AfterAt(id, k), e.pos, Take(bank.blast, bank.boom) ?? boom, 0.5f, 0f);
+        }
+
+        static AudioClip Take(AudioClip[] a, AudioClip[] b) =>
+            a != null && a.Length > 0 ? a[Random.Range(0, a.Length)] : b != null && b.Length > 0 ? b[Random.Range(0, b.Length)] : null;
+
+        void Later(float at, Vector3 pos, AudioClip clip, float volume, float pitch)
+        {
+            if (clip != null && pending.Count < 48) pending.Add(new Pending { at = at, pos = pos, clip = clip, volume = volume, pitch = pitch });
+        }
+
+        /// <summary>The dying reactor's scream, rising until the core goes, cut as it does.</summary>
+        void CoreWhine(float dt, bool paused)
+        {
+            if (coreSrc == null) return;
+            float now = Time.time;
+            if (paused || coreFrom < 0f || now < coreFrom || now >= coreTo) { Fade(coreSrc, 0f, dt, 12f); CoreWhinePitch = 0f; return; }
+            float x = (now - coreFrom) / Mathf.Max(0.1f, coreTo - coreFrom);
+            coreSrc.pitch = Mathf.Lerp(0.9f, 2.7f, x * x);
+            coreSrc.volume = (0.3f + 0.7f * x) * Attenuation(corePos) * masterVolume;
+            CoreWhinePitch = coreSrc.pitch;
+        }
+
+        void PlayAt(Vector3 pos, AudioClip clip, float volume, float minGap, object key, float pitch = 0f)
         {
             if (clip == null || rig == null || rig.cam == null) return;
             if (lastPlayed.TryGetValue(key, out float t) && Time.unscaledTime - t < minGap) return;
@@ -491,7 +546,7 @@ namespace StarForge.View
             var s = FreeVoice();
             s.clip = clip;
             s.volume = volume * att * masterVolume;
-            s.pitch = Random.Range(0.92f, 1.08f);
+            s.pitch = pitch > 0f ? pitch * Random.Range(0.97f, 1.03f) : Random.Range(0.92f, 1.08f);
             s.panStereo = Mathf.Clamp((vp.x - 0.5f) * 1.4f, -0.9f, 0.9f);
             s.Play();
         }
@@ -584,7 +639,8 @@ namespace StarForge.View
             Fade(humSrc, (paused ? 0f : 0.22f * Mathf.Clamp01(humNear)) * masterVolume, dt, 2f);
             Fade(flamerSrc, (paused ? 0f : 0.5f * Mathf.Clamp01(flamerNear)) * masterVolume, dt, 6f);
             for (int i = pending.Count - 1; i >= 0; i--)
-                if (Time.time >= pending[i].at) { PlayAt(pending[i].pos, pending[i].clip, pending[i].volume, 0f); pending.RemoveAt(i); }
+                if (Time.time >= pending[i].at) { var p = pending[i]; PlayAt(p.pos, p.clip, p.volume, 0f, (object)p.clip, p.pitch); pending.RemoveAt(i); LaterPlayed++; }
+            CoreWhine(dt, paused);
             Birds();
             Mining();
             Music(dt);

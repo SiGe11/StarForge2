@@ -1153,9 +1153,9 @@ namespace StarForge.AI
             if (best == null) return false;
             target = best.pos;
             float mechPower = m.mech.EffectiveHp * m.mech.Dps(true) * 0.001f;
-            // Their Mech at about five Maulers' worth (six or seven kill a bare one in the duels;
+            // Their Mech at about 0.79 of the Maulers that kill a bare one in the duels (750 at 950;
             // 2,500 when it took twenty-one).
-            float us = myArmy + mechPower * 0.5f, them = theirArmy + (w.MechOf(1 - team) != null ? 750f : 0f);
+            float us = myArmy + mechPower * 0.5f, them = theirArmy + (w.MechOf(1 - team) != null ? Defs.ArmyValue(UnitType.Mech) * (750f / 950f) : 0f);
             bool away = theirs != null && (theirs.Value - Foe).magnitude > 70f;
             if (away && us > them * 0.5f)
             {

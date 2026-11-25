@@ -697,7 +697,8 @@ namespace StarForge.View
                     else ImpactSparks(e.pos, e.team, e.projectileKind);
                     break;
                 case GameEventKind.Death:
-                    if (!Seen(e.pos) && !(e.unit != null && e.unit.everSeenByPlayer && e.unit.def.building)) return;
+                    if (!Seen(e.pos) && !(e.unit != null && e.unit.everSeenByPlayer && e.unit.def.building)
+                        && !(e.type == UnitType.Mech && MechWreck.Staged(e.unit))) return;
                     if (e.type == UnitType.Boulder) RockSmash(e.pos, e.scale, e.dir);
                     else if (e.type == UnitType.Ore) CrystalShatter(e.pos);
                     else if (e.type == UnitType.Trooper || IsInfantry(e.type)) TrooperDown(e);

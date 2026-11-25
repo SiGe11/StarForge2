@@ -14,7 +14,12 @@
 //              ripple through the grass; the camera feels the heavy ones
 //   the rest   engine haze from the stacks, a grav skirt's downwash, the shield
 //              flaring where it is hit, welding arcs while the bay repairs it, smoke and
-//              then fire from a badly hurt one, and a wreck that burns for half a minute
+//              then fire from a badly hurt one
+//   the death  staged over seconds with MechWreck: the reactor breached, the hull dying on
+//              its feet (arcs, venting gel, sparks, the core's glow swelling blue-white, a
+//              cook-off at each lurch), then the core: the biggest blast of the match, a
+//              column of fire into a spreading cap of smoke, a wall of dust, metal raining
+//              down, and a wreck that burns for forty seconds with ammunition still going
 using System.Collections.Generic;
 using UnityEngine;
 using StarForge.Game;
@@ -32,6 +37,18 @@ namespace StarForge.View
         /// <summary>For trials: particles alive now in the systems the guns draw on.</summary>
         public string GunParticles() => $"trail {trail.particleCount}, flames {flames.particleCount}, fire {fire.particleCount}, smoke {smoke.particleCount}, sparks {sparks.particleCount}";
         public int GunParticleCount => trail.particleCount + flames.particleCount + fire.particleCount + smoke.particleCount + sparks.particleCount;
+        /// <summary>For trials: flame tongues and smoke puffs alive now.</summary>
+        public int FlameCount => flames.particleCount;
+        public int SmokeCount => smoke.particleCount;
+        /// <summary>For trials: every system's particles alive now against its cap, and the flash slots lit.</summary>
+        public string ParticleLoad()
+        {
+            int lit = 0;
+            for (int i = 0; i < flashes.Length; i++) if (flashes[i].light.enabled) lit++;
+            return $"fire {fire.particleCount}/1400, smoke {smoke.particleCount}/900, trail {trail.particleCount}/2000, flames {flames.particleCount}/1400, " +
+                   $"sparks {sparks.particleCount}/1600, glow {glow.particleCount}/600, embers {embers.particleCount}/900, blast {(blast != null ? blast.particleCount : 0)}/400, " +
+                   $"debris {(debris != null ? debris.particleCount : 0)}, flashes {lit}/{FlashesNow}, beams {beams.Count}";
+        }
         static readonly string[] Stacks = { "StackR", "StackL" }, Jets = { "JetFR", "JetFL", "JetBR", "JetBL" };
         struct Beacon { public Vector3 at; public float born, until; public int team; }
         readonly List<Beacon> beacons = new List<Beacon>(2);
@@ -404,20 +421,240 @@ namespace StarForge.View
             for (int i = beacons.Count - 1; i >= 0; i--) if (beacons[i].team == e.team) beacons.RemoveAt(i);
         }
 
+        // ------------------------------------------------------------ the death
+        // The killing blow breaches the reactor: a burst where the simulation's blast is, light
+        // on the air. While the wreck dies on its feet (MechWreck) arcs crawl over the hull,
+        // burning gel vents in jets, sparks fountain and the core's glow swells blue-white,
+        // with a cook-off at each of its lurches; at CoreAt the core goes. The beats are the
+        // wreck's (from the unit's id), so the lurches and the bursts land together.
+        struct DyingMech { public int id; public float born, lightT, glowT; public Vector3 pos; public int cooks, afters; public bool core; }
+        readonly List<DyingMech> dyingMechs = new List<DyingMech>(2);
+        /// <summary>For trials: core blasts shown since the director woke (MechDeathLook).</summary>
+        public static int CoreBlasts;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetDeathCount() => CoreBlasts = 0;
+
         void MechDeath(GameEvent e)
         {
-            // The reactor: the biggest thing that happens on the field short of a
-            // structure going up, and a chain of blasts as the ammunition cooks off.
-            Explosion(e.pos, 3.0f, true, pressure: 1.6f);
-            Flash(e.pos + Vector3.up * 3f, new Color(0.7f, 0.85f, 1f), 22f, 36f, 0.5f);
-            Emit(glow, e.pos + Vector3.up * 3f, Vector3.zero, 18f, 0.3f, new Color(0.75f, 0.88f, 1f));
-            for (int i = 0; i < 5; i++)
+            if (!MechWreck.Staged(e.unit))
             {
-                Vector3 off = Random.insideUnitSphere * 3.5f;
-                off.y = Mathf.Abs(off.y) + 1f;
-                blasts.Add(new Blast { t = Time.time + Random.Range(0.3f, 2.6f), pos = e.pos + off, scale = Random.Range(0.8f, 1.5f) });
+                // No wreck stages it (it fell where the player did not see it): all of it at once.
+                Explosion(e.pos, 3.0f, true, pressure: 1.6f);
+                Flash(e.pos + Vector3.up * 3f, new Color(0.7f, 0.85f, 1f), 22f, 36f, 0.5f);
+                Emit(glow, e.pos + Vector3.up * 3f, Vector3.zero, 18f, 0.3f, new Color(0.75f, 0.88f, 1f));
+                for (int i = 0; i < 5; i++)
+                {
+                    Vector3 off = Random.insideUnitSphere * 3.5f;
+                    off.y = Mathf.Abs(off.y) + 1f;
+                    blasts.Add(new Blast { t = Time.time + Random.Range(0.3f, 2.6f), pos = e.pos + off, scale = Random.Range(0.8f, 1.5f) });
+                }
+                ShakeFrom(e.pos, 0.7f);
+                return;
             }
-            ShakeFrom(e.pos, 0.7f);
+            // The breach: the simulation's blast (what it did to those standing round it), with a
+            // weak shove of air; the strong one is the core's.
+            Explosion(e.pos, 2.0f, false, pressure: 0.6f);
+            Flash(e.pos + Vector3.up * 3f, new Color(0.7f, 0.85f, 1f), 14f, 26f, 0.35f);
+            Emit(glow, e.pos + Vector3.up * 3f, Vector3.zero, 12f, 0.2f, new Color(0.75f, 0.88f, 1f));
+            for (int i = 0; i < 40; i++)
+                Emit(sparks, e.pos + Vector3.up * 1.5f, (Random.onUnitSphere + Vector3.up * 0.8f) * Random.Range(6f, 16f), 0.24f, Random.Range(0.4f, 0.9f), new Color(1f, 0.75f, 0.4f));
+            ShakeFrom(e.pos, 0.5f);
+            dyingMechs.Add(new DyingMech { id = e.unit.id, born = Time.time, pos = e.pos });
+            float core = Time.time + MechWreck.CoreAt(e.unit.id);
+            FogOfWarRenderer.Glare(e.pos, 30f, core + 6f, core + 10f);
+            // Then, weaker and closer, while the wreck burns: the fire and its column stay a landmark.
+            FogOfWarRenderer.Glare(e.pos, 22f, core + 30f, core + 36f, 0.6f);
+        }
+
+        void DyingMechs(float dt, Vector3 wind)
+        {
+            if (dyingMechs.Count == 0) return;
+            float now = Time.time, step = Mathf.Min(dt, 0.1f);
+            for (int i = dyingMechs.Count - 1; i >= 0; i--)
+            {
+                var d = dyingMechs[i];
+                float t = now - d.born;
+                // Time gone back (a new match in this scene) or long over.
+                if (t < 0f || t > 20f) { dyingMechs.RemoveAt(i); continue; }
+                MechWreck w = null;
+                foreach (var a in MechWreck.Active) if (a != null && a.unitId == d.id) { w = a; break; }
+                Vector3 r = w != null ? w.ReactorPos : d.pos;
+                // Seen at its fall, it plays to the end (and FogOfWarRenderer.Glare keeps its ground in sight):
+                // a Mech that dies alone takes its own sight with it, and judged by the fog each frame the throes
+                // and the core went unseen.
+                if (!d.core)
+                {
+                    float coreAt = MechWreck.CoreAt(d.id);
+                    for (; d.cooks < MechWreck.CookOffs && t >= MechWreck.CookOffAt(d.id, d.cooks); d.cooks++)
+                        CookOff(w, r, 1f);
+                    // Paused, nothing moves (a glow a frame piled up at the reactor); far from the camera the throes
+                    // are not drawn (the core is, as any blast).
+                    if (step > 0f && (rig == null || new Vector2(r.x - rig.Focus.x, r.z - rig.Focus.y).sqrMagnitude < 170f * 170f))
+                        Throes(w, r, Mathf.Clamp01(t / coreAt), step, now, ref d, wind);
+                    if (t >= coreAt)
+                    {
+                        d.core = true;
+                        CoreBlast(r);
+                    }
+                }
+                else
+                {
+                    // Ammunition still going in the burning wreck.
+                    for (; d.afters < MechWreck.Afters && t >= MechWreck.AfterAt(d.id, d.afters); d.afters++)
+                    {
+                        if (w == null || w.fires.Count == 0) continue;
+                        var fp = w.fires[Random.Range(0, w.fires.Count)].t;
+                        if (fp != null) CookOff(null, fp.position + Vector3.up * 0.5f, 0.75f);
+                    }
+                    if (d.afters >= MechWreck.Afters) { dyingMechs.RemoveAt(i); continue; }
+                }
+                dyingMechs[i] = d;
+            }
+        }
+
+        /// <summary>One frame of a hull dying on its feet, x 0..1 through the throes.</summary>
+        void Throes(MechWreck w, Vector3 r, float x, float step, float now, ref DyingMech d, Vector3 wind)
+        {
+            // The core's glow swelling, orange to blue-white, flickering; in its last fifth of a
+            // second it draws in before it goes.
+            float last = Mathf.Clamp01((x - 0.9f) / 0.1f);
+            float flick = Random.Range(0.75f, 1.25f);
+            Color c = Color.Lerp(new Color(1f, 0.55f, 0.2f), new Color(0.7f, 0.85f, 1f), x);
+            if (now >= d.glowT)
+            {
+                d.glowT = now + 0.04f;
+                Emit(glow, r, Vector3.zero, (2.5f + 8f * x * x) * flick * (1f - 0.45f * last), 0.06f, c * (0.7f + 0.6f * x));
+            }
+            if (now >= d.lightT)
+            {
+                d.lightT = now + 0.08f;
+                Flash(r, c, (3f + 11f * x * x) * flick, 12f + 16f * x, 0.12f);
+            }
+            ShakeFrom(r, 0.06f + 0.16f * x * x);
+            // Arcs crawling over the hull, from the core to a gun mount or between mounts.
+            for (int n = Mathf.FloorToInt((6f + 30f * x) * step + Random.value); n > 0; n--)
+            {
+                Vector3 a = w != null && w.hullPoints.Count > 1 && Random.value < 0.4f ? w.hullPoints[Random.Range(0, w.hullPoints.Count)].position : r + Random.insideUnitSphere * 0.6f;
+                Vector3 b = w != null && w.hullPoints.Count > 1 ? w.hullPoints[Random.Range(0, w.hullPoints.Count)].position + Random.insideUnitSphere * 0.8f
+                                                                : r + Random.onUnitSphere * Random.Range(1.5f, 3.2f);
+                Arc(a, b, now);
+            }
+            // Sparks fountaining out of the breach; at the very end the core pulls them in.
+            for (int n = Mathf.FloorToInt((25f + 70f * x) * step + Random.value); n > 0; n--)
+            {
+                if (Random.value < last)
+                {
+                    Vector3 from = r + Random.onUnitSphere * Random.Range(3f, 5f);
+                    Emit(sparks, from, (r - from) * Random.Range(4f, 6f), 0.18f, 0.2f, new Color(0.8f, 0.9f, 1f));
+                }
+                else Emit(sparks, r + Random.insideUnitSphere * 0.8f, (Random.onUnitSphere + Vector3.up) * Random.Range(4f, 11f), 0.2f, Random.Range(0.3f, 0.7f),
+                          new Color(1f, Random.Range(0.6f, 0.85f), 0.35f));
+            }
+            // Burning gel venting from the seams in jets.
+            for (int n = Mathf.FloorToInt((3f + 12f * x) * step + Random.value); n > 0; n--)
+            {
+                Vector3 dir = (Random.onUnitSphere + Vector3.up * 0.3f).normalized;
+                Emit(fire, r + dir * 1.2f, dir * Random.Range(5f, 10f) + Vector3.up * 1.5f, Random.Range(1.0f, 1.8f), Random.Range(0.25f, 0.4f), new Color(1f, 0.8f, 0.6f), Random.Range(0f, 360f));
+            }
+            // Black smoke pouring off it.
+            for (int n = Mathf.FloorToInt((4f + 8f * x) * step + Random.value); n > 0; n--)
+            {
+                float shade = Random.Range(0.2f, 0.28f);
+                Emit(smoke, r + Vector3.up * 0.8f + Random.insideUnitSphere * 0.8f, Vector3.up * Random.Range(2.5f, 4f) + wind, Random.Range(2f, 3.2f), Random.Range(3f, 4.5f),
+                     new Color(shade, shade * 0.97f, shade * 0.94f, 0.6f), Random.Range(0f, 360f));
+            }
+        }
+
+        /// <summary>A jagged arc of three short beams, blue-white, with a spark of light where it lands.</summary>
+        void Arc(Vector3 a, Vector3 b, float now)
+        {
+            Vector3 m1 = Vector3.Lerp(a, b, 0.33f) + Random.insideUnitSphere * 0.5f, m2 = Vector3.Lerp(a, b, 0.66f) + Random.insideUnitSphere * 0.5f;
+            float life = Random.Range(0.05f, 0.09f), width = Random.Range(0.08f, 0.14f);
+            Color core = new Color(2.4f, 3.6f, 5f), halo = new Color(0.2f, 0.35f, 0.8f);
+            beams.Add(new Beam { from = a, to = m1, born = now, life = life, width = width, core = core, halo = halo });
+            beams.Add(new Beam { from = m1, to = m2, born = now, life = life, width = width, core = core, halo = halo });
+            beams.Add(new Beam { from = m2, to = b, born = now, life = life, width = width, core = core, halo = halo });
+            Emit(glow, b, Vector3.zero, 1.2f, 0.06f, new Color(0.6f, 0.8f, 1f));
+        }
+
+        /// <summary>Ammunition cooking off on the hull (at a mount, when there is a wreck to find one on).</summary>
+        void CookOff(MechWreck w, Vector3 r, float scale)
+        {
+            Vector3 at = (w != null && w.hullPoints.Count > 0 ? w.hullPoints[Random.Range(0, w.hullPoints.Count)].position : r) + Random.insideUnitSphere * 0.6f;
+            Explosion(at, Random.Range(0.7f, 1.05f) * scale, false, secondary: true, pressure: 0.25f);
+            for (int i = 0; i < 14; i++)
+                Emit(sparks, at, (Random.onUnitSphere + Vector3.up * 0.6f) * Random.Range(6f, 14f), 0.2f, Random.Range(0.3f, 0.6f), new Color(1f, 0.72f, 0.35f));
+        }
+
+        /// <summary>The core goes: the brightest light and biggest blast of a match, the one strong shove of air
+        /// of the death, a column of fire climbing into a cap of smoke, a wall of dust rolling out, metal raining.</summary>
+        void CoreBlast(Vector3 r)
+        {
+            CoreBlasts++;
+            float gy = world.Map.HeightAt(new Vector2(r.x, r.z));
+            Vector3 g = new Vector3(r.x, gy, r.z), at = g + Vector3.up * 2.5f;
+            Flash(at + Vector3.up * 3f, new Color(0.75f, 0.88f, 1f), 36f, 85f, 0.7f);
+            Flash(at + Vector3.up * 2f, new Color(1f, 0.5f, 0.18f), 14f, 50f, 2.4f);
+            Emit(glow, at + Vector3.up * 2f, Vector3.zero, 38f, 0.3f, new Color(0.8f, 0.9f, 1f));
+            Emit(glow, at + Vector3.up * 3f, Vector3.zero, 26f, 0.7f, new Color(1f, 0.55f, 0.2f));
+            // The fireball, with its shove of air (laid flat for about a hundred metres), its shake and its shove of the dead.
+            Explosion(at, 4.4f, true, pressure: 1.45f);
+            ShakeFrom(g, 1f);
+            // A column of fire climbing out of it: fireballs stacked up the column, each a little later and higher.
+            for (int i = 0; i < 3; i++)
+                EmitLater(0.12f + i * 0.14f, 6, g + new Vector3(Random.Range(-1f, 1f), 7f + i * 5f, Random.Range(-1f, 1f)), Vector3.up * (4f - i),
+                          Random.Range(11f, 14f) - i * 1.2f, Random.Range(1.6f, 2.1f), Color.white, Random.Range(-6f, 6f));
+            // Its stem of smoke, and the cap spreading at its head.
+            for (int i = 0; i < 8; i++)
+            {
+                float shade = Random.Range(0.26f, 0.34f);
+                EmitLater(0.5f + i * 0.08f, 1, g + Random.insideUnitSphere * 1.2f + Vector3.up * (2f + i * 1.8f),
+                          new Vector3(Random.Range(-0.4f, 0.4f), Random.Range(3f, 5f), Random.Range(-0.4f, 0.4f)), Random.Range(5f, 7f), Random.Range(6f, 8f),
+                          new Color(shade, shade * 0.96f, shade * 0.92f, 0.8f), Random.Range(0f, 360f));
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                float a = (i + Random.value * 0.6f) / 12f * Mathf.PI * 2f;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                float shade = Random.Range(0.28f, 0.38f);
+                EmitLater(0.9f + Random.Range(0f, 0.6f), 1, g + Vector3.up * Random.Range(18f, 22f) + dir * Random.Range(2.5f, 5f),
+                          dir * Random.Range(1.6f, 3f) + Vector3.up * Random.Range(1.2f, 2f), Random.Range(8f, 11f), Random.Range(8f, 11f),
+                          new Color(shade, shade * 0.96f, shade * 0.92f, 0.75f), Random.Range(0f, 360f));
+            }
+            // A wall of dust rolling out over dry ground (in water the explosion bursts the water itself).
+            if (world.Map.WaterDepth(new Vector2(g.x, g.z)) <= 0.1f)
+            {
+                var gr = GroundAt(g);
+                if (gr.dustAmount > 0.1f)
+                    for (int i = 0; i < 28; i++)
+                    {
+                        float a = (i + Random.value * 0.5f) / 28f * Mathf.PI * 2f;
+                        var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                        Emit(trail, g + dir * 3f + Vector3.up * 0.6f, dir * Random.Range(14f, 22f) + Vector3.up * Random.Range(0.5f, 1.5f),
+                             Random.Range(3.5f, 5f), Random.Range(1.8f, 2.6f), new Color(gr.dust.r, gr.dust.g, gr.dust.b, 0.45f * Mathf.Clamp01(gr.dustAmount)), Random.Range(0f, 360f));
+                    }
+            }
+            // Metal raining down, and hot fragments on long arcs.
+            if (debris != null)
+                for (int i = 0; i < 40; i++)
+                {
+                    Vector3 v = Random.insideUnitSphere * 16f;
+                    v.y = Random.Range(9f, 22f);
+                    float sh = Random.Range(0.18f, 0.4f);
+                    debris.Emit(new ParticleSystem.EmitParams
+                    {
+                        position = at + Random.insideUnitSphere * 2f, velocity = v,
+                        startSize = Random.Range(0.12f, 0.34f), startLifetime = Random.Range(3.5f, 5.5f),
+                        startColor = new Color(sh, sh * 0.97f, sh * 0.95f),
+                        rotation3D = Random.insideUnitSphere * 180f, applyShapeToPosition = false
+                    }, 1);
+                }
+            for (int i = 0; i < 50; i++)
+            {
+                Vector3 v = Random.onUnitSphere * Random.Range(14f, 28f);
+                v.y = Mathf.Abs(v.y) * 0.8f + 6f;
+                Emit(sparks, at + Random.insideUnitSphere, v, Random.Range(0.3f, 0.45f), Random.Range(0.9f, 1.6f), new Color(1f, Random.Range(0.55f, 0.8f), 0.3f));
+            }
         }
 
         // ------------------------------------------------------------ footfalls
@@ -444,6 +681,7 @@ namespace StarForge.View
         void MechEffects(float dt, Vector3 camFocus, Vector3 wind)
         {
             HookMechs();
+            DyingMechs(dt, wind);
             float now = Time.time;
             mechPuffT -= dt;
             repairT -= dt;
@@ -622,30 +860,36 @@ namespace StarForge.View
                 missileTrail[p] = p.pos;
             }
 
-            // Wrecks burn for half a minute.
+            // Wrecks burn for forty seconds: the main fire throws a tall column of smoke, a torn-off gun burns out sooner.
+            float burnStep = Mathf.Min(dt, 0.1f);
             foreach (var w in MechWreck.Active)
             {
                 if (w == null) continue;
                 float heat = w.Heat;
                 if (heat <= 0.02f) continue;
-                foreach (var fp in w.firePoints)
+                foreach (var fp in w.fires)
                 {
-                    if (fp == null) continue;
-                    Vector3 at = fp.position;
-                    if (!Seen(at) || new Vector2(at.x - camFocus.x, at.z - camFocus.z).sqrMagnitude > 160f * 160f) continue;
-                    for (int n = Mathf.FloorToInt(heat * 14f * dt + Random.value); n > 0; n--)
+                    if (fp.t == null) continue;
+                    float sz = fp.size, h = sz >= 0.5f ? heat : Mathf.Clamp01(heat * 2f - 1f);
+                    if (h <= 0.02f) continue;
+                    Vector3 at = fp.t.position;
+                    // Every Mech wreck was seen to fall (MechView makes one only then): it burns on in the fog.
+                    if (new Vector2(at.x - camFocus.x, at.z - camFocus.z).sqrMagnitude > 160f * 160f) continue;
+                    for (int n = Mathf.FloorToInt(h * 14f * Mathf.Sqrt(sz) * burnStep + Random.value); n > 0; n--)
                     {
-                        var off = Random.insideUnitCircle * 1.4f;
-                        float fw = Random.Range(1.1f, 1.8f) * Mathf.Lerp(0.5f, 1f, heat), fh = fw * Random.Range(1.5f, 2.2f);
+                        var off = Random.insideUnitCircle * 1.4f * Mathf.Sqrt(sz);
+                        float fw = Random.Range(1.1f, 1.8f) * Mathf.Lerp(0.5f, 1f, h) * (0.5f + 0.5f * sz), fh = fw * Random.Range(1.5f, 2.2f);
                         EmitFlame(flames, at + new Vector3(off.x, fh * 0.3f, off.y), Vector3.up * Random.Range(0.8f, 1.6f) + wind * 0.3f, fw, fh, Random.Range(0.5f, 0.8f), Color.white);
                     }
-                    if (Random.value < dt * (2f + heat * 5f))
+                    if (Random.value < burnStep * (1.5f + h * 6f) * sz)
                     {
-                        float shade = Random.Range(0.24f, 0.32f);
-                        Emit(smoke, at + Vector3.up * 1.4f, Vector3.up * Random.Range(2.2f, 3.4f) + wind, Random.Range(3f, 4.4f), Random.Range(4f, 6f),
-                             new Color(shade, shade * 0.97f, shade * 0.93f, 0.5f + 0.3f * heat), Random.Range(0f, 360f));
+                        float shade = Random.Range(0.22f, 0.3f);
+                        bool column = sz >= 1f;
+                        Emit(smoke, at + Vector3.up * 1.4f, Vector3.up * (column ? Random.Range(3f, 4.5f) : Random.Range(2.2f, 3.4f)) + wind,
+                             column ? Random.Range(3.5f, 5.5f) : Random.Range(2.4f, 3.6f), column ? Random.Range(5f, 8f) : Random.Range(3.5f, 5f),
+                             new Color(shade, shade * 0.97f, shade * 0.93f, 0.5f + 0.3f * h), Random.Range(0f, 360f));
                     }
-                    if (Random.value < dt * heat * 4f)
+                    if (Random.value < burnStep * h * 4f * sz)
                         Emit(embers, at + Vector3.up, Random.insideUnitSphere + Vector3.up * Random.Range(2f, 4f) + wind, Random.Range(0.08f, 0.16f), Random.Range(1.2f, 2f), new Color(1f, 0.6f, 0.25f));
                 }
             }
