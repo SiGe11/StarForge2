@@ -145,9 +145,9 @@
     "lod1_triangles": 0
   },
   "ORE": {
-    "radius": 1.234,
-    "height": 2.288,
-    "triangles": 1092,
+    "radius": 1.505,
+    "height": 2.29,
+    "triangles": 1176,
     "materials": [
       "rock",
       "crystal"

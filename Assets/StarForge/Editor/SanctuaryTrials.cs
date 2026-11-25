@@ -432,6 +432,11 @@ namespace StarForge.EditorTools
             var bad = new System.Text.StringBuilder();
             System.Array.Clear(MapGenerator.CloisterFails, 0, 4);
             float t0 = Time.realtimeSinceStartup;
+            bool Joins(Vector3 a, Vector3 to)
+            {
+                UnityEngine.AI.NavMesh.CalculatePath(a, to, ground, path);
+                return path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+            }
             bool Complete(Vector3 a, Vector2 b2, int mask, int sampleMask, float near = 1.5f)
             {
                 if (!UnityEngine.AI.NavMesh.SamplePosition(info.Ground(b2), out var hb, near, sampleMask)) return false;
@@ -474,7 +479,8 @@ namespace StarForge.EditorTools
                     foreach (Transform o in info.oreRoot)
                     {
                         var g = new Vector2(o.position.x, o.position.z);
-                        if (!Complete(ha.position, g, ground, ground, 8f) && !Complete(hb.position, g, ground, ground, 8f)) cut++;
+                        // Within a Digger's reach on any side (MapGenerator.OreReached: a seam's carves can pocket one side).
+                        if (!MapGenerator.OreReached(info, g, to => Joins(ha.position, to) || Joins(hb.position, to))) cut++;
                     }
                     if (cut > 0) { oreCut++; problems.Add($"{cut} ore seams no base reaches"); }
                 }

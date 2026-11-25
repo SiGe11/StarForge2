@@ -56,7 +56,7 @@ namespace StarForge.EditorTools
                     "Crew quarters. +8 supply."),
                 Def(UnitType.Sentinel, "Sentinel", true,  false, 1.7f,  500, 0, 3.5f, 20f, 13, 0.85f, 0f, 28, 25, 125, 0, 0, 'N',
                     "Defensive gun turret. Requires a Garrison."),
-                Def(UnitType.Ore,      "Ore Seam", false, true,  1.6f, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ' ', "Ore. Soldiers call it teal and its proper name is quenchstone, the feedstock of the printworks. Diggers carry 8 per trip."),
+                Def(UnitType.Ore,      "Ore Seam", false, true,  1.6f, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ' ', "Ore. Soldiers call it teal and its proper name is quenchstone, the feedstock of the printworks. Diggers carry 8 per trip. It stops rounds, but every hit chips ore off it and a hard one can make it burst, so troops shelter behind it only when nothing else will do."),
                 Def(UnitType.Boulder,  "Boulder",  false, true,  1.1f, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ' ', ""),
                 Def(UnitType.MechBay,  "Mech Bay", true,  false, 4.2f, 1800, 0, 3.0f, 24f, 22, 0.60f, 0f, 30, 35, 100, 0, 0, 'Y',
                     "Raises a gantry, a cradle and a beacon. Seven minutes after it stands, a knightly order answers it with your Mech: one knight and one core, " +

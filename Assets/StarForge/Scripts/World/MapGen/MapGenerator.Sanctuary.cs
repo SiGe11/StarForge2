@@ -26,6 +26,9 @@ namespace StarForge.World
 
         /// <summary>Why candidate spots failed on the last placement (base, ore, ground, slope, stands), for checks.</summary>
         public static readonly int[] SanctFails = new int[5];
+        /// <summary>The house keeps this far from any ore (24 m while ore stood in rings and four fields;
+        /// outcrops sprinkled between the lines at 24 left it few places).</summary>
+        const float HouseFromOre = 18f;
 
         /// <summary>Whether this map has the house: about half of them (salt 0x5A2C7E).</summary>
         public static bool SanctuaryDrawn(uint mapSeed) => NightRules.Hash(mapSeed ^ SanctSalt) % 1000u < 500u;
@@ -64,7 +67,7 @@ namespace StarForge.World
                 Vector2 c = mid + axis * (rng.Range(-0.3f, 0.3f) * span) + perp * (side * rng.Range(22f, 110f));
                 if ((c - A).magnitude < 62f || (c - B).magnitude < 62f) { SanctFails[0]++; continue; }
                 bool bad = false;
-                foreach (var o in ore) if ((o - c).magnitude < 24f) { bad = true; break; }
+                foreach (var o in ore) if ((o - c).magnitude < HouseFromOre) { bad = true; break; }
                 if (bad) { SanctFails[1]++; continue; }
                 // Gates toward the line between the bases: local -Z points at it, so +Z points away.
                 Vector2 away = perp * side;

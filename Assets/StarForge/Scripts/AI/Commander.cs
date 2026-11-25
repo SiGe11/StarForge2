@@ -665,6 +665,7 @@ namespace StarForge.AI
         // ------------------------------------------------------------ macro
         void RunMacro()
         {
+            NoteOreLayout();
             var s = Perception.Snap;
             var plan = Plan(Selector.Current);
             var F = w.factions[team];
@@ -745,9 +746,10 @@ namespace StarForge.AI
 
             // Its next ore line, decided before anything is spent (step 3 raises it): when the plan
             // wants one, or when the ore by its Foundries runs low, whatever the plan. A base's eight
-            // seams (12,000 ore) are mined out in seven to nine minutes; after that its Diggers
-            // hauled from the nearest ore anywhere, and only the expanding plans had ever taken a
-            // second line.
+            // seams (12,000 ore) were mined out in seven to nine minutes, and its Diggers then hauled
+            // from the nearest ore anywhere; only the expanding plans had ever taken a second line.
+            // Since 2026-11-25 home holds seven (10,500), the rest lies out on the map, so it dries
+            // up a little sooner.
             int foundryCost = Need(UnitType.Foundry);
             int foundriesUp = s.foundries + s.pendingType[(int)UnitType.Foundry];
             bool dryingUp = w.time > 120f && foundriesUp > 0 && OreByFoundries() < 4500;
@@ -1139,9 +1141,14 @@ namespace StarForge.AI
             return false;
         }
 
+        /// <summary>Ore a Foundry needs round its site (16 m) to be worth its price: three fresh outcrops' worth less a
+        /// little. Since the ore lies in scattered twin deposits of one to four (2026-11-25) a lone outcrop scored as a
+        /// site, and a Foundry beside 1,500 ore pays for itself after the ore is gone.</summary>
+        public const int SiteOreMin = 3500;
+
         /// <summary>Where its next Foundry goes: an ore field it has explored, 26-110 m from home,
         /// with ore left, clear of their guns, not a line it has already nor one it has seen them
-        /// hold -- near, quiet and full first.</summary>
+        /// hold, and enough ore round it (`SiteOreMin`) -- near, quiet and full first.</summary>
         bool ExpansionSite(Vector2 home, out Vector2 best)
         {
             best = default;
@@ -1156,7 +1163,11 @@ namespace StarForge.AI
                 if (UnderGun(e.pos, 16f) || MechLingers(e.pos, 16f)) continue;   // the Foundry goes up to 16 m from the ore
                 // Not a line it already has, nor one it has seen them hold.
                 if (NearOwnFoundry(e.pos, 22f) || NearTheirStructure(e.pos, 25f)) continue;
-                float score = -dHome * 0.02f - Influence.Sample(2, e.pos) * 3f + FieldOre(e.pos) * 0.0001f;
+                // The deposit's ore, not the outcrop's: the middle of a seam of four scores over its ends. Only what it
+                // has explored (it reads nothing of a seam it has never looked at).
+                int site = ExploredOre(e.pos, 16f);
+                if (site < SiteOreMin) continue;
+                float score = -dHome * 0.02f - Influence.Sample(2, e.pos) * 3f + site * 0.0002f;
                 if (score > bestScore) { bestScore = score; best = e.pos; }
             }
             return bestScore > -1e29f;
@@ -1211,6 +1222,9 @@ namespace StarForge.AI
                 if (n == null || n.dying || n.Type != UnitType.Ore || w.Explored(team, n.pos)) continue;
                 float d = (n.pos - home).magnitude;
                 if (d < 26f || d > 110f || UnderGun(n.pos, 16f) || MechLingers(n.pos, 16f)) continue;
+                // Only a deposit a Foundry could stand by (three outcrops within 16 m: where they lie is the map's,
+                // known to all; how much is left there is not read until it is seen).
+                if (OutcropsNear(n.pos, 16f) < 3) continue;
                 bool tried = false;
                 foreach (var f in fieldsTried) if ((f - n.pos).sqrMagnitude < 12f * 12f) { tried = true; break; }
                 if (!tried && d < best) { best = d; field = n; }
@@ -1219,6 +1233,35 @@ namespace StarForge.AI
             if (free.Count == 0) return;
             var h = free[rng.IRange(0, free.Count)];
             if (Issue(Single(h), 0, w.NearestReachable(home, field.pos), null)) { explorer = h; fieldsTried.Add(field.pos); }
+        }
+
+        /// <summary>Outcrops within r of p as the map laid them out (map data, known to all): what has been mined or
+        /// broken out of its sight is not its to read.</summary>
+        int OutcropsNear(Vector2 p, float r)
+        {
+            NoteOreLayout();
+            int k = 0;
+            foreach (var q in oreAtStart) if ((q - p).sqrMagnitude < r * r) k++;
+            return k;
+        }
+
+        readonly List<Vector2> oreAtStart = new List<Vector2>(48);
+
+        /// <summary>Where the ore lay when the match began, taken on its first macro pass.</summary>
+        void NoteOreLayout()
+        {
+            if (oreAtStart.Count > 0) return;
+            foreach (var n in w.units)
+                if (n != null && n.Type == UnitType.Ore) oreAtStart.Add(n.pos);
+        }
+
+        /// <summary>Ore left on the outcrops within r of p whose ground it has explored.</summary>
+        int ExploredOre(Vector2 p, float r)
+        {
+            int ore = 0;
+            foreach (var n in w.units)
+                if (n != null && !n.dying && n.Type == UnitType.Ore && (n.pos - p).sqrMagnitude < r * r && w.Explored(team, n.pos)) ore += n.oreLeft;
+            return ore;
         }
 
         /// <summary>Ore left on the seams within 25 m of its Foundries.</summary>
@@ -1230,14 +1273,6 @@ namespace StarForge.AI
             return ore;
         }
 
-        /// <summary>Ore left on the seams of the field round <paramref name="p"/>.</summary>
-        int FieldOre(Vector2 p)
-        {
-            int ore = 0;
-            foreach (var n in w.units)
-                if (n != null && !n.dying && n.Type == UnitType.Ore && (n.pos - p).sqrMagnitude < 12f * 12f) ore += n.oreLeft;
-            return ore;
-        }
 
         /// <summary>Whether it remembers a structure of theirs near <paramref name="p"/>.</summary>
         bool NearTheirStructure(Vector2 p, float r)

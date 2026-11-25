@@ -871,73 +871,80 @@ def build_bunkhouse():
 
 
 def build_ore():
-    """Ore seam: a cluster of glowing crystal spires in a rock socket.
+    """Ore seam: quenchstone breaking the ground along a crack (2026-11-25 rework).
 
     These sit on the map for the whole match and are what a player scans the
-    ground for, so they have to read at a glance: one dominant shard with a
-    supporting cast leaning outward from it, and loose shards spilled on the
-    ground around the socket. The crystals are one group ('Crystals') so the
-    game can shrink the cluster as the seam is mined out; the glow itself is
-    shaded in SF_Unit (the crystal material), not modelled.
+    ground for, so they have to read at a glance. The old druse (a radial
+    bouquet on a round rock) read as a toy repeated forty times; this one reads
+    as a seam: a slab of dark bedrock split along a crack, the two halves
+    tipped apart, and a comb of crystals erupting from the crack, leaning out
+    to either side. One tall shard stands off-centre so no two outcrops (each
+    turned and sized by the map) look alike from the camera, a few prisms are
+    broken off flat (struck seams in the field), and loose shards lie in the
+    rubble. The crystals stay one group ('Crystals') so the game can shrink
+    them as the seam is mined or chipped; the glow is shaded in SF_Unit (the
+    crystal material), not modelled.
     """
     m = Model(MESH_ORE, 'ORE')
 
-    # Rock socket the crystals grow out of. Kept low and wide: a tall base
-    # swallows the shards, and the shards are the thing a player looks for.
-    m.add(blob((0, 0.02, 0), 0.78, 8, 5, 3, 0.66, 'rock'))
-    m.add(blob((0.52, -0.02, -0.34), 0.38, 6, 4, 11, 0.8, 'rock'))
-    m.add(blob((-0.58, -0.04, 0.22), 0.30, 6, 4, 17, 0.8, 'rock'))
-    m.add(blob((0.18, -0.05, 0.66), 0.22, 6, 4, 29, 0.8, 'rock'))
+    # Bedrock: broken blocks either side of a crack along X, tipped apart (the
+    # crystals forced them open), and a few small stones round them. Blocks, not
+    # two long halves: stretched along the crack and mossed, those read as logs.
+    for x, z, sx, tilt, seed in ((-0.48, 0.36, 0.78, 0.22, 11), (0.42, 0.32, 0.86, 0.16, 13),
+                                 (-0.40, -0.38, 0.88, -0.24, 17), (0.52, -0.34, 0.74, -0.20, 19)):
+        block = blob((0.0, 0.0, 0.0), 0.5, 7, 5, seed, 0.85, 'rock')
+        xform(block, Matrix.Diagonal((sx * 1.15, 0.62, 0.82, 1.0)))
+        rot(block, tilt, 'X')
+        rot(block, 0.35 * ((seed % 5) - 2) / 2.0, 'Y')
+        xform(block, Matrix.Translation((x, 0.02, z)))
+        m.add(block)
+    for (x, z, r, seed) in ((0.98, 0.42, 0.22, 29), (-1.02, -0.30, 0.19, 31), (0.35, -0.86, 0.15, 37), (-0.48, 0.80, 0.14, 41)):
+        m.add(blob((x, -0.02, z), r, 6, 4, seed, 0.8, 'rock'))
 
     m.group('Crystals', (0.0, 0.0, 0.0))
-    # (x, z, height, radius, lean). Each leans away from the cluster's centre,
-    # so the group fans out like a real crystal druse instead of standing in a
-    # row. Six-sided and only lightly tapered: a thin spike reads as an
-    # antenna, a chunky prism reads as a crystal. The terminations are long and
-    # sharp so each shard ends in a bright point, and a ring of small shards
-    # sprouts round the foot of the big ones.
-    shards = [(0.02, 0.00, 2.25, 0.38, 0.05),
-              (-0.40, -0.22, 1.60, 0.30, 0.26),
-              (0.40, 0.28, 1.38, 0.28, 0.24),
-              (0.16, -0.46, 1.08, 0.24, 0.34),
-              (-0.30, 0.40, 0.92, 0.22, 0.36),
-              (0.52, -0.14, 0.76, 0.18, 0.46),
-              (-0.56, 0.06, 0.66, 0.17, 0.52),
-              (-0.08, 0.56, 0.56, 0.15, 0.50),
-              (0.34, 0.58, 0.44, 0.12, 0.62),
-              (-0.20, -0.58, 0.48, 0.12, 0.58),
-              (0.62, 0.22, 0.40, 0.11, 0.70),
-              (-0.64, -0.30, 0.36, 0.10, 0.72),
-              (0.24, 0.16, 0.62, 0.12, 0.40),
-              (-0.18, 0.12, 0.70, 0.13, 0.30),
+    # (x along the crack, z off it, height, radius, lean out of the crack, broken off)
+    # Leaning out to the side the shard grows on, a little along the crack too,
+    # so the comb fans like a split geode, not a hedge.
+    shards = [(0.30, 0.04, 2.35, 0.36, 0.10, False),    # the tall one, off-centre
+              (-0.10, -0.08, 1.55, 0.30, -0.26, False),
+              (0.70, -0.06, 1.20, 0.26, -0.30, False),
+              (-0.52, 0.08, 1.30, 0.27, 0.30, False),
+              (0.02, 0.14, 0.95, 0.24, 0.42, True),
+              (-0.86, -0.04, 0.80, 0.21, -0.40, False),
+              (1.00, 0.06, 0.72, 0.19, 0.44, False),
+              (-0.30, -0.16, 0.70, 0.20, -0.52, True),
+              (0.50, 0.16, 0.86, 0.18, 0.50, False),
+              (-0.70, 0.18, 0.58, 0.15, 0.62, False),
+              (0.86, -0.18, 0.55, 0.14, -0.62, True),
+              (-1.10, 0.10, 0.44, 0.12, 0.70, False),
+              (0.16, -0.20, 0.62, 0.15, -0.58, False),
               # Slender needles among the prisms: the silhouette bristles instead
               # of reading as a few blunt blocks.
-              (0.10, 0.24, 1.72, 0.10, 0.16),
-              (-0.26, -0.04, 1.30, 0.09, 0.22),
-              (0.30, -0.30, 1.18, 0.08, 0.30),
-              (-0.10, -0.30, 1.44, 0.09, 0.20),
-              (0.44, 0.06, 0.98, 0.07, 0.40),
-              (-0.44, 0.24, 0.86, 0.07, 0.44)]
-    for k, (sx, sz, h, r, lean) in enumerate(shards):
-        d = math.hypot(sx, sz)
-        dx, dz = (sx / d, sz / d) if d > 1e-3 else (0.6, 0.8)
+              (0.42, -0.02, 1.70, 0.09, -0.14, False),
+              (-0.22, 0.04, 1.40, 0.09, 0.18, False),
+              (0.12, -0.04, 1.15, 0.08, -0.22, False),
+              (-0.62, -0.02, 1.05, 0.07, -0.20, False),
+              (0.62, 0.04, 0.98, 0.07, 0.24, False)]
+    for k, (sx, sz, h, r, lean, broken) in enumerate(shards):
         spin = (k * 0.37) % (math.pi / 3)
-        body = cyl((sx, 0.04, sz), r, r * 0.80, h * 0.62, 6, 'crystal', bevel_w=0.0)
-        tip = cyl((sx, 0.04 + h * 0.62, sz), r * 0.80, r * 0.04, h * 0.38, 6,
-                  'crystal', bevel_w=0.0)
         shard = (k * 0.618034 + 0.13) % 1.0
-        for part in (body, tip):
-            S.set_vdata(part, g=shard, b=lambda co, h=h: max(0.0, min(1.0, (co.y - 0.04) / h)))
+        body_h = h * (0.88 if broken else 0.62)
+        parts = [cyl((sx, -0.05, sz), r, r * 0.82, body_h, 6, 'crystal', bevel_w=0.0)]
+        if not broken:
+            parts.append(cyl((sx, -0.05 + body_h, sz), r * 0.82, r * 0.04, h * 0.38, 6, 'crystal', bevel_w=0.0))
+        along = 0.12 * math.sin(k * 2.1)
+        for part in parts:
+            S.set_vdata(part, g=shard, b=lambda co, h=h: max(0.0, min(1.0, (co.y + 0.05) / h)))
             mark_flat(part)
-            rot(part, spin, 'Y', (sx, 0.04, sz))
-            rot(part, -lean * dx, 'Z', (sx, 0.04, sz))
-            rot(part, lean * dz, 'X', (sx, 0.04, sz))
+            rot(part, spin, 'Y', (sx, -0.05, sz))
+            rot(part, lean, 'X', (sx, -0.05, sz))
+            rot(part, -along, 'Z', (sx, -0.05, sz))
             m.add(part)
-    # Loose shards spilled round the socket, lying almost flat.
-    for k, (sx, sz, h, r, a) in enumerate(((0.92, 0.30, 0.34, 0.08, 0.6), (-0.84, -0.46, 0.30, 0.07, 2.4),
-                                           (-0.20, -0.94, 0.26, 0.07, 4.1), (0.62, -0.78, 0.22, 0.06, 5.3),
-                                           (-0.95, 0.35, 0.24, 0.06, 1.2), (0.30, 0.98, 0.20, 0.05, 3.3),
-                                           (1.02, -0.30, 0.18, 0.05, 5.9))):
+    # Loose shards in the rubble, lying almost flat.
+    for k, (sx, sz, h, r, a) in enumerate(((1.12, 0.50, 0.34, 0.08, 0.6), (-1.08, -0.56, 0.30, 0.07, 2.4),
+                                           (-0.20, -0.98, 0.26, 0.07, 4.1), (0.62, -0.84, 0.22, 0.06, 5.3),
+                                           (-0.95, 0.62, 0.24, 0.06, 1.2), (0.30, 1.00, 0.20, 0.05, 3.3),
+                                           (1.25, -0.30, 0.18, 0.05, 5.9), (-0.40, 0.95, 0.16, 0.05, 0.9))):
         s = cyl((sx, 0.02, sz), r, r * 0.12, h, 6, 'crystal', bevel_w=0.0)
         S.set_vdata(s, g=(k * 0.414 + 0.71) % 1.0, b=lambda co, h=h: max(0.0, min(1.0, (co.y - 0.02) / h)))
         mark_flat(s)

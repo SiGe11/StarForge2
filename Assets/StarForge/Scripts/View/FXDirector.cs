@@ -709,6 +709,12 @@ namespace StarForge.View
                         Explosion(e.pos, e.scale, building, pressure: building ? 1f : PressureOf(e.type));
                     }
                     break;
+                case GameEventKind.OreStruck:
+                    if (Seen(e.pos)) OreSpark(e.pos, e.dir, e.scale);
+                    break;
+                case GameEventKind.OreBurst:
+                    if (Seen(e.pos)) OreBurst(e.pos);
+                    break;
                 case GameEventKind.Promoted:
                     if (!Seen(e.pos) || (e.unit != null && !e.unit.visibleToPlayer && !MatchSettings.spectate)) return;
                     for (int i = 0; i < 18; i++)
@@ -1470,6 +1476,75 @@ namespace StarForge.View
                 Emit(glow, at + Random.insideUnitSphere * 1.2f + Vector3.up, Random.insideUnitSphere * 0.4f + Vector3.up * 0.3f,
                      Random.Range(0.2f, 0.35f), Random.Range(2.5f, 4f), Color.Lerp(OreLight, OreRim, Random.value * 0.5f) * 1.3f);
             Emit(glow, at, Vector3.zero, 5f, 0.6f, OreLight);
+        }
+
+        /// <summary>A round or blast strikes quenchstone (GameWorld.Ore): teal sparks off the facet, back the way the
+        /// round came, a flicker of the light inside, and from a hard blow a few motes that hang.</summary>
+        void OreSpark(Vector3 at, Vector3 dir, float hard)
+        {
+            Vector3 back = dir.sqrMagnitude > 1e-4f ? -dir.normalized : Vector3.up;
+            int n = Mathf.Clamp(Mathf.RoundToInt(5f + 4f * hard), 5, 18);
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 v = back * Random.Range(2f, 6f) + Random.insideUnitSphere * 4f + Vector3.up * 2f;
+                Emit(sparks, at, v, 0.16f, Random.Range(0.25f, 0.6f), Color.Lerp(OreLight, OrePale, Random.value * 0.6f) * 1.6f);
+            }
+            Emit(glow, at, Vector3.zero, 0.8f + 0.4f * Mathf.Min(hard, 3f), 0.12f, OreLight * 1.5f);
+            if (hard >= 1.5f)
+                for (int i = 0; i < 3; i++)
+                    Emit(glow, at + Random.insideUnitSphere * 0.3f, Random.insideUnitSphere * 0.2f + Vector3.up * 0.3f,
+                         Random.Range(0.15f, 0.25f), Random.Range(1.2f, 2f), Color.Lerp(OreLight, OreRim, Random.value * 0.4f));
+        }
+
+        static readonly Color OrePale = new Color(0.75f, 1f, 0.95f);
+
+        /// <summary>An outcrop bursts: a teal flash that lights the ground round it, shards of glass thrown all round,
+        /// glittering dust, motes that hang, and the air shoved out over the grass.</summary>
+        void OreBurst(Vector3 at)
+        {
+            float gy = world.Map.HeightAt(new Vector2(at.x, at.z));
+            Flash(at + Vector3.up * 0.5f, OreLight, 6f, 14f, 0.35f);
+            Emit(glow, at, Vector3.zero, 6.5f * NightGain(0.4f), 0.14f, OrePale * 1.6f);
+            Emit(glow, at, Vector3.zero, 4f * NightGain(0.5f), 0.55f, OreLight * 1.4f);
+            Emit(glow, at + Vector3.up * 0.4f, Vector3.zero, 2.6f, 0.9f, OreRim * 0.9f);
+            for (int i = 0; i < 44; i++)
+            {
+                Vector3 v = Random.insideUnitSphere * 11f;
+                v.y = Mathf.Abs(v.y) * 0.8f + Random.Range(2f, 6f);
+                Emit(sparks, at, v, Random.Range(0.18f, 0.3f), Random.Range(0.4f, 1.2f), Color.Lerp(OreLight, OrePale, Random.value * 0.7f) * 1.8f);
+            }
+            if (debris != null)
+                for (int i = 0; i < 22; i++)
+                {
+                    Vector3 v = Random.insideUnitSphere * 7f;
+                    v.y = Mathf.Abs(v.y) + Random.Range(3f, 8f);
+                    // Dark teal glass: the debris material's grey tinted.
+                    float g = Random.Range(0.25f, 0.45f);
+                    debris.Emit(new ParticleSystem.EmitParams
+                    {
+                        position = at + Random.insideUnitSphere * 0.5f,
+                        velocity = v,
+                        startSize = Random.Range(0.06f, 0.2f),
+                        startLifetime = Random.Range(2f, 3.5f),
+                        startColor = new Color(g * 0.35f, g * 1.4f, g * 1.3f),
+                        rotation3D = new Vector3(Random.Range(0f, 360f), Random.Range(0f, 360f), Random.Range(0f, 360f)),
+                        applyShapeToPosition = false
+                    }, 1);
+                }
+            // Glass dust, pale and faintly teal, rolling out low.
+            for (int i = 0; i < 10; i++)
+            {
+                float a = (i + Random.value * 0.5f) / 10f * Mathf.PI * 2f;
+                Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Emit(trail, new Vector3(at.x, gy + 0.4f, at.z) + d * 0.6f, d * Random.Range(2.5f, 4.5f) + Vector3.up * Random.Range(0.5f, 1.4f),
+                     Random.Range(2.2f, 3.2f), Random.Range(1.4f, 2.2f), new Color(0.6f, 0.68f, 0.66f, 0.38f), Random.Range(0f, 360f));
+            }
+            for (int i = 0; i < 16; i++)
+                Emit(glow, at + Random.insideUnitSphere * 1.6f + Vector3.up * 0.6f, Random.insideUnitSphere * 0.5f + Vector3.up * 0.35f,
+                     Random.Range(0.18f, 0.32f), Random.Range(2.5f, 4.5f), Color.Lerp(OreLight, OreRim, Random.value * 0.5f) * 1.3f);
+            PressureWave(at, 0.8f, 26f, Vector3.up, 0f);
+            if (rig != null && rig.cam != null)
+                rig.Shake(Mathf.Clamp01(1.2f - Vector3.Distance(rig.cam.transform.position, at) / 140f) * 0.14f);
         }
 
         /// <summary>A Mauler driving through a boulder: no fire, just broken rock

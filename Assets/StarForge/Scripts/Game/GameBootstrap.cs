@@ -139,7 +139,7 @@ namespace StarForge.Game
                     var wkr = world.Spawn(UnitType.Worker, t, p);
                     wkr.order = Order.Harvest;
                     wkr.harvestNode = world.NearestFreeNode(wkr.pos, t);
-                    if (wkr.harvestNode != null) wkr.MoveTo(wkr.harvestNode.pos);
+                    if (wkr.harvestNode != null) wkr.MoveToOre(wkr.harvestNode);
                 }
             }
 

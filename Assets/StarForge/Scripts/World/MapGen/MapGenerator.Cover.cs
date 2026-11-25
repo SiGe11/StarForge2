@@ -36,7 +36,9 @@ namespace StarForge.World
         /// under 1.02 before it reaches him. 1.04 left a ruin's low run 2-5 cm of rise at its places.</summary>
         public const float DuckedClear = 1.02f;
         const int CoverLines = 11, CoverRuins = 6, CoverTries = 700;
-        const float CoverFromBase = 42f, CoverFromOre = 16f, CoverApart = 20f;
+        // From ore 10 m (16 while ore stood in a ring and four fields; sprinkled outcrops at 16 shut out a
+        // third of the map).
+        const float CoverFromBase = 42f, CoverFromOre = 10f, CoverApart = 20f;
 
         /// <summary>Cloisters placed since a trial last cleared it (SanctuaryTrials.SweepCloisters).</summary>
         public static int CloistersPlaced;
@@ -480,13 +482,32 @@ namespace StarForge.World
                 foreach (Transform o in info.oreRoot)
                 {
                     var g = new Vector2(o.position.x, o.position.z);
-                    if (!NavMesh.SamplePosition(info.Ground(g), out var ho, 8f, mask)) continue;
-                    if (Joined(ha.position, ho.position) || Joined(hb.position, ho.position)) continue;
+                    if (!NavMesh.SamplePosition(info.Ground(g), out _, 8f, mask)) continue;
+                    if (OreReached(info, g, to => Joined(ha.position, to) || Joined(hb.position, to))) continue;
                     cut = true;
                     break;
                 }
             where = end;
             return cut;
+        }
+
+        /// <summary>An outcrop is reached when a place within a Digger's reach of it (3.7 m of its middle; it mines from
+        /// 3.8) is joined to a
+        /// base (`joined`), on any side: its seam's carves can close a pocket on one side, and the NavMesh's nearest
+        /// ground to it lies there on 9 of 200 maps (Unit.MoveToOre goes to ground it can reach). Judged by that pocket
+        /// alone, clusters were dropped to open a way that was never shut (92 over 200 maps; 0 before the seams).</summary>
+        public static bool OreReached(MapInfo info, Vector2 g, System.Func<Vector3, bool> joined)
+        {
+            int mask = GameWorld.GroundAreas;
+            if (NavMesh.SamplePosition(info.Ground(g), out var ho, 8f, mask) && joined(ho.position)) return true;
+            for (int side = 0; side < 12; side++)
+            {
+                float a = side * Mathf.PI / 6f;
+                var q = g + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 3.0f;
+                if (NavMesh.SamplePosition(info.Ground(q), out var hq, 0.6f, mask) &&
+                    (new Vector2(hq.position.x, hq.position.z) - g).magnitude < 3.7f && joined(hq.position)) return true;
+            }
+            return false;
         }
 
         /// <summary>Drop the clusters nearest where a way was cut until none is, rebuilding the NavMesh

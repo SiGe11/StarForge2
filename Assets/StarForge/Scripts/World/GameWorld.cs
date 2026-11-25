@@ -94,7 +94,12 @@ namespace StarForge.World
         /// <summary>A night map's hour (GameWorld.Night): <c>index</c> 0 vespers, 1 the Quenching's
         /// darkening (the truce begins; <c>scale</c> its length), 2 lauds; <c>team</c> 2 (both camps);
         /// <c>who</c> and <c>text</c> the picket's report, <c>pos</c> the player's base.</summary>
-        Quenching
+        Quenching,
+        /// <summary>A round or blast struck an ore outcrop (GameWorld.Ore): <c>unit</c> the outcrop, <c>pos</c> where,
+        /// <c>dir</c> the way it was going, <c>scale</c> how hard (a rifle round 1).</summary>
+        OreStruck,
+        /// <summary>An ore outcrop burst: <c>unit</c> the outcrop, <c>pos</c> its middle.</summary>
+        OreBurst
     }
 
     /// <summary>What a Mech's AI tells its side (MechBrain).</summary>
@@ -329,6 +334,7 @@ namespace StarForge.World
         public void Blast(Vector3 at, float radius, float craterRadius, float craterDepth, float ignite)
         {
             Vector2 c = new Vector2(at.x, at.z);
+            BlastOre(at, radius);
             for (int i = boulders.Count - 1; i >= 0; i--)
             {
                 var b = boulders[i];
@@ -395,6 +401,7 @@ namespace StarForge.World
                 factions[t].armouryNote = "";
             }
             BeginMorale(seed);
+            BeginOre(seed);
             RebuildGrid();
             Sight.Refresh(this, true);
             UpdateVisibility();
@@ -418,6 +425,7 @@ namespace StarForge.World
             u.Init(this, def, team, nextId++, complete, yaw);
             units.Add(u);
             if (type == UnitType.Foundry) foundries.Add(u);
+            if (type == UnitType.Ore) OreNodes.Add(u);
             if (def.building && complete && team < 2) factions[team].supplyCap += def.supplyGive;
             if (Plants != null) Plants.ClearGrassUnder(u);
             if ((def.building || type == UnitType.Ore) && Islands != null) Islands.Invalidate(pos);   // it carves the NavMesh
@@ -683,6 +691,7 @@ namespace StarForge.World
             TickSquads();
             TickSmoke();
             TickHulks();
+            TickOre();
             CrushBoulders(dt);
             if (Plants != null) Plants.Tick(this, dt);
             StructureFires(dt);
@@ -1012,9 +1021,13 @@ namespace StarForge.World
         }
 
         readonly List<(float d, Unit n)> nodeCand = new List<(float, Unit)>(64);
+        /// <summary>How far a Digger whose ore ran out looks for more by itself.</summary>
+        public const float NextOreReach = 80f;
 
         /// <summary>Nearest ore with a bias toward lightly worked nodes, so a mineral
-        /// line spreads out instead of stacking every Digger on one crystal.</summary>
+        /// line spreads out instead of stacking every Digger on one crystal. Within 40 m, else within
+        /// `NextOreReach` (the ore lies scattered since 2026-11-25: "anywhere" walked a Digger whose
+        /// seam ran dry across the map to a lone outcrop by the enemy's base); none further.</summary>
         public Unit NearestFreeNode(Vector2 near, int team)
         {
             nodeCand.Clear();
@@ -1026,7 +1039,7 @@ namespace StarForge.World
             }
             if (nodeCand.Count == 0)
                 foreach (var o in units)
-                    if (o != null && !o.dying && o.Type == UnitType.Ore && o.oreLeft > 0)
+                    if (o != null && !o.dying && o.Type == UnitType.Ore && o.oreLeft > 0 && (o.pos - near).sqrMagnitude < NextOreReach * NextOreReach)
                         nodeCand.Add(((o.pos - near).magnitude, o));
             if (nodeCand.Count == 0) return null;
             nodeCand.Sort((a, b) => a.d.CompareTo(b.d));
@@ -1580,7 +1593,7 @@ namespace StarForge.World
                 u.harvestNode = node;
                 u.target = null;
                 u.buildTarget = null;
-                if (Unit.Live(node)) u.MoveTo(node.pos);
+                if (Unit.Live(node)) u.MoveToOre(node);
             }
         }
 

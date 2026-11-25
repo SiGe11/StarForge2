@@ -99,9 +99,17 @@ namespace StarForge.World
             Raise(new GameEvent { kind = GameEventKind.Fire, unit = s, type = s.Type, team = s.team, pos = hand, dir = p.vel.normalized, projectileKind = kind });
         }
 
-        /// <summary>It does not lie on top of a rock or a wall: it rolls off, to the side it came down on.</summary>
+        /// <summary>It does not lie on top of a rock, an ore outcrop or a wall: it rolls off, to the side it came down on.</summary>
         Vector2 OffWhatStands(Vector2 p)
         {
+            for (int i = 0; i < OreNodes.Count; i++)
+            {
+                var n = OreNodes[i];
+                if (n == null || n.dying) continue;
+                Vector2 off = p - n.pos;
+                float r = OreStopRadius(n) + 0.3f;
+                if (off.sqrMagnitude < r * r) return n.pos + (off.sqrMagnitude > 1e-4f ? off.normalized : Vector2.right) * r;
+            }
             foreach (var b in boulders)
             {
                 if (b == null || b.smashed) continue;
@@ -317,6 +325,7 @@ namespace StarForge.World
         {
             if (Truce || SanctBlocks(s, t)) return;   // the Quenching's truce; the kept twin house
             Unit struck = DecideShot(s, t, out Vector3 muzzle, out Vector3 end, out bool stopped, TacticalRules.PistolSpread);
+            if (shotOre != null) StrikeOre(shotOre, TacticalRules.PistolDamage * WeaponMul(s), end, (end - muzzle).normalized, false);
             ShotsFired++;
             PistolShots++;
             if (struck != null)

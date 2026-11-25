@@ -52,6 +52,11 @@ namespace StarForge.World
             public Material terrainMaterial;
             public Mesh water, backdrop;
             public int plants, blockingPlants, ore, boulders, scenery, grovesDropped;
+            /// <summary>The ore: outcrops in the two home chunks and scattered (both twinned through the
+            /// map centre); deposits of three or more (Foundry sites); whether the home layout took its
+            /// last try with an outcrop moved or out of reach.</summary>
+            public int homeOre, scatteredOre, oreSites;
+            public bool homeForced;
             /// <summary>Passes the grove check took from the NavMesh because its grid could not
             /// resolve them (Blockage.Link).</summary>
             public int navLinks;
@@ -821,15 +826,19 @@ namespace StarForge.World
             /// <summary>Whether the flood came within ReachSlack of `t`: close enough for a
             /// Digger to harvest an ore field there. (A 7 m square used to count ore at the
             /// foot of a slope as reached from the terrace above it.)</summary>
-            public bool Reached(bool[] seen, Vector2 t)
+            public bool Reached(bool[] seen, Vector2 t) => Reached(seen, t, ReachSlack);
+
+            /// <summary>The same within `slack`: an ore outcrop is laid only where it stands by reached ground
+            /// (`OreSlack`), so the NavMesh's nearest ground to it is ground a unit walks to.</summary>
+            public bool Reached(bool[] seen, Vector2 t, float slack)
             {
-                int r = Mathf.CeilToInt(ReachSlack);
+                int r = Mathf.CeilToInt(slack);
                 for (int dz = -r; dz <= r; dz++)
                     for (int dx = -r; dx <= r; dx++)
                     {
                         int x = (int)t.x + dx, z = (int)t.y + dz;
                         if (In(x, z) && seen[z * n + x] &&
-                            (new Vector2(x + 0.5f, z + 0.5f) - t).sqrMagnitude <= ReachSlack * ReachSlack) return true;
+                            (new Vector2(x + 0.5f, z + 0.5f) - t).sqrMagnitude <= slack * slack) return true;
                     }
                 return false;
             }
@@ -952,59 +961,13 @@ namespace StarForge.World
                 placer.Take(bases[t], 7.5f);
             }
 
-            // Each base's ore arc faces away from the map centre, as in the original.
-            for (int t = 0; t < 2; t++)
-            {
-                Vector2 toCentre = Norm(new Vector2(Size * 0.5f, Size * 0.5f) - bases[t]);
-                float baseAng = Mathf.Atan2(-toCentre.y, -toCentre.x);
-                for (int i = 0; i < 8; i++)
-                {
-                    float a = baseAng + (i - 3.5f) * 0.20f;
-                    Vector2 p = placer.NearestWalkable(bases[t] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 13.5f);
-                    SpawnOre(kit, p, oreRoot, rng, Ground);
-                    placer.Take(p, 2.2f);
-                }
-            }
-
-            // Expansions, mirrored through the map centre so both players get
-            // the same distances -- the original placed these independently. Both
-            // sides, and every ore field of both, must be ground a unit can walk to
-            // from a base: a basin ringed by slopes too steep to climb passes the
-            // placer's local test, and a quarter of maps had an expansion in one
-            // (while its mirror, the other player's, was fine).
-            var expansions = new List<Vector2>();
+            // Ore (2026-11-25, the user's call: "a big chunk next to the base, not in this perfect
+            // circle, but not much; others sprinkled around the map"). Its own stream, so the rocks
+            // after it no longer move with it.
+            var oreRng = new Rng(seed ^ 0x0E5EAu);
             var reach = ground.Flood(BaseA, BaseB);
-            int placedPairs = 0;
-            for (int tries = 0; tries < 1500 && placedPairs < 2; tries++)
-            {
-                var p = new Vector2(rng.Range(35f, Size - 35f), rng.Range(35f, Size - 35f));
-                var q = new Vector2(Size, Size) - p;
-                if ((p - q).magnitude < 50f) continue;
-                if ((p - BaseA).magnitude < 60f || (p - BaseB).magnitude < 60f) continue;
-                if (!placer.Clear(p, 7f) || !placer.Clear(q, 7f)) continue;
-                // Lay the ore out first, and keep the pair only if a Digger can get to
-                // every field (NearestWalkable may put one at the foot of a slope).
-                int mark = placer.Mark;
-                var fields = new List<Vector2>();
-                bool ok = ground.Reached(reach, p) && ground.Reached(reach, q);
-                foreach (var c in new[] { p, q })
-                {
-                    for (int i = 0; i < 6 && ok; i++)
-                    {
-                        float a = TAU * i / 6f;
-                        var o = placer.NearestWalkable(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 5f);
-                        ok = ground.Reached(reach, o);
-                        fields.Add(o);
-                        placer.Take(o, 2.2f);
-                    }
-                    placer.Take(c, 4f);
-                }
-                if (!ok) { placer.Rollback(mark); continue; }
-                foreach (var o in fields) SpawnOre(kit, o, oreRoot, rng, Ground);
-                expansions.Add(p);
-                expansions.Add(q);
-                placedPairs++;
-            }
+            PlaceHomeSeams(kit, oreRoot, placer, ground, reach, oreRng, Ground, result);
+            var expansions = PlaceScatteredOre(kit, oreRoot, placer, ground, reach, oreRng, Ground, result);
 
             // A boulder must not close a pass: in the mouth of a narrow one its Rubble left ground
             // units a gap of a metre or two beside a 40-degree slope (map 1217350130), which the
@@ -1263,7 +1226,7 @@ namespace StarForge.World
             bool GroveGround(Vector2 p, float lichenMin)
             {
                 if (p.x < 8f || p.y < 8f || p.x > Size - 8f || p.y > Size - 8f) return false;
-                if (DBase(p) < 38f || Nearest(ore, p) < 11f || Nearest(expansions, p) < 15f) return false;
+                if (DBase(p) < 38f || Nearest(ore, p) < 8f || Nearest(expansions, p) < 15f) return false;
                 if (H(p) < HeightfieldGenerator.WATER + 1.2f || Nrm(p).y < 0.9f) return false;
                 return W(p).x >= lichenMin && ClearOfScenery(p, 3f);
             }
@@ -1353,7 +1316,7 @@ namespace StarForge.World
             {
                 var p = new Vector2(rng.Range(12f, Size - 12f), rng.Range(12f, Size - 12f));
                 if (!placer.Clear(p, 3.5f) || !Spaced(p, 12f, 2f)) continue;
-                if (DBase(p) < 36f || Nearest(ore, p) < 11f || Nearest(expansions, p) < 15f || !ClearOfScenery(p, 3f)) continue;
+                if (DBase(p) < 36f || Nearest(ore, p) < 8f || Nearest(expansions, p) < 15f || !ClearOfScenery(p, 3f)) continue;
                 if (H(p) < HeightfieldGenerator.WATER + 1.2f || Nrm(p).y < 0.9f) continue;
                 var w = W(p);
                 // A lone tree stands in the open: nothing that closes ground within a
@@ -1487,12 +1450,162 @@ namespace StarForge.World
             if (!go.activeSelf) go.SetActive(true);
         }
 
+        /// <summary>Outcrops sprinkled over the map besides the two home chunks (14 there), in twin
+        /// deposits: 40 in all, as many as the old ring and mirrored expansions held, but most of it
+        /// out on the map, so Diggers go out for it (the user's call, 2026-11-25).</summary>
+        public const int ScatteredOre = 26;
+        /// <summary>Twin pairs of three or four laid first, so every map has Foundry sites to expand to.</summary>
+        const int BigPairs = 2;
+
+        /// <summary>Each base's home ore: two short seams side by side, four outcrops and three, 10-24 m
+        /// off to one side of the base, the side and bend drawn per map (the old ring's shape, not its
+        /// twinning, is what went). Laid out once from base A and mirrored through the map centre for
+        /// base B: quenchstone lies in facing pairs, and every outcrop has its twin (lore section 5).
+        /// The terrain is not mirrored, so a layout is kept only if on both sides every outcrop stands
+        /// within 2.5 m of where it was drawn and a Digger reaches it; else it is drawn again (the last
+        /// try stands).</summary>
+        static void PlaceHomeSeams(MapKit kit, Transform root, Placer placer, Blockage ground, bool[] reach,
+                                   Rng rng, Func<Vector2, Vector3> spawnAt, Result result)
+        {
+            Vector2 away = Norm(BaseA - new Vector2(Size * 0.5f, Size * 0.5f));
+            var offsets = new List<Vector2>();
+            var spots = new List<Vector2>();
+            const int Tries = 40;
+            for (int attempt = 0; attempt < Tries; attempt++)
+            {
+                float ang = Mathf.Atan2(away.y, away.x) + rng.Range(-1.0f, 1.0f);
+                var radial = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                float dist = rng.Range(15f, 17.5f);
+                float runAng = ang + Mathf.PI * 0.5f + rng.Range(-0.35f, 0.35f);
+                var run = new Vector2(Mathf.Cos(runAng), Mathf.Sin(runAng));
+                var side = new Vector2(-run.y, run.x);
+                if (Vector2.Dot(side, radial) < 0f) side = -side;
+                // One bend for both, so the pair stays about 7 m apart: a lane of 3-4 m between the
+                // carves. Uneven steps and a wander so the seams read as rock, not as a ruled line.
+                float bend = rng.Range(-1.1f, 1.1f);
+                offsets.Clear();
+                foreach (int s in new[] { 0, 1 })
+                {
+                    int n = s == 0 ? 4 : 3;
+                    var c = radial * dist + side * (s == 0 ? -3.5f : 3.5f) + run * rng.Range(-1.5f, 1.5f);
+                    SeamRun(rng, BaseA + c, run, side, n, bend, 0.35f, offsets);
+                }
+                int mark = placer.Mark;
+                bool ok = TwinSpots(placer, ground, reach, offsets, spots);
+                if (ok) break;
+                if (attempt == Tries - 1) { result.homeForced = true; break; }
+                placer.Rollback(mark);
+            }
+            foreach (var p in spots) SpawnOre(kit, p, root, rng, spawnAt);
+            result.homeOre = spots.Count;
+        }
+
+        static Vector2 Twin(Vector2 p) => new Vector2(Size, Size) - p;
+
+        /// <summary>How near reached ground an outcrop must stand (Blockage.Reached). The 3 m a Digger reaches let one
+        /// stand at a slope's foot below a terrace, and the NavMesh's nearest ground to it was then an island: 8 of 200
+        /// maps had an outcrop no base reached (BugTrials.MapSweep).</summary>
+        const float OreSlack = 1.6f;
+
+        /// <summary>n outcrops along a seam through c: steps of 2.7-3.7 m along `run` (not under 2.7, or
+        /// two outcrops' crystals run into each other), bowed by `bend` over the run and wandering up to
+        /// `wander` m to the side.</summary>
+        static void SeamRun(Rng rng, Vector2 c, Vector2 run, Vector2 side, int n, float bend, float wander, List<Vector2> into)
+        {
+            int first = into.Count;
+            float along = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                if (i > 0) along += rng.Range(2.7f, 3.7f);
+                into.Add(new Vector2(along, rng.Range(-wander, wander)));
+            }
+            float mid = along * 0.5f, half = Mathf.Max(mid, 1f);
+            for (int i = first; i < into.Count; i++)
+            {
+                float t = (into[i].x - mid) / half;   // -1..1 along the seam
+                into[i] = c + run * (into[i].x - mid) + side * (into[i].y + bend * t * t);
+            }
+        }
+
+        /// <summary>Puts each drawn spot and its twin through the map centre on walkable ground (taking
+        /// them in the placer), A's side first then B's; true when every one of them stands within
+        /// 2.5 m of where it was drawn and a Digger reaches it from a base.</summary>
+        static bool TwinSpots(Placer placer, Blockage ground, bool[] reach, List<Vector2> drawn, List<Vector2> spots)
+        {
+            spots.Clear();
+            bool ok = true;
+            for (int twin = 0; twin < 2; twin++)
+                foreach (var d in drawn)
+                {
+                    var want = twin == 0 ? d : Twin(d);
+                    var p = placer.NearestWalkable(want);
+                    ok &= (p - want).sqrMagnitude < 2.5f * 2.5f && ground.Reached(reach, p, OreSlack);
+                    spots.Add(p);
+                    placer.Take(p, 2.2f);
+                }
+            return ok;
+        }
+
+        /// <summary>The rest of the ore, sprinkled over the map in deposits of one to four outcrops
+        /// along a short seam, each with its twin through the map centre (lore section 5: the seams
+        /// lie in facing pairs; the user's call, 2026-11-25): two pairs of three or four first, then
+        /// mostly ones and twos. Each deposit at least 36 m from either base, 14 m from any other and
+        /// 16 m from its own twin. A pair is kept only if a Digger reaches every outcrop of both from a
+        /// base, each within 2.5 m of where it was drawn (the terrain is not mirrored). Returns the
+        /// deposits of three or more: the sites a Foundry may want, which trees keep clear of.</summary>
+        static List<Vector2> PlaceScatteredOre(MapKit kit, Transform root, Placer placer, Blockage ground, bool[] reach,
+                                               Rng rng, Func<Vector2, Vector3> spawnAt, Result result)
+        {
+            var sites = new List<Vector2>();
+            var deposits = new List<Vector2>();
+            var drawn = new List<Vector2>();
+            var spots = new List<Vector2>();
+            int nodes = 0, pairs = 0;
+            for (int tries = 0; tries < 4000 && nodes + 2 <= ScatteredOre; tries++)
+            {
+                var p = new Vector2(rng.Range(22f, Size - 22f), rng.Range(22f, Size - 22f));
+                var q = Twin(p);
+                if ((p - BaseA).magnitude < 36f || (p - BaseB).magnitude < 36f || (p - q).magnitude < 16f) continue;
+                // 14 m apart, 10 once the map has proved crowded (2 of 200 came 2-6 outcrops short at 14).
+                float apart = tries < 2500 ? 14f : 10f;
+                bool crowded = false;
+                foreach (var d in deposits)
+                    if ((d - p).sqrMagnitude < apart * apart || (d - q).sqrMagnitude < apart * apart) { crowded = true; break; }
+                if (crowded || !placer.Clear(p, 3.5f) || !placer.Clear(q, 3.5f)) continue;
+                if (!ground.Reached(reach, p, OreSlack) || !ground.Reached(reach, q, OreSlack)) continue;
+                float roll = rng.F01();
+                int k = pairs < BigPairs ? (roll < 0.5f ? 3 : 4) : (roll < 0.35f ? 1 : roll < 0.8f ? 2 : 3);
+                k = Mathf.Min(k, (ScatteredOre - nodes) / 2);
+                float a = rng.Range(0f, TAU);
+                var run = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var side = new Vector2(-run.y, run.x);
+                drawn.Clear();
+                SeamRun(rng, p, run, side, k, rng.Range(-1.0f, 1.0f), 0.55f, drawn);
+                int mark = placer.Mark;
+                if (!TwinSpots(placer, ground, reach, drawn, spots)) { placer.Rollback(mark); continue; }
+                placer.Take(p, k >= 3 ? 4f : 2.5f);
+                placer.Take(q, k >= 3 ? 4f : 2.5f);
+                foreach (var o in spots) SpawnOre(kit, o, root, rng, spawnAt);
+                deposits.Add(p);
+                deposits.Add(q);
+                nodes += 2 * k;
+                pairs++;
+                if (k >= 3) { sites.Add(p); sites.Add(q); }
+            }
+            result.scatteredOre = nodes;
+            result.oreSites = sites.Count;
+            return sites;
+        }
+
         static void SpawnOre(MapKit kit, Vector2 p, Transform parent, Rng rng, Func<Vector2, Vector3> ground)
         {
             var o = Instantiate(kit.orePrefab, parent);
             o.name = "Ore";
             o.transform.position = ground(p);
             o.transform.rotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
+            // Each outcrop its own size, so forty of one model do not read as copies. Kept within 8% over: the carve
+            // scales with it, and a soldier's place behind one (GameWorld.FindCoverSpot) is 2.2 m out.
+            o.transform.localScale = Vector3.one * rng.Range(0.88f, 1.08f);
             // Ore depletes at runtime, so it cuts its own hole in the NavMesh
             // instead of being baked into it.
             Get<NavMeshModifier>(o).ignoreFromBuild = true;

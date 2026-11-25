@@ -1225,10 +1225,9 @@ namespace StarForge.EditorTools
             {
                 var r = MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false);
                 sb.Append($"\n{seed}: {r.plants} plants, {r.blockingPlants} blocking, {r.grovesDropped} dropped, " +
-                          $"{r.navLinks} NavMesh links, {r.unreachable.Count} unreachable, {r.corridors} carved, objects {r.objectsMs} ms, expansions");
-                int oi = 0;
-                foreach (Transform o in info.oreRoot) { if (oi >= 16 && (oi - 16) % 6 == 0) sb.Append($" ({o.position.x:0},{o.position.z:0})"); oi++; }
-                if (oi < 40) fewExp++;
+                          $"{r.navLinks} NavMesh links, {r.unreachable.Count} unreachable, {r.corridors} carved, objects {r.objectsMs} ms, " +
+                          $"ore {r.homeOre} home{(r.homeForced ? " (forced)" : "")} + {r.scatteredOre} scattered, {r.oreSites} Foundry sites");
+                if (r.oreSites < 4 || r.homeForced || r.scatteredOre < MapGenerator.ScatteredOre) fewExp++;
                 if (r.navLinks > 0) gridWrong++;
                 if (r.corridors > 0) carved++;
                 if (r.unreachable.Count > 0) cut++;
@@ -1237,7 +1236,7 @@ namespace StarForge.EditorTools
                 minBlock = Mathf.Min(minBlock, r.blockingPlants); maxBlock = Mathf.Max(maxBlock, r.blockingPlants); sumBlock += r.blockingPlants;
             }
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
-            return $"{seeds.Count} seeds: {cut} with places no unit reaches, {gridWrong} needing NavMesh links, {carved} carved a corridor, {withDrops} dropped any grove ({totalDrops} drops in all), {fewExp} with fewer than 4 expansions, " +
+            return $"{seeds.Count} seeds: {cut} with places no unit reaches, {gridWrong} needing NavMesh links, {carved} carved a corridor, {withDrops} dropped any grove ({totalDrops} drops in all), {fewExp} with ore short (under 4 Foundry sites, scattered short or home forced), " +
                    $"blocking trees {minBlock}-{maxBlock}, mean {sumBlock / (float)seeds.Count:0}" + sb;
         }
 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarForge.Sim.UnitDef
   type: 9
   displayName: Ore Seam
-  blurb: Ore. Soldiers call it teal and its proper name is quenchstone, the feedstock of the printworks. Diggers carry 8 per trip.
+  blurb: Ore. Soldiers call it teal and its proper name is quenchstone, the feedstock of the printworks. Diggers carry 8 per trip. It stops rounds, but every hit chips ore off it and a hard one can make it burst, so troops shelter behind it only when nothing else will do.
   building: 0
   neutral: 1
   radius: 1.6
@@ -59,5 +59,5 @@ MonoBehaviour:
   - {fileID: 7266216176260636108, guid: e75af8b90ca8341618dc371d3e365626, type: 3}
   - {fileID: 7266216176260636108, guid: e75af8b90ca8341618dc371d3e365626, type: 3}
   icon: {fileID: 2800000, guid: 76b10c01655694d66a09735b9b402bd0, type: 3}
-  visualRadius: 1.234
-  visualHeight: 2.288
+  visualRadius: 1.505
+  visualHeight: 2.29

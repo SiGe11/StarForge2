@@ -313,8 +313,9 @@ Shader "StarForge/Unit"
                              + _RimColor.rgb * edgeLight * (0.5 + 0.5 * breath) + _FlashColor.rgb;
                     albedo = half3(0.004, 0.02, 0.025) + albedo * 0.03;
                     // A little gloss for a glint; more, and the pale sky in every facet
-                    // washes the colour out.
-                    smooth = 0.5;
+                    // washes the colour out (at 0.5 the tops of the reworked seams read
+                    // white from the RTS camera).
+                    smooth = 0.38;
                     metallic = 0.0;
                 }
                 else if (_OreGlowMask > 0.5)

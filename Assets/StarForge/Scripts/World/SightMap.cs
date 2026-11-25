@@ -78,6 +78,10 @@ namespace StarForge.World
         /// <summary>Bring what stands on the ground and the foliage up to date, at most every couple of seconds.</summary>
         /// <summary>Burnt-out tanks: they stop a round and a look as a rock does (GameWorld.Hulks).</summary>
         List<Hulk> hulks;
+        /// <summary>Ore outcrops (GameWorld.Ore): they stop a round, never a look (the crystals are glass; no stamp).</summary>
+        List<Unit> ore;
+        /// <summary>The outcrop that stopped the last FirstStop's line, or null if something else (or nothing) did.</summary>
+        public Unit StopOre { get; private set; }
 
         public void StampHulk(Hulk h) => Stamp(h.at, h.radius, h.height);
 
@@ -180,6 +184,7 @@ namespace StarForge.World
         public void Refresh(GameWorld w, bool force = false)
         {
             hulks = w.Hulks;
+            ore = w.OreNodes;
             if (!force && w.time < nextRefresh) return;
             nextRefresh = w.time + RefreshEvery;
 
@@ -325,8 +330,30 @@ namespace StarForge.World
             float dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y;
             float flat2 = dx * dx + dz * dz;
             float flat = Mathf.Sqrt(flat2);
+            StopOre = null;
             if (flat < 1e-3f) return 1f;
             float stop = 1f;
+            Unit oreHit = null;
+            float oreT = 2f;
+            if (ore != null && ore.Count > 0)
+            {
+                // A box round the line first: most outcrops are nowhere near it.
+                float minX = Mathf.Min(a.x, b.x) - 1.1f, maxX = Mathf.Max(a.x, b.x) + 1.1f;
+                float minZ = Mathf.Min(a.z, b.z) - 1.1f, maxZ = Mathf.Max(a.z, b.z) + 1.1f;
+                for (int i = 0; i < ore.Count; i++)
+                {
+                    var n = ore[i];
+                    if (n == null || n.dying || n.oreLeft <= 0) continue;
+                    Vector2 c = n.pos;
+                    if (c.x < minX || c.x > maxX || c.y < minZ || c.y > maxZ) continue;
+                    // A line that starts inside one (its own burst's shards, a frag or shell bursting against it) is
+                    // not stopped by it: RayCircle reads 0 there, and every such burst was smothered to x0.12.
+                    float or = GameWorld.OreStopRadius(n);
+                    if ((a.x - c.x) * (a.x - c.x) + (a.z - c.y) * (a.z - c.y) < or * or) continue;
+                    float t = RayCircle(a.x, a.z, dx, dz, flat2, c.x, c.y, or);
+                    if (t < stop && a.y + dy * t < GroundAt(c.x, c.y) + GameWorld.OreStopHeight(n)) { stop = t; oreHit = n; oreT = t; }
+                }
+            }
             if (boulders != null)
                 foreach (var r in boulders)
                 {
@@ -379,6 +406,7 @@ namespace StarForge.World
                     if (hit < stop && a.y + dy * hit < p.y + plants.KindOf(i).height * plants.plants[i].scale) stop = hit;
                 }
             }
+            if (oreHit != null && stop >= oreT) StopOre = oreHit;
             return stop;
         }
 

@@ -25,6 +25,9 @@ namespace StarForge.World
         public UnitDef def;
         [Tooltip("0 player, 1 AI, 2 neutral")] public int team = 2;
         [Tooltip("Ore remaining (ore nodes only).")] public int oreLeft = NodeCapacity;
+        /// <summary>Ore nodes: when a round or blast last struck it, when a burst it has coming goes off (-1 none), and
+        /// when it last burst (GameWorld.Ore).</summary>
+        [System.NonSerialized] public float oreStruckAt = -99f, oreBurstAt = -1f, oreBurstLast = -99f;
 
         [System.NonSerialized] public int id;
         [System.NonSerialized] public Vector2 pos;
@@ -234,6 +237,11 @@ namespace StarForge.World
             agent.isStopped = false;
             agent.SetDestination(world.Map.Ground(dest));
         }
+
+        /// <summary>To the ground of its own it can reach nearest the outcrop. Sent at the middle, the NavMesh's nearest
+        /// ground to it could be a pocket its seam's carves close off (on 9 of 200 maps since the ore lies in seams,
+        /// BugTrials.MapSweep), and the Digger stood at the end of a partial path.</summary>
+        public void MoveToOre(Unit node) => MoveTo(world.NearestReachable(this, node.pos));
 
         public void Halt()
         {
@@ -842,7 +850,7 @@ namespace StarForge.World
                     harvestNode = world.NearestFreeNode(pos, team);
                     // No ore left to mine: a part load is still brought in (idle, it kept it for good).
                     if (harvestNode == null) { order = carrying > 0 ? Order.Return : Order.Idle; return; }
-                    MoveTo(harvestNode.pos);
+                    MoveToOre(harvestNode);
                     return;
                 }
                 if (Dist(node) <= node.def.radius + def.radius + 0.9f + NavSlack)
@@ -866,7 +874,7 @@ namespace StarForge.World
                 }
                 else if (!Moving || (repathTimer -= dt) <= 0f)
                 {
-                    MoveTo(node.pos);
+                    MoveToOre(node);
                     repathTimer = 1.8f;
                 }
             }
@@ -901,7 +909,7 @@ namespace StarForge.World
                     carrying = 0;
                     order = Order.Harvest;
                     if (!Live(harvestNode) || harvestNode.oreLeft <= 0) harvestNode = world.NearestFreeNode(pos, team);
-                    if (harvestNode != null) MoveTo(harvestNode.pos);
+                    if (harvestNode != null) MoveToOre(harvestNode);
                 }
                 else if (!Moving || (repathTimer -= dt) <= 0f)
                 {
@@ -934,7 +942,7 @@ namespace StarForge.World
                     order = Order.Harvest;
                     buildTarget = null;
                     harvestNode = world.NearestFreeNode(pos, team);
-                    if (harvestNode != null) MoveTo(harvestNode.pos);
+                    if (harvestNode != null) MoveToOre(harvestNode);
                 }
             }
             else if (!Moving || (repathTimer -= dt) <= 0f)
@@ -988,7 +996,7 @@ namespace StarForge.World
             {
                 n.order = Order.Harvest;
                 n.harvestNode = world.NearestFreeNode(n.pos, team);
-                if (n.harvestNode != null) n.MoveTo(n.harvestNode.pos);
+                if (n.harvestNode != null) n.MoveToOre(n.harvestNode);
             }
             else
             {

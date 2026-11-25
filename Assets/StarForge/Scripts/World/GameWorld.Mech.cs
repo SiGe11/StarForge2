@@ -318,7 +318,7 @@ namespace StarForge.World
                 case MechWeapon.Gatling:
                 {
                     // Every round a hit on what it is aimed at, unless cover stands between (the new combat).
-                    if (MechLineGets(muzzle, target, shooter)) Damage(target, dmg * mul, shooter.pos, shooter);
+                    if (MechLineGets(muzzle, target, shooter, dmg * mul)) Damage(target, dmg * mul, shooter.pos, shooter);
                     Vector3 end = aim + Random3(target.def.radius * 0.5f);
                     Raise(new GameEvent { kind = GameEventKind.Beam, unit = shooter, type = UnitType.Mech, team = shooter.team, pos = muzzle, end = end, projectileKind = (int)part.id, scale = 1f });
                     if (g.shots % 6 == 0) Raise(new GameEvent { kind = GameEventKind.Impact, team = shooter.team, pos = end, dir = (end - muzzle).normalized, scale = 0.3f, projectileKind = 0 });
@@ -326,7 +326,7 @@ namespace StarForge.World
                 }
                 case MechWeapon.Laser:
                 {
-                    if (MechLineGets(muzzle, target, shooter)) Damage(target, dmg * mul, shooter.pos, shooter);
+                    if (MechLineGets(muzzle, target, shooter, dmg * mul)) Damage(target, dmg * mul, shooter.pos, shooter);
                     Raise(new GameEvent { kind = GameEventKind.Beam, unit = shooter, type = UnitType.Mech, team = shooter.team, pos = muzzle, end = aim, projectileKind = (int)part.id, scale = 1f });
                     break;
                 }

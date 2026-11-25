@@ -703,7 +703,7 @@ ROSTER_BUILDERS = [
 ROSTER_CHUNKED = {'ARMORY': 8, 'AIRFIELD': 10, 'BIOLAB': 9}
 
 
-ORIGINALS_BY_NAME = [B.build_worker]
+ORIGINALS_BY_NAME = [B.build_worker, B.build_ore]
 
 
 def main():

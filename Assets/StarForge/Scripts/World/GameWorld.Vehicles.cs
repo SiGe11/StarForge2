@@ -28,6 +28,7 @@ namespace StarForge.World
             if (BodyOpen(muzzle, t, p.shooter)) return;
             p.coverStopped = true;
             RoundsStoppedByCover++;
+            StrikeOreOnLine(muzzle, t.Ground + Vector3.up * (t.BodyHeight * 0.55f), p.dmg);
             var s = p.shooter;
             if (s == null) return;
             // It still smacks into his cover beside him.
@@ -105,11 +106,12 @@ namespace StarForge.World
         }
 
         /// <summary>A Mech's hitscan gun reaches a soldier only with nothing in the way (the new combat).</summary>
-        bool MechLineGets(Vector3 muzzle, Unit t, Unit shooter)
+        bool MechLineGets(Vector3 muzzle, Unit t, Unit shooter, float dmg = 0f)
         {
             if (Sight == null || t.def.bodyRadius <= 0f || (t.deserted && t.team == shooter.team)) return true;
             if (BodyOpen(muzzle, t, shooter)) return true;
             RoundsStoppedByCover++;
+            StrikeOreOnLine(muzzle, t.Ground + Vector3.up * (t.BodyHeight * 0.55f), dmg);
             SuppressAlong(shooter, muzzle, t.Ground + Vector3.up * (t.BodyHeight * 0.55f));
             return false;
         }
@@ -248,6 +250,7 @@ namespace StarForge.World
         {
             if (Truce || SanctBlocks(s, t)) return;   // the Quenching's truce (also the Kestrel's gun); the kept twin house
             Unit struck = DecideShot(s, t, out Vector3 muzzle, out Vector3 end, out bool stopped, TacticalRules.TankGunSpread, GunHeightOf(s));
+            if (shotOre != null) StrikeOre(shotOre, TacticalRules.TankGunDamage * TacticalRules.TankGunMul(s.Type) * WeaponMul(s), end, (end - muzzle).normalized, false);
             TankGunShots++;
             if (struck != null)
             {

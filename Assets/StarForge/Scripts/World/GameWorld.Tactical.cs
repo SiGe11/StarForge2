@@ -412,9 +412,13 @@ namespace StarForge.World
             }
             // Fired on past him: a wall he stands in still lets the round reach him.
             float stop = Sight.FirstStop(muzzle, far, Plants, boulders, t.pos);
+            var ore = Sight.StopOre;
+            float oreStop = stop;
             Unit struck = StruckOnLine(s, muzzle, far, ref stop);
             end = muzzle + (far - muzzle) * stop;
             stopped = stop < 1f;
+            // An outcrop it ends on: struck only if the round is fired (FireShot), never by a probe.
+            shotOre = struck == null && ore != null && stop >= oreStop ? ore : null;
             lineWatch.Stop();
             LinesMs += lineWatch.Elapsed.TotalMilliseconds;
             return struck;
@@ -448,11 +452,15 @@ namespace StarForge.World
             return D.damage * (1f + 0.15f * s.rank) * WeaponMul(s) * HitMul(D, t) * (t.def.bodyRadius > 0f ? D.vsSoldier : 1f);
         }
 
+        /// <summary>The outcrop the last DecideShot ended on, if any.</summary>
+        Unit shotOre;
+
         /// <summary>Fire a small-arms round: decide it now, draw it after.</summary>
         void FireShot(Unit s, Unit t)
         {
             var D = s.def;
             Unit struck = DecideShot(s, t, out Vector3 muzzle, out Vector3 end, out bool stopped);
+            if (shotOre != null) StrikeOre(shotOre, RoundOnOre(s), end, (end - muzzle).normalized, false);
             ShotsFired++;
             if (t.def.bodyRadius > 0f && t.team < 2)
             {
@@ -495,6 +503,7 @@ namespace StarForge.World
             float sd = Mathf.Max(1e-4f, ShotSpread(s, t));
             float a = t.def.radius * TacticalRules.AirBodyShare / dist;
             float stop = Sight.FirstStop(muzzle, aim, Plants, boulders);
+            if (stop < 1f && Sight.StopOre != null) StrikeOre(Sight.StopOre, RoundOnOre(s), muzzle + to * stop, to / dist, false);
             bool hit = stop >= 1f && CombatRoll() < 1f - Mathf.Exp(-a * a / (2f * sd * sd));
             AirRoundsFired++;
             ShotsFired++;
@@ -566,8 +575,11 @@ namespace StarForge.World
             dir = (dir + right * (ex * sd) + up * (ey * sd)).normalized;
             Vector3 far = muzzle + dir * Mathf.Max(s.def.range * 1.25f, dist + 6f);
             float stop = Sight.FirstStop(muzzle, far, Plants, boulders);
+            var ore = Sight.StopOre;
+            float oreStop = stop;
             Unit struck = StruckOnLine(s, muzzle, far, ref stop);
             Vector3 end = muzzle + (far - muzzle) * stop;
+            if (struck == null && ore != null && stop >= oreStop) StrikeOre(ore, RoundOnOre(s), end, dir, false);
             ShotsFired++;
             BlindShots++;
             if (struck != null)
@@ -777,9 +789,63 @@ namespace StarForge.World
             {
                 Vector2 p = spot + side * k;
                 Vector3 body = new Vector3(p.x, g, p.y);
-                if (Sight.FirstStop(gun, body, Plants, boulders) < 1f || TankInWay(gun, body, shelterTeam)) stopped++;
+                if (Sight.FirstStop(gun, body, Plants, boulders) < 1f)
+                {
+                    stopped++;
+                    // The first stop counted from the enemy's gun: an outcrop by him is not this place's cover (a man
+                    // behind a rock left it when the enemy's outcrop sparked). Only one within a burst's reach of it is.
+                    var o = Sight.StopOre;
+                    if (o != null && (o.pos - spot).sqrMagnitude < OreCoverNear * OreCoverNear) { coverOreLines++; coverOre = o; }
+                }
+                else if (TankInWay(gun, body, shelterTeam)) stopped++;
             }
             return stopped / 3f;
+        }
+
+        /// <summary>Lines CoverShare found stopped by an outcrop since they were last cleared, and the outcrop.</summary>
+        int coverOreLines;
+        Unit coverOre;
+
+        static bool Sparking(Unit n, float now) => n != null && (now - n.oreStruckAt < OreSparkFor || n.oreBurstAt >= 0f);
+
+        /// <summary>What sheltering by ore costs a place whose cover (0..1, over `lines` lines) CoverShare just weighed
+        /// (coverOreLines and coverOre as it left them): beside an outcrop, or with most of its cover an outcrop's.</summary>
+        float OreShelterCost(Vector2 p, float cover, int lines)
+        {
+            float c = OreCoverCost(p);
+            int stopped = Mathf.RoundToInt(cover * lines);
+            if (coverOre != null && coverOreLines * 2 >= stopped && stopped > 0)
+                c = Mathf.Max(c, Sparking(coverOre, time) ? OreCoverSparking : OreCoverPenalty);
+            return c;
+        }
+
+        /// <summary>Does most of his shelter here from this enemy come from an outcrop (trials)?</summary>
+        public bool ShelteredByOre(Vector2 spot, Unit threat)
+        {
+            shelterTeam = threat.team == 0 ? 1 : 0;
+            coverOreLines = 0; coverOre = null;
+            float c = CoverShare(spot, threat);
+            return OreShelterCost(spot, c, 3) > 0f;
+        }
+
+        /// <summary>Is what shelters him here from this enemy an outcrop that sparks (or is he beside one)? He looks for
+        /// other cover (Unit.Soldier).</summary>
+        public bool OreSparkingFor(Vector2 spot, Unit threat)
+        {
+            if (OreNodes.Count == 0 || threat == null) return false;
+            // Asked of every man in cover four times a second: nothing to weigh unless one within reach sparks.
+            bool near = false;
+            for (int i = 0; i < OreNodes.Count && !near; i++)
+            {
+                var n = OreNodes[i];
+                near = n != null && !n.dying && Sparking(n, time) && (n.pos - spot).sqrMagnitude < OreCoverNear * OreCoverNear;
+            }
+            if (!near) return false;
+            if (OreSparkingBeside(spot)) return true;
+            shelterTeam = threat.team == 0 ? 1 : 0;
+            coverOreLines = 0; coverOre = null;
+            float c = CoverShare(spot, threat);
+            return OreShelterCost(spot, c, 3) >= OreCoverSparking;
         }
 
         /// <summary>Does his cover still stand between him and this enemy, the most of him?</summary>
@@ -807,6 +873,38 @@ namespace StarForge.World
             Vector3 lean = new Vector3(-to.y, 0f, to.x) * LeanOut;
             return Sight.FirstStop(gun + lean, aim, Plants, boulders) >= 1f || Sight.FirstStop(gun - lean, aim, Plants, boulders) >= 1f;
         }
+
+        /// <summary>What a place beside an outcrop costs a cover search's score. Such a place is taken only when no other
+        /// beats where he stands (FindCoverSpot keeps them apart: the user's "only if necessary", 2026-11-25), so this
+        /// only weighs it against the open: full cover behind one still beats it (at 2.5, and at 1.0, a man in the open who
+        /// could fire from where he stood never took one 5 m off: OreTrials.Cover). Beside one that is sparking,
+        /// `OreCoverSparking`, which no place is worth.</summary>
+        public const float OreCoverPenalty = 0.6f, OreCoverSparking = 1000f, OreCoverPad = 1.6f;
+        /// <summary>How near a place an outcrop must stand for its stopping a cover line to make the place an ore place:
+        /// a burst's reach and the outcrop's own (`OreBurstReach` + 1).</summary>
+        const float OreCoverNear = OreBurstReach + 1f;
+
+        float OreCoverCost(Vector2 p)
+        {
+            if (OreNodes.Count == 0 || OreBeside(p, OreCoverPad, out bool sparking) == null) return 0f;
+            return sparking ? OreCoverSparking : OreCoverPenalty;
+        }
+
+        /// <summary>A cover search's sums for one place, as FindCoverSpot weighs it against where he stands (trials' probe:
+        /// OreTrials.Cover).</summary>
+        public string CoverProbe(Unit u, Unit threat, Vector2 p)
+        {
+            shelterTeam = u.team;
+            float walk = (p - u.pos).magnitude, cover = 0.5f * (CoverShare(p, threat) + CoverShare(p, threat.pos, ThreatGun(threat)));
+            bool fire = CanFireFrom(p, threat);
+            float score = cover * 4f - walk / 6f - OreCoverCost(p) + (fire ? 2f : 0f) - ((p - threat.pos).magnitude > u.def.range ? 1.5f : 0f);
+            float here = CoverShare(u.pos, threat) * 4f + (CanFireFrom(u.pos, threat) ? 2f : 0f) - OreCoverCost(u.pos);
+            return $"walkable {Walkable(p, 0.5f)}, cover {cover:0.00}, fires {fire}, walk {walk:0.0}, ore cost {OreCoverCost(p):0.0}, " +
+                   $"score {score:0.00} against {here + 0.3f:0.00} to beat, {(p - threat.pos).magnitude:0.0} m from him (range {u.def.range:0})";
+        }
+
+        /// <summary>Is the outcrop beside this place sparking (struck in the last few seconds, or a burst coming)?</summary>
+        public bool OreSparkingBeside(Vector2 p) => OreNodes.Count > 0 && OreBeside(p, OreCoverPad, out bool sparking) != null && sparking;
 
         // Scratch for FindCover: what might shelter a man near him (centre, radius), and the runs of wall near him.
         readonly List<Vector3> shelters = new List<Vector3>(32);
@@ -871,6 +969,23 @@ namespace StarForge.World
                     shelters.Add(new Vector3(o.pos.x, o.pos.y, o.def.radius));
             }
             if (Plants != null) Sight.TrunksNear(u.pos, reach, Plants, shelters, MostShelters);
+            // Ore: the two nearest outcrops, in places of their own (behind ten thin trunks of a wood's edge it was never
+            // weighed); the score's `OreCoverPenalty` keeps it a last choice (struck, it sparks and may burst: GameWorld.Ore).
+            Unit ore1 = null, ore2 = null;
+            float d1 = float.MaxValue, d2 = float.MaxValue;
+            for (int i = 0; i < OreNodes.Count; i++)
+            {
+                var n = OreNodes[i];
+                if (n == null || n.dying || n.oreLeft <= 0) continue;
+                float d = (n.pos - u.pos).sqrMagnitude;
+                if (d > (reach + n.def.radius) * (reach + n.def.radius)) continue;
+                if (d < d1) { ore2 = ore1; d2 = d1; ore1 = n; d1 = d; }
+                else if (d < d2) { ore2 = n; d2 = d; }
+            }
+            // As wide as its carve, not its crystals: the places behind it at the crystals' width lie in the hole it cuts
+            // in the NavMesh (0.92 x 1.6 m and the agent's radius), and none was walkable.
+            if (ore1 != null) shelters.Add(new Vector3(ore1.pos.x, ore1.pos.y, ore1.def.radius));
+            if (ore2 != null) shelters.Add(new Vector3(ore2.pos.x, ore2.pos.y, ore2.def.radius));
 
             float here = (u.pos - threat.pos).magnitude;
             if (here < 1e-3f) return false;
@@ -889,13 +1004,20 @@ namespace StarForge.World
                     }
             mass /= seen;
             Vector3 massGun = new Vector3(mass.x, Sight.GroundAt(mass.x, mass.y) + 1.25f, mass.y);
-            float Sheltered(Vector2 p) => 0.5f * (CoverShare(p, threat) + CoverShare(p, mass, massGun));
+            float Sheltered(Vector2 p)
+            {
+                coverOreLines = 0; coverOre = null;
+                return 0.5f * (CoverShare(p, threat) + CoverShare(p, mass, massGun));
+            }
             Vector2 pull = onward && u.order != Order.Move ? FlankPull(u, threat) : Vector2.zero;
             // On a plain Move, onward is nearer where he was sent, not nearer the enemy.
             bool toGoal = onward && !back && u.order == Order.Move;
             float goalHere = toGoal ? (u.pos - u.orderPos).magnitude : 0f;
-            float bestScore = float.MinValue;
-            float herePlain = Sheltered(u.pos) * 4f + (CanFireFrom(u.pos, threat) ? 2f : 0f);
+            float bestScore = float.MinValue, bestOre = float.MinValue;
+            Vector2 chosenOre = default;
+            float hereCover = Sheltered(u.pos);
+            float hereOre = OreShelterCost(u.pos, hereCover, 6);
+            float herePlain = hereCover * 4f - hereOre + (CanFireFrom(u.pos, threat) ? 2f : 0f);
             void Try(Vector2 p, float apart = 1.2f)
             {
                 if (!map.InBounds(p, 2f) || !Walkable(p, 0.5f)) return;
@@ -906,9 +1028,12 @@ namespace StarForge.World
                 // A thin trunk shelters a third of him at best: not worth running for under fire.
                 float cover = Sheltered(p);
                 if (cover < 0.6f) return;
+                // Never by or behind an outcrop that is sparking (it may burst under him).
+                float oreCost = OreShelterCost(p, cover, 6);
+                if (oreCost >= OreCoverSparking) return;
                 float d = (p - threat.pos).magnitude;
                 // A man who can shoot from behind what shelters him is worth far more than one out of the fight.
-                float score = cover * 4f - walk / 6f;
+                float score = cover * 4f - walk / 6f - oreCost;
                 if (CanFireFrom(p, threat)) score += 2f;
                 if (d > u.def.range && !toGoal) score -= 1.5f;
                 if (toGoal)
@@ -922,10 +1047,11 @@ namespace StarForge.World
                 if (score <= herePlain + 0.3f) return;
                 // Misjudging it, he takes the worst place that would do, not the best.
                 float ranked = poor ? -score : score;
-                if (ranked <= bestScore) return;
+                // A place by ore is kept apart: taken only if no other place beats where he stands (below).
+                if (ranked <= (oreCost > 0f ? bestOre : bestScore)) return;
                 if (TakenByFriend(u, p, apart)) return;
-                bestScore = ranked;
-                chosen = p;
+                if (oreCost > 0f) { bestOre = ranked; chosenOre = p; }
+                else { bestScore = ranked; chosen = p; }
             }
             foreach (var s in shelters)
             {
@@ -990,6 +1116,11 @@ namespace StarForge.World
                 float a = k * Mathf.PI / 3f;
                 Try(u.pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 5f);
             }
+            // Ore only if nothing else would do (the user's call, 2026-11-25): any other place that beats where he stands
+            // wins, whatever it scores against the outcrop (a man can fire over a 1.4 m outcrop, not over a tall rock), and
+            // a man already half sheltered keeps his place (he left a firing place in a fold for one: OreTrials.Cover).
+            // By an outcrop that sparks he counts as exposed, whatever its lines say (else he stayed by it with a quiet one near).
+            if (bestScore <= float.MinValue && bestOre > float.MinValue && (hereCover < 0.5f || hereOre >= OreCoverSparking)) { bestScore = bestOre; chosen = chosenOre; }
             if (bestScore <= float.MinValue) return false;
             coverPath ??= new UnityEngine.AI.NavMeshPath();
             // By his own areas: a soldier's way may go over a low wall.

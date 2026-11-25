@@ -101,6 +101,7 @@ Quaternius FBX in `Art/Fauna/`, imported Legacy-animated with no materials; `Sce
 ## Colour and glow
 - Glow is emission read by bloom (threshold 1, clamped at 24). Ore uses `SF_Unit`'s `_Crystal` path, reading per-shard data from vertex colour G/B (`sf_model.set_vdata`); the Digger's `ore_glow` material follows `_OreGlow`, set per renderer by `UnitView`. The crystal *emission*, not the albedo, carries the colour (glossy facets reflecting the pale sky washed it to white).
 - **Ore colour lives in two places that must agree:** `SFMaterialLibrary` (crystal and ore_glow emission, violet rim) and `FXDirector.OreLight/OreRim`; the ground pool's breath (`FXDirector.OreBreath`) uses the crystal shader's phase and period.
+- **Struck and bursting ore** (`FXDirector.OreSpark`/`OreBurst`, `AudioDirector`, events `OreStruck`/`OreBurst`, drawn only where the player sees): teal sparks back along the round and a flicker, motes from a hard blow; a burst is a teal flash and light, glass shards (the debris system tinted), pale dust, hanging motes, a pressure front and a shake, the frag's bang and the crystal's ring. Its colours are `OreLight`/`OreRim`/`OrePale`, which must agree with `SFMaterialLibrary`'s crystal.
 - WASD pans the camera (unless a modifier is held): command hotkeys must not use W, A, S or D.
 
 

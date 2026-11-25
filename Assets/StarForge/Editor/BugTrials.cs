@@ -3322,7 +3322,7 @@ namespace StarForge.EditorTools
             if (rt == null || rt.kit == null) { report = "no map runtime"; yield break; }
             int count = Count, mask = GameWorld.GroundAreas;
             var rng = new System.Random(20261021);
-            int notJoined = 0, unreachable = 0, oreCut = 0, corridorsMaxed = 0, fewExp = 0, done = 0, offMesh = 0;
+            int notJoined = 0, unreachable = 0, oreCut = 0, orePocketed = 0, corridorsMaxed = 0, fewExp = 0, done = 0, offMesh = 0;
             int clusters = 0, pieces = 0, runs = 0, dropped = 0, fewCover = 0, centresOpen = 0, ditchCount = 0, footCut = 0, ditchRound = 0, ditchUnsampled = 0;
             var walls = new List<CoverWall>();
             var ditches = new List<(Vector2 a, Vector2 b)>();
@@ -3373,8 +3373,8 @@ namespace StarForge.EditorTools
                 }
                 if (r.unreachable.Count > 0) { unreachable++; problems.Add($"{r.unreachable.Count} places the generator could not join"); }
                 if (r.corridors >= 4) { corridorsMaxed++; problems.Add($"{r.corridors} corridors carved (the limit)"); }
-                int ores = 0; foreach (Transform o in info.oreRoot) ores++;
-                if (ores < 40) { fewExp++; problems.Add($"{ores} ore seams (fewer than 4 expansions)"); }
+                if (r.oreSites < 4 || r.homeForced || r.scatteredOre < MapGenerator.ScatteredOre)
+                { fewExp++; problems.Add($"ore short: {r.oreSites} Foundry sites, {r.scatteredOre} scattered{(r.homeForced ? ", home layout forced" : "")}"); }
                 Vector3 a3 = default, b3 = default;
                 bool aOn = UnityEngine.AI.NavMesh.SamplePosition(info.Ground(info.StartPos(0)), out var ha, 8f, mask);
                 bool bOn = UnityEngine.AI.NavMesh.SamplePosition(info.Ground(info.StartPos(1)), out var hb, 8f, mask);
@@ -3389,17 +3389,24 @@ namespace StarForge.EditorTools
                         UnityEngine.AI.NavMesh.CalculatePath(a3, b3, GameWorld.FootAreas, path);
                         if (path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) { footCut++; problems.Add($"no soldier's path A to B ({path.status})"); }
                     }
-                    int cut = 0;
+                    int cut = 0, pocketed = 0;
+                    bool Joined(Vector3 to)
+                    {
+                        UnityEngine.AI.NavMesh.CalculatePath(a3, to, mask, path);
+                        if (path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) return true;
+                        UnityEngine.AI.NavMesh.CalculatePath(b3, to, mask, path);
+                        return path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+                    }
                     foreach (Transform o in info.oreRoot)
                     {
                         var g = new Vector2(o.position.x, o.position.z);
-                        if (!UnityEngine.AI.NavMesh.SamplePosition(info.Ground(g), out var ho, 8f, mask)) { cut++; continue; }
-                        UnityEngine.AI.NavMesh.CalculatePath(a3, ho.position, mask, path);
-                        if (path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
-                        UnityEngine.AI.NavMesh.CalculatePath(b3, ho.position, mask, path);
-                        if (path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) cut++;
+                        if (UnityEngine.AI.NavMesh.SamplePosition(info.Ground(g), out var ho, 8f, mask) && Joined(ho.position)) continue;
+                        // Its seam's carves can close a pocket on one side: reached is a place within a Digger's reach
+                        // joined to a base, on any side (MapGenerator.OreReached; Unit.MoveToOre goes there).
+                        if (MapGenerator.OreReached(info, g, Joined)) pocketed++; else cut++;
                     }
                     if (cut > 0) { oreCut++; problems.Add($"{cut} ore seams no base reaches"); }
+                    if (pocketed > 0) orePocketed++;
                 }
                 if (problems.Count > 0) bad.Append($"\n{seed}: {string.Join("; ", problems)}");
                 report = $"staging ({done}/{count})";
@@ -3411,7 +3418,7 @@ namespace StarForge.EditorTools
                 bad.Insert(0, $"\nwith cover: {clusters} clusters, {pieces} pieces, {runs} runs of wall, {ditchCount} ditches in all ({clusters / Mathf.Max(1f, done):0.0} clusters and {ditchCount / Mathf.Max(1f, done):0.0} ditches a map); {dropped} clusters dropped to keep a way open; seeds with fewer than 8 clusters {fewCover}; wall middles a ground unit stands on {centresOpen}; seeds with no soldier's path between the bases {footCut}; ditches a ground unit goes round {ditchRound} ({ditchUnsampled} with no ground NavMesh beside them to try)");
             }
             report = $"{done} random map seeds in {Time.realtimeSinceStartup - t0:0} s: bases not joined by ground {notJoined}, a start position off the NavMesh {offMesh}, " +
-                     $"seeds with ore seams no base reaches {oreCut}, places the generator could not join {unreachable}, corridor limit used up {corridorsMaxed}, fewer than 4 expansions {fewExp}" + bad;
+                     $"seeds with ore seams no base reaches {oreCut} (with an outcrop's nearest ground a pocket, reached from another side: {orePocketed}), places the generator could not join {unreachable}, corridor limit used up {corridorsMaxed}, ore short (under 4 Foundry sites, scattered short or home forced) {fewExp}" + bad;
             Last = report;
             Debug.Log("[MapSweep] " + report);
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);

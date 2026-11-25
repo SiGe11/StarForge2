@@ -236,6 +236,8 @@ namespace StarForge.View
             else PlayUI(bank.uiMove != null ? bank.uiMove : click, 0.35f, 1f);
         }
 
+        float oreRingQuietUntil;
+
         void OnEvent(GameEvent e)
         {
             int me = player != null ? player.team : 0;
@@ -360,6 +362,19 @@ namespace StarForge.View
                         QuietBirds(e.pos);
                     }
                     else PlayAt(e.pos, bank.hitMetal, 0.09f, 0.07f);
+                    break;
+                case GameEventKind.OreStruck:
+                    // Quenchstone rings when struck (GameWorld.Ore); a burst of rounds is not a burst of chimes.
+                    if (!Seen(e.pos) || Time.time < oreRingQuietUntil) return;
+                    oreRingQuietUntil = Time.time + 0.12f;
+                    PlayAt(e.pos, bank.crystal, Mathf.Clamp(0.14f + 0.06f * e.scale, 0.14f, 0.4f), 0.18f, crystal);
+                    break;
+                case GameEventKind.OreBurst:
+                    if (!Seen(e.pos)) return;
+                    Heat(e.pos, 0.3f);
+                    QuietBirds(e.pos);
+                    PlayAt(e.pos, bank.grenade != null && bank.grenade.Length > 0 ? bank.grenade : bank.blast, 0.55f, 0.08f, boom);
+                    PlayAt(e.pos, bank.crystal, 0.7f, 0.12f, crystal);
                     break;
                 case GameEventKind.Death:
                     if (!Seen(e.pos)) return;
