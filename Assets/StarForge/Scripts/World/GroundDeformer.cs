@@ -89,12 +89,14 @@ namespace StarForge.World
         }
 
         /// <summary>How far the ground here now lies below where the map put it, metres.</summary>
-        public float Drop(Vector2 p) => data == null ? 0f : (Bilinear(original, p) - Bilinear(current, p)) * heightScale;
+        // A domain reload in play mode keeps `data` but drops the float[,] arrays (2026-11-25: 128k NREs a
+        // minute from every UnitView): test them too. Editor/ReloadHold.cs keeps that reload from happening.
+        public float Drop(Vector2 p) => data == null || original == null || current == null ? 0f : (Bilinear(original, p) - Bilinear(current, p)) * heightScale;
 
         /// <summary>How much the last crater moved the ground here (negative is down), metres.</summary>
         public float LastChange(Vector2 p)
         {
-            if (before == null) return 0f;
+            if (before == null || current == null) return 0f;
             float fx = p.x / step - bx0, fz = p.y / step - bz0;
             if (fx < 0f || fz < 0f || fx > bw - 1.001f || fz > bh - 1.001f) return 0f;
             int x = (int)fx, z = (int)fz;
@@ -159,7 +161,7 @@ namespace StarForge.World
         /// centre, into the ground. Returns false if it fell off the map.</summary>
         public bool Crater(Vector3 at, float radius, float depth)
         {
-            if (data == null || radius < 0.3f || depth < 0.02f) return false;
+            if (data == null || original == null || current == null || radius < 0.3f || depth < 0.02f) return false;
             // Keep clear of the rim, where the backdrop meets the terrain's edge.
             float outer = radius;
             if (at.x < outer + 4f || at.z < outer + 4f || at.x > mapSize - outer - 4f || at.z > mapSize - outer - 4f) return false;
