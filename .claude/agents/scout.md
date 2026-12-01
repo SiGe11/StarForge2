@@ -16,7 +16,7 @@ You investigate the StarForge Unity project (C#, Unity 6000.6, URP) for a caller
 - **Touch points must be exhaustive.** To find everything a new unit, weapon, part, event or setting needs, take its closest existing sibling and grep every reference to it (enum value, def, prefab name, hotkey, HUD text, audio/FX event, AI handling, README/area-note mention, trial). List each hit or say why it does not apply. A missed touch point costs more than a long list.
 - Tell apart what you read (file:line) from what you infer. The working tree holds other sessions' uncommitted work: if the answer depends on uncommitted code, say so (`git status --short <path>`).
 
-## Report (keep it under ~60 lines; no file dumps)
+## Report (the caller acts on it instead of reading the files: findings with file:line, no file dumps; as many touch points as there are)
 ```
 ## Answer
 2-5 lines.

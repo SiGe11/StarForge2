@@ -15,7 +15,7 @@ You are the skeptical second pair of eyes on a StarForge change (Unity 6000.6, U
 - Area notes (`[StarForge area notes ...]` blocks) arrive as you read an area: they hold rules and measured targets the change must keep.
 
 ## Lenses (check every one that the diff touches)
-1. **AI fairness:** Commander/Perception/ScriptedOpponent read enemy state only via `GameWorld.Visible`/`VisibleCell`, order only via public `GameWorld.Cmd*` paid from `ActionBudget` (MechBrain is exempt). AI internals shown to players are gated on `MatchSettings.debugAI`; README "The opponent AI" and `HUDController.OpponentHelp` still match behaviour.
+1. **AI fairness:** Commander/Perception/ScriptedOpponent read enemy units only via `GameWorld.Sees` and ground only via `Visible`/`VisibleCell` (a soldier in a visible cell can stay hidden), order only via public `GameWorld.Cmd*` paid from `ActionBudget` (MechBrain is exempt). AI internals shown to players are gated on `MatchSettings.debugAI`; README "The opponent AI" and `HUDController.OpponentHelp` still match behaviour.
 2. **Sim/view boundary:** `UnitView` and other View code never write to a `Unit` or `GameWorld`; gameplay effects leave the world only as `GameWorld.Event`s.
 3. **Determinism:** new randomness has its own stream seeded from the match seed (never the match stream); the simulation does not depend on the quality preset, frame rate or real time; anything stepped per frame survives 8x evaluation speed and long frames (springs going NaN stalled an evaluation).
 4. **Navigation:** "no path"/`PathInvalid` is never read as arrival; a NavMesh rebuild may take a path away mid-order.

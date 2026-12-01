@@ -37,7 +37,8 @@
   "claudeMdExcludes": [
     "**/Assets/StarForge/**/CLAUDE.md",
     "**/Tools/CLAUDE.md",
-    "**/Tools/blender/CLAUDE.md"
+    "**/Tools/blender/CLAUDE.md",
+    "**/Art/Source/staged/**/CLAUDE.md"
   ],
   "env": {
     "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT": "300000",

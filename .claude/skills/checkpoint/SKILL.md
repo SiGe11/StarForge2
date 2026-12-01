@@ -1,6 +1,6 @@
 ---
 name: checkpoint
-description: How to commit in the shared StarForge working tree - this session's files only, explicit paths with their .meta and LFS files, peers' work untouched, after verification and review. Use whenever the user asks to commit, checkpoint or push; never commit unasked.
+description: How to commit in the shared StarForge working tree - this session's files only, explicit paths with their .meta and LFS files, peers' work untouched, after verification and review. Use for every commit: at the end of a round (the Definition of done's standing word to commit) or when the user asks to commit or checkpoint; push only when the user asks.
 argument-hint: "[commit subject]"
 allowed-tools: Bash(git status *) Bash(git diff *) Bash(git add -- *) Bash(git commit -m *) Bash(git show *) Bash(git log *) Bash(git fetch origin) Bash(git rev-list *) Bash(git lfs status *)
 ---

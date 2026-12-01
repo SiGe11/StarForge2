@@ -1,6 +1,6 @@
 # Blender → Unity contract — area notes
 
-Regenerate models (Blender 5.x, headless), then re-run Build step 2:
+Regenerate models (Blender 5.3, headless; the user updates it: after a version change re-export only if a model's output differs, and check `check_palette_fbx.py` first), then re-run Build step 2:
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python Tools/blender/export_fbx.py -- Assets/StarForge/Art/Models Tools/blender/starforge_models.blend
