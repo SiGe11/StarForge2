@@ -447,9 +447,10 @@ namespace StarForge.EditorTools
                 int n = 0;
                 foreach (var u in mine)
                 {
-                    if (!Unit.Live(u) || fired.Contains(u.id)) continue;
+                    // A man struck down fires nothing, and one is nobody's target (GameWorld.Wounds): neither is a truce fault.
+                    if (!Unit.Live(u) || u.wounded || fired.Contains(u.id)) continue;
                     Unit near = null; float nd = float.MaxValue;
-                    foreach (var e in theirs) if (Unit.Live(e)) { float d = (e.pos - u.pos).magnitude; if (d < nd) { nd = d; near = e; } }
+                    foreach (var e in theirs) if (Unit.Live(e) && !e.wounded) { float d = (e.pos - u.pos).magnitude; if (d < nd) { nd = d; near = e; } }
                     if (near == null || nd > u.def.range) continue;
                     n++;
                     stuckNames.Add($"#{u.id} {u.Type} team {u.team}: {u.mode}, order {u.order}, nearest foe #{near.id} {nd:0.0} m " +
