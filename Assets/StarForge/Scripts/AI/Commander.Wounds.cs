@@ -1,0 +1,36 @@
+// Commander.Wounds.cs -- the field hospital (World/GameWorld.Wounds): one, near home on the side toward the
+// enemy, once the side fields a company of soldiers (step 2a in RunMacro). Paid from ActionBudget and placed
+// through CmdBuild like any structure; fog-fair (its Snapshot only). The rest of the wounded's care (who
+// drags whom) is the soldiers' own judgement, for both sides alike, never the Commander's.
+using StarForge.Sim;
+using StarForge.World;
+using UnityEngine;
+using static StarForge.SFMath;
+
+namespace StarForge.AI
+{
+    public sealed partial class Commander
+    {
+        // After its Armory and ten soldiers: raised at six, its 125 ore and a Digger came early and its wounded seldom
+        // reached it (7 mended in 20 evaluation games); the AI's wins ran 21% longer (Full, 2026-11-26).
+        const int HospitalAfterSoldiers = 10;
+        static readonly UnitType[] HospitalSoldiers =
+            { UnitType.Trooper, UnitType.Marksman, UnitType.Thumper, UnitType.Scorcher, UnitType.Rocketeer, UnitType.Gunner };
+
+        bool WantsHospital(Snapshot s)
+        {
+            if (s.garrisons < 1 || s.own[(int)UnitType.Armory] < 1 || GameWorld.LegacyWounds) return false;
+            if (s.own[(int)UnitType.FieldHospital] + s.pendingType[(int)UnitType.FieldHospital] > 0) return false;
+            int men = 0;
+            foreach (var t in HospitalSoldiers) men += s.own[(int)t];
+            return men >= HospitalAfterSoldiers;
+        }
+
+        bool HospitalSpot(Snapshot s, Vector2 home, out Vector2 spot)
+        {
+            Vector2 face = s.enemyBaseKnown ? s.enemyBase : Perception.BaseGuesses[0];
+            Vector2 around = home + Norm(face - home) * 14f;
+            return PlaceNear(UnitType.FieldHospital, around, 0f, 10f, out spot) || PlaceNear(UnitType.FieldHospital, home, 10f, 26f, out spot);
+        }
+    }
+}

@@ -260,12 +260,17 @@ namespace StarForge.EditorTools
                 // Each part is bound whole to one bone.
                 mi.skinWeights = ModelImporterSkinWeights.Custom;
                 mi.maxBonesPerVertex = 1;
+                // The field celebrant (build_celebrant_rig.py): cloth over the joints takes two bones a vertex, and her
+                // lamp's bones stay in the hierarchy (FXDirector.Celebrants scales LampLight to put the lamp out).
+                if (assetPath.Contains("/SF_CELEBRANT") || assetPath.EndsWith("/SF_SISTER_RIG.fbx")) { mi.maxBonesPerVertex = 2; mi.optimizeGameObjects = false; mi.removeConstantScaleCurves = false; }   // her skirt bones hold a non-rest scale kneeling
             }
         }
 
         public const string RigSuffix = "_RIG.fbx";
         /// <summary>The rig's clips that play round and round; the rest run once.</summary>
-        static readonly string[] RigLoops = { "Idle", "Walk", "Run", "Sneak", "CrouchWalk", "CrouchIdle", "CrouchAim", "Crawl", "ProneAim", "Aim", "PistolAim", "CrouchPistol", "RunPistol" };
+        static readonly string[] RigLoops = { "Idle", "Walk", "Run", "Sneak", "CrouchWalk", "CrouchIdle", "CrouchAim", "Crawl", "ProneAim", "Aim", "PistolAim", "CrouchPistol", "RunPistol",
+            // The wounded and the drag (GameWorld.Wounds), and the field celebrant's own (Idle and Walk above).
+            "DragWalk", "WoundedLie", "WoundedDragged", "WoundedCrawl", "IdleLampUp", "Comfort", "Drag", "Vigil" };
 
         void OnPreprocessAnimation()
         {

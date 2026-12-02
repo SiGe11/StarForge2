@@ -211,6 +211,7 @@ namespace StarForge.Game
             // Its own morale rolls per opponent: the five seeds alone gave every opponent the same.
             world.ReseedCombat(MatchSettings.seed ^ ((uint)kind + 1u) * 0x9E3779B1u);
             world.ReseedMorale(MatchSettings.seed ^ ((uint)kind + 1u) * 0x9E3779B1u);
+            world.ReseedWounds(MatchSettings.seed ^ ((uint)kind + 1u) * 0x2C1B3C6Du);
             // And its Mechs' verdicts on deserters, for the same reason.
             foreach (var b in boot.MechBrains) b?.ReseedPunish(MatchSettings.seed ^ ((uint)kind + 1u) * 0x85EBCA6Bu);
             world.Ticked += OnTick;
@@ -419,6 +420,8 @@ namespace StarForge.Game
                       $"AI Diggers lost {diggersLost} ({diggersToMech} by their Mech: {toMechSeen} with it seen in the last 4 s, from {(diggersToMech > 0 ? toMechRange / diggersToMech : 0f):0} m on average, {toMechAtHome} within 40 m of its start, {toMechNearThem} within 60 m of theirs, {toMechByFoundry} within 25 m of a Foundry of its own; their Mech {ModeShares(toMechMode)}; mining {toMechDoing[0]}, carrying {toMechDoing[1]}, walking {toMechDoing[2]}, building {toMechDoing[3]}{BuiltShares()}, other {toMechDoing[4]}){(noDiggersAt >= 0f ? $", none left from {noDiggersAt:0}s" : "")}, moved off guns {ai.Dbg.diggersMoved}, cleared {ai.Dbg.diggersCleared}; " +
                       $"APM {ai.BudgetBySite()}; " +
                       $"ore: {OreLine()}; " +
+                      $"wounds: struck down {world.Wounded} of {world.Wounded + world.KilledOutright} soldiers' killing blows, mended {world.MendedBack}, bled out {world.BledOut}, finished {world.FinishedWounded}, " +
+                      $"comrades' drags {world.DragsDone} of {world.AidsBegun}, celebrants tended {world.CelebrantTends} (enemy {world.CelebrantTendsEnemy}) brought in {world.CelebrantDragsDone} fell {world.CelebrantsFell}, hospitals standing {world.Hospitals.Count}; " +
                       $"morale: {MoraleLine()}");
             Debug.Log(line);
             gameLines.Add(line);   // the report file carries them: editor.sh shows 120 chars of the log's
@@ -514,7 +517,7 @@ namespace StarForge.Game
         {
             float v = 0f;
             foreach (var u in world.units)
-                if (u != null && !u.dying && u.team == team && u.def.IsArmy && !u.deserted) v += StarForge.Sim.Defs.ArmyValue(u.Type);
+                if (u != null && !u.dying && u.team == team && u.def.IsArmy && !u.deserted && !u.wounded) v += StarForge.Sim.Defs.ArmyValue(u.Type);
             return v;
         }
 

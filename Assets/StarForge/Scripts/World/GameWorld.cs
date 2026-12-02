@@ -99,7 +99,13 @@ namespace StarForge.World
         /// <c>dir</c> the way it was going, <c>scale</c> how hard (a rifle round 1).</summary>
         OreStruck,
         /// <summary>An ore outcrop burst: <c>unit</c> the outcrop, <c>pos</c> its middle.</summary>
-        OreBurst
+        OreBurst,
+        /// <summary>A soldier struck down, not killed (GameWorld.Wounds): <c>unit</c> him, <c>dir</c> away from the blow.</summary>
+        Wounded,
+        /// <summary>A wounded soldier mended at a field hospital, standing again: <c>unit</c> him.</summary>
+        Mended,
+        /// <summary>A field celebrant fell to a stray round or burst (GameWorld.Celebrants): <c>team</c> hers, <c>pos</c> where.</summary>
+        CelebrantFell
     }
 
     /// <summary>What a Mech's AI tells its side (MechBrain).</summary>
@@ -403,6 +409,7 @@ namespace StarForge.World
             }
             BeginMorale(seed);
             BeginOre(seed);
+            BeginWounds(seed);
             RebuildGrid();
             Sight.Refresh(this, true);
             UpdateVisibility();
@@ -437,7 +444,8 @@ namespace StarForge.World
         /// striking home: it throws what it kills away from the burst.</param>
         public void Damage(Unit u, float dmg, Vector2 from, Unit source, bool splash = false)
         {
-            if (u == null || u.dying || u.Untargetable) return;
+            // Not Untargetable: nobody aims at the wounded or a field hospital, yet a stray round or burst hurts them.
+            if (u == null || u.dying || u.Immune) return;
             // A Mech's shield takes it first, then its armour.
             if (u.mech != null) dmg = u.mech.Absorb(dmg, splash);
             // The Armory's armour for its class (World/GameWorld.Roster).
@@ -472,6 +480,9 @@ namespace StarForge.World
             }
             if (u.hp <= 0f)
             {
+                // Struck down, not killed (GameWorld.Wounds): no kill, no loss, no Death event till he dies.
+                if (!u.wounded && TryWound(u, dmg, source, splash)) return;
+                if (u.wounded) FinishedWounded++;
                 if (source != null && !source.dying && source.team != u.team && source.team < 2) source.CreditKill();
                 Kill(u, from, source, splash);
             }
@@ -539,7 +550,7 @@ namespace StarForge.World
         void Kill(Unit u, Vector2 from, Unit source, bool splash)
         {
             var d = u.def;
-            NoteLoss(u);
+            if (!u.wounded) NoteLoss(u);   // a wounded man's was noted as he fell (TryWound)
             AddHulk(u);
             // Which way it goes down, and how hard: thrown away from a shell bursting
             // beside it (harder the closer), knocked back from whoever shot it.
@@ -704,6 +715,7 @@ namespace StarForge.World
             StructureFires(dt);
             TickMechBays(dt);
             TickMorale();
+            TickWounds(dt);
 
             visTimer -= dt;
             if (visTimer <= 0f) { UpdateVisibility(); visTimer = 0.12f; }
@@ -712,8 +724,9 @@ namespace StarForge.World
             factions[0].supplyUsed = factions[1].supplyUsed = 0;
             foreach (var u in units)
             {
-                // A deserter has left the army: it no longer counts against its side's supply.
-                if (u.dying || u.team > 1 || u.deserted) continue;
+                // A deserter has left the army: it no longer counts against its side's supply. Nor does a man struck
+                // down till he is mended (GameWorld.Wounds; held, it slowed the AI's wins 21% in the Full evaluation).
+                if (u.dying || u.team > 1 || u.deserted || u.wounded) continue;
                 factions[u.team].supplyUsed += u.def.supplyCost;
                 foreach (var q in u.queue) factions[u.team].supplyUsed += Defs.Get(q).supplyCost;
             }
@@ -734,7 +747,8 @@ namespace StarForge.World
                     // A Digger gone over to the camp (only the cheat's reckoning takes one) builds no more.
                     if (u.dying || u.team > 1 || u.deserted) continue;
                     if (Sanct != null) KeepTurnedOut(u);
-                    if (!u.def.building && !u.def.builder) continue;
+                    // A field hospital keeps no side alive: nobody may aim at it (GameWorld.Wounds).
+                    if ((!u.def.building && !u.def.builder) || u.Spared) continue;
                     // A Digger in the kept twin house's grounds counts apart: a side with nothing else is turned out.
                     bool inside = Sanct != null && !u.def.building && Sanct.Contains(u.pos);
                     if (u.team == 0) { if (inside) in0++; else a0++; } else { if (inside) in1++; else a1++; }
@@ -1457,6 +1471,8 @@ namespace StarForge.World
                         // A heavy burst throws the light ones round it off their feet.
                         if ((p.kind == 5 || p.kind == 6 || p.kind == ProjLob) && !e.dying) Shove(e, e.pos - c, (p.kind == 6 ? 7f : 3.5f) * falloff);
                     }
+                    // The wounded, field hospitals and field celebrants the loop leaves out (GameWorld.Wounds).
+                    if (p.hitsGround) StraysInBurst(c, hitAt + Vector3.up * 0.3f, p.splash, p.dmg, p.team, p.shooter, friendly, p, false);
                     // Did it catch what it was aimed at, or just dig a hole near it?
                     // (Not flak on an aircraft: the shell statistics and the reposition rule are the Mauler's.)
                     // Lobbed shells only (the Mauler's, the Mech's mortar and missiles, the Thumper's): a
@@ -1528,12 +1544,12 @@ namespace StarForge.World
             SquadFromOrder(sel, dest, null);
             // Spread the destination over a ring so a group does not stack on one point.
             int n = 0;
-            foreach (var u in sel) if (Unit.Live(u) && u.def.IsMobile && !u.def.Autonomous && !u.deserted) n++;
+            foreach (var u in sel) if (Unit.Live(u) && u.def.IsMobile && !u.def.Autonomous && !u.deserted && !u.wounded) n++;
             int i = 0;
             float spread = Mathf.Sqrt(Mathf.Max(1, n)) * 1.25f;
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || !u.def.IsMobile || u.def.Autonomous || u.deserted) continue;
+                if (!Unit.Live(u) || !u.def.IsMobile || u.def.Autonomous || u.deserted || u.wounded) continue;
                 Vector2 goal = dest;
                 if (n > 1)
                 {
@@ -1577,12 +1593,13 @@ namespace StarForge.World
         public void CmdAttack(IReadOnlyList<Unit> sel, Unit target, bool hurry = false)
         {
             // No one is attacked in the kept twin house's grounds (the player's order and the AI's alike).
-            if (!Unit.Live(target) || target.inGrounds) return;
+            // Nor a man struck down, nor a field hospital: by custom nobody aims at them (GameWorld.Wounds).
+            if (!Unit.Live(target) || target.inGrounds || target.wounded || target.Spared) return;
             SquadFromOrder(sel, target.pos, target);
             List<Unit> cannot = null;
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || u.def.building || !u.def.Armed || u.def.Autonomous || u.deserted) continue;
+                if (!Unit.Live(u) || u.def.building || !u.def.Armed || u.def.Autonomous || u.deserted || u.wounded) continue;
                 // A gun that cannot reach it (a tank at an aircraft) goes there on attack-move
                 // instead, and fights what it can on the way.
                 if (!CanHit(u, target)) { (cannot ??= new List<Unit>()).Add(u); continue; }
@@ -1614,7 +1631,8 @@ namespace StarForge.World
         {
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || u.def.Autonomous || u.deserted) continue;
+                if (!Unit.Live(u) || u.def.Autonomous || u.deserted || u.wounded) continue;
+                u.CancelAid();
                 u.order = Order.Idle;
                 u.EndFireAt();
                 u.target = null;
@@ -1628,7 +1646,8 @@ namespace StarForge.World
         {
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || u.def.building || u.def.Autonomous || u.deserted) continue;
+                if (!Unit.Live(u) || u.def.building || u.def.Autonomous || u.deserted || u.wounded) continue;
+                u.CancelAid();
                 u.order = Order.Hold;
                 u.EndFireAt();
                 u.Halt();
@@ -1642,7 +1661,7 @@ namespace StarForge.World
         {
             var able = new List<Unit>();
             foreach (var u in sel)
-                if (Unit.Live(u) && !u.def.building && !u.deserted && u.CanFireAtGround) able.Add(u);
+                if (Unit.Live(u) && !u.def.building && !u.deserted && !u.wounded && u.CanFireAtGround) able.Add(u);
             CmdHold(able);
             foreach (var u in able) u.OrderFireAt(at);
         }
@@ -1673,6 +1692,7 @@ namespace StarForge.World
                 return Refuse(team, $"Requires a {Defs.Get(D.requires).displayName}");
             if (factions[team].ore < D.cost) return Refuse(team, "Not enough ore");
             if (!CanPlace(what, where)) return Refuse(team, "Cannot build there");
+            if (what == UnitType.FieldHospital && !NearOwnWorks(team, where)) return Refuse(team, "A field hospital must stand near your own structures");
 
             factions[team].ore -= D.cost;
             // Structures sit square to the map so a base reads as planned.
@@ -1750,7 +1770,7 @@ namespace StarForge.World
                 if (hovered.team < 2)
                 {
                     foreach (var u in sel)
-                        if (Unit.Live(u) && u.team != hovered.team && !u.def.Autonomous && !u.deserted) { CmdAttack(sel, hovered, hurry); return; }
+                        if (Unit.Live(u) && u.team != hovered.team && !u.def.Autonomous && !u.deserted && !hovered.wounded && !hovered.Spared) { CmdAttack(sel, hovered, hurry); return; }
                     // Right-clicking an own structure under construction sends Diggers to help.
                     if (!hovered.Complete && hovered.def.building)
                     {

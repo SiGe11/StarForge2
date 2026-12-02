@@ -325,7 +325,7 @@ namespace StarForge.AI
             foreach (var e in w.units)
             {
                 // Deserters (GameWorld.Morale) take no orders: not part of any squad.
-                if (e == null || e.dying || e.team != team || e.Type != t || !e.Complete || e.deserted) continue;
+                if (e == null || e.dying || e.team != team || e.Type != t || !e.Complete || e.deserted || e.wounded || e.aiding != null) continue;
                 if (idleOnly && e.order != Order.Idle) continue;
                 v.Add(e);
             }
@@ -841,6 +841,13 @@ namespace StarForge.AI
             {
                 var b = Builder();
                 if (b != null && PlaceNear(UnitType.Workshop, home, 13f, 29f, out var spot) && Raise(b, UnitType.Workshop, spot)) issued++;
+            }
+
+            // 2a. A field hospital once it fields a company of soldiers (Commander.Wounds).
+            if (issued < MaxPerPass && !saving && WantsHospital(s) && F.ore >= Need(UnitType.FieldHospital) && s.pending < 2)
+            {
+                var b = Builder();
+                if (b != null && HospitalSpot(s, home, out var spot) && Raise(b, UnitType.FieldHospital, spot)) issued++;
             }
 
             // 2b. Sentinels on the approach: the turtle's answer, and insurance
@@ -1862,11 +1869,12 @@ namespace StarForge.AI
             // it has an army.)
             if (s.eFoundries > 0) sawFoundry = true;
 
-            main.RemoveAll(u => !Unit.Live(u) || u.deserted);
-            harass.RemoveAll(u => !Unit.Live(u) || u.deserted);
-            scouts.RemoveAll(u => !Unit.Live(u) || u.deserted);
-            prong.RemoveAll(u => !Unit.Live(u) || u.deserted);
-            reserve.RemoveAll(u => !Unit.Live(u) || u.deserted);
+            // Nor a man struck down, nor one fetching him (GameWorld.Wounds): waves and their strength count neither.
+            main.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
+            harass.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
+            scouts.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
+            prong.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
+            reserve.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
             // The Night of the Quenching (Commander.Truce): no wave, no sortie until lauds; the army holds at home.
             if (w.Truce) { KeepTruce(s); return; }
 
@@ -2707,7 +2715,7 @@ namespace StarForge.AI
             foreach (var e in w.units)
             {
                 if (best != null && bestScore < -1e29f) break;
-                if (e == null || e.dying || e.team == team || e.team == 2 || e.def.building || e.inGrounds) continue;   // the kept twin house
+                if (e == null || e.dying || e.team == team || e.team == 2 || e.def.building || e.inGrounds || e.wounded) continue;   // the kept twin house; a man struck down
                 if (!w.Sees(team, e) || (e == letGo && w.time < letGoUntil)) continue;
                 float d = (e.pos - c).magnitude;
                 if (d > 28f || (!LegacyReflex && !Perception.Reactable(e, reactionDelay))) continue;

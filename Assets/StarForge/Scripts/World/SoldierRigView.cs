@@ -19,6 +19,14 @@ namespace StarForge.World
             Reload = Animator.StringToHash("Reload"), CrouchReload = Animator.StringToHash("CrouchReload"), ProneReload = Animator.StringToHash("ProneReload"),
             PistolAim = Animator.StringToHash("PistolAim"), PistolFire = Animator.StringToHash("PistolFire"),
             CrouchPistol = Animator.StringToHash("CrouchPistol"), RunPistol = Animator.StringToHash("RunPistol");
+        // The wounded and the drag (GameWorld.Wounds; build_soldier_rig.py), played where the controller has them.
+        static readonly int DragWalk = Animator.StringToHash("DragWalk"), FallWounded = Animator.StringToHash("FallWounded"),
+            WoundedLie = Animator.StringToHash("WoundedLie"), WoundedDragged = Animator.StringToHash("WoundedDragged"),
+            WoundedCrawl = Animator.StringToHash("WoundedCrawl");
+        // Feet at speed 1: DragWalk 0.91 m/s, WoundedCrawl 0.39; WoundedDragged runs with the drag (GameWorld.DragSpeed / 0.91).
+        const float DragWalkFeet = 0.91f, WoundedCrawlFeet = 0.39f, FallWoundedLasts = 1.0f, DraggedPlay = 1.2f;
+        bool woundShown;
+        int hasWoundClips = -1;
         static readonly int FlashId = Shader.PropertyToID("_FlashColor"), DamageId = Shader.PropertyToID("_Damage"), BurnId = Shader.PropertyToID("_Burn");
 
         // Metres a second the clips' feet move at, at their own speed (build_soldier_rig.py -- stride):
@@ -76,6 +84,9 @@ namespace StarForge.World
             var posture = unit.posture;
             float speed = new Vector2(velocity.x, velocity.z).magnitude;
             float now = Time.time;
+            if (unit.wounded || unit.ShownDragging) { TickHurt(dt, speed, now); return; }
+            bool upAgain = woundShown;   // mended: he gets up slowly
+            woundShown = false;
 
             // Unit resets its cooldown when it fires.
             bool fired = unit.cooldown > prevCooldown + 0.05f;
@@ -172,7 +183,7 @@ namespace StarForge.World
             anim.speed = busySpeed > 0f ? busySpeed : feet > 0f ? Mathf.Clamp(speed / feet, 0.4f, 1.8f) : 1f;
             if (now >= busyUntil && want != state)
             {
-                anim.CrossFadeInFixedTime(want, want == Run || state == Run || want == RunPistol ? 0.12f : 0.2f, 0);
+                anim.CrossFadeInFixedTime(want, upAgain ? 0.6f : want == Run || state == Run || want == RunPistol ? 0.12f : 0.2f, 0);
                 state = want;
             }
 
@@ -182,6 +193,52 @@ namespace StarForge.World
             float wantLean = posture == Posture.Prone ? 82f : posture == Posture.Crouch ? 28f : 0f;
             CapeDrop = Mathf.MoveTowards(CapeDrop, wantDrop, dt * 3f);
             CapeLean = Mathf.MoveTowards(CapeLean, wantLean, dt * 180f);
+        }
+
+        /// <summary>Struck down (lying, crawling, dragged) or dragging a comrade (GameWorld.Wounds): the wound and
+        /// drag clips, or the nearest old pose while the controller has none of them.</summary>
+        void TickHurt(float dt, float speed, float now)
+        {
+            prevCooldown = unit.cooldown;
+            prevPosture = unit.posture;
+            if (hasWoundClips < 0) hasWoundClips = anim.HasState(0, WoundedLie) ? 1 : 0;
+            bool clips = hasWoundClips == 1;
+            int want;
+            float feet = 0f;
+            if (!unit.wounded)
+            {
+                woundShown = false;
+                want = clips && anim.HasState(0, DragWalk) ? DragWalk : CrouchWalk;
+                feet = want == DragWalk ? DragWalkFeet : CrouchFeet;
+            }
+            else
+            {
+                if (!woundShown)
+                {
+                    woundShown = true;
+                    if (clips && unit.woundStage == WoundStage.Shock && anim.HasState(0, FallWounded))
+                    {
+                        anim.CrossFadeInFixedTime(FallWounded, 0.06f, 0);
+                        state = FallWounded;
+                        busyUntil = now + FallWoundedLasts;
+                        busySpeed = 0f;
+                    }
+                }
+                if (unit.woundStage == WoundStage.Dragged) want = clips ? WoundedDragged : ProneAim;
+                else if (speed > 0.1f) { want = clips && anim.HasState(0, WoundedCrawl) ? WoundedCrawl : Crawl; feet = want == Crawl ? CrawlFeet : WoundedCrawlFeet; }
+                else want = clips ? WoundedLie : ProneAim;
+            }
+            if (now >= busyUntil) busySpeed = 0f;
+            anim.speed = busySpeed > 0f ? busySpeed : feet > 0f ? Mathf.Clamp(speed / feet, 0.3f, 1.8f) : unit.woundStage == WoundStage.Dragged ? DraggedPlay : 1f;
+            if (now >= busyUntil && want != state)
+            {
+                anim.CrossFadeInFixedTime(want, 0.25f, 0);
+                state = want;
+            }
+            var shape = unit.World.GroundShape;
+            root.localPosition = shape != null ? Vector3.down * shape.Drop(unit.pos) : Vector3.zero;
+            CapeDrop = Mathf.MoveTowards(CapeDrop, unit.wounded ? -1.25f : -0.3f, dt * 3f);
+            CapeLean = Mathf.MoveTowards(CapeLean, unit.wounded ? 82f : 20f, dt * 180f);
         }
 
         /// <summary>The hit flash, damage and burning, on a material of his own: a property block would take

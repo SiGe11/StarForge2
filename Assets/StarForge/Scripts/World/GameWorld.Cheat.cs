@@ -89,7 +89,7 @@ namespace StarForge.World
             int all = 0;
             foreach (var u in units)
             {
-                if (!Unit.Live(u) || u.team != t || u.def.building || u.def.neutral || u.deserted || u.def.Autonomous || !u.Complete) continue;
+                if (!Unit.Live(u) || u.team != t || u.def.building || u.def.neutral || u.deserted || u.wounded || u.aiding != null || u.def.Autonomous || !u.Complete) continue;
                 all++;
                 if (!u.def.flying) moraleScratch.Add(u);
             }

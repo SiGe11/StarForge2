@@ -73,6 +73,19 @@ MATERIALS = {
     'shadowed':   (0.10, 0.10, 0.10, 0.85, 0.10, 0.0, 0.0, 0.30),
     # The Biolab's vats: a sickly green light (build_roster.py).
     'glow_bio':   (0.45, 1.00, 0.35, 0.20, 0.00, 0.0, 2.2, 1.0),
+    # The field celebrant (build_celebrant.py) and the field hospital (build_roster.py), 2026-11-25.
+    # Cloth and skin take no hull plating (SFMaterialLibrary.TakesPanelDetail). The alb is the
+    # brightest cloth on the field ("the only white figures", lore section 4) yet under the 0.70 that clipped.
+    'linen':      (0.56, 0.55, 0.50, 0.88, 0.00, 0.0, 0.0, 1.0),
+    'veil':       (0.50, 0.49, 0.45, 0.85, 0.00, 0.0, 0.0, 1.0),   # a shade under the alb: white veils are the Matriarch's
+    'skin':       (0.40, 0.28, 0.22, 0.65, 0.00, 0.0, 0.0, 1.0),
+    'gilt':       (0.52, 0.38, 0.14, 0.35, 0.75, 0.0, 0.0, 1.0),
+    'canvas':     (0.34, 0.31, 0.24, 0.90, 0.00, 0.0, 0.0, 1.0),
+    # The celebrants' faces vary (the user's note, 2026-11-25): three skin tones with 'skin', two hair colours.
+    'skin_pale':  (0.48, 0.36, 0.30, 0.65, 0.00, 0.0, 0.0, 1.0),
+    'skin_dark':  (0.20, 0.13, 0.09, 0.60, 0.00, 0.0, 0.0, 1.0),
+    'hair':       (0.07, 0.05, 0.04, 0.70, 0.00, 0.0, 0.0, 1.0),
+    'hair_grey':  (0.30, 0.29, 0.27, 0.80, 0.00, 0.0, 0.0, 1.0),
 }
 MAT_NAMES = list(MATERIALS.keys())
 MAT_INDEX = {n: i for i, n in enumerate(MAT_NAMES)}

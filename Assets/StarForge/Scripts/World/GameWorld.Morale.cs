@@ -272,7 +272,7 @@ namespace StarForge.World
             moraleScratch.Clear();
             foreach (var u in units)
             {
-                if (u == null || u.dying || u.team != t || u.deserted || !u.def.IsArmy) continue;
+                if (u == null || u.dying || u.team != t || u.deserted || u.wounded || !u.def.IsArmy) continue;
                 if (time - u.lastDamagedT <= UnderFireWindow) moraleScratch.Add(u);
             }
             int hit = 0;
@@ -320,7 +320,7 @@ namespace StarForge.World
             float v = 0f;
             foreach (var u in units)
             {
-                if (u == null || u.dying || u.team != t || u.deserted || u.mech != null) continue;
+                if (u == null || u.dying || u.team != t || u.deserted || u.wounded || u.mech != null) continue;
                 if (u.def.IsArmy && u.Complete) v += Defs.ArmyValue(u.Type);
             }
             return v;
@@ -337,7 +337,7 @@ namespace StarForge.World
                 // Not the dying (under a quarter of its hull): picked first as the wounded, three
                 // of ten natural deserters died 0-2 s after the warning, never having run.
                 // Nor aircrews (they cannot land among the camp) or the Biolab's creatures (bred to it).
-                if (Unit.Live(u) && u.team == t && !u.deserted && u.def.IsArmy && u.Complete && u.rank < 2 &&
+                if (Unit.Live(u) && u.team == t && !u.deserted && !u.wounded && u.aiding == null && u.def.IsArmy && u.Complete && u.rank < 2 &&
                     !u.def.flying && !u.def.organic && u.hp >= u.MaxHp * 0.25f) moraleScratch.Add(u);
             if (moraleScratch.Count == 0) return 0;
             int n = Mathf.Clamp(Mathf.RoundToInt(group.Count * 0.15f), 1, 4);

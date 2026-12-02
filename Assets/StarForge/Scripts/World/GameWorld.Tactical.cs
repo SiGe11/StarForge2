@@ -420,6 +420,7 @@ namespace StarForge.World
             var ore = Sight.StopOre;
             float oreStop = stop;
             Unit struck = StruckOnLine(s, muzzle, far, ref stop);
+            struck = StraysOnLine(s, muzzle, far, ref stop, struck);   // the wounded and field celebrants (GameWorld.Wounds)
             end = muzzle + (far - muzzle) * stop;
             stopped = stop < 1f;
             // An outcrop it ends on: struck only if the round is fired (FireShot), never by a probe.
@@ -439,6 +440,7 @@ namespace StarForge.World
         {
             int hits = 0;
             other = blocked = 0;
+            probing = true;   // a probe hurts no field celebrant (StraysOnLine)
             float to = (t.pos - s.pos).magnitude - t.BodyRadius;
             for (int i = 0; i < rounds; i++)
             {
@@ -447,6 +449,7 @@ namespace StarForge.World
                 else if (struck != null) other++;
                 else if (stopped && new Vector2(end.x - m.x, end.z - m.z).magnitude < to) blocked++;
             }
+            probing = false;
             return hits;
         }
 
@@ -583,6 +586,7 @@ namespace StarForge.World
             var ore = Sight.StopOre;
             float oreStop = stop;
             Unit struck = StruckOnLine(s, muzzle, far, ref stop);
+            struck = StraysOnLine(s, muzzle, far, ref stop, struck);   // GameWorld.Wounds
             Vector3 end = muzzle + (far - muzzle) * stop;
             if (struck == null && ore != null && stop >= oreStop) StrikeOre(ore, RoundOnOre(s), end, dir, false);
             ShotsFired++;
@@ -829,7 +833,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == u || o.dying || o.team != u.team || o.def.bodyRadius <= 0f) continue;
+                        if (o == null || o == u || o.dying || o.wounded || o.team != u.team || o.def.bodyRadius <= 0f) continue;
                         if ((o.pos - u.pos).sqrMagnitude < FriendsNear * FriendsNear) friends++;
                     }
         }
@@ -1243,6 +1247,7 @@ namespace StarForge.World
 
         static float LookFrom(Unit o)
         {
+            if (o.wounded) return WoundedSight;   // GameWorld.Wounds: no safe spotter lying by their base
             float sight = o.mech != null ? o.mech.Sight : o.def.sight;
             return o.Complete ? sight : sight * 0.5f;
         }

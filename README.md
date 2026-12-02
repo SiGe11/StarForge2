@@ -140,7 +140,7 @@ does the mouse.
 | **Select** | Click · drag a box · double-click or `Ctrl`+click selects that type on screen · `Shift` adds · `F1` next idle Digger (`Shift`+`F1` all of them; `fn` on a MacBook; or the IDLE button, `Ctrl`-click for all) · `F2` whole army |
 | **Groups** | `Ctrl`/`Cmd`+`1`–`0` assign · `Shift`+`1`–`0` add the selection · `1`–`0` recall (double-tap to centre) · the bar over the selection: click selects, double-click goes there, `Shift`-click adds to the selection |
 | **Orders** | Right-click: move / attack / mine / rally · double right-click: hurry · `R` attack-move · `C` stop · `H` hold |
-| **Build** | Digger selected: `B` basic structures (`F` Foundry · `B` Bunkhouse · `G` Garrison · `N` Sentinel · `V` Workshop) · `V` advanced structures (`U` Armory · `L` Airfield · `O` Biolab · `Y` Mech Bay) · `X` or `Esc` back |
+| **Build** | Digger selected: `B` basic structures (`F` Foundry · `B` Bunkhouse · `G` Garrison · `N` Sentinel · `V` Workshop) · `V` advanced structures (`U` Armory · `L` Airfield · `O` Biolab · `Y` Mech Bay · `H` Field Hospital) · `X` or `Esc` back |
 | **Train** | Foundry `U` Digger, `J` Hauler, `K` Prospector · Garrison `T` Trooper, `K` Skimmer, `F` Scorcher, `M` Thumper, `N` Marksman, `B` Rocketeer, `G` Gunner · Workshop `M` Mauler, `L` Lancer, `F` Aegis, `T` Ironclad, `K` Mech-Hunter · Airfield `G` Kestrel, `F` Swift · Biolab `Z` Skitter, `T` Spitter, `V` Razorwing, `G` Gorehorn · `X` cancel. With Diggers in the selection the card shows only their builds |
 | **Armory** | The Armory selected on its own: `T` Infantry Weapons · `G` Infantry Armour · `V` Vehicle Weapons · `B` Vehicle Plating · `N` Creature Venom · `M` Creature Carapace · `K` Mech-Hunter Programme · `X` cancel |
 | **Mech Bay** | The bay selected on its own: `V` Servo Actuators · `B` Ablative Armour · `N` Weapon Overcharge · `M` Extra Hardpoint · `K` Targeting Uplink · `X` cancel · click the Mech strip (top left) to find the Mech |
@@ -201,6 +201,7 @@ the deserters alone, and they do not stop until you have lost.
 | **Armory** | 150 | 900 | Research: weapons (+10% damage) and armour (-10% damage taken) for infantry, vehicles and creatures, two levels each; and the one-off Mech-Hunter Programme (200 ore, 50 s); unlocks the Thumper, the Marksman, the Ironclad and the Gorehorn (needs a Garrison) |
 | **Airfield** | 200 | 1100 | Builds the Kestrel and the Swift (needs a Workshop) |
 | **Biolab** | 175 | 1000 | Breeds Skitters, Spitters, Razorwings and Gorehorns (needs a Garrison) |
+| **Field Hospital** | 125 | 600 | The guild surgeons' tent: soldiers struck down and dragged here are mended back to half health, four at a time; nobody aims at it, and it keeps no side alive (needs a Garrison) |
 
 **Aircraft and creatures**: Kestrels, Swifts and Razorwings fly over cliffs, water, woods
 and rocks. Only guns that can shoot upward reach them -- Troopers, Marksmen, Prospectors,
@@ -621,7 +622,7 @@ pause menu) shows the same text under *The opponent*.*
 - **It uses the whole roster.** Each match it leans to armour, aircraft or the
   Biolab's creatures (leaning to aircraft, it saves for its Airfield and its first
   aircraft before the next rifle; whatever it leans to, it raises an Airfield by nine
-  minutes), raises an Armory and researches weapons and armour for whatever
+  minutes), raises an Armory and, with ten soldiers, a field hospital, and researches weapons and armour for whatever
   it fields most, and answers what it has seen of yours: Aegis tanks, Swifts,
   Spitters and Marksmen against your aircraft, Lancers and Rocketeers against your
   armour, Ironclads and Gorehorns to break your line, Scorchers against massed infantry, Thumpers and Maulers against your towers, and
@@ -920,7 +921,9 @@ out of it.
 - **KayKit** (Kay Lousberg, via itch.io): *Character Animations*, the skeleton and the motion of the
   legs and trunk under the rigged soldier.
 - **Blender Studio** (blender.org): *Human Base Meshes* (its *Body Female - Stylized* by Julien Kaspar), the body
-  of the field celebrant on night maps (her alb, sleeves, cord, veil and lamp made in Blender).
+  of the field celebrant on night maps (her alb, sleeves, cord, veil and lamp made in Blender), and its
+  *Body Female - Realistic* by Dan Ulrich, whose head and hands, reshaped into five different women, the
+  field celebrants and the vigil-sister of the kept twin house wear (their vestments, kit and clips are ours).
 - **Freesound**: *Short Church Bell Ring with Rural Ambience & Birds* by TSP-Talk (the vespers bell) and
   *Humming in A Minor* by xkeril (the chant at the Quenching), both CC0.
 - **JangaFX** (jangafx.com): the EmberGen simulations *Small Camp Fire* and *Ground
@@ -1049,6 +1052,26 @@ So far, for infantry (rules and numbers: `Assets/StarForge/Scripts/World/CLAUDE.
   misses and blasts reach it, so a fight in a seam costs both sides ore. Soldiers take an outcrop only
   when nothing else will do -- beside a rock as near they took the rock every time in a trial -- never one
   that is sparking, and leave theirs within about a second once it starts.
+- **The wounded, the field hospital and the field celebrants** (2026-11-25; rules:
+  `Assets/StarForge/Scripts/World/CLAUDE.md` › Wounds). A soldier dealt a killing blow is sometimes struck
+  down instead: 45% of the time from a rifle round, 25% from a burst, never from fire, a Mech or a blow far
+  past what he had left. He lies a few seconds in shock, then crawls for his side's **Field Hospital** (a new
+  structure the Diggers raise: the guild's surgeons' tent, `H` on the advanced card, 125 ore, needs a
+  Garrison, pitched within 30 m of your own structures) or lies where he fell, and bleeds out after two to three minutes unless someone has him. Nobody
+  aims at a wounded man, the hospital or a celebrant, and an attack order on one is refused; a round flying
+  past its mark or a burst near them still hurts them. A comrade out of the fight for six seconds, with no
+  enemy his side sees within 25 m, goes for a wounded man within 15 m and drags him in by the collar,
+  walking backwards, then goes back to his order; a new order from you ends the drag. At the hospital the
+  surgeons (never shown) mend four at a time, 25 s each, and he stands again at half his health. Three
+  **field celebrants** a side (lampwardens: women in a white alb, a gold cord, a veil and a hand-lamp, no
+  weapon, the same on both sides) wait at the camp; up to two a side walk out to the wounded, three times in
+  four to their own side's. Each kneels with a man (he does not bleed while she stays), then drags her own
+  side's man in; an enemy's she only stays with, and his own side fetches him. One killed by a stray round is
+  replaced from the camp two minutes later; she waits short of a man while rounds are flying round him. The
+  AI raises a hospital once it has an Armory and fields ten soldiers. A man struck down costs no supply until
+  he is mended. A wound
+  counts no kill or loss; both come if he dies. Not done: the scripted opponents of the evaluation build no
+  hospital.
 - **Not there yet:** cover does not win fights by itself. Six behind a wall win about half their fights
   against eight coming over open ground (3 of 5 on the final code; the aim was 4 of 5, and about half is
   now the accepted result). Traced: attackers
@@ -1394,6 +1417,10 @@ structure came apart); this last one is not yet identified.
 ![A blast: fireball, thrown debris, scorched ground and a damaged Sentinel glowing through its seams](docs/explosion.png)
 
 ## Measurement records
+
+### World: Wounds, the field hospital, field celebrants (2026-11-25/26)
+`WoundTrials.Field` (Editor, play, 3x, 0 exceptions in every run): frames a unit held a wounded man or a hospital as its target 0 (45 before targets were cleared at the fall, when 4 of 5 wounded were finished by the guns already on them); an attack order on a hospital refused; wound share over seven runs 33 of 83 killing blows (40%; single runs 8-69%); part B (three struck down among six idle comrades) 3-4 of 4 dragged in and mended at 0.50, every fetch ended "handed over" once stuck was judged by movement (judged by nearing the door, 5 drags begun and 0 done in one run). Celebrants walking into a fight: 3 of 6 fell in one run; with the hot-ground wait 0-1 hits a fight. `BugTrials.Fuzz` seed 1: 3,526 commands, 0 exceptions, invariants 0. Markers at the model's bed points stand on the pallets (negated x: on the walkway).
+Full evaluation (Commander, fixed seeds, AC power): the tree before the round (2026-11-25 18:26) 20/20, mean game length Rusher 458 s, Macro 571, Turtle 630, Harasser 394. The round, comrades on Idle/Hold/Move only: 19/20 (Macro 5 at the 900 s cap), 0 lost, 427/588/651/404 s; 20% of soldiers' killing blows wounded (most then finished by strays and shells), comrades' drags 0 in 20 games, celebrants fell ~4 a game. With the review's fixes and comrades on attack-move too: 17/20 (three at the cap), 0 lost, 459/672/692/491 s; 300 of 1,610 blows wounded, 216 finished, 7 mended, comrades' drags 3 of 4, celebrants tended 115, brought in 4, fell 78. **A/B on the same tree with the round off (`LegacyWoundsNextPlay`): 19/20, 446/497/535/436 s**, so the round made the AI's wins 21% longer (summed game time). Then wounded men cost no supply and the AI raises its hospital only with an Armory and ten soldiers: unmeasured at this writing (the next Full).
 
 ### World: Aircraft and friendly fire (2026-11-25)
 

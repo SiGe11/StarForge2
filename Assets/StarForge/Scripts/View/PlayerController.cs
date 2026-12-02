@@ -429,7 +429,7 @@ namespace StarForge.View
         }
 
         /// <summary>The player's to command: their side's, and not a deserter (GameWorld.Morale).</summary>
-        bool Mine(Unit u) => u.team == team && !u.deserted;
+        bool Mine(Unit u) => u.team == team && !u.deserted && !u.wounded;   // a wounded man takes no orders (GameWorld.Wounds)
 
         void RightClick(Vector2 gp)
         {
@@ -565,7 +565,7 @@ namespace StarForge.View
                 into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Basic, hotkey = 'B', title = "Basic structures", icon = Defs.Get(UnitType.Garrison).icon, caption = "BASIC", enabled = true,
                     body = "Foundry, Bunkhouse, Garrison, Sentinel and Workshop: the economy and the core army." });
                 into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Advanced, hotkey = 'V', title = "Advanced structures", icon = Defs.Get(UnitType.Armory).icon, caption = "ADV", enabled = true,
-                    body = "Armory, Airfield, Biolab and Mech Bay: research, aircraft, creatures and your Mech." });
+                    body = "Armory, Airfield, Biolab, Mech Bay and Field Hospital: research, aircraft, creatures, your Mech and the wounded." });
             }
             // The bay's card only for the bay (with its Mech): with Diggers as well, their
             // six builds and the bay's five upgrades and cancel ran past the card's twelve

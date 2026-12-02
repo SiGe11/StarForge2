@@ -720,7 +720,7 @@ namespace StarForge.AI
             value = 0f;
             foreach (var u in w.units)
             {
-                if (u == null || u.dying || u.team != side || !u.def.IsArmy || u.deserted) continue;
+                if (u == null || u.dying || u.team != side || !u.def.IsArmy || u.deserted || u.wounded) continue;
                 float v = Defs.ArmyValue(u.Type);
                 sum += u.pos * v;
                 value += v;
@@ -741,7 +741,7 @@ namespace StarForge.AI
             float v = 0f;
             foreach (var u in w.units)
             {
-                if (u == null || u.dying || u.team != team || !u.def.IsArmy || u.deserted) continue;
+                if (u == null || u.dying || u.team != team || !u.def.IsArmy || u.deserted || u.wounded) continue;
                 if ((u.pos - centre).magnitude > 30f) continue;
                 float k = Defs.ArmyValue(u.Type);
                 sum += u.pos * k;
@@ -769,7 +769,7 @@ namespace StarForge.AI
         {
             float v = 0f;
             foreach (var u in w.UnitsNear(at, radius))
-                if (u.team == team && !u.dying && !u.deserted && u.def.IsArmy) v += Defs.ArmyValue(u.Type);
+                if (u.team == team && !u.dying && !u.deserted && !u.wounded && u.def.IsArmy) v += Defs.ArmyValue(u.Type);
             return v;
         }
 
@@ -838,7 +838,7 @@ namespace StarForge.AI
         {
             float v = 0f;
             foreach (var e in w.UnitsNear(at, radius))
-                if (e.team != team && e.team < 2 && !e.def.building && !e.deserted) v += e.def.harvester ? 40f : Defs.ArmyValue(e.Type);
+                if (e.team != team && e.team < 2 && !e.def.building && !e.deserted && !e.wounded) v += e.def.harvester ? 40f : Defs.ArmyValue(e.Type);
             return v;
         }
 
@@ -1111,7 +1111,7 @@ namespace StarForge.AI
             Vector2 sum = Vector2.zero;
             foreach (var e in w.units)
             {
-                if (e == null || e.dying || e.team == team || e.team > 1 || !e.def.IsArmy || e.deserted) continue;
+                if (e == null || e.dying || e.team == team || e.team > 1 || !e.def.IsArmy || e.deserted || e.wounded) continue;
                 float dHome = DistToBase(e.pos, out _);
                 if (dHome > 75f || dHome < 12f) continue;       // at the door already is the base's business
                 if ((e.pos - Home).magnitude > (e.pos - Foe).magnitude) continue;

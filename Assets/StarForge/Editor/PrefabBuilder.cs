@@ -108,6 +108,8 @@ namespace StarForge.EditorTools
                     "Builds the Kestrel gunship and the Swift interceptor. Requires a Workshop."),
                 Def(UnitType.Biolab,    "Biolab",     true,  false, 4.2f, 1000, 0, 0, 0, 0, 0, 0, 26, 35, 175, 0, 0, 'O',
                     "Breeds Skitters, Spitters, Razorwings and Gorehorns from Vesper's abandoned stock. Bred things swear no oath, so they never desert. Requires a Garrison."),
+                Def(UnitType.FieldHospital, "Field Hospital", true, false, 4.2f, 600, 0, 0, 0, 0, 0, 0, 14, 25, 125, 0, 0, 'H',
+                    "The guild surgeons' tent, pitched where a wing pays for it. Men struck down and dragged in are mended and stand again at half strength. By custom nobody aims at it. Requires a Garrison."),
                 Def(UnitType.MechHunter,"Mech-Hunter",false, false, 1.10f, 160, 5.4f,  3.0f, 26f, 60, 3.20f, 0f,   30, 32, 250, 3, 0, 'K',
                     "Mech killer, licensed by an order and flying its flag: the lance was made for knights and their cheap copies. A coil lance that tears through Mechs and Ironclads; little use against anything else, and thinly armoured. " +
                     "One in the field at a time, and a wait for a new grant after it falls. Requires an Armory and its Mech-Hunter Programme."),
@@ -179,6 +181,7 @@ namespace StarForge.EditorTools
             R(UnitType.Armory,    d => { d.requires = UnitType.Garrison; });
             R(UnitType.Airfield,  d => { d.requires = UnitType.Workshop; });
             R(UnitType.Biolab,    d => { d.requires = UnitType.Garrison; });
+            R(UnitType.FieldHospital, d => { d.requires = UnitType.Garrison; });
             // Light and thinly armoured on purpose: easily destroyed.
             R(UnitType.MechHunter,d => { d.producer = UnitType.Workshop; d.requires = UnitType.Armory; d.weapon = WeaponKind.Lance; d.hitsAir = false; d.heavyArmour = false; d.upgradeClass = UnitClass.Vehicle; });
         }
@@ -261,6 +264,7 @@ namespace StarForge.EditorTools
                 case UnitType.Gunner: return "GUNNER";
                 case UnitType.Ironclad: return "IRONCLAD_LEGS";
                 case UnitType.MechHunter: return "MECHHUNTER_HULL";
+                case UnitType.FieldHospital: return "FIELD_HOSPITAL";
                 // Animals from the Biolab: Quaternius models (CreatureBody), not a Blender build.
                 case UnitType.Skitter: case UnitType.Spitter: case UnitType.Razorwing: case UnitType.Gorehorn: return null;
                 default: return "SCAN_BOULDER_A";   // MapBuilder makes the other scanned variants

@@ -212,6 +212,7 @@ namespace StarForge.World
                 Damage(e, p.dmg * k * (soldier ? 1f : p.ClassMul(e)), c, by, true);
                 if (!e.dying && k > 0.2f && e.def.IsMobile) Shove(e, e.pos - c, 3f * k);
             }
+            StraysInBurst(c, from, TacticalRules.FragReach, p.dmg, p.team, Unit.Live(p.shooter) ? p.shooter : null, true, null, true);   // GameWorld.Wounds
             Blast(at, TacticalRules.FragReach * 0.5f, 1.3f, 0.12f, 0.12f);
             Raise(new GameEvent { kind = GameEventKind.Impact, team = p.team, pos = at, dir = Vector3.up, scale = 0.9f, projectileKind = ProjFrag });
         }

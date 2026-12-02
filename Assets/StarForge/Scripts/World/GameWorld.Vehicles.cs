@@ -133,7 +133,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2 || o.def.flying || o.def.Heavy || o.def.building) continue;
+                        if (o == null || o.dying || o.wounded || o.team == u.team || o.team == 2 || o.def.flying || o.def.Heavy || o.def.building) continue;
                         if (!TacticalRules.AntiArmour(o.def.weapon)) continue;
                         float d = (o.pos - u.pos).magnitude;
                         if (d > o.def.range + TacticalRules.TankBackMargin || d >= bestD || !Sees(u.team, o)) continue;

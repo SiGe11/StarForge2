@@ -380,7 +380,7 @@ namespace StarForge.UI
             {
                 textFor = s;
                 textAt = Time.unscaledTime + 0.2f;
-                string owner = (s.team == 1 ? "  · ENEMY" : "") + (s.deserted ? "  · DESERTER" : "");
+                string owner = (s.team == 1 ? "  · ENEMY" : "") + (s.deserted ? "  · DESERTER" : "") + (s.wounded ? "  · WOUNDED" : "");
                 string rank = s.rank > 0 ? "  " + new string('★', s.rank) : "";
                 unitName.text = d.displayName + rank + owner;
                 if (d.type == UnitType.Ore) unitStats.text = $"{s.oreLeft} ore remaining";
@@ -510,11 +510,27 @@ namespace StarForge.UI
                 if (u.team != player.team && !MatchSettings.spectate) return "";   // what it makes is not ours to see
                 if (u.queue.Count > 0) return $"Training {Defs.Get(u.queue[0]).displayName} · {u.queueTimer / world.TrainRate(u.team):0}s";
                 if (u.researchLine >= 0) return $"Researching {GameWorld.ArmyUpgradeOf((ArmyUpgrade)u.researchLine).name} · {u.researchLeft:0}s";
+                if (u.Spared)
+                {
+                    int cots = 0, waiting = 0;
+                    var lying = world.WoundedNow;
+                    for (int i = 0; i < lying.Count; i++) { var w = lying[i]; if (w.hospital == u && w.woundStage == WoundStage.Mending) { if (w.bed >= 0) cots++; else waiting++; } }
+                    return cots + waiting == 0 ? "No wounded" : $"Mending {cots}" + (waiting > 0 ? $" · {waiting} waiting" : "");
+                }
                 if (u.def.Armed) return u.target != null ? "Engaging" : "Watching";
                 return "Idle";
             }
             if (u.def.neutral) return "";
             if (u.deserted) return u.fleeing ? "Deserting · running for the corner" : "Deserted · takes no orders";
+            // Struck down (GameWorld.Wounds): plain to see on either side; how long he has, only his own side's.
+            if (u.wounded)
+                return u.woundStage == WoundStage.Mending ? (u.bed >= 0 ? "Wounded · in the surgeons' hands" : "Wounded · waiting for a cot")
+                     : u.woundStage == WoundStage.Dragged ? "Wounded · being brought in"
+                     : u.tendedBy >= 0 ? "Wounded · a lampwarden is with him"
+                     : player != null && u.team != player.team && !MatchSettings.spectate ? "Wounded"
+                     : u.woundStage == WoundStage.Crawling ? "Wounded · crawling for the hospital" : $"Wounded · bleeding · {Clock(u.bleedLeft)}";
+            if (u.aiding != null && (player == null || u.team == player.team || MatchSettings.spectate))
+                return u.dragging ? "Bringing a wounded man in" : "Going to a wounded man";
             // An enemy unit's order and load are the opponent's plan, not the player's to read
             // (as for their buildings and Mech above), unless spectating.
             if (player != null && u.team != player.team && !MatchSettings.spectate) return "";
@@ -619,6 +635,12 @@ namespace StarForge.UI
                     break;
                 case GameEventKind.Notice when e.team == me:
                     Dispatch(null, e.text, "alert--good", 2.6f);
+                    break;
+                case GameEventKind.Mended when e.team == me:
+                    Dispatch("THE GUILD", $"{Defs.Get(e.type).displayName} mended, back on his feet", "alert--good", 2.6f, PlaceOf(e));
+                    break;
+                case GameEventKind.CelebrantFell when e.team == me:
+                    Dispatch(Net(PlaceOf(e)), "A lampwarden has fallen", "alert--warn", 3f, PlaceOf(e));
                     break;
                 case GameEventKind.StructureIgnited when e.team == me:
                     Dispatch(Net(PlaceOf(e)), $"{Defs.Get(e.type).displayName} is on fire", "alert--warn", 2.6f, PlaceOf(e));
@@ -1230,7 +1252,7 @@ namespace StarForge.UI
             "Camera   WASD / arrows / screen edge pan · Q E rotate · wheel zoom · middle-drag · Space centre · Option+1-4 / F5-F8 camera spot (Ctrl+Option+1-4 saves) · Tab latest alert · Backspace Foundry\n" +
             "Select   click · drag box · double-click or Ctrl+click type · Shift add · Ctrl+1-0 group · Shift+1-0 add to group · 1-0 recall · F1 idle Digger · F2 army\n" +
             "Orders   right-click move/attack/mine · double right-click hurry · R attack-move · C stop · H hold · F fire at ground\n" +
-            "Build    Digger: B basic (F foundry · B bunkhouse · G garrison · N sentinel · V workshop) · V advanced (U armory · L airfield · O biolab · Y mech bay) · X/Esc back\n" +
+            "Build    Digger: B basic (F foundry · B bunkhouse · G garrison · N sentinel · V workshop) · V advanced (U armory · L airfield · O biolab · Y mech bay · H field hospital) · X/Esc back\n" +
             "Train    Foundry U J K · Garrison T K F M N B G · Workshop M L F T K · Airfield F G · Biolab T G V Z · X cancel\n" +
             "Mech     Mech Bay: V servos · B armour · N weapons · M hardpoint · K targeting · click the Mech strip to find it\n" +
             "Other    P pause · , . game speed · Esc menu";
@@ -1261,7 +1283,7 @@ namespace StarForge.UI
             "Foundry, your Diggers), come in straight or round a flank, gather before they go in, and sometimes split to hit two " +
             "places at once. About half the time it keeps a pair of Skimmers raiding your Diggers whatever else it is doing. " +
             "A plan that is not paying off is dropped, and a way in that you beat is not tried again soon.\n\n" +
-            "It uses the whole roster. Each match it leans to armour, aircraft or the Biolab's creatures, raises an Armory and " +
+            "It uses the whole roster. Each match it leans to armour, aircraft or the Biolab's creatures, raises an Armory and, with ten soldiers, a field hospital, " +
             "researches weapons and armour for whatever it fields most, and answers what it has seen of yours: Aegis tanks, Swifts, " +
             "Spitters and Marksmen against your aircraft, Lancers and Rocketeers against your armour, Ironclads and Gorehorns to break " +
             "your line, Scorchers against massed infantry, " +

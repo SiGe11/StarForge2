@@ -116,7 +116,9 @@ namespace StarForge.World
         /// Set where the position is cached, every tick.</summary>
         [System.NonSerialized] public bool inGrounds;
         /// <summary>Not to be shot at: a Mech still coming down from orbit, or a unit in the sanctuary's grounds.</summary>
-        public bool Untargetable => (mech != null && !mech.Landed) || inGrounds;
+        /// Nor a man struck down, nor a field hospital (Unit.Wounds: by custom; stray rounds and bursts still hurt them,
+        /// so Damage asks Immune).
+        public bool Untargetable => Immune || wounded || Spared;
         public float Speed => mech != null ? mech.Speed : def.speed * soldierPace * (vaulting ? VaultPace : 1f);
         public float TurnRate => mech != null ? mech.TurnRate : def.turnRate;
         public Vector3 Ground => world.Map.Ground(pos);
@@ -304,6 +306,8 @@ namespace StarForge.World
             if (def.neutral) return;
             if (mech != null) { TickMech(dt); return; }
             if (deserted) { TickDeserter(dt); return; }
+            if (wounded) { TickWounded(dt); return; }
+            if (aiding != null && TickAid(dt)) return;
 
             // Veterans patch themselves up once out of the fight.
             if (rank > 0 && world.time - lastDamagedT > 6f && hp < MaxHp)
@@ -589,7 +593,7 @@ namespace StarForge.World
             // reach, and keeps working: it neither chases nor drops the load.
             if (!acquires && def.harvester && def.weapon != WeaponKind.Auto && (order == Order.Harvest || order == Order.Return))
             {
-                if (!Live(target) || target.team == team || target.inGrounds || Dist(target) - target.def.radius > def.range || !GameWorld.CanHit(this, target))
+                if (!Live(target) || target.team == team || target.inGrounds || target.wounded || target.Spared || Dist(target) - target.def.radius > def.range || !GameWorld.CanHit(this, target))
                     target = world.NearestEnemyInReach(this, def.range, false);
                 targetOrdered = false;
                 // Turned onto the target first: the Prospector's roof gun is a turret.
@@ -598,7 +602,7 @@ namespace StarForge.World
             }
             // A target gone into the kept twin house's grounds is lost like a dead one (kept, attackers closed
             // on it and walked in after it).
-            if (!Live(target) || target.team == team || target.inGrounds)
+            if (!Live(target) || target.team == team || target.inGrounds || target.wounded || target.Spared)
             {
                 target = null;
                 targetOrdered = false;
@@ -704,6 +708,7 @@ namespace StarForge.World
         /// move order would have it settle mid-field after a single lost path).</summary>
         public void BeginDesertion(Vector2 slot)
         {
+            if (aiding != null) EndAid(true, AidEnd.Deserted);   // the man he was dragging lies where he is (GameWorld.Wounds)
             deserted = true;
             fleeing = true;
             StandDown();

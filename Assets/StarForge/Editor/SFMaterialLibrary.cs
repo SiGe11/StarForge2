@@ -56,6 +56,16 @@ namespace StarForge.EditorTools
             { "shadowed",   new Entry(0.10f, 0.10f, 0.10f, 0.85f, 0.10f, 0f, 0f) },
             // The Biolab's vats (Tools/blender/build_roster.py).
             { "glow_bio",   new Entry(0.45f, 1.00f, 0.35f, 0.20f, 0f, 0f, 2.2f) },
+            // The field celebrant (Tools/blender/build_celebrant_rig.py) and the field hospital: cloth and skin.
+            { "linen",      new Entry(0.56f, 0.55f, 0.50f, 0.88f, 0f, 0f, 0f) },
+            { "veil",       new Entry(0.50f, 0.49f, 0.45f, 0.85f, 0f, 0f, 0f) },   // a shade under the alb: white veils are the Matriarch's
+            { "skin",       new Entry(0.40f, 0.28f, 0.22f, 0.65f, 0f, 0f, 0f) },
+            { "gilt",       new Entry(0.52f, 0.38f, 0.14f, 0.35f, 0.75f, 0f, 0f) },
+            { "canvas",     new Entry(0.34f, 0.31f, 0.24f, 0.90f, 0f, 0f, 0f) },
+            { "skin_pale",  new Entry(0.48f, 0.36f, 0.30f, 0.65f, 0f, 0f, 0f) },
+            { "skin_dark",  new Entry(0.20f, 0.13f, 0.09f, 0.60f, 0f, 0f, 0f) },
+            { "hair",       new Entry(0.07f, 0.05f, 0.04f, 0.70f, 0f, 0f, 0f) },
+            { "hair_grey",  new Entry(0.30f, 0.29f, 0.27f, 0.80f, 0f, 0f, 0f) },
         };
 
         /// <summary>The slot a model names to draw every face with one material: its colour G
@@ -70,6 +80,7 @@ namespace StarForge.EditorTools
             "armor", "armor_lit", "armor_dark", "dark", "steel", "rubber", "team", "team_dark", "rust",
             "glow_warm", "glow_dim", "glow_cyan", "glow_amber", "crystal", "ore_glow", "rock",
             "bark", "leaf", "needle", "shadowed", "glow_bio",
+            "linen", "veil", "skin", "gilt", "canvas", "skin_pale", "skin_dark", "hair", "hair_grey",
         };
 
         public static bool IsTeamSlot(string slot) =>
@@ -200,7 +211,9 @@ namespace StarForge.EditorTools
         const float DetailScale = 0.75f, DetailNormalScale = 0.6f;
 
         static bool TakesPanelDetail(string slot, Entry e) =>
-            slot != "rock" && slot != "crystal" && e.emis < 0.5f && slot != "rubber" && slot != "dark";
+            slot != "rock" && slot != "crystal" && e.emis < 0.5f && slot != "rubber" && slot != "dark" &&
+            slot != "linen" && slot != "veil" && slot != "skin" && slot != "gilt" && slot != "canvas" &&
+            !slot.StartsWith("skin_") && !slot.StartsWith("hair");   // cloth, skin, a cord: no hull plating
 
         static void SurfaceColours(string slot, Entry e, int team, out Color albedo, out Color emission)
         {

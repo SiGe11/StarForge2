@@ -1304,7 +1304,7 @@ namespace StarForge.AI
                     else tb += v;
                 }
                 else if (u.def.harvester) { float hv = u.Type == UnitType.Worker ? 50f : u.def.cost; if (mine) ob += hv; else tb += hv; }
-                else if (u.def.IsArmy && !u.deserted)   // deserters have left the war
+                else if (u.def.IsArmy && !u.deserted && !u.wounded)   // deserters have left the war, the wounded the fight
                 {
                     float v = Defs.ArmyValue(u.Type);
                     if (mine) om += v;
@@ -1322,7 +1322,7 @@ namespace StarForge.AI
             foreach (var u in w.units)
             {
                 if (u == null || u.dying || u.team == team || u.team > 1 || u.Untargetable) continue;
-                if ((!u.def.IsArmy && u.mech == null) || u.deserted) continue;
+                if ((!u.def.IsArmy && u.mech == null) || u.deserted || u.wounded) continue;
                 Vector2 p = u.pos;
                 if ((p - focus).sqrMagnitude < 50f * 50f)
                 {

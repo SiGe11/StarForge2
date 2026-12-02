@@ -86,7 +86,7 @@ Nothing here does either: this repository holds no copy of the pack, only the cl
 
 | Pack | Becomes |
 |---|---|
-| KayKit Character Animations | `Art/Models/SF_TROOPER_RIG.fbx` (the skeleton and 19 clips); the same skeleton in `SF_MARKSMAN_RIG.fbx`, `SF_THUMPER_RIG.fbx`, `SF_SCORCHER_RIG.fbx`, `SF_ROCKETEER_RIG.fbx`, `SF_GUNNER_RIG.fbx` |
+| KayKit Character Animations | `Art/Models/SF_TROOPER_RIG.fbx` (the skeleton and 19 clips); the same skeleton in `SF_MARKSMAN_RIG.fbx`, `SF_THUMPER_RIG.fbx`, `SF_SCORCHER_RIG.fbx`, `SF_ROCKETEER_RIG.fbx`, `SF_GUNNER_RIG.fbx`; the field celebrants' and the vigil-sister's skeleton (refitted to 1.70 m) and the motion of their legs, hips and trunk from Idle_A, Walking_A, Hit_A, Death_A and Crouching in `SF_CELEBRANT_RIG.fbx` (with the clips), `SF_CELEBRANT_B_RIG.fbx`, `SF_CELEBRANT_C_RIG.fbx`, `SF_CELEBRANT_D_RIG.fbx`, `SF_SISTER_RIG.fbx` (`Tools/blender/build_celebrant_rig.py`) |
 
 ## Quaternius — CC0 1.0 (<https://quaternius.com>)
 
@@ -144,6 +144,7 @@ each one's loudness into `Audio/Music/music.json`. WAV sources are Vorbis-encode
 | Source | Author | Becomes |
 |---|---|---|
 | [Human Base Meshes](https://www.blender.org/download/demo/asset-bundles/human-base-meshes/) bundle v1.4.1 (each asset's licence field: CC0; fetched from `download.blender.org` by `Tools/fetch_assets.py`) | Blender Studio; its *Body Female - Stylized* by Julien Kaspar | the woman's body under `Resources/Celebrant.fbx`, the field celebrant of night maps: centred, scaled to 1.76 m, arms and eyes taken off, the head drawn in under the veil, decimated to a tenth and given a plain colour by `Tools/blender/build_celebrant.py`; the alb, its bell sleeves, the gold cord, the veil and the lamp held in both hands are ours (the same script) |
+| [Human Base Meshes](https://www.blender.org/download/demo/asset-bundles/human-base-meshes/) bundle v1.4.1 (each asset's licence field: CC0; fetched from `download.blender.org` by `Tools/fetch_assets.py`) | Blender Studio; its *Body Female - Realistic* by Dan Ulrich | the head (face and neck) and hands of the field celebrants and the vigil-sister, `Art/Models/SF_CELEBRANT_RIG.fbx`, `SF_CELEBRANT_B_RIG.fbx`, `SF_CELEBRANT_C_RIG.fbx`, `SF_CELEBRANT_D_RIG.fbx`, `SF_SISTER_RIG.fbx`: cut out, each face reshaped (jaw, chin, cheek, nose, brow, lips, width) into five different women, decimated, fingers curled and scaled by `Tools/blender/build_celebrant_rig.py`; the vestments (alb, field dress, cord, veil, black stole), the satchel, flask, shoes and lamp, and the kneel, comfort, vigil, drag and the wounded soldiers' clips are ours (the same script and `build_soldier_rig.py`) |
 
 ## Freesound — CC0 1.0: recorded sound
 
@@ -199,7 +200,8 @@ Not third party, and not on the list above:
 
 - **Models** — every `SF_*.fbx` except the `SF_SCAN_*` rocks: built by
   `Tools/blender/build_models.py`, `build_models_ext.py`, `build_env.py` and
-  `build_flora.py`, and the Mech kit (`SF_MECH_*.fbx`, `mechs.json`: the legs,
+  `build_flora.py`, the tanks' roof machine gun (`Resources/SF_ROOFGUN.fbx`) by
+  `build_roofgun.py`, and the Mech kit (`SF_MECH_*.fbx`, `mechs.json`: the legs,
   frames, weapons and the Mech Bay) by `Tools/blender/build_mechs.py`. No
   third-party model went into the Mechs: no CC0 kit had modular parts in the
   game's style.

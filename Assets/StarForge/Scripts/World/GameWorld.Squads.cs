@@ -86,7 +86,7 @@ namespace StarForge.World
         {
             squadScratch.Clear();
             foreach (var u in sel)
-                if (Unit.Live(u) && u.def.bodyRadius > 0f && !u.deserted && !u.noMind) squadScratch.Add(u);
+                if (Unit.Live(u) && u.def.bodyRadius > 0f && !u.deserted && !u.noMind && !u.wounded && u.aiding == null) squadScratch.Add(u);
             if (squadScratch.Count == 0) return;
             int stamp = ++squadStamp;
             foreach (var u in squadScratch) u.squadMark = stamp;
@@ -187,7 +187,7 @@ namespace StarForge.World
                 for (int i = q.men.Count - 1; i >= 0; i--)
                 {
                     var u = q.men[i];
-                    if (!Unit.Live(u) || u.deserted) { if (u != null) u.squad = null; q.men.RemoveAt(i); }
+                    if (!Unit.Live(u) || u.deserted || u.wounded || u.aiding != null) { if (u != null) u.squad = null; q.men.RemoveAt(i); }
                 }
                 Measure(q);
                 for (int i = q.men.Count - 1; i >= 0 && q.men.Count > 1; i--)
@@ -198,7 +198,7 @@ namespace StarForge.World
             // Who has none: the squad he is near, or one of his own.
             foreach (var u in units)
             {
-                if (u == null || u.dying || u.squad != null || u.def.bodyRadius <= 0f || u.deserted || u.noMind || u.team > 1) continue;
+                if (u == null || u.dying || u.squad != null || u.def.bodyRadius <= 0f || u.deserted || u.noMind || u.wounded || u.aiding != null || u.team > 1) continue;
                 Squad best = null;
                 float bestD = SquadJoin * SquadJoin;
                 foreach (var q in Squads)

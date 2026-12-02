@@ -213,7 +213,7 @@ Soldiers of every wing share all of it: they were one Host until the Division.
 - **Rations.** Vesper feeds the camps: feral cattle from the Clearance's herds, fish from the reed-beds, birch-sap in spring. A beast shot near camp feeds a company.
 - **Letters** come by slow ship, a season late. The dead's letters keep arriving after them. A company reads its letters at vespers.
 - **Discipline.** A soldier's fault is washed in star-water at lauds before the whole company: the Host's own use, where the Rite washes in private. The shame is the punishment.
-- **The wounded** go to field hospitals kept by guild surgeons, neutral like the Diggers. They treat every wing's wounded, and every wing leaves them alone.
+- **The wounded** go to field hospitals kept by guild surgeons, neutral like the Diggers. They treat every wing's wounded, and every wing leaves them alone. A wing pays the guild in stars to pitch one where it wants it.
 - **No followers.** Vesper is a war zone: no traders, no families, no squatters. Besides the Host, the guild and the orders' serjeants, only the last twin house is left on it.
 - **The fallen** are buried where they fall. Their iron goes back to the Host with their name now among those inside, and the next soldier to wear it reads it.
 - **Birth-stars in the field.** A soldier on the feast of their birth-star is spared the night watch by custom. To fall on one's own star's rising is called being "taken at the rising", and is held a good death.
@@ -264,7 +264,8 @@ Soldiers of every wing share all of it: they were one Host until the Division.
 | Seven minutes from bay to drop | A High Watch ship's passage over the horizon |
 | The Reckoning cheat | The fallow oath |
 | Night maps: dusk, the bell at the first star, lamps lit one by one | Vesper's nights; vespers sung at the first star in every camp |
-| A field celebrant in white at each base on a night map, no unit | The field celebrants nobody aims at |
+| Field celebrants in white at each camp, three a side, no unit; they walk out to the wounded, kneel with them and drag their own side's in | The field celebrants nobody aims at |
+| A field hospital a wing's Diggers raise; men struck down are dragged there and stand again at half strength | Field hospitals kept by guild surgeons, pitched where a wing pays |
 | On a Quenching night no gun fires from the darkening to lauds | The Night of the Quenching on Vesper |
 | The verdict on deserters leaning with the knight's order | The orders' repute: the Sable Oath and the Emberguard |
 | How freely the knight's guns spend your soldiers, leaning with his order and with what he is about | Knights are allies of the Host, not its officers: repute leans, the knight's own temper decides |
@@ -347,7 +348,10 @@ For anything the game says or shows. Read this section before writing player-fac
 | By repute the Sable Oath never spares and the Emberguard seldom punishes; the knight's temper decides | The verdict's will leans by order (the Sable Oath +0.70, capped at 0.98; the Emberguard -0.32; the six others between), and temper, pride and mood still count | `AI/MechBrain.Night.cs` (`PunishWill`) |
 | Vespers at the first star; the great bell rings it | On a night map the first star is 24 s into the match, the lamps are lit after it, and the bell rings it | `World/GameWorld.Night.cs`, `View/AudioDirector.cs` (`NightBell`) |
 | On the Night of the Quenching every camp puts out its lamps one by one and no shot is fired until lauds, with no order given | On a Quenching night (12% of night maps, about 4% of real matches) the lamps go out one by one over a minute and no gun of either side fires from the first lamp out to lauds, 240 s later, when it is day; the opposing staff brings its army home on its own | `World/GameWorld.Night.cs` (`Truce`), `AI/Commander.Truce.cs`, `AI/MechBrain.Night.cs` |
-| By custom nobody aims at a field celebrant | The celebrant is no unit: nothing can target or count her | `View/FXDirector.Night.cs` |
+| By custom nobody aims at a field celebrant | The celebrants are no units: nothing can target or count them; a stray round or a burst can still hurt or kill one | `World/GameWorld.Celebrants.cs`, `View/FXDirector.Celebrants.cs` |
+| Every wing leaves the field hospitals and the wounded alone | Nothing picks a field hospital or a wounded man as its target, and an attack order on one is refused; a stray round or a burst still hurts them, and a hospital keeps no side alive | `World/GameWorld.Wounds.cs`, `World/Unit.cs` (`Untargetable`) |
+| Celebrants keep their distance from the flame-troops | A celebrant goes to no wounded Scorcher, nor to a man with a Scorcher standing within 8 m | `World/GameWorld.Celebrants.cs` (`PickPatient`) |
+| Field celebrants will not sprinkle a creature | Only soldiers are struck down and tended; creatures die as before | `World/GameWorld.Wounds.cs` (`TryWound`) |
 | The Great Liturgy every ninth night; at its height the flame is passed out from the hall-lamp | On about one night map in nine with no Quenching, 300-450 s in, every lamp but the Foundries' goes out one by one and is lit again, nearest a Foundry first; presentation only | `World/GameWorld.Night.cs` (`NightPlan.liturgy`), `View/FXDirector.Night.cs` |
 | A deserter cuts the leads of the iron's masts first | By night a deserter shows no mast lights, and the field net reports contact lost | `View/FXDirector.Night.cs`, `UI/HUDController.cs` (`LostContactLine`) |
 | Iron is handed down, and another wing paints over what it takes | One soldier selected shows the wearer and up to six names before them; a fallen soldier's iron goes to the side with more soldiers within 15 m of the body, and that side's next recruit raised after it wears it; told only, nothing in a match depends on it | `UI/IronLedger.cs`, `UI/HUDController.cs` (`StatusText`) |

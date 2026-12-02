@@ -289,6 +289,18 @@ namespace StarForge.View
                     MastsLit++;
                 }
             }
+            // The field celebrants' hand-lamps (FXDirector.Celebrants: each standing, seen one's lamp).
+            for (int i = 0; i < celebrantLamps.Count && n < MaxLamps; i++)
+            {
+                ref var p = ref lampBuf[n++];
+                p.position = celebrantLamps[i];
+                p.startSize = 0.6f;
+                p.startColor = new Color(1f, 0.66f, 0.32f, 0.6f * k);
+                p.startLifetime = 2f;
+                p.remainingLifetime = 1f;
+                p.randomSeed = 91u + (uint)i;
+                p.velocity = Vector3.zero;
+            }
             // The celebrant's hand-lamp: out near the end of the darkening, lit again by no one until lauds.
             for (int s = 0; s < 2; s++)
             {
@@ -342,6 +354,13 @@ namespace StarForge.View
         {
             if (!celebrantLooked) { celebrantLooked = true; celebrantPrefab = Resources.Load<GameObject>("Celebrant"); }
             CelebrantsShown = 0;
+            // The world's field celebrants walk the field now (GameWorld.Celebrants): they stand for the still figure.
+            if (world.celebrants.Count > 0)
+            {
+                for (int s = 0; s < 2; s++) if (celebrants[s] != null && celebrants[s].activeSelf) celebrants[s].SetActive(false);
+                CelebrantsShown = CelebrantsShownNow;
+                return;
+            }
             if (celebrantPrefab == null) return;
             bool on = t >= NightPlan.VespersAt - 2f && !(plan.quenching && t >= plan.LaudsAt);
             for (int s = 0; s < 2; s++)

@@ -23,6 +23,8 @@ namespace StarForge.Sim
         MechHunter,
         // The Garrison's belt-fed gun.
         Gunner,
+        // The guild's field hospital, pitched where a wing pays for it (GameWorld.Wounds).
+        FieldHospital,
         Count
     }
 
@@ -214,13 +216,13 @@ namespace StarForge.Sim
 
         public static readonly UnitType[] Buildable =
             { UnitType.Bunkhouse, UnitType.Garrison, UnitType.Workshop, UnitType.Sentinel, UnitType.Foundry, UnitType.MechBay,
-              UnitType.Armory, UnitType.Airfield, UnitType.Biolab };
+              UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.FieldHospital };
         /// <summary>The Digger's two build cards (StarCraft's basic and advanced structures): the
         /// economy and the core army, and the tech.</summary>
         public static readonly UnitType[] BasicBuildings =
             { UnitType.Foundry, UnitType.Bunkhouse, UnitType.Garrison, UnitType.Sentinel, UnitType.Workshop };
         public static readonly UnitType[] AdvancedBuildings =
-            { UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.MechBay };
+            { UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.MechBay, UnitType.FieldHospital };
 
         /// <summary>A worker type: mines ore (Digger, Hauler, Prospector).</summary>
         public static bool IsWorkerType(UnitType t) => t >= 0 && t < UnitType.Count && Get(t) != null && Get(t).harvester;

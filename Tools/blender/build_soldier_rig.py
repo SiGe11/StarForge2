@@ -21,6 +21,10 @@ Space: export_fbx writes a game point (x, y, z) to Blender as (x, z, y). Here th
 then turn 180 degrees about Blender's Z, to (-x, -z, y): KayKit's own orientation (facing
 -Y), which the FBX writer with no space baking takes to Unity's +Z forward.
 
+The wounded and the drag (DragWalk, FallWounded, WoundedLie, WoundedDragged, WoundedCrawl) are written
+out whole further down (KayKit has neither): `check` prints their numbers after the old clips' (the
+collar's point, the dragged man's root-to-collar distance, the gaits' speed over the ground).
+
 Source: Art/Source/kaykit (KayKit Character Animations, CC0; Tools/fetch_assets.py).
 """
 
@@ -451,12 +455,127 @@ def solve_arm(rest, pose, P, side, hand_at, pole, eased=False):
     pose['hand' + n] = (Quaternion(), Vector())
 
 
+# ------------------------------------------------------------ posing by hand
+# For the clips KayKit has nothing for (the drag, the wounded; build_celebrant_rig.py uses these too).
+def base(rest, P, bone):
+    """Where `bone` rests against its posed parent, in the armature's space."""
+    m, parent = rest[bone]
+    return P[parent] @ (rest[parent][0].inverted() @ m) if parent else m
+
+
+def turn(rest, pose, bone, axis, deg):
+    """Turn `bone` about an axis of the armature's space, on top of what it has."""
+    bq = base(rest, fk(rest, pose), bone).to_quaternion()
+    q, l = pose.get(bone, (Quaternion(), Vector()))
+    pose[bone] = (bq.inverted() @ (Quaternion(axis, math.radians(deg)) @ (bq @ q)), l)
+
+
+def aim(rest, pose, bone, want, toward=None):
+    """Point `bone` along `want` (armature space): the shortest turn from where it rests on its parent.
+    `toward`: the bone whose head is to lie that way (the legs' joints do not sit on their parents'
+    own lines: KayKit's directions were kept and the heads moved); None: the bone's own length."""
+    bq = base(rest, fk(rest, pose), bone).to_quaternion()
+    y = Vector((0.0, 1.0, 0.0))
+    if toward is not None:
+        y = rest[bone][0].to_quaternion().inverted() @ (rest[toward][0].to_translation() - rest[bone][0].to_translation())
+    y = bq @ y
+    pose[bone] = (bq.inverted() @ y.rotation_difference(want.normalized()) @ bq, pose.get(bone, (None, Vector()))[1])
+
+
+def move(rest, pose, bone, at):
+    """Put `bone`'s joint at `at` (armature space), its turn left as it is."""
+    m = base(rest, fk(rest, pose), bone)
+    pose[bone] = (pose.get(bone, (Quaternion(), None))[0], m.to_3x3().inverted() @ (at - m.to_translation()))
+
+
+def face(rest, pose, bone, world):
+    """Give `bone` the turn `world` (armature space) on top of its rest."""
+    bq = base(rest, fk(rest, pose), bone).to_quaternion()
+    pose[bone] = (bq.inverted() @ (world @ rest[bone][0].to_quaternion()), pose.get(bone, (None, Vector()))[1])
+
+
+def eased(d, limit, soft=0.96):
+    """`d` held under `limit`, eased from `soft` of it (the knee and the elbow snap straight at a hard stop)."""
+    s = soft * limit
+    if d <= s:
+        return d
+    return s + (limit * 0.999 - s) * (1.0 - math.exp(-(d - s) / (limit * 0.999 - s)))
+
+
+def solve_leg(rest, pose, n, ankle, pole):
+    """Thigh and shin from the hip to `ankle`, the knee toward `pole` (armature space). Returns the
+    ankle it got to (short of `ankle` when that is out of the leg's reach)."""
+    hip = base(rest, fk(rest, pose), 'upperleg.' + n).to_translation()
+    a = (rest['lowerleg.' + n][0].to_translation() - rest['upperleg.' + n][0].to_translation()).length
+    b = (rest['foot.' + n][0].to_translation() - rest['lowerleg.' + n][0].to_translation()).length
+    to = ankle - hip
+    d = max(1e-4, eased(to.length, a + b))
+    u = to.normalized()
+    cos_a = max(-1.0, min(1.0, (a * a + d * d - b * b) / (2.0 * a * d)))
+    off = pole - u * pole.dot(u)
+    off = off.normalized() if off.length > 1e-4 else u.orthogonal().normalized()
+    knee = hip + u * (a * cos_a) + off * (a * math.sqrt(max(0.0, 1.0 - cos_a * cos_a)))
+    aim(rest, pose, 'upperleg.' + n, knee - hip, 'lowerleg.' + n)
+    aim(rest, pose, 'lowerleg.' + n, hip + u * d - knee, 'foot.' + n)
+    return hip + u * d
+
+
+def mix(a, b, t):
+    """Pose `a` toward pose `b` by `t`, bone by bone."""
+    out = {}
+    for bone in set(a) | set(b):
+        qa, la = a.get(bone, (Quaternion(), Vector()))
+        qb, lb = b.get(bone, (Quaternion(), Vector()))
+        out[bone] = (qa.slerp(qb, t), la.lerp(lb, t))
+    return out
+
+
+def smooth(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def steps(rest, u, step, lift, duty=0.55, middle=0.0):
+    """A walk written out, for the drag (KayKit's crouch is a bounding run: slowed to a drag's pace
+    neither foot is down half the time). Backwards: each foot stands `duty` of the cycle, carried
+    forward under the body, then is lifted and set down `step` behind. Returns side -> (ankle, how far
+    through its swing, 0 while it stands). One foot is always down."""
+    out = {}
+    for n, late in (('l', 0.0), ('r', 0.5)):
+        o = rest['foot.' + n][0].to_translation()
+        f = (u + late) % 1.0
+        if f < duty:
+            out[n] = (Vector((o.x, middle + step * (0.5 - f / duty), o.z)), 0.0)
+        else:
+            t = (f - duty) / (1.0 - duty)
+            out[n] = (Vector((o.x, middle + step * (smooth(t) - 0.5), o.z + lift * math.sin(math.pi * t))), max(t, 1e-6))
+    return out
+
+
 class Retarget:
     def __init__(self, rest_src, rest, clips):
         self.src, self.rest, self.clips = rest_src, rest, clips
         self.chest0 = rest['chest'][0].to_quaternion()
         self.grip = g2b(GRIP)
         self.feet = {}
+        self._crouch = self._collar = None
+
+    @property
+    def crouch(self):
+        """The hips' height in KayKit's crouch, on this rig: the middle of its bob."""
+        if self._crouch is None:
+            clip = self.clips['Crouching']
+            zs = [fk(self.rest, {'hips': (clip.rot('hips', i / 12.0), clip.loc('hips', i / 12.0) * LEG_RATIO)})['hips'].to_translation().z for i in range(12)]
+            self._crouch = 0.5 * (min(zs) + max(zs))
+        return self._crouch
+
+    @property
+    def collar_back(self):
+        """How far behind his root his collar is when he lies: the dragged man is hung from it there, so
+        lying and dragged he is in one place."""
+        if self._collar is None:
+            self._collar = collar_of(self, lying(self, tilt=DRAG_TILT)).y
+        return self._collar
 
     def feet_together(self, clip):
         """The point of a walking cycle to stand on: the feet closest and both down."""
@@ -472,10 +591,12 @@ class Retarget:
         """The soldier in `spec` at `u` (0-1) of its length: bone -> (rotation, location)."""
         name, source, held, _, freeze, _ = spec
         clip = self.clips[source]
-        cu = self.feet_together(clip) if freeze == 'feet' else freeze if freeze is not None else u
+        cu = self.feet_together(clip) if freeze == 'feet' else freeze(u) if callable(freeze) else freeze if freeze is not None else u
         raw = {b: (clip.rot(b, cu), clip.loc(b, cu) if b in ('root', 'hips') else Vector()) for b in BONES}
         pose = {b: (q, l * LEG_RATIO) for b, (q, l) in raw.items()}
         h = held(u) if callable(held) else held
+        if 'author' in h:               # the wounded and the drag are written out whole (see `wounded`)
+            return h['author'](self, spec, u, pose)
 
         # The trunk turns toward the rifle about its own axis, the head staying ahead.
         if h['twist']:
@@ -569,6 +690,170 @@ class Retarget:
             local = (chest @ (self.rest['chest'][0].inverted() @ rg)).inverted() @ (placed @ rg)
             pose[prop] = (local.to_quaternion(), local.to_translation())
         return pose
+
+
+# ------------------------------------------------------------ the wounded and the drag
+# Written out whole: KayKit has no drag and nothing wounded. A wounded man lies on his back where
+# Death_A lays him, his head behind his root and his feet toward his forward; lying, dragged and
+# crawling are one pose with small changes, so the three blend without a pop. He is dragged by the
+# collar, head first, and crawls the same way (pushing with his right heel): both go against his forward.
+COLLAR = (0.0, 1.66, -0.20)     # game space: the rim of his collar behind his neck, between the dragger's hands
+COLLAR_HALF = 0.14              # the hands either side of it
+DRAG_REACH = 0.52               # the collar in front of the dragger's root; build_celebrant_rig.py holds the same point
+DRAG_UP = 0.555                 # and above the ground: where a man lying on his pack has it when he is lifted by it
+DRAG_SECONDS = 26.0 / FPS       # one cycle (two steps) of both drags and of the dragged man's sway
+DRAG_STEP, DRAG_DUTY = 0.54, 0.55
+LIE_HIPS = (0.69, 0.135)        # lying: his hips behind his root (where Death_A leaves them) and above the ground
+LIE_TILT = 31.0                 # degrees his trunk is propped up by the pack under it
+DRAG_TILT = 35.0                # dragged: lifted by the collar, the pack clear of the ground
+CRAWL_STROKE = 0.34             # metres his heel pushes him a cycle
+X_AXIS = Vector((1.0, 0.0, 0.0))
+Y_AXIS = Vector((0.0, 1.0, 0.0))
+
+
+def authored(fn, **more):
+    h = hold(right='free', left='free')
+    h['author'] = fn
+    h.update(more)
+    return h
+
+
+def swell(u):
+    """0 at both ends of a loop and 1 in its middle, with no kink at the seam."""
+    return 0.5 - 0.5 * math.cos(2.0 * math.pi * u)
+
+
+def rifle_at(R, pose, grip, yaw, pitch, follow):
+    """The rifle with its grip at `grip` against the chest (right, up, forward), pointing `yaw` right and
+    `pitch` up, swaying `follow` with the chest. Returns where its grip is."""
+    P = fk(R.rest, pose)
+    chest = P['chest']
+    chest_turn = chest.to_quaternion() @ R.chest0.inverted()
+    grip_at = chest.to_translation() + chest_turn @ Vector((-grip[0], -grip[2], grip[1]))
+    aim_turn = Matrix.Rotation(-math.radians(yaw), 3, 'Z') @ Matrix.Rotation(-math.radians(pitch), 3, 'X')
+    sway = Quaternion().slerp(chest_turn, follow).to_matrix()
+    rifle = Matrix.Translation(grip_at) @ (sway @ aim_turn).to_4x4() @ Matrix.Translation(-R.grip)
+    rg = R.rest['Gun'][0]
+    local = (chest @ (R.rest['chest'][0].inverted() @ rg)).inverted() @ (rifle @ rg)
+    pose['Gun'] = (local.to_quaternion(), local.to_translation())
+    for b in SIDE_ARMS:
+        pose[b] = (Quaternion(), Vector())
+    return grip_at
+
+
+def collar_of(R, pose):
+    """Where his collar is (the point he is dragged by)."""
+    return fk(R.rest, pose)['chest'] @ (R.rest['chest'][0].inverted() @ g2b(COLLAR))
+
+
+def lying(R, tilt=LIE_TILT, draw=0.0, lift=0.0, slide=0.0, head=(0.0, 0.0), sway=0.0, limp=0.0, collar=None):
+    """On his back. `tilt`: degrees his trunk is raised; `draw`: 0-1, his right knee drawn up, the foot
+    flat on the ground, `lift` metres off it and `slide` metres further out; `head`: degrees it is raised
+    and rolled; `sway`: metres his hips swing aside; `limp`: 0-1, the hand off his belly, trailing;
+    `collar`: where the collar is held (the body is hung from it), or None: the hips lie where Death_A
+    left them."""
+    rest = R.rest
+    pose = {b: (Quaternion(), Vector()) for b in rest}
+    face(rest, pose, 'hips', Quaternion(X_AXIS, math.radians(tilt - 90.0)))
+    move(rest, pose, 'hips', Vector((sway, LIE_HIPS[0], LIE_HIPS[1])))
+    if collar is not None:
+        move(rest, pose, 'hips', fk(rest, pose)['hips'].to_translation() + collar - collar_of(R, pose))
+    turn(rest, pose, 'head', X_AXIS, 8.0 - head[0])
+    turn(rest, pose, 'head', Y_AXIS, head[1])
+    P = fk(rest, pose)
+    for n, s in (('l', 1.0), ('r', -1.0)):
+        hip = P['upperleg.' + n].to_translation()
+        out = Vector((hip.x + 0.03 * s, hip.y - 0.66, 0.24))             # the leg out flat, the heel on the ground
+        k = draw if n == 'r' else 0.0
+        near = Vector((hip.x, hip.y - 0.40 - slide, rest['foot.' + n][0].to_translation().z + lift))
+        solve_leg(rest, pose, n, out.lerp(near, k), Vector((0.12 * s, -0.2, 1.0)))
+        face(rest, pose, 'foot.' + n, Quaternion(X_AXIS, math.radians(-78.0 * (1.0 - k))) @ Quaternion(Vector((0.0, 0.0, 1.0)), math.radians(14.0 * s * (1.0 - k))))
+    # the rifle along his right side, its muzzle toward his feet, his right hand on its grip
+    grip_at = rifle_at(R, pose, (0.44, -0.36, 0.19), 0.0, -79.0, 1.0)
+    P = fk(rest, pose)
+    solve_arm(rest, pose, P, 'r', grip_at, Vector((-1.0, 0.3, 0.2)))
+    # his left hand on his belly; let go, it trails beside him
+    belly = P['spine'] @ (rest['spine'][0].inverted() @ g2b((-0.07, 1.00, 0.25)))
+    beside = P['upperarm.l'].to_translation() + Vector((0.16, -0.50, -0.02))
+    solve_arm(rest, pose, P, 'l', belly.lerp(Vector((beside.x, beside.y, max(0.12, beside.z - 0.2))), limp), Vector((1.0, 0.3, 0.4)))
+    return pose
+
+
+def wounded_lie(R, spec, u, pose):
+    """Lying wounded: he breathes, his head rolls, his right knee comes up and is let down."""
+    k = smooth(swell(u))
+    return lying(R, tilt=LIE_TILT + 0.6 * math.sin(4.0 * math.pi * u), draw=0.85 * k, head=(4.0 * k, 7.0 * math.sin(2.0 * math.pi * u)))
+
+
+def fall_wounded(R, spec, u, pose):
+    """Death_A, his rifle at the ready as he goes; the last third settles into the lying pose's first frame."""
+    falling = R(('Fall', 'Death_A', READY, None, min(1.0, u / 0.8), False), 0.0)
+    return mix(falling, wounded_lie(R, spec, 0.0, None), smooth((u - 0.5) / 0.5))
+
+
+def wounded_dragged(R, spec, u, pose):
+    """Dragged by the collar, head first: lifted a little by it, his heels trailing, his head lolling; he
+    sways with the dragger's two steps."""
+    step = math.sin(4.0 * math.pi * u)
+    collar = Vector((0.012 * math.sin(2.0 * math.pi * u), R.collar_back, DRAG_UP + 0.012 * step))
+    return lying(R, tilt=DRAG_TILT + 1.2 * step, head=(-6.0 + 2.0 * step, 9.0 * math.sin(2.0 * math.pi * u)), sway=0.015 * math.sin(2.0 * math.pi * u),
+                 limp=0.0, collar=collar)
+
+
+def wounded_crawl(R, spec, u, pose):
+    """Crawling on his back, head first: his right heel is set down near him and pushes him along
+    (CRAWL_STROKE while it is down, over CRAWL_DOWN of the cycle), then is lifted and drawn up again.
+    His left leg trails."""
+    up = 1.0 - CRAWL_DOWN                # the cycle starts with the leg out, as he lies: first it is drawn up
+    if u < up:
+        t = smooth(u / up)
+        draw, slide, lift = smooth(u / (0.35 * up)), CRAWL_STROKE * (1.0 - t) - 0.05, 0.06 * math.sin(math.pi * t)
+    else:
+        t = (u - up) / CRAWL_DOWN
+        draw, slide, lift = 1.0 - smooth((t - 0.8) / 0.2), CRAWL_STROKE * t - 0.05, 0.0      # at the end the leg lies out again
+    heave = math.sin(math.pi * max(0.0, (u - up) / CRAWL_DOWN))
+    return lying(R, tilt=LIE_TILT + 2.5 * heave, draw=draw, slide=slide, lift=lift, head=(8.0 * heave, -5.0 * math.sin(2.0 * math.pi * u)),
+                 sway=0.012 * math.sin(2.0 * math.pi * u))
+
+
+CRAWL_DOWN = 0.55
+CRAWL_SECONDS = 1.6
+
+
+def drag_walk(R, spec, u, pose):
+    """Dragging a man by his collar, walking backwards: hips and trunk are KayKit's crouch played
+    backwards (the spec's time), lower and bent further; the steps are written out (`steps`); both
+    hands hold the collar's point against the root; the rifle hangs at his left side, muzzle down."""
+    rest = R.rest
+    pose = {b: (pose[b] if b in ('root', 'hips', 'spine', 'chest', 'head') else (Quaternion(), Vector())) for b in rest}
+    at = fk(rest, pose)['hips'].to_translation()
+    move(rest, pose, 'hips', Vector((at.x * 0.5, DRAG_HIPS[0], DRAG_HIPS[1] + 0.5 * (at.z - R.crouch))))
+    turn(rest, pose, 'hips', X_AXIS, DRAG_BEND[0])
+    turn(rest, pose, 'spine', X_AXIS, DRAG_BEND[1])
+    turn(rest, pose, 'head', X_AXIS, -30.0)
+    for n, (ankle, swing) in steps(rest, u, DRAG_STEP, 0.08, DRAG_DUTY, DRAG_FEET).items():
+        s = 1.0 if n == 'l' else -1.0
+        solve_leg(rest, pose, n, ankle + Vector((0.05 * s, 0.0, 0.0)), Vector((0.7 * s, -1.0, 0.4)))
+        face(rest, pose, 'foot.' + n, Quaternion(Vector((0.0, 0.0, 1.0)), math.radians(9.0 * s)))
+    rifle_at(R, pose, (-0.46, -0.20, 0.08), -8.0, -76.0, 0.3)
+    heave = 0.012 * math.sin(4.0 * math.pi * u)
+    P = fk(rest, pose)
+    for n, s in (('l', 1.0), ('r', -1.0)):
+        solve_arm(rest, pose, P, n, Vector((COLLAR_HALF * s, -DRAG_REACH, DRAG_UP + heave)), Vector((0.8 * s, 0.5, 0.1)))
+    return pose
+
+
+DRAG_FEET = 0.12                # the middle of the dragger's steps, against his root
+DRAG_HIPS = (0.16, 0.60)        # his hips in the drag: behind his root, and their height
+DRAG_BEND = (10.0, 22.0)        # degrees his hips and his spine bend beyond the crouch
+
+SPECS += [
+    ('DragWalk',       'Crouching', authored(drag_walk),       DRAG_SECONDS,  lambda u: 1.0 - u, True),
+    ('FallWounded',    'Death_A',   authored(fall_wounded),    1.0,           1.0, False),
+    ('WoundedLie',     'Death_A',   authored(wounded_lie),     3.2,           1.0, True),
+    ('WoundedDragged', 'Death_A',   authored(wounded_dragged), DRAG_SECONDS,  1.0, True),
+    ('WoundedCrawl',   'Death_A',   authored(wounded_crawl),   CRAWL_SECONDS, 1.0, True),
+]
 
 
 # ------------------------------------------------------------ the actions
@@ -758,7 +1043,7 @@ def stride(retarget, rest, clips):
     """How fast the feet move over the ground in the walking clips, metres a second at the clip's own
     speed: the sole furthest down its cycle, while it is planted (SoldierRigView follows it)."""
     for spec in SPECS:
-        if spec[0] not in ('Walk', 'Run', 'Sneak', 'CrouchWalk', 'Crawl'):
+        if spec[0] not in ('Walk', 'Run', 'Sneak', 'CrouchWalk', 'Crawl', 'DragWalk'):
             continue
         seconds = spec_seconds(spec, clips)
         frames = max(8, int(round(seconds * FPS)))
@@ -825,6 +1110,72 @@ def check(retarget, rest, clips):
             seam = max((elbows[0] - first[0]).length, (elbows[1] - first[1]).length)
         print('CHECK %-11s %6.3f %6.3f  %7.2f %7.2f  %10.3f %5.3f %6.1f %5.1f  %5.2f..%.2f' % (
             spec[0], miss['r'], miss['l'], reach['r'], reach['l'], step, seam, pitch, yaw, min(soles), max(soles)))
+    check_wounded(retarget, rest, clips)
+    stride(retarget, rest, clips)
+
+
+def pose_gap(rest, a, b):
+    """How far two poses are apart: the largest distance between a bone's two places (m), the largest
+    angle between its two turns (degrees)."""
+    Pa, Pb = fk(rest, a), fk(rest, b)
+    far = max((Pa[k].to_translation() - Pb[k].to_translation()).length for k in rest)
+    ang = max(math.degrees(Pa[k].to_quaternion().rotation_difference(Pb[k].to_quaternion()).angle) for k in rest)
+    return far, min(ang, 360.0 - ang)
+
+
+def check_wounded(retarget, rest, clips):
+    """The drag and the wounded in numbers: the hands on the collar's point, where the dragged man's
+    collar is against his root (the game stands him that far, plus DRAG_REACH, before the one who drags
+    him), how far apart the lying poses are that blend into each other, and the two new gaits' speed
+    over the ground."""
+    by = {s[0]: s for s in SPECS}
+    frames = lambda name: max(2, int(round(spec_seconds(by[name], clips) * FPS)))
+    miss = 0.0
+    n = frames('DragWalk')
+    speeds = []
+    was = None
+    for i in range(n + 1):
+        u = i / float(n)
+        P = fk(rest, retarget(by['DragWalk'], u))
+        for k, s in (('l', 1.0), ('r', -1.0)):
+            miss = max(miss, (P['hand.' + k].to_translation() - Vector((COLLAR_HALF * s, -DRAG_REACH, DRAG_UP))).length - 0.0125)
+        down = steps(rest, u, DRAG_STEP, 0.08, DRAG_DUTY, DRAG_FEET)
+        now = {k: P['foot.' + k].to_translation().y for k in 'lr'}
+        if was is not None:
+            speeds += [abs(now[k] - was[0][k]) * n / spec_seconds(by['DragWalk'], clips) for k in 'lr' if down[k][1] == 0.0 and was[1][k][1] == 0.0]
+        was = (now, down)
+    print('DRAG  DragWalk: hands hold a point %.2f m before his root, %.3f m up, %.2f m either side (missed by up to %.3f m beyond its 1.2 cm heave)' % (
+        DRAG_REACH, DRAG_UP, COLLAR_HALF, max(0.0, miss)))
+    print('FEET  DragWalk       %.2f m/s over the ground at speed 1 (%.2f m a step, each foot down %.0f%% of the %.3f s cycle; the standing foot was measured at %.2f)' % (
+        DRAG_STEP / (DRAG_DUTY * spec_seconds(by['DragWalk'], clips)), DRAG_STEP, 100 * DRAG_DUTY, spec_seconds(by['DragWalk'], clips), sum(speeds) / len(speeds)))
+    n = frames('WoundedDragged')
+    back, up = [], []
+    for i in range(n + 1):
+        c = collar_of(retarget, retarget(by['WoundedDragged'], i / float(n)))
+        back.append(c.y)
+        up.append(c.z)
+    lie = collar_of(retarget, retarget(by['WoundedLie'], 0.0))
+    print('DRAG  WoundedDragged: his collar lies %.3f..%.3f m behind his root (root-to-collar), %.3f..%.3f m up; lying (WoundedLie) it is %.3f m behind, %.3f up' % (
+        min(back), max(back), min(up), max(up), lie.y, lie.z))
+    print('DRAG  so the dragged man\'s root stands %.2f m before the dragger\'s root (%.2f + %.2f), both facing the same way' % (
+        DRAG_REACH + retarget.collar_back, DRAG_REACH, retarget.collar_back))
+    n = frames('WoundedCrawl')
+    seconds = spec_seconds(by['WoundedCrawl'], clips)
+    v = []
+    was = None
+    for i in range(n + 1):
+        u = i / float(n)
+        y = fk(rest, retarget(by['WoundedCrawl'], u))['foot.r'].to_translation().y
+        if was is not None and 1.0 - CRAWL_DOWN + 1.0 / n - 1e-6 <= u <= 1.0 - 0.2 * CRAWL_DOWN:
+            v.append(abs(y - was) * n / seconds)
+        was = y
+    print('FEET  WoundedCrawl   %.2f m/s over the ground while his heel pushes (%.2f m a push, the heel down %.0f%% of the %.2f s cycle); he goes head first, against his forward' % (
+        sum(v) / len(v), CRAWL_STROKE, 100 * CRAWL_DOWN, seconds))
+    for a, ua, b, ub in (('FallWounded', 1.0, 'WoundedLie', 0.0), ('WoundedLie', 0.0, 'WoundedDragged', 0.0), ('WoundedLie', 0.0, 'WoundedCrawl', 0.0),
+                         ('WoundedDragged', 0.0, 'WoundedCrawl', 0.0), ('WoundedLie', 0.5, 'WoundedDragged', 0.5), ('WoundedLie', 0.5, 'WoundedCrawl', 0.5),
+                         ('Idle', 0.0, 'FallWounded', 0.0), ('CrouchIdle', 0.0, 'DragWalk', 0.0)):
+        far, ang = pose_gap(rest, retarget(by[a], ua), retarget(by[b], ub))
+        print('JOIN  %-14s %.1f to %-14s %.1f: bones up to %.3f m and %5.1f degrees apart' % (a, ua, b, ub, far, ang))
 
 
 INFANTRY = {'TROOPER': B.build_trooper, 'MARKSMAN': R.build_marksman, 'THUMPER': R.build_thumper,

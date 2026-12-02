@@ -26,6 +26,8 @@ and palette, movable parts as Model.group (UnitView animates them by name).
     ARMORY         upgrade works: forge hall, chimney, weapon racks
     AIRFIELD       landing pads, a tower and a hangar
     BIOLAB         glass vats round a domed hall, the creatures' cradle
+    FIELD_HOSPITAL the guild surgeons' canvas ward tent: an awning over its door, four pallets
+                   in the open before it (meta `beds`), a lamp post, a hand-cart, the wing's pennant
 
 Only these are exported (with their chunks for structures), and their entries are
 merged into models.json: the full export_fbx.py run rewrites every FBX
@@ -39,6 +41,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import bmesh
 import bpy  # noqa: F401
 from mathutils import Matrix, Vector
 
@@ -562,6 +565,288 @@ def build_biolab():
     return m
 
 
+# ---------------------------------------------------------------- the field hospital
+# Where the mended lie, model space: (x, z, feet dx, feet dz, the pallet's top y). A row of four
+# pallets in the open before the tent, heads to the walkway and feet away from it: under canvas a
+# lying man is hidden from the camera on three sides of four. The game reads them from
+# models.json (`beds`); move a pallet and these move with it.
+HOSPITAL_BED_X = (-2.15, -1.28, -0.41, 0.46)
+HOSPITAL_BED_Z = 1.55
+HOSPITAL_BED_TOP = 0.09
+HOSPITAL_BEDS = [(x, HOSPITAL_BED_Z, 0.0, 1.0, HOSPITAL_BED_TOP) for x in HOSPITAL_BED_X]
+
+
+def _face(bm, verts, out):
+    """A face whose normal is made to agree with `out` (an open shell gives recalc nothing to go by)."""
+    f = bm.faces.new(verts)
+    f.normal_update()
+    if f.normal.dot(Vector(out)) < 0.0:
+        f.normal_flip()
+    return f
+
+
+def _cloth(rows, mat='canvas', off=(0.0, -0.035, 0.0), rims=(True, True, True, True), shade=None):
+    """A thin slab of cloth: `rows` is a grid of game-space points (its seen face), the other face
+    stands `off` from it. `rims` closes the edge along the first row, the last row, the first
+    column, the last column: an edge that meets a neighbour's is left open, since two closed rims
+    there lie face on face and the occlusion bake reads each from inside the other. `shade(i, j)`
+    gives the seen face its own occlusion (export_fbx keeps `sf_ao`): the bake blackens cloth
+    wherever a pole lies on it, and a broad facet has only its corners to carry that."""
+    bm = S.new_bm()
+    S._EXPECT.pop(id(bm), None)   # no bounds of its own: a freed part's record under the same id is not its
+    own = bm.verts.layers.float.new('sf_ao') if shade else None   # before any vertex: a new layer moves them
+    o = Vector(off)
+    a = [[bm.verts.new(Vector(p)) for p in row] for row in rows]
+    b = [[bm.verts.new(Vector(p) + o) for p in row] for row in rows]
+    nr, nc = len(rows), len(rows[0])
+    if shade:
+        for i in range(nr):
+            for j in range(nc):
+                a[i][j][own] = shade(i, j)
+                b[i][j][own] = 0.45
+    mid = Vector()
+    for row in rows:
+        for p in row:
+            mid += Vector(p)
+    mid = mid / (nr * nc) + o * 0.5
+    for i in range(nr - 1):
+        for j in range(nc - 1):
+            _face(bm, (a[i][j], a[i][j + 1], a[i + 1][j + 1], a[i + 1][j]), -o)
+            _face(bm, (b[i][j], b[i][j + 1], b[i + 1][j + 1], b[i + 1][j]), o)
+
+    def rim(p, q, r, s):
+        c = (p.co + q.co + r.co + s.co) * 0.25
+        _face(bm, (p, q, r, s), c - mid)
+
+    for j in range(nc - 1):
+        if rims[0]:
+            rim(a[0][j], a[0][j + 1], b[0][j + 1], b[0][j])
+        if rims[1]:
+            rim(a[-1][j], a[-1][j + 1], b[-1][j + 1], b[-1][j])
+    for i in range(nr - 1):
+        if rims[2]:
+            rim(a[i][0], a[i + 1][0], b[i + 1][0], b[i][0])
+        if rims[3]:
+            rim(a[i][-1], a[i + 1][-1], b[i + 1][-1], b[i][-1])
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.normal_update()
+    S.set_mat(bm, bm.faces[:], mat)
+    return bm
+
+
+def _shell(profile, x0, x1, mat='canvas', cap0=False, cap1=False):
+    """An open strip of walls: the (z, y) polyline `profile` drawn from x0 to x1, an end closed
+    where asked (a gable). The profile must be convex and run round a point above the ground."""
+    bm = S.new_bm()
+    S._EXPECT.pop(id(bm), None)
+    a = [bm.verts.new((x0, y, z)) for z, y in profile]
+    b = [bm.verts.new((x1, y, z)) for z, y in profile]
+    inside = Vector(((x0 + x1) * 0.5, sum(y for _, y in profile) / len(profile) * 0.5,
+                     sum(z for z, _ in profile) / len(profile)))
+    for i in range(len(profile) - 1):
+        c = (a[i].co + a[i + 1].co + b[i + 1].co + b[i].co) * 0.25
+        _face(bm, (a[i], a[i + 1], b[i + 1], b[i]), c - inside)
+    if cap0:
+        _face(bm, a, (-1.0, 0.0, 0.0))
+    if cap1:
+        _face(bm, b, (1.0, 0.0, 0.0))
+    bm.normal_update()
+    S.set_mat(bm, bm.faces[:], mat)
+    return bm
+
+
+def _put(bm, yaw, at):
+    """Turn a part built at the origin about +Y and set it down at `at` (a prop standing askew)."""
+    turn(bm, yaw, 'Y')
+    xform(bm, Matrix.Translation(Vector(at)))
+    return bm
+
+
+def build_field_hospital():
+    """Field Hospital: the guild surgeons' ward tent -- undyed canvas on wooden poles, plainly not
+    one of the Host's iron buildings. A ridge tent with sagging bays, an awning over its door with
+    a blank board above it (the guild has no mark in the lore: none is drawn), a lamp on the
+    awning's post, a stretcher on trestles by the wall, a row of four pallets on the ground before
+    it where the mended lie (HOSPITAL_BEDS), the guild's hand-cart, a water butt, and the wing
+    that paid for it on one small pennant. Canvas is buff, not white: white is the celebrants'."""
+    from build_mechs import strut
+    m = Model(MESH_BASE + 21, 'FIELD_HOSPITAL')
+    m.meta['beds'] = [[round(c, 3) for c in bed] for bed in HOSPITAL_BEDS]
+
+    LX = 2.60                      # half the tent's length (the ridge runs along x)
+    ZF, ZB = -0.60, -3.20          # front and back walls
+    ZC, HALF = (ZF + ZB) * 0.5, (ZF - ZB) * 0.5
+    HW, HR = 1.55, 2.75            # eave and ridge
+    RISE = (HR - HW) / HALF
+    LIP = 0.14                     # the roof past the walls
+    GLIP = 0.16                    # and past the gables: it hides the gap the sag needs over them
+    xs = (-LX, -LX / 3.0, LX / 3.0, LX)
+
+    # ---- walls and gables, a hand under the roof cloth so its sag never meets them.
+    DROP = 0.17
+    outline = [(ZF, 0.0), (ZF, HW - DROP), (ZC, HR - DROP), (ZB, HW - DROP), (ZB, 0.0)]
+    for k in range(3):
+        m.add(_shell(outline, xs[k], xs[k + 1], 'canvas', cap0=(k == 0), cap1=(k == 2)))
+
+    # ---- the roof: two slopes of three bays, each bay sagging between its poles.
+    def roof_rows(side, x0, x1, lift=0.0, sag=True):
+        """Ridge, mid-slope and eave rows of one bay; side +1 is the front slope."""
+        xm = (x0 + x1) * 0.5
+        rows = []
+        for t, dip, mid_dip in ((0.0, 0.0, 0.0), (0.5, 0.03, 0.08), (1.0 + LIP / HALF, 0.0, 0.09)):
+            z = ZC + side * HALF * t
+            y = HR - (HR - HW) * t - dip + lift
+            rows.append([(x0, y, z), (xm, y - (mid_dip if sag else 0.0), z), (x1, y, z)])
+        return rows
+
+    def roof_shade(i, j):
+        """A little dark under the ridge pole and down each bay's hollow."""
+        return (0.84, 1.0, 1.0)[i] * (0.90 if j == 1 and i > 0 else 1.0)
+
+    for side in (1, -1):
+        for k in range(3):
+            x0 = xs[k] - (GLIP if k == 0 else 0.0)
+            x1 = xs[k + 1] + (GLIP if k == 2 else 0.0)
+            m.add(_cloth(roof_rows(side, x0, x1), 'canvas', rims=(False, True, k == 0, k == 2), shade=roof_shade))
+        # Straps over the pole lines, a finger off the cloth.
+        for x in xs[1:3]:
+            rows = roof_rows(side, x - 0.045, x + 0.045, lift=0.035, sag=False)
+            m.add(_cloth([[r[0], r[2]] for r in rows], 'rust', off=(0.0, -0.025, 0.0)))
+    # The ridge pole, out past both gables. Square-edged: a chamfer here lies in the straps' faces.
+    m.add(box((0, HR + 0.03, ZC), (LX + 0.24, 0.045, 0.05), 'rust', bevel_w=0.0))
+
+    # ---- poles: the gable uprights (the west one carries the pennant), the wall poles.
+    # Slimmer than the ridge pole they pass through, or their faces lie in its faces.
+    m.add(box((LX + 0.05, (HR + 0.30) * 0.5, ZC), (0.04, (HR + 0.30) * 0.5, 0.035), 'rust', bevel_w=0.0))
+    MAST = 3.86
+    m.add(box((-LX - 0.05, MAST * 0.5, ZC), (0.04, MAST * 0.5, 0.035), 'rust', bevel_w=0.0))
+    m.add(box((-LX - 0.05, MAST + 0.03, ZC), (0.055, 0.03, 0.065), 'steel', bevel_w=0.0))
+    # The pennant flies out cornerwise from the mast, so no side of the four sees it edge on.
+    px, fly = -LX - 0.10, math.radians(40)
+    tx, tz = px - 0.88 * math.cos(fly), ZC + 0.88 * math.sin(fly)
+    m.add(_cloth([[(px, 3.80, ZC), (tx, 3.53, tz)], [(px, 3.36, ZC), (tx, 3.47, tz)]],
+                 'team', off=(0.03 * math.sin(fly), 0.0, 0.03 * math.cos(fly))))
+    for z, out in ((ZF, 1), (ZB, -1)):
+        for x in (-LX + 0.07, xs[1], xs[2], LX - 0.07):
+            m.add(box((x, (HW - 0.17) * 0.5, z + 0.03 * out), (0.035, (HW - 0.17) * 0.5, 0.035), 'rust', bevel_w=0.0))
+
+    # ---- guy lines: thick as a wrist, or they flicker at the camera's distance. None in front.
+    for x in xs[1:3]:
+        m.add(strut((x, HW - 0.16, ZB - LIP), (x, 0.03, ZB - 0.62), 0.025, 0.025, 'rust', bevel_w=0.0))
+        m.add(box((x, 0.07, ZB - 0.64), (0.035, 0.07, 0.035), 'dark', bevel_w=0.0))
+    for s in (1, -1):
+        m.add(strut((s * (LX + 0.10), 2.25, ZC), (s * 3.62, 0.03, ZC), 0.025, 0.025, 'rust', bevel_w=0.0))
+        m.add(box((s * 3.64, 0.07, ZC), (0.035, 0.07, 0.035), 'dark', bevel_w=0.0))
+
+    # ---- the door in the front wall: dark inside, its flaps rolled and tied back.
+    XD = 1.775
+    m.add(box((XD, 0.68, ZF + 0.012), (0.42, 0.68, 0.02), 'dark', bevel_w=0.0))
+    for s in (1, -1):
+        m.add(cyl((XD + 0.50 * s, 0.0, ZF + 0.075), 0.085, 0.085, 1.36, 6, 'canvas', bevel_w=0.0))
+        m.add(box((XD + 0.50 * s, 0.78, ZF + 0.075), (0.10, 0.03, 0.10), 'rust', bevel_w=0.0))
+
+    # ---- the awning over it: cloth from the roof to a beam on two posts.
+    AX0, AX1, AZ = XD - 0.725, XD + 0.725, 0.95
+    za = ZF - 0.45
+    ya = HR - (HR - HW) * ((za - ZC) / HALF) + 0.07
+    YE = 1.80
+    rows = []
+    for t in (0.0, 0.5, 1.0):
+        z = za + (AZ - za) * t
+        y = ya + (YE - ya) * t - (0.035 if t == 0.5 else 0.0)
+        dip = 0.04 * t
+        rows.append([(AX0, y, z), (XD, y - dip, z), (AX1, y, z)])
+    m.add(_cloth(rows, 'canvas'))
+    PZ = AZ - 0.02
+    m.add(box((XD, YE - 0.115, PZ), (0.66, 0.03, 0.02), 'rust', bevel_w=0.0))
+    # The east post carries the board, the west one is the lamp post. Both stand inside the cloth's edge.
+    m.add(box((AX1 - 0.065, 1.17, PZ), (0.035, 1.17, 0.035), 'rust', bevel_w=0.0))
+    LAMP = 2.72
+    m.add(box((AX0 + 0.075, LAMP * 0.5, PZ), (0.045, LAMP * 0.5, 0.045), 'rust', bevel_w=0.0))
+    # The blank board over the door: a panel between two rails. Whatever mark the guild has goes here.
+    for y in (1.90, 2.30):
+        m.add(box((XD, y, PZ), (0.63, 0.025, 0.02), 'rust', bevel_w=0.0))
+    m.add(box((XD, 2.10, PZ), (0.50, 0.175, 0.012), 'canvas', bevel_w=0.0))
+    # The lamp: hung from an arm over the end of the pallet row. Small: the game lights the night itself.
+    lx = AX0 - 0.36
+    m.add(box((lx + 0.22, LAMP - 0.10, PZ), (0.29, 0.025, 0.025), 'rust', bevel_w=0.0))
+    m.add(box((lx, LAMP - 0.19, PZ), (0.012, 0.07, 0.012), 'steel', bevel_w=0.0))
+    m.add(box((lx, LAMP - 0.28, PZ), (0.095, 0.022, 0.095), 'dark', bevel_w=0.0))
+    m.add(box((lx, LAMP - 0.385, PZ), (0.06, 0.095, 0.06), 'glow_dim', bevel_w=0.0))
+    m.add(box((lx, LAMP - 0.49, PZ), (0.08, 0.018, 0.08), 'dark', bevel_w=0.0))
+
+    # ---- duckboards: a walk along the front wall, a floor under the awning.
+    for k in range(3):
+        m.add(box((-0.82, 0.025, ZF + 0.22 + k * 0.31), (1.80, 0.025, 0.145), 'rust', bevel_w=0.0))
+    for k in range(4):
+        m.add(box((AX0 + 0.19 + k * 0.357, 0.025, 0.17), (0.17, 0.025, 0.72), 'rust', bevel_w=0.0))
+
+    # ---- a stretcher on trestles by the wall.
+    SX, SZ = -1.20, ZF + 0.36
+    for s in (1, -1):
+        m.add(box((SX, 0.53, SZ + 0.23 * s), (1.12, 0.022, 0.022), 'rust', bevel_w=0.0))
+        tx = SX + 0.72 * s
+        m.add(box((tx, 0.48, SZ), (0.03, 0.025, 0.29), 'rust', bevel_w=0.0))
+        for q in (1, -1):
+            m.add(box((tx, 0.228, SZ + 0.22 * q), (0.025, 0.228, 0.025), 'rust', bevel_w=0.0))
+    # The cloth lies over the rails, a centimetre clear of them (between them the bake read it black).
+    m.add(box((SX, 0.575, SZ), (0.86, 0.012, 0.27), 'linen', bevel_w=0.0))
+    m.add(box((SX - 0.60, 0.617, SZ), (0.17, 0.03, 0.17), 'armor_dark', bevel_w=0.012))
+
+    # ---- the pallets: straw ticks on the ground with a sheet on each.
+    for (x, z, _, _, top) in HOSPITAL_BEDS:
+        m.add(box((x, 0.035, z), (0.36, 0.035, 1.03), 'canvas', bevel_w=0.02))
+        m.add(box((x, top - 0.012, z - 0.34), (0.31, 0.012, 0.64), 'linen', bevel_w=0.0))
+        # A grey Host blanket folded at the foot.
+        m.add(box((x, 0.07 + 0.02, z + 0.68), (0.30, 0.02, 0.27), 'armor_dark', bevel_w=0.0))
+
+    # ---- a line of washed linen from the tent's corner to a post, west of the pallets.
+    L0, L1 = Vector((-LX - 0.12, HW - 0.13, ZF + 0.10)), Vector((-LX - 0.20, 1.58, 2.30))
+    m.add(box((L1.x, 0.81, L1.z + 0.03), (0.035, 0.81, 0.035), 'rust', bevel_w=0.0))
+    m.add(strut(L0, L1, 0.02, 0.02, 'rust', bevel_w=0.0))
+    for t, wide, drop in ((0.22, 0.34, 0.56), (0.42, 0.24, 0.36), (0.62, 0.40, 0.64), (0.82, 0.28, 0.44)):
+        c = L0.lerp(L1, t)
+        z0, z1 = c.z - wide * 0.5, c.z + wide * 0.5
+        y0, y1 = L0.lerp(L1, t - wide * 0.2).y + 0.03, L0.lerp(L1, t + wide * 0.2).y + 0.03
+        # Folded over the line: the cloth is thicker than the rope and holds it inside.
+        m.add(_cloth([[(c.x - 0.03, y0, z0), (c.x - 0.03, y1, z1)],
+                      [(c.x - 0.03, y0 - drop, z0), (c.x - 0.03, y1 - drop + 0.04, z1)]], 'linen', off=(0.06, 0.0, 0.0)))
+
+    # ---- the guild's hand-cart, set down askew before the awning.
+    cart = []
+    cart.append(box((0, 0.62, 0), (0.42, 0.04, 0.72), 'rust', bevel_w=0.015))
+    for s in (1, -1):
+        cart.append(box((0.43 * s, 0.74, 0), (0.025, 0.09, 0.70), 'rust', bevel_w=0.0))
+        cart.append(box((0.36 * s, 0.555, 0.69), (0.025, 0.025, 0.88), 'rust', bevel_w=0.0))   # the shafts, under the bed
+        wx = 0.53 * s - 0.035
+        cart.append(tube((wx, 0.45, -0.05), 0.45, 0.37, 0.07, 10, 'armor_dark', axis='x'))
+        cart.append(cyl((wx - 0.02, 0.45, -0.05), 0.08, 0.08, 0.11, 6, 'steel', axis='x', bevel_w=0.0))
+        for q in range(2):
+            spoke = box((wx + 0.035, 0.45, -0.05), (0.018 - 0.011 * q, 0.375, 0.028), 'rust', bevel_w=0.0)
+            turn(spoke, math.radians(45 + 90 * q), 'X', (wx + 0.035, 0.45, -0.05))
+            cart.append(spoke)
+    cart.append(box((0, 0.74, -0.70), (0.40, 0.09, 0.025), 'rust', bevel_w=0.0))
+    cart.append(cyl((-0.50, 0.45, -0.05), 0.03, 0.03, 1.00, 6, 'steel', axis='x', bevel_w=0.0))
+    cart.append(box((0, 0.555, 1.58), (0.42, 0.04, 0.03), 'rust', bevel_w=0.0))
+    cart.append(box((0, 0.29, 0.60), (0.025, 0.29, 0.025), 'rust', bevel_w=0.0))
+    cart.append(box((-0.05, 0.76, -0.22), (0.30, 0.10, 0.34), 'linen', bevel_w=0.02))
+    cart.append(box((0.12, 0.76, 0.38), (0.20, 0.10, 0.17), 'armor_dark', bevel_w=0.02))
+    for part in cart:
+        m.add(_put(part, math.radians(-24), (2.02, 0.0, 2.02)))
+
+    # ---- a water butt at the east gable, crates at the west, a bucket under the awning.
+    bx, bz = 3.08, -0.95
+    m.add(cyl((bx, 0.0, bz), 0.30, 0.27, 0.76, 8, 'rust', bevel_w=0.02))
+    for y in (0.18, 0.54):
+        m.add(cyl((bx, y, bz), 0.305, 0.30, 0.05, 8, 'steel', caps=False, bevel_w=0.0))
+    m.add(cyl((bx, 0.75, bz), 0.22, 0.22, 0.02, 8, 'dark', bevel_w=0.0))
+    m.add(_put(box((0, 0.24, 0), (0.30, 0.24, 0.26), 'rust', bevel_w=0.02), math.radians(12), (-3.10, 0.0, -0.95)))
+    m.add(_put(box((0, 0.61, 0), (0.20, 0.13, 0.19), 'armor_dark', bevel_w=0.02), math.radians(-20), (-3.12, 0.0, -0.98)))
+    m.add(cyl((AX0 + 0.34, 0.05, 0.52), 0.13, 0.15, 0.27, 8, 'rust', bevel_w=0.0))
+    m.add(cyl((AX0 + 0.34, 0.312, 0.52), 0.12, 0.12, 0.02, 8, 'dark', bevel_w=0.0))
+    return m
+
+
 def build_rocketeer():
     """Rocketeer: a rocket launcher on the right shoulder, level and long, a flared
     exhaust cone behind the head and rockets racked on the back -- the tube runs the
@@ -699,8 +984,9 @@ ROSTER_BUILDERS = [
     build_armory, build_airfield, build_biolab,
     build_rocketeer, build_ironclad_legs, build_ironclad_torso, build_gunner,
     build_prospector_turret, build_mechhunter_hull, build_mechhunter_turret,
+    build_field_hospital,
 ]
-ROSTER_CHUNKED = {'ARMORY': 8, 'AIRFIELD': 10, 'BIOLAB': 9}
+ROSTER_CHUNKED = {'ARMORY': 8, 'AIRFIELD': 10, 'BIOLAB': 9, 'FIELD_HOSPITAL': 9}
 
 
 ORIGINALS_BY_NAME = [B.build_worker, B.build_ore]

@@ -47,7 +47,7 @@ namespace StarForge.AI
         {
             var v = new List<Unit>();
             foreach (var e in w.units)
-                if (e != null && !e.dying && e.team == team && e.Type == t && e.Complete && !e.deserted) v.Add(e);
+                if (e != null && !e.dying && e.team == team && e.Type == t && e.Complete && !e.deserted && !e.wounded && e.aiding == null) v.Add(e);
             return v;
         }
 
@@ -143,7 +143,7 @@ namespace StarForge.AI
                     break;
                 case Kind.Harasser:
                 {
-                    raid.RemoveAll(u => !Unit.Live(u));
+                    raid.RemoveAll(u => !Unit.Live(u) || u.wounded || u.aiding != null);
                     foreach (var h in army)
                     {
                         if (raid.Count >= 3) break;

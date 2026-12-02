@@ -1402,7 +1402,7 @@ namespace StarForge.UI
             K("Stop / hold position", "C", "H");
             Head("BUILDING AND TRAINING");
             K("Digger: basic structures (Foundry F, Bunkhouse B, Garrison G, Sentinel N, Workshop V)", "B");
-            K("Digger: advanced structures (Armory U, Airfield L, Biolab O, Mech Bay Y)", "V");
+            K("Digger: advanced structures (Armory U, Airfield L, Biolab O, Mech Bay Y, Field Hospital H)", "V");
             K("Back out of a build card", "X", "ESC");
             K("Foundry trains", "U", "J", "K");
             K("Garrison trains", "T", "K", "F", "M", "N", "B", "G");

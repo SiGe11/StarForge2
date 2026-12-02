@@ -701,7 +701,8 @@ namespace StarForge.View
                         && !(e.type == UnitType.Mech && MechWreck.Staged(e.unit))) return;
                     if (e.type == UnitType.Boulder) RockSmash(e.pos, e.scale, e.dir);
                     else if (e.type == UnitType.Ore) CrystalShatter(e.pos);
-                    else if (e.type == UnitType.Trooper || IsInfantry(e.type)) TrooperDown(e);
+                    // A man struck down earlier dies where he lies: no burst of his own (the round's or shell's shows).
+                    else if (e.type == UnitType.Trooper || IsInfantry(e.type)) { if (e.unit == null || !e.unit.wounded) TrooperDown(e); }
                     else if (IsCreature(e.type)) CreatureDown(e);
                     else if (e.type == UnitType.Mech) MechDeath(e);
                     else
@@ -1949,10 +1950,12 @@ namespace StarForge.View
                 if (gusts.Count > 0) { gusts.Clear(); UploadGusts(Time.time); }
                 ClearWeather();
                 ClearNight();
+                ClearCelebrantViews();
                 return;
             }
             float now = Time.time;
             float dt = Time.deltaTime;
+            CelebrantViews(dt);   // FXDirector.Celebrants (before the night, which reads their lamps)
 
             for (int i = 0; i < flashes.Length; i++)
             {

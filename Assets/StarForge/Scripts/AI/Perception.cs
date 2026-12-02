@@ -141,12 +141,13 @@ namespace StarForge.AI
                     // Anything of theirs seen to fall is gone from memory too (once: it lies dying a while).
                     // Its entry would otherwise outlive it by the grace Forget gives a unit out of sight.
                     // (Not a deserter: they have no entry, and the nearest loyal man's would go instead.)
-                    else if (e.team == 1 - team && !e.deserted && !LegacyForget && w.Sees(team, e) && fallen.Add(e.id)) fellNow.Add((e.Type, e.pos));
+                    else if (e.team == 1 - team && !e.deserted && !e.wounded && !LegacyForget && w.Sees(team, e) && fallen.Add(e.id)) fellNow.Add((e.Type, e.pos));
                     continue;
                 }
                 if (e.team == team)
                 {
                     if (e.deserted) continue;   // gone from the army (GameWorld.Morale)
+                    if (e.wounded) continue;    // struck down: out of the fight till mended (GameWorld.Wounds)
                     if (!e.Complete) { s.pending++; s.pendingType[(int)e.Type]++; continue; }
                     s.own[(int)e.Type]++;
                     if (e.def.harvester) s.harvesters++;
@@ -177,6 +178,8 @@ namespace StarForge.AI
                 // Their deserters are out of the war, as ours are (the player sees their bars in the
                 // deserter colour too): remembered, a camp 40-68 m out read as their army away from home.
                 if (e.deserted) continue;
+                // Their wounded and their field hospital: by custom nobody aims at them (GameWorld.Wounds).
+                if (e.wounded || e.Spared) continue;
                 // In sight since when (Reactable): a break of over SightGap starts it again.
                 inSight[e.id] = inSight.TryGetValue(e.id, out var seenRec) && now - seenRec.last <= SightGap ? (seenRec.since, now) : (now, now);
                 // A fighting unit of theirs seen on our half for the first time: into the flow.

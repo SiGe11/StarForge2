@@ -62,6 +62,13 @@ SOURCES = [
       "https://www.blender.org/download/demo/asset-bundles/human-base-meshes/",
       ("blender", ("human-base-meshes-bundle-v1.4.1", "Body Female - Stylized")), [R + "Celebrant.fbx"],
       ["human-base-meshes-bundle-v1.4.1"]),
+    # ... and its realistic woman: the head and hands of the field celebrants and the vigil-sister
+    # (Tools/blender/build_celebrant_rig.py; vestments, kit and clips ours)
+    S("Human Base Meshes", "Blender Studio (Body Female - Realistic: Dan Ulrich)", CC0,
+      "https://www.blender.org/download/demo/asset-bundles/human-base-meshes/",
+      ("blender", ("human-base-meshes-bundle-v1.4.1", "Body Female - Realistic")),
+      [M + "SF_CELEBRANT_RIG.fbx", M + "SF_CELEBRANT_B_RIG.fbx", M + "SF_CELEBRANT_C_RIG.fbx", M + "SF_CELEBRANT_D_RIG.fbx", M + "SF_SISTER_RIG.fbx"],
+      ["human-base-meshes-bundle-v1.4.1"]),
 
     # Poly Haven -- scanned ground and rock (CC0, https://polyhaven.com/license)
     S("Coast Sand Rocks 02", "Rob Tuytel", CC0, "https://polyhaven.com/a/coast_sand_rocks_02",
@@ -153,7 +160,7 @@ SOURCES = [
 
     # KayKit -- the rigged soldier's skeleton and the motion of its legs and trunk (CC0), via itch.io
     S("KayKit Character Animations", "Kay Lousberg", CC0, "https://kaylousberg.itch.io/kaykit-character-animations",
-      ("itch", None), [M + "SF_TROOPER_RIG.fbx", M + "SF_MARKSMAN_RIG.fbx", M + "SF_THUMPER_RIG.fbx", M + "SF_SCORCHER_RIG.fbx", M + "SF_ROCKETEER_RIG.fbx", M + "SF_GUNNER_RIG.fbx"], ["KayKit_Character_Animations"]),
+      ("itch", None), [M + "SF_TROOPER_RIG.fbx", M + "SF_MARKSMAN_RIG.fbx", M + "SF_THUMPER_RIG.fbx", M + "SF_SCORCHER_RIG.fbx", M + "SF_ROCKETEER_RIG.fbx", M + "SF_GUNNER_RIG.fbx", M + "SF_CELEBRANT_RIG.fbx", M + "SF_CELEBRANT_B_RIG.fbx", M + "SF_CELEBRANT_C_RIG.fbx", M + "SF_CELEBRANT_D_RIG.fbx", M + "SF_SISTER_RIG.fbx"], ["KayKit_Character_Animations"]),
 
     # OpenGameArt -- music (CC0)
     S("At Home (orchestral)", "wolfgang", CC0, "https://opengameart.org/content/at-home-orchestral",
@@ -252,7 +259,7 @@ OWN = [
     *_own(M, 'SF_AEGIS_HULL.fbx', 'SF_AEGIS_TURRET.fbx', 'SF_AIRFIELD.fbx', 'SF_AIRFIELD_CHUNKS.fbx',
           'SF_ARMORY.fbx', 'SF_ARMORY_CHUNKS.fbx', 'SF_BIOLAB.fbx', 'SF_BIOLAB_CHUNKS.fbx', 'SF_BOULDER.fbx',
           'SF_BUNKHOUSE.fbx', 'SF_BUNKHOUSE_CHUNKS.fbx', 'SF_FOUNDRY.fbx', 'SF_FOUNDRY_CHUNKS.fbx',
-          'SF_GARRISON.fbx', 'SF_GARRISON_CHUNKS.fbx', 'SF_GUNNER.fbx', 'SF_HAULER.fbx', 'SF_IRONCLAD_LEGS.fbx',
+          'SF_GARRISON.fbx', 'SF_GARRISON_CHUNKS.fbx', 'SF_FIELD_HOSPITAL.fbx', 'SF_FIELD_HOSPITAL_CHUNKS.fbx', 'SF_GUNNER.fbx', 'SF_HAULER.fbx', 'SF_IRONCLAD_LEGS.fbx',
           'SF_IRONCLAD_TORSO.fbx', 'SF_KESTREL.fbx', 'SF_LANCER_HULL.fbx', 'SF_LANCER_TURRET.fbx', 'SF_MARKSMAN.fbx',
           'SF_MAULER_HULL.fbx', 'SF_MAULER_TURRET.fbx', 'SF_MECHHUNTER_HULL.fbx', 'SF_MECHHUNTER_TURRET.fbx',
           'SF_MECH_BAY.fbx', 'SF_MECH_BAY_CHUNKS.fbx', 'SF_MECH_BAY_GUN.fbx', 'SF_MECH_FRAME_HEAVY.fbx',
@@ -274,7 +281,7 @@ OWN = [
     *_own(T, 'clouds.jpg', 'crystal.jpg', 'explosion.jpg', 'particles.jpg', 'terrain-macro.jpg', 'water_n.jpg'),
     # Unit and building icons rendered by Build step 2 (PrefabBuilder; THIRD-PARTY.md: the icons)
     *_own("Assets/StarForge/Art/Icons/", 'sf_ui_icon_Aegis.png', 'sf_ui_icon_Airfield.png', 'sf_ui_icon_Armory.png',
-          'sf_ui_icon_Biolab.png', 'sf_ui_icon_Bunkhouse.png', 'sf_ui_icon_Foundry.png', 'sf_ui_icon_Garrison.png',
+          'sf_ui_icon_Biolab.png', 'sf_ui_icon_Bunkhouse.png', 'sf_ui_icon_FieldHospital.png', 'sf_ui_icon_Foundry.png', 'sf_ui_icon_Garrison.png',
           'sf_ui_icon_Gorehorn.png', 'sf_ui_icon_Gunner.png', 'sf_ui_icon_Hauler.png', 'sf_ui_icon_Ironclad.png',
           'sf_ui_icon_Kestrel.png', 'sf_ui_icon_Lancer.png', 'sf_ui_icon_Marksman.png', 'sf_ui_icon_Mauler.png',
           'sf_ui_icon_Mech.png', 'sf_ui_icon_MechBay.png', 'sf_ui_icon_MechHunter.png', 'sf_ui_icon_Ore.png',
