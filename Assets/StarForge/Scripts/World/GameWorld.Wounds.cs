@@ -152,6 +152,43 @@ namespace StarForge.World
             return false;
         }
 
+        /// <summary>At most this many field hospitals a side, standing or being pitched (the user's rule, 2026-12-02).</summary>
+        public const int HospitalsMax = 2;
+        /// <summary>Dismantling a field hospital gives back this share of its cost (the user's card, 2026-12-02: half).</summary>
+        public const float DismantleRefund = 0.5f;
+
+        public int HospitalsOf(int team)
+        {
+            int n = 0;
+            foreach (var u in units) if (Unit.Live(u) && u.team == team && u.Spared) n++;
+            return n;
+        }
+
+        /// <summary>Strikes a finished field hospital (its card's Dismantle; the AI never does): half its cost back, the men
+        /// on its pallets set down by the door still wounded, their bleeding running on; a man crawling or dragged to it
+        /// is let down by TickWounded/TickAid as for a lost hospital. One being pitched is Cancel construction's.</summary>
+        public bool CmdDismantle(Unit h)
+        {
+            if (!Unit.Live(h) || !h.Spared || !h.Complete || h.team > 1) return false;
+            factions[h.team].ore += Mathf.RoundToInt(h.def.cost * DismantleRefund);
+            Vector2 door = HospitalDoor(h);
+            var right = h.transform.right;
+            Vector2 along = new Vector2(right.x, right.z);
+            Vector2 outward = (door - h.pos).sqrMagnitude > 0.01f ? (door - h.pos).normalized : new Vector2(-along.y, along.x);
+            int k = 0;
+            // Four abreast, a row further out for each four (four pallets and men waiting by the door: 5+ would share a spot).
+            foreach (var w in units)
+                if (Unit.Live(w) && w.wounded && w.hospital == h && w.woundStage == WoundStage.Mending)
+                {
+                    w.SetDownAt(door + along * (((k % 4) - 1.5f) * 0.9f) + outward * ((k / 4) * 0.9f));
+                    k++;
+                }
+            hospitalDoors.Remove(h);
+            h.dismantled = true;
+            h.BeginDeath();
+            return true;
+        }
+
         // ------------------------------------------------------------ the field hospital
         /// <summary>The side's nearest finished field hospital, or null.</summary>
         public Unit HospitalFor(int team, Vector2 from)

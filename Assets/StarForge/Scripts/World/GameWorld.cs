@@ -1696,6 +1696,7 @@ namespace StarForge.World
             if (factions[team].ore < D.cost) return Refuse(team, "Not enough ore");
             if (!CanPlace(what, where)) return Refuse(team, "Cannot build there");
             if (what == UnitType.FieldHospital && !NearOwnWorks(team, where)) return Refuse(team, "A field hospital must stand near your own structures");
+            if (what == UnitType.FieldHospital && HospitalsOf(team) >= HospitalsMax) return Refuse(team, "Two field hospitals stand already: dismantle one first");
 
             factions[team].ore -= D.cost;
             // Structures sit square to the map so a base reads as planned.

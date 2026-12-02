@@ -140,7 +140,7 @@ does the mouse.
 | **Select** | Click · drag a box · double-click or `Ctrl`+click selects that type on screen · `Shift` adds · `F1` next idle Digger (`Shift`+`F1` all of them; `fn` on a MacBook; or the IDLE button, `Ctrl`-click for all) · `F2` whole army |
 | **Groups** | `Ctrl`/`Cmd`+`1`–`0` assign · `Shift`+`1`–`0` add the selection · `1`–`0` recall (double-tap to centre) · the bar over the selection: click selects, double-click goes there, `Shift`-click adds to the selection |
 | **Orders** | Right-click: move / attack / mine / rally · double right-click: hurry · `R` attack-move · `C` stop · `H` hold |
-| **Build** | Digger selected: `B` basic structures (`F` Foundry · `B` Bunkhouse · `G` Garrison · `N` Sentinel · `V` Workshop) · `V` advanced structures (`U` Armory · `L` Airfield · `O` Biolab · `Y` Mech Bay · `H` Field Hospital) · `X` or `Esc` back |
+| **Build** | Digger selected: `B` basic structures (`F` Foundry · `B` Bunkhouse · `G` Garrison · `N` Sentinel · `V` Workshop) · `V` advanced structures (`U` Armory · `L` Airfield · `O` Biolab · `Y` Mech Bay · `H` Field Hospital) · `X` or `Esc` back · a Field Hospital selected on its own: `X` dismantle (half its cost back, no confirmation) |
 | **Train** | Foundry `U` Digger, `J` Hauler, `K` Prospector · Garrison `T` Trooper, `K` Skimmer, `F` Scorcher, `M` Thumper, `N` Marksman, `B` Rocketeer, `G` Gunner · Workshop `M` Mauler, `L` Lancer, `F` Aegis, `T` Ironclad, `K` Mech-Hunter · Airfield `G` Kestrel, `F` Swift · Biolab `Z` Skitter, `T` Spitter, `V` Razorwing, `G` Gorehorn · `X` cancel. With Diggers in the selection the card shows only their builds |
 | **Armory** | The Armory selected on its own: `T` Infantry Weapons · `G` Infantry Armour · `V` Vehicle Weapons · `B` Vehicle Plating · `N` Creature Venom · `M` Creature Carapace · `K` Mech-Hunter Programme · `X` cancel |
 | **Mech Bay** | The bay selected on its own: `V` Servo Actuators · `B` Ablative Armour · `N` Weapon Overcharge · `M` Extra Hardpoint · `K` Targeting Uplink · `X` cancel · click the Mech strip (top left) to find the Mech |
@@ -201,7 +201,7 @@ the deserters alone, and they do not stop until you have lost.
 | **Armory** | 150 | 900 | Research: weapons (+10% damage) and armour (-10% damage taken) for infantry, vehicles and creatures, two levels each; and the one-off Mech-Hunter Programme (200 ore, 50 s); unlocks the Thumper, the Marksman, the Ironclad and the Gorehorn (needs a Garrison) |
 | **Airfield** | 200 | 1100 | Builds the Kestrel and the Swift (needs a Workshop) |
 | **Biolab** | 175 | 1000 | Breeds Skitters, Spitters, Razorwings and Gorehorns (needs a Garrison) |
-| **Field Hospital** | 125 | 600 | The guild surgeons' tent: soldiers struck down and dragged here are mended back to half health, four at a time; nobody aims at it, and it keeps no side alive (needs a Garrison) |
+| **Field Hospital** | 125 | 600 | The guild surgeons' tent: soldiers struck down and dragged here are mended back to half health, four at a time; nobody aims at it, and it keeps no side alive; two at most a side, and its card's Dismantle (`X`) strikes it for half its cost (needs a Garrison) |
 
 **Aircraft and creatures**: Kestrels, Swifts and Razorwings fly over cliffs, water, woods
 and rocks. Only guns that can shoot upward reach them -- Troopers, Marksmen, Prospectors,
@@ -1063,7 +1063,8 @@ So far, for infantry (rules and numbers: `Assets/StarForge/Scripts/World/CLAUDE.
   down instead: 45% of the time from a rifle round, 25% from a burst, never from fire, a Mech or a blow far
   past what he had left. He lies a few seconds in shock, then crawls for his side's **Field Hospital** (a new
   structure the Diggers raise: the guild's surgeons' tent, `H` on the advanced card, 125 ore, needs a
-  Garrison, pitched within 30 m of your own structures) or lies where he fell, and bleeds out after two to three minutes unless someone has him. Nobody
+  Garrison, pitched within 30 m of your own structures, two at most a side; its card's **Dismantle** (`X`) strikes it
+  for half its cost back and sets the men on its pallets down by the door, still wounded) or lies where he fell, and bleeds out after two to three minutes unless someone has him. Nobody
   aims at a wounded man, the hospital or a celebrant, and an attack order on one is refused; a round flying
   past its mark or a burst near them still hurts them. A comrade out of the fight for six seconds, with no
   enemy his side sees within 25 m, goes for a wounded man within 15 m and drags him in by the collar,

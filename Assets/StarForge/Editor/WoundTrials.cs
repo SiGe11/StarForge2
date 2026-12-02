@@ -24,6 +24,13 @@ namespace StarForge.EditorTools
         public static string Field() => Stage<WoundFieldTrial>("WoundField");
         public static string FieldReport() => Report<WoundFieldTrial>();
 
+        /// <summary>The field hospital's cap and Dismantle (the user's, 2026-12-02), by base 0 with the Commanders held.
+        /// Targets: a third hospital refused while two stand; Dismantle on a finished one gives back half its cost; the
+        /// man on its pallet is set down by the door still wounded (not mending, no hospital); one being pitched is not
+        /// dismantled; a new one may be pitched once one is struck; 0 exceptions (read the log).</summary>
+        public static string Dismantle() => Stage<WoundDismantleTrial>("WoundDismantle");
+        public static string DismantleReport() => Report<WoundDismantleTrial>();
+
         /// <summary>The running match's counters, at once.</summary>
         public static string Now()
         {
@@ -45,6 +52,95 @@ namespace StarForge.EditorTools
         {
             var r = Object.FindAnyObjectByType<T>();
             return r == null ? "no trial running" : r.report;
+        }
+    }
+
+    public sealed class WoundDismantleTrial : BugTrial
+    {
+        IEnumerator Start()
+        {
+            yield return EnsureMatch();
+            if (!Ready) { report = "no match running"; yield break; }
+            if (GameWorld.LegacyWounds) { report = "LegacyWounds is on: nothing to measure"; yield break; }
+            HoldStatics();
+            report = "running: placing";
+            const int T = 0;
+            if (world.HospitalsOf(T) != 0) { report = "a hospital already stands for side 0: run on a fresh match"; yield break; }
+            Vector2 home = map.StartPos(T);
+            // A Garrison (the hospital's requirement) and three hospital sites, 11 m apart, all near base 0.
+            Vector2 garrison = default;
+            bool haveGarrison = false;
+            var spots = new List<Vector2>();
+            for (int k = 0; k < 600 && (!haveGarrison || spots.Count < 3); k++)
+            {
+                float a = k * 0.61f, r = 12f + (k / 12) * 1.0f;
+                if (r > 45f) break;
+                Vector2 p = home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                if (!haveGarrison) { if (world.CanPlace(UnitType.Garrison, p)) { garrison = p; haveGarrison = true; } continue; }
+                if (!world.CanPlace(UnitType.FieldHospital, p) || !world.NearOwnWorks(T, p) || (p - garrison).magnitude < 12f) continue;
+                bool apart = true;
+                foreach (var q in spots) if ((q - p).magnitude < 11f) apart = false;
+                if (apart) spots.Add(p);
+            }
+            if (!haveGarrison || spots.Count < 3) { report = $"room near base 0: garrison {haveGarrison}, hospital sites {spots.Count} of 3"; yield break; }
+            Put(UnitType.Garrison, T, garrison, true);
+            var a0 = Put(UnitType.FieldHospital, T, spots[0], true);
+            var b0 = Put(UnitType.FieldHospital, T, spots[1], true);
+            Unit dig = null;
+            foreach (var u in world.units) if (Unit.Live(u) && u.team == T && u.def.builder && !u.deserted) { dig = u; break; }
+            if (dig == null) { report = "no Digger of side 0"; yield break; }
+            world.factions[T].ore += 1000;
+            var sel = new List<Unit> { dig };
+            yield return null;
+            yield return null;
+            var sb = new StringBuilder();
+            int fails = 0;
+            void Check(bool ok, string what) { if (!ok) fails++; sb.Append(ok ? "ok   " : "FAIL ").Append(what).Append('\n'); }
+
+            // 1. The cap: a third refused while two stand.
+            int ore = world.factions[T].ore;
+            bool third = world.CmdBuild(sel, UnitType.FieldHospital, spots[2]);
+            Check(!third && world.HospitalsOf(T) == 2 && world.factions[T].ore == ore,
+                $"third hospital while two stand: {(third ? "built" : "refused")} ('{world.lastRefusal}'), standing {world.HospitalsOf(T)}, ore {world.factions[T].ore - ore:+0;-0;0}");
+
+            // 2. A man on a pallet of the first, then Dismantle.
+            Vector2 door = world.HospitalDoor(a0);
+            var man = Put(UnitType.Trooper, T, door, true);
+            yield return null;
+            yield return null;
+            bool struck = world.WoundForTrial(man);
+            typeof(GameWorld).GetMethod("HandOver", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(world, new object[] { man, a0 });
+            yield return null;
+            Check(struck && man.woundStage == WoundStage.Mending && man.bed >= 0 && man.hospital == a0,
+                $"man on a pallet before: struck {struck}, stage {man.woundStage}, bed {man.bed}");
+            ore = world.factions[T].ore;
+            int debrisBefore = StarForge.View.DebrisBurst.Active.Count;
+            bool dis = world.CmdDismantle(a0);
+            int back = world.factions[T].ore - ore;
+            int want = Mathf.RoundToInt(Defs.Get(UnitType.FieldHospital).cost * GameWorld.DismantleRefund);
+            Check(dis && back == want, $"dismantle: {(dis ? "done" : "refused")}, ore back {back} (want {want})");
+            yield return null;
+            float fromDoor = (man.pos - door).magnitude;
+            Check(Unit.Live(man) && man.wounded && man.woundStage != WoundStage.Mending && man.hospital != a0 && fromDoor < 2.5f,
+                $"man after: live {Unit.Live(man)}, wounded {man.wounded}, stage {man.woundStage}, hospital {(man.hospital == null ? "none" : man.hospital == a0 ? "the struck one" : "another")}, {fromDoor:0.0} m from the door");
+            Check(!Unit.Live(a0) && world.HospitalsOf(T) == 1, $"struck one gone: live {Unit.Live(a0)}, standing {world.HospitalsOf(T)}");
+            Check(!world.CmdDismantle(dig) && !world.CmdDismantle(null) && !world.CmdDismantle(a0) && !world.CmdDismantle(man),
+                "dismantle on a Digger, nothing, the struck one again or a wounded man refused");
+            yield return Wait(0.6f);
+            Check(StarForge.View.DebrisBurst.Active.Count == debrisBefore, $"struck tent lowered, not blown apart: debris bursts {StarForge.View.DebrisBurst.Active.Count - debrisBefore} (want 0)");
+
+            // 3. With one struck, another may be pitched; one being pitched is not dismantled.
+            yield return Wait(2f);
+            ore = world.factions[T].ore;
+            bool again = world.CmdBuild(sel, UnitType.FieldHospital, spots[2]);
+            Unit pitching = null;
+            foreach (var u in world.units) if (Unit.Live(u) && u.team == T && u.Spared && !u.Complete) pitching = u;
+            Check(again && pitching != null && world.HospitalsOf(T) == 2, $"after one struck a new one: {(again ? "pitched" : "refused '" + world.lastRefusal + "'")}, standing {world.HospitalsOf(T)}");
+            Check(pitching != null && !world.CmdDismantle(pitching), "one being pitched not dismantled");
+            if (pitching != null) world.CmdCancelConstruction(pitching);
+            Check(Unit.Live(b0) && b0.Complete, "the other hospital untouched");
+            report = (fails == 0 ? "PASS" : $"FAIL {fails}") + " WoundDismantle:\n" + sb;
         }
     }
 

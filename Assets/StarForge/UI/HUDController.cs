@@ -1253,7 +1253,7 @@ namespace StarForge.UI
             "Select   click · drag box · double-click or Ctrl+click type · Shift add · Ctrl+1-0 group · Shift+1-0 add to group · 1-0 recall · F1 idle Digger · F2 army\n" +
             "Orders   right-click move/attack/mine · double right-click hurry · R attack-move · C stop · H hold · F fire at ground\n" +
             "Build    Digger: B basic (F foundry · B bunkhouse · G garrison · N sentinel · V workshop) · V advanced (U armory · L airfield · O biolab · Y mech bay · H field hospital) · X/Esc back\n" +
-            "Train    Foundry U J K · Garrison T K F M N B G · Workshop M L F T K · Airfield F G · Biolab T G V Z · X cancel\n" +
+            "Train    Foundry U J K · Garrison T K F M N B G · Workshop M L F T K · Airfield F G · Biolab T G V Z · X cancel · Field hospital: X dismantle\n" +
             "Mech     Mech Bay: V servos · B armour · N weapons · M hardpoint · K targeting · click the Mech strip to find it\n" +
             "Other    P pause · , . game speed · Esc menu";
 

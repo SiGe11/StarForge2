@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarForge.Sim.UnitDef
   type: 33
   displayName: Field Hospital
-  blurb: The guild surgeons' tent, pitched where a wing pays for it. Men struck down and dragged in are mended and stand again at half strength. By custom nobody aims at it. Requires a Garrison.
+  blurb: The guild surgeons' tent, pitched where a wing pays for it. Men struck down and dragged in are mended and stand again at half strength. By custom nobody aims at it. Two at most; dismantled, half its cost comes back. Requires a Garrison.
   building: 1
   neutral: 0
   radius: 4.2

@@ -46,6 +46,8 @@ namespace StarForge.World
 
         /// <summary>By custom nobody aims at it: the guild's field hospital (lore section 10).</summary>
         public bool Spared => def != null && def.type == UnitType.FieldHospital;
+        /// <summary>Struck by its own side (GameWorld.CmdDismantle): the view lowers it, no debris or char.</summary>
+        [System.NonSerialized] public bool dismantled;
         /// <summary>Nothing can hurt it at all: a Mech still coming down, a unit in the sanctuary's grounds.</summary>
         public bool Immune => (mech != null && !mech.Landed) || inGrounds;
 
@@ -172,6 +174,15 @@ namespace StarForge.World
             transform.position = world.Map.Ground(at);
             yaw = facing;
             transform.rotation = Quaternion.Euler(0f, yaw * Mathf.Rad2Deg, 0f);
+        }
+
+        /// <summary>His hospital struck (GameWorld.CmdDismantle): set down by its door, still wounded, bleeding again.</summary>
+        internal void SetDownAt(Vector2 at)
+        {
+            hospital = null;
+            bed = -1;
+            PlaceDragged(at, yaw);
+            LayDown();
         }
 
         /// <summary>On a cot at the hospital (or by its door, waiting for one): in the surgeons' hands.</summary>

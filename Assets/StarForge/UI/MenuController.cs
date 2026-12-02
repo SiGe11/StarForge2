@@ -1410,6 +1410,7 @@ namespace StarForge.UI
             K("Airfield trains", "F", "G");
             K("Biolab trains", "T", "G", "V", "Z");
             K("Cancel the last in the queue", "X");
+            K("Field Hospital on its own: dismantle it (half its cost back)", "X");
             Head("THE MECH");
             K("Mech Bay upgrades: servos, armour, weapons, hardpoint, targeting", "V", "B", "N", "M", "K");
             K("Find your Mech", "CLICK THE MECH STRIP");

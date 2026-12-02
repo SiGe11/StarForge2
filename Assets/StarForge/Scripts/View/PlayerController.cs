@@ -13,7 +13,7 @@ using StarForge.World;
 namespace StarForge.View
 {
     public enum CardKind { None, Build, Train, AttackMove, Stop, Hold, CancelQueue, CancelConstruction, CancelPlacement, MechUpgrade, CancelUpgrade, Info,
-                           ArmyUpgrade, CancelResearch, BuildMenu, MenuBack, FireAt }
+                           ArmyUpgrade, CancelResearch, BuildMenu, MenuBack, FireAt, Dismantle }
 
     /// <summary>Which of the Digger's build cards is open (StarCraft's basic/advanced structures).</summary>
     public enum BuildMenu { None, Basic, Advanced }
@@ -581,6 +581,17 @@ namespace StarForge.View
                 ArmoryCard(into, F, own);
                 return;
             }
+            // The field hospital's one order (the user's, 2026-12-02): struck for half its cost.
+            if (structureType == UnitType.FieldHospital && !mixedStructures && !anyIncomplete && !anyMobile)
+            {
+                int back = Mathf.RoundToInt(Defs.Get(UnitType.FieldHospital).cost * GameWorld.DismantleRefund);
+                into.Add(new CardAction
+                {
+                    kind = CardKind.Dismantle, hotkey = 'X', title = "Dismantle", glyph = "✕", enabled = true,
+                    body = $"Strikes the tent: {back} ore back. Men on its pallets are set down by the door, still wounded."
+                });
+                return;
+            }
             if (!anyMobile && structureType == UnitType.None && own.TrueForAll(u => u.def.Autonomous))
             {
                 into.Add(new CardAction
@@ -632,10 +643,12 @@ namespace StarForge.View
             string supply = d.supplyGive > 0 ? $" · +{d.supplyGive} supply" : "";
             bool once = t == UnitType.MechBay && F.bayPlaced;
             if (once) req += F.bayLost ? "\nYour Mech Bay was destroyed; it can never be raised again." : "\nYou have raised your Mech Bay: there is only ever one.";
+            bool full = t == UnitType.FieldHospital && world.HospitalsOf(team) >= GameWorld.HospitalsMax;
+            if (full) req += "\nTwo field hospitals stand already: dismantle one first.";
             return new CardAction
             {
                 kind = CardKind.Build, type = t, hotkey = d.hotkey, title = "Build " + d.displayName,
-                body = d.blurb + req, cost = d.cost, time = d.buildTime, icon = d.icon, enabled = reqOk && F.ore >= d.cost && !once,
+                body = d.blurb + req, cost = d.cost, time = d.buildTime, icon = d.icon, enabled = reqOk && F.ore >= d.cost && !once && !full,
                 glyph = supply
             };
         }
@@ -755,6 +768,9 @@ namespace StarForge.View
                     break;
                 case CardKind.CancelConstruction:
                     foreach (var u in own) if (!u.Complete) world.CmdCancelConstruction(u);
+                    break;
+                case CardKind.Dismantle:
+                    foreach (var u in own) if (u.Spared && u.Complete) world.CmdDismantle(u);
                     break;
                 case CardKind.CancelPlacement: PlacingType = UnitType.None; break;
                 case CardKind.MechUpgrade:

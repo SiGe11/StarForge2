@@ -598,7 +598,8 @@ namespace StarForge.World
             AnimateParts(t, dt);
             ApplySurface(t);
 
-            if (unit.dying && debris != null && !debrisSpawned && unit.deathTimer > 0.12f)
+            // A dismantled tent is lowered, not blown apart (GameWorld.CmdDismantle).
+            if (unit.dying && !unit.dismantled && debris != null && !debrisSpawned && unit.deathTimer > 0.12f)
             {
                 debrisSpawned = true;
                 var d = Instantiate(debris, transform.position, transform.rotation);
@@ -737,7 +738,7 @@ namespace StarForge.World
             float flash = unit.damageFlash;
             float damage = unit.Complete && !unit.def.neutral ? Mathf.Clamp01((1f - unit.hp / unit.MaxHp - 0.25f) / 0.75f) : 0f;
             bool constructing = !unit.Complete && unit.def.building;
-            float burn = unit.dying ? Mathf.Clamp01(unit.deathTimer / 0.8f) : 0f;
+            float burn = unit.dying && !unit.dismantled ? Mathf.Clamp01(unit.deathTimer / 0.8f) : 0f;
             if (rig != null) { rig.ApplySurface(flash, damage, burn); return; }
             FireSurface(true, ref damage, ref burn);
 
@@ -830,7 +831,7 @@ namespace StarForge.World
             float flash = unit.damageFlash;
             float damage = unit.Complete && !unit.def.neutral ? Mathf.Clamp01((1f - unit.hp / unit.MaxHp - 0.25f) / 0.75f) : 0f;
             bool constructing = !unit.Complete && unit.def.building;
-            float burn = unit.dying ? Mathf.Clamp01(unit.deathTimer / 0.8f) : 0f;
+            float burn = unit.dying && !unit.dismantled ? Mathf.Clamp01(unit.deathTimer / 0.8f) : 0f;
             FireSurface(false, ref damage, ref burn);
             bool showing = flash > 0.01f || damage > 0.01f || burn > 0.001f || constructing || unit.dying || loadFill > 0.001f || OreGlow > 0.001f;
             if (showing != ownActive) return $"{unit.Type}: showing {showing} but wearing own {ownActive}";
