@@ -93,7 +93,7 @@ Some maps also have one or two **ruined twin cloisters** among the farmhouse rui
 
 ## Quick start
 
-1. Open this folder with Unity **6000.6.10f1**.
+1. Open this folder with Unity **6000.6.11f1**.
 2. Open `Assets/StarForge/Scenes/Battlefield.unity` and press Play.
 3. Press any key at the title, choose **Skirmish**, pick an opponent in *Operation setup* and **Deploy**.
 
