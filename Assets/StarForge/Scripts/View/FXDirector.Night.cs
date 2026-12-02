@@ -57,7 +57,12 @@ namespace StarForge.View
         ParticleSystem.Particle[] lampBuf;
         readonly Light[] lampLights = new Light[LampLightCount];
         readonly Dictionary<int, float> lampLitAt = new Dictionary<int, float>(64);
-        readonly List<(Vector3 at, float lit, float radius)> lampsNow = new List<(Vector3, float, float)>(MaxLamps);
+        readonly List<(Vector3 at, float lit, float radius, Color glass)> lampsNow = new List<(Vector3, float, float, Color)>(MaxLamps);
+        // Lore section 4, the Rite in camp: a camp's lamps burn true flame behind glass in the wing's colour.
+        // The Foundries' (the hall-lamps) and the hand-lamps are bare flame, as before.
+        static readonly Color LampFlame = new Color(1f, 0.6f, 0.28f), LampFlameLight = new Color(1f, 0.62f, 0.32f);
+        const float GlassWarmth = 0.25f;
+        static Color LampGlass(int team, bool hall, Color flame) => hall ? flame : Color.Lerp(TeamColor(team), flame, GlassWarmth);
         readonly GameObject[] celebrants = new GameObject[2];
         GameObject celebrantPrefab, celebrantHold;
         bool celebrantLooked;
@@ -174,7 +179,7 @@ namespace StarForge.View
                 var l = go.AddComponent<Light>();
                 l.type = LightType.Point;
                 l.shadows = LightShadows.None;
-                l.color = new Color(1f, 0.62f, 0.32f);
+                l.color = LampFlameLight;
                 l.enabled = false;
                 lampLights[i] = l;
             }
@@ -207,7 +212,9 @@ namespace StarForge.View
             if (taking)
                 foreach (var u in world.units)
                     if (u != null && !u.dying && u.Type == UnitType.Foundry && u.Complete && u.team <= 1) hallsNow.Add((u.pos, u.team));
-            if (t >= NightPlan.VespersAt)
+            // On the Night of the Quenching the lamps are lit at sunset, before the first star, so that there are
+            // lamps to put out (lore section 9); on any other night one by one after vespers.
+            if (t >= (plan.quenching ? 0f : NightPlan.VespersAt))
                 foreach (var u in world.units)
                 {
                     if (u == null || u.dying || !u.def.building || !u.Complete || u.team > 1 || u.def.neutral) continue;
@@ -215,7 +222,8 @@ namespace StarForge.View
                     {
                         // One by one after vespers; standing when a night comes on late (a forced one) or
                         // finished later, within 3 s (late, every one waited 3 s, and Look read "lamps 0").
-                        litAt = t <= NightPlan.VespersAt + 55f ? Mathf.Max(t + 3f, NightPlan.VespersAt + 1f + 50f * LampOrder(u.id))
+                        litAt = plan.quenching ? t + 3f * LampOrder(u.id)
+                              : t <= NightPlan.VespersAt + 55f ? Mathf.Max(t + 3f, NightPlan.VespersAt + 1f + 50f * LampOrder(u.id))
                                                                : t + 3f * LampOrder(u.id);
                         lampLitAt[u.id] = litAt;
                     }
@@ -238,14 +246,17 @@ namespace StarForge.View
                     Vector3 at = u.Ground + fwd * (u.def.radius + 0.35f) + Vector3.up * 1.6f;
                     float flicker = 0.85f + 0.15f * Mathf.PerlinNoise(Time.time * 3f + u.id * 0.37f, u.id * 0.11f);
                     float shown = lit * k * flicker;
-                    lampsNow.Add((at, shown, u.def.radius));
+                    bool hallLamp = u.Type == UnitType.Foundry;
+                    lampsNow.Add((at, shown, u.def.radius, LampGlass(u.team, hallLamp, LampFlameLight)));
                     if (n < MaxLamps)
                     {
-                        if (u.Type == UnitType.Foundry) hall++;
+                        if (hallLamp) hall++;
                         ref var p = ref lampBuf[n++];
                         p.position = at;
                         p.startSize = 1.2f;
-                        p.startColor = new Color(1f, 0.6f, 0.28f, 0.55f * shown);
+                        Color glass = LampGlass(u.team, hallLamp, LampFlame);
+                        glass.a = 0.55f * shown;
+                        p.startColor = glass;
                         p.startLifetime = 2f;
                         p.remainingLifetime = 1f;
                         p.randomSeed = (uint)u.id;
@@ -306,7 +317,8 @@ namespace StarForge.View
             {
                 var c = celebrants[s];
                 if (c == null || !c.activeSelf || n >= MaxLamps) continue;
-                float lit = plan.quenching && t >= plan.darkeningAt ? 1f - Mathf.Clamp01((t - plan.darkeningAt - 56f) / 1.2f) : 1f;
+                // Out before the Foundries' (52-59 s): the camp's lamp is put out last (lore section 9).
+                float lit = plan.quenching && t >= plan.darkeningAt ? 1f - Mathf.Clamp01((t - plan.darkeningAt - 50f) / 1.2f) : 1f;
                 if (lit <= 0.001f) continue;
                 Vector3 at = c.transform.position + c.transform.forward * 0.31f + Vector3.up * 1.39f;   // the flame of the lamp held before her chest (build_celebrant.py)
                 ref var p = ref lampBuf[n++];
@@ -328,7 +340,7 @@ namespace StarForge.View
                 float bestScore = 0f;
                 for (int j = 0; j < lampsNow.Count; j++)
                 {
-                    var (at, shown, _) = lampsNow[j];
+                    var (at, shown, _, _) = lampsNow[j];
                     if (shown <= 0f) continue;
                     float d2 = (at.x - focus.x) * (at.x - focus.x) + (at.z - focus.y) * (at.z - focus.y);
                     float score = shown / (1f + d2 / 900f);
@@ -337,9 +349,10 @@ namespace StarForge.View
                 var l = lampLights[i];
                 if (l == null) continue;
                 if (best < 0) { l.enabled = false; continue; }
-                var (pos, sh, r) = lampsNow[best];
-                lampsNow[best] = (pos, -1f, r);
+                var (pos, sh, r, glass) = lampsNow[best];
+                lampsNow[best] = (pos, -1f, r, glass);
                 l.transform.position = pos;
+                if (l.color != glass) l.color = glass;
                 l.intensity = 2.2f * sh;
                 l.range = 7f + r;
                 l.enabled = true;

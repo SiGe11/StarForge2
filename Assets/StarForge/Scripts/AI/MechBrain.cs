@@ -1315,7 +1315,10 @@ namespace StarForge.AI
                 lastPursueT = freeSince = -1f;
                 Punishments++;
                 executedAtGo = M.executed;
-                string text = Line(temper < 0f ? GoCold : GoWarm).Replace("{where}", Where(M.camp)).Replace("{n}", M.deserters.Count.ToString());
+                // The Sable Oath's use off a fought field is nine watches (lore section 7): its knight says why this
+                // verdict is quick. Real matches only, like the order's lean above; still the one draw in Line.
+                bool sable = MechSpeech.CounselAllowed && F.design != null && F.design.order == "the Sable Oath";
+                string text = Line(sable ? GoSable : temper < 0f ? GoCold : GoWarm).Replace("{where}", Where(M.camp)).Replace("{n}", M.deserters.Count.ToString());
                 Narrate(M.camp, text, m);
             }
             else
@@ -1387,6 +1390,11 @@ namespace StarForge.AI
         {
             "Some of ours have broken and fled {where}. I take no joy in this -- but if I let it stand, more will follow. Going.",
             "Deserters {where}. It falls to me to deal with them. I wish it did not.",
+        };
+        static readonly string[] GoSable =
+        {
+            "Deserters, {where}. Off a fought field my order would keep nine watches over them. This is a fought field. Going.",
+            "{n} of ours went quiet {where}. My order keeps nine watches for a soldier to walk back to the wall. This field gives none. I am going.",
         };
         static readonly string[] ArriveCold =
         {

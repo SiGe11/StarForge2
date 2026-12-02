@@ -8,8 +8,9 @@
 // nothing when she falls or the camp's lamps go out at the Quenching; at night the lamp's glow goes into the
 // night's lamp particles (FXDirector.Night.Lamps reads celebrantLamps).
 // The Night of the Quenching (lore section 4: "black for the Night of the Quenching"): the celebrants wear a
-// black stole all night (the FBX's QuenchStole mesh), and those at the camp keep vigil on their knees from the
-// darkening until lauds.
+// black stole for the whole match (the FBX's QuenchStole mesh; lauds takes it off no one: lore section 5, the
+// Kindling on Vesper), and those at the camp keep vigil on their knees from the darkening until lauds. Their
+// hand-lamps go out 50 s into the darkening and are not lit again.
 // The kept twin house (World/Sanctuary): three vigil-sisters (the house's choir, dressed as cantors: veil to the
 // shoulder, red-brown cord) keep the hours in the sisters' half of the grounds: they walk its courtyard, stand
 // with their lamps up from vespers, and kneel in vigil through a Quenching. No sim state: nothing reaches them.
@@ -85,9 +86,12 @@ namespace StarForge.View
             if (!celebrantRigLooked) LoadCelebrantRigs();
             var plan = world.Night;
             float t = world.time, now = Time.time;
-            bool lampsOut = plan.night && plan.quenching && t >= plan.darkeningAt + 56f && t < plan.LaudsAt;
+            // The hand-lamps go out before the Foundries' (52-59 s into the darkening: the camp's lamp is put out
+            // last). Lauds lights nothing again and takes off no black: a camp has no flame until the Kindling's
+            // is carried back from the house in the hills (lore sections 5 and 9).
+            bool lampsOut = plan.night && plan.quenching && t >= plan.darkeningAt + 50f;
             bool vigilNow = plan.night && plan.quenching && t >= plan.darkeningAt && t < plan.LaudsAt;
-            bool black = plan.night && plan.quenching && t < plan.LaudsAt;
+            bool black = plan.night && plan.quenching;
             bool vespers = plan.night && t >= NightPlan.VespersAt - 2f;
             SisterViews(dt, plan, now, vespers, vigilNow, lampsOut);
             if (list.Count == 0 && celebrantViews.Count == 0) return;

@@ -640,7 +640,7 @@ namespace StarForge.UI
                     Dispatch("THE GUILD", $"{Defs.Get(e.type).displayName} mended, back on his feet", "alert--good", 2.6f, PlaceOf(e));
                     break;
                 case GameEventKind.CelebrantFell when e.team == me:
-                    Dispatch(Net(PlaceOf(e)), "A lampwarden has fallen", "alert--warn", 3f, PlaceOf(e));
+                    Dispatch(Net(PlaceOf(e)), "A Lamp has fallen", "alert--warn", 3f, PlaceOf(e));
                     break;
                 case GameEventKind.StructureIgnited when e.team == me:
                     Dispatch(Net(PlaceOf(e)), $"{Defs.Get(e.type).displayName} is on fire", "alert--warn", 2.6f, PlaceOf(e));

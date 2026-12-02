@@ -36,7 +36,9 @@ namespace StarForge.UI
             "The iron. Every soldier fights in the iron: a full suit of plate with no helm, the eyes behind a slit in the " +
             "breastplate, the shoulders in the wing's colour and two masts on the back to carry the field net. In the field " +
             "nobody's face is seen, as the Makers left no faces. Iron is handed down, and inside each breastplate are the names " +
-            "of those who wore it before. Under every wing's paint is the same grey.\n\n" +
+            "of those who wore it before. Under every wing's paint is the same grey. A soldier steps into the iron backwards, " +
+            "heels first, and another hand latches the breastplate. The camp's mender mends and repaints it, hands the next " +
+            "wearer a nail, and says to leave the last name some room.\n\n" +
 
             "Vesper. A quiet farm-world of birch and spruce, wolf, fox and eagle, named for the hour: from here the Brightest " +
             "Star is the evening star. A hundred years ago, in the year 603 of the Compact, its smallholders were cleared off " +
@@ -101,6 +103,14 @@ namespace StarForge.UI
             "to lauds, read and sung by heart in the dark, until at its height the flame is passed out from the hall-lamp, " +
             "lamp to lamp: the Taking of the Light.\n\n" +
 
+            // The Rite in camp (lore section 4), from the novella Gone Quiet (docs/lore/novella/manuscript.md).
+            "The wall. A company keeps vespers at one of the farmers' old field walls, in ranks by squads. Each squad has " +
+            "its lamp on the wall, true flame behind glass in the wing's colour, and it is lit at vespers even when nobody " +
+            "is left to kneel behind it. At the bell the breastplates are let down on their hinges and the company kneels: " +
+            "that is when a soldier's face is seen. The flame-troops kneel last, three paces from the next squad, which " +
+            "nobody ever ordered. A knight's machine stands at the wall and does not kneel: the orders keep the hours by " +
+            "an older use. Soldiers call the camp's lampwarden the Lamp, and the wounded of every wing call for her by it.\n\n" +
+
             // docs/lore/the-three-books.md: the Readings' three books, the Compact as the Annals record it.
             "The three books. At the Great Liturgy the lectors recite, by heart and in the dark, from three books. The Book " +
             "of Makings holds sayings of the Bright Age that nobody signed. The Annals of the Long Night are the record since " +
@@ -116,11 +126,15 @@ namespace StarForge.UI
             "is washed in star-water at lauds before the whole company, and the shame is the punishment. The fallen are buried " +
             "where they fall. Their iron goes back to the Host with one more name scratched inside, and the next to wear it " +
             "reads them all; iron taken from another wing's dead is painted over and worn, and nobody talks about whose names " +
-            "are in it. Letters come by slow ship, a season late, and a company reads its letters at vespers. Kin serving in " +
+            "are in it. Letters come by slow ship, a season late, and a company reads its letters at vespers. A letter that " +
+            "comes for a dead soldier is read out by whoever now wears that iron, and the wearer writes the answer: the " +
+            "iron answers. Replacements come down on the lift, seldom as many as were asked for. Kin serving in " +
             "another wing are cousins across.\n\n" +
 
             "Birth-stars. Everyone is named under the star risen at their birth, and squads on the field net go by those " +
-            "names: Wren, Lark, Heron and the rest. A soldier on the feast of their star is spared the night watch by custom. " +
+            "names: Wren, Lark, Heron and the rest. A squad goes by the star of its leader, its first, and a soldier on the " +
+            "net is the squad and then their own star: Heron's Plough. The rule of the net is who first, then where. " +
+            "A soldier on the feast of their star is spared the night watch by custom. " +
             "To fall on one's own star's rising is to be taken at the rising, and is held a good death.\n\n" +
 
             "The Ninth Watch. It is the slow march every wing sings in the same words; on quiet nights each camp hears " +
@@ -133,12 +147,17 @@ namespace StarForge.UI
 
             "The Night of the Quenching. Once a year every camp on Vesper puts out its lamps one by one, within sight of " +
             "each other, and no shot is fired until lauds. No order is given and no officer admits to it. Soldiers sometimes meet " +
-            "between the lines in the dark, trade letters for kin across and share food.\n\n" +
+            "between the lines in the dark, out of their iron, trade letters for kin across and share food; nobody asks a " +
+            "name. The lamps are lit at sunset that day, so that there are lamps to put out, and the camp's own lamp goes " +
+            "last. After it a camp has no flame until a lampwarden has walked to the last twin house and carried the " +
+            "Kindling's flame back.\n\n" +
 
             "The soldiers' words. In iron: serving. The grey: the old Host colour under every wing's paint. Gone quiet: " +
             "deserted, the masts' leads cut. A season: a posting on Vesper. Teal: quenchstone. The lance: the Mech-Hunter. " +
             "Kettle: an Ironclad, the knights' word. Lamplighter: a flame-trooper. Frogs, wasps, spiders, the cattle: the " +
-            "Biolab's creatures.\n\n" +
+            "Biolab's creatures. The Lamp: the camp's lampwarden. The first: a squad's leader. A half: one of the two parts " +
+            "a squad moves in. The mender: the hand who mends and repaints the iron. The lift: the way down to Vesper. " +
+            "Since the lift: since one's posting began. The wall: where a company keeps lauds and vespers.\n\n" +
 
             "The war. There is no front line, only field after field along the seams, each wing following the ore toward an " +
             "origin none has reached. The seams are the only map to the Starforge, and every wing digs them up to print " +
@@ -234,7 +253,7 @@ namespace StarForge.UI
             "Squads on the field net go by birth-star names. Point at a report and its soldiers are ringed on the field.",
             "A knight takes no orders. The Gantry Right owes you his guns, not his obedience.",
             "The last twin house keeps the hours between the lines. Nobody fires on it, and nobody fires from it. A side with nothing left outside its walls is walked out after thirty seconds.",
-            "One map in three is fought at night. The camps light their lamps at vespers, and soldiers call the celebrant who keeps them a lampwarden.",
+            "One map in three is fought at night. Camp lamps burn behind glass in the wing's colour, the Foundries' bare, and soldiers call the lampwarden who keeps them the Lamp.",
             "Deserters cut the leads of their iron's masts first. The field net loses them, and by night their mast lights are dark.",
             "Inside every breastplate are the names of those who wore the iron before. Select one soldier to read them.",
             "A fallen soldier's iron goes back to the Host and the next recruit wears it. Iron taken by another wing is painted over.",
@@ -242,6 +261,8 @@ namespace StarForge.UI
             "The Field Manual's Orders page shows the eight orders' standards and mottos. Your Mech flies one of them.",
             "On the Night of the Quenching the halls read one saying only: bank the hearth, do not quench it. No gun fires from the darkening to lauds.",
             "On a night of the Great Liturgy the lamps go dark and are lit again from the Foundries outward, as the flame is passed from the hall-lamp.",
+            "On the Night of the Quenching the lamps are lit before the first star, so that there are lamps to put out. After lauds the lampwardens' hand-lamps stay dark.",
+            "In contact a squad moves in two halves, sent in turn. On the field net a report says who first, then where.",
         };
 
         /// <summary>The Readings on a night map (docs/lore/the-three-books.md), as the HUD's dispatches
