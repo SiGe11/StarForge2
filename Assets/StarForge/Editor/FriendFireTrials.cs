@@ -277,7 +277,7 @@ namespace StarForge.EditorTools
             gun.hp = 1e6f;
             world.CmdHold(new List<Unit> { gun });
             yield return Wait(2f);
-            yield return Down(gun, "hovering Kestrel, four men under it, a Mauler 4 m off", 4, sb);
+            yield return Down(gun, "hovering Kestrel, four men under it, a Mauler 4 m off, a friend 2 m off", 4, sb);
         }
 
         /// <summary>Where the crash just begun will strike: its own fall, stepped as TickCrashes steps it.</summary>
@@ -308,7 +308,16 @@ namespace StarForge.EditorTools
             var foes = Men(1, mark, men, 1.6f);
             var others = new List<Unit>();
             if (plane.Type == UnitType.Swift) others.AddRange(Men(0, mark + new Vector2(2.5f, 0f), 1, 0f));
-            else { var heavy = Put(UnitType.Mauler, 1, world.NearestWalkable(mark + new Vector2(0f, 4f))); world.CmdHold(new List<Unit> { heavy }); others.Add(heavy); }
+            else
+            {
+                var heavy = Put(UnitType.Mauler, 1, world.NearestWalkable(mark + new Vector2(0f, 4f)));
+                world.CmdHold(new List<Unit> { heavy });
+                others.Add(heavy);
+                // A friend of the downed gunship 2 m off, alive at the strike (placed after the kill: a second to the landing).
+                var friendNear = Men(0, mark + new Vector2(-2f, 0f), 1, 0f);
+                friendNear[0].hp = 1e6f;   // the men under the gunship shoot him: he must live to the strike to be struck
+                others.AddRange(friendNear);
+            }
             float lostF0 = Lost(foes, out _), lostO0 = Lost(others, out _);
             Rigidbody hull = null;
             float touchGap = -1f;
@@ -361,10 +370,19 @@ namespace StarForge.EditorTools
                     friend.hp = 1e6f;
                     int fired = 0;
                     float offMin = 99f, offMax = 0f;
+                    var kinds = new SortedDictionary<int, int>();
+                    var shotLog = new StringBuilder();
                     ListenWhileHeld(e =>
                     {
                         if (e.kind != GameEventKind.Fire || e.unit != shooter) return;
                         fired++;
+                        kinds[e.projectileKind] = kinds.TryGetValue(e.projectileKind, out int n) ? n + 1 : 1;
+                        if (shotLog.Length < 600)
+                        {
+                            Vector2 l0 = foe.pos - shooter.pos, f0 = friend.pos - shooter.pos;
+                            float o0 = l0.sqrMagnitude > 1e-4f ? Mathf.Abs(f0.x * l0.y - f0.y * l0.x) / l0.magnitude : 0f;
+                            shotLog.Append($" [t {world.time:0.0} kind {e.projectileKind} friend {o0:0.00} m off, {(Unit.Live(friend) ? friend.posture.ToString() : "gone")}, shooter {shooter.posture} lean {shooter.leanSide}]");
+                        }
                         // Where the friend stood off the line as this round went: 0 m means it went past him on the line.
                         Vector2 l = foe.pos - shooter.pos, f = friend.pos - shooter.pos;
                         float off = l.sqrMagnitude > 1e-4f ? Mathf.Abs(f.x * l.y - f.y * l.x) / l.magnitude : 0f;
@@ -372,7 +390,9 @@ namespace StarForge.EditorTools
                     });
                     int fh0 = world.FriendRoundHits, held0 = world.RoundsHeldForFriends;
                     yield return Wait(8f);
-                    sb.AppendLine($"  friend {off:0.0} m off the line at 12 m: the rifleman fired {fired}{(fired > 0 ? $" (the friend {offMin:0.0}-{offMax:0.0} m off the line as they went)" : "")}, rounds into friends {world.FriendRoundHits - fh0}, looks held {world.RoundsHeldForFriends - held0}, his target {(shooter.target == foe ? "kept" : shooter.target == null ? "none" : "another")}");
+                    string kindText = string.Join(", ", System.Linq.Enumerable.Select(kinds, kv => $"kind {kv.Key} x{kv.Value}"));
+                    sb.AppendLine($"  friend {off:0.0} m off the line at 12 m: the rifleman fired {fired}{(fired > 0 ? $" (the friend {offMin:0.0}-{offMax:0.0} m off the line as they went; {kindText})" : "")}, rounds into friends {world.FriendRoundHits - fh0}, looks held {world.RoundsHeldForFriends - held0}, his target {(shooter.target == foe ? "kept" : shooter.target == null ? "none" : "another")}");
+                    if (off == 0f && fired > 0) sb.AppendLine($"    shots:{shotLog}");
                     ListenWhileHeld(null);
                     ClearSpawned();
                     yield return null;
