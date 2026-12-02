@@ -185,6 +185,9 @@ namespace StarForge.Game
             Commander.LegacyWayHome = false;
             SetAuditSwitches(auditMask);   // the audit's switches: off, or held on for this run's A/B
             World.GameWorld.LegacyBreakPick = false;   // the morale trials' A/B switch
+            World.Unit.LegacyFogFire = false;          // fire into the fog, defence positions (2026-11-25)
+            World.Unit.LegacyBrace = false;
+            Commander.LegacyReconFire = false;
             MatchSettings.skipMenu = true;
             MatchSettings.spectate = false;
             MatchSettings.aiMemory = false;          // every match starts from doctrine

@@ -25,8 +25,7 @@ namespace StarForge.View
                     AddFlare(e.pos, fwd, 0.8f, 0.22f, new Color(4f, 3f, 1.7f), 0.05f);
                     break;
                 case GameWorld.ProjMG:
-                    AddFlare(e.pos, fwd, 1.5f, 0.42f, new Color(4.5f, 3.3f, 1.6f), 0.05f);
-                    if (Random.value < 0.25f) Emit(smoke, e.pos + fwd * 0.3f + Vector3.up * 0.1f, fwd * 1.2f + Vector3.up * 0.5f, 0.5f, 0.6f, new Color(0.6f, 0.58f, 0.56f, 0.28f), Random.Range(0f, 360f));
+                    MGFire(e);   // FXDirector.MG
                     break;
                 case GameWorld.ProjKnife:
                     for (int i = 0; i < 3; i++)
@@ -177,6 +176,9 @@ namespace StarForge.View
                     for (int i = 0; i < 10; i++)
                         Emit(sparks, e.pos, Random.insideUnitSphere * 10f + Vector3.up * 4f, 0.16f, Random.Range(0.25f, 0.5f), new Color(1f, 0.72f, 0.35f));
                     ShakeFrom(e.pos, 0.07f);
+                    break;
+                case GameWorld.ProjMG:
+                    MGImpact(e);   // FXDirector.MG
                     break;
                 case GameWorld.ProjSniper:
                     ImpactSparks(e.pos, e.team, 3);

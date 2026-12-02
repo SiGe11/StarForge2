@@ -260,7 +260,7 @@ namespace StarForge.World
                 float dmg = TacticalRules.TankGunDamage * TacticalRules.TankGunMul(s.Type) * (1f + 0.15f * s.rank) * WeaponMul(s);
                 RoundStrikes(s, struck, struck.def.bodyRadius > 0f ? dmg : struck.def.Heavy || struck.def.building ? dmg * 0.1f : dmg * 0.4f);
             }
-            Tracer(s, muzzle, end, stopped);
+            Tracer(s, muzzle, end, stopped, true);
             SuppressAlong(s, muzzle, end);
             RevealShooter(s);
             Vector2 to = t.pos - s.pos;

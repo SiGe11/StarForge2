@@ -55,6 +55,9 @@ namespace StarForge.AI
         /// <summary>Enemy units seen dying (their ids, each once) and where: their memory entries go with
         /// them (ForgetFallen).</summary>
         readonly HashSet<int> fallen = new HashSet<int>();
+        /// <summary>Their men seen lying struck down (GameWorld.Wounds), once each until seen up again: their entry goes,
+        /// as a dying man's does (else recon by fire took his spot for a man it had lost: Commander.ReconFire).</summary>
+        readonly HashSet<int> struckSeen = new HashSet<int>();
         readonly List<(UnitType type, Vector2 pos)> fellNow = new List<(UnitType type, Vector2 pos)>();
         /// <summary>Editor A/B only: an entry goes the moment its ground is seen without it, as before
         /// the sight rules gave units concealment. The evaluation runner resets it.</summary>
@@ -74,6 +77,7 @@ namespace StarForge.AI
             cameAtUs.Clear();
             inSight.Clear();
             fallen.Clear();
+            struckSeen.Clear();
             fellNow.Clear();
 
             // Reading a symmetric map is something a human does before scouting
@@ -179,7 +183,16 @@ namespace StarForge.AI
                 // deserter colour too): remembered, a camp 40-68 m out read as their army away from home.
                 if (e.deserted) continue;
                 // Their wounded and their field hospital: by custom nobody aims at them (GameWorld.Wounds).
-                if (e.wounded || e.Spared) continue;
+                // Only a man whose own entry was touched lately (seen up within the soldier's grace): one first seen
+                // wounded (on a pallet, struck out of sight) has none, and the nearest comrade's would go instead.
+                if (e.wounded)
+                {
+                    if (struckSeen.Add(e.id) && !LegacyForget && inSight.TryGetValue(e.id, out var up) && now - up.last <= GraceSoldier)
+                        fellNow.Add((e.Type, e.pos));
+                    continue;
+                }
+                struckSeen.Remove(e.id);
+                if (e.Spared) continue;
                 // In sight since when (Reactable): a break of over SightGap starts it again.
                 inSight[e.id] = inSight.TryGetValue(e.id, out var seenRec) && now - seenRec.last <= SightGap ? (seenRec.since, now) : (now, now);
                 // A fighting unit of theirs seen on our half for the first time: into the flow.

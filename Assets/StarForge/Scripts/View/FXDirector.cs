@@ -2942,6 +2942,7 @@ namespace StarForge.View
                 float len = seg.magnitude;
                 if (len < 0.01f) continue;
                 Vector3 dir = seg / len;
+                if (p.mg && MGTracer(p, dir, len)) continue;   // FXDirector.MG
                 float streak, width;
                 Color c, halo;
                 switch (p.kind)

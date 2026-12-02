@@ -73,6 +73,9 @@ namespace StarForge.World
         Transform legL, legR, gun, arm, cutter, drum, barrel, head, trolley, load, crystals, rotorL, rotorR;
         // A walker's jointed legs (the Ironclad's thigh > shin > foot), planted and solved each frame.
         IroncladLegs walk;
+        RoofGun roofGun;
+        /// <summary>A tank's roof machine gun, drawn (View/RoofGun), or null.</summary>
+        public RoofGun Roof => roofGun;
         /// <summary>The jointed legs' walk, or null (for checks).</summary>
         public IroncladLegs Walk => walk;
         // A Biolab creature's animal model (Quaternius, legacy clips): what it plays moving,
@@ -339,6 +342,8 @@ namespace StarForge.World
                 seenRank = u.rank;
                 if (InfantryCape.All) cape = InfantryCape.Make(body, capeBackZ, u.team, u.rank, u.id);
             }
+            // A tank's roof machine gun, made before the fog's renderer list is final (it hides with the tank).
+            if (roofGun == null && (roofGun = RoofGun.Attach(u, turret)) != null) CollectRenderers();
             // A soldier wears the rigged body (the rigid parts stay, hidden, for his wreck).
             if (u.def.bodyRadius > 0f)
             {
@@ -448,6 +453,7 @@ namespace StarForge.World
             // rides whatever the hull does under it (the recoil rock below).
             if (turret != null)
                 turret.localRotation = Quaternion.Euler(0f, (unit.turretYaw - unit.yaw) * Mathf.Rad2Deg, 0f);
+            if (roofGun != null) roofGun.Tick(dt);
 
             // Unit resets its cooldown when it fires.
             if (unit.cooldown > prevCooldown + 0.05f) { recoil = 1f; recoilT = 0f; if (unit.def.organic) strikeT = 0f; }

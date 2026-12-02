@@ -2340,7 +2340,7 @@ namespace StarForge.AI
                 bool anyIdle = false;
                 foreach (var h in main)
                     // A plane circles its spot, now and then past 14 m: called back only well outside its circle.
-                    if (h.order == Order.Idle && h.Dist(guard) > (h.def.fixedWing ? 30f : 14f)) { anyIdle = true; break; }
+                    if (h.order == Order.Idle && !h.Braced && h.Dist(guard) > (h.def.fixedWing ? 30f : 14f)) { anyIdle = true; break; }   // a braced man is where he means to be
                 if ((anyIdle || WorthReissuing(guard, rally, 16f)) && Issue(main, 1, guard, null)) rally = guard;
             }
         }
@@ -2451,7 +2451,7 @@ namespace StarForge.AI
                 else
                 {
                     bool idle = false;
-                    foreach (var h in main) if (h.order == Order.Idle && h.Dist(stagePoint) > (h.def.fixedWing ? 30f : 13f)) { idle = true; break; }
+                    foreach (var h in main) if (h.order == Order.Idle && !h.Braced && h.Dist(stagePoint) > (h.def.fixedWing ? 30f : 13f)) { idle = true; break; }   // Unit.Brace
                     bool due = idle && (LegacyReorder || w.time - idleOrderAt >= IdleReorder);
                     if ((due || WorthReissuing(stagePoint, rally, 10f)) && Issue(main, 1, stagePoint, null))
                     {
@@ -2688,6 +2688,7 @@ namespace StarForge.AI
         void RunMicro()
         {
             if (w.Truce) return;   // the Quenching: no focus fire until lauds
+            RunReconFire();   // Commander.ReconFire: into where it lost an enemy
             // Focus fire: concentrating damage is what a human spends most combat
             // actions on, which is why the AI's APM spikes in fights like a player's.
             if (main.Count == 0 || !Budget.Can(2)) return;

@@ -266,7 +266,7 @@ namespace StarForge.World
             for (int i = 0; i < q.men.Count; i++)
             {
                 var u = q.men[i];
-                if (time - u.lastFiredAtT < 4f || u.mode != SoldierMode.Free ||
+                if (time - u.lastFiredAtT < 4f || (u.mode != SoldierMode.Free && !u.Braced) ||   // a defence position (Unit.Brace) is no contact
                     (Unit.Live(u.target) && FightsBack(u.target) && (u.target.pos - u.pos).sqrMagnitude < ContactAt * ContactAt && Sees(u.team, u.target))) contact = true;
                 if (u.IsMovingUnderOrder) moving++;
                 if (u.order == Order.AttackMove || u.order == Order.Move)

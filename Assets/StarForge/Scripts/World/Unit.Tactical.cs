@@ -169,7 +169,9 @@ namespace StarForge.World
         void NoteLostInSmoke()
         {
             if (TacticalRules.LegacySmoke || fireAtOrdered || !CanFireBlind || world.time - seenTime > 3f) return;
-            if (!world.SmokeScreens(pos, seenPoint, team)) return;
+            if (Live(seenOf) && seenOf.Untargetable) return;   // a man struck down is fired on by no one (Unit.FogFire)
+            if (!world.SmokeScreens(pos, seenPoint, team)) { NoteLostInFog(); return; }   // Unit.FogFire
+            blindFog = false;
             blindAt = seenPoint;
             blindOf = seenOf;
             blindFireUntil = world.time + TacticalRules.BlindFireFor;
@@ -186,7 +188,8 @@ namespace StarForge.World
             if ((TacticalRules.LegacySmoke && !fireAtOrdered) || now >= blindFireUntil || hiding || Moving || noMind) return false;
             if (mode == SoldierMode.Panic || mode == SoldierMode.ToCover || mode == SoldierMode.Pinned) return false;
             // The smoke gone: he is either seen again or not there; either way no more firing blind.
-            if (!fireAtOrdered && !world.SmokeScreens(pos, blindAt, team)) { blindFireUntil = -99f; return false; }
+            if (!fireAtOrdered && Live(blindOf) && blindOf.Untargetable) { blindFireUntil = -99f; return false; }   // struck down meanwhile
+            if (!fireAtOrdered && !blindFog && !world.SmokeScreens(pos, blindAt, team)) { blindFireUntil = -99f; return false; }
             float d = Dist(blindAt);
             if (d > def.range || d < def.minRange) return false;
             // Ducked behind a low wall his gun is under its top: only up over it (his own wall would take the rounds).

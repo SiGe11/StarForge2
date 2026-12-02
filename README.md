@@ -999,6 +999,8 @@ decide how to carry them out. This is the game's only combat since phase 8 (the 
 then); where an older part of this file says otherwise about fighting, this section is the one that holds.
 So far, for infantry (rules and numbers: `Assets/StarForge/Scripts/World/CLAUDE.md`):
 
+- **Firing into the fog, defence positions, machine guns you can see** (2026-11-25/12-02): a unit that loses an enemy it was fighting (into woods, behind a rise, lying unseen) fires a few seconds at where its side last saw him (never at a man struck down, never out of its own smoke); a tank's roof gun does the same. Soldiers on Hold, or idle where they were sent, take cover facing the enemy's side. Machine guns (tanks, the Gunner, the Kestrel, the Prospector) show a flickering flash, brass casings, bright tracers and dust where the rounds land, and the tanks carry a modelled roof gun that turns to its target.
+
 - **Shots can miss.** A round goes where it goes: an aim error, then the first thing on its line. A far
   or low target is a small one, and cover works by stopping the round.
 - **Friendly fire is on, and everyone is careful with it.** A round strikes the first body on its line,
@@ -1492,6 +1494,8 @@ Check `BugTrials.MinedOut`: every node gone with 5 Diggers carrying 4: 0 brought
 
 (edit mode, 0 failed of 14; a painted iron handed on twice counted one name too many before)
 ### World: Tactical combat
+
+*Fog fire, defence positions, machine guns (2026-12-02, Editor, muted, 0 errors each):* `DefenceTrials.FogFire` old 0 / new 68 soldier rounds and 10 roof-gun rounds into the fog, aimed 0.04 m from the seen spot; `Brace` (men who reached the field) sheltered 0.6+ idle 21 -> 22 of 24 (mean 0.83 -> 0.92), hold 21 of 24 (0.83 -> 0.89), moved at most 5.0 / 3.6 m; `MGLook` roof guns 4 of 4, aim within 10 degrees 519 of 519, lights 3.4 a second; `StruckMemory` struck man's entry gone 3/3, hidden comrade kept 3/3; `Feedback.BlindFire` own smoke 0; `FriendFire.Rounds` 0 into friends; `TacticalTrials.Cost` 0.329 ms a frame; AI-vs-AI 720 s seed 1000: 68 defence positions, 70 roof-gun fog rounds, recon fire orders 0-1.
 
 *From the World notes (Fight does not reach its target on today's maps. Six among cover against eight over open g…):*
 

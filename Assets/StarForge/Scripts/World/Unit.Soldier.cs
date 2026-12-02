@@ -237,6 +237,7 @@ namespace StarForge.World
 
         void Think()
         {
+            BraceNote();   // Unit.Brace
             if (diving)
             {
                 if (Dist(coverAt) < 1.1f || world.time >= coverBy) EndDive();
@@ -312,6 +313,7 @@ namespace StarForge.World
 
             if (threat == null || threat.def.flying)
             {
+                if (BraceTick()) return;   // Unit.Brace: a defence position, or keeping one
                 // Nothing to shoot at; a moment to be sure, then up.
                 if (world.time - lastFiredAtT > 3f)
                 {

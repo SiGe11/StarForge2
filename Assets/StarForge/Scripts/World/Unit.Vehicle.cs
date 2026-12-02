@@ -193,6 +193,7 @@ namespace StarForge.World
             }
             // On a plain Move a tank engages nothing (the old rule), its machine gun neither.
             if (order == Order.Move && !hurry) return;
+            if (GunFogFire(now)) return;   // Unit.FogFire: at the man it lost, for a moment
             if (!Live(tankGunTarget) || now < tankGunReadyAt) return;
             if (!world.Sees(team, tankGunTarget)) { tankGunTarget = null; return; }
             tankGunReadyAt = (now - tankGunReadyAt < 0.1f ? tankGunReadyAt : now) + TacticalRules.TankGunCooldown;

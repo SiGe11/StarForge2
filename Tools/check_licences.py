@@ -273,6 +273,8 @@ OWN = [
           'SF_SWIFT.fbx', 'SF_THUMPER.fbx', 'SF_TREE_DEAD.fbx', 'SF_TREE_DEAD_LOD1.fbx', 'SF_TROOPER.fbx',
           'SF_VESPER_HOUSE.fbx', 'SF_WALL_LOW.fbx', 'SF_WALL_SHORT.fbx', 'SF_WORKER.fbx', 'SF_WORKSHOP.fbx', 'SF_WORKSHOP_CHUNKS.fbx',
           'SF_WRECK.fbx'),
+    # The tanks' roof machine gun (Tools/blender/build_roofgun.py), loaded at run time by View/RoofGun.cs
+    'Assets/StarForge/Resources/SF_ROOFGUN.fbx',
     # Generated textures (THIRD-PARTY.md: Generated textures; armor.png's alpha: Battle marks)
     *_own(T, 'armor.png', 'armor_n.png', 'flames.png', 'foliage_broad.png', 'foliage_needle.png', 'smoke_puffs.png'),
     # Made by the author with an image model (THIRD-PARTY.md: Images made with an image model, Battle marks)

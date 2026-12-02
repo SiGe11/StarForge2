@@ -718,7 +718,7 @@ namespace StarForge.World
 
         /// <summary>What the player sees of a round: a tracer that flies straight to where it was decided
         /// to end, and sparks there if something stopped it. It does nothing else.</summary>
-        void Tracer(Unit s, Vector3 from, Vector3 to, bool strikes)
+        void Tracer(Unit s, Vector3 from, Vector3 to, bool strikes, bool mg = false)
         {
             const float Speed = 260f;
             var p = projectilePool.Count > 0 ? projectilePool.Pop() : new Projectile();
@@ -728,6 +728,8 @@ namespace StarForge.World
             p.cosmetic = true;
             p.strikes = strikes;
             p.kind = 0;
+            p.mg = mg || s.def.weapon == WeaponKind.MachineGun;
+            p.from = from;
             p.pos = p.prevPos = from;
             p.aim = to;
             p.target = null;
@@ -750,7 +752,10 @@ namespace StarForge.World
             if (p.life > 0f) { p.pos += p.vel * dt; return false; }
             p.pos = p.aim;
             if (p.strikes)
-                Raise(new GameEvent { kind = GameEventKind.Impact, team = p.team, pos = p.aim, dir = p.vel.normalized, scale = 0.4f, projectileKind = 0 });
+                Raise(new GameEvent { kind = GameEventKind.Impact, team = p.team, pos = p.aim, dir = p.vel.normalized, scale = 0.4f, projectileKind = p.mg ? ProjMG : 0 });
+            // A machine gun's round that comes down in the ground kicks up its dust (FXDirector.MGImpact; no sound).
+            else if (p.mg && p.aim.y - map.HeightAt(new Vector2(p.aim.x, p.aim.z)) < 0.45f)
+                Raise(new GameEvent { kind = GameEventKind.Impact, team = p.team, pos = p.aim, dir = p.vel.normalized, scale = 0.25f, projectileKind = ProjMG });
             return true;
         }
 

@@ -167,6 +167,8 @@ namespace StarForge.World
         /// <summary>Only what the player sees of a round already decided (GameWorld.Tactical): it flies
         /// to <see cref="aim"/> and, if <see cref="strikes"/>, sparks there. Recycle clears it.</summary>
         public bool cosmetic, strikes;
+        /// <summary>A machine gun's round (its look only: FXDirector.MGTracer, MGImpact). Recycle clears it.</summary>
+        public bool mg;
         /// <summary>Under the new rules its burst can catch its own side (a shell, a grenade), and a thrown
         /// thing that has come down, waiting on its fuse. Recycle clears them.</summary>
         public bool friendly, landed;
@@ -1526,6 +1528,7 @@ namespace StarForge.World
             p.shooter = null;
             p.cosmetic = false;
             p.strikes = false;
+            p.mg = false;
             p.friendly = false;
             p.coverStopped = false;
             p.targetSheltered = false;

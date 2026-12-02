@@ -75,6 +75,10 @@ namespace StarForge.EditorTools
             StarForge.World.MechCore.LegacyBalance = false;
             GameWorld.LegacyBreakPick = false;
             StarForge.View.MechView.LegacyTrackRide = false;
+            StarForge.World.Unit.LegacyFogFire = false;   // starforge-c2's round (2026-11-25)
+            StarForge.World.Unit.LegacyBrace = false;
+            StarForge.View.FXDirector.LegacyMGLook = false;
+            StarForge.AI.Commander.LegacyReconFire = false;
             StarForge.Game.AIEvalRunner.SetAuditSwitches(0);   // the AI audit's switches (2026-11-22/23)
             StarForge.World.NightRules.Force = -1;             // the lore features' night switch (NightTrials)
             StarForge.World.NightRules.ForceDarkeningAt = -1f;

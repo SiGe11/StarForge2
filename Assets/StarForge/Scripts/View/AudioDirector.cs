@@ -362,6 +362,9 @@ namespace StarForge.View
                         default: PlayAt(e.pos, bank.rifle, e.type == UnitType.Worker ? 0.16f : 0.40f, 0.025f, rifle); break;
                     }
                     break;
+                // A machine gun's round in the dirt (FXDirector.MGImpact): dust, no ping.
+                case GameEventKind.Impact when e.projectileKind == GameWorld.ProjMG && e.scale < 0.4f:
+                    break;
                 case GameEventKind.Impact:
                     if (!Seen(e.pos)) return;
                     Heat(e.pos, e.scale > 1f ? 0.25f : 0.03f);

@@ -53,7 +53,7 @@ namespace StarForge.World
         /// order that needs him where he is (an Attack, a "Fire at ground").</summary>
         public bool MayAid =>
             !wounded && !deserted && !noMind && !hurry && aiding == null && def.bodyRadius > 0f && !inGrounds &&
-            mode == SoldierMode.Free && throwing == Thrown.None && !Fleeing && !fireAtOrdered &&
+            (mode == SoldierMode.Free || Braced) && throwing == Thrown.None && !Fleeing && !fireAtOrdered &&   // a defence position (Unit.Brace) is no fight
             suppression < GameWorld.AidSuppressionMax &&
             world.time - lastFiredAtT > GameWorld.AidQuietFor && world.time - lastDamagedT > GameWorld.AidQuietFor &&
             (order == Order.Idle || order == Order.Hold || order == Order.Move || order == Order.AttackMove) &&
