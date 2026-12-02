@@ -649,6 +649,10 @@ pause menu) shows the same text under *The opponent*.*
   from a rifleman: without the move it put 21 shells into the ridge in 45 seconds,
   every one about 9.6 m short, and never touched him; with it, three missed, it
   drove round, and the next shell landed 0.3 m from him.
+  It also fires into the fog: when it loses sight of an armed unit of yours (in a wood,
+  over a rise, lying still), up to four of its idle soldiers nearby may fire into the spot
+  where it last saw it for a few seconds, through the same "Fire at ground" order you have.
+  It never fires at a wounded man, and it learns nothing of where your unit went.
 - **It does not play the same match twice.** Each match it opens differently and
   leans its own way: more Troopers or more Maulers, an early push or a late one.
   Its attacks go for different things (your base, your production, an outlying

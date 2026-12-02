@@ -190,6 +190,7 @@ namespace StarForge.World
             // The smoke gone: he is either seen again or not there; either way no more firing blind.
             if (!fireAtOrdered && Live(blindOf) && blindOf.Untargetable) { blindFireUntil = -99f; return false; }   // struck down meanwhile
             if (!fireAtOrdered && !blindFog && !world.SmokeScreens(pos, blindAt, team)) { blindFireUntil = -99f; return false; }
+            if (!fireAtOrdered && blindFog && world.OwnSmokeBlocks(pos, blindAt, team)) { blindFireUntil = -99f; return false; }   // own smoke came down: not out of or through it
             float d = Dist(blindAt);
             if (d > def.range || d < def.minRange) return false;
             // Ducked behind a low wall his gun is under its top: only up over it (his own wall would take the rounds).

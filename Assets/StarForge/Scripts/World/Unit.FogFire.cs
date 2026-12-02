@@ -71,6 +71,7 @@ namespace StarForge.World
                 gunFogUntil = now + GunFogFor;
                 world.FogEpisodes++;
             }
+            if (now < gunFogUntil && world.OwnSmokeBlocks(pos, gunFogAt, team)) { gunFogUntil = now; return false; }
             if (now >= gunFogUntil) return false;
             if (now < tankGunReadyAt) return true;
             if (!TacticalRules.LegacyFriendlyFire && world.FriendInLane(this, gunFogAt, TacticalRules.TankGunSpread * TacticalRules.BlindSpreadMul) != null)

@@ -1277,7 +1277,8 @@ namespace StarForge.UI
             "field, it raises a new Foundry if it loses its own, and once it has lost track of everything of yours it searches the " +
             "ore fields and base sites it has looked at least lately, then the open ground. Once every Foundry of yours it has seen " +
             "is down and nothing of yours it knows of is a match for its army, it goes after what is left with whatever army it has. " +
-            "A Mauler whose shells keep landing on a ridge in front of you, or where you were a moment ago, is moved to where it can hit.\n\n" +
+            "A Mauler whose shells keep landing on a ridge in front of you, or where you were a moment ago, is moved to where it can hit. " +
+            "Lose its sight of an armed unit in a wood or over a rise and its idle soldiers nearby may fire into the spot where it last saw it (never at a wounded man).\n\n" +
             "It does not play the same match twice. Each match it opens differently and leans its own way -- more Troopers or more " +
             "Maulers, an early push or a late one. Its attacks go for different things (your base, your production, an outlying " +
             "Foundry, your Diggers), come in straight or round a flank, gather before they go in, and sometimes split to hit two " +

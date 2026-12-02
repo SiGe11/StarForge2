@@ -56,6 +56,7 @@ namespace StarForge.World
                         float t = world.time;
                         // Firing into the fog over a low wall he must be up (BlindFire refuses a ducked man there).
                         if (t < blindFireUntil && leanSide == GameWorld.RiseOver) posture = Posture.Stand;
+                        else if (Live(target) && leanSide == GameWorld.RiseOver && !hiding) RiseAndDuck();   // a target that does not fire back: up over the wall for it
                         else if (posture != Posture.Prone) posture = Posture.Crouch;
                         // Still shot at from where he cannot see: he keeps his head down.
                         if (t - lastFiredAtT >= 3f) hiding = false;
@@ -65,7 +66,7 @@ namespace StarForge.World
                 braced = false;
             }
             // A man with a target (one that does not fire back, a lane held for a friend) is at his work, not idle.
-            if (!standing || mode != SoldierMode.Free || Moving || noMind || inGrounds || world.Truce || Live(target)) return false;
+            if (!standing || mode != SoldierMode.Free || Moving || noMind || inGrounds || world.Truce || (Live(target) && Dist(target) - target.def.radius <= def.range)) return false;
             float now = world.time;
             // Not while shot at, firing, or firing at a point he lost a man at (blind fire holds him where he is).
             if (now < braceLookAt || now - lastFiredAtT < 3f || now - firedAt < 3f || now < blindFireUntil) return false;
