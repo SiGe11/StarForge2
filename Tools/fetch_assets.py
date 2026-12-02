@@ -236,7 +236,8 @@ ITCH_PACKS = {
 
 # Blender Studio's asset bundles, CC0 1.0 (each asset's own licence field in the bundle; the bundle
 # page says so too, but answers scripts with a bot check): name: (page, zip on Blender's own server).
-# The field celebrant's body (Tools/blender/build_celebrant.py) is its "Body Female - Stylized".
+# The night's still celebrant (Tools/blender/build_celebrant.py) is its "Body Female - Stylized"; the field
+# celebrants' and vigil-sister's faces and hands (Tools/blender/build_celebrant_rig.py) its "Body Female - Realistic".
 BLENDER_BUNDLES = {
     "human-base-meshes-bundle-v1.4.1": ("https://www.blender.org/download/demo/asset-bundles/human-base-meshes/",
                                         "https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip"),
