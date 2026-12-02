@@ -66,6 +66,9 @@ namespace StarForge.Game
         int rigProbe = -1;
         bool rigProbeRigid, rigProbePoses, rigProbeFollow, rigProbeFreeze;
         SoldierRigProbe rigProbeOn;
+        // -sfmechdeath [stand]: a Mech of team 0 killed in view every 45 s (MechDeathProbe); stand = no kill.
+        int mechDeath;
+        MechDeathProbe mechDeathOn;
         string galleryDir;
         bool galleryQuick;
         float start;
@@ -132,6 +135,7 @@ namespace StarForge.Game
                     else Debug.LogWarning($"[StarForge] -sflook {args[i + 1]}: not x,z[,zoom]");
                 }
                 else if (args[i] == "-sfrigprobe" && i + 1 < args.Length && int.TryParse(args[i + 1], out int rp)) rigProbe = rp;
+                else if (args[i] == "-sfmechdeath") mechDeath = i + 1 < args.Length && args[i + 1] == "stand" ? 2 : 1;
                 else if (args[i] == "-sfrigrigid") rigProbeRigid = true;
                 else if (args[i] == "-sfrigfollow") rigProbeFollow = true;
                 else if (args[i] == "-sfrigfreeze") rigProbeFreeze = true;
@@ -225,6 +229,18 @@ namespace StarForge.Game
                 holdCamera = !rigProbeFollow;
                 rigProbeOn = gameObject.AddComponent<SoldierRigProbe>();
                 rigProbeOn.Begin(MapInfo.Instance, rig, rigProbe, rigProbeRigid, rigProbePoses, rigProbeFollow, rigProbeFreeze);
+            }
+            // Each of these holds the camera somewhere else: the probe would fight it for the view.
+            if (active && mechDeath > 0 && (galleryDir != null || lookSet || vegProbe > 0f || burstPath != null || rigProbe >= 0 || rigProbePoses))
+            {
+                Debug.LogWarning("[StarForge] -sfmechdeath ignored: it does not combine with a gallery, -sflook, -sfvegprobe, -sfburst or -sfrigprobe");
+                mechDeath = 0;
+            }
+            if (active && mechDeath > 0 && rig != null && world != null)
+            {
+                holdCamera = true;
+                mechDeathOn = gameObject.AddComponent<MechDeathProbe>();
+                mechDeathOn.Begin(world, rig, mechDeath == 1, start);
             }
             if (active && vegProbe > 0f && galleryDir == null && rig != null && MapInfo.Instance != null)
             {
@@ -762,6 +778,11 @@ namespace StarForge.Game
             if (burstPath != null && !burstStarted)
                 sb.AppendLine($"burst: never started (asked for {(burstAt >= 0f ? burstAt : seconds * 0.5f):0} s after the warm-up, the run ended first)");
             if (rigProbeOn != null) sb.AppendLine(rigProbeOn.Report());
+            if (mechDeathOn != null)
+            {
+                sb.AppendLine("NOT A BENCHMARK: -sfmechdeath held the camera on its own Mech and added units; read its lines, not this report's fps");
+                sb.AppendLine(mechDeathOn.Report());
+            }
             {
                 var scatter = FindAnyObjectByType<GroundScatter>();
                 var plantsDrawn = FindAnyObjectByType<VegetationRenderer>();

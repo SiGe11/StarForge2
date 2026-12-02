@@ -56,7 +56,11 @@ namespace StarForge.View
             glares[glareCount++] = new GlareSpot { at = new Vector2(at.x, at.z), radius = radius, strength = strength, born = Time.time, full = full, until = until };
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ClearGlares() => glareCount = 0;
+        static void ClearGlares() { glareCount = 0; DrawWhileSpectating = false; }
+
+        /// <summary>The player's -sfmechdeath probe only (Game/MechDeathProbe): draw team 0's fog in a spectated
+        /// benchmark, so a death alone closes the fog as it would in a played match.</summary>
+        public static bool DrawWhileSpectating;
 
         static readonly int FogTexId = Shader.PropertyToID("_SF_FogTex");
         static readonly int ParamsId = Shader.PropertyToID("_SF_FogParams");
@@ -164,7 +168,7 @@ namespace StarForge.View
         void LateUpdate()
         {
             // A spectator is not a side in the match, so there is nothing to fog.
-            if (world == null || !world.running || !fogEnabled || StarForge.Game.MatchSettings.spectate)
+            if (world == null || !world.running || !fogEnabled || (StarForge.Game.MatchSettings.spectate && !DrawWhileSpectating))
             {
                 Shader.SetGlobalVector(ParamsId, Vector4.zero);
                 return;
