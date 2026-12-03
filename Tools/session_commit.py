@@ -23,7 +23,10 @@ Rules, per path that differs from the parent commit (HEAD, read once before anyt
 - Written (Write) or changed by Bash: whole, unless any other session claims the path (strong or
   weak), my only Bash claims are weak (a long call, one that overlapped a peer's call, or one whose
   PostToolUse never came), or the file differs from what I last wrote (Write sha). A `.meta` only my
-  Bash calls saw goes with its asset: refused while a peer claims the asset.
+  Bash calls saw goes with its asset: refused while a peer claims the asset. A file that is exactly my
+  last Write (my own weak Bash claims after it do not count) is mine whole over any weak claim; a Write
+  marked `deleted` (the Editor queue's runner records a deletion so) is my deletion over any weak claim,
+  and refused if the file is back.
 - A new or deleted file under Assets/ brings its .meta, and a new or removed folder its folder .meta,
   unless excluded or claimed by another session.
 Commit: private index -> tree -> commit object on the parent; `.cs`/`.asmdef` compiled offline
@@ -236,9 +239,17 @@ def decide(p, recs, peers, tree, take):
         return "replay", f"only my edits replayed onto the parent; the rest stays in the working tree ({who or 'no other ledger: unledgered changes'})", mine.encode("utf-8", "surrogateescape")
     how = "+".join(sorted(kinds))
     last = recs[-1]
-    wrote_this = last["tool"] == "Write" and last.get("sha") and wb is not None and hashlib.sha256(wb).hexdigest() == last["sha"]
+    # my own weak Bash claims after a Write (a call of mine that overlapped the queue runner's write of it) do not hide
+    # the Write: the sha below still proves the file is what I wrote
+    lw = next((r for r in reversed(recs) if not (r["tool"] == "Bash" and r.get("weak"))), last)
+    wrote_this = lw["tool"] == "Write" and lw.get("sha") and wb is not None and hashlib.sha256(wb).hexdigest() == lw["sha"]
     if wrote_this and not any(strong for _, strong in peers):
         return "whole", "mine: the file is exactly what I last wrote" + (f" (weak claims by {who} ignored)" if peers else ""), None
+    if lw["tool"] == "Write" and lw.get("deleted"):         # a deletion recorded as such (the Editor queue's runner)
+        if wb is not None:
+            return "refuse", "I deleted it and it is back: check `git diff -- P`, then --take", None
+        if not any(strong for _, strong in peers):
+            return "delete", "mine: I deleted it" + (f" (weak claims by {who} ignored)" if peers else ""), None
     if peers:
         return "refuse", f"{how}, and {who} claim it too: not separable, commit by hand or --take", None
     if not any(r["tool"] != "Bash" or not r.get("weak") for r in recs):
@@ -605,6 +616,29 @@ def cmd_selftest(a):
         assert r9.get("Assets/P2.cs") == "refuse" and r9.get("Assets/P2.cs.meta") == "refuse", r9
         os.makedirs(os.path.join(t, "Dir"), exist_ok=True); write("Dir/x.md", "x\n")
         assert acts(S1, take=["Dir"]).get("Dir") == "refuse"
+        # 10. a deletion recorded as a Write with deleted (the queue runner's claim) beats a peer's weak claim;
+        # a file deleted and back again is refused
+        write("Assets/Del.cs", "class Del {}\n"); write("Assets/Del.cs.meta", "guid: 7\n")
+        g("add", "Assets/Del.cs", "Assets/Del.cs.meta"); g("commit", "-q", "-m", "del base")
+        bash(S2, "long", lambda: (os.remove(os.path.join(t, "Assets/Del.cs")), os.remove(os.path.join(t, "Assets/Del.cs.meta"))), age=60)
+        with open(os.path.join(t, ".git", "sf_ledger", S1 + ".jsonl"), "a") as f:
+            for rel in ("Assets/Del.cs", "Assets/Del.cs.meta"):
+                f.write(json.dumps({"tool": "Write", "path": rel, "sha": None, "deleted": True, "via": "queue q1"}) + "\n")
+        r10 = acts(S1)
+        assert r10.get("Assets/Del.cs") == "delete" and r10.get("Assets/Del.cs.meta") == "delete", notes(S1)
+        write("Assets/Del.cs", "class Del { back }\n")
+        assert acts(S1).get("Assets/Del.cs") == "refuse", notes(S1)
+        # 11. my Write, then my own weak Bash call that saw the same file change (it overlapped the runner writing it),
+        # and a peer's weak claim: still mine while the file is what I wrote
+        write("Assets/W.cs", "class W {}\n")
+        with open(os.path.join(t, ".git", "sf_ledger", S1 + ".jsonl"), "a") as f:
+            f.write(json.dumps({"tool": "Write", "path": "Assets/W.cs", "sha": hashlib.sha256(b"class W {}\n").hexdigest()}) + "\n")
+            f.write(json.dumps({"tool": "Bash", "paths": ["Assets/W.cs"], "weak": "overlapped"}) + "\n")
+        with open(os.path.join(t, ".git", "sf_ledger", S2 + ".jsonl"), "a") as f:
+            f.write(json.dumps({"tool": "Bash", "paths": ["Assets/W.cs"], "weak": "overlapped"}) + "\n")
+        assert acts(S1, only=["Assets/W.cs"]).get("Assets/W.cs") == "whole", notes(S1)
+        write("Assets/W.cs", "class W { changed }\n")
+        assert acts(S1, only=["Assets/W.cs"]).get("Assets/W.cs") == "refuse", notes(S1)
 
         # 7. a peer's commit between plan and branch move: the guard stops mine and keeps theirs
         head = g("rev-parse", "HEAD").strip()
@@ -618,6 +652,8 @@ def cmd_selftest(a):
           "generator files with file and folder .meta; overlapping Bash windows refused for both; a stale insertion refused; "
           "--exclude .meta kept out and --take of an unledgered path; a locked shared index survived with the marker written; "
           "weak long call, subagent ignored, session id handed on" + ("; LFS pointer committed" if lfs else "; LFS skipped")
+          + "; a recorded deletion beats a weak peer claim, and a deleted file back again is refused"
+          + "; my weak Bash claim after my Write does not hide it"
           + "; a peer commit before the branch move stops it")
 
 

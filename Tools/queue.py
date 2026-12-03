@@ -1,36 +1,52 @@
 #!/usr/bin/env python3
-"""Editor job queue for the one shared StarForge Editor (phase Q1 of Art/Source/staged/PLAN_parallel_agents.md).
+"""Editor job queue for the one shared StarForge Editor (phases Q1-Q2 of Art/Source/staged/PLAN_parallel_agents.md).
 
-Sessions submit jobs made of whitelisted Tools/editor.sh steps and wait on ONE background `await`. One runner
-(a plain loop, no LLM) runs the jobs one at a time and writes each result. While the runner's heartbeat is live,
-.claude/hooks/editor_lock.py refuses direct Editor commands to every session (a live Temp/EDITOR_OWNER only while
-no job runs). The runner waits out Temp/QUIET, a window not owned by `queue-runner`, a play mode it did not start,
-a compile, a .cs under Assets/ written in the last 10 s, and critical memory pressure.
+Sessions submit jobs made of whitelisted Tools/editor.sh steps, optionally with staged .cs files, and wait on ONE
+background `await`. One runner (a plain loop, no LLM) runs the jobs one at a time and writes each result. `submit`
+starts a runner when none is up (detached, it exits after 5 idle minutes), so nothing else has to: no orchestrator,
+no Terminal tab. .claude/hooks/editor_lock.py refuses direct Editor commands to every session that holds no window
+(Temp/EDITOR_OWNER), and to that one too while a job runs. The runner waits out Temp/QUIET, a window not owned by
+`queue-runner`, a play mode it did not start, a compile, a .cs under Assets/ written in the last 10 s, and critical
+memory pressure.
 
-  queue.py submit --label TEXT [--minutes N] -- STEP [STEP ...]
+  queue.py submit --label TEXT [--minutes N] [--stage Assets/X.cs=SRC ...] [--delete Assets/Y.cs ...] -- STEP ...
         STEP = one editor.sh command line: compile | play [here] | stop | state | refresh |
-               call StarForge.X.Y | wait StarForge.X.Y [regex] [s] | menu "StarForge/..." | eval quick|full [s]
+               call StarForge.X.Y | wait StarForge.X.Y [regex] [s] | menu "StarForge/..." | eval quick|full|quick-unpinned [s]
         e.g. queue.py submit --label "pause speed" --minutes 3 -- play \
                "call StarForge.EditorTools.BugTrials.PauseSpeed" stop
+        --stage copies SRC (a .cs written outside Assets/) into the job at once and remembers the sha of the
+        Assets/ file it replaces (none for a new one); --delete names a .cs to remove. Both are compiled offline
+        at submit (Tools/offline_compile.py: a job that does not build is refused without Editor time). When the
+        job's turn comes the runner checks each target is still what it was (else exit 66, "rebase"), compiles
+        offline again against the tree as it is then (67), writes the files, compiles in the Editor (a failure
+        puts the old files back and compiles again: nothing broken stays in Assets/) and records them in the
+        session's ledger (.git/sf_ledger), so `session_commit.py` commits them as that session's. Then the steps.
+  queue.py window --minutes N [--label TEXT]   a turn at the Editor for what steps cannot say (a non-StarForge
+                                    call, a script eval that plays): await returns 0 once Temp/EDITOR_OWNER names
+                                    this session; drive editor.sh directly, then `queue.py release`
   queue.py await ID [--timeout S]   run it with run_in_background: blocks until the job's result, prints it with
                                     the log's tail and the files that changed while it ran, exits with the
                                     job's code: a failing step's own, or 64 refused by the runner, 65 left
-                                    statics dirty, 70 runner error, 75 the runner died mid-job, 130 cancelled
-                                    or runner stopped, 142 over its time budget; await's own: 124 timed out
-                                    (await again), 3 unknown job
-  queue.py status | cancel ID | stats [--day YYYY-MM-DD]
-  queue.py runner [--max-jobs N] [--idle-exit S]    the loop, normally in a Terminal tab (closing the tab or
+                                    statics dirty, 66 a staged file's target changed since (rebase), 67 the
+                                    staged files no longer compile, 70 runner error, 75 the runner died mid-job,
+                                    130 cancelled or runner stopped, 142 over its time budget; await's own: 124
+                                    timed out (await again), 3 unknown job
+  queue.py status | cancel ID | stats [--day YYYY-MM-DD] | release
+  queue.py own SID MINUTES [LABEL]  Tools/lock.sh own: sets Temp/EDITOR_OWNER unless another session's is live
+  queue.py runner [--max-jobs N] [--idle-exit S]    the loop by hand, e.g. in a Terminal tab (closing the tab or
                                     Ctrl-C ends the running step and the play mode it started)
   queue.py selftest                 a fake Editor in a temp project: touches nothing real
 
-The session id comes from $SF_SESSION (set by .claude/hooks/session_ledger.py), never from an argument. Steps are
-whitelisted, and the runner checks every job file again before running it (anything can write a file there),
-because it executes other sessions' input with the user's rights: a free shell, `call` or `menu` would be
-permission laundering. A job file's `session` field is NOT authenticated: nothing may trust it for more than
-reports and cancel rights (Q2's ledger claims need a better proof).
-Files: .git/sf_queue/ (pending/<id>.json, running.json, results/<id>.json + .log, cancel/<id>, bad/, log.tsv,
-RUNNER heartbeat 'pid epoch', WAITING = why the next job has not started). In .git because Unity deletes Temp/ on
-quit (the session ledger lives there for the same reason). Mac-only dev tooling."""
+The session id is taken as Tools/session_commit.py takes it ($SF_SESSION from .claude/hooks/session_ledger.py,
+else the ledger's map of the Claude process above), never from an argument, so the runner's ledger claims land
+where that session's commit looks. It is not a proof: every session runs as the same user and can write any
+file, a ledger or a job file included, so the queue guards against mistakes, not against a hostile session.
+Steps are whitelisted and staged targets are Assets/**/*.cs only, and the runner checks every job file again
+before running it (anything can write a file there), because it executes other sessions' input with the user's
+rights: a free shell, `call` or `menu` would be permission laundering.
+Files: .git/sf_queue/ (pending/<id>.json, staged/<id>/, running.json, results/<id>.json + .log, cancel/<id>, bad/,
+log.tsv, runner.log, RUNNER heartbeat 'pid epoch', WAITING = why the next job has not started). In .git because
+Unity deletes Temp/ on quit (the session ledger lives there for the same reason). Mac-only dev tooling."""
 import argparse, fcntl, glob, hashlib, json, math, os, re, shlex, shutil, signal, subprocess, sys, tempfile, threading, time
 import traceback
 
@@ -40,7 +56,15 @@ PROJ = os.environ.get("SF_QUEUE_PROJECT") or REPO          # selftest: a temp pr
 TEMP = os.path.join(PROJ, "Temp")
 INBOX = os.path.join(TEMP, "AgentInbox")
 QDIR = os.path.join(PROJ, ".git", "sf_queue")               # the hook reads the same path
-PENDING, RESULTS, CANCEL, BAD = (os.path.join(QDIR, d) for d in ("pending", "results", "cancel", "bad"))
+PENDING, RESULTS, CANCEL, BAD, STAGED = (os.path.join(QDIR, d) for d in ("pending", "results", "cancel", "bad", "staged"))
+LEDGER = os.path.join(PROJ, ".git", "sf_ledger")              # .claude/hooks/session_ledger.py's
+RUNNER_LOG = os.path.join(QDIR, "runner.log")
+OWNER_LOCK = os.path.join(QDIR, "owner.lock")                 # flock: Temp/EDITOR_OWNER is set compare-and-swap
+OFFLINE = (shlex.split(os.environ["SF_QUEUE_OFFLINE"]) if os.environ.get("SF_QUEUE_OFFLINE")
+           else [sys.executable, os.path.join(TOOLS, "offline_compile.py")])
+IDLE_EXIT = float(os.environ.get("SF_QUEUE_IDLE_EXIT") or 300)   # a runner `submit` starts exits after this idle
+STAGE_MAX = 1 << 20     # bytes per staged file
+WINDOW = (1.0, 240.0)   # minutes a window job may ask for
 RUNNING = os.path.join(QDIR, "running.json")
 HEARTBEAT = os.path.join(QDIR, "RUNNER")
 WAITING = os.path.join(QDIR, "WAITING")
@@ -52,9 +76,9 @@ HB_FRESH = 10.0     # the hook's threshold too
 RECENT = 120.0      # a dead runner's job this fresh still owns the play mode it left on
 TAIL = 60           # log lines `await` prints
 KEEP = 86400        # results older than this are cleaned at runner start
-MIN_MINUTES = {"full": 40.0, "quick": 10.0}   # eval runs 27-35 / 5-6 min; the budget is twice the estimate
+MIN_MINUTES = {"full": 40.0, "quick": 10.0, "quick-unpinned": 10.0}   # eval runs 27-35 / 5-6 min; the budget is twice the estimate
 MINUTES = (0.5, 600.0)  # an estimate outside is refused (inf crashed the runner: communicate(timeout=inf))
-REFUSED, DIRTY, CRASH, DIED, STOPPED, OVER = 64, 65, 70, 75, 130, 142   # result codes the runner writes
+REFUSED, DIRTY, STALE, BROKEN, CRASH, DIED, STOPPED, OVER = 64, 65, 66, 67, 70, 75, 130, 142   # result codes the runner writes
 GIT = ["git", "-c", "filter.lfs.process=", "-c", "filter.lfs.clean=cat", "-c", "filter.lfs.required=false",
        "--no-optional-locks"]
 
@@ -72,7 +96,7 @@ def short(sid):
 
 
 def ensure():
-    for d in (PENDING, RESULTS, CANCEL, BAD):
+    for d in (PENDING, RESULTS, CANCEL, BAD, STAGED):
         os.makedirs(d, exist_ok=True)
 
 
@@ -81,6 +105,19 @@ def write_json(path, obj):
     with open(tmp, "w") as f:
         json.dump(obj, f, indent=1)
     os.replace(tmp, path)   # readers never see half a file
+
+
+def applied(files, dels):
+    return ", ".join(([f"applied {len(files)} staged file(s)"] if files else []) + ([f"deleted {len(dels)}"] if dels else []))
+
+
+def put(path, data):
+    """Write bytes atomically under a name Unity skips (hidden, ending in ~): the Editor never imports half a file."""
+    d, n = os.path.split(path)
+    tmp = os.path.join(d, f".{n}.{os.getpid()}.sfq~")
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
 
 
 def read_json(path):
@@ -100,7 +137,46 @@ def remove(path):
 
 
 def session():
-    return os.environ.get("SF_SESSION") or "user"   # a Terminal tab has no ledger hook
+    """As Tools/session_commit.py's session_id(): $SF_SESSION, else the ledger's map of the Claude process above
+    this one (a session whose SessionStart hook did not run), else 'user' (a Terminal tab)."""
+    if os.environ.get("SF_SESSION"):
+        return os.environ["SF_SESSION"]
+    try:
+        out = subprocess.run(["ps", "-A", "-o", "pid=,ppid=,lstart=,comm="], capture_output=True, text=True,
+                             timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return "user"
+    procs = {}
+    for line in out.splitlines():
+        f = line.split(None, 7)
+        if len(f) == 8 and f[0].isdigit() and f[1].isdigit():
+            procs[int(f[0])] = (int(f[1]), " ".join(f[2:7]), f[7])
+    pid = os.getpid()
+    for _ in range(12):
+        if pid not in procs:
+            break
+        ppid, start, comm = procs[pid]
+        if "claude" in comm.lower():
+            try:
+                sid, _, recorded = open(os.path.join(LEDGER, "pid", str(pid))).read().partition("\n")
+                if recorded.strip() in ("", start) and sid.strip():
+                    return sid.strip()
+            except OSError:
+                pass
+            break
+        pid = ppid
+    return "user"
+
+
+def sha_of(path):
+    """sha256 of a file's bytes, or None when there is no such file."""
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except IsADirectoryError:
+        return "(a folder)"
 
 
 def heartbeat():
@@ -127,7 +203,7 @@ def runner_live():
 METHOD = re.compile(r"StarForge(\.[A-Za-z_]\w*)+")
 NUM = re.compile(r"\d+(\.\d+)?")
 STEP_HELP = ("compile, play [here], stop, state, refresh, call/wait StarForge.*, "
-             "menu \"StarForge/...\", eval quick|full [s]")
+             "menu \"StarForge/...\", eval quick|full|quick-unpinned [s]")
 
 
 def check_step(step):
@@ -147,7 +223,7 @@ def check_step(step):
         "call": len(rest) == 1 and bool(METHOD.fullmatch(rest[0])),
         "wait": 1 <= len(rest) <= 3 and bool(METHOD.fullmatch(rest[0])) and (len(rest) < 3 or bool(NUM.fullmatch(rest[2]))),
         "menu": len(rest) == 1 and rest[0].startswith("StarForge/") and ".." not in rest[0],
-        "eval": 1 <= len(rest) <= 2 and rest[0] in ("quick", "full") and (len(rest) < 2 or bool(NUM.fullmatch(rest[1]))),
+        "eval": 1 <= len(rest) <= 2 and rest[0] in MIN_MINUTES and (len(rest) < 2 or bool(NUM.fullmatch(rest[1]))),
     }
     if c not in ok:
         return None, f"'{c}' is not a step the queue runs ({STEP_HELP})"
@@ -155,7 +231,7 @@ def check_step(step):
         return None, f"step {step!r}: wrong arguments ({STEP_HELP})"
     if (c == "menu" and rest[0].startswith("StarForge/Evaluate AI")) or (c == "call" and ".AIEvalMenu." in rest[0]):
         # the menu returns at once and the run goes on in play mode: the runner would stop it at the job's end
-        return None, f"step {step!r}: an evaluation is the step `eval quick|full` (it waits for the report)"
+        return None, f"step {step!r}: an evaluation is the step `eval quick|full|quick-unpinned` (it waits for the report)"
     return a, None
 
 
@@ -195,17 +271,111 @@ def _job_problem(j, name):
             return f"missing or bad '{k}'"
     if not JOB_ID.fullmatch(j["id"]) or (name and j["id"] != name):
         return "bad job id"
+    if not SESSION_ID.fullmatch(j["session"]):
+        return "bad session id"     # it names a ledger file: no '/', no '..'
     if minutes_problem(j["minutes"]):
         return minutes_problem(j["minutes"])
     if finite(j["submitted"]) is None:
         return "bad 'submitted'"
-    if not j["steps"]:
+    files, dels = j.get("files", []), j.get("delete", [])
+    if not isinstance(files, list) or not isinstance(dels, list):
+        return "bad 'files' or 'delete'"
+    seen = set()
+    for f, gone in [(f, False) for f in files] + [(d, True) for d in dels]:
+        if not isinstance(f, dict) or not isinstance(f.get("dest"), str):
+            return "bad staged file entry"
+        if not gone and not (isinstance(f.get("sha"), str) and (f.get("base") is None or isinstance(f.get("base"), str))):
+            return f"bad staged file entry for {f['dest']!r}"
+        if gone and not isinstance(f.get("base"), str):
+            return f"bad delete entry for {f['dest']!r}"
+        p = target_problem(f["dest"])     # a target gone or come since submit is the apply's "rebase" (66)
+        if p:
+            return p
+        if f["dest"] in seen:
+            return f"{f['dest']!r} is named twice"
+        seen.add(f["dest"])
+    if "window" in j:
+        w = finite(j["window"])
+        if w is None or not WINDOW[0] <= w <= WINDOW[1]:
+            return f"a window is {WINDOW[0]:g}-{WINDOW[1]:g} minutes"
+        if j["steps"] or files or dels:
+            return "a window job has no steps and no staged files"
+        return None
+    if not j["steps"] and not files and not dels:
         return "no steps"
     for s in j["steps"]:
         _, err = check_step(s)
         if err:
             return err
     return None
+
+
+SESSION_ID = re.compile(r"[A-Za-z0-9][\w.-]{0,63}")
+
+
+def target_problem(dest, must_exist=False):
+    """Why DEST may not be a staged target, or None: a .cs under Assets/, inside the project for real (no `..`, no
+    symlink on the way, spelled as on disk: the file system ignores case, git and the ledger do not)."""
+    if not isinstance(dest, str) or not dest:
+        return "empty target"
+    parts = dest.split("/")
+    if parts[0] != "Assets" or len(parts) < 2 or any(p in ("", ".", "..") or "\0" in p or "\\" in p for p in parts):
+        return f"{dest!r}: a staged target is a path under Assets/ relative to the project"
+    if not dest.endswith(".cs") or any(p.startswith(".") or p.endswith("~") for p in parts):
+        return f"{dest!r}: only scripts Unity compiles (.cs, no hidden or ~ folder) are staged"
+    root = os.path.realpath(PROJ)
+    here = root
+    for i, p in enumerate(parts):
+        try:
+            names = os.listdir(here)
+        except OSError:
+            return f"{dest!r}: folder {'/'.join(parts[:i])} does not exist (make it, and let Unity give it a .meta, first)"
+        if p not in names:
+            if p.lower() in {n.lower() for n in names}:
+                return f"{dest!r}: spelled differently on disk ({'/'.join(parts[:i + 1])})"
+            if i < len(parts) - 1:
+                return f"{dest!r}: folder {'/'.join(parts[:i + 1])} does not exist (make it first)"
+            if must_exist:
+                return f"{dest!r}: no such file"
+        here = os.path.join(here, p)
+        if os.path.islink(here):
+            return f"{dest!r}: a symlink on the way ({'/'.join(parts[:i + 1])})"
+    if os.path.isdir(here):
+        return f"{dest!r} is a folder"
+    return None
+
+
+def cs_state():
+    """A hash of every .cs under Assets/ (path, size, mtime): did any script change between two looks?"""
+    h = hashlib.sha1()
+    for d, dirs, files in os.walk(os.path.join(PROJ, "Assets")):
+        dirs.sort()
+        for n in sorted(files):
+            if n.endswith(".cs"):
+                try:
+                    st = os.stat(os.path.join(d, n))
+                    h.update(f"{os.path.join(d, n)} {st.st_size} {st.st_mtime_ns}\n".encode("utf-8", "surrogateescape"))
+                except OSError:
+                    pass
+    return h.hexdigest()
+
+
+def offline_check(files, dels, sdir):
+    """(ok, output) of Tools/offline_compile.py with the staged copies swapped in and the deletions made."""
+    args = []
+    for i, f in enumerate(files):
+        there = os.path.exists(os.path.join(PROJ, f["dest"]))
+        args += ["--use" if there else "--add", f"{f['dest']}={os.path.join(sdir, f'{i}.cs')}"]
+    if dels:
+        patch = os.path.join(sdir, "delete.py")
+        with open(patch, "w") as fh:
+            fh.write(f"import os\nfor p in {[d['dest'] for d in dels]!r}:\n    os.remove(p)\n")
+        args += ["--patch", patch]
+    try:
+        p = subprocess.run(OFFLINE + args, cwd=PROJ, capture_output=True, text=True, timeout=600, errors="replace")
+    except (OSError, subprocess.SubprocessError) as e:
+        return False, f"offline compile did not run: {e!r}"
+    return p.returncode == 0, (p.stdout + p.stderr).strip()
 
 
 def pending_jobs(quarantine=False):
@@ -230,6 +400,7 @@ def pending_jobs(quarantine=False):
                     "minutes": 0, "steps": [], "submitted": now()}
             if remove(p):
                 write_result(stub, REFUSED, f"refused by the runner: {why}", None, now())
+                shutil.rmtree(os.path.join(STAGED, stem), ignore_errors=True)
                 print(f"{hms(now())} refused job file {n}: {why}")
         else:
             try:
@@ -343,16 +514,182 @@ def cmd_submit(a):
     if minutes_problem(minutes):
         print(f"refused: {minutes_problem(minutes)}", file=sys.stderr)
         return 2
+    stage, dels = [], []
+    for it in a.stage or []:
+        dest, eq, src = it.partition("=")
+        if not eq or not src:
+            print(f"refused: --stage wants Assets/X.cs=SRC, got {it!r}", file=sys.stderr)
+            return 2
+        stage.append((os.path.normpath(dest), src))
+    dels = [os.path.normpath(d) for d in a.delete or []]
+    if not steps and not stage and not dels:
+        print("refused: nothing to do (no steps, no staged files)", file=sys.stderr)
+        return 2
+    sid = session()
+    if not SESSION_ID.fullmatch(sid):
+        print(f"refused: session id {sid!r} cannot name a ledger", file=sys.stderr)
+        return 2
     ensure()
-    jid = f"q{int(now() * 1000)}{os.getpid() % 100:02d}"
-    job = {"id": jid, "label": a.label, "session": session(), "minutes": minutes, "steps": steps, "submitted": now()}
+    jid = f"q{int(now() * 1000)}{os.getpid():06d}"   # a live pid is unique: no two submits share an id
+    job = {"id": jid, "label": a.label, "session": sid, "minutes": minutes, "steps": steps, "submitted": now()}
+    if stage or dels:
+        t, cs0 = now(), cs_state()     # before the offline compile: a script changed during it counts as changed
+        files, gone = stage_files(jid, stage, dels)
+        if files is None:
+            print(f"refused: {gone}", file=sys.stderr)
+            return 2
+        job.update(files=files, delete=gone, cs_state=cs0)
+        notes.append(f"compiled offline with the staged files: ok ({now() - t:.0f} s)")
+    return queue_job(job, notes)     # the job id stays the first word printed
+
+
+def stage_files(jid, stage, dels):
+    """Copy the staged sources into the job and compile them offline: (files, deletes) or (None, why)."""
+    sdir = os.path.join(STAGED, jid)
+    os.makedirs(sdir)
+    files, gone, seen = [], [], set()
+    try:
+        for i, (dest, src) in enumerate(stage):
+            why = target_problem(dest) or (f"{dest!r} is named twice" if dest in seen else None)
+            if why:
+                raise ValueError(why)
+            seen.add(dest)
+            try:
+                with open(src, "rb") as f:
+                    data = f.read(STAGE_MAX + 1)
+                data.decode("utf-8")
+            except OSError as e:
+                raise ValueError(f"cannot read {src}: {e.strerror or e}")
+            except UnicodeDecodeError:
+                raise ValueError(f"{src} is not UTF-8 text")
+            if len(data) > STAGE_MAX:
+                raise ValueError(f"{src} is over {STAGE_MAX >> 10} KB")
+            with open(os.path.join(sdir, f"{i}.cs"), "wb") as f:
+                f.write(data)       # the job's own copy: what was compiled is what gets applied
+            files.append({"dest": dest, "base": sha_of(os.path.join(PROJ, dest)), "sha": hashlib.sha256(data).hexdigest()})
+        for dest in dels:
+            why = target_problem(dest, must_exist=True) or (f"{dest!r} is named twice" if dest in seen else None)
+            if why:
+                raise ValueError(why)
+            seen.add(dest)
+            gone.append({"dest": dest, "base": sha_of(os.path.join(PROJ, dest))})
+        ok, out = offline_check(files, gone, sdir)
+        if not ok:
+            mine = offline_check([], [], sdir)[0]   # does the tree build without them? then the fault is theirs
+            raise ValueError("the staged files do not compile (Tools/offline_compile.py, nothing reached the Editor)"
+                             + ("" if mine else "; NOTE: the tree does not build without them either (a peer's "
+                                "file, or one written straight into Assets/): every compile fails until it is fixed")
+                             + ":\n" + out)
+    except ValueError as e:
+        shutil.rmtree(sdir, ignore_errors=True)
+        return None, str(e)
+    return files, gone
+
+
+def spawn_runner():
+    """A runner of its own session (the Bash call that submitted may end at once), exiting when idle: the queue needs
+    no orchestrator or Terminal tab. Two at once are harmless: one takes runner.lock, the other exits. pid or None."""
+    if os.environ.get("SF_QUEUE_NO_SPAWN"):
+        return None
+    env = {k: v for k, v in os.environ.items() if k != "SF_SESSION"}
+    env["PYTHONUNBUFFERED"] = "1"     # runner.log is read while it runs: a file is block-buffered otherwise
+    try:
+        try:
+            if os.path.getsize(RUNNER_LOG) > 1 << 20:
+                os.replace(RUNNER_LOG, RUNNER_LOG + ".1")
+        except OSError:
+            pass
+        with open(RUNNER_LOG, "a") as log:
+            p = subprocess.Popen([sys.executable, os.path.abspath(__file__), "runner", "--idle-exit", f"{IDLE_EXIT:g}",
+                                  "--wait-lock", "15"], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                 cwd=REPO, env=env, start_new_session=True, close_fds=True)
+        return p.pid
+    except OSError:
+        return None
+
+
+def queue_job(job, notes=()):
+    jid = job["id"]
     write_json(os.path.join(PENDING, jid + ".json"), job)
     ahead = len(pending_jobs()) - 1 + (1 if read_json(RUNNING) else 0)
-    tail = "" if runner_live() else "; no runner is up, so it waits until one starts (python3 Tools/queue.py runner)"
+    # the job is written before the runner is looked at: a runner leaving idle looks at pending/ after it stops
+    # beating, so either it sees this job or this sees no beat and starts one
+    tail = ""
+    if not runner_live():
+        pid = spawn_runner()
+        tail = (f"; started a runner (pid {pid}, log .git/sf_queue/runner.log)" if pid else
+                "; no runner is up and none was started: python3 Tools/queue.py runner")
     print(f"{jid} queued, {ahead} ahead{tail}")
     for n in notes:
         print(n)
     print(f"wait with: python3 Tools/queue.py await {jid}   (run_in_background)")
+    return 0
+
+
+def cmd_window(a):
+    w = finite(a.minutes)
+    if w is None or not WINDOW[0] <= w <= WINDOW[1]:
+        print(f"refused: a window is {WINDOW[0]:g}-{WINDOW[1]:g} minutes", file=sys.stderr)
+        return 2
+    sid = session()
+    if not SESSION_ID.fullmatch(sid) or sid == "user":
+        print("refused: a window is for a Claude session (no session id here: the user needs none)", file=sys.stderr)
+        return 2
+    ensure()
+    jid = f"q{int(now() * 1000)}{os.getpid():06d}"   # a live pid is unique: no two submits share an id
+    job = {"id": jid, "label": a.label or f"window {w:g} min", "session": sid, "minutes": w, "steps": [],
+           "window": w, "submitted": now()}
+    return queue_job(job, [f"when await returns 0 the Editor is this session's for {w:g} min: drive Tools/editor.sh "
+                           f"directly, renew with `Tools/lock.sh own $SF_SESSION <min>`, end it with `queue.py release`"])
+
+
+def own(sid, minutes, label=""):
+    """Temp/EDITOR_OWNER := sid, unless another session's window is live (compare-and-swap under a flock, so two
+    sessions or a session and the runner cannot both take it): (True, expiry) or (False, the holder's fields)."""
+    ensure()
+    os.makedirs(TEMP, exist_ok=True)
+    with open(OWNER_LOCK, "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        cur = lock_live("EDITOR_OWNER")
+        if cur and cur[0] != sid:
+            return False, cur
+        exp = int(now() + minutes * 60)
+        tmp = os.path.join(TEMP, f".EDITOR_OWNER.{os.getpid()}")
+        with open(tmp, "w") as f:
+            f.write(f"{sid} {exp} {label}".rstrip() + "\n")
+        os.replace(tmp, os.path.join(TEMP, "EDITOR_OWNER"))
+        return True, exp
+
+
+def cmd_own(a):
+    m = finite(a.minutes)
+    if not SESSION_ID.fullmatch(a.sid) or m is None or not 0 < m <= 240:
+        print("usage: queue.py own <session_id> <minutes 0-240> [label]", file=sys.stderr)
+        return 2
+    ok, info = own(a.sid, m, " ".join(a.label))
+    if not ok:
+        exp = int(info[1]) if len(info) > 1 and info[1].isdigit() else None
+        print(f"refused: session {info[0]} holds the Editor window" + (f" until {hms(exp)}" if exp else "")
+              + f" ({' '.join(info[2:]) or 'no label'}); wait, or ask it to `queue.py release`", file=sys.stderr)
+        return 1
+    print(f"EDITOR_OWNER: {a.sid} until {hms(info)}")
+    return 0
+
+
+def cmd_release(a):
+    sid = session()
+    with open(OWNER_LOCK if os.path.isdir(QDIR) else os.devnull, "a") as lk:
+        if os.path.isdir(QDIR):
+            fcntl.flock(lk, fcntl.LOCK_EX)
+        cur = lock_live("EDITOR_OWNER")
+        if not cur:
+            print("no live window")
+            return 0
+        if cur[0] != sid:
+            print(f"refused: the window is session {short(cur[0])}'s, not this one's ({short(sid)})", file=sys.stderr)
+            return 1
+        remove(os.path.join(TEMP, "EDITOR_OWNER"))
+    print("window released")
     return 0
 
 
@@ -361,8 +698,18 @@ def cmd_await(a):
         print(f"await: '{a.id}' is not a job id (q followed by digits)")
         return 2
     jid, t0, res = a.id, now(), os.path.join(RESULTS, a.id + ".json")
-    misses, down_since = 0, None
+    misses, down_since, idle_since, spawned = 0, None, None, 0.0
     while True:
+        # a job waiting with no runner (stopped by hand, crashed, left by --max-jobs) starts one: nothing strands
+        if os.path.exists(os.path.join(PENDING, jid + ".json")) and not runner_live():
+            idle_since = idle_since or now()
+            if now() - idle_since > 10 and now() - spawned > 60:
+                spawned = now()
+                pid = spawn_runner()
+                if pid:
+                    print(f"await: {jid} was waiting with no runner up: started one (pid {pid})")
+        else:
+            idle_since = None
         r = read_json(res)
         if r:
             try:
@@ -399,7 +746,14 @@ def cmd_await(a):
         else:
             misses = 0
         if a.timeout and now() - t0 > a.timeout:
-            print(f"await: {jid} not finished after {a.timeout:.0f} s ({'running' if running else 'waiting'}; await again to keep waiting)")
+            why = ""
+            if not running:
+                try:
+                    why = (": runner waiting on " + open(WAITING).read().strip()) if runner_live() else ": no runner is up"
+                except OSError:
+                    pass
+            print(f"await: {jid} not finished after {a.timeout:.0f} s ({'running' if running else 'waiting'}{why}; "
+                  f"await again to keep waiting)")
             return 124
         time.sleep(1)
 
@@ -416,18 +770,25 @@ def cmd_status(a):
             print(f"runner waiting: {why}")
     except OSError:
         pass
+    o = lock_live("EDITOR_OWNER")
+    if o:
+        exp = int(o[1]) if len(o) > 1 and o[1].isdigit() else None
+        print(f"window: session {short(o[0])}" + (f" until {hms(exp)}" if exp else "") + (f" ({' '.join(o[2:])})" if len(o) > 2 else ""))
     r = read_json(RUNNING)
     eta = 0.0
     if isinstance(r, dict) and not job_problem(r):
         st = r.get("step")
-        i = min(st if isinstance(st, int) and not isinstance(st, bool) and st >= 0 else 0, len(r["steps"]) - 1)
+        st = st if isinstance(st, int) and not isinstance(st, bool) else 0
         el = now() - (finite(r.get("started")) or now())
         eta += max(0.0, r["minutes"] * 60 - el)
-        print(f"running: {r['id']} '{r['label']}' ({short(r['session'])}) step {i + 1}/{len(r['steps'])} `{r['steps'][i]}`, "
-              f"{el:.0f} s in, est {r['minutes']:.0f} min")
+        what = ("applying its staged files" if st < 0 or not r["steps"] else
+                f"step {min(st, len(r['steps']) - 1) + 1}/{len(r['steps'])} `{r['steps'][min(st, len(r['steps']) - 1)]}`")
+        print(f"running: {r['id']} '{r['label']}' ({short(r['session'])}) {what}, {el:.0f} s in, est {r['minutes']:.0f} min")
     jobs = pending_jobs()
     for j in jobs:
-        print(f"waiting: {j['id']} '{j['label']}' ({short(j['session'])}) est {j['minutes']:.0f} min, queued "
+        kind = (f"window {j['window']:g} min" if "window" in j else f"est {j['minutes']:.0f} min"
+                + (f", {len(j.get('files', [])) + len(j.get('delete', []))} staged" if j.get("files") or j.get("delete") else ""))
+        print(f"waiting: {j['id']} '{j['label']}' ({short(j['session'])}) {kind}, queued "
               f"{now() - j['submitted']:.0f} s ago, starts in ~{eta / 60:.0f} min")
         eta += j["minutes"] * 60
     try:
@@ -455,6 +816,7 @@ def cmd_cancel(a):
         if remove(p):
             ensure()
             write_result(j, STOPPED, "cancelled before it ran", None, now())
+            shutil.rmtree(os.path.join(STAGED, a.id), ignore_errors=True)
             print(f"{a.id} cancelled")
             return 0
         # the runner took it this instant: cancel it as a running job below
@@ -569,9 +931,13 @@ def match_settings(text):
 
 
 class Runner:
-    def __init__(self, max_jobs, idle_exit):
-        self.max_jobs, self.idle_exit = max_jobs, idle_exit
+    def __init__(self, max_jobs, idle_exit, wait_lock=0.0):
+        self.max_jobs, self.idle_exit, self.wait_lock = max_jobs, idle_exit, wait_lock
         self.stopping = threading.Event()
+        self.beater = None
+        self.left = False           # idle exit done: HEARTBEAT and WAITING may be a successor's now
+        self.marking, self.mark_t0, self.mark_beat = None, 0.0, 0.0
+        self.mark_lock = threading.Lock()
 
     def ed(self, argv, timeout, on_start=None):
         """One editor.sh command: (exit code, output); OVER when it ran out of time. Any way out but its own end
@@ -619,14 +985,19 @@ class Runner:
 
     @staticmethod
     def kill_orphan(pgid):
-        """A step a hard-killed runner left (its own session outlives the runner): end its group if the leader is
-        still an Editor command (a pid reused since is someone else's). True when one was ended."""
+        """A step a hard-killed runner left (its own session outlives the runner): end its process group if a member
+        is still an Editor command, the leader or not (a leader gone before its children leaves them in the group;
+        a group id is not reused while any member lives, and an Editor command in it says it is still ours).
+        True when one was ended."""
         try:
-            cmd = subprocess.run(["ps", "-o", "command=", "-p", str(pgid)], capture_output=True, text=True,
+            out = subprocess.run(["ps", "-A", "-o", "pid=,pgid=,command="], capture_output=True, text=True,
                                  timeout=5).stdout
         except (OSError, subprocess.SubprocessError):
             return False
-        if not cmd.strip() or os.path.basename(EDITOR[-1]) not in cmd:
+        name = os.path.basename(EDITOR[-1])
+        members = [f[2] if len(f) > 2 else "" for f in (l.split(None, 2) for l in out.splitlines())
+                   if len(f) >= 2 and f[1] == str(pgid)]
+        if not any(name in c for c in members):
             return False
         ended = False
         for sig in (signal.SIGTERM, signal.SIGKILL):
@@ -638,7 +1009,7 @@ class Runner:
             t = now()
             while now() - t < 3:
                 try:
-                    os.kill(pgid, 0)
+                    os.killpg(pgid, 0)      # any member left, not just the leader
                 except OSError:
                     break
                 time.sleep(0.1)
@@ -719,7 +1090,7 @@ class Runner:
             except (OSError, ValueError, subprocess.SubprocessError):
                 pass
         age = now() - newest_script()
-        if age < 10:
+        if age < float(os.environ.get("SF_QUEUE_SCRIPT_QUIET") or 10):
             return f"a script under Assets/ changed {age:.0f} s ago (a write may still be under way)"
         st = self.state()
         if isinstance(st, str):
@@ -750,6 +1121,10 @@ class Runner:
         head, files0 = snapshot()
         job.update(started=t0, step=0, tree=tree_id(head, files0))
         write_json(RUNNING, job)
+        gap = os.environ.get("SF_QUEUE_SELFTEST_GAP")
+        if gap == job["label"] and not os.path.exists(os.path.join(QDIR, "gap.done")):
+            open(os.path.join(QDIR, "gap.done"), "w").close()       # selftest: a window opens in the gap, once
+            own("sessGap", 0.2, "selftest gap")
         # a window granted between blocked() and running.json passed the hook as its owner's: give way to it
         o = lock_live("EDITOR_OWNER")
         if lock_live("QUIET") or (o and o[0] != "queue-runner"):
@@ -758,6 +1133,8 @@ class Runner:
         if not remove(os.path.join(PENDING, job["id"] + ".json")):
             remove(RUNNING)     # cancelled the same instant: `cancel` wrote its result
             return STOPPED
+        if "window" in job:
+            return self.grant_window(job, t0)
         caff = self.keep_awake()
         try:
             code, note = self.run_steps(job, t0)
@@ -765,11 +1142,270 @@ class Runner:
             if caff:
                 caff.terminate()
         job.pop("pgid", None)
-        job["changed"] = changed_between(files0, snapshot()[1])
+        mine = {d for f in job.get("files", []) + job.get("delete", []) for d in (f["dest"], f["dest"] + ".meta")}
+        ch = changed_between(files0, snapshot()[1])
+        job["changed"] = None if ch is None else [p for p in ch if p not in mine or not job.get("applied")]  # claimed
         write_result(job, code, note, t0, now())
         remove(RUNNING)
         remove(os.path.join(CANCEL, job["id"]))
+        shutil.rmtree(os.path.join(STAGED, job["id"]), ignore_errors=True)
         return code
+
+    def grant_window(self, job, t0):
+        """A window job's turn: Temp/EDITOR_OWNER names its session; blocked() then holds the queue until it is
+        released or runs out. None (back in the queue) when someone took the Editor this instant."""
+        ok, info = own(job["session"], job["window"], f"queue-window {job['id']}")
+        if not ok:
+            write_json(os.path.join(PENDING, job["id"] + ".json"), job)
+            remove(RUNNING)
+            return None
+        note = (f"window open until {hms(info)} ({job['window']:g} min): drive Tools/editor.sh directly, then "
+                f"`python3 Tools/queue.py release`")
+        with open(os.path.join(RESULTS, job["id"] + ".log"), "w") as log:
+            log.write(f"[queue] {job['id']} '{job['label']}' from {short(job['session'])}: {note}\n")
+        write_result(job, 0, note, t0, now())
+        remove(RUNNING)
+        return 0
+
+    # ------------------------------------------------ the ledger: whose files the runner writes
+    def mark(self, what):
+        """While the runner may write tracked files (staged files, compile, call, menu, refresh), it shows in the
+        ledger as a call in progress: a peer's Bash call meanwhile then claims what changed only weakly
+        (session_ledger.overlapped), instead of strongly taking the runner's writes as its own."""
+        with self.mark_lock:    # the beat thread refreshes the mark: never a write after unmark() removed it
+            try:
+                os.makedirs(os.path.join(LEDGER, "pre"), exist_ok=True)
+                self.marking = os.path.join(LEDGER, "pre", f"queue-runner-{os.getpid()}.json")
+                self.mark_t0 = self.mark_beat = now()
+                write_json(self.marking, {"t": now(), "cmd": f"queue runner: {what}", "m": {}})
+            except OSError:
+                self.marking = None
+
+    def unmark(self):
+        with self.mark_lock:
+            p, self.marking = self.marking, None
+            if not p:
+                return
+            try:
+                with open(os.path.join(LEDGER, "calls.jsonl"), "a") as f:
+                    f.write(json.dumps({"sid": "queue-runner", "start": self.mark_t0, "end": now()}) + "\n")
+            except OSError:
+                pass
+            remove(p)
+
+    def refresh_mark(self):
+        """overlapped() counts an open call only for 600 s after its start: a long step is shown as started anew."""
+        with self.mark_lock:
+            p = self.marking
+            if p and now() - self.mark_beat > 60:
+                self.mark_beat = now()
+                try:
+                    write_json(p, {"t": now(), "cmd": "queue runner: a long step", "m": {}})
+                except OSError:
+                    pass
+
+    def claim(self, job, log):
+        """The applied files go into the submitting session's ledger as its own writes (session_commit.py commits
+        them whole while untouched; a peer's strong claim on the same file makes it refuse, as for any Write). Also
+        the .meta Unity gave a new script, and deletions as Writes marked deleted: both beat a peer's weak claim
+        (a Bash call that overlapped the apply), which a plain Bash record would not."""
+        recs = []
+        for x in job.get("files", []):
+            recs.append({"tool": "Write", "path": x["dest"], "sha": x["sha"]})
+            meta = os.path.join(PROJ, x["dest"] + ".meta")
+            if x["base"] is None and os.path.isfile(meta):
+                recs.append({"tool": "Write", "path": x["dest"] + ".meta", "sha": sha_of(meta)})
+        for x in job.get("delete", []):
+            for d in (x["dest"], x["dest"] + ".meta"):
+                recs.append({"tool": "Write", "path": d, "sha": None, "deleted": True})
+        try:
+            os.makedirs(LEDGER, exist_ok=True)
+            with open(os.path.join(LEDGER, f"{job['session']}.jsonl"), "a", encoding="utf-8") as f:
+                for r in recs:
+                    f.write(json.dumps(dict(r, via=f"queue {job['id']}", ts=now())) + "\n")
+        except OSError as e:
+            log.write(f"[queue] warning: the ledger claim failed ({e!r}): commit them with --take\n")
+
+    class Raced(Exception):
+        """A target changed between its compare-and-swap and its write."""
+
+    # ------------------------------------------------ staged files
+    def apply(self, job, log, deadline):
+        """Compare-and-swap the staged files in, compile, claim: (code, note). Nothing broken stays in Assets/: a
+        failed Editor compile, a runner error or a stop puts the old files back."""
+        files, dels = job.get("files", []), job.get("delete", [])
+        sdir = os.path.join(STAGED, job["id"])
+        job["step"] = -1
+        write_json(RUNNING, job)
+
+        def stale(x):
+            return (f"rebase: {x['dest']} changed since it was staged (stage it again on top of the file as it is "
+                    f"now); nothing was applied")
+        for x in files + dels:          # cheap first look: no offline compile for a job that cannot apply
+            if sha_of(os.path.join(PROJ, x["dest"])) != x["base"]:
+                return STALE, stale(x)
+        datas = []
+        for i, x in enumerate(files):
+            try:
+                with open(os.path.join(sdir, f"{i}.cs"), "rb") as f:
+                    data = f.read()
+            except OSError as e:
+                return REFUSED, f"the staged copy of {x['dest']} is gone ({e.strerror or e})"
+            if hashlib.sha256(data).hexdigest() != x["sha"]:
+                return REFUSED, f"the staged copy of {x['dest']} is not what was submitted"
+            datas.append(data)
+        if cs_state() != job.get("cs_state"):
+            t = now()
+            ok, out = offline_check(files, dels, sdir)
+            log.write(f"[queue] scripts changed since submit: compiled offline again ({now() - t:.0f} s): "
+                      f"{'ok' if ok else 'FAILED'}\n" + ("" if ok else out + "\n"))
+            if not ok:
+                return BROKEN, "the staged files do not compile against the tree as it is now; nothing was applied"
+        # the compare-and-swap proper, after the offline compile (seconds a peer may write in): what is replaced is
+        # read once, checked against the sha it was staged on and kept on disk first, so a runner killed outright from
+        # here on leaves recover() the means to put it back (backup.json + old_<n>/meta_<n> in the job's folder)
+        backup = []
+        for n, x in enumerate(files + dels):
+            p, gone = os.path.join(PROJ, x["dest"]), n >= len(files)
+            try:
+                old = open(p, "rb").read() if os.path.lexists(p) else None
+                meta = open(p + ".meta", "rb").read() if (gone and os.path.exists(p + ".meta")) else None
+            except OSError:
+                return STALE, stale(x)
+            if (None if old is None else hashlib.sha256(old).hexdigest()) != x["base"]:
+                return STALE, stale(x)
+            if old is not None:
+                put(os.path.join(sdir, f"old_{n}"), old)
+            if meta is not None:
+                put(os.path.join(sdir, f"meta_{n}"), meta)
+            backup.append({"dest": x["dest"], "sha": None if gone else x["sha"], "old": old, "meta": meta,
+                           "had_meta": os.path.exists(p + ".meta"), "done": False})
+
+        def save_backup():
+            write_json(os.path.join(sdir, "backup.json"), [dict(b, old=f"old_{n}" if b["old"] is not None else None,
+                                                                 meta=f"meta_{n}" if b["meta"] is not None else None)
+                                                           for n, b in enumerate(backup)])
+        save_backup()
+
+        def start_write(n):
+            # marked before the write, saved where recover() reads it: restore() then touches only entries this job
+            # may have written (a target a peer deleted or wrote meanwhile is never "put back" over the peer)
+            backup[n]["done"] = True
+            save_backup()
+        self.mark(f"apply {job['id']}")
+        restored = False
+        try:
+            race = os.environ.get("SF_QUEUE_SELFTEST_RACE", "").split("=", 1)
+            if race[0] == job["label"] and len(race) == 2:     # selftest: a peer writes between the CAS and the put
+                open(os.path.join(PROJ, files[-1]["dest"]), "w").write(race[1])
+            for n, (x, data) in enumerate(zip(files, datas)):
+                p = os.path.join(PROJ, x["dest"])
+                if sha_of(p) != x["base"]:          # the last look, microseconds before the write
+                    raise self.Raced(x)
+                start_write(n)
+                put(p, data)
+            for n, x in enumerate(dels, len(files)):
+                p = os.path.join(PROJ, x["dest"])
+                if sha_of(p) != x["base"]:
+                    raise self.Raced(x)
+                start_write(n)
+                os.remove(p)
+                remove(p + ".meta")
+            log.write(f"[queue] {applied(files, dels)}: " + ", ".join(x["dest"] for x in files + dels)
+                      + "\n$ editor.sh compile   (runner: the staged files)\n")
+            log.flush()
+            ts = now()
+            c, out = self.ed(["compile"], min(600.0, max(60.0, deadline - now())),
+                             on_start=lambda pid: self.note_step(job, pid))
+            job.pop("pgid", None)
+            log.write(out.rstrip() + f"\n[queue] exit {c}, {now() - ts:.1f} s\n")
+            if c != 0:
+                kept, restored = self.restore(backup, log), True
+                c2, out2 = self.ed(["compile"], 600)
+                log.write(f"$ editor.sh compile   (runner: the old files back)\n{out2.rstrip()}\n[queue] exit {c2}\n")
+                return c, (f"the staged files did not compile in the Editor (exit {c}); the old files are back"
+                           + (f" except {', '.join(kept)} (changed meanwhile)" if kept else "")
+                           + f", compile after that: {'ok' if c2 == 0 else f'exit {c2}'}")
+        except self.Raced as e:
+            self.restore(backup, log)       # only what this job wrote: a raced target is left as the peer made it
+            restored = True
+            return STALE, stale(e.args[0])
+        except BaseException:
+            if not restored:
+                self.restore(backup, log)
+            raise
+        finally:
+            self.unmark()
+        remove(os.path.join(sdir, "backup.json"))   # done: nothing for recover() to put back (killed between this
+        self.claim(job, log)                        # and the claim: applied but unclaimed, shown by session_commit)
+        job["applied"] = True
+        return 0, applied(files, dels)
+
+    @staticmethod
+    def restore(backup, log):
+        """Put back what apply() replaced, only where it started a write and that write is still there (entries: dest,
+        sha of the staged copy or None for a deletion, old bytes or None for a new file, had_meta, meta bytes, done).
+        The paths it could not restore."""
+        kept = []
+        for b in backup:
+            if not b.get("done", True):
+                continue                            # never written: whatever is there now is not this job's
+            p = os.path.join(PROJ, b["dest"])
+            try:
+                if b["sha"] is not None:
+                    if sha_of(p) != b["sha"]:
+                        kept.append(b["dest"])
+                        continue
+                    if b["old"] is None:
+                        os.remove(p)
+                        if not b["had_meta"]:
+                            remove(p + ".meta")     # Unity gave the new script one meanwhile
+                    else:
+                        put(p, b["old"])
+                elif not os.path.exists(p):         # a deleted one
+                    put(p, b["old"])
+                    if b["meta"] is not None and not os.path.exists(p + ".meta"):
+                        put(p + ".meta", b["meta"])
+                else:
+                    kept.append(b["dest"])
+            except OSError as e:
+                kept.append(f"{b['dest']} ({e.strerror or e})")
+        log.write("[queue] restored the files the job replaced" + (f"; not restored: {', '.join(kept)}" if kept else "") + "\n")
+        return kept
+
+    def restore_left(self, jid):
+        """recover(): a runner killed outright mid-apply left staged files in Assets/, claimed by no one. Put back
+        what its backup.json lists, then compile so the Editor runs the tree as it is. A note, or ''."""
+        sdir = os.path.join(STAGED, jid)
+        entries = read_json(os.path.join(sdir, "backup.json"))
+        if not isinstance(entries, list):
+            return ""
+        backup = []
+        for e in entries:
+            if not (isinstance(e, dict) and not target_problem(e.get("dest")) and isinstance(e.get("had_meta"), bool)
+                    and isinstance(e.get("done"), bool) and (e.get("sha") is None or isinstance(e.get("sha"), str))):
+                return "; its backup.json is malformed: check its staged files by hand"
+            try:
+                old = open(os.path.join(sdir, e["old"]), "rb").read() if isinstance(e.get("old"), str) and "/" not in e["old"] else None
+                meta = open(os.path.join(sdir, e["meta"]), "rb").read() if isinstance(e.get("meta"), str) and "/" not in e["meta"] else None
+            except OSError:
+                return "; its backup files are gone: check its staged files by hand"
+            if e["sha"] is None and old is None:
+                return "; its backup.json is malformed: check its staged files by hand"
+            backup.append(dict(e, old=old, meta=meta))
+
+        class Sink:
+            def write(self, _):
+                pass
+        kept = self.restore(backup, Sink())
+        remove(os.path.join(sdir, "backup.json"))
+        note = f"; its staged files were put back" + (f" except {', '.join(kept)}" if kept else "")
+        o, st = lock_live("EDITOR_OWNER"), self.state()
+        if lock_live("QUIET") or (o and o[0] != "queue-runner") or not isinstance(st, dict) or st["playing"]:
+            # not now: the inbox refreshes on the change itself once the Editor is free (a play holds the reload)
+            return note + " (compile left to the Editor: it is busy or someone else's now)"
+        c, _ = self.ed(["compile"], 600)
+        return note + f" (compile after: {'ok' if c == 0 else f'exit {c}'})"
 
     def run_steps(self, job, t0):
         code, notes = 0, []
@@ -777,7 +1413,10 @@ class Runner:
             log.write(f"[queue] {job['id']} '{job['label']}' from {short(job['session'])}, tree {job['tree']}, started {hms(t0)}\n")
             before, set0 = self.check_statics(log, "before")
             deadline = t0 + max(300.0, job["minutes"] * 120.0)
-            for i, step in enumerate(job["steps"]):
+            if job.get("files") or job.get("delete"):
+                code, note = self.apply(job, log, deadline)
+                notes.append(note)
+            for i, step in enumerate(job["steps"] if code == 0 else []):
                 if os.path.exists(os.path.join(CANCEL, job["id"])):
                     code = STOPPED
                     notes.append(f"cancelled before step {i + 1}")
@@ -797,7 +1436,12 @@ class Runner:
                 log.write(f"$ editor.sh {step}\n")
                 log.flush()
                 ts = now()
-                c, out = self.ed(argv, left, on_start=lambda pid: self.note_step(job, pid))
+                if argv[0] in ("call", "wait", "menu", "compile", "refresh"):   # may write tracked files (`wait` calls
+                    self.mark(step)                                             # the trial's report; an eval writes none)
+                try:
+                    c, out = self.ed(argv, left, on_start=lambda pid: self.note_step(job, pid))
+                finally:
+                    self.unmark()
                 job.pop("pgid", None)   # ended: a pid reused later is someone else's
                 write_json(RUNNING, job)
                 log.write(out.rstrip() + f"\n[queue] exit {c}, {now() - ts:.1f} s\n")
@@ -806,7 +1450,7 @@ class Runner:
                     code = c
                     notes.append(f"step {i + 1} `{step}` " + ("over the job's time budget" if c == OVER else f"exit {c}"))
                     break
-            if os.environ.get("SF_QUEUE_SELFTEST_CRASH") == job["label"]:
+            if job["label"] in os.environ.get("SF_QUEUE_SELFTEST_CRASH", "").split(","):
                 raise RuntimeError("selftest: a runner error mid-job")
             if self.end_play(log):
                 notes.append("the runner stopped the play mode the job left on")
@@ -879,20 +1523,26 @@ class Runner:
                 note += "; a play mode it may have left on was not touched (stop it by hand if it is the job's)"
             stub = stub_from(r)
             if stub:
+                note += self.restore_left(stub["id"])
                 ended = now() - prev[1] if prev else now()     # the last beat, not this start
                 write_result(stub, DIED, note, finite(r.get("started")), ended)
                 print(f"{hms(now())} recovered {stub['id']} '{stub['label']}' (exit 75)")
                 remove(RUNNING)
             else:
                 self.quarantine_running("names no job")
-        for d in (RESULTS, CANCEL, BAD):
+        for d in (RESULTS, CANCEL, BAD, STAGED):
             for n in os.listdir(d):
                 p = os.path.join(d, n)
                 try:
-                    if now() - os.stat(p).st_mtime > KEEP:
-                        os.remove(p)
+                    if now() - os.stat(p).st_mtime > KEEP and not (d == STAGED and os.path.exists(os.path.join(PENDING, n + ".json"))):
+                        shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
                 except OSError:
                     pass
+        for p in glob.glob(os.path.join(LEDGER, "pre", "queue-runner-*.json")):    # a dead runner's open mark
+            try:
+                os.kill(int(os.path.basename(p)[13:-5]), 0)
+            except (OSError, ValueError):
+                remove(p)
 
     @staticmethod
     def quarantine_running(why):
@@ -905,13 +1555,61 @@ class Runner:
     def beat(self):
         while not self.stopping.wait(2.0):
             try:
-                self.write_beat()
-            except OSError:
                 try:
-                    ensure()
                     self.write_beat()
                 except OSError:
-                    pass
+                    ensure()
+                    self.write_beat()
+            except Exception:       # a dead beat thread makes await report every running job as 75
+                pass
+            try:
+                self.refresh_mark()
+            except Exception:
+                pass
+
+    def start_beat(self):
+        self.stopping = threading.Event()
+        self.write_beat()
+        self.beater = threading.Thread(target=self.beat, daemon=True)
+        self.beater.start()
+
+    def stop_beat(self):
+        self.stopping.set()
+        if self.beater:
+            self.beater.join(10)    # a write under way must land before the file is removed
+
+    @staticmethod
+    def take_lock(lockf, wait):
+        t = now()
+        while True:
+            try:
+                fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return True
+            except OSError:
+                if now() - t >= wait:
+                    return False
+                time.sleep(0.2)
+
+    def leave(self, lockf):
+        """Idle exit without stranding a job: stop beating and let go of the lock FIRST, then look at pending/ once
+        more. A `submit` writes its job before it looks for a beat, so either it saw this runner's beat (and this
+        look finds its job) or it saw none and started a runner (which takes the lock). True = really leaving."""
+        self.stop_beat()
+        remove(HEARTBEAT)
+        self.set_waiting(None)
+        mark = os.environ.get("SF_QUEUE_SELFTEST_LEAVING")
+        if mark and not os.path.exists(mark):
+            open(mark, "w").close()     # selftest: a submit lands in this gap
+            time.sleep(3)
+        fcntl.flock(lockf, fcntl.LOCK_UN)
+        if not pending_jobs():
+            self.left = True
+            return True
+        if not self.take_lock(lockf, 0):
+            self.left = True        # a new runner has it
+            return True
+        self.start_beat()
+        return False
 
     def write_beat(self):
         tmp = HEARTBEAT + ".tmp"
@@ -929,15 +1627,12 @@ class Runner:
     def run(self):
         ensure()
         lockf = open(os.path.join(QDIR, "runner.lock"), "w")
-        try:
-            fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
+        if not self.take_lock(lockf, self.wait_lock):     # a started runner waits out one that is just leaving
             hb = heartbeat()
-            print(f"a runner is already up{f' (pid {hb[0]})' if hb else ''}")
+            print(f"{hms(now())} a runner is already up{f' (pid {hb[0]})' if hb else ''}")
             return 1
         prev = heartbeat()          # a dead runner's last beat, read before this one overwrites it
-        self.write_beat()
-        threading.Thread(target=self.beat, daemon=True).start()
+        self.start_beat()
 
         def stop_signal(sig, frame):
             raise KeyboardInterrupt
@@ -957,8 +1652,12 @@ class Runner:
                     self.set_waiting(None)
                     last = None
                     if self.idle_exit and now() - idle_since > self.idle_exit:
-                        print(f"{hms(now())} idle for {self.idle_exit:.0f} s: runner exits")
-                        return 0
+                        if self.leave(lockf):
+                            print(f"{hms(now())} idle for {self.idle_exit:.0f} s: runner exits")
+                            return 0
+                        print(f"{hms(now())} a job came in as the runner was leaving: it stays")
+                        idle_since = now()
+                        continue
                     time.sleep(1)
                     continue
                 why = self.blocked()
@@ -1002,13 +1701,15 @@ class Runner:
             print(f"{hms(now())} runner stopped")
             return STOPPED
         finally:
-            self.stopping.set()
-            self.set_waiting(None)
-            remove(HEARTBEAT)
+            self.unmark()
+            if not self.left:       # after leave() these may be a successor's
+                self.stop_beat()
+                self.set_waiting(None)
+                remove(HEARTBEAT)
 
 
 def cmd_runner(a):
-    return Runner(a.max_jobs, a.idle_exit).run()
+    return Runner(a.max_jobs, a.idle_exit, a.wait_lock).run()
 
 
 # ---------------------------------------------------------------- selftest
@@ -1035,6 +1736,20 @@ if c == "stop":     # as the real inbox: answers at once, the play ends a moment
         setf("playing", False)
         open(os.path.join(d, "playing_until"), "w").write(str(time.time() + 1.0))
     print("ok\nleaving play mode"); sys.exit(0)
+if c == "child":    # an Editor command's child that outlives it (Fake.Orphan)
+    open(os.path.join(d, "orphan.pid"), "w").write(str(os.getpid())); time.sleep(60); sys.exit(0)
+if c == "compile":  # as Unity: imports (a .meta for a new script) even when the compile fails
+    bad = []
+    for root, dirs, files in os.walk(os.path.join(d, "Assets")):
+        for n in files:
+            p = os.path.join(root, n)
+            if n.endswith(".cs"):
+                if "SLOWCOMPILE" in open(p).read():
+                    open(os.path.join(d, "compile.pid"), "w").write(str(os.getpid())); time.sleep(60)
+                if "EDFAIL" in open(p).read(): bad.append(n)
+                if not os.path.exists(p + ".meta"): open(p + ".meta", "w").write("guid: fake\n")
+    if bad: print("error\nerror CS1234: EDFAIL in " + ", ".join(sorted(bad))); sys.exit(1)
+    print("ok\ncompiled"); sys.exit(0)
 if c == "call":
     m = a[1]
     if m.endswith("BugTrials.Statics"):
@@ -1049,11 +1764,45 @@ if c == "call":
     if m == "StarForge.Fake.Fail": print("error\nboom"); sys.exit(1)
     if m == "StarForge.Fake.Dirty": setf("dirty", True); print("ok\ndirty set"); sys.exit(0)
     if m == "StarForge.Fake.EnterPlay": setf("playing", True); print("ok\nplay entered by a call"); sys.exit(0)
+    if m == "StarForge.Fake.Orphan":
+        import subprocess
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "child"])
+        open(os.path.join(d, "leader.pid"), "w").write(str(os.getpid()))
+        time.sleep(2.5); print("ok\nleader done"); sys.exit(0)
     if m in ("StarForge.Fake.Slow", "StarForge.Fake.Long"):
         open(os.path.join(d, m.split(".")[-1].lower() + ".pid"), "w").write(str(os.getpid()))
         time.sleep(3 if m.endswith("Slow") else 60); print("ok\nslow done"); sys.exit(0)
     print("ok\n" + m + " done"); sys.exit(0)
 print("ok"); sys.exit(0)
+'''
+
+FAKE_OFFLINE = r'''
+import os, re, sys
+a, d = sys.argv[1:], os.getcwd()
+repl, dels, i = {}, [], 0
+while i < len(a):
+    if a[i] in ("--use", "--add"):
+        dst, src = a[i + 1].split("=", 1); repl[dst] = open(src).read(); i += 2
+    elif a[i] == "--patch":
+        dels += re.findall(r"'([^']+)'", open(a[i + 1]).read()); i += 2
+    else:
+        i += 1
+bad = sorted(k for k, v in repl.items() if "BROKEN" in v)
+for root, dirs, files in os.walk(os.path.join(d, "Assets")):
+    for n in files:
+        p = os.path.relpath(os.path.join(root, n), d)
+        if n.endswith(".cs") and p not in repl and p not in dels and "BROKEN" in open(os.path.join(root, n)).read():
+            bad.append(p)
+with open(os.path.join(d, "offline.log"), "a") as f:
+    f.write(" ".join(a) + "\n")
+trig = os.path.join(d, "offline.edit")
+if os.path.exists(trig):    # a peer writes while this compile runs (once)
+    rel, body = open(trig).read().split("\n", 1)
+    os.remove(trig)
+    open(os.path.join(d, rel), "w").write(body)
+if bad:
+    print("Assembly-CSharp: FAILED, 1 error(s)\n  " + bad[0] + "(1,1): error CS0001: BROKEN"); sys.exit(1)
+print("Assembly-CSharp: ok, 0 error(s)"); sys.exit(0)
 '''
 
 
@@ -1076,19 +1825,27 @@ def cmd_selftest(a):
     subprocess.run(g + ["commit", "-qm", "base"], check=True)
     fake = os.path.join(tmp, "fake_editor.py")
     open(fake, "w").write(FAKE_EDITOR)
-    env = dict(os.environ, SF_QUEUE_PROJECT=tmp, FAKE_DIR=tmp, SF_QUEUE_NO_RAM_GUARD="1", SF_QUEUE_NO_CAFFEINATE="1",
-               SF_QUEUE_SELFTEST_CRASH="X",
-               SF_QUEUE_EDITOR=f"{shlex.quote(sys.executable)} {shlex.quote(fake)}")
+    fake_off = os.path.join(tmp, "fake_offline.py")
+    open(fake_off, "w").write(FAKE_OFFLINE)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SF_")}
+    env.update(SF_QUEUE_PROJECT=tmp, FAKE_DIR=tmp, SF_QUEUE_NO_RAM_GUARD="1", SF_QUEUE_NO_CAFFEINATE="1",
+               SF_QUEUE_SELFTEST_CRASH="X", SF_QUEUE_NO_SPAWN="1", SF_QUEUE_IDLE_EXIT="3", SF_QUEUE_SCRIPT_QUIET="1",
+               SF_QUEUE_EDITOR=f"{shlex.quote(sys.executable)} {shlex.quote(fake)}",
+               SF_QUEUE_OFFLINE=f"{shlex.quote(sys.executable)} {shlex.quote(fake_off)}")
     me = [sys.executable, os.path.abspath(__file__)]
     qd = os.path.join(tmp, ".git", "sf_queue")
+    ledger = os.path.join(tmp, ".git", "sf_ledger")
     procs = []
 
-    def q(*args, sid="sessA", timeout=120):
-        p = subprocess.run(me + list(args), env=dict(env, SF_SESSION=sid), capture_output=True, text=True, timeout=timeout)
+    def q(*args, sid="sessA", timeout=120, **extra):
+        e = dict(env, SF_SESSION=sid, **extra)
+        for k in [k for k, v in extra.items() if v is None]:
+            e.pop(k)
+        p = subprocess.run(me + list(args), env=e, capture_output=True, text=True, timeout=timeout)
         return p.returncode, p.stdout + p.stderr
 
-    def runner(*args):
-        p = subprocess.Popen(me + ["runner", *args], env=dict(env, SF_SESSION="runner"), stdout=subprocess.PIPE,
+    def runner(*args, **extra):
+        p = subprocess.Popen(me + ["runner", *args], env=dict(env, SF_SESSION="runner", **extra), stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, text=True)
         procs.append(p)
         return p
@@ -1110,10 +1867,52 @@ def cmd_selftest(a):
 
     hook = os.path.join(REPO, ".claude", "hooks", "editor_lock.py")
 
-    def hook_says(cmd, sid):
-        ev = json.dumps({"session_id": sid, "tool_name": "Bash", "tool_input": {"command": cmd}})
+    def hook_says(cmd, sid, tool="Bash", ti=None):
+        ev = json.dumps({"session_id": sid, "tool_name": tool, "tool_input": ti if ti is not None else {"command": cmd}})
         return subprocess.run([sys.executable, hook], input=ev, env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp),
                               capture_output=True, text=True, timeout=10).returncode
+
+    ledger_hook = os.path.join(REPO, ".claude", "hooks", "session_ledger.py")
+
+    def peer_bash(sid, uid, fn):
+        """A peer session's Bash call as the ledger hook sees it: Pre, the call's effect, Post."""
+        for name in ("PreToolUse", "PostToolUse"):
+            if name == "PostToolUse":
+                fn()
+            ev = json.dumps({"session_id": sid, "hook_event_name": name, "tool_name": "Bash", "tool_use_id": uid,
+                             "tool_input": {"command": "peer call"}})
+            subprocess.run([sys.executable, ledger_hook], input=ev, env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp),
+                           capture_output=True, text=True, timeout=30)
+
+    def ledger_recs(sid):
+        try:
+            return [json.loads(l) for l in open(os.path.join(ledger, sid + ".jsonl"))]
+        except OSError:
+            return []
+
+    def write(rel, text):
+        p = os.path.join(tmp, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as f:
+            f.write(text)
+        return p
+
+    def read(rel):
+        try:
+            return open(os.path.join(tmp, rel)).read()
+        except OSError:
+            return None
+
+    def res(jid):
+        return read_json(os.path.join(qd, "results", jid + ".json")) or {}
+
+    def spawned_pids():
+        hb = None
+        try:
+            hb = int(open(os.path.join(qd, "RUNNER")).read().split()[0])
+        except (OSError, ValueError, IndexError):
+            pass
+        return [hb] if hb else []
 
     def owner(sid):
         os.makedirs(os.path.join(tmp, "Temp"), exist_ok=True)
@@ -1150,6 +1949,9 @@ def cmd_selftest(a):
         check(q("await", "../x")[0] == 2 and q("cancel", "../x")[0] == 2, "await/cancel refuse a path as a job id")
         c, out = q("submit", "--label", "ev", "--", "eval full")
         check("raised to 40 min" in out, "eval full gets a 40 min estimate")
+        q("cancel", out.split()[0])
+        c, out = q("submit", "--label", "ev", "--minutes", "1", "--", "eval quick-unpinned")
+        check(c == 0 and "raised to 10 min" in out, "eval quick-unpinned is a step (the step pin's A/B), 10 min at least")
         q("cancel", out.split()[0])
         ids = {"A": submit("A", "sessA", "play", "call StarForge.Fake.Slow", "wait StarForge.Fake.Report", "stop"),
                "B": submit("B", "sessB", "call StarForge.Fake.Fail"),
@@ -1236,13 +2038,14 @@ def cmd_selftest(a):
         check("System.Environment" not in calls and "File/Quit" not in calls, "forbidden steps never reached the Editor")
         check(not playing(), "the Editor is left out of play mode")
         check(not os.path.exists(os.path.join(qd, "RUNNER")), "the heartbeat is gone when the runner exits")
-        check(hook_says("Tools/editor.sh play", "sessX") == 0, "hook: no runner, no queue mode")
+        check(hook_says("Tools/editor.sh play", "sessX") == 2, "hook: no runner up, still no direct play (submit starts one)")
+        check(hook_says("Tools/editor.sh stop", "sessX") == 0, "hook: ...but a direct stop")
         ra, rb = (read_json(os.path.join(qd, "results", ids[k] + ".json")) for k in ("A", "B"))
         check(ra["started"] < rb["started"], "first in, first out")
         check(rb["started"] - ra["ended"] < 5, f"gap between jobs {rb['started'] - ra['ended']:.1f} s (< 5)")
         check(calls.count("BugTrials.Statics") == 8, "statics read before and after each of the 4 jobs that ran")
         c, out = q("stats")
-        check("4 jobs ran (2 ok, 2 failed), 8 not run" in out, "stats counts the day")
+        check("4 jobs ran (2 ok, 2 failed), 9 not run" in out, "stats counts the day")
         # 5. an idle runner lets a hand-left play be stopped directly
         r2 = runner("--idle-exit", "4")
         until(lambda: os.path.exists(os.path.join(qd, "RUNNER")))
@@ -1339,11 +2142,337 @@ def cmd_selftest(a):
         check(rr.wait(timeout=30) == 0 and not os.path.exists(os.path.join(qd, "running.json"))
               and any(n.startswith("running.") for n in os.listdir(os.path.join(qd, "bad"))),
               "...and the runner moves it to bad/ and comes up")
+        remove(os.path.join(qd, "RUNNER"))
+        # 11. no orchestrator, no Terminal tab: submit starts a runner, which leaves when idle
+        c, out = q("submit", "--label", "auto", "--minutes", "1", "--", "state", SF_QUEUE_NO_SPAWN=None)
+        jid = out.split()[0]
+        check(c == 0 and "started a runner" in out, "submit with no runner up starts one")
+        c, out = q("await", jid, "--timeout", "60")
+        check(c == 0, "...which runs the job (exit 0)")
+        check(until(lambda: not os.path.exists(os.path.join(qd, "RUNNER")), 20)
+              and "idle for 3 s: runner exits" in (read(".git/sf_queue/runner.log") or ""),
+              "...and exits once idle (runner.log says so)")
+        # the hand-over: a job written as the runner leaves (after its last beat) is run, never stranded
+        mark = os.path.join(tmp, "leaving")
+        rl = runner("--idle-exit", "1", SF_QUEUE_SELFTEST_LEAVING=mark)
+        check(until(lambda: os.path.exists(mark), 15), "the runner starts to leave (beat removed, lock still held)")
+        c, out = q("submit", "--label", "late", "--minutes", "1", "--", "state")   # NO_SPAWN: as one that saw the beat
+        jl = out.split()[0]
+        check(q("await", jl, "--timeout", "40")[0] == 0 and "came in as the runner was leaving" in rl.communicate(timeout=30)[0],
+              "a job written while the runner leaves: the leaving runner stays and runs it")
+        remove(mark)
+        rl = runner("--idle-exit", "1", SF_QUEUE_SELFTEST_LEAVING=mark)
+        check(until(lambda: os.path.exists(mark), 15), "...again, and this time")
+        c, out = q("submit", "--label", "late2", "--minutes", "1", "--", "state", SF_QUEUE_NO_SPAWN=None)
+        jl = out.split()[0]
+        check("started a runner" in out and q("await", jl, "--timeout", "60")[0] == 0,
+              "a submit that sees no beat starts a runner: it waits for the lock and the job runs once")
+        rl.wait(timeout=30)
+        m = re.search(r"started a runner \(pid (\d+)", out)
+
+        def gone(pid):
+            try:
+                os.kill(pid, 0)
+                return False
+            except OSError:
+                return True
+        check(m and until(lambda: gone(int(m.group(1))), 40) and not os.path.exists(os.path.join(qd, "RUNNER")),
+              "both runners are gone after (the started one waited for the lock, then left idle)")
+        check(open(os.path.join(qd, "log.tsv")).read().count(jl) == 1, "...the job ran once")
+        remove(mark)
+        # a waiting job with no runner (stopped by hand, crashed) is not stranded: await starts one
+        c, out = q("submit", "--label", "stranded", "--minutes", "1", "--", "state")
+        js = out.split()[0]
+        c, out = q("await", js, "--timeout", "60", SF_QUEUE_NO_SPAWN=None)
+        check(c == 0 and "started one" in out, "await of a job no runner will take starts a runner")
+        until(lambda: not os.path.exists(os.path.join(qd, "RUNNER")), 20)
+        # 12. staged files: compare-and-swap, offline compile, Editor compile, ledger claims
+        write("Assets/Scripts/A.cs", "class A {}\n")
+        subprocess.run(g + ["add", "-A", "Assets/Scripts"], check=True)
+        subprocess.run(g + ["commit", "-qm", "A"], check=True)
+        sa = write("staging/A.cs", "class A { int x; }\n")
+        sb = write("staging/B.cs", "class B {}\n")
+        for args, why in ((["--stage", "Assets/../x.cs=" + sa], "outside Assets/"), (["--stage", "Other/A.cs=" + sa], "not under Assets/"),
+                          (["--stage", "Assets/Scripts/A.txt=" + sa], "not a .cs"), (["--stage", "Assets/scripts/A.cs=" + sa], "spelled differently"),
+                          (["--stage", "Assets/New/A.cs=" + sa], "a folder that does not exist"),
+                          (["--stage", "Assets/Scripts/A.cs=" + sa, "--stage", "Assets/Scripts/A.cs=" + sb], "named twice"),
+                          (["--delete", "Assets/Scripts/None.cs"], "deleting no such file"), (["--stage", "Assets/Scripts/A.cs"], "no source"),
+                          (["--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "nothere.cs")], "an unreadable source")):
+            c, out = q("submit", "--label", "bad stage", *args, "--", "state")
+            check(c == 2 and "refused" in out, f"staging refuses {why}")
+        os.symlink(os.path.join(tmp, "staging"), os.path.join(tmp, "Assets", "Link"))
+        c, out = q("submit", "--label", "bad stage", "--stage", "Assets/Link/A.cs=" + sa, "--", "state")
+        check(c == 2 and "symlink" in out, "staging refuses a symlink on the way")
+        os.remove(os.path.join(tmp, "Assets", "Link"))
+        write("staging/A_broken.cs", "class A { BROKEN }\n")
+        c, out = q("submit", "--label", "broken", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A_broken.cs"), "--", "state")
+        check(c == 2 and "do not compile" in out and "BROKEN" in out and "NOTE" not in out,
+              "a staged file that does not compile is refused at submit, with the errors")
+        check(not os.listdir(os.path.join(qd, "pending")) and not os.listdir(os.path.join(qd, "staged")),
+              "...and nothing is queued or kept")
+        c, out = q("submit", "--label", "S1", "--minutes", "1", "--stage", "Assets/Scripts/A.cs=" + sa,
+                   "--stage", "Assets/Scripts/B.cs=" + sb, "--", "call StarForge.Fake.Probe1")
+        j1 = out.split()[0]
+        check(c == 0 and "compiled offline" in out, "submit with a changed and a new staged file: compiled offline, queued")
+        write("staging/A.cs", "class A { changed after submit }\n")    # the job keeps its own copy
+        r12 = runner("--max-jobs", "1")
+        c, out = q("await", j1, "--timeout", "60")
+        r12.wait(timeout=30)
+        check(c == 0 and read("Assets/Scripts/A.cs") == "class A { int x; }\n" and read("Assets/Scripts/B.cs") == "class B {}\n",
+              "S1: applied as submitted (exit 0), not as the staging file is now")
+        check("applied 2 staged file(s)" in out and "Fake.Probe1" in out, "S1: the result says so, then the steps ran")
+        check(not any(p.startswith("Assets/Scripts/") for p in res(j1).get("changed") or []),
+              "S1: applied files are not listed as unclaimed changes")
+        recs = [r for r in ledger_recs("sessA") if r.get("via") == f"queue {j1}"]
+        check(sorted(r["path"] for r in recs) == ["Assets/Scripts/A.cs", "Assets/Scripts/B.cs", "Assets/Scripts/B.cs.meta"]
+              and all(r["tool"] == "Write" and r["sha"] for r in recs),
+              "S1: both files and the .meta Unity gave the new one are claimed in the submitting session's ledger")
+        sc = subprocess.run([sys.executable, os.path.join(REPO, "Tools", "session_commit.py"), "status"], cwd=tmp,
+                            env=dict(env, SF_SESSION="sessA"), capture_output=True, text=True, timeout=60).stdout
+        check(re.search(r"whole\s+Assets/Scripts/A\.cs", sc) and re.search(r"whole\s+Assets/Scripts/B\.cs\n", sc)
+              and re.search(r"whole\s+Assets/Scripts/B\.cs\.meta", sc),
+              "S1: session_commit.py status counts them as the session's own (whole)")
+        sc = subprocess.run([sys.executable, os.path.join(REPO, "Tools", "session_commit.py"), "status"], cwd=tmp,
+                            env=dict(env, SF_SESSION="sessB"), capture_output=True, text=True, timeout=60).stdout
+        check(not re.search(r"Assets/Scripts/A\.cs$", sc, re.M), "S1: ...and not as another session's")
+        # rebase: the target changed after staging
+        write("staging/A2.cs", "class A { int y; }\n")
+        c, out = q("submit", "--label", "S2", "--minutes", "1", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A2.cs"), "--", "state")
+        j2 = out.split()[0]
+        write("Assets/Scripts/A.cs", "class A { int x; /* a peer */ }\n")
+        r12 = runner("--max-jobs", "1")
+        c, out = q("await", j2, "--timeout", "60")
+        r12.wait(timeout=30)
+        check(c == 66 and "rebase" in out and read("Assets/Scripts/A.cs") == "class A { int x; /* a peer */ }\n",
+              "S2: the target changed since staging: exit 66, the peer's edit kept")
+        # the Editor compile fails: everything put back, compiled again, nothing claimed
+        write("Assets/Scripts/A.cs", "class A { int x; }\n")
+        write("staging/A3.cs", "class A { EDFAIL }\n")
+        write("staging/C.cs", "class C {}\n")
+        c, out = q("submit", "--label", "S3", "--minutes", "1", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A3.cs"),
+                   "--stage", "Assets/Scripts/C.cs=" + os.path.join(tmp, "staging/C.cs"), "--", "call StarForge.Fake.Probe3")
+        j3 = out.split()[0]
+        r12 = runner("--max-jobs", "1")
+        c, out = q("await", j3, "--timeout", "60")
+        r12.wait(timeout=30)
+        check(c == 1 and "did not compile in the Editor" in out and "old files are back" in out and "after that: ok" in out,
+              "S3: an Editor compile error: the job fails with the compile's exit, the old files back, compiled again")
+        check(read("Assets/Scripts/A.cs") == "class A { int x; }\n" and read("Assets/Scripts/C.cs") is None
+              and read("Assets/Scripts/C.cs.meta") is None, "S3: A.cs restored, the new C.cs and the .meta Unity gave it gone")
+        check("Probe3" not in open(os.path.join(tmp, "calls.log")).read(), "S3: its steps never ran")
+        check(not [r for r in ledger_recs("sessA") if r.get("via") == f"queue {j3}"], "S3: nothing claimed")
+        # the tree changed since submit and no longer builds with them: 67, nothing applied
+        c, out = q("submit", "--label", "S4", "--minutes", "1", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A2.cs"), "--", "state")
+        j4 = out.split()[0]
+        time.sleep(0.05)
+        write("Assets/Scripts/Peer.cs", "class Peer { BROKEN }\n")
+        r12 = runner("--max-jobs", "1")
+        c, out = q("await", j4, "--timeout", "60")
+        r12.wait(timeout=30)
+        check(c == 67 and read("Assets/Scripts/A.cs") == "class A { int x; }\n",
+              "S4: a peer's script broke the build after submit: offline compile again at apply, 67, nothing applied")
+        os.remove(os.path.join(tmp, "Assets/Scripts/Peer.cs"))
+        c, out = q("submit", "--label", "S4b", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A2.cs"), "--", "state")
+        write("Assets/Scripts/Peer.cs", "class Peer { BROKEN }\n")
+        c, out = q("submit", "--label", "S4c", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A2.cs"), "--", "state")
+        check(c == 2 and "NOTE" in out and "Peer.cs" in out, "submit says when the tree does not build without the staged files either")
+        os.remove(os.path.join(tmp, "Assets/Scripts/Peer.cs"))
+        q("cancel", out.split()[0]) if out.startswith("q") else None
+        for n in os.listdir(os.path.join(qd, "pending")):
+            q("cancel", n[:-5])
+        # delete, and a peer's short Bash call during a runner write is claimed only weakly
+        c, out = q("submit", "--label", "S5", "--minutes", "1", "--delete", "Assets/Scripts/B.cs", "--", "call StarForge.Fake.Slow")
+        j5 = out.split()[0]
+        check(c == 0, "S5: submit a deletion")
+        remove(os.path.join(tmp, "slow.pid"))
+        r12 = runner("--max-jobs", "1")
+        until(lambda: os.path.exists(os.path.join(tmp, "slow.pid")), 20)
+        peer_bash("sessP", "p1", lambda: write("Assets/peer_during.txt", "x"))
+        c, out = q("await", j5, "--timeout", "60")
+        r12.wait(timeout=30)
+        check(c == 0 and read("Assets/Scripts/B.cs") is None and read("Assets/Scripts/B.cs.meta") is None,
+              "S5: the script and its .meta are deleted")
+        check(sorted(r["path"] for r in ledger_recs("sessA") if r.get("via") == f"queue {j5}" and r.get("tool") == "Write"
+                     and r.get("deleted")) == ["Assets/Scripts/B.cs", "Assets/Scripts/B.cs.meta"],
+              "S5: the deletion (script and .meta) is claimed for the submitting session")
+        pr = [r for r in ledger_recs("sessP") if "Assets/peer_during.txt" in r.get("paths", [])]
+        check(pr and pr[-1].get("weak"), "a peer's Bash call during a runner write claims what changed only weakly")
+        peer_bash("sessP", "p2", lambda: write("Assets/peer_after.txt", "x"))
+        pr = [r for r in ledger_recs("sessP") if "Assets/peer_after.txt" in r.get("paths", [])]
+        check(pr and not pr[-1].get("weak"), "...and strongly once the runner is done")
+        # S6: a peer's Bash call and the submitter's own both span the whole apply (a new script, the .meta Unity
+        # gives it, a deletion): their claims are weak, the runner's Write records keep all four the submitter's
+        write("Assets/Scripts/E.cs", "class E {}\n")
+        write("Assets/Scripts/E.cs.meta", "guid: e\n")
+        subprocess.run(g + ["add", "Assets/Scripts/E.cs", "Assets/Scripts/E.cs.meta"], check=True)
+        subprocess.run(g + ["commit", "-qm", "E"], check=True)
+        write("staging/F.cs", "class F {}\n")
+        c, out = q("submit", "--label", "S6", "--minutes", "1", "--stage", "Assets/Scripts/F.cs=" + os.path.join(tmp, "staging/F.cs"),
+                   "--delete", "Assets/Scripts/E.cs", "--", "state")
+        j6 = out.split()[0]
+
+        def run6():
+            runner("--max-jobs", "1").wait(timeout=60)
+        peer_bash("sessP", "p6", lambda: peer_bash("sessA", "a6", run6))
+        check(res(j6).get("exit") == 0 and read("Assets/Scripts/F.cs.meta") and read("Assets/Scripts/E.cs") is None,
+              "S6: applied with two Bash calls open over it")
+        check(any("Assets/Scripts/F.cs.meta" in r.get("paths", []) and r.get("weak") for r in ledger_recs("sessP")),
+              "S6: the peer's call claimed what changed, weakly")
+        sc = subprocess.run([sys.executable, os.path.join(REPO, "Tools", "session_commit.py"), "status"], cwd=tmp,
+                            env=dict(env, SF_SESSION="sessA"), capture_output=True, text=True, timeout=60).stdout
+        ok6 = all(re.search(rf"{act}\s+Assets/Scripts/{f}\n", sc) for act, f in
+                  (("whole", r"F\.cs"), ("whole", r"F\.cs\.meta"), ("delete", r"E\.cs"), ("delete", r"E\.cs\.meta")))
+        check(ok6, "S6: session_commit.py status: the new script, its .meta and the deletion are the submitter's")
+        if not ok6:
+            print(sc)
+        # S7: a peer writes the target while the runner compiles offline again: 66, the peer's text kept
+        write("staging/A7.cs", "class A { int z; }\n")
+        c, out = q("submit", "--label", "S7", "--minutes", "1", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A7.cs"), "--", "state")
+        j7 = out.split()[0]
+        time.sleep(0.05)
+        write("Assets/Scripts/Other.cs", "class Other {}\n")      # a script changed since submit: the runner compiles again
+        before7 = read("Assets/Scripts/A.cs")
+        write("offline.edit", "Assets/Scripts/A.cs\nclass A { int x; /* a peer, mid-check */ }\n")
+        r7 = runner("--max-jobs", "1")
+        c, out = q("await", j7, "--timeout", "60")
+        r7.wait(timeout=30)
+        check(c == 66 and read("Assets/Scripts/A.cs") == "class A { int x; /* a peer, mid-check */ }\n" and not os.path.exists(os.path.join(tmp, "offline.edit")),
+              f"S7: a peer's write during the runner's offline re-check: 66, the peer's text kept (was {before7!r})")
+        os.remove(os.path.join(tmp, "Assets/Scripts/Other.cs"))
+        remove(os.path.join(tmp, "Assets/Scripts/Other.cs.meta"))
+        write("Assets/Scripts/A.cs", before7)
+        # S8: a peer writes the second target between the compare-and-swap and its write: 66, the first file put
+        # back, the peer's file left as the peer made it, nothing claimed
+        write("staging/A8.cs", "class A { int w; }\n")
+        write("staging/G.cs", "class G {}\n")
+        c, out = q("submit", "--label", "S8", "--minutes", "1", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A8.cs"),
+                   "--stage", "Assets/Scripts/G.cs=" + os.path.join(tmp, "staging/G.cs"), "--", "state")
+        j8 = out.split()[0]
+        r8 = runner("--max-jobs", "1", SF_QUEUE_SELFTEST_RACE="S8=class G { a peer }\n")
+        c, out = q("await", j8, "--timeout", "60")
+        r8.wait(timeout=30)
+        check(c == 66 and read("Assets/Scripts/A.cs") == before7 and read("Assets/Scripts/G.cs") == "class G { a peer }\n"
+              and not [r for r in ledger_recs("sessA") if r.get("via") == f"queue {j8}"],
+              "S8: a peer's write between the CAS and the put: 66, A.cs put back, the peer's G.cs kept, nothing claimed")
+        os.remove(os.path.join(tmp, "Assets/Scripts/G.cs"))
+        # 13. a window: queued like a job, CAS against others, released by its holder
+        c, out = q("window", "--minutes", "5", sid="sessW")
+        jw = out.split()[0]
+        c, out = q("submit", "--label", "after window", "--minutes", "1", "--", "state", sid="sessX")
+        jx = out.split()[0]
+        r13 = runner("--max-jobs", "2")
+        c, out = q("await", jw, "--timeout", "60")
+        check(c == 0 and "window open until" in out and (read("Temp/EDITOR_OWNER") or "").startswith("sessW "),
+              "a window job: await returns 0 when Temp/EDITOR_OWNER names the session")
+        check(hook_says("Tools/editor.sh play", "sessW") == 0 and hook_says("Tools/editor.sh play", "sessX") == 2,
+              "hook: the holder drives the Editor, others do not")
+        check(until(lambda: "sessW" in (read(".git/sf_queue/WAITING") or "")), "the runner waits out the window")
+        check(q("own", "sessX", "5")[0] == 1 and (read("Temp/EDITOR_OWNER") or "").startswith("sessW "),
+              "own (lock.sh own) refuses while another session's window is live")
+        check(q("own", "sessW", "6")[0] == 0, "...and lets the holder renew it")
+        check(q("release", sid="sessX")[0] == 1, "release refuses another session's window")
+        check(q("release", sid="sessW")[0] == 0 and read("Temp/EDITOR_OWNER") is None, "the holder releases it")
+        check(q("await", jx, "--timeout", "60")[0] == 0, "...and the queue goes on")
+        r13.wait(timeout=30)
+        check(q("window", "--minutes", "500", sid="sessW")[0] == 2 and q("window", "--minutes", "5", sid="user")[0] == 2,
+              "window refuses 500 min and a caller with no session id")
+        # 14. a window opened in the gap between the check and the start: the job gives way, then runs once
+        c, out = q("submit", "--label", "GAP", "--minutes", "1", "--", "call StarForge.Fake.GapProbe")
+        jg = out.split()[0]
+        r14 = runner("--max-jobs", "1", SF_QUEUE_SELFTEST_GAP="GAP")
+        check(until(lambda: "sessGap" in (read(".git/sf_queue/WAITING") or ""), 20) and not res(jg),
+              "a window opened as the job was taken: it gives way and stays queued")
+        owner(None)
+        check(q("await", jg, "--timeout", "60")[0] == 0 and open(os.path.join(tmp, "calls.log")).read().count("GapProbe") == 1,
+              "...and runs once when the window ends")
+        r14.wait(timeout=30)
+        # 15. a runner error before the job's log could be opened: 70, the runner goes on
+        c, out = q("submit", "--label", "Y", "--minutes", "1", "--", "state")
+        jy = out.split()[0]
+        c, out = q("submit", "--label", "Z", "--minutes", "1", "--", "state")
+        jz = out.split()[0]
+        os.makedirs(os.path.join(qd, "results", jy + ".log"))
+        r15 = runner("--max-jobs", "2")
+        c, out = q("await", jy, "--timeout", "60")
+        check(c == 70 and "runner error" in out, "a log that cannot be opened: the job is recorded as 70")
+        check(q("await", jz, "--timeout", "60")[0] == 0 and r15.wait(timeout=30) == 0, "...and the runner goes on")
+        os.rmdir(os.path.join(qd, "results", jy + ".log"))
+        # 16. an orphan whose group leader is gone: the next runner still ends it
+        for f in ("orphan.pid", "leader.pid"):
+            remove(os.path.join(tmp, f))
+        c, out = q("submit", "--label", "O", "--minutes", "1", "--", "call StarForge.Fake.Orphan")
+        jo = out.split()[0]
+        r16 = runner("--max-jobs", "1")
+        until(lambda: os.path.exists(os.path.join(tmp, "orphan.pid")), 15)
+        r16.kill()
+        r16.wait()
+        check(until(lambda: not alive("leader.pid"), 10) and alive("orphan.pid"), "the step's leader exits, its child lives on")
+        runner("--idle-exit", "1")
+        until(lambda: bool(res(jo)), 30)
+        check(res(jo).get("exit") == 75 and "was ended" in res(jo).get("note", "") and until(lambda: not alive("orphan.pid"), 5),
+              "the next runner ends the leaderless group (75)")
+        procs[-1].wait(timeout=30)
+        # 17. while a job runs: script evals, Unity MCP tools and .cs writes wait; the parser reads sh -c and eval
+        remove(os.path.join(tmp, "long.pid"))
+        c, out = q("submit", "--label", "L", "--minutes", "1", "--", "call StarForge.Fake.Long")
+        r17 = runner("--max-jobs", "1")
+        until(lambda: os.path.exists(os.path.join(tmp, "long.pid")), 15)
+        check(hook_says("unity command script eval 'Debug.Log(1)'", "sessX") == 2, "hook: a script eval waits while a job runs")
+        check(hook_says("", "sessX", "mcp__unity-editor-mcp__script_eval", {"code": "1"}) == 2, "hook: ...and the Unity MCP script tool")
+        check(hook_says("", "sessX", "mcp__unity-editor-mcp__console", {}) == 0, "hook: ...but not its console")
+        check(hook_says("", "sessX", "Edit", {"file_path": os.path.join(tmp, "Assets/Scripts/A.cs")}) == 2,
+              "hook: writing a script under Assets/ waits while a job runs")
+        check(hook_says("", "sessX", "Write", {"file_path": os.path.join(tmp, "staging/A.cs")}) == 0, "hook: ...a staged copy does not")
+        r17.send_signal(signal.SIGTERM)
+        r17.wait(timeout=60)
+        check(hook_says("unity command script eval 'Debug.Log(1)'", "sessX") == 0, "hook: a script eval passes with no job")
+        check(hook_says("unity command script eval 'EditorApplication.EnterPlaymode()'", "sessX") == 2,
+              "hook: ...unless it enters play mode (that needs the window)")
+        check(hook_says("", "sessX", "mcp__unity-editor-mcp__editor_playmode", {"action": "start"}) == 2
+              and hook_says("", "sessX", "Edit", {"file_path": os.path.join(tmp, "Assets/Scripts/A.cs")}) == 0,
+              "hook: with no job, the MCP play tool needs the window; a script edit passes")
+        for cmd in ("bash -c 'Tools/editor.sh play'", "sh -c \"cd x && Tools/editor.sh compile\"", "zsh -lc 'Tools/editor.sh play'",
+                    "eval 'Tools/editor.sh play'", "eval \"Tools/editor.sh\" play", "'Tools/editor.sh' play",
+                    "Tools/editor.sh 'play'", "/bin/bash -e -c 'echo; Tools/editor.sh play'",
+                    "find . -exec sh -c 'Tools/editor.sh play' \\;", '"$CLAUDE_PROJECT_DIR/Tools/editor.sh" compile',
+                    '"$HOME/starforge/Tools/editor.sh" play', "/bin/bash Tools/editor.sh play", "Tools/editor.sh $x",
+                    'for c in compile play; do Tools/editor.sh "$c"; done', "/usr/bin/env bash Tools/editor.sh compile"):
+            check(hook_says(cmd, "sessX") == 2, f"hook: refuses {cmd!r}")
+        for cmd in ("bash -c 'echo Tools/editor.sh play'", "git commit -m 'Tools/editor.sh play'", "eval 'echo hi'",
+                    "grep -n 'editor.sh play' Tools/CLAUDE.md", 'git commit -m "fix" -- Tools/editor.sh',
+                    '"$CLAUDE_PROJECT_DIR/Tools/editor.sh" state'):
+            check(hook_says(cmd, "sessX") == 0, f"hook: lets {cmd!r} through")
+        # 18. a runner killed outright mid-apply: the next one puts the staged files back and compiles
+        before_a = read("Assets/Scripts/A.cs")
+        write("staging/A_slow.cs", "class A { SLOWCOMPILE }\n")
+        write("staging/D.cs", "class D {}\n")
+        c, out = q("submit", "--label", "K", "--minutes", "1", "--stage", "Assets/Scripts/A.cs=" + os.path.join(tmp, "staging/A_slow.cs"),
+                   "--stage", "Assets/Scripts/D.cs=" + os.path.join(tmp, "staging/D.cs"), "--", "state")
+        jk = out.split()[0]
+        remove(os.path.join(tmp, "compile.pid"))
+        r18 = runner("--max-jobs", "1")
+        check(until(lambda: os.path.exists(os.path.join(tmp, "compile.pid")), 20) and "SLOWCOMPILE" in (read("Assets/Scripts/A.cs") or ""),
+              "K: the staged files are in and the Editor compile runs")
+        r18.kill()
+        r18.wait()
+        runner("--idle-exit", "1")
+        until(lambda: bool(res(jk)), 40)
+        check(res(jk).get("exit") == 75 and "were put back" in res(jk).get("note", "") and "compile after: ok" in res(jk).get("note", ""),
+              "K: the next runner records 75, puts the staged files back and compiles")
+        check(read("Assets/Scripts/A.cs") == before_a and read("Assets/Scripts/D.cs") is None and read("Assets/Scripts/D.cs.meta") is None
+              and not alive("compile.pid"), "K: A.cs as before, the new D.cs and its .meta gone, the stuck compile ended")
+        check(not [r for r in ledger_recs("sessA") if r.get("via") == f"queue {jk}"], "K: nothing claimed")
+        procs[-1].wait(timeout=30)
     finally:
+        for pid in spawned_pids():
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
         for p in procs:
             if p.poll() is None:
                 p.kill()
-        for pf in ("long.pid", "slow.pid"):
+        for pf in ("long.pid", "slow.pid", "compile.pid"):
             if alive(pf):
                 os.kill(int(open(os.path.join(tmp, pf)).read()), signal.SIGKILL)
         if fails:
@@ -1360,11 +2489,21 @@ def main():
     s = sub.add_parser("submit")
     s.add_argument("--label", required=True)
     s.add_argument("--minutes", type=float, default=10.0, help="estimate; the job's budget is twice this (5 min at least)")
-    s.add_argument("steps", nargs="+")
+    s.add_argument("--stage", action="append", metavar="Assets/X.cs=SRC", help="a .cs to write in before the steps")
+    s.add_argument("--delete", action="append", metavar="Assets/X.cs", help="a .cs to remove before the steps")
+    s.add_argument("steps", nargs="*")
+    s = sub.add_parser("window")
+    s.add_argument("--minutes", type=float, required=True)
+    s.add_argument("--label")
     s = sub.add_parser("await")
     s.add_argument("id")
     s.add_argument("--timeout", type=float, default=4 * 3600)
     sub.add_parser("status")
+    sub.add_parser("release")
+    s = sub.add_parser("own")
+    s.add_argument("sid")
+    s.add_argument("minutes", type=float)
+    s.add_argument("label", nargs="*")
     s = sub.add_parser("cancel")
     s.add_argument("id")
     s = sub.add_parser("stats")
@@ -1372,10 +2511,12 @@ def main():
     s = sub.add_parser("runner")
     s.add_argument("--max-jobs", type=int, default=0)
     s.add_argument("--idle-exit", type=float, default=0)
+    s.add_argument("--wait-lock", type=float, default=0, help="seconds to wait for a runner that is leaving")
     sub.add_parser("selftest")
     a = ap.parse_args()
-    return {"submit": cmd_submit, "await": cmd_await, "status": cmd_status, "cancel": cmd_cancel, "stats": cmd_stats,
-            "runner": cmd_runner, "selftest": cmd_selftest}[a.cmd](a)
+    return {"submit": cmd_submit, "window": cmd_window, "await": cmd_await, "status": cmd_status, "cancel": cmd_cancel,
+            "stats": cmd_stats, "runner": cmd_runner, "own": cmd_own, "release": cmd_release,
+            "selftest": cmd_selftest}[a.cmd](a)
 
 
 if __name__ == "__main__":
