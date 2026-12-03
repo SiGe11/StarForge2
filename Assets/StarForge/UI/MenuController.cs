@@ -1166,7 +1166,7 @@ namespace StarForge.UI
             var caps = new[] { DisplaySettings.FrameCap.Fps30, DisplaySettings.FrameCap.Fps60, DisplaySettings.FrameCap.Display, DisplaySettings.FrameCap.Unlimited };
             var capNames = new string[caps.Length];
             for (int i = 0; i < caps.Length; i++) capNames[i] = DisplaySettings.CapName(caps[i]);
-            SelectorRow(p, c, "FRAME RATE LIMIT", "The most frames a second the game draws. 60 keeps a laptop cooler and quieter. The display's own rate is smoother on a 120 Hz screen, and dynamic resolution then gives up sharpness sooner to keep up. With vsync on, a display whose rate 60 does not divide (75, 90, 144 Hz) runs at the nearest whole share of its rate above the limit; past the display's rate only with vsync off.",
+            SelectorRow(p, c, "FRAME RATE LIMIT", "The frame rate the game aims for. 60 keeps a laptop cooler and quieter. The display's own rate is smoother on a fast screen, and dynamic resolution then gives up sharpness sooner to keep up. With vsync on, a display 60 does not divide shows more: 72 on 144 Hz, its full rate on 75, 90 or 100 Hz, with sharpness still judged by the limit. Past the display's rate only with vsync off.",
                 capNames, () => (int)DisplaySettings.Cap, v => DisplaySettings.Cap = caps[v]);
             SelectorRow(p, c, "VSYNC", "Each frame waits for the display, so the picture never tears. Off, frames show as soon as they are drawn, with tearing on fast pans.",
                 new[] { "OFF", "ON" }, () => DisplaySettings.VSync ? 1 : 0, v => DisplaySettings.VSync = v == 1);

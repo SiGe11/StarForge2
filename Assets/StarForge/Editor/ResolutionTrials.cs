@@ -9,8 +9,9 @@
 //   SweepHud / SweepReport (in a match: MenuTrials.DeployPlayer first): the HUD at every size, also
 //                         the HUD's blocks overlapping one another.
 //   SweepSmallUi / SweepReport (fresh Play at the menu): the menu sweep at 80% interface size.
-//   AdaptiveClimb         (play mode): the adaptive controller fed made-up frames under five frame
-//                         plans; the scale must drop in a fight and climb back to its top after it.
+//   AdaptiveClimb         (play mode): the adaptive controller fed made-up frames under seven frame
+//                         plans (two on a stand-in 144 and 75 Hz panel); the scale must drop in a fight
+//                         and climb back to its top after it.
 //   Options               (play mode): every preset and a Custom set applied and read back from the
 //                         pipeline asset, the adaptive controller, the grass and QualitySettings;
 //                         High against its measured baseline values; the frame-budget rule's table.
@@ -213,7 +214,6 @@ namespace StarForge.EditorTools
             if (ad == null || urp == null) return "no AdaptiveResolution or URP asset";
             int savedVsync = QualitySettings.vSyncCount, savedTarget = Application.targetFrameRate;
             bool wasEnabled = ad.enabled;
-            float refresh = (float)(1000.0 / DisplaySettings.RefreshHz);
             var sb = new StringBuilder();
             sb.AppendLine($"preset {QualityController.Current}: scale {ad.minScale:0.00}-{ad.maxScale:0.00}, aim {ad.missHigh:0.00}/{ad.missLow:0.00}; " +
                           $"display {DisplaySettings.RefreshHz:0.##} Hz; work 8 ms light, 70 ms heavy at scale 1 (x scale squared, +-10%)");
@@ -222,12 +222,16 @@ namespace StarForge.EditorTools
             float assetScale = urp.renderScale;
             try
             {
-                foreach (var (vsync, target, name) in new[]
+                // hz 0 = this display; 144 and 75 Hz are the plans DisplaySettings.Plan makes there for a 60 cap
+                foreach (var (hz, vsync, target, name) in new[]
                 {
-                    (1, 60, "vsync 1, cap 60 (a match)"), (0, 60, "vsync off, limiter 60"), (0, 30, "vsync off, limiter 30"),
-                    (2, -1, "vsync 2, no limiter"), (0, -1, "uncapped (length rule)"),
+                    (0.0, 1, 60, "vsync 1, cap 60 (a match)"), (0.0, 0, 60, "vsync off, limiter 60"), (0.0, 0, 30, "vsync off, limiter 30"),
+                    (0.0, 2, -1, "vsync 2, no limiter"), (0.0, 0, -1, "uncapped (length rule)"),
+                    (144.0, 2, 60, "144 Hz: vsync 2, cap 60"), (75.0, 1, 60, "75 Hz: vsync 1, cap 60"),
                 })
                 {
+                    DisplaySettings.TestRefreshHz = hz;
+                    float refresh = (float)(1000.0 / DisplaySettings.RefreshHz);
                     QualitySettings.vSyncCount = vsync;
                     Application.targetFrameRate = target;
                     ad.ResetState();
@@ -256,19 +260,22 @@ namespace StarForge.EditorTools
                     float top = Run(300f, 8f, out _);
                     bool ok = fightLow < ad.maxScale - 1e-3f && ad.Scale >= ad.maxScale - 1e-3f;
                     if (!ok) bad++;
-                    sb.AppendLine($"  {name,-28} start {startScale:0.00}, fight low {fightLow:0.00} end {fightEnd:0.00}, after 300 s light {ad.Scale:0.00}" +
+                    float budget = DisplaySettings.FrameBudgetMs(out _);
+                    sb.AppendLine($"  {name,-28} budget {budget:0.00} ms, miss over {(vsync > 0 || target > 0 ? DisplaySettings.MissThresholdMs(budget, refresh).ToString("0.00") : "-")} ms; " +
+                                  $"start {startScale:0.00}, fight low {fightLow:0.00} end {fightEnd:0.00}, after 300 s light {ad.Scale:0.00}" +
                                   $"{(top >= 0f ? $" (top again {top:0} s in)" : "")}, changes {ad.Changes}: {(ok ? "ok" : "STRANDED OR NO DROP")}");
                 }
             }
             finally
             {
+                DisplaySettings.TestRefreshHz = 0;
                 QualitySettings.vSyncCount = savedVsync;
                 Application.targetFrameRate = savedTarget;
                 ad.ResetState();
                 urp.renderScale = assetScale;
                 ad.enabled = wasEnabled;   // OnEnable takes the asset's scale as its own again
             }
-            sb.AppendLine($"plans failing: {bad} of 5");
+            sb.AppendLine($"plans failing: {bad} of 7");
             return sb.ToString();
         }
 

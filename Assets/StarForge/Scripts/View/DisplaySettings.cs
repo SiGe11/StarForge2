@@ -86,10 +86,18 @@ namespace StarForge.View
         {
             get
             {
+                if (TestRefreshHz > 1.0) return TestRefreshHz;
                 double hz = Screen.currentResolution.refreshRateRatio.value;
                 return hz > 1.0 ? hz : 60.0;
             }
         }
+
+        /// <summary>A trial's stand-in display rate (0 = the real one): ResolutionTrials.AdaptiveClimb feeds the
+        /// controller a 144 or 75 Hz panel's frames. Cleared by the trial and at every play entry.</summary>
+        public static double TestRefreshHz;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetSessionStatics() => TestRefreshHz = 0;
 
         public static string CapName(FrameCap c) => c switch
         {
@@ -152,15 +160,18 @@ namespace StarForge.View
         }
 
         /// <summary>How long a vsynced frame may run before it counts as missed: one and a half budgets
-        /// (25 ms at 60 Hz, as always), moved half a refresh off where that lands on a whole number of
-        /// refreshes, a frame length the display shows often (120 Hz with a 60 cap: 25 ms is three
-        /// refreshes, so noise would split those frames; 29.2 counts a frame shown for two 60 Hz
-        /// refreshes, as at 60 Hz).</summary>
+        /// (25 ms at 60 Hz, as always), moved to the nearest half refresh where that lands within a
+        /// quarter of a whole number of refreshes, a frame length the display shows often (120 Hz with a
+        /// 60 cap: 25 ms is three refreshes, so noise would split those frames; 29.2 counts a frame shown
+        /// for two 60 Hz refreshes, as at 60 Hz). Nearest, not up: on 75 Hz 25 ms is 1.875 refreshes, and
+        /// rounding up to 2.5 let 26.7 ms frames (37.5 fps) through as on time; 20 ms counts them, as a
+        /// 60 Hz panel counts a frame that missed one refresh.</summary>
         public static float MissThresholdMs(float budgetMs, float refreshMs)
         {
             float t = budgetMs * 1.5f;
             float steps = t / refreshMs;
-            if (Mathf.Abs(steps - Mathf.Round(steps)) < 0.25f) t = (Mathf.Round(steps) + 0.5f) * refreshMs;
+            float r = Mathf.Round(steps);
+            if (Mathf.Abs(steps - r) < 0.25f) t = (steps > r - 0.01f ? r + 0.5f : r - 0.5f) * refreshMs;   // on a whole number: up
             return t;
         }
 
