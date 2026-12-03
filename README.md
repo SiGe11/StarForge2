@@ -147,8 +147,8 @@ does the mouse.
 | **Camera** | `W` `A` `S` `D`, arrow keys or push the pointer to a screen edge · `Q`/`E` rotate · wheel zoom · middle-drag · `Space` centre on selection · `Ctrl`+`Option`+`1`–`4` save a camera spot, `Option`+`1`–`4` go back to it (StarCraft II's `F5`–`F8` too, with `fn` on a MacBook; `Ctrl`+`F5`–`F8` saves where macOS does not keep it for keyboard navigation) · `Tab` the latest alert (again: the ones before) · `Backspace` the next Foundry |
 | **Select** | Click · drag a box · double-click or `Ctrl`+click selects that type on screen · `Shift` adds · `F1` next idle Digger (`Shift`+`F1` all of them; `fn` on a MacBook; or the IDLE button, `Ctrl`-click for all) · `F2` whole army |
 | **Groups** | `Ctrl`/`Cmd`+`1`–`0` assign · `Shift`+`1`–`0` add the selection · `1`–`0` recall (double-tap to centre) · the bar over the selection: click selects, double-click goes there, `Shift`-click adds to the selection |
-| **Orders** | Right-click: move / attack / mine / rally · double right-click: hurry · `R` attack-move · `C` stop · `H` hold |
-| **Build** | Digger selected: `B` basic structures (`F` Foundry · `B` Bunkhouse · `G` Garrison · `N` Sentinel · `V` Workshop) · `V` advanced structures (`U` Armory · `L` Airfield · `O` Biolab · `Y` Mech Bay · `H` Field Hospital) · `X` or `Esc` back · a Field Hospital selected on its own: `X` twice dismantles it (half its cost back; the first press arms it for 3 s) |
+| **Orders** | Right-click: move / attack / rally (Diggers, Haulers and Prospectors take no orders: see below) · double right-click: hurry · `R` attack-move · `C` stop · `H` hold |
+| **Build** | Nothing, a Digger or a Foundry selected: `B` basic structures (`F` Foundry · `B` Bunkhouse · `G` Garrison · `N` Sentinel · `V` Workshop) · `V` advanced structures (`U` Armory · `L` Airfield · `O` Biolab · `Y` Mech Bay · `H` Field Hospital) · `X` or `Esc` back · a placement pegs out a site and a Digger comes to raise it; click a pegged site with nothing selected and `X` strikes it (all its ore back) · a Field Hospital selected on its own: `X` twice dismantles it (half its cost back; the first press arms it for 3 s) |
 | **Train** | Foundry `U` Digger, `J` Hauler, `K` Prospector · Garrison `T` Trooper, `K` Skimmer, `F` Scorcher, `M` Thumper, `N` Marksman, `B` Rocketeer, `G` Gunner · Workshop `M` Mauler, `L` Lancer, `F` Aegis, `T` Ironclad, `K` Mech-Hunter · Airfield `G` Kestrel, `F` Swift · Biolab `Z` Skitter, `T` Spitter, `V` Razorwing, `G` Gorehorn · `X` cancel. With Diggers in the selection the card shows only their builds |
 | **Armory** | The Armory selected on its own: `T` Infantry Weapons · `G` Infantry Armour · `V` Vehicle Weapons · `B` Vehicle Plating · `N` Creature Venom · `M` Creature Carapace · `K` Mech-Hunter Programme · `X` cancel |
 | **Mech Bay** | The bay selected on its own: `V` Servo Actuators · `B` Ablative Armour · `N` Weapon Overcharge · `M` Extra Hardpoint · `K` Targeting Uplink · `X` cancel · click the Mech strip (top left) to find the Mech |
@@ -180,7 +180,7 @@ the deserters alone, and they do not stop until you have lost.
 
 | Unit | Cost | Supply | HP | Role |
 |---|---|---|---|---|
-| Digger | 50 | 1 | 60 | Mines ore, constructs structures |
+| Digger | 50 | 1 | 60 | Guild labour, takes no orders: mines on its own, raises the sites you peg out |
 | Trooper | 50 | 1 | 55 | Cheap ranged infantry |
 | Mauler | 150 | 3 | 180 | Tank; long-range splash artillery (38 m), outranges Sentinels and riflemen; drives through boulders and trees, crushing them |
 | **Skimmer** *(new)* | 75 | 2 | 75 | Fast hover raider, wide sensors, double damage vs Diggers |
@@ -285,6 +285,19 @@ firing at it before the wall behind him. (They used to keep a target until
 it died: a tower that caught a scout at the edge of its sight held on to it and stood
 silent, whatever came up to its walls, and a squad whose target fell chased the next
 thing it saw across the map.)
+
+**Diggers answer to the guild, not to you** (as the lore has it: sworn to the Foundry and not to the
+war). Diggers, Haulers and Prospectors are your units -- they count, the enemy shoots them, and a
+Prospector's gun fires back at its work -- but they take no orders. They mine where they judge
+best: on the lines of your Foundries first, spreading over the seams, and on to new ore when a
+line is crowded or worked out. They keep off ore that a tower or Mech Bay you have seen covers,
+or that the enemy's Mech was seen by in the last half minute -- except under a tower over your
+main Foundry, where they mine on at a loss rather than let the base starve. To build, peg out a
+site (the build cards open with a Digger, a Foundry or nothing selected): it is paid at once,
+drawn as a dashed ring, blocks nothing and cannot be shot, and the nearest free Digger comes and
+raises it -- two on a Foundry, Airfield, Armory or Mech Bay when hands are spare. None goes to a
+site a known gun reaches; it waits until the gun is gone. Click a pegged site and press `X` to
+strike it and have all its ore back. The opponent works under the same rule.
 
 **Diggers without a Foundry** keep their load and wait until one stands again, then bring
 it in. One sent to ore with a full load goes there and waits; one on its way in when the
@@ -443,9 +456,9 @@ works when the Mech or the bay falls is refunded:
 and both AIs treat a bay in a strange place as the gamble it is. The opponent goes for a bay (or
 a Sentinel) going up beside its base with whatever army it has, and for a finished one once its
 army can take on the gun and whatever stands guard beside it, rather than feeding it a few rifles
-at a time; meanwhile it moves its
-Diggers to ore the gun cannot reach, and avoids expanding under it. Your Mech gets the same
-respect: Diggers it is seen among are moved to ore out of its reach, or sent home when there is
+at a time; meanwhile the guild keeps its
+Diggers on ore the gun cannot reach, and it avoids expanding under it. Your Mech gets the same
+respect: Diggers it is seen among go to ore out of its reach, or home when there is
 none (straight away from it when it, or a tower or bay of yours, stands in the way); none is
 trained at a Foundry it stands by;
 no Digger is sent to mine, finish a half-built structure, expand or look for ore where it was seen
@@ -621,10 +634,10 @@ pause menu) shows the same text under *The opponent*.*
   about 90 on Recruit, 180 on Veteran and 330 on Commander, with reactions from
   nearly a second down to a fifth of one.
 - **It scouts.** It keeps a scout out whenever its picture of you is going stale,
-  and a Skimmer is its favourite for the job; a Digger goes out only to find your
-  base, never to look at it again (or, with its own ore running out, to look at an
-  ore field it has not seen yet). Kill the scout or hide your army and it has to
-  guess.
+  and a Skimmer is its favourite for the job; without one a Trooper goes out only to
+  find your base, never to look at it again (and, with its own ore running out, a
+  Skimmer or a Trooper looks at an ore field it has not seen yet). Kill the scout or
+  hide your army and it has to guess.
 - **It reads you.** From what it has seen it decides whether you are rushing,
   harassing, turtling, expanding, teching or building a big economy, and picks a
   plan against that: an early Trooper rush, raids on your Diggers, a timing push,
@@ -693,9 +706,10 @@ pause menu) shows the same text under *The opponent*.*
   your Mech Bay then (it is what would mend your Mech), and gathers its attacks on its
   own Mech so that they go in together. A Mech Bay or a tower raised beside its base it
   treats as an attack: it goes for one still going up with whatever it has, clears a
-  finished one once it has the army to take the gun and whatever stands guard by it, and
-  keeps its Diggers off ore its gun covers
-  (and out from under it, if they stopped there with a load when their Foundry fell).
+  finished one once it has the army to take the gun and whatever stands guard by it.
+- **Its Diggers answer to the guild, as yours do.** It pegs out its sites as you do and a
+  Digger comes to build each; a site no Digger has come to in a minute it strikes and pegs
+  again elsewhere.
 - **It remembers you.** Between matches it keeps a record of how you tend to play
   and which of its plans worked against you, and each new match starts from that.
   It still scouts every game, so if you change how you play, it will notice.
@@ -1469,6 +1483,9 @@ structure came apart); this last one is not yet identified.
 ![A blast: fireball, thrown debris, scorched ground and a damaged Sentinel glowing through its seams](docs/explosion.png)
 
 ## Measurement records
+
+### World: The guild (2026-12-03)
+`GuildTrials.Run` (Editor, play, 3x, map random, 0 errors in every run): see `Assets/StarForge/Scripts/World/CLAUDE.md`, "The guild". Evaluations (Commander, fixed seeds, AC power), one tree with `GameWorld.LegacyGuild` held on (Diggers under orders) or off: Quick, old rule 4/4 (Rusher 419 s, Macro 434, Turtle 423, Harasser 373), the guild 3/4 with 0 lost (397, Macro at the 720 s cap with 47 AI Diggers lost, 418, 420); Macro x5 at the Full's seeds (900 s cap), old rule 5/5 in 329-726 s (mean 463), AI Diggers lost 0-1 a game, the guild 5/5 in 422-849 s (mean 617), lost 0, 0, 0, 8, 0. Under the guild the AI mined about 36 ore a second against 29 and the opponent the same 18, so its later wins come from needing more waves (2-6 against 1-3), not from a poorer economy; a balance follow-up, not traced.
 
 ### World: Wounds, the field hospital, field celebrants (2026-11-25/26)
 `WoundTrials.Field` (Editor, play, 3x, 0 exceptions in every run): frames a unit held a wounded man or a hospital as its target 0 (45 before targets were cleared at the fall, when 4 of 5 wounded were finished by the guns already on them); an attack order on a hospital refused; wound share over seven runs 33 of 83 killing blows (40%; single runs 8-69%); part B (three struck down among six idle comrades) 3-4 of 4 dragged in and mended at 0.50, every fetch ended "handed over" once stuck was judged by movement (judged by nearing the door, 5 drags begun and 0 done in one run). Celebrants walking into a fight: 3 of 6 fell in one run; with the hot-ground wait 0-1 hits a fight. `BugTrials.Fuzz` seed 1: 3,526 commands, 0 exceptions, invariants 0. Markers at the model's bed points stand on the pallets (negated x: on the walkway).
