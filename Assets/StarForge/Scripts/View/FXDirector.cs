@@ -2862,6 +2862,17 @@ namespace StarForge.View
                     rings.Add(Matrix4x4.TRS(h.Ground, Quaternion.identity, new Vector3(r * 2f, 4f, r * 2f)),
                               TeamColor(h.team) * 0.9f, Vector4.zero);
                 }
+                // Pegged sites (GameWorld.Guild): records, not units, so this ring is all there is of one until a Digger
+                // raises it. Own side only (both when spectating); brighter selected, slowly beating once claimed.
+                for (int i = 0; i < world.Plans.Count; i++)
+                {
+                    var p = world.Plans[i];
+                    if (p.team != me && !MatchSettings.spectate) continue;
+                    float r = p.Def.radius;
+                    float beat = p.claimers.Count > 0 ? 0.8f + 0.2f * Mathf.Sin(now * 3f) : 1f;
+                    Color c = TeamColor(p.team) * ((p == player.SelectedPlan ? 2.4f : 1.2f) * beat);
+                    rings.Add(Matrix4x4.TRS(world.Map.Ground(p.pos), Quaternion.identity, new Vector3(r * 2f, 6f, r * 2f)), c, new Vector4(4f, 0f, 0f, 0f));
+                }
                 if (player.PlacingType != UnitType.None)
                 {
                     var d = Defs.Get(player.PlacingType);

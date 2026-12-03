@@ -22,6 +22,9 @@ namespace StarForge.EditorTools
         // played one opponent from game N under a normal header).
         static void ClearReplay()
         {
+            // A plain Quick or Full runs the game as it is: an A/B hold left by a run that never started goes too.
+            AIEvalRunner.HoldGuildLegacy = false;
+            AIEvalRunner.HoldFogLegacy = false;
             PlayerPrefs.DeleteKey(AIEvalRunner.PrefOnly);
             PlayerPrefs.DeleteKey(AIEvalRunner.PrefFirst);
         }

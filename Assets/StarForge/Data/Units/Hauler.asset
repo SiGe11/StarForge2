@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarForge.Sim.UnitDef
   type: 20
   displayName: Hauler
-  blurb: Armoured ore carrier. Slow and costly, but brings in 20 ore a trip and shrugs off raids. Cannot build.
+  blurb: 'Armoured ore carrier, guild labour: takes no orders. Slow and costly, but brings in 20 ore a trip and shrugs off raids. Cannot build.'
   building: 0
   neutral: 0
   radius: 1.25

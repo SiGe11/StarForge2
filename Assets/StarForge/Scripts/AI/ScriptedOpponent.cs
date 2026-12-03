@@ -63,6 +63,8 @@ namespace StarForge.AI
             int fac = Own(UnitType.Workshop).Count, ccs = Own(UnitType.Foundry).Count;
             int pending = 0;
             foreach (var e in w.units) if (e != null && !e.dying && e.team == team && !e.Complete) pending++;
+            foreach (var q in w.Plans) if (q.team == team) pending++;   // pegged, not yet raised (GameWorld.Guild)
+            bool guild = !GameWorld.LegacyGuild;
 
             int wantWorkers = kind == Kind.Macro ? 22 : (kind == Kind.Rusher ? 10 : 16);
             int wantRax = kind == Kind.Rusher ? 3 : (kind == Kind.Macro ? 1 : 2);
@@ -76,14 +78,22 @@ namespace StarForge.AI
                 {
                     float a = rng.F01() * TAU, r = rng.Range(10f, 26f);
                     var p = home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-                    if (w.CanPlace(what, p)) return w.CmdBuild(new List<Unit> { ws[0] }, what, p);
+                    if (!w.CanPlace(what, p, team, guild)) continue;
+                    if (guild && w.GuildDanger(team, p, GameWorld.PlanDangerMargin)) continue;   // no Digger would take it
+                    // Under the guild's rule a site plan its Diggers raise; before, its first Digger sent.
+                    return guild ? w.CmdBuild(team, what, p) : w.CmdBuild(new List<Unit> { ws[0] }, what, p);
                 }
                 return false;
             }
 
+            // A plan of its own no Digger has taken in 60 s (as the Commander's StrikeStalePlans): struck, ore back.
+            if (guild)
+                foreach (var q in w.Plans)
+                    if (q.team == team && q.claimers.Count == 0 && w.time - q.placedAt > 60f) { w.CmdCancelPlan(q); return; }
             // Not at the supply ceiling (Bunkhouses past it add nothing, and it built them for ever).
             if (F.supplyCap - F.supplyUsed < 5 && F.supplyCap < GameWorld.MaxSupply && F.ore >= 100 && pending == 0) { PlaceAndBuild(UnitType.Bunkhouse); return; }
-            // A structure whose Digger was killed gets another one.
+            // A structure whose Digger was killed gets another one (under the guild's rule the guild tends it).
+            if (!guild)
             foreach (var e in w.units)
             {
                 if (e == null || e.dying || e.team != team || !e.def.building || e.Complete) continue;
@@ -119,7 +129,7 @@ namespace StarForge.AI
             var idle = new List<Unit>();
             foreach (var e in w.units)
                 if (e != null && !e.dying && e.team == team && e.Type == UnitType.Worker && e.order == Order.Idle) idle.Add(e);
-            if (idle.Count > 0)
+            if (idle.Count > 0 && !guild)
                 foreach (var n in w.units)
                     if (n != null && !n.dying && n.Type == UnitType.Ore && n.oreLeft > 0 && (n.pos - home).magnitude < 45f)
                     { w.CmdHarvest(idle, n); break; }

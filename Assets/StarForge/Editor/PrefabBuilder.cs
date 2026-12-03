@@ -39,7 +39,7 @@ namespace StarForge.EditorTools
             {
                 //   type               name        bld    neu    rad    hp   spd   turn  rng  dmg  cd     spl   sight bt  cost sup give key
                 Def(UnitType.Worker,   "Digger",   false, false, 0.70f,  60, 6.6f, 7.0f, 2f,  5,  1.00f, 0f,   22, 12,  50, 1, 0, 'U',
-                    "Guild labour: harvests ore and constructs structures. Flees guns in the open; never deserts."),
+                    "Guild labour: takes no orders. Mines on its own and comes to build the sites you peg out. Flees guns in the open; never deserts."),
                 Def(UnitType.Trooper,  "Trooper",  false, false, 0.58f,  55, 6.0f, 9.0f, 16f, 7,  0.70f, 0f,   30, 14,  50, 1, 0, 'T',
                     "Cheap ranged infantry in the iron. Strong in numbers."),
                 Def(UnitType.Mauler,   "Mauler",   false, false, 1.50f, 180, 4.1f, 2.6f, 24f, 32, 2.20f, 4.5f, 34, 30, 150, 3, 0, 'M',
@@ -87,9 +87,9 @@ namespace StarForge.EditorTools
                 Def(UnitType.Swift,     "Swift",      false, false, 1.00f, 110, 12.5f, 4.5f, 14f, 12, 0.60f, 0f,   34, 22, 125, 2, 0, 'F',
                     "Interceptor. The fastest thing in the sky, made to hunt aircraft; a plane, it never hovers but makes firing runs, and strafes the ground for little. Its crews keep vespers by the first star seen from the air."),
                 Def(UnitType.Hauler,    "Hauler",     false, false, 1.25f, 280, 4.6f,  3.0f,  0f,  0, 0f,    0f,   20, 24, 125, 1, 0, 'J',
-                    "Armoured ore carrier. Slow and costly, but brings in 20 ore a trip and shrugs off raids. Cannot build."),
+                    "Armoured ore carrier, guild labour: takes no orders. Slow and costly, but brings in 20 ore a trip and shrugs off raids. Cannot build."),
                 Def(UnitType.Prospector,"Prospector", false, false, 1.00f, 150, 5.6f,  3.5f, 15f,  8, 0.75f, 0f,   26, 18, 100, 2, 0, 'K',
-                    "Armed ore truck. Mines (5 ore a trip) and its roof gun fights back at its work; armoured, but a poor miner. Cannot build."),
+                    "Armed ore truck, guild labour: takes no orders. Mines (5 ore a trip) and its roof gun fights back at its work; armoured, but a poor miner. Cannot build."),
                 Def(UnitType.Skitter,   "Skitter",    false, false, 0.50f,  45, 8.6f, 12.0f, 1.8f, 6, 0.45f, 0f,   22,  9,  35, 1, 0, 'Z',
                     "Bred swarmer; the soldiers call them spiders. Cheap, very fast, bites what it reaches; strong in a pack, nothing alone. Cannot reach aircraft."),
                 Def(UnitType.Spitter,   "Spitter",    false, false, 0.75f, 100, 5.4f,  8.0f, 15f, 12, 0.90f, 0f,   28, 18,  90, 2, 0, 'T',

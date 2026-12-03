@@ -440,10 +440,11 @@ namespace StarForge.AI
         bool Build(Unit worker, UnitType what, Vector2 where)
         {
             if (what != UnitType.None && what < UnitType.Count && w.factions[team].ore - Defs.Get(what).cost < DiggerReserve(what)) return false;
-            if (!Pay(3, "Build")) return false;            // select Digger + hotkey + click
+            if (!Pay(3, "Build")) return false;            // select Digger + hotkey + click (under the guild: menu + hotkey + click)
             Budget.Note(w.time);
             lastSelHash = -1f;
-            return w.CmdBuild(Single(worker), what, where);
+            // Under the guild's rule a site plan its Diggers raise (GameWorld.Guild), not an order to one Digger.
+            return GameWorld.LegacyGuild ? w.CmdBuild(Single(worker), what, where) : w.CmdBuild(team, what, where);
         }
 
         // What its actions went on and what the cap refused, by the step that asked: a step asking
@@ -478,7 +479,9 @@ namespace StarForge.AI
             return $"refused {Top(refusedBy)}; spent {Top(spentBy)}";
         }
 
-        bool Reserved(Unit u) => scouts.Contains(u) || harass.Contains(u) || main.Contains(u) || prong.Contains(u) || reserve.Contains(u);
+        bool Reserved(Unit u) => scouts.Contains(u) || harass.Contains(u) || main.Contains(u) || prong.Contains(u) || reserve.Contains(u) ||
+                                 // Under the guild's rule the explorer is an army unit: kept out of the squads while it walks.
+                                 (!GameWorld.LegacyGuild && u == explorer && u.order == Order.Move);
 
         // ------------------------------------------------------------ waves: reserve, spent, re-orders
         // Editor A/B only, one a change, all as before when set; the evaluation runner resets them
@@ -589,7 +592,10 @@ namespace StarForge.AI
                 float a = rng.F01() * TAU;
                 float r = rmin + (rmax - rmin) * Mathf.Sqrt(rng.F01());
                 var p = around + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-                if (w.CanPlace(what, p)) { spot = p; return true; }
+                // Its own site plans block too; under the guild's rule men standing there do not (they step off), and a
+                // spot a known gun covers is passed over (no Digger would take it: it waits out the gun).
+                if (!GameWorld.LegacyGuild && w.GuildDanger(team, p, GameWorld.PlanDangerMargin)) continue;
+                if (w.CanPlace(what, p, team, !GameWorld.LegacyGuild)) { spot = p; return true; }
             }
             spot = default;
             return false;
@@ -673,12 +679,19 @@ namespace StarForge.AI
             var F = w.factions[team];
             Vector2 home = Perception.Home;
 
+            // Under the guild's rule (GameWorld.Guild) it names no builder: a Digger of its side is enough for a plan
+            // (the guild sends the nearest free one), so every Digger counts and none is used up by a pass.
+            bool guild = !GameWorld.LegacyGuild;
             var freeWorkers = new List<Unit>();
             foreach (var h in OwnOf(UnitType.Worker))
-                if (!Reserved(h) && h.order != Order.Build && !(h == explorer && h.order == Order.Move)) freeWorkers.Add(h);
+                if (guild || (!Reserved(h) && h.order != Order.Build && !(h == explorer && h.order == Order.Move))) freeWorkers.Add(h);
             foundriesNow.Clear();
             foreach (var f in w.units)
                 if (f != null && !f.dying && f.team == team && f.Type == UnitType.Foundry) foundriesNow.Add(f);
+            // Its Foundry plans are lines it has too (ExpansionSite, OreByFoundries), as a site going up was.
+            plannedFoundries.Clear();
+            foreach (var q in w.Plans)
+                if (q.team == team && q.type == UnitType.Foundry) plannedFoundries.Add(q.pos);
 
             // Enemy guns it has seen by its ore: a tower or a Mech Bay (see 5b).
             guns.Clear();
@@ -703,7 +716,7 @@ namespace StarForge.AI
             }
             // Not a Digger in their Mech's reach, nor one cleared from any gun these 8 s: sent to build, it
             // was cleared again in the same pass (and a new site handed to one stood abandoned, its ore spent).
-            if (!LegacyDiggerSafety)
+            if (!LegacyDiggerSafety && !guild)
                 for (int i = freeWorkers.Count - 1; i >= 0; i--)
                     if (UnderMech(freeWorkers[i].pos) || (clearedAt.TryGetValue(freeWorkers[i], out float clearedT) && w.time - clearedT < 8f))
                         freeWorkers.RemoveAt(i);
@@ -713,7 +726,7 @@ namespace StarForge.AI
             // second site handed to the same one left the first untended).
             Unit Nearest(Unit b, Vector2 spot)
             {
-                if (LegacyBuilder) return b;
+                if (LegacyBuilder || guild) return b;
                 float bestD = float.MaxValue;
                 foreach (var h in freeWorkers)
                 {
@@ -726,9 +739,11 @@ namespace StarForge.AI
             {
                 b = Nearest(b, spot);
                 if (b == null || !Build(b, what, spot)) return false;
-                if (!LegacyBuilder) freeWorkers.Remove(b);
+                if (!LegacyBuilder && !guild) freeWorkers.Remove(b);
                 return true;
             }
+            // Where a builder can walk: the nearest free Digger's ground, or under the guild's rule its base's.
+            bool Walks(Unit b, Vector2 spot) => guild ? w.Reaches(home, spot) : w.Reaches(Nearest(b, spot), spot);
 
             // A human macros in bursts and is limited by hands, not by a one-action-
             // per-tick rule. The budget is the real constraint, so this is a
@@ -764,7 +779,7 @@ namespace StarForge.AI
             // idle Digger (step 6). Without it, a side that never looked 26-110 m out ran dry with
             // nowhere to go (1 in 6 runs with the home seams cut at 240 s).
             if (dryingUp && !expand && foundriesUp < 4 && s.pending < 2 && !(Unit.Live(explorer) && explorer.order == Order.Move))
-                SendExplorer(home, freeWorkers);
+                SendExplorer(home, guild ? ExplorerHands() : freeWorkers);
             // Running dry, the ore goes to that Foundry first -- not while it is under attack.
             // Spent as it came in (nine Bunkhouses, four Garrisons), it had 17-151 ore when its
             // second line ran out, and its Diggers walked to far ore and died to the last one.
@@ -780,8 +795,9 @@ namespace StarForge.AI
 
             // 1a. A structure left half-built -- its Digger killed, a raider got it -- gets
             //     another one. (The Mech Bay above all: against a harasser it once stood
-            //     half-raised all match, and the Mech never came.)
-            if (issued < MaxPerPass)
+            //     half-raised all match, and the Mech never came.) Under the guild's rule the
+            //     guild tends its own sites (GameWorld.TendSites).
+            if (issued < MaxPerPass && !guild)
                 foreach (var e in w.units)
                 {
                     if (e == null || e.dying || e.team != team || !e.def.building || e.Complete) continue;
@@ -894,8 +910,8 @@ namespace StarForge.AI
                     // grown base often has no room for it (an air-path AI never raised one), so further out.
                     // ...and only where its builder can walk (the outer ring can be a plateau top or a
                     // clearing no ground unit reaches: a site there stood pending and blocked the rest).
-                    if (b != null && ((PlaceNear(want, home, 12f, 30f, out var spot) && w.Reaches(Nearest(b, spot), spot)) ||
-                                      (PlaceNear(want, home, 30f, 46f, out spot) && w.Reaches(Nearest(b, spot), spot))) && Raise(b, want, spot))
+                    if (b != null && ((PlaceNear(want, home, 12f, 30f, out var spot) && Walks(b, spot)) ||
+                                      (PlaceNear(want, home, 30f, 46f, out spot) && Walks(b, spot))) && Raise(b, want, spot))
                     {
                         issued++;
                         if (want == UnitType.Airfield) Dbg.airfieldRaised++;
@@ -1021,6 +1037,10 @@ namespace StarForge.AI
                 else if (w.time - techSaveSince > TechSaveFor) { techRestUntil = w.time + TechSaveRest; techSaveSince = -1f; }
             }
             else techSaveSince = -1f;
+
+            // Under the guild's rule its Diggers judge their own seams, guns and idle hands (GameWorld.GuildJudge): 5b, 5c
+            // and 6 were its hands on them and are the guild's now. It only strikes its own plans that no Digger will take.
+            if (guild) { StrikeStalePlans(); return; }
 
             // 5b. Ore under an enemy gun -- a tower or a Mech Bay raised by its base -- costs
             //     Diggers, not ore: they go to ore out of its reach, with a Foundry out of it to
@@ -1175,11 +1195,44 @@ namespace StarForge.AI
         // Its Foundries, standing or going up, refreshed each macro pass (RunMacro).
         readonly List<Unit> foundriesNow = new List<Unit>(4);
 
+        // Its Foundry site plans, refreshed each macro pass (GameWorld.Guild).
+        readonly List<Vector2> plannedFoundries = new List<Vector2>(2);
+
         bool NearOwnFoundry(Vector2 p, float r)
         {
             foreach (var f in foundriesNow)
                 if ((f.pos - p).sqrMagnitude < r * r) return true;
+            foreach (var q in plannedFoundries)
+                if ((q - p).sqrMagnitude < r * r) return true;
             return false;
+        }
+
+        /// <summary>A plan of its own no Digger has taken for `PlanStaleAfter` s (a gun covers it, men stand on it, or no
+        /// Digger can reach it) is struck, its ore back, and pegged again where the step that wants it finds room: one a
+        /// pass, paid as a cancel (select + key).</summary>
+        void StrikeStalePlans()
+        {
+            foreach (var q in w.Plans)
+            {
+                if (q.team != team || q.claimers.Count > 0 || w.time - q.placedAt < PlanStaleAfter) continue;
+                if (!Budget.Can(2) || !Pay(2, "Tend")) return;
+                Budget.Note(w.time);
+                lastSelHash = -1f;
+                if (w.CmdCancelPlan(q)) Dbg.plansStruck++;
+                return;
+            }
+        }
+        public const float PlanStaleAfter = 60f;
+
+        /// <summary>Under the guild's rule its explorer is an army unit (a Digger takes no orders): the newest Skimmer, else
+        /// a rifleman while it has three or more.</summary>
+        List<Unit> ExplorerHands()
+        {
+            var sk = OwnOf(UnitType.Skimmer);
+            if (sk.Count > 0) { var one = new List<Unit> { sk[sk.Count - 1] }; return one; }
+            var tr = OwnOf(UnitType.Trooper);
+            if (tr.Count >= 3) return new List<Unit> { tr[tr.Count - 1] };
+            return new List<Unit>();
         }
 
         /// <summary>Ore a Foundry needs round its site (16 m) to be worth its price: three fresh outcrops' worth less a
@@ -1273,7 +1326,13 @@ namespace StarForge.AI
             if (field == null) return;
             if (free.Count == 0) return;
             var h = free[rng.IRange(0, free.Count)];
-            if (Issue(Single(h), 0, w.NearestReachable(home, field.pos), null)) { explorer = h; fieldsTried.Add(field.pos); }
+            if (Issue(Single(h), 0, w.NearestReachable(home, field.pos), null))
+            {
+                explorer = h;
+                fieldsTried.Add(field.pos);
+                // An army unit (the guild's rule): out of its squads while it walks (Reserved keeps it out).
+                if (!GameWorld.LegacyGuild) { main.Remove(h); harass.Remove(h); prong.Remove(h); reserve.Remove(h); scouts.Remove(h); }
+            }
         }
 
         /// <summary>Outcrops within r of p as the map laid them out (map data, known to all): what has been mined or
@@ -1795,11 +1854,13 @@ namespace StarForge.AI
                 {
                     var tr = OwnOf(UnitType.Trooper);
                     if (tr.Count >= 6) pick = tr[tr.Count - 1];
-                    else
+                    else if (GameWorld.LegacyGuild)
                     {
                         var ws = OwnOf(UnitType.Worker);
                         if (ws.Count >= 6 && !s.enemyBaseKnown) pick = ws[ws.Count - 1];
                     }
+                    // Under the guild's rule a Digger scouts for no one: a rifleman of three goes to find their base.
+                    else if (tr.Count >= 3 && !s.enemyBaseKnown) pick = tr[tr.Count - 1];
                 }
                 if (pick != null)
                 {

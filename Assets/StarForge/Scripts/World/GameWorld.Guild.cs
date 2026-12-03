@@ -1,0 +1,708 @@
+// GameWorld.Guild.cs -- the Diggers answer to the guild, not to the war (lore section 6: "sworn to the Foundry and not
+// to the war"; the user's design, 2026-12-03). Diggers, Haulers and Prospectors are their side's units (they count, they
+// can be shot, the Prospector shoots back) but take no orders from it, the player's or the AI's: they mine and build by
+// their own judgement (`GuildJudge`, asked from Unit.Tick). A side asks for a structure by pegging out a site plan
+// (`BuildPlan`, CmdBuild): paid when pegged, not a unit (nothing walks round it, nothing can aim at it, only its own side
+// sees it), claimed by the nearest free Digger (two for the big four when hands are spare) and raised as the real site
+// when that Digger gets there. Their judgement reads only what their side knows (`Sees`): towers and bays it has seen,
+// their Mech seen in the last 4 s and where it was for 30 s more. `LegacyGuild` is the A/B: Diggers ordered as before and
+// sites raised the moment they are ordered (reset at play stop by AgentInbox and per game by AIEvalRunner).
+using System.Collections.Generic;
+using UnityEngine;
+using StarForge.Sim;
+using static StarForge.SFMath;
+
+namespace StarForge.World
+{
+    /// <summary>A structure a side has asked for and paid for, waiting for a Digger to raise it (GameWorld.Guild).</summary>
+    public sealed class BuildPlan
+    {
+        public int id, team;
+        public UnitType type;
+        public Vector2 pos;
+        public float yaw, placedAt;
+        public int paid;
+        /// <summary>The Diggers on their way to it (one; two for the big four when hands are spare).</summary>
+        public readonly List<Unit> claimers = new List<Unit>(2);
+        /// <summary>Since when its Digger has found men standing on the footprint (-1: not), when it last asked its own to
+        /// step off, and until when it is left unclaimed after giving up on a footprint that never cleared.</summary>
+        public float blockedSince = -1f, nudgedAt = -99f, restUntil;
+        /// <summary>When its first Digger took it (a claim that never reaches it is let go after `PlanClaimFor`).</summary>
+        public float claimedAt;
+        public UnitDef Def => Defs.Get(type);
+    }
+
+    public sealed partial class GameWorld
+    {
+        /// <summary>Editor A/B only: Diggers take orders and sites go up the moment they are ordered, as before 2026-12-03.
+        /// Cleared at play stop (AgentInbox) and per evaluation game (AIEvalRunner).</summary>
+        public static bool LegacyGuild;
+
+        /// <summary>Both sides' site plans, oldest first. Only their own side may read a side's plans.</summary>
+        public readonly List<BuildPlan> Plans = new List<BuildPlan>(16);
+        int nextPlanId;
+
+        /// <summary>How far a seam may lie from a Foundry for the guild to call it a worked line.</summary>
+        public const float GuildLineReach = 30f;
+        /// <summary>Their Mech: its reach as the guild reads it (its guns are not known), how long a sighting is a gun and
+        /// how long its last spot stays a danger (the Commander's `MechReach`/`MechLingers` before it).</summary>
+        public const float GuildMechReach = 40f, GuildMechGun = 4f, GuildMechLinger = 30f;
+        /// <summary>A plan is left unclaimed while a known gun reaches within this of it (the user's card: wait it out).</summary>
+        public const float PlanDangerMargin = 4f;
+        /// <summary>Men on the footprint this long: its Digger gives it up for `PlanRest` and goes back to work.</summary>
+        public const float PlanBlockedFor = 20f, PlanRest = 10f;
+        /// <summary>A claim this old with the site not up (its Digger stuck on the way): let go, the plan rests `PlanRest`.</summary>
+        public const float PlanClaimFor = 90f;
+
+        struct GuildGun { public Unit u; public Vector2 pos; public float reach; }
+        readonly List<GuildGun>[] guildGuns = { new List<GuildGun>(4), new List<GuildGun>(4) };
+        readonly Vector2[] guildMechAt = new Vector2[2];
+        readonly float[] guildMechSeen = { -1e9f, -1e9f };
+        readonly Unit[] guildCore = new Unit[2];
+        readonly bool[] guildCoreCovered = new bool[2];
+        float guildNext;
+        /// <summary>Counters for trials and the evaluation line: plans claimed, raised, struck for want of room, given up
+        /// for men on the footprint; Diggers cleared from a gun; seams changed for a gun.</summary>
+        [System.NonSerialized] public int GuildClaims, GuildRaised, GuildStruck, GuildGaveUp, GuildCleared, GuildMoved;
+
+        public static bool BigSite(UnitType t) =>
+            t == UnitType.Foundry || t == UnitType.Airfield || t == UnitType.MechBay || t == UnitType.Armory;
+
+        void BeginGuild()
+        {
+            Plans.Clear();
+            nextPlanId = 0;
+            guildNext = 0f;
+            for (int t = 0; t < 2; t++)
+            {
+                guildGuns[t].Clear();
+                guildMechSeen[t] = -1e9f;
+                guildCore[t] = null;
+                guildCoreCovered[t] = false;
+            }
+            GuildClaims = GuildRaised = GuildStruck = GuildGaveUp = GuildCleared = GuildMoved = 0;
+        }
+
+        /// <summary>A side's plan at a point (within its footprint), or null. Its own side's only.</summary>
+        public BuildPlan PlanAt(int team, Vector2 p)
+        {
+            BuildPlan best = null;
+            float bestD = float.MaxValue;
+            foreach (var q in Plans)
+            {
+                if (q.team != team) continue;
+                float d = (q.pos - p).sqrMagnitude, r = q.Def.radius;
+                if (d < r * r && d < bestD) { bestD = d; best = q; }
+            }
+            return best;
+        }
+
+        /// <summary>A side's plan whose footprint a unit of radius r standing at p would block.</summary>
+        bool PlanNear(int team, Vector2 p, float r)
+        {
+            foreach (var q in Plans)
+            {
+                if (q.team != team) continue;
+                float need = q.Def.radius + r;
+                if ((q.pos - p).sqrMagnitude < need * need) return true;
+            }
+            return false;
+        }
+
+        /// <summary>How many plans of this type a side has pegged out (the bay's once-only rule, the hospitals' cap).</summary>
+        public int PlansOf(int team, UnitType t)
+        {
+            int n = 0;
+            foreach (var q in Plans) if (q.team == team && q.type == t) n++;
+            return n;
+        }
+
+        // ------------------------------------------------------------ pegging and striking
+        /// <summary>CmdBuild under the guild's rule: the same checks as a site, paid now, a plan pegged out; men standing
+        /// there do not stop it (they step off when the Digger comes).</summary>
+        bool PegPlan(int team, UnitType what, Vector2 where)
+        {
+            var D = Defs.Get(what);
+            if (!D.building || D.neutral) return Refuse(team, "Cannot build that");
+            if (what == UnitType.MechBay && factions[team].bayPlaced)
+                return Refuse(team, factions[team].bayLost ? "The Mech Bay is lost and cannot be raised again" : "Only one Mech Bay can be raised");
+            if (D.requires != UnitType.None && !HasComplete(team, D.requires))
+                return Refuse(team, $"Requires a {Defs.Get(D.requires).displayName}");
+            if (factions[team].ore < D.cost) return Refuse(team, "Not enough ore");
+            if (!CanPlace(what, where, team, true)) return Refuse(team, "Cannot build there");
+            if (what == UnitType.FieldHospital && !NearOwnWorks(team, where)) return Refuse(team, "A field hospital must stand near your own structures");
+            if (what == UnitType.FieldHospital && HospitalsOf(team) >= HospitalsMax) return Refuse(team, "Two field hospitals stand already: dismantle one first");
+
+            factions[team].ore -= D.cost;
+            // Drawn here, as CmdBuild drew it when the site went up at the order: the match's stream keeps its order.
+            float yaw = Mathf.Round(rng.Range(-PI, PI) / (PI * 0.5f)) * (PI * 0.5f);
+            Plans.Add(new BuildPlan { id = nextPlanId++, team = team, type = what, pos = where, yaw = yaw, placedAt = time, paid = D.cost });
+            if (what == UnitType.MechBay) factions[team].bayPlaced = true;
+            guildNext = 0f;   // claimed on this tick's pass, not up to half a second later
+            return true;
+        }
+
+        /// <summary>Strikes a plan of its own side (the player's card, the Commander's stale plans): all its ore back, its
+        /// Diggers back to work. A plan is not a site: nothing has been built, nothing is lost.</summary>
+        public bool CmdCancelPlan(BuildPlan p)
+        {
+            if (p == null || !Plans.Contains(p)) return false;
+            StrikePlan(p, true);
+            return true;
+        }
+
+        void StrikePlan(BuildPlan p, bool refund)
+        {
+            Plans.Remove(p);
+            if (refund && p.team < 2) factions[p.team].ore += p.paid;
+            // A bay never raised: another may be pegged (the lore row: a bay site no Digger has started on).
+            if (p.type == UnitType.MechBay && p.team < 2 && factions[p.team].bay == null && PlansOf(p.team, UnitType.MechBay) == 0)
+                factions[p.team].bayPlaced = false;
+            ReleaseClaimers(p);
+        }
+
+        void ReleaseClaimers(BuildPlan p)
+        {
+            foreach (var c in p.claimers)
+                if (Unit.Live(c) && c.plan == p) { c.plan = null; c.order = Order.Idle; c.Halt(); c.GuildLookSoon(); }
+            p.claimers.Clear();
+        }
+
+        /// <summary>Its Digger is at the plan: the site goes up (a unit now: it carves, it can be shot) unless the ground was
+        /// taken since (struck, ore back) or men stand on the footprint (its own idle men are asked to step off; after
+        /// `PlanBlockedFor` it gives up for `PlanRest`). Returns the site, or null while it waits.</summary>
+        public Unit RaisePlan(Unit digger, BuildPlan p)
+        {
+            if (!Plans.Contains(p)) return null;
+            var D = p.Def;
+            if (!CanPlace(p.type, p.pos, p.team, true, p))
+            {
+                GuildStruck++;
+                StrikePlan(p, true);
+                Refuse(p.team, $"No room left for the {D.displayName}: its site plan is struck and the ore returned");
+                return null;
+            }
+            if (!FootprintClear(p))
+            {
+                if (p.blockedSince < 0f) p.blockedSince = time;
+                if (time - p.nudgedAt > 2f) { p.nudgedAt = time; NudgeOff(p); }
+                if (time - p.blockedSince > PlanBlockedFor)
+                {
+                    GuildGaveUp++;
+                    p.blockedSince = -1f;
+                    p.restUntil = time + PlanRest;
+                    ReleaseClaimers(p);
+                }
+                return null;
+            }
+            var b = Spawn(p.type, p.team, p.pos, false, p.yaw);
+            if (p.type == UnitType.MechBay) { factions[p.team].bayPlaced = true; factions[p.team].bay = b; }
+            Plans.Remove(p);
+            GuildRaised++;
+            foreach (var c in p.claimers)
+                if (Unit.Live(c) && c.plan == p) { c.plan = null; c.order = Order.Build; c.buildTarget = b; }
+            if (digger.plan == p) { digger.plan = null; digger.order = Order.Build; digger.buildTarget = b; }
+            p.claimers.Clear();
+            Raise(new GameEvent { kind = GameEventKind.StructurePlaced, unit = b, type = p.type, team = p.team, pos = b.Ground });
+            return b;
+        }
+
+        /// <summary>No ground unit of either side stands on the plan's footprint (a structure carving over agents traps them).</summary>
+        bool FootprintClear(BuildPlan p)
+        {
+            float r = p.Def.radius;
+            foreach (var o in units)
+            {
+                if (o == null || o.dying || !o.def.IsMobile || o.def.flying) continue;
+                float need = r + o.def.radius - 0.35f;
+                if ((o.pos - p.pos).sqrMagnitude < need * need) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Its own side's men standing idle or holding on the footprint walk just off it, and its guild workers
+        /// idle or waiting with a load and no Foundry (by the world's own move: they take no orders); anyone else is
+        /// waited for.</summary>
+        void NudgeOff(BuildPlan p)
+        {
+            float r = p.Def.radius;
+            foreach (var o in units)
+            {
+                if (o == null || o.dying || o.team != p.team || !o.def.IsMobile || o.def.flying || o.def.Autonomous) continue;
+                if (o.deserted || o.wounded || o.aiding != null || o.plan != null) continue;
+                bool waiting = o.order == Order.Idle || o.order == Order.Hold ||
+                               (o.Guild && o.order == Order.Return && NearestOwnFoundry(o.team, o.pos) == null);
+                if (!waiting) continue;
+                Vector2 d = o.pos - p.pos;
+                float dist = d.magnitude, need = r + o.def.radius - 0.35f;
+                if (dist >= need) continue;
+                Vector2 dir = dist > 0.05f ? d / dist : new Vector2(Mathf.Cos(o.id * 2.4f), Mathf.Sin(o.id * 2.4f));
+                Vector2 to = NearestReachable(o, p.pos + dir * (r + o.def.radius + 1.5f));
+                // Through the mouse's own move (squads, hurry and the rest kept right); a side's guard post may send him
+                // back on: the give-up after `PlanBlockedFor` ends that (accepted, 2026-12-03 review).
+                nudgeOne.Clear();
+                nudgeOne.Add(o);
+                CmdMove(nudgeOne, to, false, false, guildToo: true);
+            }
+        }
+        readonly List<Unit> nudgeOne = new List<Unit>(1);
+
+        /// <summary>A seam an own claimed plan hugs (its miners would stand on the footprint): not worked while its Digger
+        /// comes. An unclaimed plan (a gun near it, resting) leaves the seam worked: nobody is raising it.</summary>
+        public bool SeamUnderPlan(int team, Unit n)
+        {
+            foreach (var q in Plans)
+            {
+                if (q.team != team || q.claimers.Count == 0) continue;
+                float r = q.Def.radius + n.def.radius + 2.5f;
+                if ((q.pos - n.pos).sqrMagnitude < r * r) return true;
+            }
+            return false;
+        }
+
+        // ------------------------------------------------------------ the guild's picture and its pass
+        /// <summary>Within a known gun's reach (+ margin): towers and bays its side has seen, their Mech seen in the last
+        /// `GuildMechLinger` s. <paramref name="staticGuns"/> false: their Mech only.</summary>
+        public bool GuildDanger(int team, Vector2 p, float margin = 0f, bool staticGuns = true)
+        {
+            if (team < 0 || team > 1) return false;
+            if (staticGuns)
+                foreach (var g in guildGuns[team])
+                {
+                    float r = g.reach + margin;
+                    if ((p - g.pos).sqrMagnitude < r * r) return true;
+                }
+            return MechDanger(team, p, margin, GuildMechLinger);
+        }
+
+        /// <summary>Their Mech seen within `within` s, its last spot within its reach (+ margin) of p.</summary>
+        public bool MechDanger(int team, Vector2 p, float margin, float within)
+        {
+            if (time - guildMechSeen[team] >= within) return false;
+            float r = GuildMechReach + margin;
+            return (p - guildMechAt[team]).sqrMagnitude < r * r;
+        }
+
+        /// <summary>Whether the straight way a-b passes within reach of a known gun (their Mech: only while it is a gun).</summary>
+        bool WayInDanger(int team, Vector2 a, Vector2 b, bool staticGuns)
+        {
+            if (staticGuns)
+                foreach (var g in guildGuns[team])
+                    if (DistToSegment(g.pos, a, b) < g.reach) return true;
+            return time - guildMechSeen[team] < GuildMechGun && DistToSegment(guildMechAt[team], a, b) < GuildMechReach;
+        }
+
+        /// <summary>Its nearest finished Foundry to p (any distance), or null.</summary>
+        public Unit NearestOwnFoundry(int team, Vector2 p)
+        {
+            Unit best = null;
+            float bestD = float.MaxValue;
+            foreach (var f in foundries)
+            {
+                if (f == null || f.dying || f.team != team || !f.Complete) continue;
+                float d = (f.pos - p).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = f; }
+            }
+            return best;
+        }
+
+        /// <summary>A seam the guild will not work: it, its Foundry or the way between in a known gun's reach. Under a tower
+        /// or bay over the side's main Foundry its lines are worked on at a loss (stood clear there, the army never grew and
+        /// the base fell: the Commander's old rule), but never under their Mech.</summary>
+        bool SeamUnsafe(int team, Unit n, Unit dropoff)
+        {
+            bool statics = !(guildCoreCovered[team] && dropoff != null && dropoff == guildCore[team]);
+            if (GuildDanger(team, n.pos, 2f, statics)) return true;
+            if (dropoff == null) return false;
+            return GuildDanger(team, dropoff.pos, 0f, statics) || WayInDanger(team, n.pos, dropoff.pos, statics);
+        }
+
+        static int LoadOf(Unit n, int team) => team == 0 ? n.guildLoad0 : n.guildLoad1;
+        static void AddLoad(Unit n, int team, int k)
+        {
+            if (n == null || n.Type != UnitType.Ore) return;
+            if (team == 0) n.guildLoad0 = Mathf.Max(0, n.guildLoad0 + k); else n.guildLoad1 = Mathf.Max(0, n.guildLoad1 + k);
+        }
+
+        /// <summary>The seam a guild worker works next: on a line of its side (within `GuildLineReach` of a finished Foundry),
+        /// safe by what its side knows, reachable, scored by the walk there and back and how many already work it (spreads
+        /// a line, and sends hands to a new line once the old one is crowded); the seam it has is kept unless another is
+        /// clearly better. None on a line: the nearest safe ore within `NextOreReach` not by a structure of theirs it has
+        /// seen. Keeps the per-seam counts current for the pass.</summary>
+        public Unit GuildOre(Unit u, Unit keep = null)
+        {
+            int team = u.team;
+            Unit best = null;
+            float bestScore = float.MaxValue, keepScore = float.MaxValue;
+            for (int pass = 0; pass < 2 && best == null; pass++)
+                foreach (var n in OreNodes)
+                {
+                    if (n == null || n.dying || n.oreLeft <= 0) continue;
+                    var dp = NearestOwnFoundry(team, n.pos);
+                    float toDp = dp != null ? (dp.pos - n.pos).magnitude : float.MaxValue;
+                    float dU = (n.pos - u.pos).magnitude;
+                    if (pass == 0 ? toDp > GuildLineReach : dU > NextOreReach) continue;
+                    if (SeamUnsafe(team, n, pass == 0 ? dp : null)) continue;
+                    if (pass == 1 && NearTheirStructure(team, n.pos, 25f)) continue;
+                    if (SeamUnderPlan(team, n)) continue;
+                    int load = LoadOf(n, team) - (u.harvestNode == n ? 1 : 0);
+                    float score = dU + (pass == 0 ? toDp : 0f) + 6f * load + 25f * Mathf.Max(0, load - 2);
+                    if (n == keep) keepScore = score;
+                    if (score >= bestScore) continue;
+                    if (!Reaches(u, n.pos)) continue;
+                    bestScore = score;
+                    best = n;
+                }
+            // A seam it already works stays its own unless another is clearly better (no swapping on every load).
+            if (keep != null && keep != best && keepScore < float.MaxValue && keepScore <= bestScore + 10f) best = keep;
+            if (best != u.harvestNode) { AddLoad(u.harvestNode, team, -1); AddLoad(best, team, 1); }
+            return best;
+        }
+
+        /// <summary>A finished enemy structure its side has seen (Sees) within r of p.</summary>
+        bool NearTheirStructure(int team, Vector2 p, float r)
+        {
+            CellRange(p, r, out int x0, out int x1, out int z0, out int z1);
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                    for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
+                    {
+                        var o = i < units.Count ? units[i] : null;
+                        if (o == null || o.dying || !o.def.building || o.team > 1 || o.team == team || o.Spared) continue;
+                        if ((o.pos - p).sqrMagnitude < r * r && Sees(team, o)) return true;
+                    }
+            return false;
+        }
+
+        /// <summary>The guild's pass, twice a second: what each side knows of the guns by its lines, the seams' counts,
+        /// then plans and half-built sites given Diggers.</summary>
+        void TickGuild()
+        {
+            if (LegacyGuild || time < guildNext) return;
+            guildNext = time + 0.5f;
+            foreach (var n in OreNodes) if (n != null) { n.guildLoad0 = 0; n.guildLoad1 = 0; }
+            foreach (var u in units)
+            {
+                if (u == null || u.dying || u.team > 1) continue;
+                if (u.def.harvester && !u.deserted && Unit.Live(u.harvestNode) && u.order != Order.Build) AddLoad(u.harvestNode, u.team, 1);
+                // What each side knows of the other's guns: towers and bays seen, finished; their Mech seen.
+                int other = 1 - u.team;
+                if (!u.deserted && Sees(other, u))
+                {
+                    if (u.mech != null) { guildMechAt[other] = u.pos; guildMechSeen[other] = time; }
+                    else if (u.def.building && u.Complete && (u.Type == UnitType.Sentinel || u.Type == UnitType.MechBay) && u.def.range > 0f)
+                        NoteGun(other, u);
+                }
+            }
+            for (int t = 0; t < 2; t++)
+            {
+                // A gun it saw is believed there until its side sees the spot without it.
+                var L = guildGuns[t];
+                for (int i = L.Count - 1; i >= 0; i--)
+                    if (!Unit.Live(L[i].u) && Visible(t, L[i].pos)) L.RemoveAt(i);
+                guildCore[t] = NearestOwnFoundry(t, map.StartPos(t));
+                guildCoreCovered[t] = false;
+                if (guildCore[t] != null)
+                    foreach (var g in L)
+                        if ((guildCore[t].pos - g.pos).sqrMagnitude < g.reach * g.reach) { guildCoreCovered[t] = true; break; }
+                ClaimPlans(t);
+                TendSites(t);
+            }
+        }
+
+        void NoteGun(int team, Unit u)
+        {
+            var L = guildGuns[team];
+            for (int i = 0; i < L.Count; i++) if (L[i].u == u) return;
+            L.Add(new GuildGun { u = u, pos = u.pos, reach = u.def.range + 5f });
+        }
+
+        int freeDiggers, idleDiggers;
+
+        /// <summary>A Digger free to take a plan or a site: at work on ore or idle, not running, not just cleared from a gun,
+        /// not standing in danger, with a way there that passes no gun (<paramref name="staticGuns"/> false: their Mech's
+        /// only, for a half-built site under a tower by its base).</summary>
+        Unit FreeDigger(int team, Vector2 at, bool staticGuns = true)
+        {
+            Unit best = null;
+            float bestD = float.MaxValue;
+            foreach (var d in units)
+            {
+                if (!FreeHand(d, team)) continue;
+                float dd = (d.pos - at).sqrMagnitude;
+                if (dd >= bestD) continue;
+                // At a main Foundry a tower covers its Diggers mine on at a loss (SeamUnsafe): one may walk off to a plan.
+                bool statics = staticGuns && !AtCoveredCore(team, d.pos);
+                if (GuildDanger(team, d.pos, 0f, statics) || WayInDanger(team, d.pos, at, statics) || !Reaches(d, at)) continue;
+                bestD = dd;
+                best = d;
+            }
+            return best;
+        }
+
+        /// <summary>By its side's main Foundry (its lines' reach) while a known tower or bay covers that Foundry.</summary>
+        bool AtCoveredCore(int team, Vector2 p)
+        {
+            var c = guildCore[team];
+            if (!guildCoreCovered[team] || c == null) return false;
+            float r = GuildLineReach + 10f;
+            return (p - c.pos).sqrMagnitude < r * r;
+        }
+
+        bool FreeHand(Unit d, int team) =>
+            d != null && !d.dying && d.team == team && d.Type == UnitType.Worker && d.Complete && !d.deserted && !d.wounded &&
+            d.aiding == null && d.plan == null && d.mech == null &&
+            (d.order == Order.Idle || d.order == Order.Harvest || d.order == Order.Return || d.order == Order.Move) &&
+            !d.WorkerRunning && time - d.guildClearedAt > 8f;
+
+        void CountHands(int team)
+        {
+            freeDiggers = idleDiggers = 0;
+            foreach (var d in units)
+                if (FreeHand(d, team)) { freeDiggers++; if (d.order == Order.Idle) idleDiggers++; }
+        }
+
+        /// <summary>Two Diggers on a big site only while hands are spare: one idle, or six free.</summary>
+        int HandsFor(UnitType t) => BigSite(t) && (idleDiggers > 0 || freeDiggers >= 6) ? 2 : 1;
+
+        void ClaimPlans(int team)
+        {
+            CountHands(team);
+            foreach (var p in Plans)
+            {
+                if (p.team != team) continue;
+                for (int i = p.claimers.Count - 1; i >= 0; i--)   // no lambda: this pass runs twice a second
+                {
+                    var c = p.claimers[i];
+                    if (!Unit.Live(c) || c.plan != p || c.deserted || c.wounded || c.order != Order.Build)
+                    {
+                        // Moved off its errand (the house turning a side out): no longer its plan.
+                        if (Unit.Live(c) && c.plan == p) c.plan = null;
+                        p.claimers.RemoveAt(i);
+                    }
+                }
+                if (p.claimers.Count == 0) p.blockedSince = -1f;   // a new Digger's wait starts afresh
+                else if (time - p.claimedAt > PlanClaimFor)
+                {
+                    // Claimed this long and not raised: its Digger is stuck on the way or blocked. Let go; another may take it
+                    // after the rest.
+                    GuildGaveUp++;
+                    p.blockedSince = -1f;
+                    p.restUntil = time + PlanRest;
+                    ReleaseClaimers(p);
+                }
+                if (time < p.restUntil) continue;
+                // A plan a gun of theirs covers is waited out, not walked into (the user's card).
+                if (GuildDanger(team, p.pos, PlanDangerMargin)) continue;
+                int want = HandsFor(p.type);
+                while (p.claimers.Count < want)
+                {
+                    var d = FreeDigger(team, p.pos);
+                    if (d == null) break;
+                    AddLoad(d.harvestNode, team, -1);
+                    d.plan = p;
+                    d.order = Order.Build;
+                    d.buildTarget = null;
+                    d.target = null;
+                    d.MoveTo(NearestReachable(d, p.pos));
+                    if (p.claimers.Count == 0) p.claimedAt = time;
+                    p.claimers.Add(d);
+                    GuildClaims++;
+                    freeDiggers--;
+                    if (idleDiggers > 0) idleDiggers--;
+                }
+            }
+        }
+
+        /// <summary>A site of its side going up with fewer Diggers than it wants (its Digger killed, run off or never come)
+        /// gets the nearest free one: the Commander's step 1a, now the guild's, both sides alike.</summary>
+        void TendSites(int team)
+        {
+            foreach (var s in units)
+            {
+                if (s == null || s.dying || s.team != team || !s.def.building || s.Complete) continue;
+                int have = 0;
+                foreach (var h in units)
+                    if (h != null && !h.dying && h.team == team && h.Type == UnitType.Worker && h.order == Order.Build && h.buildTarget == s) have++;
+                if (have >= HandsFor(s.Type)) continue;
+                // Not into their Mech's reach or where it was seen these 30 s (a site under a tower is the side's to judge:
+                // under one by its base it may be all there is, so a tower does not stop the tending).
+                if (MechDanger(team, s.pos, PlanDangerMargin, GuildMechLinger)) continue;
+                var d = FreeDigger(team, s.pos, false);
+                if (d == null) continue;
+                AddLoad(d.harvestNode, team, -1);
+                d.order = Order.Build;
+                d.buildTarget = s;
+                d.target = null;
+                d.MoveTo(s.pos);
+                GuildClaims++;
+                freeDiggers--;
+                if (idleDiggers > 0) idleDiggers--;
+            }
+        }
+
+        // ------------------------------------------------------------ one worker's judgement
+        /// <summary>A guild worker's own look, every 1.5 s (Unit.Tick; not while it runs from a gun): off a plan or site their
+        /// Mech covers, off a seam a known gun covers (to a safe one, else clear of the guns), idle to work, a load home.</summary>
+        public void GuildJudge(Unit u)
+        {
+            int team = u.team;
+            if (team > 1) return;
+            switch (u.order)
+            {
+                case Order.Build:
+                {
+                    // On its way to a plan a gun now covers: left for later (claimed again once it is quiet). At a site:
+                    // only their Mech takes it off (under a tower by its base the site may be all there is).
+                    if (u.plan != null)
+                    {
+                        if (!Plans.Contains(u.plan)) { u.plan = null; u.order = Order.Idle; break; }
+                        if (GuildDanger(team, u.plan.pos, PlanDangerMargin))
+                        {
+                            u.plan.claimers.Remove(u);
+                            u.plan = null;
+                            u.order = Order.Idle;
+                            u.Halt();
+                            GuildClear(u);
+                        }
+                    }
+                    else if (Unit.Live(u.buildTarget) && MechDanger(team, u.buildTarget.pos, 0f, GuildMechGun))
+                    {
+                        u.buildTarget = null;
+                        u.order = Order.Idle;
+                        u.Halt();
+                        GuildClear(u);
+                    }
+                    break;
+                }
+                case Order.Harvest:
+                case Order.Return:
+                {
+                    var n = u.harvestNode;
+                    if (!Unit.Live(n) || n.oreLeft <= 0) break;   // its own rules find the next (UpdateHarvest)
+                    var dp = NearestOwnFoundry(team, n.pos);
+                    bool underPlan = SeamUnderPlan(team, n);
+                    if (!underPlan && !SeamUnsafe(team, n, dp)) break;
+                    var safe = GuildOre(u);
+                    if (underPlan && safe == null) break;   // nothing else to work: kept on (the give-up after 20 s frees the plan)
+                    if (safe != null && safe != n)
+                    {
+                        u.harvestNode = safe;
+                        if (u.order == Order.Harvest) u.MoveToOre(safe);
+                        if (!underPlan) GuildMoved++;
+                    }
+                    else if (safe == null)
+                    {
+                        // Nowhere safe to work: a load is brought in if the way home is clear, else it stands clear of the guns.
+                        // (GuildOre has already taken it off the seam's count.)
+                        u.harvestNode = null;
+                        var home = NearestOwnFoundry(team, u.pos);
+                        if (u.carrying > 0 && home != null && !GuildDanger(team, home.pos) && !WayInDanger(team, u.pos, home.pos, true))
+                        { u.order = Order.Return; u.MoveTo(home.pos); }
+                        else { u.order = Order.Idle; GuildClear(u); }
+                    }
+                    break;
+                }
+                case Order.Idle:
+                {
+                    var home = NearestOwnFoundry(team, u.pos);
+                    if (u.carrying > 0 && home != null && !WayInDanger(team, u.pos, home.pos, true))
+                    {
+                        u.order = Order.Return;
+                        u.MoveTo(home.pos);
+                        break;
+                    }
+                    var n = GuildOre(u);
+                    if (n != null)
+                    {
+                        u.order = Order.Harvest;
+                        u.harvestNode = n;
+                        u.MoveToOre(n);
+                        break;
+                    }
+                    // Nothing to work: it waits out of danger, by its Foundry rather than out on a dead line.
+                    if (GuildDanger(team, u.pos)) GuildClear(u);
+                    else if (home != null && u.Dist(home) > 18f && !GuildDanger(team, home.pos) && time - u.guildClearedAt > 20f)
+                    {
+                        Vector2 to = NearestReachable(u, home.pos + (u.pos - home.pos).normalized * (home.def.radius + 5f));
+                        if (PlanNear(team, to, u.def.radius)) break;   // not to stand on a pegged site
+                        u.order = Order.Move;
+                        u.orderPos = to;
+                        u.MoveTo(to);
+                        u.guildClearedAt = time;
+                    }
+                    break;
+                }
+                case Order.Move:
+                    // A walk (its own clearing, a nudge off a footprint, the sanctuary's turn-out) ends by arrival (Unit.Tick);
+                    // one that never ends is let go after 25 s, timed from the first look at that destination.
+                    if ((u.orderPos - u.guildWalkTo).sqrMagnitude > 0.01f) { u.guildWalkTo = u.orderPos; u.guildWalkFrom = time; }
+                    else if (time - u.guildWalkFrom > 25f) u.order = Order.Idle;
+                    break;
+                default:
+                    // Hold, Attack, AttackMove: never the guild's (an order from before the rule): back to its own work.
+                    u.order = Order.Idle;
+                    u.target = null;
+                    break;
+            }
+        }
+
+        /// <summary>Walks a worker out of every known gun's reach: to its nearest Foundry no gun covers, else straight away
+        /// from the danger, else 60 or 120 degrees round (straight away from a Mech between its Foundry and its ore ran into
+        /// the corner, still in reach); none found: it stays (judged again in 1.5 s).</summary>
+        void GuildClear(Unit u)
+        {
+            int team = u.team;
+            if (!GuildDanger(team, u.pos)) return;
+            Vector2 to = default;
+            bool clear = false;
+            Unit safeHome = null;
+            float bestD = float.MaxValue;
+            foreach (var f in foundries)
+            {
+                if (f == null || f.dying || f.team != team || !f.Complete || GuildDanger(team, f.pos)) continue;
+                float d = (f.pos - u.pos).sqrMagnitude;
+                if (d < bestD && !WayInDanger(team, u.pos, f.pos, false)) { bestD = d; safeHome = f; }
+            }
+            if (safeHome != null) { to = NearestReachable(u, safeHome.pos + (u.pos - safeHome.pos).normalized * (safeHome.def.radius + 4f)); clear = !GuildDanger(team, to); }
+            if (!clear)
+            {
+                Vector2 g = NearestDanger(team, u.pos, out float reach);
+                Vector2 dv = u.pos - g;
+                Vector2 dir = dv.sqrMagnitude > 0.01f ? dv.normalized : Vector2.right;
+                for (int k = 0; k < 5 && !clear; k++)
+                {
+                    float ang = (k == 0 ? 0f : ((k & 1) == 1 ? 1f : -1f) * ((k + 1) / 2) * 60f) * Mathf.Deg2Rad;
+                    var v = new Vector2(dir.x * Mathf.Cos(ang) - dir.y * Mathf.Sin(ang), dir.x * Mathf.Sin(ang) + dir.y * Mathf.Cos(ang));
+                    to = NearestReachable(u, g + v * (reach + 6f));
+                    clear = !GuildDanger(team, to);
+                }
+            }
+            if (!clear) return;
+            u.order = Order.Move;
+            u.orderPos = to;
+            u.target = null;
+            u.MoveTo(to);
+            u.guildClearedAt = time;
+            GuildCleared++;
+        }
+
+        Vector2 NearestDanger(int team, Vector2 p, out float reach)
+        {
+            Vector2 best = p;
+            reach = 0f;
+            float bestD = float.MaxValue;
+            foreach (var g in guildGuns[team])
+            {
+                float d = (g.pos - p).sqrMagnitude;
+                if (d < g.reach * g.reach && d < bestD) { bestD = d; best = g.pos; reach = g.reach; }
+            }
+            if (time - guildMechSeen[team] < GuildMechLinger)
+            {
+                float d = (guildMechAt[team] - p).sqrMagnitude;
+                if (d < GuildMechReach * GuildMechReach && d < bestD) { best = guildMechAt[team]; reach = GuildMechReach; }
+            }
+            return best;
+        }
+    }
+}

@@ -134,6 +134,10 @@ namespace StarForge.AI
             s.supplyUsed = F.supplyUsed;
             s.supplyCap = F.supplyCap;
             float now = w.time;
+            // Its own site plans are structures on the way, as a site going up is (GameWorld.Guild): else every macro pass
+            // pegged the same building again. Its own side's only.
+            foreach (var q in w.Plans)
+                if (q.team == team) { s.pending++; s.pendingType[(int)q.type]++; }
 
             foreach (var e in w.units)
             {

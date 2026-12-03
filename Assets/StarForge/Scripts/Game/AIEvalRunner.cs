@@ -45,6 +45,8 @@ namespace StarForge.Game
             foreach (var k in new[] { PrefGames, PrefGamesAt, PrefOnly, PrefFirst, PrefLegacy, PrefLegacyAt })
                 PlayerPrefs.DeleteKey(k);
             PlayerPrefs.Save();
+            HoldFogLegacy = false;   // the A/B holds go with the request they were set for
+            HoldGuildLegacy = false;
         }
 
         sealed class KindStats
@@ -102,6 +104,9 @@ namespace StarForge.Game
         /// <summary>The fog-fire round's A/B: every game of the next run with fog fire, bracing and recon fire off
         /// (DefenceTrials.MacroOld); cleared when the run reports.</summary>
         public static bool HoldFogLegacy;
+        /// <summary>The guild round's A/B (2026-12-03): every game of the next run with Diggers under orders again
+        /// (GameWorld.LegacyGuild; GuildTrials.EvalOld); cleared when the run reports.</summary>
+        public static bool HoldGuildLegacy;
         public const string PrefLegacy = "sf_eval_legacy";
         /// <summary>When the mask was asked for (UTC ticks, a string): honoured only by a run that starts
         /// within three minutes of it, so one whose run never started cannot ride into a later Quick or Full.</summary>
@@ -166,7 +171,7 @@ namespace StarForge.Game
                 for (int i = 0; i < stats.Length; i++) stats[i] = new KindStats();
                 wallStart = Time.realtimeSinceStartup;
                 moraleGames = desertedAI = desertedOpp = crisesAI = crisesOpp = executed = 0;
-                Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}");
+                Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}{HoldNames(HoldFogLegacy, HoldGuildLegacy)}");
             }
             if (!active) { enabled = false; return; }
 
@@ -191,6 +196,7 @@ namespace StarForge.Game
             World.Unit.LegacyFogFire = HoldFogLegacy;  // fire into the fog, defence positions (2026-11-25); held on only for their A/B
             World.Unit.LegacyBrace = HoldFogLegacy;
             Commander.LegacyReconFire = HoldFogLegacy;
+            World.GameWorld.LegacyGuild = HoldGuildLegacy;   // Diggers answer to the guild; held off only for its A/B
             MatchSettings.skipMenu = true;
             MatchSettings.spectate = false;
             MatchSettings.aiMemory = false;          // every match starts from doctrine
@@ -426,6 +432,7 @@ namespace StarForge.Game
                       $"AI Diggers lost {diggersLost} ({diggersToMech} by their Mech: {toMechSeen} with it seen in the last 4 s, from {(diggersToMech > 0 ? toMechRange / diggersToMech : 0f):0} m on average, {toMechAtHome} within 40 m of its start, {toMechNearThem} within 60 m of theirs, {toMechByFoundry} within 25 m of a Foundry of its own; their Mech {ModeShares(toMechMode)}; mining {toMechDoing[0]}, carrying {toMechDoing[1]}, walking {toMechDoing[2]}, building {toMechDoing[3]}{BuiltShares()}, other {toMechDoing[4]}){(noDiggersAt >= 0f ? $", none left from {noDiggersAt:0}s" : "")}, moved off guns {ai.Dbg.diggersMoved}, cleared {ai.Dbg.diggersCleared}; " +
                       $"APM {ai.BudgetBySite()}; " +
                       $"ore: {OreLine()}; " +
+                      $"guild{(World.GameWorld.LegacyGuild ? " (off: LegacyGuild)" : "")}: both sides' plans claimed {world.GuildClaims}, raised {world.GuildRaised}, struck for room {world.GuildStruck}, given up {world.GuildGaveUp}, workers cleared {world.GuildCleared}, seams changed {world.GuildMoved}, plans left AI {PlansLeft(1)} opponent {PlansLeft(0)}, AI stale plans struck {ai.Dbg.plansStruck}; " +
                       $"wounds: struck down {world.Wounded} of {world.Wounded + world.KilledOutright} soldiers' killing blows, mended {world.MendedBack}, bled out {world.BledOut}, finished {world.FinishedWounded}, " +
                       $"comrades' drags {world.DragsDone} of {world.AidsBegun}, celebrants tended {world.CelebrantTends} (enemy {world.CelebrantTendsEnemy}) brought in {world.CelebrantDragsDone} fell {world.CelebrantsFell}, hospitals standing {world.Hospitals.Count}; " +
                       $"morale: {MoraleLine()}");
@@ -443,6 +450,14 @@ namespace StarForge.Game
             if (kind >= (int)ScriptedOpponent.Kind.Count || (onlyKind >= 0 && kind != onlyKind)) { Report(); return; }
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        /// <summary>A side's site plans still pegged (GameWorld.Guild).</summary>
+        int PlansLeft(int team)
+        {
+            int n = 0;
+            foreach (var q in world.Plans) if (q.team == team) n++;
+            return n;
         }
 
         /// <summary>Desertions this match (GameWorld.Morale): crises, soldiers who ran, and
@@ -580,15 +595,21 @@ namespace StarForge.Game
         }
 #endif
 
+        /// <summary>The A/B holds a run played under, for its header and start line.</summary>
+        static string HoldNames(bool fog, bool guild) =>
+            (fog ? ", fog fire, bracing and recon fire OFF (HoldFogLegacy)" : "") + (guild ? ", Diggers under orders (HoldGuildLegacy)" : "");
+
         static void Report()
         {
+            string holds = HoldNames(HoldFogLegacy, HoldGuildLegacy);
             HoldFogLegacy = false;
+            HoldGuildLegacy = false;
             active = false;
             reportMask = auditMask;
             RestoreUserSettings();
             Time.timeScale = 1f;
             var sb = new StringBuilder();
-            sb.AppendLine($"Adaptive AI evaluation — {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(reportMask != 0 ? $", audit switches held on: {AuditSwitchNames(reportMask)}" : "")}");
+            sb.AppendLine($"Adaptive AI evaluation — {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(reportMask != 0 ? $", audit switches held on: {AuditSwitchNames(reportMask)}" : "")}{holds}");
             sb.AppendLine("opponent    wins   avg len  belief acc  1st ident  APM avg/peak  switches  top plans / read as");
             int totalWins = 0, totalGames = 0;
             for (int k = 0; k < stats.Length; k++)

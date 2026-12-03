@@ -161,7 +161,7 @@ namespace StarForge.World
         {
             int n = 0;
             foreach (var u in units) if (Unit.Live(u) && u.team == team && u.Spared) n++;
-            return n;
+            return n + PlansOf(team, UnitType.FieldHospital);   // pegged and not yet pitched count too (GameWorld.Guild)
         }
 
         /// <summary>Strikes a finished field hospital (its card's Dismantle; the AI never does): half its cost back, the men

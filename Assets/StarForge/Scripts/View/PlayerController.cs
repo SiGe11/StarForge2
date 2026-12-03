@@ -13,7 +13,7 @@ using StarForge.World;
 namespace StarForge.View
 {
     public enum CardKind { None, Build, Train, AttackMove, Stop, Hold, CancelQueue, CancelConstruction, CancelPlacement, MechUpgrade, CancelUpgrade, Info,
-                           ArmyUpgrade, CancelResearch, BuildMenu, MenuBack, FireAt, Dismantle }
+                           ArmyUpgrade, CancelResearch, BuildMenu, MenuBack, FireAt, Dismantle, StrikePlan }
 
     /// <summary>Which of the Digger's build cards is open (StarCraft's basic/advanced structures).</summary>
     public enum BuildMenu { None, Basic, Advanced }
@@ -49,6 +49,8 @@ namespace StarForge.View
         readonly List<Unit> scratch = new List<Unit>(64);
 
         public UnitType PlacingType { get; private set; } = UnitType.None;
+        /// <summary>A site plan of ours clicked on (GameWorld.Guild): not a unit, so not in the selection; its card strikes it.</summary>
+        public BuildPlan SelectedPlan { get; private set; }
         public Vector2 PlacementPos { get; private set; }
         public bool PlacementValid { get; private set; }
         public bool AttackMoveArmed { get; private set; }
@@ -138,10 +140,14 @@ namespace StarForge.View
             bool hasGround = ScreenToGround(mp, out Vector2 gp);
             Hovered = overUI ? null : PickUnit(mp);
 
+            // A plan raised, struck or left behind by a new selection is no longer picked.
+            if (SelectedPlan != null && (Selection.Count > 0 || !world.Plans.Contains(SelectedPlan))) SelectedPlan = null;
+
             if (PlacingType != UnitType.None)
             {
                 PlacementPos = hasGround ? gp : PlacementPos;
-                PlacementValid = hasGround && world.CanPlace(PlacingType, gp) &&
+                // Our own plans block; under the guild's rule men standing there do not (they step off for the Digger).
+                PlacementValid = hasGround && world.CanPlace(PlacingType, gp, team, !GameWorld.LegacyGuild) &&
                                  world.factions[team].ore >= Defs.Get(PlacingType).cost;
             }
 
@@ -197,6 +203,7 @@ namespace StarForge.View
                 else if (AttackMoveArmed) AttackMoveArmed = false;
                 else if (FireAtArmed) FireAtArmed = false;
                 else if (Menu != BuildMenu.None) SetMenu(BuildMenu.None);
+                else if (SelectedPlan != null) SelectedPlan = null;
                 else if (Selection.Count > 0) { Selection.Clear(); SelectionChanged?.Invoke(); }
                 else MenuRequested?.Invoke();
                 return;
@@ -304,8 +311,11 @@ namespace StarForge.View
             if (u == null)
             {
                 if (!shift && Selection.Count > 0) { Selection.Clear(); SelectionChanged?.Invoke(); }
+                // A plan of ours under the cursor is picked (its card strikes it).
+                SelectedPlan = !shift && ScreenToGround(Mouse.current.position.ReadValue(), out var at) ? world.PlanAt(team, at) : null;
                 return;
             }
+            SelectedPlan = null;
             bool doubleClick = Time.unscaledTime - lastClickTime < 0.3f && lastClickType == u.Type && u.team == team;
             lastClickTime = Time.unscaledTime;
             lastClickType = u.Type;
@@ -440,6 +450,12 @@ namespace StarForge.View
                 world.Raise(new GameEvent { kind = GameEventKind.Refused, team = team, text = "The Mech follows its own judgement -- buy it upgrades at the Mech Bay" });
                 return;
             }
+            // Guild workers (and the Mech) take no orders: said once, rather than a click that does nothing.
+            if (own.TrueForAll(u => u.Guild || u.def.Autonomous))
+            {
+                world.Raise(new GameEvent { kind = GameEventKind.Refused, team = team, text = "Diggers answer to the guild, not to orders: peg out a site (B or V) and one will come to build it" });
+                return;
+            }
             bool onlyStructures = own.TrueForAll(u => u.def.building);
             if (onlyStructures)
             {
@@ -476,6 +492,16 @@ namespace StarForge.View
 
         void TryPlace(Vector2 gp, bool keepPlacing)
         {
+            // Under the guild's rule a site plan for our side: no Digger is chosen (GameWorld.Guild).
+            if (!GameWorld.LegacyGuild)
+            {
+                if (world.CmdBuild(team, PlacingType, gp))
+                {
+                    OrderMarker?.Invoke(world.Map.Ground(gp), 3);
+                    if (!keepPlacing) { PlacingType = UnitType.None; SetMenu(BuildMenu.None); }
+                }
+                return;
+            }
             Unit builder = null;
             float best = float.MaxValue;
             foreach (var u in OwnSelection())
@@ -508,23 +534,34 @@ namespace StarForge.View
             into.Clear();
             if (!CanCommand) return;
             var own = OwnSelection();
-            if (own.Count == 0) return;
             var F = world.factions[team];
-
-            if (PlacingType != UnitType.None)
+            bool guild = !GameWorld.LegacyGuild;
+            if (PlacingType != UnitType.None && (own.Count > 0 || guild))
             {
                 into.Add(new CardAction { kind = CardKind.CancelPlacement, title = "Cancel placement", body = "Right-click or Esc also cancels.", glyph = "✕", enabled = true });
                 return;
             }
+            // Nothing selected: a plan of ours picked, else (under the guild's rule) the build menus, so a site can be
+            // asked for without a Digger or Foundry in hand (the user's card, 2026-12-03).
+            if (own.Count == 0)
+            {
+                if (SelectedPlan != null) { PlanCard(into, SelectedPlan); return; }
+                if (!guild) return;
+                if (Menu != BuildMenu.None) { MenuCards(into, F); return; }
+                BuildMenuCards(into);
+                return;
+            }
 
-            bool anyWorker = false, anyMobile = false, anyFireAt = false, anyStructure = false;
+            bool anyWorker = false, anyGuild = false, onlyGuild = true, anyFoundry = false, anyMobile = false, anyFireAt = false, anyStructure = false;
             UnitType structureType = UnitType.None;
             bool mixedStructures = false, anyIncomplete = false, anyQueue = false;
             foreach (var u in own)
             {
                 if (u.def.builder) anyWorker = true;
-                // The Mech takes no orders: it adds no orders to the card.
-                if (u.def.IsMobile && !u.def.Autonomous) anyMobile = true;
+                if (u.Guild) anyGuild = true; else onlyGuild = false;
+                if (u.Type == UnitType.Foundry && u.Complete) anyFoundry = true;
+                // The Mech and guild workers take no orders: they add no orders to the card.
+                if (u.def.IsMobile && u.TakesOrders) anyMobile = true;
                 if (u.CanFireAtGround) anyFireAt = true;
                 if (u.def.building) anyStructure = true;
                 if (u.def.building)
@@ -536,17 +573,13 @@ namespace StarForge.View
                 }
             }
 
+            // Who can ask for a structure: a Digger in hand, or under the guild's rule a guild worker or a Foundry
+            // (the guild's own house) too.
+            bool canBuild = anyWorker || (guild && (anyGuild || anyFoundry));
             // An open build card is the whole card: the group's structures and the way back. The nine
             // structures and three orders together ran past the slots the card can show.
-            if (anyWorker && Menu != BuildMenu.None)
-            {
-                foreach (var t in Menu == BuildMenu.Basic ? Defs.BasicBuildings : Defs.AdvancedBuildings)
-                    into.Add(BuildAction(t, F));
-                into.Add(new CardAction { kind = CardKind.MenuBack, hotkey = 'X', title = "Back", body = "Back to the Digger's orders (Esc also goes back).",
-                                          glyph = "↩", enabled = true });
-                return;
-            }
-            if (!anyWorker && Menu != BuildMenu.None) Menu = BuildMenu.None;
+            if (canBuild && Menu != BuildMenu.None) { MenuCards(into, F); return; }
+            if (!canBuild && Menu != BuildMenu.None) Menu = BuildMenu.None;
 
             if (anyMobile)
             {
@@ -559,14 +592,16 @@ namespace StarForge.View
                         body = $"Hold and fire at the spot you click: rifles and machine guns for {TacticalRules.FireAtLasts:0} s, mortars up to {TacticalRules.FireAtLobs} bombs. Use it on smoke and on cover.",
                         glyph = "◎", enabled = true });
             }
-            if (anyWorker)
-            {
-                // A structure's own icon fills the slot like every other card (a glyph came out a few pixels across).
-                into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Basic, hotkey = 'B', title = "Basic structures", icon = Defs.Get(UnitType.Garrison).icon, caption = "BASIC", enabled = true,
-                    body = "Foundry, Bunkhouse, Garrison, Sentinel and Workshop: the economy and the core army." });
-                into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Advanced, hotkey = 'V', title = "Advanced structures", icon = Defs.Get(UnitType.Armory).icon, caption = "ADV", enabled = true,
-                    body = "Armory, Airfield, Biolab, Mech Bay and Field Hospital: research, aircraft, creatures, your Mech and the wounded." });
-            }
+            if (canBuild) BuildMenuCards(into);
+            // Guild workers alone: what they are, in place of orders they would not take.
+            if (guild && anyGuild && onlyGuild)
+                into.Add(new CardAction
+                {
+                    kind = CardKind.Info, title = "Guild labour", glyph = "◆", enabled = false,
+                    body = "Diggers, Haulers and Prospectors are sworn to the Foundry, not to the war: they take no orders. They mine " +
+                           "where it is safe and worth it, keep off guns your side has seen, and Prospectors shoot back at what comes " +
+                           "near. To raise a structure, peg out its site (B or V): the nearest free Digger walks there and builds it."
+                });
             // The bay's card only for the bay (with its Mech): with Diggers as well, their
             // six builds and the bay's five upgrades and cancel ran past the card's twelve
             // slots, and the last ones were hidden but still answered their hotkeys.
@@ -635,6 +670,40 @@ namespace StarForge.View
             // Not beside the Diggers' twelve: a hidden thirteenth would still answer X.
             if (anyIncomplete && !anyWorker)
                 into.Add(new CardAction { kind = CardKind.CancelConstruction, hotkey = 'X', title = "Cancel construction", body = "Refunds 75% of the cost.", glyph = "✕", enabled = true });
+        }
+
+        /// <summary>The two build-menu cards (B basic, V advanced).</summary>
+        void BuildMenuCards(List<CardAction> into)
+        {
+            // A structure's own icon fills the slot like every other card (a glyph came out a few pixels across).
+            into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Basic, hotkey = 'B', title = "Basic structures", icon = Defs.Get(UnitType.Garrison).icon, caption = "BASIC", enabled = true,
+                body = "Foundry, Bunkhouse, Garrison, Sentinel and Workshop: the economy and the core army." });
+            into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Advanced, hotkey = 'V', title = "Advanced structures", icon = Defs.Get(UnitType.Armory).icon, caption = "ADV", enabled = true,
+                body = "Armory, Airfield, Biolab, Mech Bay and Field Hospital: research, aircraft, creatures, your Mech and the wounded." });
+        }
+
+        /// <summary>An open build menu: its structures and the way back.</summary>
+        void MenuCards(List<CardAction> into, Faction F)
+        {
+            foreach (var t in Menu == BuildMenu.Basic ? Defs.BasicBuildings : Defs.AdvancedBuildings)
+                into.Add(BuildAction(t, F));
+            into.Add(new CardAction { kind = CardKind.MenuBack, hotkey = 'X', title = "Back", body = "Back (Esc also goes back).",
+                                      glyph = "↩", enabled = true });
+        }
+
+        /// <summary>A plan of ours picked: what it waits for, and striking it (all its ore back).</summary>
+        void PlanCard(List<CardAction> into, BuildPlan p)
+        {
+            var d = p.Def;
+            int coming = 0;
+            foreach (var c in p.claimers) if (Unit.Live(c) && c.plan == p) coming++;
+            string state = coming > 0 ? (coming == 1 ? "A Digger is on its way to raise it." : $"{coming} Diggers are on their way to raise it.")
+                         : world.GuildDanger(team, p.pos, GameWorld.PlanDangerMargin) ? "No Digger will go: a gun your side has seen covers it."
+                         : "Waiting for a free Digger.";
+            into.Add(new CardAction { kind = CardKind.Info, title = d.displayName + " site", icon = d.icon, enabled = false,
+                                      body = $"A site pegged out for a {d.displayName}. {state}" });
+            into.Add(new CardAction { kind = CardKind.StrikePlan, hotkey = 'X', title = "Strike the site", glyph = "✕", enabled = true,
+                                      body = $"Nothing is built yet: all {p.paid} ore comes back." });
         }
 
         /// <summary>A structure on a build card: its requirement, and the Mech Bay's one-a-match rule.</summary>
@@ -809,6 +878,10 @@ namespace StarForge.View
                     foreach (var u in own) if (u.Spared && u.Complete) world.CmdDismantle(u);
                     break;
                 case CardKind.CancelPlacement: PlacingType = UnitType.None; break;
+                case CardKind.StrikePlan:
+                    if (SelectedPlan != null && SelectedPlan.team == team) world.CmdCancelPlan(SelectedPlan);
+                    SelectedPlan = null;
+                    break;
                 case CardKind.MechUpgrade:
                     foreach (var u in own) if (u.Type == UnitType.MechBay && u.Complete) { world.CmdMechUpgrade(u, c.upgrade); break; }
                     break;

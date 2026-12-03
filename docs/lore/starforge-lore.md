@@ -369,6 +369,7 @@ For anything the game says or shows. Read this section before writing player-fac
 |---|---|---|
 | No soldier in a cape runs | Soldiers of rank 2 and above never desert, and a cape is given only from rank 2 (bronze trim; gold at rank 3), so every cape in play is worn by one who stays | `World/GameWorld.Morale.cs`, `View/InfantryCape.cs` |
 | Diggers flee guns, never the guild | Workers run from guns and never desert | `World/GameWorld.Morale.cs`, `World/Unit.Vehicle.cs` |
+| A Digger is sworn to the Foundry and not to the war | Diggers, Haulers and Prospectors count as their wing's units (they can be shot, and the Prospector fires back) but take no orders from it: they mine where they judge best and keep off ore under a gun their wing has seen. A wing asks for a structure by pegging out a site, paid when pegged; the nearest free Digger takes it and raises it (two on a Foundry, Airfield, Armory or Mech Bay when hands are spare), and none goes while a known gun reaches it | `World/GameWorld.Guild.cs`, `World/Unit.Guild.cs` |
 | Bred creatures never desert; aircrews do not | Neither can desert | `World/GameWorld.Morale.cs` |
 | One core per field, never replaced | One Mech Bay and one Mech a side (a bay site no Digger has started work on may be placed again) | `World/GameWorld.Mech.cs` |
 | Fitted in the last seconds before the drop | Parts picked nine seconds before the drop begins; the fall takes about three and a half more | `World/GameWorld.Mech.cs` (`FitOutMech`), `World/Mech/MechArmoury.cs` |

@@ -412,6 +412,7 @@ namespace StarForge.World
             BeginMorale(seed);
             BeginOre(seed);
             BeginWounds(seed);
+            BeginGuild();
             RebuildGrid();
             Sight.Refresh(this, true);
             UpdateVisibility();
@@ -718,6 +719,7 @@ namespace StarForge.World
             TickMechBays(dt);
             TickMorale();
             TickWounds(dt);
+            TickGuild();
 
             visTimer -= dt;
             if (visTimer <= 0f) { UpdateVisibility(); visTimer = 0.12f; }
@@ -1158,10 +1160,21 @@ namespace StarForge.World
             return false;
         }
 
-        public bool CanPlace(UnitType what, Vector2 where)
+        /// <summary>Whether a structure fits here. <paramref name="team"/> 0/1: that side's site plans block too
+        /// (GameWorld.Guild; another side's are not its to know). <paramref name="overMen"/>: men and vehicles standing
+        /// there do not block (a plan is pegged over them; they step off when its Digger comes).
+        /// <paramref name="ignore"/>: the plan being raised.</summary>
+        public bool CanPlace(UnitType what, Vector2 where, int team = -1, bool overMen = false, BuildPlan ignore = null)
         {
             var D = Defs.Get(what);
             float r = D.radius;
+            if (team >= 0 && team < 2)
+                foreach (var q in Plans)
+                {
+                    if (q == ignore || q.team != team) continue;
+                    float needQ = r + q.Def.radius + 1f;
+                    if ((q.pos - where).sqrMagnitude < needQ * needQ) return false;
+                }
             if (!map.InBounds(where, r + 2f)) return false;
             // Nothing built on the kept twin house or before its gates (a footprint there closed a gate).
             if (Sanct != null && Sanct.DistanceToPlan(where) < r + 2f) return false;
@@ -1189,7 +1202,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.def.flying) continue;
+                        if (o == null || o.dying || o.def.flying || (overMen && o.def.IsMobile)) continue;
                         float need = r + o.def.radius + (o.def.building || o.def.neutral ? 1f : -0.35f);
                         if ((o.pos - where).sqrMagnitude < need * need) return false;
                     }
@@ -1198,7 +1211,7 @@ namespace StarForge.World
             for (int i = gridCount; i < units.Count; i++)
             {
                 var o = units[i];
-                if (o == null || o.dying || o.def.flying) continue;
+                if (o == null || o.dying || o.def.flying || (overMen && o.def.IsMobile)) continue;
                 float need = r + o.def.radius + (o.def.building || o.def.neutral ? 1f : -0.35f);
                 if ((o.pos - where).sqrMagnitude < need * need) return false;
             }
@@ -1542,17 +1555,19 @@ namespace StarForge.World
         // ------------------------------------------------------------ commands
         bool runIn;   // CmdMove: this unit's goal was taken into the kept twin house's grounds
 
-        public void CmdMove(IReadOnlyList<Unit> sel, Vector2 dest, bool attackMove, bool hurry = false)
+        /// <summary><paramref name="guildToo"/>: the world's own move (the kept house turning a side out), which reaches
+        /// guild workers too; no side's order does (GameWorld.Guild).</summary>
+        public void CmdMove(IReadOnlyList<Unit> sel, Vector2 dest, bool attackMove, bool hurry = false, bool guildToo = false)
         {
             SquadFromOrder(sel, dest, null);
             // Spread the destination over a ring so a group does not stack on one point.
             int n = 0;
-            foreach (var u in sel) if (Unit.Live(u) && u.def.IsMobile && !u.def.Autonomous && !u.deserted && !u.wounded) n++;
+            foreach (var u in sel) if (Unit.Live(u) && u.def.IsMobile && Obeys(u, guildToo)) n++;
             int i = 0;
             float spread = Mathf.Sqrt(Mathf.Max(1, n)) * 1.25f;
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || !u.def.IsMobile || u.def.Autonomous || u.deserted || u.wounded) continue;
+                if (!Unit.Live(u) || !u.def.IsMobile || !Obeys(u, guildToo)) continue;
                 Vector2 goal = dest;
                 if (n > 1)
                 {
@@ -1593,6 +1608,8 @@ namespace StarForge.World
             }
         }
 
+        static bool Obeys(Unit u, bool guildToo) => u.TakesOrders || (guildToo && u.Guild && !u.deserted && !u.wounded);
+
         public void CmdAttack(IReadOnlyList<Unit> sel, Unit target, bool hurry = false)
         {
             // No one is attacked in the kept twin house's grounds (the player's order and the AI's alike).
@@ -1602,7 +1619,7 @@ namespace StarForge.World
             List<Unit> cannot = null;
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || u.def.building || !u.def.Armed || u.def.Autonomous || u.deserted || u.wounded) continue;
+                if (!Unit.Live(u) || u.def.building || !u.def.Armed || !u.TakesOrders) continue;
                 // A gun that cannot reach it (a tank at an aircraft) goes there on attack-move
                 // instead, and fights what it can on the way.
                 if (!CanHit(u, target)) { (cannot ??= new List<Unit>()).Add(u); continue; }
@@ -1621,7 +1638,8 @@ namespace StarForge.World
         {
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || !u.def.harvester || u.deserted) continue;
+                // Under the guild's rule no side sends a worker anywhere (GameWorld.Guild).
+                if (!Unit.Live(u) || !u.def.harvester || u.deserted || u.Guild) continue;
                 u.order = Order.Harvest;
                 u.harvestNode = node;
                 u.target = null;
@@ -1634,7 +1652,7 @@ namespace StarForge.World
         {
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || u.def.Autonomous || u.deserted || u.wounded) continue;
+                if (!Unit.Live(u) || !u.TakesOrders) continue;
                 u.CancelAid();
                 u.order = Order.Idle;
                 u.EndFireAt();
@@ -1649,7 +1667,7 @@ namespace StarForge.World
         {
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || u.def.building || u.def.Autonomous || u.deserted || u.wounded) continue;
+                if (!Unit.Live(u) || u.def.building || !u.TakesOrders) continue;
                 u.CancelAid();
                 u.order = Order.Hold;
                 u.EndFireAt();
@@ -1664,7 +1682,7 @@ namespace StarForge.World
         {
             var able = new List<Unit>();
             foreach (var u in sel)
-                if (Unit.Live(u) && !u.def.building && !u.deserted && !u.wounded && u.CanFireAtGround) able.Add(u);
+                if (Unit.Live(u) && !u.def.building && u.TakesOrders && u.CanFireAtGround) able.Add(u);
             CmdHold(able);
             foreach (var u in able) u.OrderFireAt(at);
         }
@@ -1679,9 +1697,20 @@ namespace StarForge.World
             }
         }
 
+        /// <summary>Asks for a structure. Under the guild's rule (GameWorld.Guild) a site plan is pegged out for the side of
+        /// the first Digger or Foundry in <paramref name="sel"/> (what opens the build card; the player's card itself
+        /// calls CmdBuild(team, ...)); <see cref="LegacyGuild"/>: the selected Digger walks there and the site goes up at
+        /// once, as before.</summary>
         public bool CmdBuild(IReadOnlyList<Unit> sel, UnitType what, Vector2 where)
         {
             if (what < 0 || what >= UnitType.Count) return false;   // None or Count: no def to read (BugTrials.Fuzz threw here)
+            if (!LegacyGuild)
+            {
+                foreach (var u in sel)
+                    if (Unit.Live(u) && u.team < 2 && !u.deserted && (u.def.builder || (u.Type == UnitType.Foundry && u.Complete)))
+                        return PegPlan(u.team, what, where);
+                return Refuse(-1, "Select a Digger or a Foundry to ask for a structure");
+            }
             var D = Defs.Get(what);
             Unit worker = null;
             foreach (var u in sel)
@@ -1711,6 +1740,27 @@ namespace StarForge.World
             Raise(new GameEvent { kind = GameEventKind.StructurePlaced, unit = b, type = what, team = team, pos = b.Ground });
             return true;
         }
+
+        /// <summary>Asks for a structure for a side (the player's card with nothing selected, the AI): a site plan its
+        /// Diggers raise (GameWorld.Guild). Under <see cref="LegacyGuild"/> the side's nearest Digger is sent at once.</summary>
+        public bool CmdBuild(int team, UnitType what, Vector2 where)
+        {
+            if (what < 0 || what >= UnitType.Count || team < 0 || team > 1) return false;
+            if (!LegacyGuild) return PegPlan(team, what, where);
+            Unit best = null;
+            float bestD = float.MaxValue;
+            foreach (var u in units)
+            {
+                if (!Unit.Live(u) || u.team != team || !u.def.builder || u.deserted || u.wounded) continue;
+                float d = (u.pos - where).sqrMagnitude + (u.order == Order.Build ? 4000f : 0f);
+                if (d < bestD) { bestD = d; best = u; }
+            }
+            if (best == null) return Refuse(team, "Select a Digger to build");
+            buildOne.Clear();
+            buildOne.Add(best);
+            return CmdBuild(buildOne, what, where);
+        }
+        readonly List<Unit> buildOne = new List<Unit>(1);
 
         public bool CmdTrain(Unit building, UnitType what)
         {
@@ -1774,12 +1824,12 @@ namespace StarForge.World
                 if (hovered.team < 2)
                 {
                     foreach (var u in sel)
-                        if (Unit.Live(u) && u.team != hovered.team && !u.def.Autonomous && !u.deserted && !hovered.wounded && !hovered.Spared) { CmdAttack(sel, hovered, hurry); return; }
+                        if (Unit.Live(u) && u.team != hovered.team && u.TakesOrders && !hovered.wounded && !hovered.Spared) { CmdAttack(sel, hovered, hurry); return; }
                     // Right-clicking an own structure under construction sends Diggers to help.
                     if (!hovered.Complete && hovered.def.building)
                     {
                         foreach (var u in sel)
-                            if (Unit.Live(u) && u.def.builder && !u.deserted)
+                            if (Unit.Live(u) && u.def.builder && !u.deserted && !u.Guild)
                             {
                                 u.order = Order.Build; u.buildTarget = hovered; u.harvestNode = null; u.MoveTo(hovered.pos);
                             }

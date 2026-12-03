@@ -1332,8 +1332,8 @@ namespace StarForge.UI
         public const string ControlsHelp =
             "Camera   WASD / arrows / screen edge pan · Q E rotate · wheel zoom · middle-drag · Space centre · Option+1-4 / F5-F8 camera spot (Ctrl+Option+1-4 saves) · Tab latest alert · Backspace Foundry\n" +
             "Select   click · drag box · double-click or Ctrl+click type · Shift add · Ctrl+1-0 group · Shift+1-0 add to group · 1-0 recall · F1 idle Digger · F2 army\n" +
-            "Orders   right-click move/attack/mine · double right-click hurry · R attack-move · C stop · H hold · F fire at ground\n" +
-            "Build    Digger: B basic (F foundry · B bunkhouse · G garrison · N sentinel · V workshop) · V advanced (U armory · L airfield · O biolab · Y mech bay · H field hospital) · X/Esc back\n" +
+            "Orders   right-click move/attack · double right-click hurry · R attack-move · C stop · H hold · F fire at ground\n" +
+            "Build    B basic (F foundry · B bunkhouse · G garrison · N sentinel · V workshop) · V advanced (U armory · L airfield · O biolab · Y mech bay · H field hospital) · X/Esc back · a Digger comes to build what you peg · click a peg, X strikes it\n" +
             "Train    Foundry U J K · Garrison T K F M N B G · Workshop M L F T K · Airfield F G · Biolab T G V Z · X cancel · Field hospital: X twice dismantles\n" +
             "Mech     Mech Bay: V servos · B armour · N weapons · M hardpoint · K targeting · click the Mech strip to find it\n" +
             "Other    P pause · , . game speed · Esc menu";
@@ -1345,8 +1345,8 @@ namespace StarForge.UI
             "It keeps the Night of the Quenching. On the rare night map where every lamp goes out, nobody fires until lauds, " +
             "and it calls its army home and starts nothing until dawn; it still meets any party big enough to matter that comes up to its base, without a shot.\n\n" +
             "It scouts. It keeps a scout out whenever its picture of you is going stale, and a Skimmer is its favourite for " +
-            "the job; a Digger goes out only to find your base, never to look at it again (or, with its own ore running out, " +
-            "to look at an ore field it has not seen yet). Kill the scout or hide your army and it has to guess.\n\n" +
+            "the job; without one a Trooper goes out only to find your base, never to look at it again (and, with its own ore running out, " +
+            "a Skimmer or a Trooper looks at an ore field it has not seen yet). Kill the scout or hide your army and it has to guess.\n\n" +
             "It reads you. From what it has seen it decides whether you are rushing, harassing, turtling, expanding, teching " +
             "or building a big economy, and picks a plan against that: an early Trooper rush, raids on your Diggers, a timing " +
             "push, a Sentinel wall while it techs to Maulers, a second ore line, a counter-attack while your army is away, " +
@@ -1387,8 +1387,9 @@ namespace StarForge.UI
             "armour -- strikes your base when your Mech is out in the field far from home, going for your Mech Bay then, and " +
             "gathers its attacks on its own Mech so they go in together. A Mech Bay or a tower raised beside its base it treats as " +
             "an attack: it goes for one still going up with whatever it has, clears a finished one once it has the army to take the gun " +
-            "and whatever stands guard by it, and " +
-            "keeps its Diggers off ore its gun covers.\n\n" +
+            "and whatever stands guard by it.\n\n" +
+            "Its Diggers answer to the guild, as yours do: it pegs out its sites as you do and a Digger comes to build each, " +
+            "and a site no Digger has come to in a minute it strikes and pegs again elsewhere.\n\n" +
             "It remembers you. Between matches it keeps a record of how you tend to play and which of its plans worked against " +
             "you, and each new match starts from that. It still scouts every game, so if you change how you play, it will notice.";
     }

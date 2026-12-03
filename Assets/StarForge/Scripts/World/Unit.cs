@@ -313,6 +313,7 @@ namespace StarForge.World
             if (rank > 0 && world.time - lastDamagedT > 6f && hp < MaxHp)
                 hp = Mathf.Min(MaxHp, hp + 0.8f * rank * dt);
 
+            TickGuildLook();
             bool fleeing = def.harvester && WorkerFlees();
             if (!fleeing && order == Order.Build) UpdateBuild(dt);
             if (!fleeing && (order == Order.Harvest || order == Order.Return)) UpdateHarvest(dt);
@@ -862,7 +863,7 @@ namespace StarForge.World
                 var node = harvestNode;
                 if (!Live(node) || node.oreLeft <= 0)
                 {
-                    harvestNode = world.NearestFreeNode(pos, team);
+                    harvestNode = NextSeam();
                     // No ore left to mine: a part load is still brought in (idle, it kept it for good).
                     if (harvestNode == null) { order = carrying > 0 ? Order.Return : Order.Idle; return; }
                     MoveToOre(harvestNode);
@@ -923,8 +924,12 @@ namespace StarForge.World
                     world.Deposit(team, carrying);
                     carrying = 0;
                     order = Order.Harvest;
-                    if (!Live(harvestNode) || harvestNode.oreLeft <= 0) harvestNode = world.NearestFreeNode(pos, team);
+                    // The guild weighs its seam again at every load (a crowded line sends hands to a new one); kept
+                    // unless another is clearly better.
+                    if (Guild) harvestNode = world.GuildOre(this, Live(harvestNode) && harvestNode.oreLeft > 0 ? harvestNode : null);
+                    else if (!Live(harvestNode) || harvestNode.oreLeft <= 0) harvestNode = world.NearestFreeNode(pos, team);
                     if (harvestNode != null) MoveToOre(harvestNode);
+                    else if (Guild) order = Order.Idle;
                 }
                 else if (!Moving || (repathTimer -= dt) <= 0f)
                 {
@@ -934,8 +939,47 @@ namespace StarForge.World
             }
         }
 
+        /// <summary>The seam it takes next: the guild's choice, or the nearest lightly worked one as before.</summary>
+        Unit NextSeam() => Guild ? world.GuildOre(this) : world.NearestFreeNode(pos, team);
+
         void UpdateBuild(float dt)
         {
+            // On its way to a site plan (GameWorld.Guild): there, the site goes up and it builds; struck, back to work.
+            if (plan != null)
+            {
+                if (!world.Plans.Contains(plan)) { plan = null; order = Order.Idle; GuildLookSoon(); return; }
+                float reach = plan.Def.radius + def.radius + 1.0f + NavSlack, d = Dist(plan.pos), edge = plan.Def.radius + def.radius;
+                if (d < edge - 0.3f)
+                {
+                    // Standing on the footprint itself (it claimed from there; FootprintClear's line is edge - 0.35): to its
+                    // edge first, or it blocks its own site. Straight out first, then round it (straight out may be a wall).
+                    if (!Moving || (repathTimer -= dt) <= 0f)
+                    {
+                        Vector2 away = d > 0.05f ? (pos - plan.pos) / d : new Vector2(Mathf.Cos(id * 2.4f), Mathf.Sin(id * 2.4f));
+                        Vector2 to = pos;
+                        for (int k = 0; k < 6; k++)
+                        {
+                            float a = (k == 0 ? 0f : ((k & 1) == 1 ? 1f : -1f) * ((k + 1) / 2) * 60f) * Mathf.Deg2Rad;
+                            var v = new Vector2(away.x * Mathf.Cos(a) - away.y * Mathf.Sin(a), away.x * Mathf.Sin(a) + away.y * Mathf.Cos(a));
+                            to = world.NearestReachable(this, plan.pos + v * (edge + 0.8f));
+                            if ((to - plan.pos).sqrMagnitude >= edge * edge) break;
+                        }
+                        MoveTo(to);
+                        repathTimer = 1.2f;
+                    }
+                    return;
+                }
+                if (d <= reach)
+                {
+                    Halt();
+                    if (world.RaisePlan(this, plan) == null) return;   // waiting for the footprint, or struck
+                }
+                else
+                {
+                    if (!Moving || (repathTimer -= dt) <= 0f) { MoveTo(world.NearestReachable(this, plan.pos)); repathTimer = 1.8f; }
+                    return;
+                }
+            }
             var b = buildTarget;
             if (!Live(b) || b.Complete)
             {
@@ -956,8 +1000,9 @@ namespace StarForge.World
                     world.CompleteConstruction(b);
                     order = Order.Harvest;
                     buildTarget = null;
-                    harvestNode = world.NearestFreeNode(pos, team);
+                    harvestNode = NextSeam();
                     if (harvestNode != null) MoveToOre(harvestNode);
+                    else if (Guild) order = Order.Idle;
                 }
             }
             else if (!Moving || (repathTimer -= dt) <= 0f)
@@ -1004,14 +1049,16 @@ namespace StarForge.World
             queue.RemoveAt(0);
             if (queue.Count > 0) queueTimer = Defs.Get(queue[0]).buildTime;
 
-            bool wantHarvest = d.harvester && !rallySet;
+            // A guild worker goes to work whatever the rally point says (GameWorld.Guild).
+            bool wantHarvest = d.harvester && (!rallySet || !GameWorld.LegacyGuild);
             var n = world.Spawn(what, team, spot, true, Mathf.Atan2(spot.x - pos.x, spot.y - pos.y));
             world.factions[team].unitsProduced++;
             if (wantHarvest)
             {
                 n.order = Order.Harvest;
-                n.harvestNode = world.NearestFreeNode(n.pos, team);
+                n.harvestNode = n.Guild ? world.GuildOre(n) : world.NearestFreeNode(n.pos, team);
                 if (n.harvestNode != null) n.MoveToOre(n.harvestNode);
+                else if (n.Guild) n.order = Order.Idle;
             }
             else
             {

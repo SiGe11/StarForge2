@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarForge.Sim.UnitDef
   type: 21
   displayName: Prospector
-  blurb: Armed ore truck. Mines (5 ore a trip) and its roof gun fights back at its work; armoured, but a poor miner. Cannot build.
+  blurb: 'Armed ore truck, guild labour: takes no orders. Mines (5 ore a trip) and its roof gun fights back at its work; armoured, but a poor miner. Cannot build.'
   building: 0
   neutral: 0
   radius: 1

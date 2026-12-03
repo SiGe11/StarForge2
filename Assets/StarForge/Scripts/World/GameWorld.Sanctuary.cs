@@ -110,7 +110,7 @@ namespace StarForge.World
                 Vector2 outside = Sanct.ToWorld(Sanctuary.GateX[g], -Sanctuary.HalfZ - Sanctuary.Apron - 5f);
                 turnOne.Clear();
                 turnOne.Add(u);
-                CmdMove(turnOne, outside, false, true);
+                CmdMove(turnOne, outside, false, true, true);   // guild workers too: the house turns everyone out
             }
         }
 
