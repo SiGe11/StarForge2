@@ -123,9 +123,17 @@ does the mouse.
   engagements. Only matches started from Operation setup (and their rematches) count:
   never spectated ones, ones played with the cheat, or anything the benchmark, the
   evaluation or a trial runs.
-- **Settings**, saved as they change: edge panning, camera pan and turn speed, starting game
-  speed, the frame-rate readout; the graphics preset and full screen or window; master,
-  music and interface volume. *Reset to defaults* puts back how the game came.
+- **Settings**, saved as they change, on five tabs. *Gameplay*: edge panning, camera pan
+  and turn speed, starting game speed, the frame-rate readout. *Display*: full screen or
+  window, the resolution (full screen: the display's own modes of its shape; window: common
+  sizes that fit the screen), the frame-rate limit (30, 60, the display's rate, unlimited;
+  60 by default), vsync and the interface size (80-100%). *Graphics*: a preset (*Battery*,
+  *Balanced*, *High*, *Ultra*) or any mix of the options under it, which then reads
+  *Custom*: render scale, dynamic resolution's floor and aim, the upscaler (FSR 1 or
+  bilinear), anti-aliasing (off, 2x, 4x MSAA), shadow distance and detail, ambient
+  occlusion, texture quality, anisotropic filtering, grass density and distance. *Audio*:
+  master, music and interface volume. *Controls*: the keys. *Reset to defaults* puts back
+  how the game came.
 - **Credits**: the people and the free assets behind the game.
 - **Esc** in a match opens the pause menu (resume, settings, field manual, restart,
   surrender, main menu, quit), with a situation report; anything that loses the match asks
@@ -1157,8 +1165,11 @@ their numbers.
   16.7 ms however light the load, so the old rule could never see room to climb, and one
   heavy fight left the picture at its floor for the rest of the match. The share settles
   well under the limit: on *High*, near 44%, about 42 fps.
-- **Three graphics presets** in Settings ▸ Graphics, remembered between runs, each
-  trading the three things that actually cost on a fanless laptop: how far
+- **Four graphics presets** in Settings ▸ Graphics, remembered between runs; *Ultra*
+  (200 m of shadow from a 4096 map, 4x MSAA, grass out to 240 m, a floor of 0.75) is for
+  stronger Macs and PCs and is unmeasured on the Neo. Changing any option under a preset
+  makes it *Custom*, saved as such; setting the options back to a preset's makes it that
+  preset again. The first three each trade the three things that actually cost on a fanless laptop: how far
   shadows are drawn, how much ground cover is grown, and how far the adaptive
   controller may drop before it gives frames back. *High* is the measurement
   below: the 150 m of shadow and full grass it had before the Mechs, with the render
@@ -1182,8 +1193,29 @@ their numbers.
   sunlit map barely shows. Both are written down rather than half-done.
 - Instanced overlays and pooled particles keep draw calls flat as battles grow;
   a spatial hash keeps target acquisition from going quadratic.
-- UI scales from a 1920×1080 reference, ~1.3× on the Neo's panel.
-- Switching between full screen and a window (Settings ▸ Graphics ▸ Display, or the
+- **Any screen shape.** The interface is laid out on a panel of at least 1820×1080 logical
+  pixels, widened or heightened to the screen's shape (UI Toolkit's *Expand* match): 1820×1139
+  on the Neo (as before, within 0.2%), 2580×1080 at 21:9, 3840×1080 at 32:9, 1820×1365 at
+  4:3. The old match, blending width and height from 1920×1080, squeezed the panel to 922
+  px tall at 21:9 and 720 at 32:9, so the settings page showed five rows. Menu pages keep
+  21:9's width, centred, on anything wider. `ResolutionTrials.Sweep`/`SweepHud` lay the menu
+  and a match's HUD out at 21 sizes from 1024×768 to 5120×2880 (4:3, 5:4, 16:10, 16:9, 3:2,
+  21:9, 32:9) and count elements past the screen, clipped labels and HUD blocks that overlap:
+  none at any of them.
+- **Frame pacing on any panel.** With vsync on, the frame-rate limit (60 by default) is kept
+  by showing a frame every n-th refresh, so the picture never tears: 60 on a 120 Hz panel is
+  every second refresh, and a panel 60 does not divide runs at the nearest whole share of its
+  rate above the limit (72 on 144 Hz, every refresh at 75 or 90 Hz). With vsync off Unity's
+  frame limiter keeps it. Adaptive resolution judges a miss against the frame budget, the
+  shown interval or the limiter's, whichever is longer, and counts missed frames under a
+  limiter as under vsync: so a 120 Hz panel steps down at the Neo's load and not at nearly
+  every frame, and after a fight the scale climbs back under every plan
+  (`ResolutionTrials.AdaptiveClimb` feeds the controller a made-up fight under five plans).
+  Moved to a display with another refresh rate, the game plans the frame rate again. Only
+  the Neo's 60 Hz panel has been measured.
+- **Windows** builds are planned: the display and graphics code is platform-neutral (no
+  Metal-only calls; the macOS-only stall sampler sits behind its test flag).
+- Switching between full screen and a window (Settings ▸ Display, or the
   window's own controls) always sets a resolution of the display's shape.
   Switching the mode alone had left a window the size of the display, which
   macOS shrank to fit under the menu bar (2816×1526); going back to full screen
@@ -1203,7 +1235,9 @@ It plays AI vs AI and writes average and percentile frame times, what the simula
 cost, and the render scale. Add `-sfplay` to run with vsync and the 60 cap, as a match does:
 that is the frame rate a player sees, and the one to compare builds on. Without it, it runs
 uncapped with vsync off.
-`-sfquality high|balanced|battery` runs a preset without saving it. For visual
+`-sfquality high|balanced|battery|ultra|custom` runs a preset (or the saved Custom set)
+without saving it; the report's `preset:` line names it with the screen mode and refresh rate,
+and its `options:` line every graphics option in force. For visual
 stability, `-sfburst /tmp/high.raw -sfburstat 8 -sfburstframes 60` (optionally
 `-sfburstzoom 150`) holds the camera still and records consecutive final frames,
 and `python3 Tools/analyse_burst.py /tmp/high.raw` reports and maps the pixels

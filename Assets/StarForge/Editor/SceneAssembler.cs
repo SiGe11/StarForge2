@@ -130,12 +130,17 @@ namespace StarForge.EditorTools
         {
             string path = UIDir + "/SF_PanelSettings.asset";
             var ps = SFEditorUtil.CreateOrLoadAsset<PanelSettings>(path);
-            // Reference 1920x1080, matched halfway between width and height, so the
-            // HUD grows ~1.3x on the MacBook Neo's 2408x1506 panel and stays proportional.
+            // Expand from 1820x1080: the panel is never narrower than 1820 nor shorter than 1080
+            // logical pixels on any screen shape, and scales with the screen. On 16:9 and 16:10
+            // this is the layout the HUD was built at (1920x1080; 1820x1139 on the Neo's 2816x1762,
+            // within 0.2% of the old halfway match from 1920x1080); on 21:9, 32:9 and 4:3, where the
+            // halfway match left 2200x922 or 1650x1235, the panel now keeps 1080 of height or 1820 of
+            // width and the extra goes to the long side. DisplaySettings.UiSize only shrinks it.
             ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            ps.referenceResolution = new Vector2Int(1920, 1080);
-            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            ps.referenceResolution = new Vector2Int(1820, 1080);
+            ps.screenMatchMode = PanelScreenMatchMode.Expand;
             ps.match = 0.5f;
+            ps.scale = 1f;
             ps.sortingOrder = 10;
             EditorUtility.SetDirty(ps);
             AssetDatabase.SaveAssets();

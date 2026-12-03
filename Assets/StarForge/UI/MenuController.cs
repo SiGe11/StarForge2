@@ -182,6 +182,26 @@ namespace StarForge.UI
             BuildDebrief();
             pages = new[] { main, setup, settings, manual, record, credits, pause, debrief };
             foreach (var b in root.Q("menuRoot").Query<Button>().ToList()) b.focusable = false;
+            subPages = root.Query(className: "m-page--sub").ToList();
+            root.RegisterCallback<GeometryChangedEvent>(e => FitSubPages(e.newRect.width));
+        }
+
+        // Expand scaling makes a 32:9 panel 3840 logical px wide, and the settings rows ran across
+        // all of it (label far left, value far right). Wider than 21:9's 2580, a sub-page keeps
+        // 2580's width, centred; at 21:9 and narrower the 96 px sides of the stylesheet stand.
+        const float SubPageMaxWidth = 2580f, SubPageSide = 96f;
+        List<VisualElement> subPages;
+
+        void FitSubPages(float panelWidth)
+        {
+            if (subPages == null || float.IsNaN(panelWidth) || panelWidth <= 0f) return;
+            float side = SubPageSide + Mathf.Max(0f, (panelWidth - SubPageMaxWidth) * 0.5f);
+            foreach (var p in subPages)
+                if (!Mathf.Approximately(p.resolvedStyle.paddingLeft, side))
+                {
+                    p.style.paddingLeft = side;
+                    p.style.paddingRight = side;
+                }
         }
 
         void OnEnable()
@@ -680,7 +700,7 @@ namespace StarForge.UI
                 pips.Add(pipEls[i]);
             }
             col.Add(value);
-            col.Add(pips);
+            if (options.Length <= 11) col.Add(pips);   // a long list (resolutions) would outgrow the column
             sel.Add(left);
             sel.Add(col);
             sel.Add(right);
@@ -708,12 +728,13 @@ namespace StarForge.UI
             return nav;
         }
 
-        /// <summary>A 0-1 setting on a segmented slider; the arrows step it by a twentieth.</summary>
+        /// <summary>A 0-1 setting on a segmented slider; the arrows step it by 1/<paramref name="steps"/>
+        /// (graphics sliders use a grid every preset value lies on, so arrowing away and back finds it again).</summary>
         Nav SliderRow(Page page, VisualElement parent, string label, string desc, Func<float> get, Action<float> set,
-                      Func<float, string> format)
+                      Func<float, string> format, int steps = 20)
         {
             var row = Row(label, out var control);
-            var slider = new SFSlider();
+            var slider = new SFSlider { Segments = steps };   // a drag lands on the arrows' grid too
             slider.AddToClassList("m-slider");
             slider.pickingMode = PickingMode.Position;
             var val = Text("", "m-slider-value");
@@ -726,7 +747,7 @@ namespace StarForge.UI
             var nav = Register(page, new Nav
             {
                 el = row, title = label, desc = desc,
-                adjust = dir => { slider.Value = Mathf.Round((slider.Value + dir * 0.05f) * 20f) / 20f; },
+                adjust = dir => { slider.Value = Mathf.Clamp01(Mathf.Round((slider.Value + dir / (float)steps) * steps) / steps); },
             });
             page.refresh.Add(Show);
             return nav;
@@ -801,7 +822,7 @@ namespace StarForge.UI
             NavItem(main, nav, "02", "OBSERVE", "Watch two adaptive commanders fight it out.", () => OpenSetup(true), "spectateButton");
             NavItem(main, nav, "03", "FIELD MANUAL", "Every unit and structure, the controls, the opponent, and the world itself.", () => Push(manual), "manualButton");
             NavItem(main, nav, "04", "SERVICE RECORD", "Your victories, defeats and time in command.", () => Push(record), "recordButton");
-            NavItem(main, nav, "05", "SETTINGS", "Camera, graphics and audio.", () => Push(settings), "settingsButton");
+            NavItem(main, nav, "05", "SETTINGS", "Camera, display, graphics and audio.", () => Push(settings), "settingsButton");
             NavItem(main, nav, "06", "CREDITS", "The people and the free assets behind StarForge.", () => Push(credits), "creditsButton");
             NavItem(main, nav, "07", "QUIT", "Return to the desktop.", AskQuit, "quitButton", true);
 
@@ -1022,8 +1043,8 @@ namespace StarForge.UI
             settingsDescTitle = root.Q<Label>("settingsDescTitle");
             settingsDescText = root.Q<Label>("settingsDescText");
             settings.scroll = settingsRows;
-            settingsTabs = Tabs(settings, "settingsTabs", new[] { "GAMEPLAY", "GRAPHICS", "AUDIO", "CONTROLS" }, SetSettingsTab);
-            settings.tab = dir => SetSettingsTab((settingsTab + dir + 4) % 4);
+            settingsTabs = Tabs(settings, "settingsTabs", new[] { "GAMEPLAY", "DISPLAY", "GRAPHICS", "AUDIO", "CONTROLS" }, SetSettingsTab);
+            settings.tab = dir => SetSettingsTab((settingsTab + dir + settingsTabs.Length) % settingsTabs.Length);
             settings.onFocus = nav =>
             {
                 settingsDescTitle.text = nav.title ?? "";
@@ -1031,15 +1052,18 @@ namespace StarForge.UI
             };
             settings.onShow = () => SetSettingsTab(settingsTab);
             settingsReset = ButtonNav(settings, "settingsReset", () => Ask("RESET SETTINGS",
-                "Put every setting back to how the game came: camera, readout, volumes and the High preset?", () =>
+                "Put every setting back to how the game came: camera, readout, volumes, full screen at the display's own resolution, 60 fps, and the High preset?", () =>
                 {
                     GameSettings.ResetAll();
+                    DisplaySettings.ResetAll();
+                    QualityController.ResetCustom();
                     QualityController.Current = SFQuality.High;
+                    DisplayModes.Set(true, rememberWindow: false);
                     ApplySettings();
                     SetSettingsTab(settingsTab);
                 }));
             settingsReset.title = "RESET TO DEFAULTS";
-            settingsReset.desc = "Every setting back to how the game came: camera, readout, volumes and the High preset.";
+            settingsReset.desc = "Every setting back to how the game came: camera, readout, volumes, full screen at the display's own resolution, 60 fps, and the High preset.";
             settingsBack = ButtonNav(settings, "settingsBack", Pop);
             settingsBack.title = "BACK";
             settingsBack.desc = "Settings are saved as you change them.";
@@ -1047,7 +1071,12 @@ namespace StarForge.UI
 
         Nav settingsReset, settingsBack;
 
-        void SetSettingsTab(int tab)
+        void SetSettingsTab(int tab) => ShowSettingsTab(tab, 0);
+
+        /// <summary>Builds a tab's rows with <paramref name="focus"/> on: a tab is rebuilt in place when one
+        /// choice changes another's list (a window has other sizes than full screen; the dynamic
+        /// resolution's floors sit under the render scale).</summary>
+        void ShowSettingsTab(int tab, int focus)
         {
             settingsTab = tab;
             for (int i = 0; i < settingsTabs.Length; i++) settingsTabs[i].EnableInClassList("m-tab--active", i == tab);
@@ -1072,13 +1101,12 @@ namespace StarForge.UI
                         new[] { "HIDDEN", "SHOWN" }, () => GameSettings.ShowPerformance ? 1 : 0, v => { GameSettings.ShowPerformance = v == 1; ApplySettings(); });
                     break;
                 case 1:
-                    var q = SelectorRow(p, c, "QUALITY", QualityController.Blurb(QualityController.Current), new[] { "HIGH", "BALANCED", "BATTERY" },
-                        () => (int)QualityController.Current, v => { QualityController.Current = (SFQuality)v; });
-                    q.adjust += _ => { q.desc = QualityController.Blurb(QualityController.Current); settings.onFocus(q); };
-                    SelectorRow(p, c, "DISPLAY", "Full screen fills the display at its own shape; a window comes back at its last size.",
-                        new[] { "WINDOW", "FULL SCREEN" }, () => DisplayModes.IsFullScreen ? 1 : 0, v => DisplayModes.Set(v == 1));
+                    DisplayRows(p, c);
                     break;
                 case 2:
+                    GraphicsRows(p, c);
+                    break;
+                case 3:
                     SliderRow(p, c, "MASTER VOLUME", "Everything the game plays.",
                         () => GameSettings.MasterVolume, v => { GameSettings.MasterVolume = v; ApplySettings(); }, v => $"{v * 100f:0}%");
                     SliderRow(p, c, "MUSIC", "The score, under the master volume. Calm while you build, tense when the enemy is near, louder in a fight.",
@@ -1090,11 +1118,124 @@ namespace StarForge.UI
                     BuildKeys(c);
                     break;
             }
-            settingsDesc.style.display = tab == 3 ? DisplayStyle.None : DisplayStyle.Flex;
+            settingsDesc.style.display = tab == 4 ? DisplayStyle.None : DisplayStyle.Flex;
             settings.items.Add(settingsReset);
             settings.items.Add(settingsBack);
-            SetFocus(settings, 0, true);
-            settingsRows.scrollOffset = Vector2.zero;
+            if (focus <= 0) settingsRows.scrollOffset = Vector2.zero;
+            SetFocus(settings, focus, true);
+        }
+
+        /// <summary>Shows every row's value again and the focused row's description (a preset changes them all).</summary>
+        void RefreshSettings()
+        {
+            foreach (var r in settings.refresh) r();
+            if (presetNav != null) presetNav.desc = QualityController.Blurb(QualityController.Current);
+            if (settings.focus >= 0 && settings.focus < settings.items.Count) settings.onFocus?.Invoke(settings.items[settings.focus]);
+        }
+
+        Nav presetNav;
+        static readonly float[] ScaleSteps = { 0.5f, 0.55f, 0.6f, 0.65f, 0.7f, 0.75f, 0.8f, 0.85f, 0.9f, 0.95f, 1f };
+        static readonly float[] FloorSteps = { 0.95f, 0.9f, 0.85f, 0.8f, 0.75f, 0.7f, 0.65f, 0.6f, 0.55f, 0.5f };
+
+        static int Nearest(float[] steps, float v)
+        {
+            int best = 0;
+            for (int i = 1; i < steps.Length; i++) if (Mathf.Abs(steps[i] - v) < Mathf.Abs(steps[best] - v)) best = i;
+            return best;
+        }
+
+        void DisplayRows(Page p, VisualElement c)
+        {
+            SelectorRow(p, c, "DISPLAY MODE", "Full screen fills the display at its own shape. A window can be dragged to any size and comes back at the size it was left at.",
+                new[] { "WINDOW", "FULL SCREEN" }, () => DisplayModes.FullScreenChoice ? 1 : 0,
+                v => { DisplayModes.Set(v == 1); ShowSettingsTab(1, 0); });
+
+            bool fs = DisplayModes.FullScreenChoice;
+            var sizes = fs ? DisplaySettings.FullScreenSizes() : DisplaySettings.WindowSizes();
+            var cur = fs ? DisplaySettings.FullScreenTarget() : DisplaySettings.WindowTarget();
+            int chosen = sizes.IndexOf(cur);
+            if (chosen < 0) { sizes.Add(cur); chosen = sizes.Count - 1; }
+            var native = DisplaySettings.DisplaySize();
+            var names = new string[sizes.Count];
+            for (int i = 0; i < sizes.Count; i++) names[i] = $"{sizes[i].x}×{sizes[i].y}" + (fs && sizes[i] == native ? " NATIVE" : "");
+            SelectorRow(p, c, "RESOLUTION", fs
+                    ? "The full-screen resolution, at the display's own shape. Native is the sharpest; a lower one draws fewer pixels and softens the interface too. Render scale, under Graphics, trades only the battlefield's sharpness."
+                    : "The window's size. Several screen shapes are offered, so the game can be seen as other displays show it. A window dragged to a new size keeps it.",
+                names, () => chosen, v => { chosen = v; DisplayModes.Choose(fs, sizes[v]); });
+
+            var caps = new[] { DisplaySettings.FrameCap.Fps30, DisplaySettings.FrameCap.Fps60, DisplaySettings.FrameCap.Display, DisplaySettings.FrameCap.Unlimited };
+            var capNames = new string[caps.Length];
+            for (int i = 0; i < caps.Length; i++) capNames[i] = DisplaySettings.CapName(caps[i]);
+            SelectorRow(p, c, "FRAME RATE LIMIT", "The most frames a second the game draws. 60 keeps a laptop cooler and quieter. The display's own rate is smoother on a 120 Hz screen, and dynamic resolution then gives up sharpness sooner to keep up. With vsync on, a display whose rate 60 does not divide (75, 90, 144 Hz) runs at the nearest whole share of its rate above the limit; past the display's rate only with vsync off.",
+                capNames, () => (int)DisplaySettings.Cap, v => DisplaySettings.Cap = caps[v]);
+            SelectorRow(p, c, "VSYNC", "Each frame waits for the display, so the picture never tears. Off, frames show as soon as they are drawn, with tearing on fast pans.",
+                new[] { "OFF", "ON" }, () => DisplaySettings.VSync ? 1 : 0, v => DisplaySettings.VSync = v == 1);
+            SelectorRow(p, c, "INTERFACE SIZE", "The menus and the battle interface. 100% is the largest that fits every screen shape; smaller leaves more of the field in view on a large display.",
+                DisplaySettings.UiSizeNames, () => Nearest(DisplaySettings.UiSizes, DisplaySettings.UiSize), v => DisplaySettings.UiSize = DisplaySettings.UiSizes[v]);
+        }
+
+        void GraphicsRows(Page p, VisualElement c)
+        {
+            static GraphicsOptions O() => QualityController.Options;
+            void Set(Func<GraphicsOptions, GraphicsOptions> f) { QualityController.SetOption(f); RefreshSettings(); }
+
+            presetNav = SelectorRow(p, c, "PRESET", QualityController.Blurb(QualityController.Current), QualityController.OrderNames,
+                () => Array.IndexOf(QualityController.Order, QualityController.Current),
+                v => { int at = settings.focus; QualityController.Current = QualityController.Order[v]; ShowSettingsTab(2, at); });   // the floors offered follow its render scale
+
+            var scaleNames = new string[ScaleSteps.Length];
+            for (int i = 0; i < ScaleSteps.Length; i++) scaleNames[i] = $"{ScaleSteps[i] * 100f:0}%";
+            SelectorRow(p, c, "RENDER SCALE", "The share of the screen's resolution the battlefield is drawn at while the load allows; the interface always draws at full resolution. Lower is faster and softer.",
+                scaleNames, () => Nearest(ScaleSteps, O().renderScale),
+                v =>
+                {
+                    int at = settings.focus;
+                    Set(g =>
+                    {
+                        bool fixedScale = g.minScale >= g.renderScale - 0.001f;
+                        g.renderScale = ScaleSteps[v];
+                        g.minScale = fixedScale ? g.renderScale : Mathf.Min(g.minScale, g.renderScale);
+                        return g;
+                    });
+                    ShowSettingsTab(2, at);   // the floors offered sit under the render scale
+                });
+
+            float rs = O().renderScale;
+            var floors = new List<float>();
+            foreach (var f in FloorSteps) if (f < rs - 0.001f) floors.Add(f);
+            var floorNames = new string[floors.Count + 1];
+            floorNames[0] = "OFF";
+            for (int i = 0; i < floors.Count; i++) floorNames[i + 1] = $"TO {floors[i] * 100f:0}%";
+            var floorArr = floors.ToArray();
+            SelectorRow(p, c, "DYNAMIC RESOLUTION", "How far the render scale may drop when the frame rate falls behind; it climbs back as the load eases. Off holds the render scale fixed.",
+                floorNames, () => { var g = O(); return g.minScale >= g.renderScale - 0.001f || floorArr.Length == 0 ? 0 : 1 + Nearest(floorArr, g.minScale); },
+                v => Set(g => { g.minScale = v == 0 ? g.renderScale : floorArr[v - 1]; return g; }));
+            SelectorRow(p, c, "DYNAMIC AIM", "What dynamic resolution keeps a heavy fight for. Sharper lets it settle near 40 fps for more pixels, as High does; smoother gives pixels up sooner to stay near 50 fps or more.",
+                new[] { "SMOOTHER", "SHARPER" }, () => O().sharpAim ? 1 : 0, v => Set(g => { g.sharpAim = v == 1; return g; }));
+            SelectorRow(p, c, "UPSCALER", "How a battlefield drawn below 100% is stretched to the screen. FSR 1 keeps edges crisp; bilinear is softer.",
+                new[] { "BILINEAR", "FSR 1" }, () => O().fsr ? 1 : 0, v => Set(g => { g.fsr = v == 1; return g; }));
+            SelectorRow(p, c, "ANTI-ALIASING", "Smooths the edges of units, buildings and trees. Each step costs more on a desktop graphics card than on a Mac's chip.",
+                new[] { "OFF", "2X MSAA", "4X MSAA" }, () => O().msaa >= 4 ? 2 : O().msaa >= 2 ? 1 : 0, v => Set(g => { g.msaa = v == 2 ? 4 : v == 1 ? 2 : 1; return g; }));
+            SliderRow(p, c, "SHADOW DISTANCE", "How far from the camera shadows are drawn. Further costs frames in a big fight.",
+                () => Mathf.InverseLerp(50f, 250f, O().shadowDistance),
+                v => Set(g => { g.shadowDistance = Mathf.Round(Mathf.Lerp(50f, 250f, v)); return g; }),
+                v => $"{Mathf.Lerp(50f, 250f, v):0} M", 40);
+            SelectorRow(p, c, "SHADOW DETAIL", "The sharpness of shadow edges: the size of the sun's shadow map.",
+                new[] { "LOW", "MEDIUM", "HIGH" }, () => O().shadowResolution >= 4096 ? 2 : O().shadowResolution >= 2048 ? 1 : 0,
+                v => Set(g => { g.shadowResolution = v == 2 ? 4096 : v == 1 ? 2048 : 1024; return g; }));
+            SelectorRow(p, c, "AMBIENT OCCLUSION", "Soft contact shading where units meet the ground and in every crevice.",
+                new[] { "OFF", "ON" }, () => O().ambientOcclusion ? 1 : 0, v => Set(g => { g.ambientOcclusion = v == 1; return g; }));
+            SelectorRow(p, c, "TEXTURE QUALITY", "The resolution of ground, model and effect textures. Lower saves graphics memory on a machine short of it.",
+                new[] { "QUARTER", "HALF", "FULL" }, () => 2 - O().textureLimit, v => Set(g => { g.textureLimit = 2 - v; return g; }));
+            SelectorRow(p, c, "ANISOTROPIC FILTERING", "Keeps the ground sharp as it recedes toward the horizon.",
+                new[] { "OFF", "ON" }, () => O().anisotropic ? 1 : 0, v => Set(g => { g.anisotropic = v == 1; return g; }));
+            SliderRow(p, c, "GRASS DENSITY", "How much grass and how many wildflowers are grown.",
+                () => O().grassDensity, v => Set(g => { g.grassDensity = Mathf.Max(0.1f, Mathf.Round(v * 100f) / 100f); return g; }),
+                v => $"{Mathf.Max(0.1f, v) * 100f:0}%");
+            SliderRow(p, c, "GRASS DISTANCE", "How far from the camera grass is drawn.",
+                () => Mathf.InverseLerp(60f, 260f, O().grassDistance),
+                v => Set(g => { g.grassDistance = Mathf.Round(Mathf.Lerp(60f, 260f, v)); return g; }),
+                v => $"{Mathf.Lerp(60f, 260f, v):0} M", 40);
         }
 
         // ------------------------------------------------------------ field manual

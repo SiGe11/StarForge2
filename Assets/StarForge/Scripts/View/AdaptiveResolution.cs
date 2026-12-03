@@ -15,7 +15,9 @@ namespace StarForge.View
 {
     public sealed class AdaptiveResolution : MonoBehaviour
     {
-        public float targetMs = 16.9f;
+        /// <summary>The frame time the length rule (vsync off) holds: the frame budget
+        /// (DisplaySettings.FrameBudgetMs) plus a margin, 16.9 ms at 60 Hz as every preset had.</summary>
+        public float TargetMs => DisplaySettings.FrameBudgetMs(out _) + 0.2333f;
         public float minScale = 0.7f;
         public float maxScale = 1f;
         public float step = 0.1f;
@@ -27,6 +29,7 @@ namespace StarForge.View
         float overTime, cleanTime;
         float requiredClean = 4f;
         float lastClimbT = -100f;
+        float clock;   // seconds of frames fed (Tick)
 
         public float Scale => scale;
         /// <summary>For the benchmark's report: how often the resolution changed (each one
@@ -54,22 +57,31 @@ namespace StarForge.View
             if (urp != null) urp.renderScale = originalScale;
         }
 
-        void Update()
+        void Update() => Tick(Time.unscaledDeltaTime);
+
+        /// <summary>One frame of <paramref name="dt"/> seconds. Update feeds the real frame; a trial
+        /// (ResolutionTrials.AdaptiveClimb) feeds made-up ones, so the rules run on their own clock.</summary>
+        public void Tick(float dt)
         {
+            clock += dt;
             if (urp == null) return;
-            float ms = Time.unscaledDeltaTime * 1000f;
+            float ms = dt * 1000f;
             if (ms > 250f) return;   // hitches (loading, focus changes) are not load
-            if (QualitySettings.vSyncCount > 0) { SyncedUpdate(ms); return; }
+            // A frame limiter holds frames at its interval however light the load, as vsync does, so
+            // the length rule below never saw room to climb under one (vsync off with a cap, or a cap
+            // that is no fraction of the refresh): one fight left the scale at its floor for the match.
+            if (QualitySettings.vSyncCount > 0 || Application.targetFrameRate > 0) { SyncedUpdate(ms, dt); return; }
             avgMs = Mathf.Lerp(avgMs, ms, 0.05f);
+            float targetMs = TargetMs;
 
             if (avgMs > targetMs + 1.5f)
             {
-                overTime += Time.unscaledDeltaTime;
+                overTime += dt;
                 cleanTime = 0f;
                 if (overTime > 1.5f && scale > minScale + 1e-3f)
                 {
                     // Dropping soon after a climb means the climb did not fit: back off harder.
-                    if (Time.unscaledTime - lastClimbT < 6f) requiredClean = Mathf.Min(120f, requiredClean * 2f);
+                    if (clock - lastClimbT < 6f) requiredClean = Mathf.Min(120f, requiredClean * 2f);
                     Set(scale - step);
                     overTime = 0f;
                 }
@@ -81,11 +93,11 @@ namespace StarForge.View
                 float predicted = avgMs * (next * next) / (scale * scale);
                 if (next > scale + 1e-3f && predicted < targetMs - 1f)
                 {
-                    cleanTime += Time.unscaledDeltaTime;
+                    cleanTime += dt;
                     if (cleanTime > requiredClean)
                     {
                         Set(next);
-                        lastClimbT = Time.unscaledTime;
+                        lastClimbT = clock;
                         cleanTime = 0f;
                     }
                 }
@@ -93,11 +105,27 @@ namespace StarForge.View
             }
         }
 
-        // With vsync (a match always has it) a frame's length
+        /// <summary>Forgets the load seen so far and starts again at the top scale (a trial between its runs).</summary>
+        public void ResetState()
+        {
+            scale = maxScale;
+            if (urp != null) urp.renderScale = scale;
+            avgMs = 16f;
+            overTime = cleanTime = 0f;
+            requiredClean = 4f;
+            lastClimbT = -100f;
+            missRate = 0f;
+            Changes = 0;
+        }
+
+        // With vsync or a frame limiter (a match always has one) a frame's length
         // cannot fall below 16.7 ms at 60 Hz however light the load, so the rule above
         // could never see room to climb, and one heavy fight left the picture at the
         // floor for the rest of the match. Here the load is how often a frame runs past one
-        // and a half refreshes, 25 ms at 60 Hz: past missHigh (at 60 Hz, a share m missed is 60/(1+m) fps, so 60% is 37.5
+        // and a half frame budgets (DisplaySettings.MissThresholdMs: the budget is the vsync
+        // interval or the frame cap, whichever is longer, so a 120 Hz panel capped at 60 judges
+        // as the Neo's 60 Hz one does; against one 120 Hz refresh nearly every frame missed),
+        // 25 ms at 60 Hz: past missHigh (at 60 Hz, a share m missed is 60/(1+m) fps, so 60% is 37.5
         // and 71% is 35) the scale comes down; after a clean spell under missLow it tries a
         // step up, and a climb that is undone soon after makes the next one wait twice as
         // long, as above. The share settles well under missHigh (near 44% at 0.60), and the
@@ -106,19 +134,18 @@ namespace StarForge.View
         public float missHigh = 0.15f, missLow = 0.04f;
         float missRate;
 
-        void SyncedUpdate(float ms)
+        void SyncedUpdate(float ms, float dt)
         {
-            double hz = Screen.currentResolution.refreshRateRatio.value;
-            float refresh = hz > 1.0 ? (float)(1000.0 / hz) : 16.67f;
-            float missed = ms > refresh * 1.5f ? 1f : 0f;
+            float budget = DisplaySettings.FrameBudgetMs(out float refresh);
+            float missed = ms > DisplaySettings.MissThresholdMs(budget, refresh) ? 1f : 0f;
             missRate = Mathf.Lerp(missRate, missed, 0.03f);
             if (missRate > missHigh)
             {
-                overTime += Time.unscaledDeltaTime;
+                overTime += dt;
                 cleanTime = 0f;
                 if (overTime > 1.5f && scale > minScale + 1e-3f)
                 {
-                    if (Time.unscaledTime - lastClimbT < 6f) requiredClean = Mathf.Min(120f, requiredClean * 2f);
+                    if (clock - lastClimbT < 6f) requiredClean = Mathf.Min(120f, requiredClean * 2f);
                     Set(scale - step);
                     overTime = 0f;
                     // Judge the new scale on its own frames. On High this start, 0.30, is under
@@ -132,11 +159,11 @@ namespace StarForge.View
                 overTime = 0f;
                 if (missRate < missLow && scale < maxScale - 1e-3f)
                 {
-                    cleanTime += Time.unscaledDeltaTime;
+                    cleanTime += dt;
                     if (cleanTime > requiredClean)
                     {
                         Set(scale + step);
-                        lastClimbT = Time.unscaledTime;
+                        lastClimbT = clock;
                         cleanTime = 0f;
                     }
                 }

@@ -153,7 +153,8 @@ namespace StarForge.EditorTools
         }
 
         /// <summary>Import settings for the menus' illustrations (UI/Art), kept in their .meta files: own size (no
-        /// power-of-two rescale, up to 4096), CompressedHQ (BC7 expected in the player; the Editor shows RGBA32; dark skies band under DXT1), mipmaps and
+        /// power-of-two rescale, up to 4096), CompressedHQ (BC7 expected in the player; the Editor shows RGBA32; dark skies band under DXT1), mipmaps
+        /// that ignore the texture-quality setting (the global mipmap limit), and
         /// trilinear filtering (the key art is drawn smaller than its 2752 px and slowly scaled). Run once after
         /// adding or replacing a picture there; not a postprocessor, whose arrival would reimport every texture.</summary>
         public static string ImportArt()
@@ -169,6 +170,7 @@ namespace StarForge.EditorTools
                 ti.npotScale = TextureImporterNPOTScale.None;
                 ti.maxTextureSize = 4096;
                 ti.mipmapEnabled = true;
+                ti.ignoreMipmapLimit = true;   // Settings' texture quality is for the battlefield: HALF halved the pictures
                 ti.filterMode = FilterMode.Trilinear;
                 ti.wrapMode = TextureWrapMode.Clamp;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
@@ -177,6 +179,22 @@ namespace StarForge.EditorTools
                 sb.Append($"{Path.GetFileName(path)} {t?.width}x{t?.height} {t?.format}; ");
             }
             return sb.Length == 0 ? "no textures in Assets/StarForge/UI/Art" : sb.ToString();
+        }
+
+        /// <summary>Only the mipmap-limit flag of ImportArt's settings, on every picture in UI/Art (edit mode):
+        /// leaves the rest of each picture's import settings as they are.</summary>
+        public static string IgnoreMipLimitArt()
+        {
+            var sb = new StringBuilder();
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/StarForge/UI/Art" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter ti) || ti.ignoreMipmapLimit) continue;
+                ti.ignoreMipmapLimit = true;
+                ti.SaveAndReimport();
+                sb.Append(Path.GetFileName(path)).Append("; ");
+            }
+            return sb.Length == 0 ? "nothing to change" : "set: " + sb;
         }
 
         /// <summary>Re-imports the menus' UXML and USS (edit mode): a UXML naming custom elements
@@ -299,15 +317,15 @@ namespace StarForge.EditorTools
 
             var settings = Field("settings");
             Call("Push", settings);
-            for (int t = 0; t < 4; t++)
+            for (int t = 0; t < 5; t++)   // gameplay, display, graphics, audio, controls
             {
                 Call("SetSettingsTab", t);
                 yield return Wait(0.7f);
                 yield return Shot($"settings_{t}");
             }
-            for (int round = 0; round < 3; round++) for (int t = 0; t < 4; t++) Call("SetSettingsTab", t);
+            for (int round = 0; round < 3; round++) for (int t = 0; t < 5; t++) Call("SetSettingsTab", t);
             var refresh = settings.GetType().GetField("refresh")?.GetValue(settings) as System.Collections.ICollection;
-            sb.AppendLine($"settings: refreshers after 12 more tab switches {refresh?.Count} (the controls tab has none; target 0)");
+            sb.AppendLine($"settings: refreshers after 15 more tab switches {refresh?.Count} (the controls tab has none; target 0)");
             Call("Pop");
 
             var manual = Field("manual");
@@ -418,6 +436,14 @@ namespace StarForge.EditorTools
         /// <summary>Elements past the panel's edge, and one-line labels wider than their box.</summary>
         void CheckLayout(string page)
         {
+            var (outside, clipped, notes) = Inspect(root);
+            sb.AppendLine($"[{page}] outside {outside}, labels too wide {clipped}");
+            foreach (var n in notes) sb.AppendLine("    " + n);
+        }
+
+        /// <summary>Counts what CheckLayout reports, for any root (ResolutionTrials uses it at every screen size).</summary>
+        public static (int outside, int clipped, List<string> notes) Inspect(VisualElement root)
+        {
             var panel = root.worldBound;
             int outside = 0, clipped = 0;
             var notes = new List<string>();
@@ -445,8 +471,7 @@ namespace StarForge.EditorTools
                     }
                 }
             });
-            sb.AppendLine($"[{page}] outside {outside}, labels too wide {clipped}");
-            foreach (var n in notes) sb.AppendLine("    " + n);
+            return (outside, clipped, notes);
         }
 
         static bool Visible(VisualElement e)

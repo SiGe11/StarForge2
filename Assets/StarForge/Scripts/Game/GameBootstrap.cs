@@ -88,7 +88,9 @@ namespace StarForge.Game
         {
             Instance = this;
             if (world == null) world = FindAnyObjectByType<GameWorld>();
-            Application.targetFrameRate = 60;
+            // The frame-rate limit and vsync picked in Settings (60 with vsync by default, which is
+            // what every match ran at before there was a choice); a benchmark or evaluation sets its own after.
+            StarForge.View.DisplaySettings.ApplyFrameRate();
         }
 
         void Start()

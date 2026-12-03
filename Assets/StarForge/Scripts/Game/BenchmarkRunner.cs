@@ -205,13 +205,21 @@ namespace StarForge.Game
             var args = Environment.GetCommandLineArgs();
             if (active && System.Array.IndexOf(args, "-sfplay") >= 0)
             {
-                QualitySettings.vSyncCount = 1;
-                Application.targetFrameRate = 60;
+                // A test run's plan is the default one (60 with vsync) for this display: vsync 1 at 60 Hz,
+                // as always; vsync 2 on a 120 Hz panel, as a match there runs (vsync 1 there drew 120).
+                DisplaySettings.ApplyFrameRate();
             }
             else if (active && System.Array.IndexOf(args, "-sfcap60") < 0)
             {
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = -1;
+            }
+            else if (active)
+            {
+                // -sfcap60 as those builds ran: vsync off (this Awake's) under the 60 cap. GameBootstrap
+                // now puts Settings' vsync back on at scene start, so say both.
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = 60;
             }
             // -sfholdscale pins the render scale (sharpness shots at a scale a series measured):
             // the controller is switched off first, as its OnDisable puts the asset's scale back.
@@ -769,7 +777,10 @@ namespace StarForge.Game
             var sb = new StringBuilder();
             sb.AppendLine($"StarForge benchmark — {SystemInfo.deviceModel}, {SystemInfo.processorType}, {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsDeviceType})");
             sb.AppendLine($"preset {QualityController.Current}, resolution {Screen.width}x{Screen.height}, {frames.Count} frames over {seconds:0}s after {Warmup:0}s warm-up; " +
-                          $"vsync {QualitySettings.vSyncCount}, cap {(Application.targetFrameRate > 0 ? Application.targetFrameRate.ToString() : "none")}");
+                          $"vsync {QualitySettings.vSyncCount}, cap {(Application.targetFrameRate > 0 ? Application.targetFrameRate.ToString() : "none")}, " +
+                          $"{Screen.fullScreenMode} at {DisplaySettings.RefreshHz:0.##} Hz, display {Screen.mainWindowDisplayInfo.width}x{Screen.mainWindowDisplayInfo.height}, " +
+                          $"work area {Screen.mainWindowDisplayInfo.workArea.width}x{Screen.mainWindowDisplayInfo.workArea.height}");
+            sb.AppendLine($"options: {QualityController.Describe()}");
             sb.AppendLine($"run: {RunFlags()} · match seed {MatchSettings.seed}, map {MapRuntime.LastSeed} · build {(string.IsNullOrEmpty(Application.buildGUID) ? "editor" : Application.buildGUID)}");
             sb.AppendLine($"avg {avg:0.00} ms ({1000f / Mathf.Max(0.01f, avg):0.0} fps) · p50 {P(0.5f):0.00} · p95 {P(0.95f):0.00} · p99 {P(0.99f):0.00} · worst {P(1f):0.00} ms");
             // Screenshots and burst readbacks are timed with the frames: such a run's fps is not a benchmark's.
