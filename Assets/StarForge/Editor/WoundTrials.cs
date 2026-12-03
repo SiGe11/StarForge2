@@ -27,7 +27,9 @@ namespace StarForge.EditorTools
         /// <summary>The field hospital's cap and Dismantle (the user's, 2026-12-02), by base 0 with the Commanders held.
         /// Targets: a third hospital refused while two stand; Dismantle on a finished one gives back half its cost; the
         /// man on its pallet is set down by the door still wounded (not mending, no hospital); one being pitched is not
-        /// dismantled; a new one may be pitched once one is struck; 0 exceptions (read the log).</summary>
+        /// dismantled; a new one may be pitched once one is struck; through the player's card (the user's, 2026-12-03):
+        /// a greyed hospital or Mech Bay card starts no placement, Dismantle takes X twice (armed for that selection,
+        /// for `DismantleConfirmFor` real seconds); 0 exceptions (read the log).</summary>
         public static string Dismantle() => Stage<WoundDismantleTrial>("WoundDismantle");
         public static string DismantleReport() => Report<WoundDismantleTrial>();
 
@@ -140,6 +142,89 @@ namespace StarForge.EditorTools
             Check(pitching != null && !world.CmdDismantle(pitching), "one being pitched not dismantled");
             if (pitching != null) world.CmdCancelConstruction(pitching);
             Check(Unit.Live(b0) && b0.Complete, "the other hospital untouched");
+
+            // 4. The player's card: greyed build cards start nothing; Dismantle takes X twice.
+            var pc = Object.FindAnyObjectByType<StarForge.View.PlayerController>();
+            if (pc == null || pc.team != T || !pc.CanCommand)
+            {
+                Check(false, $"card part: no player controller for side 0 that may command (found {pc != null}, spectate {StarForge.Game.MatchSettings.spectate})");
+                report = (fails == 0 ? "PASS" : $"FAIL {fails}") + " WoundDismantle:\n" + sb;
+                yield break;
+            }
+            var c0 = Put(UnitType.FieldHospital, T, spots[0], true);
+            yield return null;
+            yield return null;
+            var said = new List<string>();
+            void Heard(GameEvent e) { if (e.team == T && (e.kind == GameEventKind.Refused || e.kind == GameEventKind.Notice)) said.Add(e.text); }
+            world.Event += Heard;
+            var cards = new List<StarForge.View.CardAction>();
+            StarForge.View.CardAction? CardOf(StarForge.View.CardKind kind, UnitType type)
+            {
+                pc.BuildCard(cards);
+                foreach (var c in cards) if (c.kind == kind && (type == UnitType.None || c.type == type)) return c;
+                return null;
+            }
+            try
+            {
+                pc.SelectOnly(dig);
+                pc.Execute(new StarForge.View.CardAction { kind = StarForge.View.CardKind.BuildMenu, menu = StarForge.View.BuildMenu.Advanced });
+                var hc = CardOf(StarForge.View.CardKind.Build, UnitType.FieldHospital);
+                said.Clear();
+                if (hc != null) pc.Execute(hc.Value);
+                Check(hc != null && !hc.Value.enabled && pc.PlacingType == UnitType.None && said.Count == 1,
+                    $"greyed hospital card ({world.HospitalsOf(T)} standing): enabled {hc?.enabled}, placing {pc.PlacingType}, said '{string.Join("|", said)}'");
+                bool bayWas = world.factions[T].bayPlaced;
+                world.factions[T].bayPlaced = true;
+                var bc = CardOf(StarForge.View.CardKind.Build, UnitType.MechBay);
+                said.Clear();
+                if (bc != null) pc.Execute(bc.Value);
+                world.factions[T].bayPlaced = bayWas;
+                Check(bc != null && !bc.Value.enabled && pc.PlacingType == UnitType.None && said.Count == 1,
+                    $"greyed Mech Bay card (one raised): enabled {bc?.enabled}, placing {pc.PlacingType}, said '{string.Join("|", said)}'");
+                var ac = CardOf(StarForge.View.CardKind.Build, UnitType.Armory);
+                if (ac != null) pc.Execute(ac.Value);
+                Check(ac != null && ac.Value.enabled && pc.PlacingType == UnitType.Armory, $"an open card still places: Armory enabled {ac?.enabled}, placing {pc.PlacingType}");
+                pc.Execute(new StarForge.View.CardAction { kind = StarForge.View.CardKind.CancelPlacement });
+                pc.Execute(new StarForge.View.CardAction { kind = StarForge.View.CardKind.MenuBack });
+
+                // X once arms, X again strikes.
+                pc.SelectOnly(b0);
+                var d1 = CardOf(StarForge.View.CardKind.Dismantle, UnitType.None);
+                said.Clear();
+                if (d1 != null) pc.Execute(d1.Value);
+                yield return null;
+                var d2 = CardOf(StarForge.View.CardKind.Dismantle, UnitType.None);
+                Check(d1 != null && d2 != null && Unit.Live(b0) && said.Count == 1 && d2.Value.title != d1.Value.title,
+                    $"first X arms: b0 live {Unit.Live(b0)}, said '{string.Join("|", said)}', card '{d1?.title}' -> '{d2?.title}'");
+                if (d2 != null) pc.Execute(d2.Value);
+                yield return null;
+                Check(!Unit.Live(b0), $"second X strikes: b0 live {Unit.Live(b0)}");
+
+                // Armed on one, another selected: arms afresh, strikes nothing.
+                var e0 = Put(UnitType.FieldHospital, T, spots[1], true);
+                yield return null;
+                yield return null;
+                pc.SelectOnly(c0);
+                var x = CardOf(StarForge.View.CardKind.Dismantle, UnitType.None);
+                if (x != null) pc.Execute(x.Value);
+                pc.SelectOnly(e0);
+                x = CardOf(StarForge.View.CardKind.Dismantle, UnitType.None);
+                if (x != null) pc.Execute(x.Value);
+                yield return null;
+                Check(x != null && Unit.Live(c0) && Unit.Live(e0), $"armed on one, X on another: both stand ({Unit.Live(c0)}, {Unit.Live(e0)})");
+
+                // The window ends: X after it arms again.
+                yield return new WaitForSecondsRealtime(StarForge.View.PlayerController.DismantleConfirmFor + 0.4f);
+                x = CardOf(StarForge.View.CardKind.Dismantle, UnitType.None);
+                if (x != null) pc.Execute(x.Value);
+                yield return null;
+                Check(Unit.Live(e0), $"X after {StarForge.View.PlayerController.DismantleConfirmFor:0} s: arms again, e0 live {Unit.Live(e0)}");
+                x = CardOf(StarForge.View.CardKind.Dismantle, UnitType.None);
+                if (x != null) pc.Execute(x.Value);
+                yield return null;
+                Check(!Unit.Live(e0) && Unit.Live(c0), $"and X again strikes it: e0 live {Unit.Live(e0)}, c0 live {Unit.Live(c0)}");
+            }
+            finally { world.Event -= Heard; }
             report = (fails == 0 ? "PASS" : $"FAIL {fails}") + " WoundDismantle:\n" + sb;
         }
     }

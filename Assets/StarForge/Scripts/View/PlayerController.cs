@@ -585,10 +585,13 @@ namespace StarForge.View
             if (structureType == UnitType.FieldHospital && !mixedStructures && !anyIncomplete && !anyMobile)
             {
                 int back = Mathf.RoundToInt(Defs.Get(UnitType.FieldHospital).cost * GameWorld.DismantleRefund);
+                bool armed = DismantleArmedFor(own);
                 into.Add(new CardAction
                 {
-                    kind = CardKind.Dismantle, hotkey = 'X', title = "Dismantle", glyph = "✕", enabled = true,
-                    body = $"Strikes the tent: {back} ore back. Men on its pallets are set down by the door, still wounded."
+                    kind = CardKind.Dismantle, hotkey = 'X', title = armed ? "Dismantle: X again" : "Dismantle", glyph = "✕", enabled = true,
+                    body = armed ? $"Press X again to strike the tent: {back} ore back."
+                                 : $"Strikes the tent: {back} ore back. Men on its pallets are set down by the door, still wounded. " +
+                                   "Press X twice: the first press only arms it."
                 });
                 return;
             }
@@ -728,6 +731,33 @@ namespace StarForge.View
             _ => "◎"
         };
 
+        /// <summary>Dismantle takes X twice (the user's, 2026-12-03: X is a safe cancel on every other card and a
+        /// struck tent cannot be had back). Armed for the hospitals selected then, for this long of real time.</summary>
+        public const float DismantleConfirmFor = 3f;
+        readonly List<Unit> dismantleArmed = new List<Unit>();
+        float dismantleArmedAt = -99f;
+
+        /// <summary>Armed for exactly the finished hospitals in this selection, within the window (another
+        /// selection, or a tent gone or added since, arms afresh).</summary>
+        bool DismantleArmedFor(List<Unit> own)
+        {
+            if (dismantleArmed.Count == 0 || Time.unscaledTime - dismantleArmedAt > DismantleConfirmFor) return false;
+            int n = 0;
+            foreach (var u in own)
+                if (u.Spared && u.Complete) { if (!dismantleArmed.Contains(u)) return false; n++; }
+            return n == dismantleArmed.Count;
+        }
+
+        void ArmDismantle(List<Unit> own)
+        {
+            dismantleArmed.Clear();
+            foreach (var u in own) if (u.Spared && u.Complete) dismantleArmed.Add(u);
+            if (dismantleArmed.Count == 0) return;
+            dismantleArmedAt = Time.unscaledTime;
+            world.Raise(new GameEvent { kind = GameEventKind.Notice, team = team, text = "Press X again to dismantle the field hospital" });
+            CardChanged?.Invoke();
+        }
+
         public void Execute(CardAction c)
         {
             // Opening and closing a build card gives no order: allowed while paused.
@@ -742,11 +772,15 @@ namespace StarForge.View
             {
                 case CardKind.Build:
                 {
+                    // Every reason BuildAction greys a card for refuses here too (a greyed card's key or click
+                    // used to start placement, refused only at the final click); texts as CmdBuild's.
                     var d = Defs.Get(c.type);
-                    if (d.requires != UnitType.None && !world.HasComplete(team, d.requires))
-                        world.Raise(new GameEvent { kind = GameEventKind.Refused, team = team, text = $"Requires a {Defs.Get(d.requires).displayName}" });
-                    else if (world.factions[team].ore < d.cost)
-                        world.Raise(new GameEvent { kind = GameEventKind.Refused, team = team, text = "Not enough ore" });
+                    var F = world.factions[team];
+                    string why = d.requires != UnitType.None && !world.HasComplete(team, d.requires) ? $"Requires a {Defs.Get(d.requires).displayName}"
+                        : c.type == UnitType.MechBay && F.bayPlaced ? (F.bayLost ? "The Mech Bay is lost and cannot be raised again" : "Only one Mech Bay can be raised")
+                        : c.type == UnitType.FieldHospital && world.HospitalsOf(team) >= GameWorld.HospitalsMax ? "Two field hospitals stand already: dismantle one first"
+                        : F.ore < d.cost ? "Not enough ore" : null;
+                    if (why != null) world.Raise(new GameEvent { kind = GameEventKind.Refused, team = team, text = why });
                     else { PlacingType = c.type; AttackMoveArmed = false; }
                     break;
                 }
@@ -770,6 +804,8 @@ namespace StarForge.View
                     foreach (var u in own) if (!u.Complete) world.CmdCancelConstruction(u);
                     break;
                 case CardKind.Dismantle:
+                    if (!DismantleArmedFor(own)) { ArmDismantle(own); break; }
+                    dismantleArmed.Clear();
                     foreach (var u in own) if (u.Spared && u.Complete) world.CmdDismantle(u);
                     break;
                 case CardKind.CancelPlacement: PlacingType = UnitType.None; break;
