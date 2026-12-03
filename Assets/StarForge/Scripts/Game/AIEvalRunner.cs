@@ -3,8 +3,11 @@
 // how often and how quickly it identifies the opponent, what it chose to do
 // about it, and its APM. The Unity counterpart of the original's `make aieval`.
 //
-// Start it from StarForge > Evaluate AI. It runs with rendering cut to the
-// minimum and the game clock accelerated, reloading the scene between matches.
+// Start it from StarForge > Evaluate AI, or in a built player with
+// `-sfeval quick|full -sfevalout <absolute path>` (it quits when the report is
+// written: exit 0, 1 if the report could not be written, 2 for a bad flag). It
+// runs with rendering cut to the minimum and the game clock accelerated,
+// reloading the scene between matches.
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -28,8 +31,67 @@ namespace StarForge.Game
         /// refused Play) turned the next Play, the user's own included, into an 8x evaluation.</summary>
         public const string PrefGamesAt = "sf_eval_games_at";
 
+        /// <summary>What a Quick and a Full are (AIEvalMenu and the player's -sfeval alike).</summary>
+        public const int QuickGames = 1, FullGames = 5;
+        public const float QuickCap = 720f, FullCap = 900f;
+
+        /// <summary>The run's clock: 8x, and every frame exactly one world step of the world's own 0.1 s clamp
+        /// (Time.captureDeltaTime, the user's card 2026-12-03), so world and NavMesh agents step alike however long a
+        /// frame takes (before, the world clamped to 0.1 while the agents stepped the scaled frame time, ~0.11).
+        /// Not repeatable game for game: work finished on the wall clock (the influence field's GPU readback,
+        /// GameWorld's asynchronous NavMesh rebuild) lands after more or fewer steps; runs part by 10 s.</summary>
+        public const float Speed = 8f, Step = 0.1f;
+
+        /// <summary>The pin's A/B: every game of the next run on the frame clock again, as every run before
+        /// 2026-12-03; cleared when the run reports, by ClearRequest, by a plain Quick or Full and at play stop.</summary>
+        public static bool HoldUnpinned;
+        static bool pinSet;
+
+        // A built player's run (-sfeval quick|full -sfevalout <absolute path>): games and cap from the flag, never
+        // PlayerPrefs, which the player shares with the user's own game: a run must not read, clear or save them.
+        // Parsed once; MapRuntime (order -1000) asks Pending before this runner's Awake.
+        static int argGames = -1;   // -1 not parsed yet, 0 no -sfeval
+        static float argSeconds;
+        static string argOut, argError;
+        static bool argTaken;       // the flag's run has started: Pending goes by active from then on
+
+        /// <summary>A built player started with -sfeval (never the Editor: its command line is Unity's own).</summary>
+        public static bool FromArgs
+        {
+            get
+            {
+                if (argGames < 0)
+                {
+                    argGames = 0;
+                    if (!Application.isEditor) ParseArgs(System.Environment.GetCommandLineArgs());
+                }
+                return argGames > 0 || argError != null;
+            }
+        }
+
+        static void ParseArgs(string[] args)
+        {
+            int i = System.Array.IndexOf(args, "-sfeval");
+            if (i < 0)
+            {
+                // A normal game started with only the out flag would never end (no run, no quit).
+                if (System.Array.IndexOf(args, "-sfevalout") >= 0) argError = "-sfevalout without -sfeval";
+                return;
+            }
+            string what = i + 1 < args.Length ? args[i + 1] : "";
+            if (what == "quick") { argGames = QuickGames; argSeconds = QuickCap; }
+            else if (what == "full") { argGames = FullGames; argSeconds = FullCap; }
+            else { argError = $"-sfeval wants quick or full, not '{what}'"; return; }
+            int o = System.Array.IndexOf(args, "-sfevalout");
+            argOut = o >= 0 && o + 1 < args.Length ? args[o + 1] : null;
+            // The default report path is the Editor's too (editor.sh eval ends its wait on that file's mtime).
+            if (string.IsNullOrEmpty(argOut) || !Path.IsPathFullyQualified(argOut))   // not C:foo or \foo
+                argError = "-sfevalout wants an absolute path (the default report is the Editor's)";
+        }
+
         static bool Requested()
         {
+            if (FromArgs) return argError == null && !argTaken;
             if (PlayerPrefs.GetInt(PrefGames, 0) <= 0) return false;
             if (long.TryParse(PlayerPrefs.GetString(PrefGamesAt, ""), out long at) &&
                 System.Math.Abs((System.DateTime.UtcNow - new System.DateTime(at, System.DateTimeKind.Utc)).TotalSeconds) <= 180.0)
@@ -47,6 +109,7 @@ namespace StarForge.Game
             PlayerPrefs.Save();
             HoldFogLegacy = false;   // the A/B holds go with the request they were set for
             HoldGuildLegacy = false;
+            HoldUnpinned = false;
         }
 
         sealed class KindStats
@@ -65,6 +128,11 @@ namespace StarForge.Game
         static bool userSaved, userMemory, userFixedSeed, userSpectate;
         static int userVSync;
         static readonly List<string> gameLines = new List<string>();
+        static readonly List<string> sumLines = new List<string>();
+        static float gameSeconds;   // match time over the run, for the clock line
+        static string capSeen;      // a game that started with frames capped (vsync or a target): the run was slower than it could be
+        static string inflBackend;  // the AI's influence backend, and its longest field in ms: 0 with a GPU backend = no readback ever landed (the CPU field stood in)
+        static float inflMs;
         static AIDifficulty userDifficulty;
         static uint userSeed;
 
@@ -140,6 +208,13 @@ namespace StarForge.Game
 
         void Awake()
         {
+            if (FromArgs && argError != null)
+            {
+                Debug.LogError("[AIEval] " + argError);
+                enabled = false;
+                Application.Quit(2);
+                return;
+            }
             if (!active && Requested())
             {
                 active = true;
@@ -147,33 +222,54 @@ namespace StarForge.Game
                 userSpectate = MatchSettings.spectate;
                 userVSync = QualitySettings.vSyncCount;
                 gameLines.Clear();
+                sumLines.Clear();
+                gameSeconds = 0f;
+                capSeen = null;
+                inflBackend = null; inflMs = 0f;
                 userMemory = MatchSettings.aiMemory;
                 userFixedSeed = MatchSettings.fixedSeed;
                 userDifficulty = MatchSettings.difficulty;
                 userSeed = MatchSettings.seed;
-                gamesPerKind = PlayerPrefs.GetInt(PrefGames);
-                maxSeconds = PlayerPrefs.GetFloat(PrefSeconds, 600f);
-                onlyKind = PlayerPrefs.GetInt(PrefOnly, -1);
-                firstGame = Mathf.Max(0, PlayerPrefs.GetInt(PrefFirst, 0));
-                auditMask = PlayerPrefs.GetInt(PrefLegacy, 0);
-                if (!long.TryParse(PlayerPrefs.GetString(PrefLegacyAt, ""), out long askedAt) ||
-                    System.Math.Abs((System.DateTime.UtcNow - new System.DateTime(askedAt, System.DateTimeKind.Utc)).TotalSeconds) > 180.0) auditMask = 0;
-                PlayerPrefs.DeleteKey(PrefLegacy);
-                PlayerPrefs.DeleteKey(PrefLegacyAt);
-                PlayerPrefs.DeleteKey(PrefGames);
-                PlayerPrefs.DeleteKey(PrefGamesAt);
-                PlayerPrefs.DeleteKey(PrefOnly);
-                PlayerPrefs.DeleteKey(PrefFirst);
-                PlayerPrefs.Save();
+                if (FromArgs)
+                {
+                    argTaken = true;   // no PlayerPrefs on this path (see argGames)
+                    gamesPerKind = argGames;
+                    maxSeconds = argSeconds;
+                    onlyKind = -1;
+                    firstGame = 0;
+                    auditMask = 0;
+                }
+                else
+                {
+                    gamesPerKind = PlayerPrefs.GetInt(PrefGames);
+                    maxSeconds = PlayerPrefs.GetFloat(PrefSeconds, 600f);
+                    onlyKind = PlayerPrefs.GetInt(PrefOnly, -1);
+                    firstGame = Mathf.Max(0, PlayerPrefs.GetInt(PrefFirst, 0));
+                    auditMask = PlayerPrefs.GetInt(PrefLegacy, 0);
+                    if (!long.TryParse(PlayerPrefs.GetString(PrefLegacyAt, ""), out long askedAt) ||
+                        System.Math.Abs((System.DateTime.UtcNow - new System.DateTime(askedAt, System.DateTimeKind.Utc)).TotalSeconds) > 180.0) auditMask = 0;
+                    PlayerPrefs.DeleteKey(PrefLegacy);
+                    PlayerPrefs.DeleteKey(PrefLegacyAt);
+                    PlayerPrefs.DeleteKey(PrefGames);
+                    PlayerPrefs.DeleteKey(PrefGamesAt);
+                    PlayerPrefs.DeleteKey(PrefOnly);
+                    PlayerPrefs.DeleteKey(PrefFirst);
+                    PlayerPrefs.Save();
+                }
                 kind = onlyKind >= 0 ? onlyKind : 0;
                 game = firstGame;
                 stats = new KindStats[(int)ScriptedOpponent.Kind.Count];
                 for (int i = 0; i < stats.Length; i++) stats[i] = new KindStats();
                 wallStart = Time.realtimeSinceStartup;
                 moraleGames = desertedAI = desertedOpp = crisesAI = crisesOpp = executed = 0;
-                Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}{HoldNames(HoldFogLegacy, HoldGuildLegacy)}");
+                Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}{HoldNames(HoldFogLegacy, HoldGuildLegacy)}{StepName(HoldUnpinned)}");
             }
             if (!active) { enabled = false; return; }
+
+            // The pin, set before any world tick of the game and kept through the scene reloads between games
+            // (Finish leaves it on); cleared by Unpin when the run ends, is cut short or play stops.
+            if (HoldUnpinned) Unpin();
+            else { Time.captureDeltaTime = Step / Speed; pinSet = true; }
 
             // A trial that silenced the opponent AI and did not switch it back (statics
             // survive play sessions: the domain is not reloaded) once made a whole run of
@@ -212,6 +308,7 @@ namespace StarForge.Game
             world = FindAnyObjectByType<GameWorld>();
             boot = FindAnyObjectByType<GameBootstrap>();
             Application.targetFrameRate = -1;   // GameBootstrap.Awake capped it at 60
+            QualitySettings.vSyncCount = 0;     // and turned vsync on for a test-flag player (DisplaySettings.Vsync)
             foreach (var cam in FindObjectsByType<Camera>()) cam.cullingMask = 0;
             boot.MatchStarted += OnMatchStarted;
             if (boot.State == MatchState.Playing) OnMatchStarted();
@@ -230,7 +327,10 @@ namespace StarForge.Game
             world.Event += OnWorldEvent;
             // The world clamps each step to 0.1 s, so a high time scale buys speed
             // without coarsening the simulation beyond what it already tolerates.
-            Time.timeScale = 8f;
+            Time.timeScale = Speed;
+            // A capped frame rate only slows the run (pinned) or coarsens it (unpinned): say so in the report.
+            if (QualitySettings.vSyncCount != 0 || Application.targetFrameRate > 0)
+                capSeen = $"vsync {QualitySettings.vSyncCount}, target {Application.targetFrameRate}";
         }
 
         void OnTick(float dt)
@@ -255,6 +355,8 @@ namespace StarForge.Game
                 if (flow > flowPeak) flowPeak = flow;
             }
             if (ai.Dbg.apm > 0f) { apmSum += ai.Dbg.apm; apmN++; }
+            inflBackend = ai.Dbg.backend;
+            if (ai.Dbg.influenceMs > inflMs) inflMs = ai.Dbg.influenceMs;
             // How the AI's Mech spends its time once it is down, and (replaying one
             // game) what both Mechs were thinking every half minute.
             // The other side's Mech (the player's doctrine, playing for the scripted opponent): its
@@ -316,7 +418,46 @@ namespace StarForge.Game
                     if (u.order == StarForge.Sim.Order.Build && u.buildTarget != null) lastBuild[u] = u.buildTarget.Type;
                 }
 
+            if (world.time >= nextSum)
+            {
+                nextSum += SumEvery;
+                sums.Append(' ').Append(Mathf.RoundToInt(world.time)).Append(':').Append(WorldSum().ToString("x8"));
+            }
+
             if (world.winner >= 0 || world.time >= maxSeconds) Finish();
+        }
+
+        // The world's checksum every 10 s of match time (B4 of the headless-eval plan): the first mark at which two
+        // runs' sums differ is where their games parted, which win counts alone cannot show.
+        const float SumEvery = 10f;
+        float nextSum = SumEvery;
+        readonly StringBuilder sums = new StringBuilder();
+
+        /// <summary>FNV-1a over each standing unit's id, type, side, position to 0.1 m and hp, then both sides' ore.</summary>
+        uint WorldSum()
+        {
+            uint h = 2166136261u;
+            foreach (var u in world.units)
+            {
+                if (u == null || u.dying) continue;
+                h = Fnv(h, u.id);
+                h = Fnv(h, (int)u.Type);
+                h = Fnv(h, u.team);
+                h = Fnv(h, Mathf.RoundToInt(u.pos.x * 10f));
+                h = Fnv(h, Mathf.RoundToInt(u.pos.y * 10f));
+                h = Fnv(h, Mathf.RoundToInt(u.hp));
+            }
+            for (int t = 0; t < world.factions.Length; t++) h = Fnv(h, world.factions[t].ore);
+            return h;
+        }
+
+        static uint Fnv(uint h, int v)
+        {
+            unchecked
+            {
+                for (int b = 0; b < 4; b++, v >>= 8) h = (h ^ (uint)(v & 0xFF)) * 16777619u;
+            }
+            return h;
         }
 
         float mechAliveT, mechForgottenT, armyAtMechWaves, peakArmy, massingFrom = -1f, massedNeed;
@@ -438,6 +579,8 @@ namespace StarForge.Game
                       $"morale: {MoraleLine()}");
             Debug.Log(line);
             gameLines.Add(line);   // the report file carries them: editor.sh shows 120 chars of the log's
+            sumLines.Add($"vs {(ScriptedOpponent.Kind)kind} game {game + 1}:{sums}");
+            gameSeconds += world.time;
             var m0 = world.morale[0];
             var m1 = world.morale[1];
             if (m0.deserted + m1.deserted > 0) moraleGames++;
@@ -568,8 +711,17 @@ namespace StarForge.Game
             return $"{sum:0}s, " + string.Join(", ", parts) + "; doing: " + string.Join(", ", why);
         }
 
+        /// <summary>Takes the pin off (an engine setting: it outlives a play session like any static).</summary>
+        static void Unpin(bool always = false)
+        {
+            if (!pinSet && !always) return;   // always: play entry/exit, in case pinSet was lost while the engine kept the pin
+            pinSet = false;
+            Time.captureDeltaTime = 0f;
+        }
+
         static void RestoreUserSettings()
         {
+            Unpin();
             EvalDifficulty = AIDifficulty.Commander;   // a run at another level is asked for each time
             if (auditMask != 0) { auditMask = 0; SetAuditSwitches(0); }   // a held A/B ends with its run
             if (!userSaved) return;
@@ -589,11 +741,22 @@ namespace StarForge.Game
         [UnityEditor.InitializeOnEnterPlayMode]
         static void ClearOnPlay()
         {
+            Unpin(true);   // nothing else in the project sets captureDeltaTime
             if (!active) return;
             active = false;
             RestoreUserSettings();
         }
+
+        /// <summary>A run stopped part-way leaves the pin on into edit mode; the next Play clears it too (ClearOnPlay).</summary>
+        [UnityEditor.InitializeOnLoadMethod]
+        static void UnpinAtStop() => UnityEditor.EditorApplication.playModeStateChanged += s =>
+        {
+            if (s == UnityEditor.PlayModeStateChange.ExitingPlayMode) Unpin(true);
+        };
 #endif
+
+        static string StepName(bool unpinned) =>
+            unpinned ? ", step on the frame clock (HoldUnpinned)" : $", step pinned {Step:0.0} s";
 
         /// <summary>The A/B holds a run played under, for its header and start line.</summary>
         static string HoldNames(bool fog, bool guild) =>
@@ -601,13 +764,15 @@ namespace StarForge.Game
 
         static void Report()
         {
-            string holds = HoldNames(HoldFogLegacy, HoldGuildLegacy);
+            string holds = HoldNames(HoldFogLegacy, HoldGuildLegacy) + StepName(HoldUnpinned);
             HoldFogLegacy = false;
             HoldGuildLegacy = false;
+            HoldUnpinned = false;
             active = false;
             reportMask = auditMask;
             RestoreUserSettings();
             Time.timeScale = 1f;
+            float wall = Time.realtimeSinceStartup - wallStart;   // real time: the pin does not touch it
             var sb = new StringBuilder();
             sb.AppendLine($"Adaptive AI evaluation — {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(reportMask != 0 ? $", audit switches held on: {AuditSwitchNames(reportMask)}" : "")}{holds}");
             sb.AppendLine("opponent    wins   avg len  belief acc  1st ident  APM avg/peak  switches  top plans / read as");
@@ -637,14 +802,33 @@ namespace StarForge.Game
             }
             sb.AppendLine($"morale: desertion in {moraleGames} of {totalGames} matches; soldiers deserted AI {desertedAI}, opponent {desertedOpp}; " +
                           $"crises AI {crisesAI}, opponent {crisesOpp}; put down by their own Mech {executed}");
+            sb.AppendLine($"clock: {gameSeconds:0} game-s in {wall:0} wall-s ({gameSeconds / Mathf.Max(1f, wall):0.0}x), " +
+                          $"{(Application.isEditor ? "Editor" : (Application.isBatchMode ? "batchmode player" : "player") + " build " + Application.buildGUID)}, frames {(capSeen != null ? $"CAPPED at a game's start ({capSeen})" : "uncapped")}");
+            // Which influence field the AI read: a GPU field lands a frame or more late; with none landed the CPU one stands in.
+            bool gpu = inflBackend != null && inflBackend.StartsWith("GPU");
+            sb.AppendLine($"influence: {inflBackend ?? "none"}, longest {(gpu ? "dispatch to readback" : "CPU build")} {inflMs:0.00} ms" +
+                          (gpu && inflMs <= 0f ? " (no GPU readback ever landed: the CPU field stood in)" : ""));
             sb.AppendLine($"overall: {totalWins}/{totalGames} wins ({100f * totalWins / Mathf.Max(1, totalGames):0}%)  " +
-                          $"wall time {Time.realtimeSinceStartup - wallStart:0}s");
+                          $"wall time {wall:0}s");
             string text = sb.ToString();
             Debug.Log("[AIEval]\n" + text);
-            try { File.WriteAllText(Path.Combine(Application.persistentDataPath, "starforge_ai_eval.txt"), text + "per game:\n" + string.Join("\n", gameLines) + "\n"); }
-            catch { /* the console copy is enough */ }
+            // A -sfeval player writes only where it was told: the default path is the Editor's run's.
+            string path = FromArgs ? argOut : Path.Combine(Application.persistentDataPath, "starforge_ai_eval.txt");
+            bool written = false;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, text + "per game:\n" + string.Join("\n", gameLines) + "\n" +
+                                        "checksums (every 10 s of match time: units' ids, types, sides, positions to 0.1 m, hp; ore):\n" +
+                                        string.Join("\n", sumLines) + "\n");
+                written = true;
+            }
+            catch (System.Exception e) { Debug.LogError($"[AIEval] the report could not be written to {path}: {e.Message}"); }
 #if UNITY_EDITOR
+            _ = written;
             UnityEditor.EditorApplication.isPlaying = false;
+#else
+            if (FromArgs) Application.Quit(written ? 0 : 1);
 #endif
         }
 

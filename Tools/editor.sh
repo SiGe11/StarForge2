@@ -210,8 +210,9 @@ wait)
 eval)
   case $2 in
     quick) menu=Quick; limit=${3:-2400};;
+    quick-unpinned) menu=QuickUnpinned; limit=${3:-2400};;   # the step pin's A/B (AIEvalRunner.HoldUnpinned)
     full) menu=Full; limit=${3:-7200};;
-    *) echo "usage: editor.sh eval quick|full [seconds]"; exit 2;;
+    *) echo "usage: editor.sh eval quick|full|quick-unpinned [seconds]"; exit 2;;
   esac
   report="$HOME/Library/Application Support/StarForge/StarForge/starforge_ai_eval.txt"
   st=$(SF_EDITOR_TIMEOUT=60 send state) || { print -r -- "$st"; exit 1; }
@@ -233,7 +234,7 @@ eval)
       # The report, then each game's line cut to 120 characters (whole lines: the report file).
       sed '/^per game:$/,$d' "$report"
       if grep -q '^per game:' "$report"; then
-        echo "per game (whole lines in $report):"; sed '1,/^per game:$/d' "$report" | cut -c1-120
+        echo "per game (whole lines and checksums in $report):"; sed '1,/^per game:$/d;/^checksums/,$d' "$report" | cut -c1-120
       else
         echo "per game:"; log="$root/Logs/Editor.log"
         tail -c +$(( from + 1 )) "$log" | grep -a '^\[AIEval\] vs' | cut -c1-120

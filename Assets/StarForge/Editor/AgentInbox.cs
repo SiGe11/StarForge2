@@ -82,6 +82,7 @@ namespace StarForge.EditorTools
             GameWorld.LegacyGuild = false;   // the guild round's A/B (2026-12-03)
             StarForge.Game.AIEvalRunner.HoldGuildLegacy = false;   // an A/B run stopped before its report
             StarForge.Game.AIEvalRunner.HoldFogLegacy = false;
+            StarForge.Game.AIEvalRunner.HoldUnpinned = false;   // the eval step pin's A/B (2026-12-03)
             StarForge.Game.AIEvalRunner.SetAuditSwitches(0);   // the AI audit's switches (2026-11-22/23)
             StarForge.World.NightRules.Force = -1;             // the lore features' night switch (NightTrials)
             StarForge.World.NightRules.ForceDarkeningAt = -1f;

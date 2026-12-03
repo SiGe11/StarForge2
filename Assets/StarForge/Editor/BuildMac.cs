@@ -23,12 +23,44 @@ namespace StarForge.EditorTools
     public static class BuildMac
     {
         public const string OutputPath = "Builds/StarForge.app";
+        /// <summary>The headless evaluation's player (-sfeval, Tools/player_eval.py): a build of its own, so the
+        /// user's Builds/StarForge.app is never replaced by it, and runs go from a copy of it.</summary>
+        public const string EvalPath = "Builds/eval/StarForge.app";
         public const string IconPath = "Assets/StarForge/Art/AppIcon.png";
 
         [MenuItem("StarForge/Build macOS Player (Apple silicon)", priority = 60)]
         public static void BuildMenu() => Build(true);
 
-        public static BuildReport Build(bool preferIl2Cpp)
+        /// <summary>Builds <see cref="EvalPath"/> (`editor.sh call StarForge.EditorTools.BuildMac.BuildEval`); Mono,
+        /// as the Editor runs the evaluation. Returns the result line.</summary>
+        public static string BuildEval()
+        {
+            var s = Build(false, EvalPath).summary;
+            string id = s.result == BuildResult.Succeeded ? GiveOwnId(EvalPath) : "";
+            return $"{s.result}: {s.outputPath}, {s.totalTime.TotalSeconds:0}s, {s.totalErrors} errors{id}";
+        }
+
+        /// <summary>The eval copy under its own bundle id (com.starforge.eval), set in its Info.plist and re-signed ad
+        /// hoc: launched by hand it would write the user's com.starforge.game prefs, and Launch Services would hold two
+        /// apps by the user's id. Not through PlayerSettings, which would leave ProjectSettings.asset changed.</summary>
+        static string GiveOwnId(string app)
+        {
+            string full = Path.GetFullPath(app), plist = Path.Combine(full, "Contents", "Info.plist");
+            if (!File.Exists("/usr/bin/plutil") || !File.Exists(plist)) return ", bundle id left (no plutil)";
+            bool Run(string exe, string args)
+            {
+                using var p = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true });
+                return p != null && p.WaitForExit(60000) && p.ExitCode == 0;
+            }
+            try
+            {
+                if (!Run("/usr/bin/plutil", $"-replace CFBundleIdentifier -string com.starforge.eval \"{plist}\"")) return ", BUNDLE ID NOT SET";
+                return Run("/usr/bin/codesign", $"--force --deep --sign - \"{full}\"") ? ", bundle id com.starforge.eval" : ", RE-SIGN FAILED";
+            }
+            catch (Exception e) { return ", bundle id: " + e.Message; }
+        }
+
+        public static BuildReport Build(bool preferIl2Cpp, string output = OutputPath)
         {
             var target = NamedBuildTarget.Standalone;
             bool il2cpp = preferIl2Cpp && Il2CppAvailable();
@@ -45,18 +77,18 @@ namespace StarForge.EditorTools
             PlayerSettings.enableFrameTimingStats = true;
             ConfigureIcon();
 
-            Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { MapBuilder.ScenePath },
-                locationPathName = OutputPath,
+                locationPathName = output,
                 target = BuildTarget.StandaloneOSX,
                 targetGroup = BuildTargetGroup.Standalone,
                 options = BuildOptions.None
             };
             var report = BuildPipeline.BuildPlayer(options);
             var s = report.summary;
-            if (s.result == BuildResult.Succeeded) RefreshIcon(OutputPath);
+            if (s.result == BuildResult.Succeeded && output == OutputPath) RefreshIcon(output);   // not the eval copy: one app for Launch Services
             UnityEngine.Debug.Log($"[StarForge] macOS build {s.result}: {s.outputPath}  " +
                       $"{s.totalSize / (1024f * 1024f):0.0} MB, {s.totalTime.TotalSeconds:0}s, " +
                       $"backend {(il2cpp ? "IL2CPP" : "Mono")}, {s.totalErrors} errors, {s.totalWarnings} warnings");

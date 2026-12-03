@@ -5,12 +5,12 @@ namespace StarForge.Game
 {
     /// <summary>A test run of the built player is silent unless asked: <c>-sfbench</c>,
     /// <c>-sfgallery</c>, <c>-sfgalleryquick</c>, <c>-sfburst</c>, <c>-sfshot</c> and
-    /// <c>-sfscreentest</c> start muted, as does anything with <c>-sfmute</c>; <c>-sfsound</c>
+    /// <c>-sfscreentest</c> and <c>-sfeval</c> start muted, as does anything with <c>-sfmute</c>; <c>-sfsound</c>
     /// keeps the sound. Only the listener's volume goes to zero: every source, voice and the
     /// mixer still run, so frame times compare with runs made before it.</summary>
     static class TestAudio
     {
-        static readonly string[] TestFlags = { "-sfbench", "-sfgallery", "-sfgalleryquick", "-sfburst", "-sfshot", "-sfscreentest" };
+        static readonly string[] TestFlags = { "-sfbench", "-sfgallery", "-sfgalleryquick", "-sfburst", "-sfshot", "-sfscreentest", "-sfeval" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Apply()

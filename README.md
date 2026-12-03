@@ -775,6 +775,11 @@ That brings back:
 **StarForge ▸ Evaluate AI** plays the adaptive AI against four scripted
 archetypes (rusher, macro, turtle, harasser) in the real scene and reports win
 rate, how often and how fast it identifies each one, the plans it chose and its APM.
+Each frame of an evaluation is exactly one 0.1 s step of the world at 8x, however long the
+frame takes, so a slow machine only takes longer. It can also run without the Editor, in a built
+player (`-sfeval quick|full -sfevalout <file>`, driven by `Tools/player_eval.py`), muted and
+windowless, in about two minutes a Quick; its results are not yet interchangeable with the
+Editor's (Measurement records, "Game: The eval step pin and the headless player").
 
 A full run on the MacBook Neo with the Mechs (Commander, memory off, five matches per
 opponent on seeds 1000, 1037, 1074, 1111 and 1148, on the default map; the cap is now 900 s,
@@ -2150,6 +2155,26 @@ Bursts at the wood (`-sfvegprobe 40`, held 0.77): on 1.958, 1.625% vibrating, of
 *From the Game notes (Battle marks, the lake's surface, the hulls' damage mask (2026-11-20, the graphics round):…):*
 
 : vibrating old 14.4, 12.7, 14.6, 14.7%, new 14.0, 14.7, 14.4, 14.9%; flashes on still ground old 258, 280, 423, 491, new 678, 400, 272, 483.
+
+### Game: The eval step pin and the headless player
+
+*From the Game notes (The step is pinned ...):*
+
+Seed 1000 Quicks (720 s cap, Commander, memory off), 2026-12-03 22:42-23:31, tree 68db7aa plus this round, AC 100% charged, Editor 6000.6.11f1 at No Throttling, the user at the Mac; lengths in game seconds, "cap" a game run to the 720 s cap:
+
+| run | where | step | won | Rusher | Macro | Turtle | Harasser | game-s per wall-s |
+|---|---|---|---|---|---|---|---|---|
+| u1 | Editor | frame clock (old) | 4/4 | 392 | 483 | 440 | 349 | 7.7x |
+| u2 | Editor | frame clock (old) | 3/4 | 494 | cap | 392 | 451 | 7.5x |
+| p1 | Editor | pinned | 3/4 | 375 | cap | 333 | 342 | 10.3x |
+| p2 | Editor | pinned | 4/4 | 383 | 340 | 337 | 374 | 13.4x |
+| p3 | Editor | pinned | 4/4 | 412 | 698 | 327 | 536 | 13.9x |
+| p4 | Editor | pinned | 3/4 | 418 | cap | 313 | 368 | 16.3x |
+| P1-P4 | batchmode player | pinned | 3/4 each | 418, 440, 416, 387 | cap x4 | 329, 310, 308, 312 | 377, 392, 483, 421 | 18.6-21.9x |
+| P5 | batchmode player | pinned | 4/4 | 410 | 586 | 364 | 366 | 24.0x |
+| N1-N2 | `-nographics` player | pinned | 3/4 each | 402, 402 | cap x2 | 321, 303 | 370, 360 | 19.9-21.1x |
+
+0 exceptions in every run but N1-N2 (about 54,000 each, View code that needs instancing or compute). Player runs: exit 0, 78-120 s a Quick with start-up, peak RSS 262-467 MB (footprint 653-680 MB); the user's prefs, the AI memory file and the Editor's default report unchanged in all seven, and the eval clone's own prefs (`com.starforge.eval`) held only the engine's six session and analytics keys: the game itself wrote none (the user's prefs file was last written at 12:00, before the round). The reports of P1-P3 read "frames CAPPED (vsync 1)": `GameBootstrap` turns vsync on for a test-flag player, which batchmode ignores; the runner turns it off again since p4/P5 (P5 uncapped). **Any two runs part by the first 10 s checksum**, Editor against Editor, player against player and the `-nographics` pair (CPU influence field) alike. The longest influence dispatch-to-readback: 256-328 ms in the Editor (p3, p4), 596-676 ms in the player (P4, P5). Exit codes seen: 2 (relative `-sfevalout`; `-sfevalout` alone), 1 (the report path a folder, after the Quick), 143 (the script sent SIGTERM: its player gone too). **Parity gate (4 pinned Editor against 5 player Quicks): failed by a little** (Turtle 4 of 5 outside the Editor's 313-337 s, Macro 1 of 5 won against 2 of 4; Rusher 4 of 5 and Harasser 5 of 5 within).
 
 ### Shaders: Leaf-card fade and meadow
 

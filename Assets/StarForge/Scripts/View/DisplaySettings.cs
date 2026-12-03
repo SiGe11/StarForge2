@@ -29,7 +29,7 @@ namespace StarForge.View
         public static readonly float[] UiSizes = { 0.8f, 0.9f, 1f };
         public static readonly string[] UiSizeNames = { "80%", "90%", "100%" };
 
-        static readonly string[] TestFlags = { "-sfbench", "-sfgallery", "-sfgalleryquick", "-sfburst", "-sfshot", "-sfscreentest" };
+        static readonly string[] TestFlags = { "-sfbench", "-sfgallery", "-sfgalleryquick", "-sfburst", "-sfshot", "-sfscreentest", "-sfeval" };
         static int testRun = -1;
 
         /// <summary>A built player's test run: saved display choices are ignored (defaults instead).</summary>
