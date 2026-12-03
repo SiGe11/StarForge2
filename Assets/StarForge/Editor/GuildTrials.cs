@@ -36,17 +36,20 @@ namespace StarForge.EditorTools
         }
 
         /// <summary>Five Macro games of the Full (900 s cap) under the guild (MacroNew) or with Diggers under orders
-        /// (MacroOld): the guild Quick capped against Macro losing 47 Diggers where the old rule won (2026-12-03).</summary>
-        public static string MacroNew() => MacroRun(false);
-        public static string MacroOld() => MacroRun(true);
-        static string MacroRun(bool old)
+        /// (MacroOld): the guild Quick capped against Macro losing 47 Diggers where the old rule won (2026-12-03).
+        /// TurtleNew/TurtleOld: the same against the Turtle (where the guild won sooner, 371 s against 715).</summary>
+        public static string MacroNew() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Macro, false);
+        public static string MacroOld() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Macro, true);
+        public static string TurtleNew() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Turtle, false);
+        public static string TurtleOld() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Turtle, true);
+        static string OpponentRun(StarForge.AI.ScriptedOpponent.Kind kind, bool old)
         {
-            PlayerPrefs.SetInt(AIEvalRunner.PrefOnly, (int)StarForge.AI.ScriptedOpponent.Kind.Macro);
+            PlayerPrefs.SetInt(AIEvalRunner.PrefOnly, (int)kind);
             PlayerPrefs.SetInt(AIEvalRunner.PrefFirst, 0);
             AIEvalRunner.HoldGuildLegacy = old;
             string refused = AIEvalMenu.Run(5, 900f);
             if (refused != null) AIEvalRunner.HoldGuildLegacy = false;
-            return refused ?? $"started: Macro x5, 900 s, {(old ? "Diggers under orders (LegacyGuild)" : "the guild's rule")}";
+            return refused ?? $"started: {kind} x5, 900 s, {(old ? "Diggers under orders (LegacyGuild)" : "the guild's rule")}";
         }
 
         static string Stage<T>(string name) where T : BugTrial
