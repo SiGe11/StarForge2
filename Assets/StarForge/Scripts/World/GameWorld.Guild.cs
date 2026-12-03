@@ -248,13 +248,15 @@ namespace StarForge.World
         readonly List<Unit> nudgeOne = new List<Unit>(1);
 
         /// <summary>A seam an own claimed plan hugs (its miners would stand on the footprint): not worked while its Digger
-        /// comes. An unclaimed plan (a gun near it, resting) leaves the seam worked: nobody is raising it.</summary>
-        public bool SeamUnderPlan(int team, Unit n)
+        /// comes. An unclaimed plan (a gun near it, resting) leaves the seam worked: nobody is raising it. The ring is
+        /// the worker's own: a miner stands about its body off the seam, so a Hauler's is wider than a Digger's.</summary>
+        public bool SeamUnderPlan(int team, Unit n, Unit worker)
         {
+            float body = 2f * worker.def.radius + 1.2f;
             foreach (var q in Plans)
             {
                 if (q.team != team || q.claimers.Count == 0) continue;
-                float r = q.Def.radius + n.def.radius + 2.5f;
+                float r = q.Def.radius + n.def.radius + body;
                 if ((q.pos - n.pos).sqrMagnitude < r * r) return true;
             }
             return false;
@@ -344,7 +346,7 @@ namespace StarForge.World
                     if (pass == 0 ? toDp > GuildLineReach : dU > NextOreReach) continue;
                     if (SeamUnsafe(team, n, pass == 0 ? dp : null)) continue;
                     if (pass == 1 && NearTheirStructure(team, n.pos, 25f)) continue;
-                    if (SeamUnderPlan(team, n)) continue;
+                    if (SeamUnderPlan(team, n, u)) continue;
                     int load = LoadOf(n, team) - (u.harvestNode == n ? 1 : 0);
                     float score = dU + (pass == 0 ? toDp : 0f) + 6f * load + 25f * Mathf.Max(0, load - 2);
                     if (n == keep) keepScore = score;
@@ -581,7 +583,7 @@ namespace StarForge.World
                     var n = u.harvestNode;
                     if (!Unit.Live(n) || n.oreLeft <= 0) break;   // its own rules find the next (UpdateHarvest)
                     var dp = NearestOwnFoundry(team, n.pos);
-                    bool underPlan = SeamUnderPlan(team, n);
+                    bool underPlan = SeamUnderPlan(team, n, u);
                     if (!underPlan && !SeamUnsafe(team, n, dp)) break;
                     var safe = GuildOre(u);
                     if (underPlan && safe == null) break;   // nothing else to work: kept on (the give-up after 20 s frees the plan)

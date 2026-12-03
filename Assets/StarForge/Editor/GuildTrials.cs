@@ -356,12 +356,13 @@ namespace StarForge.EditorTools
                 //     nudge goes by the world's own move; through a plain order it stood there for good with no ore to go to).
                 {
                     Vector2 spot = SpotNear(home.pos, UnitType.Bunkhouse, 16f, 32f, rng);
+                    BuildPlan plan = null;
+                    if (!float.IsNaN(spot.x)) { world.CmdBuild(0, UnitType.Bunkhouse, spot); plan = world.PlanAt(0, spot); }
                     if (float.IsNaN(spot.x)) sb.AppendLine("nudge a Hauler: no spot found");
+                    else if (plan == null) sb.AppendLine("nudge a Hauler: the peg was refused");
                     else
                     {
-                        world.CmdBuild(0, UnitType.Bunkhouse, spot);
-                        var plan = world.PlanAt(0, spot);
-                        if (plan != null) pegged.Add(plan);
+                        pegged.Add(plan);
                         var hauler = Put(UnitType.Hauler, 0, spot);
                         yield return null;
                         hauler.order = Order.Idle;

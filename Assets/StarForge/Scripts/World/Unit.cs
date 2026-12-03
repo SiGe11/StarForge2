@@ -956,13 +956,16 @@ namespace StarForge.World
                     if (!Moving || (repathTimer -= dt) <= 0f)
                     {
                         Vector2 away = d > 0.05f ? (pos - plan.pos) / d : new Vector2(Mathf.Cos(id * 2.4f), Mathf.Sin(id * 2.4f));
+                        // A goal taken at edge + 0.3: the agent stops up to its stoppingDistance (0.25) short, and short of
+                        // edge - 0.3 it would still read as on the footprint and walk out for good.
                         Vector2 to = pos;
+                        float accept = edge + 0.3f;
                         for (int k = 0; k < 6; k++)
                         {
                             float a = (k == 0 ? 0f : ((k & 1) == 1 ? 1f : -1f) * ((k + 1) / 2) * 60f) * Mathf.Deg2Rad;
                             var v = new Vector2(away.x * Mathf.Cos(a) - away.y * Mathf.Sin(a), away.x * Mathf.Sin(a) + away.y * Mathf.Cos(a));
                             to = world.NearestReachable(this, plan.pos + v * (edge + 0.8f));
-                            if ((to - plan.pos).sqrMagnitude >= edge * edge) break;
+                            if ((to - plan.pos).sqrMagnitude >= accept * accept) break;
                         }
                         MoveTo(to);
                         repathTimer = 1.2f;
