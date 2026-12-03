@@ -1210,7 +1210,8 @@ their numbers.
   shown interval or the limiter's, whichever is longer, and counts missed frames under a
   limiter as under vsync: so a 120 Hz panel steps down at the Neo's load and not at nearly
   every frame, and after a fight the scale climbs back under every plan
-  (`ResolutionTrials.AdaptiveClimb` feeds the controller a made-up fight under five plans).
+  (`ResolutionTrials.AdaptiveClimb` feeds the controller a made-up fight under seven plans,
+  two of them on a stand-in 144 Hz and 75 Hz panel).
   Moved to a display with another refresh rate, the game plans the frame rate again. Only
   the Neo's 60 Hz panel has been measured.
 - **Windows** builds are planned: the display and graphics code is platform-neutral (no
