@@ -39,6 +39,20 @@
     padding: 10px;
 }
 
+/* The bottom bar's iron frame (UI/Hud/hud_frame.png, Tools/pack_hud_frame.py): a 64 px
+   9-slice drawn at half size, so its 24 px corners are 12 px here and sharp on a 2x
+   screen; the panel's own fill shows through its clear inside. */
+.panel--framed {
+    background-image: url("project://database/Assets/StarForge/UI/Hud/hud_frame.png");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+    border-radius: 0;
+}
+
 .section-title {
     -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Cinzel-Bold.ttf");
     font-size: 12px;
@@ -115,6 +129,20 @@
 
 .resource-value--warn {
     color: var(--danger);
+}
+
+/* Ore mined over the last minute, beside the stock: the stock alone did not say
+   whether the Diggers are working. */
+.resource-value--ore {
+    min-width: 56px;   /* five digits of the mono face: the rate beside it stays put */
+    margin-right: 6px;
+}
+
+.resource-rate {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/RobotoMono-Bold.ttf");
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 66px;
 }
 
 .clock {
@@ -440,7 +468,7 @@
 .minimap-frame {
     width: 250px;
     height: 250px;
-    padding: 4px;
+    padding: 6px;
 }
 
 .minimap {
@@ -468,6 +496,15 @@
 .selection-panel {
     height: 170px;
     justify-content: center;
+}
+
+/* Nothing selected: a slim strip with the hint, so the battlefield shows where an empty
+   panel stood (HUDController.UpdateSelectionPanel). The margin takes up the rest of the
+   panel's 170 px, so the group bar above stays where it was (a double-click on a group
+   tab must not jump with the selection). */
+.selection-panel--empty {
+    height: 46px;
+    margin-top: 124px;
 }
 
 .group-bar {
@@ -672,6 +709,11 @@
     padding: 6px;
 }
 
+/* No orders to give (nothing of ours selected): the card is not drawn, its place kept. */
+.command-card--empty {
+    visibility: hidden;
+}
+
 .card-button {
     width: 64px;
     height: 64px;
@@ -753,6 +795,14 @@
 
 .tooltip--visible {
     display: flex;
+}
+
+/* A resource's tooltip hangs under the top bar instead of over the command card. */
+.tooltip--top {
+    top: 50px;
+    left: 12px;
+    right: auto;
+    bottom: auto;
 }
 
 .tooltip-title {

@@ -6,11 +6,13 @@
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
       <sf:OverlayElement name="screenOverlay" class="screen-overlay" picking-mode="Ignore" />
       <ui:VisualElement name="topBar" class="top-bar">
-        <ui:VisualElement class="resource">
+        <!-- Hovered, each explains itself in the tooltip (HUDController.ResourceTooltip). -->
+        <ui:VisualElement name="oreResource" class="resource">
           <ui:VisualElement class="resource-icon resource-icon--ore" />
-          <ui:Label name="oreLabel" class="resource-value" text="150" />
+          <ui:Label name="oreLabel" class="resource-value resource-value--ore" text="150" />
+          <ui:Label name="oreRateLabel" class="resource-rate" text="" />
         </ui:VisualElement>
-        <ui:VisualElement class="resource">
+        <ui:VisualElement name="supplyResource" class="resource">
           <ui:VisualElement class="resource-icon resource-icon--supply" />
           <ui:Label name="supplyLabel" class="resource-value" text="5 / 10" />
         </ui:VisualElement>
@@ -54,14 +56,14 @@
       </ui:VisualElement>
 
       <ui:VisualElement name="bottomBar" class="bottom-bar" picking-mode="Ignore">
-        <ui:VisualElement name="minimapFrame" class="panel minimap-frame">
+        <ui:VisualElement name="minimapFrame" class="panel panel--framed minimap-frame">
           <sf:MinimapElement name="minimap" class="minimap" />
         </ui:VisualElement>
 
         <!-- The control groups (and the idle Diggers) sit on the selection, as in StarCraft II: HUDController.UX. -->
         <ui:VisualElement name="selectionColumn" class="selection-column" picking-mode="Ignore">
           <ui:VisualElement name="groupBar" class="group-bar" picking-mode="Ignore" />
-          <ui:VisualElement name="selectionPanel" class="panel selection-panel">
+          <ui:VisualElement name="selectionPanel" class="panel panel--framed selection-panel">
             <ui:VisualElement name="singleInfo" class="single-info">
               <ui:Image name="portrait" class="portrait" />
               <ui:VisualElement class="single-text">
@@ -77,7 +79,7 @@
           </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="commandCard" class="panel command-card" />
+        <ui:VisualElement name="commandCard" class="panel panel--framed command-card" />
       </ui:VisualElement>
 
       <ui:VisualElement name="tooltip" class="tooltip" picking-mode="Ignore">

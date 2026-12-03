@@ -59,6 +59,10 @@ Shader "StarForge/Terrain"
         _TurfDry("Meadow turf detail, dry", 2D) = "grey" {}
         _BurntTex("Burnt ground detail", 2D) = "grey" {}
         _TurfTile("Turf tile (m), burnt tile (m), turf strength, burnt strength", Vector) = (5.3, 4.1, 0, 0)
+        // Blast craters' broken soil (pack_turf.py, same quarter-mean rule). Strength 0
+        // until MapBuilder binds it: the grey default would halve the crater's colour.
+        _CraterTex("Blast crater soil detail", 2D) = "grey" {}
+        _CraterTile("Crater tile (m), strength", Vector) = (3.0, 0, 0, 0)
         [Toggle(_SF_AUTOSPLAT)] _AutoSplat("Procedural splat (backdrop)", Float) = 0
     }
 
@@ -103,6 +107,7 @@ Shader "StarForge/Terrain"
             TEXTURE2D(_TurfLush);
             TEXTURE2D(_TurfDry);
             TEXTURE2D(_BurntTex);
+            TEXTURE2D(_CraterTex);
             TEXTURE2D(_SF_GroundMask); SAMPLER(sampler_SF_GroundMask);
             float4 _SF_GroundMaskParams;   // x: 1 / map size, y: enabled (GroundMask.cs)
             TEXTURE2D(_SF_BurntGrass); SAMPLER(sampler_SF_BurntGrass);
@@ -120,6 +125,7 @@ Shader "StarForge/Terrain"
             half _MacroStrength, _BlendSharpness;
             float _WaterLevel;
             float4 _TurfTile;
+            float4 _CraterTile;
 
             struct Attributes
             {
@@ -391,6 +397,17 @@ Shader "StarForge/Terrain"
                         half thrown = smoothstep(0.06, 0.32, crater + (n - 0.5) * 0.4) * (1.0 - core);
                         half3 soil = half3(0.21, 0.165, 0.12) * (0.75 + 0.5 * n);
                         half3 burnt = half3(0.045, 0.04, 0.035) * (0.6 + 0.9 * n);
+                        // Clods, grit and soot from a picture of blasted earth (x4: a
+                        // quarter is its mean), so a crater is broken ground, not a
+                        // smooth disc. Less on the charred core, which is mostly soot.
+                        half craterTex = saturate(_CraterTile.y);
+                        if (craterTex > on)
+                        {
+                            float kc = 1.0 / _CraterTile.x;
+                            half3 cd = SAMPLE_TEXTURE2D_GRAD(_CraterTex, sampler_Splat0, cp * kc, gx * kc, gy * kc).rgb * 4.0;
+                            soil *= lerp(half3(1, 1, 1), cd, craterTex);
+                            burnt *= lerp(half3(1, 1, 1), cd, craterTex * 0.6);
+                        }
                         albedo = lerp(albedo, soil, thrown * 0.65);
                         albedo = lerp(albedo, burnt, core * 0.88);
                         smooth *= 1.0 - max(core, thrown) * 0.7;

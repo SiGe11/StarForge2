@@ -276,9 +276,12 @@ OWN = [
     # The tanks' roof machine gun (Tools/blender/build_roofgun.py), loaded at run time by View/RoofGun.cs
     'Assets/StarForge/Resources/SF_ROOFGUN.fbx',
     # Generated textures (THIRD-PARTY.md: Generated textures; armor.png's alpha: Battle marks)
-    *_own(T, 'armor.png', 'armor_n.png', 'flames.png', 'foliage_broad.png', 'foliage_needle.png', 'smoke_puffs.png'),
-    # Made by the author with an image model (THIRD-PARTY.md: Images made with an image model, Battle marks)
+    *_own(T, 'flames.png', 'foliage_broad.png', 'foliage_needle.png', 'smoke_puffs.png'),
+    # Made by the author with an image model (THIRD-PARTY.md: Images made with an image model, Battle marks,
+    # Hull plating, crater soil and the HUD frame)
     *_own(T, 'cape_fabric.png', 'fog_unknown.png', 'ground_burnt.jpg', 'scorch.jpg', 'turf_dry.jpg', 'turf_lush.jpg'),
+    *_own(T, 'armor.png', 'armor_n.png', 'ground_crater.jpg'),
+    'Assets/StarForge/UI/Hud/hud_frame.png',
     # Carried over from the original C++ StarForge (THIRD-PARTY.md: Textures carried over)
     *_own(T, 'clouds.jpg', 'crystal.jpg', 'explosion.jpg', 'particles.jpg', 'terrain-macro.jpg', 'water_n.jpg'),
     # Unit and building icons rendered by Build step 2 (PrefabBuilder; THIRD-PARTY.md: the icons)

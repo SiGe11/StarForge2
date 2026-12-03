@@ -269,11 +269,14 @@ namespace StarForge.EditorTools
             var turfLush = AssetDatabase.LoadAssetAtPath<Texture2D>(SFAssetPostprocessor.TextureDir + "turf_lush.jpg");
             var turfDry = AssetDatabase.LoadAssetAtPath<Texture2D>(SFAssetPostprocessor.TextureDir + "turf_dry.jpg");
             var burnt = AssetDatabase.LoadAssetAtPath<Texture2D>(SFAssetPostprocessor.TextureDir + "ground_burnt.jpg");
+            var crater = AssetDatabase.LoadAssetAtPath<Texture2D>(SFAssetPostprocessor.TextureDir + "ground_crater.jpg");
             bool turf = turfLush != null && turfDry != null;
             mat.SetTexture("_TurfLush", turfLush);
             mat.SetTexture("_TurfDry", turfDry);
             mat.SetTexture("_BurntTex", burnt);
             mat.SetVector("_TurfTile", new Vector4(5.3f, 4.1f, turf ? 1f : 0f, burnt != null ? 1f : 0f));
+            mat.SetTexture("_CraterTex", crater);
+            mat.SetVector("_CraterTile", new Vector4(3.0f, crater != null ? 1f : 0f, 0f, 0f));
             EditorUtility.SetDirty(mat);
 
             // The backdrop needs the layer textures bound by hand (no TerrainData).
@@ -300,7 +303,8 @@ namespace StarForge.EditorTools
             Vector4 t = mat.GetVector("_TurfTile");
             return $"terrain material rebuilt: {layers.Length} layers, turf detail {(mat.GetTexture("_TurfLush") != null ? "bound" : "none")}" +
                    $" / {(mat.GetTexture("_TurfDry") != null ? "bound" : "none")}, burnt detail {(mat.GetTexture("_BurntTex") != null ? "bound" : "none")}," +
-                   $" _TurfTile {t.x:0.0} {t.y:0.0} {t.z:0} {t.w:0}";
+                   $" _TurfTile {t.x:0.0} {t.y:0.0} {t.z:0} {t.w:0}, crater detail {(mat.GetTexture("_CraterTex") != null ? "bound" : "none")}" +
+                   $" _CraterTile {mat.GetVector("_CraterTile").x:0.0} {mat.GetVector("_CraterTile").y:0}";
         }
 
         static TerrainLayer Layer(string name, Texture2D diffuse, Texture2D normal, float tile)

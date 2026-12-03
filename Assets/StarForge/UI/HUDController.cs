@@ -28,8 +28,8 @@ namespace StarForge.UI
         const int MinimapRes = 256;
 
         VisualElement root, hud, inspector, tooltip, alerts, commandCard;
-        VisualElement singleInfo, multiGrid, queue;
-        Label oreLabel, supplyLabel, clockLabel, perfLabel, intelLabel;
+        VisualElement singleInfo, multiGrid, queue, selectionPanel;
+        Label oreLabel, supplyLabel, clockLabel, perfLabel, intelLabel, oreRateLabel;
         Label unitName, unitStats, unitStatus, selectionHint;
         Label tooltipTitle, tooltipCost, tooltipBody;
         Label inspStrategy, inspReason, inspStats;
@@ -122,6 +122,10 @@ namespace StarForge.UI
             queue = root.Q("queue");
             oreLabel = root.Q<Label>("oreLabel");
             supplyLabel = root.Q<Label>("supplyLabel");
+            oreRateLabel = root.Q<Label>("oreRateLabel");
+            selectionPanel = root.Q("selectionPanel");
+            HoverTip(root.Q("oreResource"), 0);
+            HoverTip(root.Q("supplyResource"), 1);
             clockLabel = root.Q<Label>("clockLabel");
             perfLabel = root.Q<Label>("perfLabel");
             intelLabel = root.Q<Label>("intelLabel");
@@ -284,6 +288,7 @@ namespace StarForge.UI
                 supplyLabel.text = $"{F.supplyUsed} / {cap}";
                 supplyLabel.EnableInClassList("resource-value--warn", F.supplyUsed >= cap);
             }
+            SampleOreRate(F.oreMined);
             int t = Mathf.FloorToInt(world.time);
             // Paused the time scale is 0: the clock keeps the speed the match resumes at.
             float speed = Time.timeScale > 0f ? Time.timeScale : bootstrap.Speed;
@@ -301,10 +306,11 @@ namespace StarForge.UI
                 perfLabel.text = $"{fpsSmooth:0} FPS · {(urp != null ? urp.renderScale : 1f) * 100f:0}%";
             }
 
+            bool selectionChanged = selectionDirty;   // UpdateSelectionPanel clears it: the card would follow up to 0.2 s late
             UpdateSelectionPanel();
             UpdateMechStrip();
             UpdateUX(dt);
-            if ((cardT -= dt) <= 0f || selectionDirty) { cardT = 0.2f; RefreshCommandCard(); }
+            if ((cardT -= dt) <= 0f || selectionChanged || selectionDirty) { cardT = 0.2f; RefreshCommandCard(); }
             if ((minimapT -= dt) <= 0f) { minimapT = 0.1f; UpdateMinimap(); }
             if (inspector.ClassListContains("inspector--visible") && (inspT -= dt) <= 0f) { inspT = 0.25f; UpdateInspector(); }
         }
@@ -325,6 +331,11 @@ namespace StarForge.UI
             singleInfo.EnableInClassList("single-info--visible", single);
             multiGrid.EnableInClassList("multi-grid--visible", sel.Count > 1);
             selectionHint.style.display = sel.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if ((sel.Count == 0) != selectionEmpty)
+            {
+                selectionEmpty = sel.Count == 0;
+                selectionPanel.EnableInClassList("selection-panel--empty", selectionEmpty);
+            }
 
             if (selectionDirty)
             {
@@ -575,6 +586,11 @@ namespace StarForge.UI
         void RefreshCommandCard()
         {
             player.BuildCard(cards);
+            if ((cards.Count == 0) != cardEmpty)
+            {
+                cardEmpty = cards.Count == 0;
+                commandCard.EnableInClassList("command-card--empty", cardEmpty);
+            }
             for (int i = 0; i < CardSlots; i++)
             {
                 bool has = i < cards.Count;
@@ -594,9 +610,13 @@ namespace StarForge.UI
 
         void UpdateTooltip()
         {
-            bool show = hoveredCard >= 0 && hoveredCard < cards.Count;
-            tooltip.EnableInClassList("tooltip--visible", show);
-            if (!show) return;
+            bool card = hoveredCard >= 0 && hoveredCard < cards.Count;
+            bool resource = !card && hoveredResource >= 0 && world != null;
+            tooltip.EnableInClassList("tooltip--visible", card || resource);
+            tooltip.EnableInClassList("tooltip--top", resource);
+            if (resource) { ResourceTooltip(); return; }
+            tipResource = -1;   // a card writes the labels: the next resource hover rewrites them
+            if (!card) return;
             var c = cards[hoveredCard];
             tooltipTitle.text = c.hotkey != '\0' ? $"{c.title}  [{c.hotkey}]" : c.title;
             var sb = new StringBuilder();
@@ -606,6 +626,67 @@ namespace StarForge.UI
             if (c.kind == CardKind.Build && !string.IsNullOrEmpty(c.glyph)) sb.Append(c.glyph);
             tooltipCost.text = sb.ToString();
             tooltipBody.text = c.body ?? "";
+        }
+
+        // ------------------------------------------------------------ resources
+        // Ore a minute: Faction.oreMined (what reached a Foundry) read once a second of match
+        // time into a ring and set against its oldest reading, a minute back once it is full.
+        const int RateSamples = 61;
+        readonly int[] oreSampled = new int[RateSamples];
+        readonly float[] oreSampledAt = new float[RateSamples];
+        int oreSampleHead = -1, oreSampleCount;
+        float nextOreSample;
+        int shownRate = int.MinValue;   // as shown; -1 until 10 s are sampled
+        int hoveredResource = -1;       // 0 ore, 1 supply
+        int tipResource = -1, tipA, tipB;
+        bool selectionEmpty, cardEmpty;
+
+        void HoverTip(VisualElement e, int which)
+        {
+            e.RegisterCallback<PointerEnterEvent>(_ => { hoveredResource = which; UpdateTooltip(); });
+            e.RegisterCallback<PointerLeaveEvent>(_ => { if (hoveredResource == which) hoveredResource = -1; UpdateTooltip(); });
+        }
+
+        void SampleOreRate(int mined)
+        {
+            float t = world.time;
+            if (oreSampleCount > 0 && t < oreSampledAt[oreSampleHead]) { oreSampleCount = 0; nextOreSample = 0f; }   // time went back: a new match
+            if (t < nextOreSample) return;
+            nextOreSample = t + 1f;
+            oreSampleHead = (oreSampleHead + 1) % RateSamples;
+            oreSampled[oreSampleHead] = mined;
+            oreSampledAt[oreSampleHead] = t;
+            if (oreSampleCount < RateSamples) oreSampleCount++;
+            int oldest = (oreSampleHead - oreSampleCount + 1 + RateSamples) % RateSamples;
+            float span = t - oreSampledAt[oldest];
+            int rate = span < 10f ? -1 : Mathf.RoundToInt((mined - oreSampled[oldest]) * 60f / span);
+            if (rate == shownRate) return;
+            shownRate = rate;
+            oreRateLabel.text = rate < 0 ? "" : $"+{rate}/min";   // a string only when it changes
+        }
+
+        /// <summary>The hovered resource explains itself; rewritten only when what it says changes.</summary>
+        void ResourceTooltip()
+        {
+            int team = player != null ? player.team : 0;
+            var F = world.factions[team];
+            int a = hoveredResource == 0 ? shownRate : F.supplyUsed;
+            int b = hoveredResource == 0 ? 0 : world.SupplyCap(team);
+            if (hoveredResource == tipResource && a == tipA && b == tipB) return;
+            tipResource = hoveredResource; tipA = a; tipB = b;
+            if (hoveredResource == 0)
+            {
+                tooltipTitle.text = "Ore";
+                tooltipCost.text = a < 0 ? "" : $"+{a} a minute";
+                tooltipBody.text = "Diggers, Haulers and Prospectors mine it and carry it to a Foundry. Everything you build or train is paid in ore.";
+                return;
+            }
+            var foundry = Defs.Get(UnitType.Foundry);
+            var bunk = Defs.Get(UnitType.Bunkhouse);
+            tooltipTitle.text = "Supply";
+            tooltipCost.text = $"{a} used of {b}";
+            tooltipBody.text = $"Units you train take supply. Each {foundry.displayName} gives {foundry.supplyGive} and each " +
+                               $"{bunk.displayName} {bunk.supplyGive}, up to {GameWorld.MaxSupply}.";
         }
 
         // ------------------------------------------------------------ alerts

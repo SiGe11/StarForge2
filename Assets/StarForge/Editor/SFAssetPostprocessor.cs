@@ -11,6 +11,7 @@ namespace StarForge.EditorTools
         public const string TextureDir = "Assets/StarForge/Art/Textures/";
         public const string ModelDir = "Assets/StarForge/Art/Models/";
         public const string UiArtDir = "Assets/StarForge/UI/Art/";
+        public const string HudArtDir = "Assets/StarForge/UI/Hud/";
 
         void OnPreprocessTexture()
         {
@@ -25,6 +26,25 @@ namespace StarForge.EditorTools
                 pi.wrapMode = TextureWrapMode.Clamp;
                 pi.textureCompression = TextureImporterCompression.Uncompressed;
                 pi.npotScale = TextureImporterNPOTScale.None;
+                return;
+            }
+            if (assetPath.StartsWith(HudArtDir))
+            {
+                // The HUD's 9-slice frames (Tools/pack_hud_frame.py): small, so no compression;
+                // drawn at slice scale 0.5, 1:1 on a Retina panel and 2:1 on a 1x one, which
+                // bilinear covers, so no mips (a mip picked by a stretched side's long axis
+                // would blur it); alpha is the frame's coverage; clamped, or bilinear
+                // filtering pulls the opposite edge into each side.
+                var hi = (TextureImporter)assetImporter;
+                hi.textureType = TextureImporterType.Default;
+                hi.sRGBTexture = true;
+                hi.alphaSource = TextureImporterAlphaSource.FromInput;
+                hi.alphaIsTransparency = true;
+                hi.mipmapEnabled = false;
+                hi.filterMode = FilterMode.Bilinear;
+                hi.wrapMode = TextureWrapMode.Clamp;
+                hi.npotScale = TextureImporterNPOTScale.None;
+                hi.textureCompression = TextureImporterCompression.Uncompressed;
                 return;
             }
             if (assetPath.StartsWith(UiArtDir))

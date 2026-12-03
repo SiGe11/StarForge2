@@ -488,6 +488,62 @@ letters, no numbers, no logos, no watermark. No faces turned to the viewer.
 
 ---
 
+## 15. Texture: hull plating (new)
+
+Made 2026-12-03 in the Gemini app (Nano Banana 2 Lite, 1:1, 1024 px), by Claude on the author's
+account. Save as `Art/Source/llm/hull_plating.jpg`; `Tools/pack_plating.py` makes `armor.png` and
+`armor_n.png` from it. Used in the game as plating texture, not as a picture: the shader takes only
+its light and dark, so its colour does not matter.
+
+```text
+Seamless tileable texture, square, viewed perfectly straight-on (orthographic, no perspective), flat
+even shadowless lighting, no vignette: painted steel armour plating of a heavy armoured war machine.
+Four to six large rectangular steel plates of different sizes fill the square, joined by thin
+recessed seams; short rows of small flush rivets along some seams; one small inset access panel.
+Fine paint scratches, chipped paint along some plate edges showing a little bare metal, faint
+vertical rain streaks and light dust. Neutral mid-grey paint with almost no colour, even overall
+brightness across the whole image, low contrast between plates. Must tile seamlessly on all four
+edges. No text, no numbers, no symbols, no logos, no hazard stripes, no bolts or anything casting
+shadows.
+```
+
+---
+
+## 16. Texture: blasted crater soil (new)
+
+Made the same way. Save as `Art/Source/llm/crater_soil.jpg`; `Tools/blender/pack_turf.py` makes
+`ground_crater.jpg` from it (detail over its own mean: the shader keeps the crater's colours).
+
+```text
+Seamless tileable texture, square, top-down orthographic view straight down, flat overcast
+shadowless lighting, no vignette: freshly blasted battlefield earth inside a shell crater. Broken,
+churned dark brown soil with clods of turned earth, small stones and grit, a few charred wood
+splinters and fine dark soot dust spread through it. Even density over the whole image, no single
+crater shape, no centre focus, no horizon, no grass, no water, no metal, no objects, no text.
+Natural colour, medium-dark, moderate contrast. Must tile seamlessly on all four edges.
+```
+
+---
+
+## 17. UI: the HUD's panel frame (new)
+
+Made the same way. Save as `Art/Source/llm/hud_frame.jpg`; `Tools/pack_hud_frame.py` cuts the
+9-slice `UI/Hud/hud_frame.png` from its top-left quarter, mirrored (a generated picture is never
+exactly symmetric).
+
+```text
+Game user-interface element, straight front view, perfectly symmetric left-right and top-bottom,
+centred on a plain pure black background: one empty square panel frame for a science-fantasy
+strategy game HUD. The frame is a narrow border of dark blued gunmetal iron with a small bevel, a
+thin inlaid enamel line of pale star-blue (#a8d4ff) running just inside the outer edge, and four
+identical small angular corner plates, each with one tiny rivet. The straight sides are plain and
+uniform along their whole length so they can be stretched. The inside of the frame is completely
+empty flat black. Border thickness about 4% of the image width. Light wear only. No gold, no
+orange, no text, no symbols, no glow, no drop shadow.
+```
+
+---
+
 ## What to check before keeping a result
 
 - The orders' sheet: eight banners in two rows of four, in the order given; nine stars with only
