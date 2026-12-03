@@ -99,6 +99,9 @@ namespace StarForge.Game
         /// this pref (AuditTrials.EvalTurtle*), read when the run starts, applied at each game's start
         /// after the resets, and cleared with the run. 1 reserve groups (on: the others put the old rule back), 2 wave end, 4 re-orders, 8 reflex,
         /// 16 trooper share, 32 builder, 64 forget, 128 evidence, 256 learning, 512 Mech odds, 1024 the varied plan doctrine ON.</summary>
+        /// <summary>The fog-fire round's A/B: every game of the next run with fog fire, bracing and recon fire off
+        /// (DefenceTrials.MacroOld); cleared when the run reports.</summary>
+        public static bool HoldFogLegacy;
         public const string PrefLegacy = "sf_eval_legacy";
         /// <summary>When the mask was asked for (UTC ticks, a string): honoured only by a run that starts
         /// within three minutes of it, so one whose run never started cannot ride into a later Quick or Full.</summary>
@@ -185,9 +188,9 @@ namespace StarForge.Game
             Commander.LegacyWayHome = false;
             SetAuditSwitches(auditMask);   // the audit's switches: off, or held on for this run's A/B
             World.GameWorld.LegacyBreakPick = false;   // the morale trials' A/B switch
-            World.Unit.LegacyFogFire = false;          // fire into the fog, defence positions (2026-11-25)
-            World.Unit.LegacyBrace = false;
-            Commander.LegacyReconFire = false;
+            World.Unit.LegacyFogFire = HoldFogLegacy;  // fire into the fog, defence positions (2026-11-25); held on only for their A/B
+            World.Unit.LegacyBrace = HoldFogLegacy;
+            Commander.LegacyReconFire = HoldFogLegacy;
             MatchSettings.skipMenu = true;
             MatchSettings.spectate = false;
             MatchSettings.aiMemory = false;          // every match starts from doctrine
@@ -579,6 +582,7 @@ namespace StarForge.Game
 
         static void Report()
         {
+            HoldFogLegacy = false;
             active = false;
             reportMask = auditMask;
             RestoreUserSettings();

@@ -1501,6 +1501,7 @@ Check `BugTrials.MinedOut`: every node gone with 5 Diggers carrying 4: 0 brought
 ### World: Tactical combat
 
 *Fog fire, defence positions, machine guns (2026-12-02, Editor, muted, 0 errors each):* `DefenceTrials.FogFire` old 0 / new 68 soldier rounds and 10 roof-gun rounds into the fog, aimed 0.04 m from the seen spot; `Brace` (men who reached the field) sheltered 0.6+ idle 21 -> 22 of 24 (mean 0.83 -> 0.92), hold 21 of 24 (0.83 -> 0.89), moved at most 5.0 / 3.6 m; `MGLook` roof guns 4 of 4, aim within 10 degrees 519 of 519, lights 3.4 a second; `StruckMemory` struck man's entry gone 3/3, hidden comrade kept 3/3; `Feedback.BlindFire` own smoke 0; `FriendFire.Rounds` 0 into friends; `TacticalTrials.Cost` 0.329 ms a frame; AI-vs-AI 720 s seed 1000: 68 defence positions, 70 roof-gun fog rounds, recon fire orders 0-1.
+*Their Macro caps (2026-12-03, Editor, Commander, 900 s, the Full's five Macro seeds, `DefenceTrials.MacroNew`/`MacroOld`):* with fog fire, bracing and recon fire on 5/5 won (383, 325, 895, 430, 440 s); all three off 4/5 (447, 394, 700 s, a cap, 789 s). The Full on e080f4a had capped Macro games 1 and 3 with the rules on; so the caps are the spread of the match, not this round: the old-rule cap was a side left with 0 Diggers against their 22, the near-cap new game an army of 1,265-2,020 against none for its last 115 s while it found the last structures.
 
 *From the World notes (Fight does not reach its target on today's maps. Six among cover against eight over open g…):*
 

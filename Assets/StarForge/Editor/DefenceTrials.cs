@@ -15,6 +15,19 @@ namespace StarForge.EditorTools
 {
     public static class DefenceTrials
     {
+        /// <summary>Five Macro games of the Full (900 s cap), the round's rules on (MacroNew) or all three off (MacroOld):
+        /// whether fog fire, bracing or recon fire is why the AI caps against the macro player. Run with editor.sh call.</summary>
+        public static string MacroNew() => MacroRun(false);
+        public static string MacroOld() => MacroRun(true);
+        static string MacroRun(bool old)
+        {
+            UnityEngine.PlayerPrefs.SetInt(StarForge.Game.AIEvalRunner.PrefOnly, (int)StarForge.AI.ScriptedOpponent.Kind.Macro);
+            UnityEngine.PlayerPrefs.SetInt(StarForge.Game.AIEvalRunner.PrefFirst, 0);
+            StarForge.Game.AIEvalRunner.HoldFogLegacy = old;
+            string refused = AIEvalMenu.Run(5, 900f);
+            if (refused != null) StarForge.Game.AIEvalRunner.HoldFogLegacy = false;
+            return refused ?? $"started: Macro x5, 900 s, {(old ? "fog fire, bracing and recon fire OFF" : "the round's rules on")}";
+        }
         /// <summary>Four tanks and a Gunner on Hold, six riflemen 22 m off: roof guns fitted, the share of rounds fired
         /// with the gun turned within 10 degrees of its man (target 90%+), the effects counted per second (flashes,
         /// tracers, casings, dust, lights) and under the old look (casings and dust 0), shots `Temp/mg_*.png`.</summary>
