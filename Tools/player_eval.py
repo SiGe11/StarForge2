@@ -2,8 +2,9 @@
 """The AI evaluation in a built player, outside the shared Editor (headless-eval plan, part B).
 
   python3 Tools/player_eval.py run quick|full [--app Builds/eval/StarForge.app] [--runs DIR]
-                                [--timeout S] [--nographics] [--keep]
+                                [--timeout S] [--nographics] [--keep] [--loose field,nav,islands] [--detail STEP]
   python3 Tools/player_eval.py diff REPORT_A REPORT_B
+  python3 Tools/player_eval.py trace REPORT_A REPORT_B
   python3 Tools/player_eval.py summary REPORT
 
 `run` needs a player built by `editor.sh call StarForge.EditorTools.BuildMac.BuildEval` (Mono, its own folder,
@@ -19,9 +20,14 @@ changed by no other writer, report missing or unparsed), 128+N when the player d
 --nographics is not usable yet: View code that needs instancing or compute throws ~54,000 times a Quick.
 
 `diff` compares two reports game by game: the per-game lines (the one wall-clock field stripped), the first
-checksum mark at which the worlds differ, and wins and lengths per opponent.
+checksum mark at which the worlds differ, and wins and lengths per opponent; with both reports' traces
+(report.trace.txt beside each, written by every run since 2026-12-04) it adds the first step they part at.
+`trace` compares the traces alone, step by step: the first step whose exact world sum differs, what landed on the
+wall clock round it, and which units differ there when it lies in both traces' per-unit window (--detail STEP on
+`run` moves that window to the step, in every game). --loose leaves those inputs on the wall clock (the eval pins
+them to the step: GameWorld.Repeatable), to show which of them breaks repeatability.
 """
-import argparse, hashlib, os, plistlib, re, shutil, signal, subprocess, sys, time
+import argparse, hashlib, os, plistlib, re, shlex, shutil, signal, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVAL_ID = "com.starforge.eval"
@@ -154,6 +160,109 @@ def cmd_diff(a, b):
             elif not xa: part = "no checksums"
         print(f"{key:12} A {ra[0]:8} {ra[1]:4}s | B {rb[0]:8} {rb[1]:4}s | line {'IDENTICAL' if identical else 'differs  '} | worlds part at {part}")
     print(f"identical games: {same} of {len(set(ga) & set(gb))}")
+    if os.path.exists(trace_path(a)) and os.path.exists(trace_path(b)):
+        print("--- traces (exact, every step)")
+        cmd_trace(a, b)
+    return 0
+
+
+def trace_path(report):
+    return os.path.splitext(report)[0] + ".trace.txt"
+
+
+def load_trace(report):
+    """[(game header, {step: (sum, marks, {unit id: 'sum:x,z:order'} or None)})] from a report's trace."""
+    games, cur = [], None
+    with open(trace_path(report), errors="replace") as f:
+        for line in f:
+            if line.startswith("game "):
+                cur = {}; games.append((line.strip(), cur)); continue
+            if not line.startswith("s") or cur is None:
+                continue
+            parts = line.split()
+            step, h = int(parts[0][1:]), parts[1]
+            units = {p.split(":", 1)[0]: p.split(":", 1)[1] for p in parts[2:] if ":" in p}
+            marks = [p for p in parts[2:] if ":" not in p]
+            cur[step] = (h, marks, units or None)
+    return games
+
+
+def probe(sa, sb, first):
+    """Which of the probe's prints parts first, up to the step the world sums part at: the influence fields built
+    (fh=, every step), and inside the per-unit window the NavMesh (nm=), an agent's path state, a unit itself."""
+    def mark(m, key):
+        return next((x for x in m if x.startswith(key)), None)
+
+    def agents(u):
+        return {k: v.rsplit(":", 1)[1] for k, v in u.items() if v.count(":") >= 3}
+
+    def own(u):
+        return {k: (v.rsplit(":", 1)[0] if v.count(":") >= 3 else v) for k, v in u.items()}
+
+    found, last = {}, {}   # last: the last step a part was compared on (printed on both sides)
+    for s in range(first + 1):
+        ma, mb = sa[s][1], sb[s][1]
+        fa, fb = mark(ma, "fh="), mark(mb, "fh=")
+        if fa or fb:
+            last["field"] = s
+            if "field" not in found and fa != fb:
+                found["field"] = (s, "")
+        ua, ub = sa[s][2], sb[s][2]
+        if ua is None or ub is None:
+            continue
+        na, nb = mark(ma, "nm="), mark(mb, "nm=")
+        if na or nb:
+            last["navmesh"] = s
+            if "navmesh" not in found and na != nb:
+                found["navmesh"] = (s, "")
+        for key, part in (("agent", agents), ("unit", own)):
+            pa, pb = part(ua), part(ub)
+            if not pa and not pb:
+                continue
+            last[key] = s
+            if key in found:
+                continue
+            diff = [u for u in sorted(set(pa) | set(pb), key=int) if pa.get(u) != pb.get(u)]
+            if diff:
+                found[key] = (s, " units " + " ".join(diff[:8]) + (" ..." if len(diff) > 8 else ""))
+    for key in sorted(("field", "navmesh", "agent", "unit"), key=lambda k: found.get(k, (first + 1,))[0]):
+        if key in found:
+            s, more = found[key]
+            print(f"   probe {key:8} first differs at s{s}{more}")
+        elif key in last:
+            print(f"   probe {key:8} equal where printed, last s{last[key]}")
+        else:
+            print(f"   probe {key:8} not printed up to s{first}" + ("" if key == "field" else " (printed only with --detail)"))
+
+
+def cmd_trace(a, b):
+    """The first step each game's exact world sums part at, what landed on the wall clock round it, and who."""
+    ta, tb = load_trace(a), load_trace(b)
+    parted = 0
+    for (ha, sa), (hb, sb) in zip(ta, tb):
+        name = ha[5:] if ha == hb else f"{ha[5:]} / {hb[5:]}"
+        n = min(len(sa), len(sb))
+        first = next((s for s in range(n) if sa[s][0] != sb[s][0]), None)
+        if first is None:
+            more = "" if len(sa) == len(sb) else f", then only {'A' if len(sa) > len(sb) else 'B'} ran on ({len(sa)} vs {len(sb)} steps)"
+            print(f"{name}: identical for all {n} steps{more}")
+            continue
+        parted += 1
+        print(f"{name}: part at step {first} (match time {first * 0.1:.1f} s)")
+        for s in range(max(0, first - 3), min(n, first + 2)):
+            print(f"   s{s:<6} A {sa[s][0]} {' '.join(sa[s][1]):14} B {sb[s][0]} {' '.join(sb[s][1])}")
+        probe(sa, sb, first)
+        ua, ub = sa[first][2], sb[first][2]
+        if ua is None or ub is None:
+            print(f"   (step {first} is outside the per-unit window: run again with --detail {max(0, first - 20)})")
+            continue
+        diff = [u for u in sorted(set(ua) | set(ub), key=int) if ua.get(u) != ub.get(u)]
+        print(f"   units differing at step {first}: {len(diff)}")
+        for u in diff[:12]:
+            print(f"     {u:>5} A {ua.get(u, '-')}  B {ub.get(u, '-')}")
+    if len(ta) != len(tb):
+        print(f"games traced: A {len(ta)}, B {len(tb)}")
+    print(f"games parted: {parted} of {min(len(ta), len(tb))}")
     return 0
 
 
@@ -170,7 +279,8 @@ def cmd_run(args):
     before_prefs, before_files, before_sessions = user_prefs(), {p: digest(p) for p in WATCHED}, eval_sessions()
     others = other_games(run_dir)
     cmd = [exe, "-batchmode"] + (["-nographics"] if args.nographics else []) + \
-          ["-sfeval", kind, "-sfevalout", report, "-logFile", log]
+          ["-sfeval", kind, "-sfevalout", report, "-logFile", log] + \
+          (["-sfevalloose", args.loose] if args.loose else []) + (["-sfevaldetail", str(args.detail)] if args.detail is not None else []) + shlex.split(args.engine)
     # The scripts' assembly dates the build: a cached rebuild leaves Info.plist as it was.
     built = os.path.join(app, "Contents", "Resources", "Data", "Managed", "Assembly-CSharp.dll")
     if not os.path.exists(built):
@@ -279,8 +389,13 @@ def main():
     r.add_argument("--timeout", type=float, default=None, help="seconds (default 2400 quick, 9000 full)")
     r.add_argument("--nographics", action="store_true", help="mode 2 of the plan (E4)")
     r.add_argument("--keep", action="store_true", help="keep the run's app clone")
+    r.add_argument("--loose", help="inputs left on the wall clock: field, nav, islands (comma list)")
+    r.add_argument("--detail", type=int, default=None, help="the trace's per-unit window starts at this step, with each agent's path state and a NavMesh print (costly); without it the window is steps 0-149, unit sums only")
+    r.add_argument("--engine", default="", help="engine arguments passed through, e.g. \"-job-worker-count 0\"")
     d = sub.add_parser("diff")
     d.add_argument("a"); d.add_argument("b")
+    t = sub.add_parser("trace")
+    t.add_argument("a"); t.add_argument("b")
     s = sub.add_parser("summary")
     s.add_argument("report")
     args = ap.parse_args()
@@ -290,6 +405,8 @@ def main():
         return cmd_run(args)
     if args.cmd == "diff":
         return cmd_diff(args.a, args.b)
+    if args.cmd == "trace":
+        return cmd_trace(args.a, args.b)
     print("\n".join(report_summary(args.report)))
     return 0
 

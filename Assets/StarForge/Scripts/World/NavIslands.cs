@@ -192,13 +192,18 @@ namespace StarForge.World
             return Triangles > 0;
         }
 
+        /// <summary>The spacing's clock: Unity's, or in an evaluation run the match's (GameWorld.RepeatIslands: Time.time
+        /// starts each match at the load's wall time, and its float rounding moved a build a step either way).</summary>
+        static float Clock =>
+            (GameWorld.Repeatable & GameWorld.RepeatIslands) != 0 && GameWorld.Instance != null ? GameWorld.Instance.time : Time.time;
+
         /// <summary>Rebuild if the NavMesh changed and has settled. True if it did.</summary>
         bool Refresh()
         {
             if (!stale || Time.frameCount < settleFrame || (rebuilding != null && rebuilding())) return false;
             // Every structure placed marks the islands stale, and a staging point or guard
             // post on a plateau then asks for them again: no more than once in two seconds.
-            if (Time.time < nextBuild) return false;
+            if (Clock < nextBuild) return false;
             Build();
             return true;
         }
@@ -210,7 +215,7 @@ namespace StarForge.World
             // its footprint on the next): still stale.
             stale = stale && Time.frameCount < settleFrame;
             if (Time.frameCount >= settleFrame) carvedSince.Clear();
-            nextBuild = Time.time + 2f;
+            nextBuild = Clock + 2f;
             Builds++;
             var sw = Stopwatch.StartNew();
             var tri = NavMesh.CalculateTriangulation();

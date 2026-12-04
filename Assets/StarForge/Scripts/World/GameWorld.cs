@@ -190,6 +190,19 @@ namespace StarForge.World
 
         public static GameWorld Instance { get; private set; }
 
+        /// <summary>Evaluation runs only (AIEvalRunner sets it with the step pin, Unpin clears it; 0 in every match
+        /// and trial): work that otherwise lands on the wall clock lands at a fixed step, so one seed and one build
+        /// play one game. Bits: <see cref="RepeatField"/> the AI's influence readback is waited for at the next think,
+        /// <see cref="RepeatNav"/> NavMesh rebuilds run in the step that asks, <see cref="RepeatIslands"/> the islands'
+        /// rebuild spacing runs on the match clock (Time.time's offset at a match's start is the load's wall time);
+        /// <see cref="RepeatPrint"/> is on in every pinned evaluation, inputs left loose or not (the trace's field prints).</summary>
+        public static int Repeatable;
+        public const int RepeatField = 1, RepeatNav = 2, RepeatIslands = 4, RepeatAll = 7, RepeatPrint = 8;
+        /// <summary>NavMesh rebuilds started (either way), those done in their step (RepeatNav) and the longest of
+        /// those, for the evaluation report (measurement only).</summary>
+        public static int NavRebuildsStarted, NavRebuildsNow;
+        public static float NavRebuildNowMsMax;
+
         [SerializeField] MapInfo map;
         public MapInfo Map => map;
         public float MapSize => map.mapSize;
@@ -390,7 +403,11 @@ namespace StarForge.World
             Crashes.Clear();
             running = true;
             gridCell = MapSize / GRID;
-            foreach (var u in FindObjectsByType<Unit>())
+            // FindObjectsByType's order is not fixed run to run: ids and list order taken from it made two runs of one
+            // seed part at step 0. Sorted by what the map put where.
+            var placed = FindObjectsByType<Unit>();
+            System.Array.Sort(placed, PlacedOrder);
+            foreach (var u in placed)
                 if (u.def != null && !units.Contains(u))
                 {
                     u.Init(this, u.def, u.team, nextId++, true, u.transform.eulerAngles.y * Mathf.Deg2Rad);
@@ -398,7 +415,9 @@ namespace StarForge.World
                     if (u.Type == UnitType.Foundry) foundries.Add(u);
                 }
             boulders.Clear();
-            foreach (var b in FindObjectsByType<Boulder>())
+            var rocks = FindObjectsByType<Boulder>();
+            System.Array.Sort(rocks, (a, b) => ByPosition(a.transform.position, b.transform.position));
+            foreach (var b in rocks)
                 if (!b.smashed) boulders.Add(b);
             PlaceWalls();
             // Each side's pilot is drawn now, from the match's seed; the Mech's parts are
@@ -416,6 +435,20 @@ namespace StarForge.World
             RebuildGrid();
             Sight.Refresh(this, true);
             UpdateVisibility();
+        }
+
+        static int PlacedOrder(Unit a, Unit b)
+        {
+            int c = a.team.CompareTo(b.team);
+            if (c == 0) c = (a.def != null ? (int)a.def.type : -1).CompareTo(b.def != null ? (int)b.def.type : -1);
+            return c != 0 ? c : ByPosition(a.transform.position, b.transform.position);
+        }
+
+        static int ByPosition(Vector3 a, Vector3 b)
+        {
+            int c = a.x.CompareTo(b.x);
+            if (c == 0) c = a.z.CompareTo(b.z);
+            return c != 0 ? c : a.y.CompareTo(b.y);
         }
 
         public void Raise(GameEvent e) => Event?.Invoke(e);
@@ -879,11 +912,41 @@ namespace StarForge.World
                 if (navRebuildIn < 0f && time < navRebuildNotBefore) navRebuildIn = 0f;
                 else if (navRebuildIn < 0f && navSurface != null && navSurface.navMeshData != null)
                 {
-                    navRebuild = navSurface.UpdateNavMesh(navSurface.navMeshData);
+                    navRebuild = (Repeatable & RepeatNav) != 0 && RebuildNavNow() ? null : navSurface.UpdateNavMesh(navSurface.navMeshData);
+                    NavRebuildsStarted++;
                     navRebuildNotBefore = time + 1.5f;
                     Islands.Invalidate();
                 }
             }
+        }
+
+        // The surface's own source list and bounds (internal in com.unity.ai.navigation; UpdateNavMesh's first half).
+        static readonly System.Reflection.MethodInfo SurfaceSources = typeof(NavMeshSurface).GetMethod("CollectSources",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+        static readonly System.Reflection.MethodInfo SurfaceBounds = typeof(NavMeshSurface).GetMethod("CalculateWorldBounds",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        static bool warnedNavNow;
+
+        /// <summary>RepeatNav: the same incremental rebuild UpdateNavMesh starts on worker threads, done in this step
+        /// (the asynchronous one lands after however many frames the threads take). False only when the surface's
+        /// internals are not there (then the caller goes asynchronous).</summary>
+        bool RebuildNavNow()
+        {
+            if (SurfaceSources == null || SurfaceBounds == null)
+            {
+                if (!warnedNavNow) Debug.LogWarning("[GameWorld] NavMeshSurface.CollectSources/CalculateWorldBounds not found: NavMesh rebuilds stay asynchronous");
+                warnedNavNow = true;
+                return false;
+            }
+            var sw = System.Diagnostics.Stopwatch.StartNew();   // its cost, for the report (decides nothing)
+            var sources = (List<NavMeshBuildSource>)SurfaceSources.Invoke(navSurface, null);
+            var bounds = new Bounds(navSurface.center, new Vector3(Mathf.Abs(navSurface.size.x), Mathf.Abs(navSurface.size.y), Mathf.Abs(navSurface.size.z)));
+            if (navSurface.collectObjects != CollectObjects.Volume) bounds = (Bounds)SurfaceBounds.Invoke(navSurface, new object[] { sources });
+            if (!NavMeshBuilder.UpdateNavMeshData(navSurface.navMeshData, navSurface.GetBuildSettings(), sources, bounds))
+                Debug.LogWarning($"[GameWorld] synchronous NavMesh rebuild at {time:0.0}s failed");
+            NavRebuildsNow++;
+            NavRebuildNowMsMax = Mathf.Max(NavRebuildNowMsMax, (float)sw.Elapsed.TotalMilliseconds);
+            return true;
         }
 
         // ------------------------------------------------------------ spatial hash

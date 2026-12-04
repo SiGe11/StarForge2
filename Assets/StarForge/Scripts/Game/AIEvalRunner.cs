@@ -38,8 +38,8 @@ namespace StarForge.Game
         /// <summary>The run's clock: 8x, and every frame exactly one world step of the world's own 0.1 s clamp
         /// (Time.captureDeltaTime, the user's card 2026-12-03), so world and NavMesh agents step alike however long a
         /// frame takes (before, the world clamped to 0.1 while the agents stepped the scaled frame time, ~0.11).
-        /// Not repeatable game for game: work finished on the wall clock (the influence field's GPU readback,
-        /// GameWorld's asynchronous NavMesh rebuild) lands after more or fewer steps; runs part by 10 s.</summary>
+        /// What otherwise lands on the wall clock is put on the step with it (GameWorld.Repeatable: the influence
+        /// readback, NavMesh rebuilds, the islands' spacing), so one seed and one build play one game.</summary>
         public const float Speed = 8f, Step = 0.1f;
 
         /// <summary>The pin's A/B: every game of the next run on the frame clock again, as every run before
@@ -53,6 +53,10 @@ namespace StarForge.Game
         static int argGames = -1;   // -1 not parsed yet, 0 no -sfeval
         static float argSeconds;
         static string argOut, argError;
+        // -sfevalloose field,nav,islands: those inputs left on the wall clock (repeatability's ablation);
+        // -sfevaldetail <step>: the trace's per-unit window starts there (default 0) in every game.
+        static int argLoose, argDetail;
+        static bool argProbe;   // -sfevaldetail given: the window also prints the NavMesh and each agent's path state (costly)
         static bool argTaken;       // the flag's run has started: Pending goes by active from then on
 
         /// <summary>A built player started with -sfeval (never the Editor: its command line is Unity's own).</summary>
@@ -87,15 +91,31 @@ namespace StarForge.Game
             // The default report path is the Editor's too (editor.sh eval ends its wait on that file's mtime).
             if (string.IsNullOrEmpty(argOut) || !Path.IsPathFullyQualified(argOut))   // not C:foo or \foo
                 argError = "-sfevalout wants an absolute path (the default report is the Editor's)";
+            int l = System.Array.IndexOf(args, "-sfevalloose");
+            if (l >= 0)
+                foreach (var w in (l + 1 < args.Length ? args[l + 1] : "").Split(','))
+                {
+                    if (w == "field") argLoose |= GameWorld.RepeatField;
+                    else if (w == "nav") argLoose |= GameWorld.RepeatNav;
+                    else if (w == "islands") argLoose |= GameWorld.RepeatIslands;
+                    else argError = $"-sfevalloose wants field, nav and/or islands, not '{w}'";
+                }
+            int d = System.Array.IndexOf(args, "-sfevaldetail");
+            if (d >= 0 && (d + 1 >= args.Length || !int.TryParse(args[d + 1], out argDetail) || argDetail < 0))
+                argError = "-sfevaldetail wants a step number";
+            argProbe = d >= 0;
         }
+
+        /// <summary>A run asked for through the prefs within the last three minutes (no side effect).</summary>
+        static bool FreshRequest() =>
+            PlayerPrefs.GetInt(PrefGames, 0) > 0 && long.TryParse(PlayerPrefs.GetString(PrefGamesAt, ""), out long at) &&
+            System.Math.Abs((System.DateTime.UtcNow - new System.DateTime(at, System.DateTimeKind.Utc)).TotalSeconds) <= 180.0;
 
         static bool Requested()
         {
             if (FromArgs) return argError == null && !argTaken;
             if (PlayerPrefs.GetInt(PrefGames, 0) <= 0) return false;
-            if (long.TryParse(PlayerPrefs.GetString(PrefGamesAt, ""), out long at) &&
-                System.Math.Abs((System.DateTime.UtcNow - new System.DateTime(at, System.DateTimeKind.Utc)).TotalSeconds) <= 180.0)
-                return true;
+            if (FreshRequest()) return true;
             Debug.LogWarning("[AIEval] dropped an evaluation request older than three minutes (its play mode never started)");
             ClearRequest();
             return false;
@@ -262,14 +282,26 @@ namespace StarForge.Game
                 for (int i = 0; i < stats.Length; i++) stats[i] = new KindStats();
                 wallStart = Time.realtimeSinceStartup;
                 moraleGames = desertedAI = desertedOpp = crisesAI = crisesOpp = executed = 0;
+                InfluenceComputeBackend.ResetDelays();
+                GameWorld.NavRebuildsNow = GameWorld.NavRebuildsStarted = 0;
+                GameWorld.NavRebuildNowMsMax = 0f;
+                islandBuilds = 0;
+                trace = new StringBuilder();
+                trace.Append("trace: every world step's sum, exact (units' ids, types, sides, position and hp bits, orders; ore), " +
+                             $"and each unit's own over steps {argDetail}-{argDetail + DetailSteps - 1} of every game (id:sum:x,z:order; asked for with -sfevaldetail also :agent, " +
+                             "its path pending, status, corners, steering target, desired and actual velocity, and nm= the NavMesh's triangulation); " +
+                             "wall-clock work as it landed (c=: the match time's and the step's float bits; nav: a NavMesh rebuild started, now: done in " +
+                             "its step; isl: islands built; fw: field waited for; fl: field landed; fh=: every influence field built so far, chained)" +
+                             $"{StepName(HoldUnpinned)}, {(Application.isEditor ? "Editor" : "player build " + Application.buildGUID)}\n");
                 Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}{HoldNames(HoldFogLegacy, HoldGuildLegacy)}{StepName(HoldUnpinned)}");
             }
-            if (!active) { enabled = false; return; }
+            if (!active) { Unpin(); enabled = false; return; }   // a pin set at play entry for a request gone meanwhile
 
-            // The pin, set before any world tick of the game and kept through the scene reloads between games
-            // (Finish leaves it on); cleared by Unpin when the run ends, is cut short or play stops.
-            if (HoldUnpinned) Unpin();
-            else { Time.captureDeltaTime = Step / Speed; pinSet = true; }
+            // The pin, set before any world tick of the game (and before the first scene of a run: PinFromArgs,
+            // ClearOnPlay) and kept through the scene reloads between games (Finish leaves it on); cleared by Unpin
+            // when the run ends, is cut short or play stops.
+            if (HoldUnpinned) { Unpin(); GameWorld.Repeatable = 0; }
+            else Pin();
 
             // A trial that silenced the opponent AI and did not switch it back (statics
             // survive play sessions: the domain is not reloaded) once made a whole run of
@@ -325,6 +357,12 @@ namespace StarForge.Game
             foreach (var b in boot.MechBrains) b?.ReseedPunish(MatchSettings.seed ^ ((uint)kind + 1u) * 0x85EBCA6Bu);
             world.Ticked += OnTick;
             world.Event += OnWorldEvent;
+            trace.Append($"game vs {(ScriptedOpponent.Kind)kind} {game + 1} seed {MatchSettings.seed}\n");
+            step = 0;
+            seenNav = GameWorld.NavRebuildsStarted; seenNow = GameWorld.NavRebuildsNow;
+            seenIslands = world.Islands != null ? world.Islands.Builds : 0;
+            seenWaits = InfluenceComputeBackend.Waits; seenLandings = InfluenceComputeBackend.Landings;
+            InfluenceMap.FieldPrint = 2166136261u; InfluenceMap.FieldPrints = seenFields = 0;
             // The world clamps each step to 0.1 s, so a high time scale buys speed
             // without coarsening the simulation beyond what it already tolerates.
             Time.timeScale = Speed;
@@ -423,8 +461,90 @@ namespace StarForge.Game
                 nextSum += SumEvery;
                 sums.Append(' ').Append(Mathf.RoundToInt(world.time)).Append(':').Append(WorldSum().ToString("x8"));
             }
+            TraceStep(dt);
 
             if (world.winner >= 0 || world.time >= maxSeconds) Finish();
+        }
+
+        // The per-step trace (written beside the report as <report>.trace.txt): the first step at which two runs'
+        // sums differ is where they parted, the units' own sums say who moved first, and the marks say what landed
+        // on the wall clock round it. Exact bits, not the checksums' 0.1 m: a run is repeatable or it is not.
+        const int DetailSteps = 150;
+        static StringBuilder trace = new StringBuilder();   // replaced, not cleared: Clear on a big chunked builder keeps a copy its size
+        static int islandBuilds;
+        int step, seenNav, seenNow, seenIslands, seenWaits, seenLandings, seenFields;
+        static readonly Vector3[] corners = new Vector3[32];
+
+        /// <summary>The probe (detail window only): each agent's path state as the crowd holds it, exact, in parts:
+        /// pending (P/-), status, corner count, then 16-bit sums of the corners, the steering target, the desired and
+        /// the actual velocity, so the first part to differ names the stage.</summary>
+        static string AgentPrint(UnityEngine.AI.NavMeshAgent a)
+        {
+            int n = a.hasPath ? a.path.GetCornersNonAlloc(corners) : 0;
+            uint c = 2166136261u;
+            for (int i = 0; i < n; i++) c = Bits(Bits(c, corners[i].x), corners[i].z);
+            uint s = Bits(Bits(2166136261u, a.steeringTarget.x), a.steeringTarget.z);
+            uint d = Bits(Bits(2166136261u, a.desiredVelocity.x), a.desiredVelocity.z);
+            uint v = Bits(Bits(2166136261u, a.velocity.x), a.velocity.z);
+            return $"{(a.pathPending ? 'P' : '-')}{(int)a.pathStatus}n{n}c{c & 0xFFFF:x4}s{s & 0xFFFF:x4}d{d & 0xFFFF:x4}v{v & 0xFFFF:x4}";
+        }
+
+        /// <summary>The probe: the whole NavMesh as Detour holds it now (carving included), exact.</summary>
+        static uint NavPrint()
+        {
+            var tri = UnityEngine.AI.NavMesh.CalculateTriangulation();
+            uint h = Fnv(Fnv(2166136261u, tri.vertices.Length), tri.indices.Length);
+            foreach (var v in tri.vertices) h = Bits(Bits(Bits(h, v.x), v.y), v.z);
+            foreach (int i in tri.indices) h = Fnv(h, i);
+            foreach (int a in tri.areas) h = Fnv(h, a);
+            return h;
+        }
+
+        static uint Bits(uint h, float f) => Fnv(h, System.BitConverter.SingleToInt32Bits(f));
+
+        void TraceStep(float dt)
+        {
+            bool detail = step >= argDetail && step < argDetail + DetailSteps;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            trace.Append('s').Append(step).Append(' ');
+            int hashAt = trace.Length;
+            trace.Append("00000000");
+            // The clock first: a step taken at another length (the first frame's, a frame off the pin) parts it at once.
+            int tBits = System.BitConverter.SingleToInt32Bits(world.time), dtBits = System.BitConverter.SingleToInt32Bits(dt);
+            uint h = Fnv(Fnv(2166136261u, tBits), dtBits);
+            foreach (var u in world.units)
+            {
+                if (u == null || u.dying) continue;
+                uint uh = Fnv(2166136261u, u.id);
+                uh = Fnv(uh, (int)u.Type);
+                uh = Fnv(uh, u.team);
+                uh = Fnv(uh, System.BitConverter.SingleToInt32Bits(u.pos.x));
+                uh = Fnv(uh, System.BitConverter.SingleToInt32Bits(u.pos.y));
+                uh = Fnv(uh, System.BitConverter.SingleToInt32Bits(u.hp));
+                uh = Fnv(uh, (int)u.order);
+                h = Fnv(h, (int)uh);
+                if (detail) trace.Append(' ').Append(u.id).Append(':').Append(uh.ToString("x8")).Append(':')
+                                 .Append(u.pos.x.ToString("0.000", inv)).Append(',').Append(u.pos.y.ToString("0.000", inv)).Append(':').Append((int)u.order);
+                if (detail && argProbe)
+                    trace.Append(':').Append(u.agent != null && u.agent.isActiveAndEnabled && u.agent.isOnNavMesh ? AgentPrint(u.agent) : "-");
+            }
+            for (int t = 0; t < world.factions.Length; t++) h = Fnv(h, world.factions[t].ore);
+            string hex = h.ToString("x8");
+            for (int i = 0; i < 8; i++) trace[hashAt + i] = hex[i];
+            trace.Append(" c=").Append(tBits.ToString("x8")).Append('/').Append(dtBits.ToString("x8"));
+            int islands = world.Islands != null ? world.Islands.Builds : 0;
+            if (GameWorld.NavRebuildsStarted != seenNav) trace.Append(GameWorld.NavRebuildsNow != seenNow ? " now" : " nav");
+            if (islands != seenIslands) trace.Append(" isl");
+            if (InfluenceComputeBackend.Waits != seenWaits) trace.Append(" fw");
+            if (InfluenceComputeBackend.Landings != seenLandings) trace.Append(" fl");
+            if (InfluenceMap.FieldPrints != seenFields) trace.Append(" fh=").Append(InfluenceMap.FieldPrint.ToString("x8"));
+            if (detail && argProbe) trace.Append(" nm=").Append(NavPrint().ToString("x8"));
+            seenFields = InfluenceMap.FieldPrints;
+            trace.Append('\n');
+            islandBuilds += islands - seenIslands;
+            seenNav = GameWorld.NavRebuildsStarted; seenNow = GameWorld.NavRebuildsNow; seenIslands = islands;
+            seenWaits = InfluenceComputeBackend.Waits; seenLandings = InfluenceComputeBackend.Landings;
+            step++;
         }
 
         // The world's checksum every 10 s of match time (B4 of the headless-eval plan): the first mark at which two
@@ -711,12 +831,29 @@ namespace StarForge.Game
             return $"{sum:0}s, " + string.Join(", ", parts) + "; doing: " + string.Join(", ", why);
         }
 
+        /// <summary>The pin and the wall-clock inputs on the step (see Speed).</summary>
+        static void Pin()
+        {
+            Time.captureDeltaTime = Step / Speed;
+            pinSet = true;
+            GameWorld.Repeatable = (GameWorld.RepeatAll & ~argLoose) | GameWorld.RepeatPrint;
+        }
+
+        /// <summary>A -sfeval player pins before its first scene: that scene's first frame is the match's first world
+        /// step, and unpinned its length is the load's wall time (NavMesh agents step it unclamped).</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void PinFromArgs()
+        {
+            if (FromArgs && argError == null) Pin();
+        }
+
         /// <summary>Takes the pin off (an engine setting: it outlives a play session like any static).</summary>
         static void Unpin(bool always = false)
         {
             if (!pinSet && !always) return;   // always: play entry/exit, in case pinSet was lost while the engine kept the pin
             pinSet = false;
             Time.captureDeltaTime = 0f;
+            GameWorld.Repeatable = 0;
         }
 
         static void RestoreUserSettings()
@@ -742,21 +879,56 @@ namespace StarForge.Game
         static void ClearOnPlay()
         {
             Unpin(true);   // nothing else in the project sets captureDeltaTime
-            if (!active) return;
-            active = false;
-            RestoreUserSettings();
+            if (active)
+            {
+                active = false;
+                RestoreUserSettings();
+            }
+            // A run asked for: pinned from before its first scene, as PinFromArgs (Awake takes it off again if the
+            // request is gone by then).
+            if (!HoldUnpinned && FreshRequest()) Pin();
         }
 
         /// <summary>A run stopped part-way leaves the pin on into edit mode; the next Play clears it too (ClearOnPlay).</summary>
         [UnityEditor.InitializeOnLoadMethod]
         static void UnpinAtStop() => UnityEditor.EditorApplication.playModeStateChanged += s =>
         {
-            if (s == UnityEditor.PlayModeStateChange.ExitingPlayMode) Unpin(true);
+            if (s != UnityEditor.PlayModeStateChange.ExitingPlayMode) return;
+            Unpin(true);
+            if (trace.Length > 0) trace = new StringBuilder();   // a run cut short: its trace (10-20 MB a Full) goes with it
         };
 #endif
 
         static string StepName(bool unpinned) =>
-            unpinned ? ", step on the frame clock (HoldUnpinned)" : $", step pinned {Step:0.0} s";
+            unpinned ? ", step on the frame clock (HoldUnpinned)" : $", step pinned {Step:0.0} s" + LooseName(argLoose);
+
+        /// <summary>The wall-clock inputs a pinned run left off the step (-sfevalloose), for its header.</summary>
+        static string LooseName(int loose)
+        {
+            if (loose == 0) return ", wall-clock inputs on the step";
+            var parts = new List<string>();
+            if ((loose & GameWorld.RepeatField) != 0) parts.Add("field");
+            if ((loose & GameWorld.RepeatNav) != 0) parts.Add("nav");
+            if ((loose & GameWorld.RepeatIslands) != 0) parts.Add("islands");
+            return ", left on the wall clock: " + string.Join(", ", parts);
+        }
+
+        /// <summary>The median and 95th percentile of a delay histogram, in frames ("-" with none; "256+" in the last bin).</summary>
+        static string Percentiles(int[] bins, out int n)
+        {
+            int total = 0;
+            foreach (var c in bins) total += c;
+            n = total;
+            if (total == 0) return "-";
+            string At(float q)
+            {
+                int want = Mathf.CeilToInt(q * total), sum = 0;
+                for (int i = 0; i < bins.Length; i++)
+                    if ((sum += bins[i]) >= want) return i == bins.Length - 1 ? $"{i}+" : i.ToString();
+                return "?";
+            }
+            return $"median {At(0.5f)}, p95 {At(0.95f)}";
+        }
 
         /// <summary>The A/B holds a run played under, for its header and start line.</summary>
         static string HoldNames(bool fog, bool guild) =>
@@ -765,6 +937,7 @@ namespace StarForge.Game
         static void Report()
         {
             string holds = HoldNames(HoldFogLegacy, HoldGuildLegacy) + StepName(HoldUnpinned);
+            bool fieldWaited = !HoldUnpinned && (argLoose & GameWorld.RepeatField) == 0;   // the next think waited for a late field
             HoldFogLegacy = false;
             HoldGuildLegacy = false;
             HoldUnpinned = false;
@@ -806,8 +979,14 @@ namespace StarForge.Game
                           $"{(Application.isEditor ? "Editor" : (Application.isBatchMode ? "batchmode player" : "player") + " build " + Application.buildGUID)}, frames {(capSeen != null ? $"CAPPED at a game's start ({capSeen})" : "uncapped")}");
             // Which influence field the AI read: a GPU field lands a frame or more late; with none landed the CPU one stands in.
             bool gpu = inflBackend != null && inflBackend.StartsWith("GPU");
+            string landed = Percentiles(InfluenceComputeBackend.LandedIn, out int landedN), waited = Percentiles(InfluenceComputeBackend.WaitedAt, out int waitedN);
             sb.AppendLine($"influence: {inflBackend ?? "none"}, longest {(gpu ? "dispatch to readback" : "CPU build")} {inflMs:0.00} ms" +
-                          (gpu && inflMs <= 0f ? " (no GPU readback ever landed: the CPU field stood in)" : ""));
+                          (gpu && inflMs <= 0f ? " (no GPU readback ever landed: the CPU field stood in)" : "") +
+                          (!gpu ? "" : fieldWaited
+                              ? $"; readbacks back by the next think {landedN} ({landed} frames from dispatch), waited for there {waitedN} ({waited} frames)"
+                              : $"; readbacks landed {landedN} ({landed} frames from dispatch, none waited for: the wall clock's own)"));
+            sb.AppendLine($"navigation: NavMesh rebuilds {GameWorld.NavRebuildsStarted}, {GameWorld.NavRebuildsNow} done in their step " +
+                          $"(longest {GameWorld.NavRebuildNowMsMax:0.0} ms), the rest asynchronous; islands built {islandBuilds}");
             sb.AppendLine($"overall: {totalWins}/{totalGames} wins ({100f * totalWins / Mathf.Max(1, totalGames):0}%)  " +
                           $"wall time {wall:0}s");
             string text = sb.ToString();
@@ -824,6 +1003,10 @@ namespace StarForge.Game
                 written = true;
             }
             catch (System.Exception e) { Debug.LogError($"[AIEval] the report could not be written to {path}: {e.Message}"); }
+            // The per-step trace beside it (report.txt -> report.trace.txt); a failure here fails nothing.
+            try { File.WriteAllText(Path.ChangeExtension(path, null) + ".trace.txt", trace.ToString()); }
+            catch (System.Exception e) { Debug.LogWarning($"[AIEval] the trace could not be written beside {path}: {e.Message}"); }
+            trace = new StringBuilder();
 #if UNITY_EDITOR
             _ = written;
             UnityEditor.EditorApplication.isPlaying = false;

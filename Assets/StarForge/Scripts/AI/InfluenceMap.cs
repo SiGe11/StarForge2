@@ -98,7 +98,24 @@ namespace StarForge.AI
                     float st = w.Staleness(team, c);
                     field[(z * N + x) * CHANNELS + 3] = st > 1e8f ? 1f : Saturate(st / 90f);
                 }
+            // An evaluation's trace prints what each build left, exact (measurement only; AIEvalRunner resets it).
+            if ((GameWorld.Repeatable & GameWorld.RepeatPrint) != 0)
+            {
+                uint h = FieldPrint;
+                unchecked
+                {
+                    foreach (float f in field)
+                        for (int v = System.BitConverter.SingleToInt32Bits(f), b = 0; b < 4; b++, v >>= 8) h = (h ^ (uint)(v & 0xFF)) * 16777619u;
+                }
+                FieldPrint = h;
+                FieldPrints++;
+            }
         }
+
+        /// <summary>FNV-1a chained over every field built in an evaluation (<see cref="GameWorld.Repeatable"/>), and
+        /// how many: the trace's fh= mark.</summary>
+        public static uint FieldPrint = 2166136261u;
+        public static int FieldPrints;
 
         public void ComputeCPU() => ComputeCPU(units, count, cell, field);
 

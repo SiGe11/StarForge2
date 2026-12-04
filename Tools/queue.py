@@ -915,6 +915,15 @@ def statics_dirty(text):
     night = re.search(r"night force=(-?\d+)", text)
     if night and night.group(1) != "-1":
         bad.append(f"NightRules.Force {night.group(1)}")
+    # The eval step pin (optional fields: an older BugTrials prints none). Unset captureDeltaTime prints exactly "0".
+    cap = re.search(r"captureDeltaTime=(\S+)", text)
+    if cap and cap.group(1) != "0":
+        bad.append(f"captureDeltaTime {cap.group(1)}")
+    if re.search(r"AIEvalRunner\.HoldUnpinned=True", text):
+        bad.append("AIEvalRunner.HoldUnpinned")
+    rep = re.search(r"GameWorld\.Repeatable=(\d+)", text)
+    if rep and rep.group(1) != "0":
+        bad.append(f"GameWorld.Repeatable {rep.group(1)}")
     return ", ".join(bad)
 
 
@@ -1753,12 +1762,17 @@ if c == "compile":  # as Unity: imports (a .meta for a new script) even when the
 if c == "call":
     m = a[1]
     if m.endswith("BugTrials.Statics"):
-        print(f"ok\nCommander.Suspended={flag('dirty')} Unit.StickyTargets=False timeScale=1 trials running 0 "
+        ev = "" if not any(flag(f) for f in ("evalfields", "capture", "hold", "repeat")) else (
+            f"captureDeltaTime={'0.0125' if flag('capture') else '0'} AIEvalRunner.HoldUnpinned={flag('hold')} "
+            f"GameWorld.Repeatable={7 if flag('repeat') else 0} ")
+        print(f"ok\nCommander.Suspended={flag('dirty')} Unit.StickyTargets=False timeScale=1 {ev}trials running 0 "
               f"playing={playing()}; match settings: nothing saved; now: spectate {flag('spectate')}, fixedSeed False, "
               f"seed {int(time.time()) % 1000}, mapSeed 0, memory True, difficulty Commander; "
               f"night force={1 if flag('night') else -1} darkening at=-1"); sys.exit(0)
     if m == "StarForge.Fake.Night": setf("night", True); print("ok\nnight forced"); sys.exit(0)
     if m == "StarForge.Fake.Spectate": setf("spectate", True); print("ok\nspectate on"); sys.exit(0)
+    for f in ("evalfields", "capture", "hold", "repeat"):
+        if m == "StarForge.Fake.Eval_" + f: setf(f, True); print("ok\n" + f + " set"); sys.exit(0)
     if m == "StarForge.Fake.Write":
         open(os.path.join(d, "Assets", "gen.txt"), "w").write(str(time.time())); print("ok\nwrote"); sys.exit(0)
     if m == "StarForge.Fake.Fail": print("error\nboom"); sys.exit(1)
@@ -2071,6 +2085,19 @@ def cmd_selftest(a):
               "W: the file a job wrote is listed in its result and shown by await")
         check(r3.wait(timeout=30) == 0 and not playing(), "the runner ran all four and left no play mode")
         for f in ("night", "spectate"):
+            remove(os.path.join(tmp, f))
+        # 5c. the eval step pin's statics (optional: every line above printed none and read clean)
+        jobs = [submit("E" + f[0].upper(), "sessA", "call StarForge.Fake.Eval_" + f)
+                for f in ("evalfields", "capture", "hold", "repeat")]
+        r4 = runner("--max-jobs", "4")
+        for j, (want, what) in zip(jobs, ((None, "EE: the eval fields at their clean values read clean: 0"),
+                                          ("captureDeltaTime 0.0125", "EC: the step pin left on: 65"),
+                                          ("AIEvalRunner.HoldUnpinned", "EH: HoldUnpinned left on: 65"),
+                                          ("GameWorld.Repeatable 7", "ER: the repeatable inputs left on: 65"))):
+            c, out = q("await", j, "--timeout", "60")
+            check(c == 0 if want is None else c == 65 and want in out, what)
+        check(r4.wait(timeout=30) == 0, "the runner ran the four eval-field jobs")
+        for f in ("evalfields", "capture", "hold", "repeat"):
             remove(os.path.join(tmp, f))
         # 6. SIGTERM and SIGHUP mid-step end the step and its play
         for sig, name in ((signal.SIGTERM, "G"), (signal.SIGHUP, "H")):
