@@ -114,6 +114,9 @@ namespace StarForge.Game
         static bool Requested()
         {
             if (FromArgs) return argError == null && !argTaken;
+            // A built player runs only from -sfeval: its PlayerPrefs are the user's game's, and a key found there
+            // made a plain launch an 8x evaluation that overwrote the Editor's default report.
+            if (!Application.isEditor) return false;
             if (PlayerPrefs.GetInt(PrefGames, 0) <= 0) return false;
             if (FreshRequest()) return true;
             Debug.LogWarning("[AIEval] dropped an evaluation request older than three minutes (its play mode never started)");
@@ -124,9 +127,12 @@ namespace StarForge.Game
         /// <summary>Every key a run is asked for with.</summary>
         public static void ClearRequest()
         {
-            foreach (var k in new[] { PrefGames, PrefGamesAt, PrefOnly, PrefFirst, PrefLegacy, PrefLegacyAt })
-                PlayerPrefs.DeleteKey(k);
-            PlayerPrefs.Save();
+            if (Application.isEditor)   // a player's prefs are the user's game's: never written by the runner
+            {
+                foreach (var k in new[] { PrefGames, PrefGamesAt, PrefOnly, PrefFirst, PrefLegacy, PrefLegacyAt })
+                    PlayerPrefs.DeleteKey(k);
+                PlayerPrefs.Save();
+            }
             HoldFogLegacy = false;   // the A/B holds go with the request they were set for
             HoldGuildLegacy = false;
             HoldUnpinned = false;
