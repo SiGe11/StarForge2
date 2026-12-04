@@ -35,7 +35,7 @@ memory pressure.
   queue.py own SID MINUTES [LABEL]  Tools/lock.sh own: sets Temp/EDITOR_OWNER unless another session's is live
   queue.py runner [--max-jobs N] [--idle-exit S]    the loop by hand, e.g. in a Terminal tab (closing the tab or
                                     Ctrl-C ends the running step and the play mode it started)
-  queue.py player-eval quick|full [--max-pressure 1] [--pressure-wait MIN] [-- player_eval.py run args]
+  queue.py player-eval quick|full [--max-pressure 2] [--pressure-wait MIN] [-- player_eval.py run args]
                                     run it with run_in_background: one short Editor job builds the eval player and
                                     clones it (BuildMac.BuildEvalSnapshot), then this process runs player_eval.py on
                                     the clone (one at a time, .git/sf_queue/player.lock) once memory pressure is at
@@ -2695,11 +2695,13 @@ def cmd_selftest(a):
         check(c == 1 and "no run" in out and read("player_args.txt") is None, "PE: the build job's error code comes back, no run")
         remove(os.path.join(tmp, "builderror"))
         n0 = len(os.listdir(os.path.join(qd, "pending")))
-        c, out = player_eval("quick", "--pressure-wait", "0.02", job=False, SF_QUEUE_FAKE_PRESSURE="2")
-        check(c == 69 and "memory pressure level 2" in out and read("player_args.txt") is None
+        c, out = player_eval("quick", "--pressure-wait", "0.02", job=False, SF_QUEUE_FAKE_PRESSURE="4")
+        check(c == 69 and "memory pressure level 4" in out and read("player_args.txt") is None
               and len(os.listdir(os.path.join(qd, "pending"))) == n0, "PE: memory pressure over the limit: 69 before any build, no run")
-        c, out = player_eval("quick", "--max-pressure", "2", SF_QUEUE_FAKE_PRESSURE="2")
-        check(c == 7 and read("player_args.txt") is not None, "PE: --max-pressure 2 starts at level 2")
+        c, out = player_eval("quick", SF_QUEUE_FAKE_PRESSURE="2")
+        check(c == 7 and read("player_args.txt") is not None, "PE: the default starts at level 2 (warn)")
+        c, out = player_eval("quick", "--max-pressure", "1", "--pressure-wait", "0.02", job=False, SF_QUEUE_FAKE_PRESSURE="2")
+        check(c == 69, "PE: --max-pressure 1 refuses level 2")
         n0 = len(os.listdir(os.path.join(qd, "pending")))
         for bad in (["--app", "/x"], ["--ap", "/x"], ["--ap=/x"]):
             c, out = q("player-eval", "quick", "--", *bad)
@@ -2777,7 +2779,8 @@ def main():
     s.add_argument("--label")
     s.add_argument("--minutes", type=float, default=5.0, help="the build job's estimate (budget twice this)")
     s.add_argument("--build-timeout", type=float, default=4 * 3600, help="seconds to wait for the build job")
-    s.add_argument("--max-pressure", type=int, default=1, help="start only at this memory pressure level or lower")
+    s.add_argument("--max-pressure", type=int, default=2,
+                   help="start only at this memory pressure level or lower (2 warn: this Mac with the Editor up; 4 critical)")
     s.add_argument("--pressure-wait", type=float, default=30.0, help="minutes to wait for it, then exit 69")
     s.add_argument("extra", nargs="*", help="after --: passed to player_eval.py run")
     a = ap.parse_args()
