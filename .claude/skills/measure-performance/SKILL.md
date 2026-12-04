@@ -18,7 +18,7 @@ Reasons, baselines and the adaptive-resolution rules: `Assets/StarForge/Scripts/
 ## Player benchmark (AI vs AI, seed 1000; baselines are 420 s runs, from when Mechs landed at ~4 min)
 The Mech drop has taken seven minutes since 2026-11-04 (seed 1000: Mechs land at ~9:07 and ~9:15), so **`-sfbench 420` has no Mech in it** and its baselines' "with a Mech in view" numbers cannot be reproduced; use `-sfbench 740` (about 3 minutes of Mech, like the old runs; compare against another 740 s run) when Mechs are the point.
 ```bash
-Builds/StarForge.app/Contents/MacOS/StarForge -sfbench 420 -sfplay -sfbenchout /tmp/starforge_bench.txt
+Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 420 -sfplay -sfbenchout /tmp/starforge_bench.txt
 ```
 - Always `-sfplay` (vsync + 60 cap = what a player sees). Without it the run is uncapped and bimodal (~9/60 ms).
 - Compare averages and the render scale (*High* pays for load in resolution first, so a cost or a saving shows mostly in the scale) against a build measured the same way, in **alternating pairs** (the Neo is fanless and drifts ~1 ms as it heats). `-sfcap60` matches builds from before the uncapping fix.
@@ -28,7 +28,7 @@ Builds/StarForge.app/Contents/MacOS/StarForge -sfbench 420 -sfplay -sfbenchout /
 
 ## Flicker / shimmer (built player, camera still; never trust editor captures)
 ```bash
-Builds/StarForge.app/Contents/MacOS/StarForge -sfbench 22 -sfquality high -sfburst /tmp/high.raw -sfburstat 8 -sfburstframes 60
+Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 22 -sfquality high -sfburst /tmp/high.raw -sfburstat 8 -sfburstframes 60
 python3 Tools/analyse_burst.py /tmp/high.raw
 ```
 `-sfburstzoom 150` zooms out. Prints the share of vibrating pixels (up/down on consecutive frames) and flashes (single-frame bright pops; still ground counted apart from water and moving units) and writes a heatmap BMP.

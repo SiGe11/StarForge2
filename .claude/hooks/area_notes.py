@@ -46,7 +46,7 @@ KEYWORDS = [
     (r"make_audio|fetch_assets|check_licences|measure_music", ["Tools"]),
 ]
 PATH_IN_TEXT = re.compile(r"(?:Assets/StarForge|Tools)/[\w./\-]+")
-RUNS = re.compile(r"editor\.sh|\bunity\s+command\b|StarForge\.app|Tools/[\w/]+\.py")
+RUNS = re.compile(r"editor\.sh|\bunity\s+command\b|StarForge\.app|Quenchstone\.app|Tools/[\w/]+\.py")
 # Commands that only list, count or record files: the paths they name were not read or written.
 # (cp, mv, rm and a redirect write into an area, so they still bring its notes: copying a staged
 # file into Assets/ is how a change lands.)
