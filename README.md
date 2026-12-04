@@ -1,14 +1,52 @@
 # StarForge — Unity edition
 
-A real-time strategy game against an adaptive opponent that scouts, reads your
-play style, changes its plan to counter it — and remembers you between matches.
-Each side may also raise one **Mech Bay**, which calls down a **Mech** from orbit: a
-war machine worth half a dozen tanks, assembled from a random draw of parts, with a mind of
-its own — an ally that fights for you by its own judgement and tells you what it sees
-([Mechs](#mechs)).
+A real-time strategy game against an opponent that reads you and remembers you. One
+developer, open source (MIT), made LLM-first in Unity 6.
 
-StarForge is a complete game by one developer, written LLM-first: Claude writes the code
-under the author's direction, and the author owns the design calls and the testing.
+**What is different about it**
+
+- **The opponent studies you.** It sees only what its units see, gives orders through
+  the same commands you do at a capped rate of actions a minute, scouts, decides whether
+  you are rushing, turtling, raiding or teching, and picks a plan against that. Between
+  matches it keeps a file on how you play and opens the next one with it
+  ([The opponent AI](#the-opponent-ai)).
+- **Your people act on their own judgement.** Soldiers take cover, miss, hold fire while a
+  friend is in the line, and get wounded and carried to a field hospital; Diggers answer to
+  their guild and raise the sites you peg out ([Tactical combat](#tactical-combat)). Each
+  side may call down one **Mech** from orbit, a war machine worth a company of tanks built
+  from a random draw of parts, piloted by a knight with a temper and an order of his own.
+  It fights beside you, not under you, and tells you what it sees ([Mechs](#mechs)).
+- **The lore is in the rules.** Night maps with vespers and a night truce, a twin house
+  nobody may fire on, iron that carries the names of those who wore it: the world's canon
+  ([docs/lore](docs/lore/starforge-lore.md)) decides what the game does
+  ([The world](#the-world)).
+- **The ground keeps the fight.** A new map every match; trees burn and fall in the wind,
+  structures come apart into pieces, blasts leave craters and scorch, and the grass
+  shows where the tanks went ([How it is built](#how-it-is-built)).
+
+**State.** Single-player skirmish against the AI (or two AIs to watch), on macOS (Apple
+silicon) today, Windows planned. No multiplayer, campaign, tutorial or saves
+([Scope, honestly](#scope-honestly)). **There is no download yet:** you build it from
+source in Unity (below).
+
+**Try it.** Open the folder in Unity **6000.6.11f1**, open
+`Assets/StarForge/Scenes/Battlefield.unity`, press Play, choose **Skirmish** and
+**Deploy**. For a standalone app, **StarForge ▸ Build macOS Player (Apple silicon)**
+writes `Builds/StarForge.app` ([Quick start](#quick-start)).
+
+**How it is made.** Claude writes the code under the author's direction; the author owns
+the design calls, the testing and the sign-off. The process, its checks and what went
+wrong along the way: [docs/making-of.md](docs/making-of.md). Some pictures players see
+(the key art, the opponent's portraits, the Chronicle plates, the intro clip and a few
+textures) were made with an image model; the full list is in
+[docs/generated-content.md](docs/generated-content.md) and [THIRD-PARTY.md](THIRD-PARTY.md).
+
+**Contents:** [The world](#the-world) · [Quick start](#quick-start) · [Menus](#menus) ·
+[Controls](#controls) · [Units](#units) · [Mechs](#mechs) ·
+[The opponent AI](#the-opponent-ai) · [How it is built](#how-it-is-built) ·
+[Third-party assets](#third-party-assets) · [Tactical combat](#tactical-combat) ·
+[MacBook Neo tuning](#macbook-neo-tuning) · [Measurement records](#measurement-records) ·
+[Scope, honestly](#scope-honestly)
 
 This is a rebuild of the C++/Metal StarForge (`~/repositories/StarForge`) in
 **Unity 6 (URP)**, tuned for the **MacBook Neo** (Apple A18 Pro, 5-core GPU,
