@@ -35,6 +35,12 @@ memory pressure.
   queue.py own SID MINUTES [LABEL]  Tools/lock.sh own: sets Temp/EDITOR_OWNER unless another session's is live
   queue.py runner [--max-jobs N] [--idle-exit S]    the loop by hand, e.g. in a Terminal tab (closing the tab or
                                     Ctrl-C ends the running step and the play mode it started)
+  queue.py player-eval quick|full [--max-pressure 1] [--pressure-wait MIN] [-- player_eval.py run args]
+                                    run it with run_in_background: one short Editor job builds the eval player and
+                                    clones it (BuildMac.BuildEvalSnapshot), then this process runs player_eval.py on
+                                    the clone (one at a time, .git/sf_queue/player.lock) once memory pressure is at
+                                    most --max-pressure, and removes the clone; the Editor lane runs other jobs
+                                    meanwhile. Exits with the run's code, the build job's, or 69 (pressure stayed high)
   queue.py selftest                 a fake Editor in a temp project: touches nothing real
 
 The session id is taken as Tools/session_commit.py takes it ($SF_SESSION from .claude/hooks/session_ledger.py,
@@ -758,6 +764,131 @@ def cmd_await(a):
         time.sleep(1)
 
 
+# ---------------------------------------------------------------- player lane (plan B5, E5)
+SNAPSHOT_CALL = "StarForge.EditorTools.BuildMac.BuildEvalSnapshot"
+PLAYER_LOCK = os.path.join(QDIR, "player.lock")     # flock: one player eval at a time
+NO_ROOM = 69        # player-eval: memory pressure stayed over its limit
+
+
+def pressure_level():
+    """kern.memorystatus_vm_pressure_level: 1 normal, 2 warn, 4 critical; None unread. SF_QUEUE_FAKE_PRESSURE: selftest."""
+    try:
+        if os.environ.get("SF_QUEUE_FAKE_PRESSURE"):
+            return int(os.environ["SF_QUEUE_FAKE_PRESSURE"])
+        return int(subprocess.run(["sysctl", "-n", "kern.memorystatus_vm_pressure_level"], capture_output=True,
+                                  text=True, timeout=5).stdout.strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def wait_pressure(a, t0):
+    """True once memory pressure is at most --max-pressure; False after --pressure-wait minutes from t0."""
+    if os.environ.get("SF_QUEUE_NO_RAM_GUARD") and not os.environ.get("SF_QUEUE_FAKE_PRESSURE"):
+        return True
+    told = False
+    while True:
+        lvl = pressure_level()
+        if lvl is None or lvl <= a.max_pressure:
+            return True
+        if now() - t0 >= a.pressure_wait * 60:
+            print(f"player-eval: memory pressure level {lvl} over {a.max_pressure} for {a.pressure_wait:g} min: no run")
+            return False
+        if not told:
+            print(f"player-eval: memory pressure level {lvl} over {a.max_pressure}: waiting up to {a.pressure_wait:g} min",
+                  flush=True)
+            told = True
+        time.sleep(max(0.1, min(30.0, t0 + a.pressure_wait * 60 - now())))
+
+
+def cmd_player_eval(a):
+    """Editor lane: one short job builds the eval player and clones it (BuildMac.BuildEvalSnapshot), so a later build
+    cannot replace it. Player lane (this process; player.lock keeps it to one): waits for memory pressure, runs
+    player_eval.py on the clone (its own caffeinate), removes the clone. The Editor lane runs other jobs meanwhile."""
+    if any(x.startswith("--a") for x in a.extra):     # argparse takes any prefix of --app
+        print("refused: player-eval runs the snapshot its build job takes; --app is not passed through", file=sys.stderr)
+        return 2
+    step = f"call {SNAPSHOT_CALL}"
+    if minutes_problem(a.minutes) or check_step(step)[1]:
+        print(f"refused: {minutes_problem(a.minutes) or check_step(step)[1]}", file=sys.stderr)
+        return 2
+    sid = session()
+    if not SESSION_ID.fullmatch(sid):
+        print(f"refused: session id {sid!r} cannot name a ledger", file=sys.stderr)
+        return 2
+
+    def stop(sig, _frame):      # a stopped background task: the finally below still kills the run and removes the clone
+        raise SystemExit(128 + sig)
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, stop)
+    t0 = now()
+    if not wait_pressure(a, t0):    # before the build: no Editor time spent on a run that cannot start
+        return NO_ROOM
+    ensure()
+    jid = f"q{int(now() * 1000)}{os.getpid():06d}"
+    queue_job({"id": jid, "label": a.label or f"player-eval {a.kind}: build + snapshot", "session": sid,
+               "minutes": a.minutes, "steps": [step], "submitted": now()})
+    code = None
+    try:
+        code = cmd_await(argparse.Namespace(id=jid, timeout=a.build_timeout))
+    finally:
+        if code is None or code == 124:     # left early: the build is not wanted any more
+            cmd_cancel(argparse.Namespace(id=jid))
+    if code:
+        print(f"player-eval: build job {jid} ended {code}: no run")
+        return code
+    try:
+        text = open(os.path.join(RESULTS, jid + ".log"), errors="replace").read()
+    except OSError:
+        text = ""
+    # only the call's own answer: after its `$ editor.sh call` line, before the inbox's console part
+    part = text.split(f"$ editor.sh {step}", 1)
+    part = part[1].split("\n--- console", 1)[0] if len(part) == 2 else ""
+    root = os.path.realpath(os.path.join(PROJ, "Builds", "eval", "snap"))
+    found = re.findall(r"^snapshot: (/.*/StarForge\.app)[ \t]*$", part, re.M)
+    snap = os.path.realpath(found[0]) if len(found) == 1 else ""
+    if not snap or os.path.dirname(os.path.dirname(snap)) != root or not os.path.isdir(snap):
+        print(f"player-eval: build job {jid} gave no snapshot under {root} (log: {os.path.join(RESULTS, jid + '.log')})")
+        return 2
+    child, lockf = None, open(PLAYER_LOCK, "a+")
+    try:
+        try:
+            fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            lockf.seek(0)
+            print(f"player-eval: waiting for the player lane ({lockf.read().strip() or 'held'})", flush=True)
+            fcntl.flock(lockf, fcntl.LOCK_EX)
+        lockf.seek(0)
+        lockf.truncate()
+        lockf.write(f"pid {os.getpid()} session {short(sid)} {a.kind} since {hms(now())}\n")
+        lockf.flush()
+        for d in glob.glob(os.path.join(root, "*")):    # snapshots of runs stopped before their turn
+            try:
+                if d != os.path.dirname(snap) and now() - os.path.getmtime(d) > KEEP:
+                    shutil.rmtree(d, ignore_errors=True)
+            except OSError:
+                pass
+        if not wait_pressure(a, now()):     # again, with its own budget: the build and the lane took time
+            return NO_ROOM
+        # the snapshot last: player_eval.py's parser takes the last --app
+        cmd = (shlex.split(os.environ["SF_QUEUE_PLAYER_EVAL"]) if os.environ.get("SF_QUEUE_PLAYER_EVAL")
+               else [sys.executable, os.path.join(TOOLS, "player_eval.py")]) + ["run", a.kind] + a.extra + ["--app", snap]
+        print(f"player-eval: {' '.join(shlex.quote(c) for c in cmd)}", flush=True)
+        child = subprocess.Popen(cmd, cwd=REPO)
+        code = child.wait()
+        return 128 - code if code < 0 else code     # killed by signal N: 128+N, as a shell says
+    finally:
+        for sig in (signal.SIGTERM, signal.SIGHUP):     # a second stop must not cut the cleanup short
+            signal.signal(sig, signal.SIG_IGN)
+        if child and child.poll() is None:
+            child.terminate()       # player_eval.py kills its player on SIGTERM
+            try:
+                child.wait(30)
+            except subprocess.TimeoutExpired:
+                child.kill()
+        shutil.rmtree(os.path.dirname(snap), ignore_errors=True)
+        lockf.close()
+
+
 def cmd_status(a):
     hb = heartbeat()
     if runner_live():
@@ -797,6 +928,14 @@ def cmd_status(a):
         bad = 0
     if bad > 0:
         print(f"{bad} invalid job file(s) waiting: the runner refuses them")
+    try:
+        with open(PLAYER_LOCK) as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                print(f"player lane: {f.read().strip() or 'busy'}")
+    except OSError:
+        pass
     if not r and not jobs:
         print("queue empty")
     return 0
@@ -1773,6 +1912,11 @@ if c == "call":
     if m == "StarForge.Fake.Spectate": setf("spectate", True); print("ok\nspectate on"); sys.exit(0)
     for f in ("evalfields", "capture", "hold", "repeat"):
         if m == "StarForge.Fake.Eval_" + f: setf(f, True); print("ok\n" + f + " set"); sys.exit(0)
+    if m.endswith("BuildMac.BuildEvalSnapshot"):
+        if flag("builderror"): print("error\nbuild threw"); sys.exit(1)
+        if flag("buildfail"): print("ok\nFailed: Builds/eval/StarForge.app, 3s, 2 errors"); sys.exit(0)
+        s = os.path.join(d, "Builds", "eval", "snap", str(time.time_ns()), "StarForge.app")
+        os.makedirs(s); print("ok\nSucceeded: Builds/eval/StarForge.app, 3s, 0 errors\nsnapshot: " + s); sys.exit(0)
     if m == "StarForge.Fake.Write":
         open(os.path.join(d, "Assets", "gen.txt"), "w").write(str(time.time())); print("ok\nwrote"); sys.exit(0)
     if m == "StarForge.Fake.Fail": print("error\nboom"); sys.exit(1)
@@ -2490,6 +2634,94 @@ def cmd_selftest(a):
               and not alive("compile.pid"), "K: A.cs as before, the new D.cs and its .meta gone, the stuck compile ended")
         check(not [r for r in ledger_recs("sessA") if r.get("via") == f"queue {jk}"], "K: nothing claimed")
         procs[-1].wait(timeout=30)
+        # 19. player-eval: a build job in the Editor lane, then the run on its snapshot outside it (plan E5)
+        fp = write("fake_player.py", "import os, sys\nd = os.environ['FAKE_DIR']\na = sys.argv[1:]\napp = a[a.index('--app') + 1]\n"
+                   "open(os.path.join(d, 'player_args.txt'), 'w').write(' '.join(a) + ' exists=' + str(os.path.isdir(app)))\n"
+                   "if os.path.exists(os.path.join(d, 'player_kill')): os.kill(os.getpid(), 9)\n"
+                   "if os.path.exists(os.path.join(d, 'player_sleep')):\n"
+                   "    import time; open(os.path.join(d, 'player.pid'), 'w').write(str(os.getpid())); time.sleep(60)\n"
+                   "sys.exit(int(open(os.path.join(d, 'player_exit')).read()))\n")
+        write("player_exit", "7")
+        snaps = os.path.join(tmp, "Builds", "eval", "snap")
+        penv = dict(env, SF_SESSION="sessA", SF_QUEUE_PLAYER_EVAL=f"{shlex.quote(sys.executable)} {shlex.quote(fp)}")
+
+        def player_eval(*args, hold=None, term=False, job=True, **extra):
+            remove(os.path.join(tmp, "player_args.txt"))
+            p = subprocess.Popen(me + ["player-eval", *args], env=dict(penv, **extra), stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True)
+            procs.append(p)
+            rp = runner("--max-jobs", "1") if job else None
+            lines, waiting = [], threading.Event()
+
+            def reader():
+                for line in p.stdout:
+                    lines.append(line)
+                    if "waiting for the player lane" in line:
+                        waiting.set()
+            t = threading.Thread(target=reader, daemon=True)
+            t.start()
+            if hold:    # the lane is busy until player-eval says it waits for it
+                check(waiting.wait(60), "PE: says it waits for the held player lane")
+                hold.close()
+            if term:    # stopped mid-run, as a background task is
+                until(lambda: alive("player.pid"), 30)
+                p.terminate()
+            p.wait(timeout=90)
+            t.join(10)
+            if rp:
+                rp.wait(timeout=30)
+            return p.returncode, "".join(lines)
+
+        os.makedirs(os.path.join(snaps, "old"))
+        os.utime(os.path.join(snaps, "old"), (now() - 2 * KEEP, now() - 2 * KEEP))
+        lk = open(os.path.join(qd, "player.lock"), "a+")
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        lk.write("test holder\n")
+        lk.flush()
+        check("player lane: test holder" in q("status")[1], "PE: status names the player lane's holder")
+        c, out = player_eval("quick", "--", "--keep", hold=lk)
+        args = read("player_args.txt") or ""
+        check(c == 7, f"PE: the run's exit code comes back (got {c})")
+        check(args.startswith("run quick --keep --app " + os.path.realpath(snaps)) and args.endswith("exists=True"),
+              f"PE: player_eval runs the snapshot with the args after -- ({args!r})")
+        check("waiting for the player lane (test holder)" in out, "PE: waits while the player lane is held")
+        check(os.listdir(snaps) == [], "PE: the snapshot and a day-old one removed after the run")
+        write("buildfail", "")
+        c, out = player_eval("quick")
+        check(c == 2 and "gave no snapshot" in out and read("player_args.txt") is None, "PE: a failed build (no snapshot line): 2, no run")
+        remove(os.path.join(tmp, "buildfail"))
+        write("builderror", "")
+        c, out = player_eval("full")
+        check(c == 1 and "no run" in out and read("player_args.txt") is None, "PE: the build job's error code comes back, no run")
+        remove(os.path.join(tmp, "builderror"))
+        n0 = len(os.listdir(os.path.join(qd, "pending")))
+        c, out = player_eval("quick", "--pressure-wait", "0.02", job=False, SF_QUEUE_FAKE_PRESSURE="2")
+        check(c == 69 and "memory pressure level 2" in out and read("player_args.txt") is None
+              and len(os.listdir(os.path.join(qd, "pending"))) == n0, "PE: memory pressure over the limit: 69 before any build, no run")
+        c, out = player_eval("quick", "--max-pressure", "2", SF_QUEUE_FAKE_PRESSURE="2")
+        check(c == 7 and read("player_args.txt") is not None, "PE: --max-pressure 2 starts at level 2")
+        n0 = len(os.listdir(os.path.join(qd, "pending")))
+        for bad in (["--app", "/x"], ["--ap", "/x"], ["--ap=/x"]):
+            c, out = q("player-eval", "quick", "--", *bad)
+            check(c == 2 and "refused" in out and len(os.listdir(os.path.join(qd, "pending"))) == n0,
+                  f"PE: {' '.join(bad)} after -- refused, nothing queued")
+        write("player_kill", "")
+        c, out = player_eval("quick")
+        check(c == 137 and os.listdir(snaps) == [], f"PE: a run killed by signal 9 exits 137, snapshot removed (got {c})")
+        remove(os.path.join(tmp, "player_kill"))
+        write("player_sleep", "")
+        c, out = player_eval("quick", term=True)
+        lk2 = open(os.path.join(qd, "player.lock"), "a+")
+        try:
+            fcntl.flock(lk2, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            free = True
+        except BlockingIOError:
+            free = False
+        lk2.close()
+        check(c == 143 and until(lambda: not alive("player.pid"), 10),
+              f"PE: SIGTERM mid-run: 143, the run ended (got {c})")
+        check(os.listdir(snaps) == [] and free, "PE: SIGTERM mid-run: snapshot removed, player lane free")
+        remove(os.path.join(tmp, "player_sleep"))
     finally:
         for pid in spawned_pids():
             try:
@@ -2540,10 +2772,18 @@ def main():
     s.add_argument("--idle-exit", type=float, default=0)
     s.add_argument("--wait-lock", type=float, default=0, help="seconds to wait for a runner that is leaving")
     sub.add_parser("selftest")
+    s = sub.add_parser("player-eval")
+    s.add_argument("kind", choices=["quick", "full"])
+    s.add_argument("--label")
+    s.add_argument("--minutes", type=float, default=5.0, help="the build job's estimate (budget twice this)")
+    s.add_argument("--build-timeout", type=float, default=4 * 3600, help="seconds to wait for the build job")
+    s.add_argument("--max-pressure", type=int, default=1, help="start only at this memory pressure level or lower")
+    s.add_argument("--pressure-wait", type=float, default=30.0, help="minutes to wait for it, then exit 69")
+    s.add_argument("extra", nargs="*", help="after --: passed to player_eval.py run")
     a = ap.parse_args()
     return {"submit": cmd_submit, "window": cmd_window, "await": cmd_await, "status": cmd_status, "cancel": cmd_cancel,
             "stats": cmd_stats, "runner": cmd_runner, "own": cmd_own, "release": cmd_release,
-            "selftest": cmd_selftest}[a.cmd](a)
+            "selftest": cmd_selftest, "player-eval": cmd_player_eval}[a.cmd](a)
 
 
 if __name__ == "__main__":

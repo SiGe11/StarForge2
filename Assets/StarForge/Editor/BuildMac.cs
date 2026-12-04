@@ -40,6 +40,29 @@ namespace StarForge.EditorTools
             return $"{s.result}: {s.outputPath}, {s.totalTime.TotalSeconds:0}s, {s.totalErrors} errors{id}";
         }
 
+        /// <summary>BuildEval, then an APFS clone of it under Builds/eval/snap/&lt;stamp&gt;/ for the queue's player lane
+        /// (`queue.py player-eval`): the clone is taken inside the job, so a later build cannot replace it before the
+        /// run starts. Last line `snapshot: &lt;absolute path&gt;` on success; the queue removes the folder after the run.</summary>
+        public static string BuildEvalSnapshot()
+        {
+            string r = BuildEval();
+            if (!r.StartsWith(nameof(BuildResult.Succeeded), StringComparison.Ordinal)) return r;
+            string dir = Path.GetFullPath(Path.Combine("Builds", "eval", "snap", DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")));
+            string dst = Path.Combine(dir, "StarForge.app");
+            try
+            {
+                Directory.CreateDirectory(dir);
+                using var p = Process.Start(new ProcessStartInfo("/bin/cp", $"-cR \"{Path.GetFullPath(EvalPath)}\" \"{dst}\"")
+                    { UseShellExecute = false, CreateNoWindow = true });
+                bool ok = p != null && p.WaitForExit(120000) && p.ExitCode == 0 && Directory.Exists(dst);
+                return r + (ok ? $"\nsnapshot: {dst}" : "\nsnapshot failed (cp)");
+            }
+            catch (Exception e)
+            {
+                return r + "\nsnapshot failed: " + e.Message;
+            }
+        }
+
         /// <summary>The eval copy under its own bundle id (com.starforge.eval), set in its Info.plist and re-signed ad
         /// hoc: launched by hand it would write the user's com.starforge.game prefs, and Launch Services would hold two
         /// apps by the user's id. Not through PlayerSettings, which would leave ProjectSettings.asset changed.</summary>
