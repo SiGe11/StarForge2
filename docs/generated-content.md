@@ -30,7 +30,7 @@ further. The prompts for the menu pictures and the 2026-12-03 textures are in
 | Textures carried over from the C++ StarForge | Clouds, ore crystal, explosion sheet, particles, terrain macro, water normals, the app icon and the cursor | `clouds.jpg`, `crystal.jpg`, `explosion.jpg`, `particles.jpg`, `terrain-macro.jpg`, `water_n.jpg`, `Assets/icon.png`, `Assets/cursor.png` | "an image generator", tool not recorded |
 
 What the game itself says: the Credits page names "Simon Gergely, with Google Gemini" and says
-the title art and the Chronicle's plates were made with an image model for StarForge
+the title art and the Chronicle's plates were made with an image model for Quenchstone
 (`UI/MenuController.cs`). It does not mention the portraits, the intro clip, the standards or the
 textures.
 
@@ -67,12 +67,12 @@ game, and is consumed by players", such as artwork, sound, narrative and localis
 separates *Pre-Generated* content, made with AI tools during development, from *Live-Generated*
 content, made while the game runs, which must also describe its guardrails. Pre-generated content
 is reviewed like any other content against the Steam Distribution Agreement's promises: nothing
-illegal or infringing, and a game consistent with its marketing. StarForge has pre-generated
+illegal or infringing, and a game consistent with its marketing. Quenchstone has pre-generated
 content only. By that wording, the code Claude wrote is tooling and outside the question.
 
 ### Draft disclosure (for the Content Survey and the store page)
 
-> Some artwork in StarForge was created with the help of generative image tools (mostly Google Gemini) during
+> Some artwork in Quenchstone was created with the help of generative image tools (mostly Google Gemini) during
 > development: the
 > title key art and the ten-second intro animation made from it, the opponent's three portraits,
 > six illustration plates in the in-game Chronicle, the knightly orders' banners, the command-card

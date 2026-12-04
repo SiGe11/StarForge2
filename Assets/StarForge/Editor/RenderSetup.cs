@@ -136,7 +136,9 @@ namespace StarForge.EditorTools
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             // The HUD and camera work at any shape, so a window can be resized freely.
             PlayerSettings.resizableWindow = true;
-            PlayerSettings.productName = "StarForge";
+            // The game's title since 2026-12-04 (StarForge before). It names the save folder (persistentDataPath is
+            // <company>/<product>) and the player's executable: SaveFolder copies the old folder once, so leave both alone.
+            PlayerSettings.productName = "Quenchstone";
             PlayerSettings.companyName = "StarForge";
 
             AssetDatabase.SaveAssets();

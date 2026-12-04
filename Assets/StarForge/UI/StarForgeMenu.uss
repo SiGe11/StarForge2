@@ -105,10 +105,11 @@
 }
 .m-brand { flex-direction: row; align-items: center; margin-bottom: 54px; }
 .m-emblem { width: 96px; height: 96px; margin-right: 22px; }
+/* QUENCHSTONE fits its 499 px box at 56/5 (557 px at the old title's 60/9). */
 .m-logo {
     -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Cinzel-Bold.ttf");
-    font-size: 60px;
-    letter-spacing: 9px;
+    font-size: 56px;
+    letter-spacing: 5px;
     color: #e6f2ff;
     text-shadow: 0 0 22px rgba(110, 185, 255, 0.60);
 }

@@ -20,7 +20,7 @@
         <ui:VisualElement class="m-brand" picking-mode="Ignore">
           <sf:SFEmblem name="mainEmblem" class="m-emblem" />
           <ui:VisualElement class="m-brand-text" picking-mode="Ignore">
-            <ui:Label class="m-logo" text="STARFORGE" />
+            <ui:Label class="m-logo" text="QUENCHSTONE" />
             <ui:Label class="m-logo-sub" text="ADAPTIVE  WARFARE" />
             <ui:Label class="m-logo-motto" text="STERRETHE  UNDER" />
           </ui:VisualElement>
@@ -297,7 +297,7 @@
       <sf:SFShade class="m-fill" direction="Vignette" from="#02060B60" to="#02060BF4" power="0.9" />
       <sf:SFShade class="m-fill" direction="Vertical" from="#02060B00" to="#02060BB0" power="1.6" />
       <sf:SFEmblem name="splashEmblem" class="m-splash-emblem" />
-      <ui:Label class="m-splash-logo" text="STARFORGE" />
+      <ui:Label class="m-splash-logo" text="QUENCHSTONE" />
       <ui:Label class="m-splash-sub" text="ADAPTIVE  WARFARE" />
       <ui:Label name="splashPrompt" class="m-splash-prompt" text="PRESS ANY KEY" />
     </ui:VisualElement>

@@ -1,6 +1,6 @@
 # GONE QUIET
 
-*(working title; a StarForge novella. Plan and canon ledger: [notes.md](notes.md).)*
+*(working title; a Quenchstone novella. Plan and canon ledger: [notes.md](notes.md).)*
 
 ---
 

@@ -1,7 +1,7 @@
 // BenchmarkRunner.cs — command-line benchmark for the built player, the
 // counterpart of the original's `--bench`:
 //
-//     StarForge.app/Contents/MacOS/StarForge -sfbench 120 [-sfbenchout /tmp/bench.txt] [-sfshot /tmp/shot.png] [-sfshotat 90]
+//     Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 120 [-sfbenchout /tmp/bench.txt] [-sfshot /tmp/shot.png] [-sfshotat 90]
 //         [-sfquality high|balanced|battery] [-sfburst /tmp/burst.raw] [-sfburstat 20] [-sfburstframes 60] [-sfburstzoom 150]
 //         [-sfburstbase]
 //

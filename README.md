@@ -1,4 +1,4 @@
-# StarForge — Unity edition
+# Quenchstone
 
 A real-time strategy game against an opponent that reads you and remembers you. One
 developer, open source (MIT), made LLM-first in Unity 6.
@@ -37,7 +37,7 @@ source in Unity (below).
 **Try it.** Open the folder in Unity **6000.6.11f1**, open
 `Assets/StarForge/Scenes/Battlefield.unity`, press Play, choose **Skirmish** and
 **Deploy**. For a standalone app, **StarForge ▸ Build macOS Player (Apple silicon)**
-writes `Builds/StarForge.app` ([Quick start](#quick-start)).
+writes `Builds/Quenchstone.app` ([Quick start](#quick-start)).
 
 **How it is made.** Claude writes the code under the author's direction; the author owns
 the design calls, the testing and the sign-off. The process, its checks and what went
@@ -52,6 +52,11 @@ textures) were made with an image model; the full list is in
 [Third-party assets](#third-party-assets) · [Tactical combat](#tactical-combat) ·
 [MacBook Neo tuning](#macbook-neo-tuning) · [Measurement records](#measurement-records) ·
 [Scope, honestly](#scope-honestly)
+
+The game was called StarForge until 2026-12-04, when it took the name of the lore's ore,
+quenchstone (several other games are called Starforge); the repository, the `Assets/StarForge`
+folder, the code's namespaces and the editor menu keep the old name. In the world, the
+Starforge is still the first hearth.
 
 This is a rebuild of the C++/Metal StarForge (`~/repositories/StarForge`) in
 **Unity 6 (URP)**, tuned for the **MacBook Neo** (Apple A18 Pro, 5-core GPU,
@@ -160,7 +165,7 @@ rebuilt from the **StarForge** menu; **StarForge ▸ Build All** runs every step
 The title sits over the live battlefield, the camera drifting through slow shots of the
 new map. The splash and the loading screen carry key art, and the opponent appears as a hologram
 for each of its three tiers (on Operation setup, in the field manual and in the after-action
-report): pictures the author made for StarForge with an image model (Google Gemini; see
+report): pictures the author made for Quenchstone with an image model (Google Gemini; see
 THIRD-PARTY.md). The built game opens on a ten-second clip of the key art set in motion (made
 the same way; any key or click skips it, and `-sfnointro` leaves it out). Arrows or WASD, Enter and Esc drive every page (Q and E or Tab switch tabs), and so
 does the mouse.
@@ -797,7 +802,9 @@ New in this edition:
 
 - **Memory.** The strategy bandit's learned weights, the long-run read of the
   player's style and the match record persist between matches (under
-  `Application.persistentDataPath`) and seed the next game's priors — the
+  `Application.persistentDataPath`: `~/Library/Application Support/StarForge/Quenchstone` on a
+  Mac; a build from before the rename kept them in `StarForge/StarForge`, and the first
+  start copies them across once) and seed the next game's priors — the
   cross-game adaptation the original listed as out of scope. It stays a prior:
   every match still scouts and updates on what it actually sees.
 - **It uses the new units.** Skimmers scout and raid worker lines; turtling
@@ -814,7 +821,7 @@ with **StarForge ▸ Debug ▸ AI Internals** in the editor, or launch the built
 player with `-sfdebug`:
 
 ```bash
-Builds/StarForge.app/Contents/MacOS/StarForge -sfdebug
+Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfdebug
 ```
 
 That brings back:
@@ -1301,11 +1308,11 @@ their numbers.
   the window can now be resized. `-sfscreentest` switches four times, logs what
   the player reports and quits.
 
-**StarForge ▸ Build macOS Player (Apple silicon)** writes `Builds/StarForge.app`.
+**StarForge ▸ Build macOS Player (Apple silicon)** writes `Builds/Quenchstone.app`.
 To benchmark the player:
 
 ```bash
-Builds/StarForge.app/Contents/MacOS/StarForge -sfbench 420 -sfplay -sfbenchout /tmp/starforge_bench.txt
+Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 420 -sfplay -sfbenchout /tmp/starforge_bench.txt
 ```
 
 It plays AI vs AI and writes average and percentile frame times, what the simulation

@@ -2,7 +2,7 @@
 
 > **State, 2026-11-25:** all six parts are written, audited and merged (22 scenes, about 32,200 words); every part has had an independent read-only audit and its corrections. The author has accepted scenes 1 and 2 explicitly and has had summaries of the rest; he has not yet read parts three to six through. Open: the title, a last read-through by the author, and whether to commit.
 
-> Working file for the StarForge novella: plan, style sheet and canon ledger. The text itself is in
+> Working file for the Quenchstone novella: plan, style sheet and canon ledger. The text itself is in
 > [manuscript.md](manuscript.md). Canon it must not contradict: [starforge-lore.md](../starforge-lore.md),
 > [the-three-books.md](../the-three-books.md), [old-language.md](../old-language.md). A locked scene is canon;
 > what a locked scene adds to the world is listed under "Canon this book adds" below.

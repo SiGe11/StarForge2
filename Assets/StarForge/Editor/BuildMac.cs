@@ -22,9 +22,12 @@ namespace StarForge.EditorTools
 {
     public static class BuildMac
     {
-        public const string OutputPath = "Builds/StarForge.app";
+        /// <summary>Named after the game's title, Quenchstone (Builds/StarForge.app until 2026-12-04): the bundle's file
+        /// name is what Finder, the Dock and the executable inside it are called.</summary>
+        public const string OutputPath = "Builds/Quenchstone.app";
         /// <summary>The headless evaluation's player (-sfeval, Tools/player_eval.py): a build of its own, so the
-        /// user's Builds/StarForge.app is never replaced by it, and runs go from a copy of it.</summary>
+        /// user's Builds/Quenchstone.app is never replaced by it, and runs go from a copy of it. Never shipped, so it
+        /// keeps its old name (player_eval.py and the queue's snapshots look for it).</summary>
         public const string EvalPath = "Builds/eval/StarForge.app";
         public const string IconPath = "Assets/StarForge/Art/AppIcon.png";
 

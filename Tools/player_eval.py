@@ -8,7 +8,7 @@
   python3 Tools/player_eval.py summary REPORT
 
 `run` needs a player built by `editor.sh call StarForge.EditorTools.BuildMac.BuildEval` (Mono, its own folder,
-never the user's Builds/StarForge.app). It APFS-clones that app into a run folder (a later build cannot replace a
+never the user's Builds/Quenchstone.app). It APFS-clones that app into a run folder (a later build cannot replace a
 running eval's binary), gives the copy its own bundle id (com.starforge.eval, re-signed ad hoc) so the engine's
 PlayerPrefs writes (session counters, Screenmanager keys) land in that id's plist and never in the user's
 com.starforge.game.plist, and runs it with -batchmode -sfeval -sfevalout -logFile under caffeinate,
@@ -32,9 +32,14 @@ import argparse, hashlib, os, plistlib, re, shlex, shutil, signal, subprocess, s
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVAL_ID = "com.starforge.eval"
 USER_ID = "com.starforge.game"
-DATA = os.path.expanduser("~/Library/Application Support/StarForge/StarForge")
-MEMORY, DEFAULT_REPORT = os.path.join(DATA, "starforge_ai_memory.json"), os.path.join(DATA, "starforge_ai_eval.txt")
-WATCHED = [MEMORY, DEFAULT_REPORT]
+# productName names the save folder: Quenchstone since 2026-12-04 (the game's title), StarForge before. Both are
+# watched: a build from before the rename (an eval build too, until rebuilt) still writes under StarForge/StarForge.
+DATAS = [os.path.expanduser("~/Library/Application Support/StarForge/" + p) for p in ("Quenchstone", "StarForge")]
+MEMORIES = [os.path.join(d, "starforge_ai_memory.json") for d in DATAS]
+DEFAULT_REPORTS = [os.path.join(d, "starforge_ai_eval.txt") for d in DATAS]
+WATCHED = MEMORIES + DEFAULT_REPORTS
+# The user's game (Quenchstone.app since 2026-12-04) and the eval builds (StarForge.app), any copy of either.
+PLAYERS = r"(Quenchstone|StarForge)\.app/Contents/MacOS/(Quenchstone|StarForge)"
 EXC = re.compile(r"^([A-Za-z.+]*Exception|Unhandled Exception)(:| )")
 # Per-game fields that read the wall clock, not the game: two identical games differ there.
 WALLCLOCK = re.compile(r" \(longest [0-9.]+ ms\)")
@@ -70,8 +75,8 @@ def eval_sessions():
 
 
 def other_games(run_dir):
-    """StarForge players running now that are not this run's clone (the user's game, another run)."""
-    r = subprocess.run(["pgrep", "-fl", "StarForge.app/Contents/MacOS/StarForge"], capture_output=True, text=True)
+    """Players of the game running now that are not this run's clone (the user's game, another run)."""
+    r = subprocess.run(["pgrep", "-fl", PLAYERS], capture_output=True, text=True)
     return [l for l in r.stdout.splitlines() if run_dir not in l and "/usr/bin/time" not in l]
 
 
@@ -100,7 +105,13 @@ def prepare(app, dest):
     subprocess.run(["cp", "-cR", app, dest], check=True)
     subprocess.run(["plutil", "-replace", "CFBundleIdentifier", "-string", EVAL_ID, os.path.join(dest, "Contents", "Info.plist")], check=True)
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", dest], check=True, capture_output=True)
-    return os.path.join(dest, "Contents", "MacOS", "StarForge")
+    return executable(dest)
+
+
+def executable(app):
+    """The bundle's executable, named after productName (StarForge, Quenchstone since 2026-12-04), not the folder."""
+    with open(os.path.join(app, "Contents", "Info.plist"), "rb") as f:
+        return os.path.join(app, "Contents", "MacOS", plistlib.load(f)["CFBundleExecutable"])
 
 
 def report_summary(path):
@@ -284,7 +295,7 @@ def cmd_run(args):
     # The scripts' assembly dates the build: a cached rebuild leaves Info.plist as it was.
     built = os.path.join(app, "Contents", "Resources", "Data", "Managed", "Assembly-CSharp.dll")
     if not os.path.exists(built):
-        built = os.path.join(app, "Contents", "MacOS", "StarForge")
+        built = executable(app)
     info = [f"run: {kind}, {' '.join(cmd[1:])}", f"tree: {tree_stamp()}", f"app: {app} built {time.ctime(os.path.getmtime(built))}"]
     batt = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout.strip().splitlines()
     info.append("battery: " + " | ".join(l.strip() for l in batt[1:]))
@@ -343,14 +354,15 @@ def cmd_run(args):
         info.append(f"user prefs ({USER_ID}): changed ({', '.join(changed)}) while another StarForge ran: {'; '.join(others)}")
     else:
         info.append(f"user prefs ({USER_ID}): CHANGED {', '.join(changed)}"); failed.append("prefs")
-    if before_files[MEMORY] == after_files[MEMORY]:
+    if all(before_files[m] == after_files[m] for m in MEMORIES):
         info.append("AI memory: unchanged")
     else:
         info.append("AI memory: CHANGED (this player, or the Editor or the user's game saving a match meanwhile)"); failed.append("memory")
-    if before_files[DEFAULT_REPORT] == after_files[DEFAULT_REPORT]:
+    moved = [r for r in DEFAULT_REPORTS if before_files[r] != after_files[r]]
+    if not moved:
         info.append("Editor's default report: unchanged")
     else:
-        who = writer_of(DEFAULT_REPORT)
+        who = writer_of(moved[0])
         info.append(f"Editor's default report: changed by {who}" + ("" if who == "an Editor evaluation" else " (this player?)"))
         if who != "an Editor evaluation": failed.append("default report")
     if os.path.exists(report):

@@ -1,4 +1,4 @@
-# StarForge: prompts for the pictures and the intro clip
+# Quenchstone: prompts for the pictures and the intro clip
 
 Written 2026-11-22 for Google Gemini, against `starforge-lore.md` beside this file.
 

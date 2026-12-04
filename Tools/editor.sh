@@ -214,13 +214,16 @@ eval)
     full) menu=Full; limit=${3:-7200};;
     *) echo "usage: editor.sh eval quick|full|quick-unpinned [seconds]"; exit 2;;
   esac
-  report="$HOME/Library/Application Support/StarForge/StarForge/starforge_ai_eval.txt"
+  # productName names the save folder: Quenchstone since 2026-12-04, StarForge before (the Editor switches at once).
+  # ProjectSettings from before the rename (an older checkout) still write under StarForge/StarForge: watch both.
+  data="$HOME/Library/Application Support/StarForge"
+  reports=("$data/Quenchstone/starforge_ai_eval.txt" "$data/StarForge/starforge_ai_eval.txt")
   st=$(SF_EDITOR_TIMEOUT=60 send state) || { print -r -- "$st"; exit 1; }
   [[ $(result "$st") == *playing=True* ]] && { echo "already in play mode: stop first"; exit 1; }
   # Behind another app at Interaction Mode Default a run goes ~25% slower (Scripts/Game/CLAUDE.md).
   th=$(SF_EDITOR_TIMEOUT=60 send call StarForge.EditorTools.EditorThrottle.State | sed -n 2p)
   [[ $th == *NoThrottling* ]] || echo "warning: $th, not NoThrottling: behind another app the run is slower (editor.sh call StarForge.EditorTools.EditorThrottle.NoThrottling)"
-  before=$(mtime "$report")
+  before=($(mtime "${reports[1]}") $(mtime "${reports[2]}"))
   from=$(stat -f %z "$root/Logs/Editor.log" 2>/dev/null || echo 0)
   # The display sleeping stalls the Editor (root CLAUDE.md): hold it awake while this waits.
   caffeinate -d -i -w $$ &
@@ -230,7 +233,9 @@ eval)
   t0=$EPOCHREALTIME; stopped=0; n=0
   while :; do
     sleep 10; (( n++ ))
-    if (( $(mtime "$report") > before )); then
+    report=""
+    for i in 1 2; do (( $(mtime "${reports[i]}") > ${before[i]} )) && { report=${reports[i]}; break; }; done
+    if [[ -n $report ]]; then
       # The report, then each game's line cut to 120 characters (whole lines: the report file).
       sed '/^per game:$/,$d' "$report"
       if grep -q '^per game:' "$report"; then

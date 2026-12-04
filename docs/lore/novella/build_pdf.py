@@ -143,7 +143,7 @@ PREAMBLE = r"""
 \usepackage{tikz}
 \usepackage{lettrine}
 \usepackage{fancyhdr}
-\usepackage[hidelinks,pdftitle={Gone Quiet},pdfsubject={A StarForge novella},bookmarksnumbered=false]{hyperref}
+\usepackage[hidelinks,pdftitle={Gone Quiet},pdfsubject={A Quenchstone novella},bookmarksnumbered=false]{hyperref}
 \usepackage{bookmark}
 
 \linespread{1.06}
@@ -217,7 +217,7 @@ PREAMBLE = r"""
 \vspace{8mm}
 {\itshape\large A novella of Vesper}\par
 \vfill
-{\titlefont\footnotesize\textls[220]{STARFORGE}}
+{\titlefont\footnotesize\textls[220]{QUENCHSTONE}}
 \end{center}
 \clearpage
 

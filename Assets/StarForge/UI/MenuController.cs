@@ -154,7 +154,7 @@ namespace StarForge.UI
             confirmOk = root.Q<Button>("confirmOk");
             confirmCancel = root.Q<Button>("confirmCancel");
 
-            footerVersion.text = $"STARFORGE {Application.version}  ·  UNITY {Application.unityVersion}";
+            footerVersion.text = $"QUENCHSTONE {Application.version}  ·  UNITY {Application.unityVersion}";
             veil.pickingMode = PickingMode.Ignore;
             confirmOk.focusable = confirmCancel.focusable = false;
             confirmOk.clicked += () => CloseModal(true);
@@ -823,7 +823,7 @@ namespace StarForge.UI
             NavItem(main, nav, "03", "FIELD MANUAL", "Every unit and structure, the controls, the opponent, and the world itself.", () => Push(manual), "manualButton");
             NavItem(main, nav, "04", "SERVICE RECORD", "Your victories, defeats and time in command.", () => Push(record), "recordButton");
             NavItem(main, nav, "05", "SETTINGS", "Camera, display, graphics and audio.", () => Push(settings), "settingsButton");
-            NavItem(main, nav, "06", "CREDITS", "The people and the free assets behind StarForge.", () => Push(credits), "creditsButton");
+            NavItem(main, nav, "06", "CREDITS", "The people and the free assets behind Quenchstone.", () => Push(credits), "creditsButton");
             NavItem(main, nav, "07", "QUIT", "Return to the desktop.", AskQuit, "quitButton", true);
 
             profileRecord = root.Q<Label>("profileRecord");
@@ -1656,7 +1656,7 @@ namespace StarForge.UI
             Line("Design, code and art. Rebuilt in Unity from the original C++ and Metal StarForge.");
             Head("ILLUSTRATIONS");
             Name("Simon Gergely, with Google Gemini");
-            Line("The title art and the Chronicle's plates · made with an image model for StarForge");
+            Line("The title art and the Chronicle's plates · made with an image model for Quenchstone");
             Line("The opponent holograms and the knightly orders' standards · likewise");
             Line("The intro · the title art set in motion by a video model");
             Head("ENGINE");
@@ -1982,7 +1982,7 @@ namespace StarForge.UI
             if (ok) act?.Invoke();
         }
 
-        void AskQuit() => Ask("QUIT", "Leave StarForge and return to the desktop?", Quit);
+        void AskQuit() => Ask("QUIT", "Leave Quenchstone and return to the desktop?", Quit);
 
         static void Quit()
         {

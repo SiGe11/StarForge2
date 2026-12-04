@@ -1,7 +1,8 @@
-# How StarForge is made
+# How Quenchstone is made
 
-StarForge is made by one developer working LLM-first: Claude (Anthropic's model, run as Claude
-Code) writes the code, the tools, the generators and most of the documentation; the author
+Quenchstone (called StarForge until 2026-12-04) is made by one developer working LLM-first:
+Claude (Anthropic's model, run as Claude Code) writes the code, the tools, the generators and most
+of the documentation; the author
 decides what the game is, plays it, and signs off. This page describes that process as the
 repository records it. Every rule quoted here lives in a file you can open; the paths are given.
 

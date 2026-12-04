@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure shimmer in a frame burst recorded by the player's -sfburst option.
 
-    Builds/StarForge.app/Contents/MacOS/StarForge -sfbench 22 -sfquality high \
+    Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 22 -sfquality high \
         -sfburst /tmp/high.raw -sfburstat 8 -sfburstframes 60 [-sfburstzoom 150]
     python3 Tools/analyse_burst.py /tmp/high.raw
 

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Unity **6000.6.11f1** (URP 17.6) rebuild of the C++/Metal StarForge RTS (`~/repositories/StarForge`), tuned for the MacBook Neo (A18 Pro, 8 GB), which is also the dev machine. Rules and adaptive AI are ported faithfully; terrain, navigation, materials, effects and UI use Unity-native tools. `README.md` is the long-form description (kept current, with measured performance and AI evaluation numbers).
+Unity **6000.6.11f1** (URP 17.6) rebuild of the C++/Metal StarForge RTS (`~/repositories/StarForge`), tuned for the MacBook Neo (A18 Pro, 8 GB), which is also the dev machine. **The game's title is Quenchstone** (since 2026-12-04): player-facing text, docs and the built app use it; internal names (`StarForge.*` namespaces, `Assets/StarForge`, the editor menu, file names, the repo) keep StarForge, and the in-world Starforge (the first hearth) is lore, never renamed. Rules and adaptive AI are ported faithfully; terrain, navigation, materials, effects and UI use Unity-native tools. `README.md` is the long-form description (kept current, with measured performance and AI evaluation numbers).
 
 ## Where things live (area notes load on demand)
 
@@ -45,11 +45,11 @@ The Editor is normally open on this project: drive it, never `-batchmode` (Unity
 | `StarForge/Build/0 … 4` | Render pipeline → materials → unit defs/prefabs/icons → map scene → scene assembly (**run in order**; after changing a generator re-run its step and every later one) |
 | `StarForge/Build/5 Record Shader Variants` | Run *after* playing a match in the editor; rewrites `Settings/SF_ShaderVariants` |
 | `StarForge/Evaluate AI/Quick` or `Full` | Play-mode AI vs four scripted archetypes (720 s / 900 s caps, ~6 / ~30 min); console + `persistentDataPath/starforge_ai_eval.txt`. From the shell: `Tools/editor.sh eval quick\|full` |
-| `StarForge/Build macOS Player (Apple silicon)` | `Builds/StarForge.app` (Mono; IL2CPP needs full Xcode). Cached rebuilds ~20 s |
+| `StarForge/Build macOS Player (Apple silicon)` | `Builds/Quenchstone.app` (Mono; IL2CPP needs full Xcode). Cached rebuilds ~20 s |
 | `StarForge/Debug/AI Internals` | Toggle developer-only AI inspector and memory controls |
 | `StarForge/Debug/Check Map Blocking` | Samples the NavMesh under scenery, boulders, trunks (in play also ore, structures); reports what a ground unit could walk through (`MapChecks.Report`) |
 
-**Any fps number, benchmark, flicker/shimmer burst, gallery set or AI evaluation: invoke the `measure-performance` skill first** (commands, pre-run checklist, flags; baselines and reasons in `Assets/StarForge/Scripts/Game/CLAUDE.md`). The essentials: measure on the built player with `-sfplay`, never from editor captures; compare averages and the render scale in alternating pairs; record `pmset -g batt`; a locked screen caps the player at 20 fps. Benchmark and evaluation use fixed seed 1000. Fallback if the skill is not listed: `.claude/skills/measure-performance/SKILL.md`; core command `Builds/StarForge.app/Contents/MacOS/StarForge -sfbench 420 -sfplay -sfbenchout /tmp/starforge_bench.txt`.
+**Any fps number, benchmark, flicker/shimmer burst, gallery set or AI evaluation: invoke the `measure-performance` skill first** (commands, pre-run checklist, flags; baselines and reasons in `Assets/StarForge/Scripts/Game/CLAUDE.md`). The essentials: measure on the built player with `-sfplay`, never from editor captures; compare averages and the render scale in alternating pairs; record `pmset -g batt`; a locked screen caps the player at 20 fps. Benchmark and evaluation use fixed seed 1000. Fallback if the skill is not listed: `.claude/skills/measure-performance/SKILL.md`; core command `Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 420 -sfplay -sfbenchout /tmp/starforge_bench.txt`.
 Testing cheat: `Ctrl`/`Cmd`+`Shift`+`M` (+5000 ore, +100 supply, toggles 5x training, marks `GameWorld.cheated`; **winning with it is taken away**: `World/GameWorld.Cheat.cs`. Trials wanting only ore call `CheatOre`). **WASD pans the camera**, so command hotkeys must not use W, A, S or D.
 
 ## Cross-cutting rules
