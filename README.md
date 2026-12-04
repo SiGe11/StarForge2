@@ -3,11 +3,6 @@
 A real-time strategy game against an opponent that reads you and remembers you. One
 developer, open source (MIT), made LLM-first in Unity 6.
 
-![A blue Mech advances up open ground, its guns firing at red units by a burning tree, craters and scorch marks behind it](docs/clip_mech.webp)
-
-*The Blue Mech pushing toward the enemy line, ten minutes into an AI-vs-AI match
-([MP4](docs/clip_mech.mp4)).*
-
 **What is different about it**
 
 - **The opponent studies you.** It sees only what its units see, gives orders through
@@ -93,13 +88,13 @@ that goes into a sharper picture).
 
 ![A flock of songbirds feeding on open ground beside an ore seam](docs/birds.jpg)
 
-![Red infantry and a tank meet Blue soldiers by a lakeside grove, smoke and burning trees among them](docs/clip_battle.webp)
+*The five pictures below come from the built game on the Ultra preset at full render scale, 2400×1500.*
 
-*Four minutes in: Red's infantry and a tank meet Blue's at the lake shore ([MP4](docs/clip_battle.mp4)).*
+![Red's tanks and infantry meet Blue's at the lake shore, shells bursting and gun smoke rolling over the reeds](docs/battle.jpg)
 
-![A fight on a hillside: gun smoke drifting over the craters, an explosion among the red units, Blue's tanks below](docs/battle.jpg)
+![A red four-legged Mech advancing on Blue's tanks across cratered ground, a tracer round climbing toward it](docs/mech_duel.jpg)
 
-![The red Mech standing over its own Foundry and Mech Bay on a hilltop, tracer fire coming in from the blue side](docs/mech_assault.jpg)
+![The red Mech standing over its own Foundry and Mech Bay on a hilltop, smoke from the guns below it](docs/mech_assault.jpg)
 
 ![A grove on the lake shore burning: flames through the canopy, the reeds below](docs/grove_fire.jpg)
 
