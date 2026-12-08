@@ -411,7 +411,9 @@ def verify(src):
         return ("CC0" in page, "polyhaven.com/license: CC0")
     if kind == "kenney":
         page = fetch(src["url"])
-        return ("Creative Commons CC0" in page, "the asset page states Creative Commons CC0")
+        # The page header reads "<title> CC0 License" (older: "Creative Commons CC0"); the visible text only.
+        text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+        return ("Creative Commons CC0" in text or "CC0 License" in text, "the asset page states CC0")
     if kind == "oga":
         page = fetch("https://opengameart.org/content/" + key)
         text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)).replace("\xa0", " "))
