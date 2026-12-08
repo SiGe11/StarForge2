@@ -87,8 +87,8 @@ namespace StarForge.EditorTools
 
         protected virtual void OnDisable()
         {
-            // Whatever happened, the player's own memory goes back.
-            if (memoryBackup != null && File.Exists(memoryBackup)) { File.Copy(memoryBackup, memoryPath, true); File.Delete(memoryBackup); }
+            // Whatever happened, the player's own memory goes back (with its seal flag).
+            if (memoryBackup != null && File.Exists(memoryBackup)) { File.Copy(memoryBackup, memoryPath, true); StarForge.Game.SaveSeal.Reconcile("memory", File.ReadAllText(memoryPath)); File.Delete(memoryBackup); }
             else if (memoryPath != null && !hadMemory && File.Exists(memoryPath)) File.Delete(memoryPath);
             memoryBackup = null;
             MatchSettings.spectate = false;

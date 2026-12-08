@@ -121,7 +121,7 @@ namespace StarForge.UI
             ServiceRecord r = null;
             if (!string.IsNullOrEmpty(json))
             {
-                try { r = JsonUtility.FromJson<ServiceRecord>(json); }
+                try { if (StarForge.Game.SaveSeal.Open("record", json, out string body) != StarForge.Game.SaveSeal.Verdict.Untrusted) r = JsonUtility.FromJson<ServiceRecord>(body); }
                 catch (Exception) { r = null; }
             }
             r ??= new ServiceRecord();
@@ -133,8 +133,9 @@ namespace StarForge.UI
 
         public void Save()
         {
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
+            PlayerPrefs.SetString(Key, StarForge.Game.SaveSeal.Seal("record", JsonUtility.ToJson(this)));
             PlayerPrefs.Save();
+            StarForge.Game.SaveSeal.MarkSealed("record");
         }
 
         public static void Erase()

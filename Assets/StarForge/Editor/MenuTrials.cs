@@ -83,6 +83,7 @@ namespace StarForge.EditorTools
         public static string RestoreRecord()
         {
             if (!recordSaved) return "nothing saved";
+            if (savedRecord != null) StarForge.Game.SaveSeal.Reconcile("record", savedRecord);
             if (savedRecord == null) PlayerPrefs.DeleteKey("sf_service_record");
             else PlayerPrefs.SetString("sf_service_record", savedRecord);
             PlayerPrefs.Save();
@@ -271,7 +272,7 @@ namespace StarForge.EditorTools
             {
                 if (kv.Value == null) { PlayerPrefs.DeleteKey(kv.Key); continue; }
                 string v = kv.Value.Substring(2);
-                if (kv.Value[0] == 's') PlayerPrefs.SetString(kv.Key, v);
+                if (kv.Value[0] == 's') { PlayerPrefs.SetString(kv.Key, v); if (kv.Key == "sf_service_record") StarForge.Game.SaveSeal.Reconcile("record", v); }
                 else if (kv.Value[0] == 'i') PlayerPrefs.SetInt(kv.Key, int.Parse(v));
                 else PlayerPrefs.SetFloat(kv.Key, float.Parse(v, System.Globalization.CultureInfo.InvariantCulture));
             }

@@ -50,6 +50,7 @@ namespace StarForge.EditorTools
         static void PutAside()
         {
             if (File.Exists(Aside)) return;   // a cut-short run's copy is the real one
+            SaveSeal.ForgetSealed("season");   // the real file may be legacy: Restore reconciles the flag
             if (File.Exists(Season.FilePath)) File.Move(Season.FilePath, Aside);
             else File.WriteAllText(Aside, "");   // marks "there was none"
         }
@@ -58,7 +59,7 @@ namespace StarForge.EditorTools
         {
             if (!File.Exists(Aside)) return "nothing aside";
             if (File.Exists(Season.FilePath)) File.Delete(Season.FilePath);
-            if (new FileInfo(Aside).Length > 0) File.Move(Aside, Season.FilePath);
+            if (new FileInfo(Aside).Length > 0) { SaveSeal.Reconcile("season", File.ReadAllText(Aside)); File.Move(Aside, Season.FilePath); }
             else File.Delete(Aside);
             return "season file put back";
         }
@@ -82,6 +83,8 @@ namespace StarForge.EditorTools
                   && r.playerWing == Wings.Green && r.acrossWing == Wings.Yellow, "round trip keeps the run");
 
                 string json = File.ReadAllText(Season.FilePath);
+                json = json.Substring(0, json.LastIndexOf("\n#seal:"));   // the payload: the raw edits below test the sanity rules, not the seal
+                SaveSeal.ForgetSealed("season");
                 File.WriteAllText(Season.FilePath, json.Substring(0, json.Length / 2));
                 C(!Season.Load().active, "a truncated file starts fresh");
                 File.WriteAllText(Season.FilePath, "\u0000ÿ not json at all {{{");
@@ -232,6 +235,96 @@ namespace StarForge.EditorTools
         static int ostep = -1;
         static float ostepAt;
         static readonly float[] oreCases = { 1.35f, 0.65f, 0f, -1f, -2f };   // -1, -2: the season's own rule (InMatch) on a lean / a rich area
+
+        // The seal (Game/SaveSeal): a tampered byte, a truncation, a legacy file, a file moved to another store; for the Season
+        // file, the service record and the AI memory. The real files and flags are put back.
+        public static string Seal()
+        {
+            log.Clear(); fails = 0;
+            string recKey = "sf_service_record", recWas = PlayerPrefs.GetString(recKey, ""), memPath = StarForge.AI.AIMemory.FilePath;
+            string memWas = File.Exists(memPath) ? File.ReadAllText(memPath) : null, memBak = memPath + ".sealbak";
+            if (memWas != null) File.WriteAllText(memBak, memWas);   // on disk too: a killed Editor must not lose the real memory
+            PutAside();
+            try
+            {
+                // the helper itself
+                string good = SaveSeal.Seal("season", "{\"a\":1}");
+                SaveSeal.MarkSealed("season");
+                string p;
+                C(SaveSeal.Open("season", good, out p) == SaveSeal.Verdict.Sealed && p == "{\"a\":1}", "a sealed text opens");
+                C(SaveSeal.Open("season", good.Replace("\"a\":1", "\"a\":2"), out p) == SaveSeal.Verdict.Untrusted && p == null, "one changed byte of the payload: untrusted");
+                int m = good.LastIndexOf('#') + 8;
+                string badMac = good.Substring(0, m) + (good[m] == 'A' ? 'B' : 'A') + good.Substring(m + 1);
+                C(SaveSeal.Open("season", badMac, out p) == SaveSeal.Verdict.Untrusted, "one changed byte of the seal: untrusted");
+                C(SaveSeal.Open("season", good.Substring(0, good.Length / 2), out p) == SaveSeal.Verdict.Untrusted, "truncated: untrusted");
+                C(SaveSeal.Open("season", good.Substring(0, good.Length - 6), out p) == SaveSeal.Verdict.Untrusted, "truncated inside the seal: untrusted");
+                C(SaveSeal.Open("record", good, out p) == SaveSeal.Verdict.Untrusted, "another store's sealed text: untrusted");
+                C(SaveSeal.Open("season", "{\"a\":1}", out p) == SaveSeal.Verdict.Untrusted, "unsealed once the store sealed: untrusted");
+                SaveSeal.ForgetSealed("season");
+                C(SaveSeal.Open("season", "{\"a\":1}", out p) == SaveSeal.Verdict.Legacy && p == "{\"a\":1}", "a legacy text loads before the first seal");
+
+                // the Season file
+                var d = new SeasonData();
+                Season.Begin(d, Wings.Blue, Wings.Red, 31337u);
+                Season.Record(d, 1);
+                File.Delete(Season.FilePath);
+                SaveSeal.ForgetSealed("season");
+                File.WriteAllText(Season.FilePath, JsonUtility.ToJson(d, true));   // a legacy file as the old build wrote it
+                C(Season.Load(false).active && Season.Load(false).wins == 1, "legacy Season file loads once");
+                Season.Save(Season.Load(false));
+                string text = File.ReadAllText(Season.FilePath);
+                C(text.Contains("\n#seal:") && Season.Load(false).wins == 1, "...and is sealed on the next save");
+                string edited = text.Replace("\"served\": 0", "\"served\": 3");
+                C(edited != text, "(the edit changed the text)");
+                File.WriteAllText(Season.FilePath, edited);
+                C(!Season.Load(false).active, "Season file with a changed value Sane would accept starts fresh");
+                File.WriteAllText(Season.FilePath, text.Substring(0, text.LastIndexOf("\n#seal:")));
+                C(!Season.Load(false).active, "Season file with its seal removed starts fresh");
+                File.WriteAllText(Season.FilePath, text.Substring(0, text.Length / 2));
+                C(!Season.Load(false).active, "Season file truncated starts fresh");
+                File.WriteAllText(Season.FilePath, SaveSeal.Seal("record", JsonUtility.ToJson(d, true)));
+                C(!Season.Load(false).active, "a sealed file of another store starts fresh");
+                File.WriteAllText(Season.FilePath, text);
+                C(Season.Load(false).wins == 1, "the untouched sealed file loads");
+
+                // the service record (PlayerPrefs)
+                SaveSeal.ForgetSealed("record");
+                PlayerPrefs.SetString(recKey, "{\"matches\":9,\"wins\":4}");
+                C(StarForge.UI.ServiceRecord.Load().matches == 9, "legacy service record loads once");
+                var rec = StarForge.UI.ServiceRecord.Load();
+                rec.Save();
+                string rt = PlayerPrefs.GetString(recKey);
+                C(rt.Contains("#seal:") && StarForge.UI.ServiceRecord.Load().matches == 9, "...and is sealed on the next save");
+                PlayerPrefs.SetString(recKey, rt.Replace("\"matches\":9", "\"matches\":99"));
+                C(StarForge.UI.ServiceRecord.Load().matches == 0, "service record with a changed count starts fresh");
+                PlayerPrefs.SetString(recKey, rt.Substring(0, rt.Length / 2));
+                C(StarForge.UI.ServiceRecord.Load().matches == 0, "service record truncated starts fresh");
+
+                // the AI memory file
+                SaveSeal.ForgetSealed("memory");
+                File.WriteAllText(memPath, "{\"version\":1,\"games\":7}");
+                C(StarForge.AI.AIMemory.Load().games == 7, "legacy AI memory loads once");
+                StarForge.AI.AIMemory.Save(StarForge.AI.AIMemory.Load());
+                string mt = File.ReadAllText(memPath);
+                C(mt.Contains("\n#seal:") && StarForge.AI.AIMemory.Load().games == 7, "...and is sealed on the next save");
+                File.WriteAllText(memPath, mt.Replace("\"games\": 7", "\"games\": 700"));
+                C(StarForge.AI.AIMemory.Load().games == 0, "AI memory with a changed count starts fresh");
+                File.WriteAllText(memPath, mt.Substring(0, mt.LastIndexOf("\n#seal:")));
+                C(StarForge.AI.AIMemory.Load().games == 0, "AI memory with its seal removed starts fresh");
+                File.WriteAllText(memPath, text);
+                C(StarForge.AI.AIMemory.Load().games == 0, "the Season file in the memory's place starts fresh");
+            }
+            finally
+            {
+                if (memWas != null) File.WriteAllText(memPath, memWas); else if (File.Exists(memPath)) File.Delete(memPath);
+                if (recWas.Length > 0) PlayerPrefs.SetString(recKey, recWas); else PlayerPrefs.DeleteKey(recKey);
+                if (File.Exists(memBak)) File.Delete(memBak);
+                SaveSeal.Reconcile("record", recWas); SaveSeal.Reconcile("memory", memWas);
+                PlayerPrefs.Save();
+                Restore();
+            }
+            return $"{fails} failed\n{log}";
+        }
 
         // The file's text and size are not trusted; developer switches in a season (play: DevSwitch).
         public static string Hostile()

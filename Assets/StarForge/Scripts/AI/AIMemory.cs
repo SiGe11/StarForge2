@@ -63,7 +63,9 @@ namespace StarForge.AI
                 exists = File.Exists(FilePath);
                 if (exists)
                 {
-                    var raw = JsonUtility.FromJson<AIMemoryData>(File.ReadAllText(FilePath));
+                    // Sealed (Game/SaveSeal): a hand-edited or unsealed-after-sealing file is read as unreadable (fresh, kept on disk until a match saves).
+                    bool trusted = StarForge.Game.SaveSeal.Open("memory", File.ReadAllText(FilePath), out string json) != StarForge.Game.SaveSeal.Verdict.Untrusted;
+                    var raw = trusted ? JsonUtility.FromJson<AIMemoryData>(json) : null;
                     readOk = raw != null && raw.version == 1;
                     d = readOk ? Sanitize(raw) : null;
                 }
@@ -174,7 +176,7 @@ namespace StarForge.AI
 
         public static void Save(AIMemoryData d)
         {
-            try { File.WriteAllText(FilePath, JsonUtility.ToJson(d, true)); }
+            try { File.WriteAllText(FilePath, StarForge.Game.SaveSeal.Seal("memory", JsonUtility.ToJson(d, true))); StarForge.Game.SaveSeal.MarkSealed("memory"); }
             catch (Exception e) { Debug.LogWarning("[StarForge] could not save AI memory: " + e.Message); }
         }
 

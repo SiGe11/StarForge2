@@ -242,7 +242,9 @@ namespace StarForge.Game
             try
             {
                 // A save over MaxFileBytes is not ours (a season is a few KB): refused before it is read, not parsed.
-                if (File.Exists(FilePath) && new FileInfo(FilePath).Length <= MaxFileBytes) d = JsonUtility.FromJson<SeasonData>(File.ReadAllText(FilePath));
+                if (File.Exists(FilePath) && new FileInfo(FilePath).Length <= MaxFileBytes
+                    && SaveSeal.Open("season", File.ReadAllText(FilePath), out string json) != SaveSeal.Verdict.Untrusted)
+                    d = JsonUtility.FromJson<SeasonData>(json);
             }
             catch (Exception e) { Debug.LogWarning($"[StarForge] season file unreadable ({e.GetType().Name}): a fresh one"); d = null; }
             if (d == null || !Sane(d)) return new SeasonData();
@@ -304,9 +306,10 @@ namespace StarForge.Game
             string tmp = FilePath + ".tmp";
             try
             {
-                File.WriteAllText(tmp, JsonUtility.ToJson(d, true));
+                File.WriteAllText(tmp, SaveSeal.Seal("season", JsonUtility.ToJson(d, true)));
                 if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
                 else File.Move(tmp, FilePath);
+                SaveSeal.MarkSealed("season");
             }
             catch (Exception e) { Debug.LogWarning($"[StarForge] season file not saved: {e.Message}"); }
         }

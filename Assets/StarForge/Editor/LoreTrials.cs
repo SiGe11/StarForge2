@@ -239,7 +239,7 @@ namespace StarForge.EditorTools
             finally
             {
                 MatchSettings.aiMemory = mem;
-                if (had) System.IO.File.Copy(backup, path, true); else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+                if (had) { System.IO.File.Copy(backup, path, true); StarForge.Game.SaveSeal.Reconcile("memory", System.IO.File.ReadAllText(path)); } else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
                 if (System.IO.File.Exists(backup)) System.IO.File.Delete(backup);
             }
             sb.Insert(0, $"{failed} failed (memory file {(had ? "put back" : "absent before, removed")})\n");
@@ -262,7 +262,7 @@ namespace StarForge.EditorTools
             if (!System.IO.File.Exists(backup)) return "nothing aside";
             bool absent = System.IO.File.ReadAllText(backup) == "<absent>";
             if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
-            if (absent) System.IO.File.Delete(backup); else System.IO.File.Move(backup, path);
+            if (absent) System.IO.File.Delete(backup); else { StarForge.Game.SaveSeal.Reconcile("memory", System.IO.File.ReadAllText(backup)); System.IO.File.Move(backup, path); }
             return absent ? "memory file removed (absent before)" : "memory file put back";
         }
         /// <summary>Play, after a deployed match ended (the walk's surrender): what the after-action report's

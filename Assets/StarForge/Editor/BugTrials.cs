@@ -507,6 +507,7 @@ namespace StarForge.EditorTools
             };
             try
             {
+                StarForge.Game.SaveSeal.ForgetSealed("memory");   // raw cases below: read as legacy
                 if (had) System.IO.File.Copy(path, backup, true);
                 foreach (var c in cases)
                 {
@@ -528,7 +529,7 @@ namespace StarForge.EditorTools
             }
             finally
             {
-                if (had) System.IO.File.Copy(backup, path, true); else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+                if (had) { System.IO.File.Copy(backup, path, true); StarForge.Game.SaveSeal.Reconcile("memory", System.IO.File.ReadAllText(path)); } else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
                 if (System.IO.File.Exists(backup)) System.IO.File.Delete(backup);
             }
             sb.AppendLine($"real memory file {(had ? "put back" : "absent before, removed")}");
