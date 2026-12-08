@@ -118,8 +118,8 @@ rebuilt from the **StarForge** menu; **StarForge ▸ Build All** runs every step
 
 ## Where it came from
 
-Quenchstone grew out of an earlier game that is also our own work, by the same author: a
-from-scratch C++ and Metal RTS for Apple silicon, no engine and no dependencies, just
+Quenchstone grew out of an earlier game that is also our own work, made the same way (by
+the same author, with Claude): a from-scratch C++ and Metal RTS for Apple silicon, no engine and no dependencies, just
 `make`. It had the same skeleton (base building, ore, tanks and
 infantry, a fog-of-war minimap, a terraced procedural map) and the first version of the
 adaptive opponent, but hand-written rendering and procedural placeholder models. This
