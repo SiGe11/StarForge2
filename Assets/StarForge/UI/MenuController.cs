@@ -1926,9 +1926,11 @@ namespace StarForge.UI
             Line("Design, code and art. Rebuilt in Unity from the original C++ and Metal StarForge.");
             Head("ILLUSTRATIONS");
             Name("Simon Gergely, with Google Gemini");
-            Line("The title art and the Chronicle's plates · made with an image model for Quenchstone");
-            Line("The opponent holograms and the knightly orders' standards · likewise");
+            Line("The title art, the Chronicle's plates and the opponent's portraits · made with an image model for Quenchstone");
+            Line("The knightly orders' standards and the command cards' emblems · likewise");
             Line("The intro · the title art set in motion by a video model");
+            Line("Hull plating and its battle damage, crater soil, ground detail, blast marks, the survey grid, the cape fabric and the HUD frame · surfaces made with an image model");
+            Line("Some textures carried over from the original StarForge were made with an image generator too");
             Head("ENGINE");
             Name("Unity 6 · Universal Render Pipeline");
             Head("TYPEFACES");
