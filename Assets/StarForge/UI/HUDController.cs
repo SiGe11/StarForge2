@@ -714,6 +714,10 @@ namespace StarForge.UI
                 case GameEventKind.Reckoning when e.team == me:
                     Dispatch("THE FALLOW OATH", "You cheated. The animals have come for you.", "alert--warn", 10f);
                     break;
+                case GameEventKind.Why when e.team == me:
+                    // The guild is not on the iron's net: its refusal comes under its own heading.
+                    Dispatch(e.scale == (float)WhyCause.PlanUnderGun ? "THE GUILD" : Net(PlaceOf(e)), e.text, "alert--refused", 3f, PlaceOf(e));
+                    break;
                 case GameEventKind.Notice when e.team == me:
                     Dispatch(null, e.text, "alert--good", 2.6f);
                     break;
