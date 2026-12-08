@@ -2353,6 +2353,34 @@ Every win the same in all 36 games; 18 of 20 player lengths inside the Editor's 
 
 : 2026-11-03 misses 0.5-1.7 cm, reach 0.94 at most on the rifle (Reload's belt trip 0.97, Crawl's free hand 0.99), every loop's seam 0.000, Fire's elbow step 0.018 m; 2026-11-04 with the bind fixed and the side-arm clips,
 
+## Build and security
+
+See also `SECURITY.md` (what the game protects and what it does not).
+
+- **Saves** (the Season file, the service record, the AI memory): sealed with an HMAC-SHA256 (`Scripts/Game/SaveSeal.cs`). **The key is in
+  this public source, so the seal only stops casual hand edits, not a determined person.** A legacy unsealed save loads (every time) until its store's next save seals it (a PlayerPrefs flag per store records that sealing began); after that an unsealed, truncated, edited or swapped save is not
+  trusted (the game starts that part fresh, one log line, no screen text).
+  The flag is per machine and per build (PlayerPrefs), and an older build cannot read a sealed file, so a save written by this version is lost to
+  a downgrade (the older build overwrites it at its next save), and an older build's unsealed save is rejected by this one once the flag is set.
+- **macOS release build** (`StarForge/Build macOS Player`, `BuildMac.Harden`): after the build the app is re-signed **ad hoc** (free, no Apple
+  Developer account) with the **hardened runtime** and the two entitlements the Mono player needs (`Tools/entitlements.plist`: `allow-jit`,
+  `disable-library-validation`; **never `get-task-allow`**; tested 2026-12-08: without `allow-jit` the player hangs, without library
+  validation off it does not load `UnityPlayer.dylib`). `Info.plist` gets `NSAllowsArbitraryLoads = false` (the game's own code opens no network
+  connection; Unity's engine analytics setting is separate and unmeasured). The step also writes `Builds/Quenchstone.zip` and `Builds/SHA256SUMS.txt` (a SHA-256 for the zip, and for a `Quenchstone.dmg`
+  beside it if one is made): publish the sums with a release. The app is **not notarised and has no Developer ID**, so macOS warns on first
+  launch (System Settings › Privacy & Security › Open Anyway; unverified on a quarantined copy); that needs a paid Apple account and is not done. The player is a release build (`BuildOptions.None`: no
+  development build, no script debugging, `boot.config` has no player-connection or debugger lines, only `wait-for-native-debugger=0`).
+- **Windows:** not built or signed from this repository (the Mono player needs a Windows host to build and an Authenticode certificate to
+  sign, which is paid). A Windows release would be unsigned and show SmartScreen's warning; publish SHA-256 sums for it the same way.
+- **Fetching assets** (`Tools/fetch_assets.py`): archives with a stable source URL (the Kenney packs, the Quaternius packs, the Blender
+  human-base bundle) are checked against pinned SHA-256 hashes (`PINS`, taken from the first fetch) before they are unpacked; an archive
+  with no pin prints its hash. CI (`.github/workflows`) pins `actions/checkout` by commit.
+- **The `-sf...` flags** (`-sfbench`, `-sfeval`, `-sfleague`, `-sfseed`, `-sfdebug`, `-sffeedbackoff`, ...) work in every build, on purpose:
+  they are how the game is measured, and the headless evaluation player and the job queue use them. A Season engagement ignores their
+  effect on rules by marking the match cheated. **What a public release build should do later** (not done; it would change what the
+  measurements run): read the flags only in the Editor or a build flagged `STARFORGE_TOOLS`, keeping a separate tools build for
+  `-sfeval`/`-sfleague`; leave `-sfdebug` and `-sfseed` to that build; consider notarisation if the project ever has an Apple account.
+
 ## Scope, honestly
 
 - Single player against the AI (or AI vs AI). No multiplayer, campaign or saves.
