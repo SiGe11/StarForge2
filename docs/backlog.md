@@ -65,7 +65,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 28 | Third-person cinematic view (beta) | Modes | open | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | open | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | open | Opus 5.5 · high · no |
-| 31 | Campaign (26 levels) | Modes | open | Opus 5.5 · max (design), high (levels) · no |
+| 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), high (levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open | Opus 5.5 · xhigh · no |
 | 33 | Multiplayer (several modes) | Modes | open | Opus 5.5 · max (design), xhigh (build) · no |
 | 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh · no |
@@ -163,6 +163,11 @@ men crew it" is a lore change (needs the author's OK). Still to design: what the
 (who you play against, whether you command the Mech in it, how a match is won).
 Model: Opus 5.5 max for the mode's design, high for the build (UI plus MechDesign; balance check
 with the Mech duels).
+
+**The author's word (2026-12-08): built before the campaign (31); the player controls the Mech and
+picks the order and the parts.** The campaign also needs the Mech steered by the player inside an
+ordinary field with a staff beside him, and nothing in the saddle that makes the core's lines an
+"inner voice" (campaign design, R5, R25 and open decision 7).
 
 ### 10. Many more Mech parts
 From notes: "much more Mech parts".
@@ -317,12 +322,17 @@ A guided first mission teaching the controls and the world, with a prompt on fir
 teaches by doing. Also the campaign's first level (31).
 Model: Opus 5.5 high.
 
-### 31. Campaign (26 levels)
+### 31. Campaign (27 levels)
 From notes: "campaign"; "20 campaign levels + tutorial (2 bonus levels) (3 levels mutually
-exclusive), so 26 levels total".
-Twenty main levels, the tutorial, two bonus levels and three that exclude each other (a branch:
-the player plays one of the three), 26 in all. Story from the lore (canon; section 11's
-questions stay unanswered). Needs saves of campaign progress and a cheat gate (no cheat in it).
+exclusive), so 26 levels total". **The author's call (2026-12-08): at least 27**: the tutorial,
+twenty main levels, two bonus levels and four that exclude each other (four finales: the player
+plays one). Story from the lore (canon; section 11's questions stay unanswered). Needs saves of
+campaign progress and a cheat gate (no cheat in it). Uses Mech mode (9) and 2 v 2 (32), which
+are built first, and the walks of 28 and 29; the tutorial is 30.
+**Design (proposal, 2026-12-08): [campaign/campaign-design.md](campaign/campaign-design.md)**
+(structure, rules, technology, production, open decisions), with the story bible, the 27
+mission sheets, sample scripts and the research record beside it. Its lore additions wait for
+the author's approval.
 Model: Opus 5.5 max for the campaign design, high per level.
 
 ### 32. 2 v 2 and four-player maps, allied Mechs
@@ -332,6 +342,11 @@ Four sides on a bigger map, two allied pairs. Allied Mechs coordinate, may be me
 ally's bay, and each is a little weaker so the player stays the deciding force. The four wing
 colours exist. Was set aside as "not to be started unasked": start only on the author's word.
 Model: Opus 5.5 xhigh (AI teams, map generation for four).
+
+**The author's word (2026-12-08): built before the campaign (31), which uses it from its third
+act.** The campaign asks whether this delivers general alliances (three-sided and four-way fields)
+or fixed pairs only, and needs base positions as a generator input (campaign design, R10, R17 and
+open decision 7).
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
