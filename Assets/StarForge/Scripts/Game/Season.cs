@@ -4,11 +4,13 @@
 // on the 7th, the run broken on the third defeat. Saved between engagements (persistentDataPath, one run at a time);
 // a missing, truncated or garbage file starts fresh. An engagement deployed and never ended (quit, crash, the main
 // menu) counts as lost the next time the file is read: a season's field is fought once.
-// Menu side: UI/MenuController (Operation setup in season mode). Nothing here touches a match: the grade reaches the
-// AI through MatchSettings.difficulty for the length of StartMatch only, the area through MatchSettings.mapSeed.
+// Menu side: UI/MenuController (Operation setup in season mode). The grade reaches the AI through MatchSettings.difficulty for the
+// length of StartMatch only, the area through MatchSettings.mapSeed; in an engagement the area's ore (ApplyOre) and the
+// carried veterans (SpawnCarried) are set after the bases. Outside one, a match reads nothing here but TestOreScale (0).
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using StarForge.AI;
 using StarForge.Sim;
@@ -52,6 +54,23 @@ namespace StarForge.Game
     {
         public const int Engagements = 9, BreakingDefeats = 3, Areas = 2, MaxVeterans = 4;
         public enum Sky { Day, Night, Quenching }
+
+        public const long MaxFileBytes = 1L << 20;
+
+        /// <summary>A name or line from a file, as AIMemory.NamePart reads one: at most <paramref name="max"/> characters, none of
+        /// &lt; &gt; { } or a line break (rich-text and format tags in the HUD); otherwise empty.</summary>
+        public static string CleanText(string s, int max = 24) =>
+            string.IsNullOrEmpty(s) || s.Length > max || s.IndexOfAny(new[] { '<', '>', '\n', '\r', '{', '}' }) >= 0 ? "" : s.Trim();
+
+        /// <summary>The developer switches a season must not play under (the user's rule: no cheating in a Season): -sfdebug (the AI
+        /// inspector), -sfseed (a fixed map) and -sffeedbackoff (the old rules). GameBootstrap marks such a match cheated, as the
+        /// cheat key does: it is not recorded, and a win is not taken.</summary>
+        public static bool DevSwitchesOn()
+        {
+            if (MatchSettings.debugAI) return true;
+            var args = Environment.GetCommandLineArgs();
+            return Array.IndexOf(args, "-sfseed") >= 0 || Array.IndexOf(args, "-sffeedbackoff") >= 0;
+        }
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, "starforge_season.json");
 
@@ -124,7 +143,93 @@ namespace StarForge.Game
         {
             var p = NightRules.ForMatch(seed, true);
             string sky = p.quenching ? "NIGHT OF THE QUENCHING" : p.night ? "BY NIGHT" : "BY DAY";
-            return FXDirector.IsRainDay(seed) ? sky + "  ·  SHOWERS" : sky;
+            if (FXDirector.IsRainDay(seed)) sky += "  ·  SHOWERS";
+            float ore = OreScaleOf(seed);
+            return ore > 1f ? sky + "  ·  RICH SEAMS" : ore < 1f ? sky + "  ·  LEAN SEAMS" : sky;
+        }
+
+        // ---------------------------------------------------------------- the ore of an area
+        public const float RichScale = 1.35f, LeanScale = 0.65f;
+
+        /// <summary>A trial's override of every outcrop's size (0 = none). Deliberately not reset at SubsystemRegistration:
+        /// an evaluation's own play entry would clear it. The trial that sets it clears it.</summary>
+        public static float TestOreScale;
+
+        /// <summary>What an area's seams hold against the usual 1,500 an outcrop: a quarter of areas rich, a quarter lean,
+        /// from the map seed with its own salt (no stream of the match is drawn). One factor for the whole map, so every
+        /// outcrop keeps its twin through the centre equal and both sides mine the same total.</summary>
+        public static float OreScaleOf(uint seed)
+        {
+            uint k = NightRules.Hash(seed ^ 0x0E5E5EEDu) % 4u;
+            return k == 0u ? RichScale : k == 1u ? LeanScale : 1f;
+        }
+
+        /// <summary>Sets every outcrop to the area's size, after BeginMatch placed them (GameBootstrap.StartMatch). Only in a
+        /// season engagement (or under TestOreScale, cleared at play stop by AgentInbox), so every other match keeps its 1,500. Returns the factor applied.</summary>
+        public static float ApplyOre(GameWorld world)
+        {
+            float f = TestOreScale > 0f ? TestOreScale : InMatch && world.Map != null ? OreScaleOf(world.Map.seed) : 1f;
+            if (f == 1f) return 1f;
+            int cap = Mathf.Max(1, Mathf.RoundToInt(Unit.NodeCapacity * f));
+            GameWorld.OreCapacity = cap;
+            GameWorld.OreFactor = f;
+            foreach (var n in world.OreNodes)
+                if (n != null && n.oreLeft > 0) n.oreLeft = cap;
+            return f;
+        }
+
+        // ---------------------------------------------------------------- the area's picture (setup)
+        static readonly Dictionary<uint, Texture2D> previews = new Dictionary<uint, Texture2D>();
+
+        /// <summary>The terrain of the area <paramref name="seed"/> from above, on the CPU, without loading it: the heightfield
+        /// pass of the generator (water, hillshade, a dot a base). Ore and plants are not in it. Cached by seed (the setup asks
+        /// for the same two each time it opens).</summary>
+        public static Texture2D AreaPreview(uint seed, int res = 112)
+        {
+            if (previews.TryGetValue(seed, out var have) && have != null) return have;
+            var gen = new HeightfieldGenerator();
+            gen.Generate(seed, MapGenerator.BaseA, MapGenerator.BaseB);
+            float size = HeightfieldGenerator.SIZE, step = size / res;
+            var tex = new Texture2D(res, res, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[res * res];
+            for (int j = 0; j < res; j++)
+                for (int i = 0; i < res; i++)
+                {
+                    float x = (i + 0.5f) * step, z = (j + 0.5f) * step;
+                    float h = gen.HeightAt(x, z);
+                    if (h < HeightfieldGenerator.WATER)
+                    {
+                        float d = Mathf.Clamp01((HeightfieldGenerator.WATER - h) / 6f);
+                        px[j * res + i] = Color.Lerp(new Color(0.16f, 0.30f, 0.38f), new Color(0.05f, 0.12f, 0.20f), d);
+                        continue;
+                    }
+                    float dx = gen.HeightAt(x + step, z) - gen.HeightAt(x - step, z);
+                    float dz = gen.HeightAt(x, z + step) - gen.HeightAt(x, z - step);
+                    float shade = Mathf.Clamp(0.62f + (-dx + dz) * 0.035f, 0.25f, 1.1f);   // lit from the north-west
+                    float tall = Mathf.Clamp01((h - HeightfieldGenerator.WATER) / 14f);
+                    var land = Color.Lerp(new Color(0.34f, 0.40f, 0.26f), new Color(0.62f, 0.58f, 0.46f), tall);
+                    px[j * res + i] = new Color(land.r * shade, land.g * shade, land.b * shade, 1f);
+                }
+            foreach (var b in new[] { MapGenerator.BaseA, MapGenerator.BaseB })
+            {
+                int bx = Mathf.RoundToInt(b.x / step), by = Mathf.RoundToInt(b.y / step);
+                for (int j = -2; j <= 2; j++)
+                    for (int i = -2; i <= 2; i++)
+                    {
+                        int x = bx + i, y = by + j;
+                        if (x < 0 || y < 0 || x >= res || y >= res) continue;
+                        px[y * res + x] = (i * i + j * j) <= 2 ? new Color32(240, 232, 200, 255) : new Color32(20, 22, 26, 255);
+                    }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false);
+            if (previews.Count >= 16)   // never the two on show: they are the newest
+            {
+                foreach (var t in previews.Values) if (t != null) { if (Application.isPlaying) UnityEngine.Object.Destroy(t); else UnityEngine.Object.DestroyImmediate(t); }
+                previews.Clear();
+            }
+            previews[seed] = tex;
+            return tex;
         }
 
         // ---------------------------------------------------------------- the file
@@ -136,7 +241,8 @@ namespace StarForge.Game
             SeasonData d = null;
             try
             {
-                if (File.Exists(FilePath)) d = JsonUtility.FromJson<SeasonData>(File.ReadAllText(FilePath));
+                // A save over MaxFileBytes is not ours (a season is a few KB): refused before it is read, not parsed.
+                if (File.Exists(FilePath) && new FileInfo(FilePath).Length <= MaxFileBytes) d = JsonUtility.FromJson<SeasonData>(File.ReadAllText(FilePath));
             }
             catch (Exception e) { Debug.LogWarning($"[StarForge] season file unreadable ({e.GetType().Name}): a fresh one"); d = null; }
             if (d == null || !Sane(d)) return new SeasonData();
@@ -153,7 +259,7 @@ namespace StarForge.Game
         static bool Sane(SeasonData d)
         {
             d.results ??= "";
-            d.lastSummary ??= "";
+            d.lastSummary = CleanText(d.lastSummary, 240);
             d.veterans = SaneVeterans(d.veterans);
             if (d.version != 1) return false;
             if (!d.active) return d.served >= 0 && d.bestWins >= 0 && d.bestWins <= Engagements;
@@ -174,7 +280,7 @@ namespace StarForge.Game
                     if (v == null || !Carriable((UnitType)v.type, v.rank) || keep.Count >= MaxVeterans) continue;
                     v.kills = Mathf.Max(0, v.kills);
                     // Names kept oldest first, the newest 32 at most; the painted-over mark counts from the oldest kept.
-                    var src = v.names ?? new string[0];
+                    var src = (v.names ?? new string[0]).Select(n => CleanText(n)).ToArray();
                     if (v.paintedAt < -1 || v.paintedAt > src.Length) v.paintedAt = -1;
                     var kept = new List<string>(src.Length);
                     int painted = v.paintedAt;

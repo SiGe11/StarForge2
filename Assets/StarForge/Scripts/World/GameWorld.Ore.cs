@@ -57,6 +57,7 @@ namespace StarForge.World
             // Not the map generator's salt (0x0E5EA): the bursts' rolls would replay the ore's placement draws.
             oreRng = new Rng(seed ^ 0xB0857u);
             OreNodes.Clear();
+            OreCapacity = Unit.NodeCapacity; OreFactor = 1f;   // a season area sets them after (Season.ApplyOre)
             burstsDue.Clear();
             oreBursting = null;
             OreStrikes = OreBursts = OreBroken = OreChipped = OreChains = 0;
@@ -73,7 +74,12 @@ namespace StarForge.World
         }
 
         /// <summary>How full an outcrop is, 0..1, drawn the same (UnitView shrinks its crystals by it).</summary>
-        public static float OreFill(Unit node) => Mathf.Clamp01(node.oreLeft / (float)Unit.NodeCapacity);
+        public static float OreFill(Unit node) => Mathf.Clamp01(node.oreLeft / (float)OreCapacity);
+
+        /// <summary>What a fresh outcrop holds this match (1,500; a season area's rich or lean seams, Season.ApplyOre) and its
+        /// ratio to that: fill, cover size and the AI's ore thresholds are read against it, so a lean outcrop is not "worn".</summary>
+        public static int OreCapacity = Unit.NodeCapacity;
+        public static float OreFactor = 1f;
 
         /// <summary>The crystals' size as the view draws them: 0.45 of full when nearly mined out.</summary>
         public static float OreGrow(Unit node) => Mathf.Lerp(0.45f, 1f, OreFill(node));

@@ -790,7 +790,7 @@ namespace StarForge.AI
             // up a little sooner.
             int foundryCost = Need(UnitType.Foundry);
             int foundriesUp = s.foundries + s.pendingType[(int)UnitType.Foundry];
-            bool dryingUp = w.time > 120f && foundriesUp > 0 && OreByFoundries() < 4500;
+            bool dryingUp = w.time > 120f && foundriesUp > 0 && OreByFoundries() < 4500 * GameWorld.OreFactor;
             Vector2 site = default;
             bool expand = (plan.wantExpand || dryingUp) && foundriesUp < (dryingUp ? 4 : 2) && s.pending < 2 &&
                           (F.ore >= foundryCost || dryingUp) && ExpansionSite(home, out site);
@@ -1289,7 +1289,7 @@ namespace StarForge.AI
                 // The deposit's ore, not the outcrop's: the middle of a seam of four scores over its ends. Only what it
                 // has explored (it reads nothing of a seam it has never looked at).
                 int site = ExploredOre(e.pos, 16f);
-                if (site < SiteOreMin) continue;
+                if (site < SiteOreMin * GameWorld.OreFactor) continue;   // a season area's rich or lean seams are known to both sides
                 float score = -dHome * 0.02f - Influence.Sample(2, e.pos) * 3f + site * 0.0002f;
                 if (score > bestScore) { bestScore = score; best = e.pos; }
             }

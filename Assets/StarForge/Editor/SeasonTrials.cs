@@ -14,6 +14,12 @@
 //     (the opposing staff's veterans read and how far they went); one of ours struck down, then surrender: the three
 //     standing are carried on with their names. Good: "0 failed".
 //   SaveFile also covers the veterans' sanitising and Survivors' filter in edit mode.
+//   Ore (edit mode, ~1 s): the rich/lean rule on 4,000 area seeds (about a quarter each, the rest usual; the same every time),
+//     Traits names it, the CPU previews of two areas (drawn, water and land both there, a dot at each base, cached, the
+//     time of the first one printed). Good: "0 failed".
+//   OreMatch (play, at the menu; polled): four matches at the menu's own map: TestOreScale 1.35 and 0.65 (every outcrop at
+//     2025 / 975, as many a side, each with its twin), none (every outcrop 1500, whatever the map's trait), and
+//     Season.InMatch (every outcrop at the area's own factor). Statics cleared at the end. Good: "0 failed".
 //   Restore: puts the real file back if a run was cut short.
 using System.Collections.Generic;
 using System.IO;
@@ -181,6 +187,182 @@ namespace StarForge.EditorTools
             return sb.ToString();
         }
 
+        // ---------------------------------------------------------------- the ore rule
+        public static string Ore()
+        {
+            log.Clear(); fails = 0;
+            int rich = 0, lean = 0, usual = 0, bad = 0, n = 4000;
+            for (uint i = 1; i <= n; i++)
+            {
+                uint s = NightRules.Hash(i * 2654435761u + 17u);
+                float f = Season.OreScaleOf(s);
+                if (f != Season.OreScaleOf(s)) bad++;
+                if (f == Season.RichScale) rich++; else if (f == Season.LeanScale) lean++; else if (f == 1f) usual++; else bad++;
+                bool r = Season.Traits(s).Contains("RICH SEAMS"), l = Season.Traits(s).Contains("LEAN SEAMS");
+                if (r != (f > 1f) || l != (f < 1f)) bad++;
+            }
+            C(bad == 0, $"rule is pure, three values only, Traits agrees ({bad} off)");
+            C(rich > n * 0.21f && rich < n * 0.29f && lean > n * 0.21f && lean < n * 0.29f, $"4,000 seeds: {rich} rich, {lean} lean, {usual} usual");
+            // The two areas of a run, as setup draws them.
+            uint a = Season.AreaSeed(777u, 0, 0), b = Season.AreaSeed(777u, 0, 1);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var ta = Season.AreaPreview(a);
+            double first = sw.Elapsed.TotalMilliseconds;
+            var tb = Season.AreaPreview(b);
+            sw.Restart();
+            var again = Season.AreaPreview(a);
+            C(ta != null && tb != null && ta != tb && ReferenceEquals(again, ta), "two pictures, the repeat from the cache");
+            C(sw.Elapsed.TotalMilliseconds < 1.0, $"cached ask {sw.Elapsed.TotalMilliseconds:0.000} ms");
+            log.AppendLine($"     first preview (generate + draw) {first:0} ms");
+            C(first < 400.0, $"first preview under 400 ms ({first:0})");
+            foreach (var (tex, name) in new[] { (ta, "first"), (tb, "second") })
+            {
+                int water = 0, land = 0, dots = 0;
+                foreach (var c in tex.GetPixels32())
+                {
+                    if (c.r > 230 && c.g > 220) dots++;
+                    else if (c.b > c.r + 10 && c.b > c.g - 5 && c.r < 60) water++;
+                    else land++;
+                }
+                C(dots >= 6 && land > tex.width * tex.height / 4, $"{name}: {land} land, {water} water pixels, {dots} base-dot pixels");
+            }
+            return $"{fails} failed\n{log}";
+        }
+
+        static int ostep = -1;
+        static float ostepAt;
+        static readonly float[] oreCases = { 1.35f, 0.65f, 0f, -1f, -2f };   // -1, -2: the season's own rule (InMatch) on a lean / a rich area
+
+        // The file's text and size are not trusted; developer switches in a season (play: DevSwitch).
+        public static string Hostile()
+        {
+            log.Clear(); fails = 0;
+            PutAside();
+            try
+            {
+                var d = new SeasonData();
+                Season.Begin(d, Wings.Blue, Wings.Red, 99u);
+                Season.Record(d, 1);
+                d.lastSummary = "ok <b>x</b>";
+                d.veterans = new[] { new SeasonVeteran { type = (int)UnitType.Trooper, rank = 2, names = new[] { "Odo", "<size=99>Big", "Line\nbreak", "{0}", new string('x', 25), " Maren ", "Ilse" } } };
+                Season.Save(d);
+                var back = Season.Load(false);
+                C(back.lastSummary == "", $"a summary with tags is dropped ('{back.lastSummary}')");
+                C(back.veterans.Length == 1 && string.Join("|", back.veterans[0].names) == "Odo|Maren|Ilse", $"names filtered: {string.Join("|", back.veterans[0].names)}");
+                d.lastSummary = "Season: 3 of 9 engagements fought.";
+                Season.Save(d);
+                C(Season.Load(false).lastSummary == d.lastSummary, "an ordinary summary kept");
+                File.WriteAllText(Season.FilePath, new string(' ', (int)Season.MaxFileBytes + 10) + JsonUtility.ToJson(d));
+                C(!Season.Load(false).active, "a file over 1 MB starts fresh, unread");
+                Season.Save(d);
+                C(Season.Load(false).active, "the same run at normal size loads");
+            }
+            finally { Restore(); }
+            return $"{fails} failed\n{log}";
+        }
+
+        static int dstep = -1;
+        static float dstepAt;
+        public static string DevSwitch()
+        {
+            if (!Application.isPlaying) return "play mode needed";
+            var boot = GameBootstrap.Instance;
+            if (dstep < 0)
+            {
+                if (boot == null || boot.State != MatchState.Menu) return "waiting for the menu";
+                log.Clear(); fails = 0; dstep = 0; dstepAt = Time.realtimeSinceStartup;
+            }
+            if (Time.realtimeSinceStartup - dstepAt > 60f) { MatchSettings.debugAI = false; Season.InMatch = false; dstep = -1; return $"{fails + 1} failed · timed out\n{log}"; }
+            int ci = dstep / 2;
+            if (ci >= 3) { dstep = -1; return $"{fails} failed\n{log}"; }
+            // 0: season + debug switch -> cheated; 1: season, no switch -> clean; 2: no season + debug -> clean (a benchmark keeps its flags)
+            bool inSeason = ci != 2, debug = ci != 1;
+            if (dstep % 2 == 0)
+            {
+                if (boot.State != MatchState.Menu) return "running: waiting for the menu";
+                Season.InMatch = inSeason; MatchSettings.debugAI = debug;
+                boot.StartMatch();
+                dstep++; dstepAt = Time.realtimeSinceStartup;
+                return $"running: case {ci} started";
+            }
+            if (boot.State != MatchState.Playing || boot.world == null) return "running: waiting for the match";
+            bool want = ci == 0;
+            C(boot.world.cheated == want, $"case {ci} (season {inSeason}, debug {debug}): cheated {boot.world.cheated}, wanted {want}");
+            Season.InMatch = false; MatchSettings.debugAI = false;
+            boot.ReturnToMenu();
+            dstep++; dstepAt = Time.realtimeSinceStartup;
+            return $"running: case {ci} read";
+        }
+
+        // For an evaluation at a changed ore size (the eval is no season): set, `eval quick`, clear. Statics survive play.
+        public static string OreLean() { Season.TestOreScale = Season.LeanScale; return "TestOreScale " + Season.TestOreScale; }
+        public static string OreRich() { Season.TestOreScale = Season.RichScale; return "TestOreScale " + Season.TestOreScale; }
+        public static string OreUnset() { Season.TestOreScale = 0f; return "TestOreScale " + Season.TestOreScale; }
+
+        static void OreClear() { Season.TestOreScale = 0f; Season.InMatch = false; }
+
+        public static string OreMatch()
+        {
+            if (!Application.isPlaying) return "play mode needed";
+            var boot = GameBootstrap.Instance;
+            if (ostep < 0)
+            {
+                if (boot == null || boot.State != MatchState.Menu) return "waiting for the menu";
+                log.Clear(); fails = 0;
+                ostep = 0; ostepAt = Time.realtimeSinceStartup;
+            }
+            if (Time.realtimeSinceStartup - ostepAt > 60f) { OreClear(); ostep = -1; return $"{fails + 1} failed · timed out at case {ostep}\n{log}"; }
+            int ci = ostep / 2;
+            if (ci >= oreCases.Length)
+            {
+                OreClear(); ostep = -1;
+                return $"{fails} failed\n{log}";
+            }
+            float c = oreCases[ci];
+            if (ostep % 2 == 0)
+            {
+                if (boot.State != MatchState.Menu) return "running: waiting for the menu";
+                Season.TestOreScale = c > 0f ? c : 0f;
+                Season.InMatch = c < 0f;
+                if (c < 0f)   // an area of the wanted trait, so the scaling branch is not left to the menu's random map
+                {
+                    float wantScale = c == -1f ? Season.LeanScale : Season.RichScale;
+                    uint pick = 1000u;
+                    while (Season.OreScaleOf(pick) != wantScale) pick++;
+                    MatchSettings.mapSeed = pick;
+                }
+                boot.StartMatch();
+                ostep++; ostepAt = Time.realtimeSinceStartup;
+                return $"running: case {ci} started";
+            }
+            if (boot.State != MatchState.Playing || boot.world == null || boot.world.OreNodes.Count == 0) return "running: waiting for the match";
+            var w = boot.world;
+            uint seed = w.Map.seed;
+            float want = c > 0f ? c : c < 0f ? Season.OreScaleOf(seed) : 1f;
+            int cap = Mathf.RoundToInt(Unit.NodeCapacity * want);
+            int wrong = 0, atA = 0, atB = 0, sumA = 0, sumB = 0, unmatched = 0;
+            Vector2 baseA = w.Map.StartPos(0), baseB = w.Map.StartPos(1), centre = (baseA + baseB) * 0.5f;
+            foreach (var nd in w.OreNodes)
+            {
+                if (nd.oreLeft > cap || nd.oreLeft < cap - 200) wrong++;   // the first Diggers have already taken a load
+                if ((nd.pos - baseA).sqrMagnitude < (nd.pos - baseB).sqrMagnitude) { atA++; sumA += nd.oreLeft; } else { atB++; sumB += nd.oreLeft; }
+                Vector2 twin = centre * 2f - nd.pos;
+                bool found = false;
+                foreach (var o in w.OreNodes) if (o != nd && (o.pos - twin).sqrMagnitude < 3f * 3f) { found = true; break; }
+                if (!found) unmatched++;
+            }
+            string what = c > 0f ? $"override x{c}" : c < 0f ? $"season rule on map {seed} (x{want})" : "no override, no season";
+            C(GameWorld.OreCapacity == cap && Mathf.Approximately(GameWorld.OreFactor, want), $"{what}: capacity {GameWorld.OreCapacity}, factor {GameWorld.OreFactor}");
+            C(wrong == 0, $"{what}: {w.OreNodes.Count} outcrops, {wrong} not within 200 of {cap}");
+            C(atA == atB && Mathf.Abs(sumA - sumB) <= 400, $"{what}: side A {atA} outcrops {sumA} ore, side B {atB} outcrops {sumB} ore");
+            C(unmatched == 0, $"{what}: {unmatched} outcrops without a twin within 3 m");
+            OreClear();
+            MatchSettings.mapSeed = 0u;
+            boot.ReturnToMenu();
+            ostep++; ostepAt = Time.realtimeSinceStartup;
+            return $"running: case {ci} read";
+        }
+
         // ---------------------------------------------------------------- play
         static int step = -1;
         static float stepAt;
@@ -237,6 +419,12 @@ namespace StarForge.EditorTools
                     string title = root.Q<Label>("setupTitle")?.text ?? "";
                     C(title.Contains("ENGAGEMENT 1 OF 9"), $"title '{title}'");
                     C(root.Q("pageSetup") != null && Field<object>(m, "areaRow") != null, "the area row is there");
+                    var thumbs = Field<VisualElement>(m, "areaThumbs");
+                    var pics = thumbs?.Query<VisualElement>().Where(e => e.resolvedStyle.backgroundImage.texture != null).ToList();
+                    C(thumbs != null && thumbs.resolvedStyle.display == DisplayStyle.Flex && thumbs.childCount == 2, "the area pictures are shown, two of them");
+                    C(pics != null && pics.Count == 2, $"each area has its picture ({(pics?.Count ?? -1)})");
+                    string cap0 = thumbs?.Query<Label>().ToList()[0].text ?? "";
+                    C(cap0.StartsWith("FIRST: BY DAY"), $"first area's caption '{cap0}'");
                     Width(root, "season setup, engagement 1");
                     Wings.TrialTakesChoice = true;   // an agent's deploy otherwise plays Blue against Red
                     Call(m, "Deploy");

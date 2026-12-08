@@ -156,6 +156,9 @@ namespace StarForge.Game
 
             // A season's carried veterans, both sides alike (Game/Season; null outside a season engagement).
             Season.SpawnCarried(world);
+            // A season area's rich or lean seams (one factor for every outcrop: the twins stay equal).
+            Season.ApplyOre(world);
+            if (Season.InMatch && Season.DevSwitchesOn()) world.cheated = true;   // no developer switches in a season
 
             gpu = InfluenceComputeBackend.TryCreate();
             AI = new Commander();

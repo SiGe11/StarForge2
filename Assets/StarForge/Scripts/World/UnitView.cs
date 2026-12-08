@@ -708,7 +708,7 @@ namespace StarForge.World
             }
             if (crystals != null)
             {
-                float want = Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(unit.oreLeft / (float)Unit.NodeCapacity));
+                float want = Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(unit.oreLeft / (float)GameWorld.OreCapacity));
                 oreScale = oreScale < 0f ? want : Mathf.MoveTowards(oreScale, want, dt * 0.3f);
                 crystals.localScale = crystalsRest * oreScale;
             }

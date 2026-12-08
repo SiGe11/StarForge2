@@ -2821,7 +2821,7 @@ namespace StarForge.View
                 if (u.Type == UnitType.Ore)
                 {
                     if (!Seen(new Vector3(u.pos.x, 0f, u.pos.y)) && !world.Explored(me, u.pos)) continue;
-                    float left = Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(u.oreLeft / (float)Unit.NodeCapacity));
+                    float left = Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(u.oreLeft / (float)GameWorld.OreCapacity));
                     // In step with the crystals' own breath (SF_Unit's crystal path uses
                     // the same phase and period), deep and slow.
                     float breathe = OreBreath(u.pos, now);

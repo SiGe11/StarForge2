@@ -613,7 +613,7 @@ namespace StarForge.EditorTools
         /// all should read off once no trial runs, however the last one ended.</summary>
         public static string Statics() =>
             $"Commander.Suspended={Commander.Suspended} Unit.StickyTargets={Unit.StickyTargets} timeScale={Time.timeScale:0.##} " +
-            $"captureDeltaTime={Time.captureDeltaTime:0.####} AIEvalRunner.HoldUnpinned={AIEvalRunner.HoldUnpinned} GameWorld.Repeatable={GameWorld.Repeatable} " +
+            $"captureDeltaTime={Time.captureDeltaTime:0.####} AIEvalRunner.HoldUnpinned={AIEvalRunner.HoldUnpinned} GameWorld.Repeatable={GameWorld.Repeatable} Season.TestOreScale={StarForge.Game.Season.TestOreScale} " +
             $"trials running {Object.FindObjectsByType<BugTrial>().Length} playing={EditorApplication.isPlaying}; " +
             $"match settings: {AgentInbox.HeldSettings()}; night force={StarForge.World.NightRules.Force} darkening at={StarForge.World.NightRules.ForceDarkeningAt:0.#}";
 

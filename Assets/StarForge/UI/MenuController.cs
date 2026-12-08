@@ -876,6 +876,9 @@ namespace StarForge.UI
         bool setupSpectate, setupSeason;
         SeasonData season;          // the run on file while setup is in season mode
         Nav newMapRow, areaRow, abandonRow;
+        VisualElement areaThumbs;
+        readonly VisualElement[] areaThumb = new VisualElement[2];
+        readonly Label[] areaCaption = new Label[2];
 
         void BuildSetup()
         {
@@ -928,6 +931,30 @@ namespace StarForge.UI
             // A season's rows (OpenSetup hides them outside one): the two areas offered, and leaving the run.
             areaRow = SelectorRow(setup, rows, "AREA OF OPERATIONS", null, new[] { "FIRST AREA", "SECOND AREA" },
                 () => season != null ? season.area : 0, v => { if (setupSeason && season != null && v != season.area) ChooseArea(v); });
+            // The two areas side by side, drawn on the CPU from the generator's heightfield (Season.AreaPreview): no reload to compare them.
+            areaThumbs = new VisualElement { pickingMode = PickingMode.Ignore, name = "areaThumbs" };
+            areaThumbs.style.flexDirection = FlexDirection.Row;
+            areaThumbs.style.justifyContent = Justify.SpaceBetween;
+            areaThumbs.style.display = DisplayStyle.None;
+            for (int i = 0; i < 2; i++)
+            {
+                var cell = new VisualElement { pickingMode = PickingMode.Ignore };
+                cell.style.flexGrow = 1; cell.style.flexBasis = 0; cell.style.flexShrink = 1; cell.style.minWidth = 0;
+                if (i == 0) cell.style.marginRight = 8;
+                var pic = new VisualElement { pickingMode = PickingMode.Ignore };
+                pic.style.height = 96;
+                pic.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+                pic.style.borderTopWidth = pic.style.borderBottomWidth = pic.style.borderLeftWidth = pic.style.borderRightWidth = 2;
+                areaThumb[i] = pic;
+                var cap = Text("", "m-mono m-mono--muted");
+                cap.style.whiteSpace = WhiteSpace.Normal;
+                cap.style.fontSize = 11;
+                areaCaption[i] = cap;
+                cell.Add(pic);
+                cell.Add(cap);
+                areaThumbs.Add(cell);
+            }
+            rows.Insert(rows.IndexOf(areaRow.el) + 1, areaThumbs);
             abandonRow = ActionRow(setup, rows, "THE SEASON", "ABANDON  ›", null, () => Ask("ABANDON THE SEASON",
                 "End this season where it stands? It goes into the record as broken.", () =>
                 {
@@ -1032,6 +1059,7 @@ namespace StarForge.UI
             if (newMapRow != null) newMapRow.el.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
             if (areaRow != null) areaRow.el.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
             if (abandonRow != null) abandonRow.el.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            if (areaThumbs != null) areaThumbs.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         /// <summary>The run on file (a new one if none), its wings put on, and its chosen area's map loaded: a map that is
@@ -1127,10 +1155,26 @@ namespace StarForge.UI
             else memoryStatus.text = setupSpectate ? "" : "It plays by your rules: it sees only what its units see, gives the orders you can, and has a limited number of actions a minute.";
         }
 
+        /// <summary>Both candidate areas of this engagement, the chosen one outlined (CPU pictures, cached by seed).</summary>
+        void RefreshAreaThumbs()
+        {
+            if (areaThumbs == null || !setupSeason || season == null) return;
+            for (int i = 0; i < 2; i++)
+            {
+                uint s = Season.AreaSeed(season.runSeed, season.engagement, i);
+                var pic = areaThumb[i];
+                pic.style.backgroundImage = Background.FromTexture2D(Season.AreaPreview(s));
+                var edge = new StyleColor(i == season.area ? new Color(0.45f, 0.75f, 1f) : new Color(0.12f, 0.14f, 0.18f));
+                pic.style.borderTopColor = pic.style.borderBottomColor = pic.style.borderLeftColor = pic.style.borderRightColor = edge;
+                areaCaption[i].text = $"{(i == 0 ? "FIRST" : "SECOND")}: {Season.Traits(s)}";
+            }
+        }
+
         void RefreshMap()
         {
             var map = MapInfo.Instance;
             if (map == null) return;
+            RefreshAreaThumbs();
             if (mapTex == null) mapTex = RenderMap(map, 512);
             if (mapTex != null) mapPreview.style.backgroundImage = Background.FromTexture2D(mapTex);
             float size = map.mapSize;
@@ -1151,7 +1195,7 @@ namespace StarForge.UI
             uint s = map.seed;
             mapName.text = $"VESPER · SECTOR {(char)('A' + s % 26)}{(char)('A' + s / 26 % 26)}-{s / 676 % 10000:0000}";
             mapStats.text = setupSeason
-                ? $"{Season.Traits(s)}  ·  {seams} ORE SEAMS  ·  BASES {Vector2.Distance(map.StartPos(0), map.StartPos(1)):0} M APART"
+                ? $"{Season.Traits(s)}  ·  BASES {Vector2.Distance(map.StartPos(0), map.StartPos(1)):0} M APART"
                 : $"{size:0} × {size:0} M  ·  {seams} ORE SEAMS  ·  BASES {Vector2.Distance(map.StartPos(0), map.StartPos(1)):0} M APART";
         }
 
