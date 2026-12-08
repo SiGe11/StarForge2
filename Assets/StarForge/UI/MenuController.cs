@@ -1210,6 +1210,10 @@ namespace StarForge.UI
                         // The engagement is on file as begun: left unfinished it counts as lost (Season.Load).
                         var d = Season.Load();
                         if (d.engagement == 0) { d.playerWing = MatchSettings.playerWing; d.acrossWing = MatchSettings.acrossWing; }
+                        // The veterans go onto the field (taken once by StartMatch); the file keeps none until the match's
+                        // end says who walked off it, so an engagement left unfinished carries no one on.
+                        Season.Pending = d.veterans;
+                        d.veterans = new SeasonVeteran[0];
                         d.inProgress = true;
                         Season.Save(d);
                         season = d;
@@ -1217,7 +1221,7 @@ namespace StarForge.UI
                         MatchSettings.difficulty = Season.GradeOf(d.engagement);   // read by StartMatch only
                     }
                     try { bootstrap.StartMatch(); }
-                    finally { MatchSettings.difficulty = keepGrade; }
+                    finally { MatchSettings.difficulty = keepGrade; Season.Pending = null; }
                     bootstrap.SetSpeed(GameSettings.Speeds[GameSettings.StartSpeed]);
                 }
                 finally
@@ -2074,14 +2078,20 @@ namespace StarForge.UI
             if (d.active && d.inProgress)
             {
                 d.inProgress = false;
+                // Who walks off this field goes on to the next (whatever the result: a defeat's survivors still serve).
+                var ledger = FindAnyObjectByType<HUDController>()?.Iron;
+                var vets = Season.Survivors(world, player != null ? player.team : 0,
+                    u => ledger != null ? (ledger.Names(u, world, out int painted), painted) : (null, -1));
                 Season.Record(d, result);
+                if (d.active) d.veterans = vets;
                 Season.Save(d);
             }
             season = d;
             ((Button)rematchNav.el).text = d.active ? "NEXT ENGAGEMENT" : "NEW SEASON";
             if (!d.active) return d.lastSummary;
             return $"Season: {d.engagement} of {Season.Engagements} engagements fought, {Season.Tally(d)}"
-                   + $" ({Season.BreakingDefeats - d.losses} more defeat{(Season.BreakingDefeats - d.losses == 1 ? "" : "s")} end it).";
+                   + $" ({Season.BreakingDefeats - d.losses} more defeat{(Season.BreakingDefeats - d.losses == 1 ? "" : "s")} end it)."
+                   + Season.GoingOn(d);
         }
 
         void SetViewField(bool view)

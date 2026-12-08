@@ -8,13 +8,21 @@
 //     the file aside, a season opened (its area's map loaded), engagement 1 deployed at Recruit on the season's
 //     wings, surrendered, the report's season line and NEXT ENGAGEMENT read, Rematch, and setup found again on
 //     engagement 2 with 1 lost on the next area's map; the file put back. Good: "0 failed".
+//   Carry (play, at the menu; polled, wrapped as Run): a season on file at engagement 2 with four caped veterans (and a
+//     fifth, a Mech, filtered out) deployed: both sides field the four at their ranks, full hull, caped, by their own base;
+//     supply counts them; the player's keep their irons' names (one painted over); 90 game-s at 4x with the Commanders on
+//     (the opposing staff's veterans read and how far they went); one of ours struck down, then surrender: the three
+//     standing are carried on with their names. Good: "0 failed".
+//   SaveFile also covers the veterans' sanitising and Survivors' filter in edit mode.
 //   Restore: puts the real file back if a run was cut short.
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
 using StarForge.AI;
+using StarForge.Sim;
 using StarForge.Game;
 using StarForge.UI;
 using StarForge.World;
@@ -24,6 +32,14 @@ namespace StarForge.EditorTools
     public static class SeasonTrials
     {
         static string Aside => Season.FilePath + ".trial-aside";
+
+        // 41 names with one empty at index 3: 40 kept, trimmed to the newest 32 (n9..n40); a paint mark at 30 is 29 after the empty, 21 after the trim.
+        static string[] Long()
+        {
+            var a = new string[41];
+            for (int i = 0; i < a.Length; i++) a[i] = i == 3 ? "" : "n" + (i < 3 ? i + 1 : i);
+            return a;
+        }
 
         static void PutAside()
         {
@@ -126,6 +142,39 @@ namespace StarForge.EditorTools
                 C(!keep.active && keep.served == 1 && keep.bestWins == 2 && keep.lastSummary.StartsWith("Season broken after 2"), "Abandon closes it as broken");
                 Season.Begin(keep, Wings.Blue, Wings.Red, 12u);
                 C(keep.active && keep.served == 1 && keep.engagement == 0, "a new run keeps the history");
+
+                var vd = new SeasonData();
+                Season.Begin(vd, Wings.Blue, Wings.Red, 14u);
+                Season.Record(vd, 1);
+                vd.veterans = new[]
+                {
+                    new SeasonVeteran { type = (int)UnitType.Trooper, rank = 2, kills = 6, names = new[] { "Odo", "Ilse" } },
+                    new SeasonVeteran { type = (int)UnitType.Mech, rank = 3, kills = 40, names = new[] { "Bram" } },
+                    new SeasonVeteran { type = (int)UnitType.Marksman, rank = 1, kills = 3 },
+                    new SeasonVeteran { type = (int)UnitType.Worker, rank = 2 },
+                    new SeasonVeteran { type = 9999, rank = 2 },
+                    new SeasonVeteran { type = -1, rank = 2 },
+                    new SeasonVeteran { type = (int)UnitType.Count, rank = 3 },
+                    new SeasonVeteran { type = (int)UnitType.Gunner, rank = 3, kills = -4, names = new[] { "Wend", "", "Tam" }, paintedAt = 9 },
+                    new SeasonVeteran { type = (int)UnitType.Rocketeer, rank = 2, names = Long(), paintedAt = 30 },
+                };
+                Season.Save(vd);
+                var vr = Season.Load();
+                C(vr.active && vr.veterans[0].type == (int)UnitType.Trooper && vr.veterans[0].names.Length == 2
+                  && vr.veterans[1].kills == 0 && vr.veterans[1].names.Length == 2 && vr.veterans[1].paintedAt == -1
+                  && vr.veterans.Length == 3 && vr.veterans[2].names.Length == 32 && vr.veterans[2].names[0] == "n9" && vr.veterans[2].paintedAt == 21,
+                  $"veterans filtered on load: {vr.veterans.Length} of 9 kept (a Mech, a rank-1, a Digger, three bad types out; names and paint mended, 41 names trimmed to 32 with the paint mark moved 30 -> 21)");
+                // Deployed and left unfinished: the file holds none, so nobody is carried on from a field nobody walked off.
+                var un = new SeasonData();
+                Season.Begin(un, Wings.Blue, Wings.Red, 15u);
+                un.veterans = new[] { new SeasonVeteran { type = (int)UnitType.Trooper, rank = 2, names = new[] { "Odo" } } };
+                Season.Pending = un.veterans; un.veterans = new SeasonVeteran[0]; un.inProgress = true;   // as Deploy does
+                Season.Save(un);
+                Season.Pending = null;
+                var unr = Season.Load();
+                C(unr.losses == 1 && unr.veterans.Length == 0, "an engagement left unfinished: lost, and nobody carried on");
+                Season.Record(vr, 0); Season.Record(vr, 0); Season.Record(vr, 0);
+                C(!vr.active && vr.veterans.Length == 0, "a closed run carries no one");
             }
             finally { Restore(); }
             sb.Insert(0, $"{failed} failed\n");
@@ -265,6 +314,199 @@ namespace StarForge.EditorTools
                 }
             }
             return Finish("bad step");
+        }
+
+        // ---------------------------------------------------------------- carried veterans
+        static int cstep = -1;
+        static float cstepAt;
+        static readonly UnitType[] CarryTypes = { UnitType.Marksman, UnitType.Scorcher, UnitType.Trooper, UnitType.Gunner };
+        static readonly int[] CarryRanks = { 3, 3, 2, 2 };
+        static readonly Dictionary<int, Vector2> carrySpawn = new Dictionary<int, Vector2>();
+        static int struckId = -1;
+
+        static bool troopersOnly;
+        static float staffFurthest;
+        static UnitType CarryType(int i) => troopersOnly ? UnitType.Trooper : CarryTypes[i];
+
+        static SeasonVeteran[] CarryRoster() => new[]
+        {
+            new SeasonVeteran { type = (int)CarryType(0), rank = 3, kills = 12, names = new[] { "Odo", "Maren", "Ilse" } },
+            new SeasonVeteran { type = (int)CarryType(1), rank = 3, kills = 10, names = new[] { "Hob", "Vesna", "Tilde", "Wend" }, paintedAt = 2 },
+            new SeasonVeteran { type = (int)CarryType(2), rank = 2, kills = 6, names = new[] { "Kerra", "Joss" } },
+            new SeasonVeteran { type = (int)CarryType(3), rank = 2, kills = 5, names = new[] { "Perrin", "Edda" } },
+            new SeasonVeteran { type = (int)UnitType.Mech, rank = 3, kills = 30, names = new[] { "Bram" } },   // filtered out
+        };
+
+        static List<Unit> Carried(GameWorld w, int team)
+        {
+            var list = new List<Unit>();
+            foreach (var u in w.units) if (u != null && u.team == team && u.carriedCape) list.Add(u);
+            return list;
+        }
+
+        static void CNext() { cstep++; cstepAt = Time.realtimeSinceStartup; }
+
+        /// <summary>Carry with four Troopers (the Commander's Trooper-count rules: scouting, a Trooper rush): polled the same way.</summary>
+        public static string CarryTroopers()
+        {
+            if (cstep < 0) troopersOnly = true;
+            return Carry(true);
+        }
+
+        public static string Carry() => Carry(false);
+
+        static string Carry(bool keepVariant)
+        {
+            if (!keepVariant && cstep < 0) troopersOnly = false;
+            if (!Application.isPlaying) return "play mode needed";
+            var m = Object.FindFirstObjectByType<MenuController>();
+            var boot = GameBootstrap.Instance;
+            if (cstep < 0)
+            {
+                if (m == null || boot == null || boot.State != MatchState.Menu) return "waiting for the menu";
+                log.Clear(); fails = 0; carrySpawn.Clear(); struckId = -1; staffFurthest = 0f;
+                log.AppendLine(troopersOnly ? "     roster: four Troopers" : "     roster: Marksman, Scorcher, Trooper, Gunner");
+                PutAside();
+                var d = new SeasonData();
+                Season.Begin(d, Wings.Blue, Wings.Red, 424242u);
+                Season.Record(d, 1);
+                d.veterans = CarryRoster();
+                Season.Save(d);
+                Call(m, "DismissSplash");
+                Call(m, "OpenSeason");
+                CNext();
+                return "running: opening the season at engagement 2";
+            }
+            if (Time.realtimeSinceStartup - cstepAt > 120f) return CFinish($"step {cstep} timed out");
+            if (m == null || boot == null || Field<bool>(m, "deploying")) return $"running: step {cstep} (reload)";
+            var w = boot.world;
+            switch (cstep)
+            {
+                case 0:
+                {
+                    var d = Season.Load(false);
+                    uint want = Season.AreaSeed(d.runSeed, d.engagement, d.area);
+                    if (!Field<bool>(m, "setupSeason") || MapInfo.Instance == null || MapInfo.Instance.seed != want || boot.State != MatchState.Menu)
+                        return "running: waiting for season setup";
+                    C(d.engagement == 1 && d.veterans.Length == 4, $"engagement 2 on file with {d.veterans.Length} veterans (the Mech filtered out)");
+                    Wings.TrialTakesChoice = true;
+                    Call(m, "Deploy");
+                    CNext();
+                    return "running: deploying";
+                }
+                case 1:
+                {
+                    if (boot.State != MatchState.Playing || boot.AI == null || w == null || w.time < 1f) return "running: waiting for the match";
+                    C(Season.Pending == null, "the hand-over taken once");
+                    var hud = Object.FindAnyObjectByType<HUDController>();
+                    var roster = CarryRoster();
+                    for (int t = 0; t < 2; t++)
+                    {
+                        var list = Carried(w, t);
+                        var home = w.Map.StartPos(t);
+                        int typeOk = 0, rankOk = 0, hpOk = 0, nearOk = 0, caped = 0;
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            var u = list[i];
+                            carrySpawn[u.id] = u.pos;
+                            if (i < 4 && u.Type == CarryType(i)) typeOk++;
+                            if (i < 4 && u.rank == CarryRanks[i] && u.kills == roster[i].kills) rankOk++;
+                            if (Mathf.Abs(u.hp - u.MaxHp) < 0.01f && u.MaxHp > u.def.hp) hpOk++;
+                            if (Vector2.Distance(u.pos, home) < 25f) nearOk++;
+                            var view = u.GetComponent<UnitView>();
+                            var cape = view != null ? typeof(UnitView).GetField("cape", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view) : null;
+                            if (cape != null && !cape.Equals(null)) caped++;
+                        }
+                        C(list.Count == 4 && typeOk == 4 && rankOk == 4 && hpOk == 4 && nearOk == 4,
+                          $"team {t}: {list.Count} carried, types {typeOk}/4, ranks and kills {rankOk}/4, full hull {hpOk}/4, within 25 m of home {nearOk}/4");
+                        C(caped == 4, $"team {t}: {caped}/4 caped");
+                        int cost = 0;
+                        foreach (var u in w.units) if (u != null && u.team == t && !u.dying && !u.deserted && !u.wounded) cost += u.def.supplyCost;
+                        // supplyUsed also counts what is queued (the AI's first Digger may be): at least the units standing.
+                        int vetCost = 0;
+                        for (int i = 0; i < 4; i++) vetCost += Defs.Get(CarryType(i)).supplyCost;
+                        C(w.factions[t].supplyUsed >= cost && cost < w.SupplyCap(t) && w.SupplyCap(t) == 10 + vetCost,
+                          $"team {t}: supply {w.factions[t].supplyUsed} used (standing {cost}) of {w.SupplyCap(t)} (the Foundry's 10 + the veterans' {vetCost}): room to train");
+                        if (t == 0 && hud != null)
+                        {
+                            int named = 0;
+                            var lines = new List<string>();
+                            for (int i = 0; i < list.Count && i < 4; i++)
+                            {
+                                string line = hud.Iron.Line(list[i], w) ?? "";
+                                var names = roster[i].names;
+                                bool ok = line.StartsWith(names[names.Length - 1]) && line.Contains(names[names.Length - 2]);
+                                if (i == 1) ok &= line.Contains("painted-over iron: 2 names");
+                                if (ok) named++;
+                                lines.Add(line);
+                            }
+                            C(named == 4, $"irons kept {named}/4: " + string.Join(" | ", lines));
+                        }
+                        else if (t == 0) C(false, "no HUD to read the irons");
+                    }
+                    boot.SetSpeed(4f);
+                    CNext();
+                    return "running: 90 game-s with the Commanders on";
+                }
+                case 2:
+                {
+                    if (boot.State != MatchState.Playing) return CFinish($"the match ended early ({boot.State})");
+                    foreach (var u in Carried(w, 1)) staffFurthest = Mathf.Max(staffFurthest, Vector2.Distance(u.pos, w.Map.StartPos(1)));
+                    if (w.time < 90f) return $"running: {w.time:0} game-s";
+                    boot.SetSpeed(1f);
+                    var ai = Carried(w, 1);
+                    float moved = 0f;
+                    var orders = new List<string>();
+                    foreach (var u in ai)
+                    {
+                        if (carrySpawn.TryGetValue(u.id, out var p)) moved = Mathf.Max(moved, Vector2.Distance(p, u.pos));
+                        orders.Add($"{u.Type} {u.order} {Vector2.Distance(u.pos, w.Map.StartPos(1)):0} m from home");
+                    }
+                    log.AppendLine($"     the staff's veterans at 90 s: {ai.Count} up, furthest moved {moved:0} m, furthest from home over the 90 s {staffFurthest:0} m"
+                                   + $" (bases {Vector2.Distance(w.Map.StartPos(0), w.Map.StartPos(1)):0} m apart); " + string.Join(", ", orders));
+                    var mine = Carried(w, 0);
+                    C(mine.Count == 4, $"ours all up at 90 s ({mine.Count})");
+                    if (mine.Count == 4)
+                    {
+                        struckId = mine[3].id;   // struck down (the world's own path): not carried on
+                        typeof(GameWorld).GetMethod("StrikeDown", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(w, new object[] { mine[3], 150f, 5f, null });
+                        C(mine[3].wounded, "the Gunner struck down");
+                    }
+                    boot.Surrender();
+                    CNext();
+                    return "running: surrendered";
+                }
+                case 3:
+                {
+                    if (boot.State != MatchState.Ended) return "running: waiting for the report";
+                    var d = Season.Load(false);
+                    var roster = CarryRoster();
+                    int kept = 0;
+                    var got = new List<string>();
+                    foreach (var v in d.veterans)
+                    {
+                        got.Add($"{(UnitType)v.type} r{v.rank} k{v.kills} [{string.Join(",", v.names)}] p{v.paintedAt}");
+                        for (int i = 0; i < 3; i++)
+                            if (v.type == roster[i].type && v.rank == roster[i].rank && v.kills >= roster[i].kills
+                                && string.Join(",", v.names) == string.Join(",", roster[i].names) && v.paintedAt == roster[i].paintedAt) kept++;
+                    }
+                    C(d.active && d.engagement == 2 && d.veterans.Length == 3 && kept == 3,
+                      $"carried on: {d.veterans.Length} (the struck-down Gunner left out), as they came {kept}/3: " + string.Join("; ", got));
+                    var root = m.GetComponent<UIDocument>().rootVisualElement;
+                    string rec = root.Q<Label>("endRecord")?.text ?? "";
+                    int at = rec.IndexOf("Going on with you:");
+                    string going = at >= 0 ? rec.Substring(at) : "";
+                    C(going.Contains("Ilse") && going.Contains("Wend") && going.Contains("Joss") && !going.Contains("Edda"), $"report: '{going}'");
+                    return CFinish(null);
+                }
+            }
+            return CFinish("bad step");
+        }
+
+        static string CFinish(string why)
+        {
+            cstep = -1;
+            return Finish(why);
         }
 
         static string Finish(string why)

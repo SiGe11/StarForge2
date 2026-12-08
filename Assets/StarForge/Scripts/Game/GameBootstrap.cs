@@ -154,6 +154,9 @@ namespace StarForge.Game
                 }
             }
 
+            // A season's carried veterans, both sides alike (Game/Season; null outside a season engagement).
+            Season.SpawnCarried(world);
+
             gpu = InfluenceComputeBackend.TryCreate();
             AI = new Commander();
             AI.Init(world, 1, seed, MatchSettings.difficulty, MatchSettings.aiMemory, gpu);

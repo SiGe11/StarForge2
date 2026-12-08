@@ -7,14 +7,28 @@
 // Menu side: UI/MenuController (Operation setup in season mode). Nothing here touches a match: the grade reaches the
 // AI through MatchSettings.difficulty for the length of StartMatch only, the area through MatchSettings.mapSeed.
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using StarForge.AI;
+using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
 
 namespace StarForge.Game
 {
+    /// <summary>A caped veteran carried from one engagement to the next (the user's card, 2026-12-08: the opposing staff
+    /// fields as many, at the same ranks).</summary>
+    [Serializable]
+    public sealed class SeasonVeteran
+    {
+        public int type;              // UnitType
+        public int rank;              // 2 or 3
+        public int kills;
+        public string[] names = new string[0];   // the iron's names, oldest first, his own last
+        public int paintedAt = -1;    // where the iron was painted over, -1 if never
+    }
+
     [Serializable]
     public sealed class SeasonData
     {
@@ -27,6 +41,7 @@ namespace StarForge.Game
         public string results = "";   // one letter an engagement fought: W, L, D
         public bool inProgress;       // deployed, not yet ended
         public int area;              // the area chosen for the next engagement (0 or 1)
+        public SeasonVeteran[] veterans = new SeasonVeteran[0];   // carried into the next engagement
         // kept across runs (the service record's tile)
         public int served;            // runs finished, whole or broken
         public int bestWins;
@@ -35,7 +50,7 @@ namespace StarForge.Game
 
     public static class Season
     {
-        public const int Engagements = 9, BreakingDefeats = 3, Areas = 2;
+        public const int Engagements = 9, BreakingDefeats = 3, Areas = 2, MaxVeterans = 4;
         public enum Sky { Day, Night, Quenching }
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, "starforge_season.json");
@@ -47,8 +62,22 @@ namespace StarForge.Game
         /// <summary>Set by Load when it counted an unfinished engagement lost (the menu tells the player once).</summary>
         public static bool Settled;
 
+        /// <summary>The veterans the next StartMatch places (set by the menu's Deploy, taken once by SpawnCarried, cleared
+        /// after StartMatch either way): null in every other match, so Skirmish, evaluation, benchmark and trials are untouched.</summary>
+        public static SeasonVeteran[] Pending;
+
+        // The carried irons of the match running, by unit id, for UI/IronLedger (presentation only).
+        static readonly Dictionary<int, SeasonVeteran> carriedIrons = new Dictionary<int, SeasonVeteran>();
+        static uint carriedSeed;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => InMatch = Settled = false;
+        static void ResetStatics()
+        {
+            InMatch = Settled = false;
+            Pending = null;
+            carriedIrons.Clear();
+            carriedSeed = 0u;
+        }
 
         // ---------------------------------------------------------------- rules
         /// <summary>Recruit for engagements 1-3, Veteran 4-6, Commander 7-9 (index 0-based).</summary>
@@ -57,6 +86,14 @@ namespace StarForge.Game
 
         /// <summary>The calendar: night on the 3rd and 6th, the Night of the Quenching on the 7th, the rest by day.</summary>
         public static Sky SkyOf(int engagement) => engagement == 2 || engagement == 5 ? Sky.Night : engagement == 6 ? Sky.Quenching : Sky.Day;
+
+        /// <summary>Wears a cape, so may be carried: infantry at rank 2 or 3.</summary>
+        public static bool Carriable(UnitType type, int rank)
+        {
+            if (rank < 2 || rank > 3 || (int)type < 0 || type >= UnitType.Count) return false;   // None and Count are declared values too
+            var def = Defs.Get(type);
+            return def != null && InfantryCape.Eligible(def);
+        }
 
         public static bool Over(SeasonData d) => d != null && (d.losses >= BreakingDefeats || d.engagement >= Engagements);
         public static bool Broken(SeasonData d) => d != null && d.losses >= BreakingDefeats;
@@ -117,6 +154,7 @@ namespace StarForge.Game
         {
             d.results ??= "";
             d.lastSummary ??= "";
+            d.veterans = SaneVeterans(d.veterans);
             if (d.version != 1) return false;
             if (!d.active) return d.served >= 0 && d.bestWins >= 0 && d.bestWins <= Engagements;
             if (Over(d)) return false;   // Record closes a finished run: an open one past its end is not ours
@@ -124,6 +162,34 @@ namespace StarForge.Game
                 && d.wins + d.losses + d.draws == d.engagement && d.results.Length == d.engagement
                 && Wings.Valid(d.playerWing, d.acrossWing) && (d.area == 0 || d.area == 1) && d.runSeed != 0u
                 && d.served >= 0 && d.bestWins >= 0 && d.bestWins <= Engagements;
+        }
+
+        // A hand-edited or old file's veterans are filtered, never trusted: carriable types and ranks, four at most, names kept.
+        static SeasonVeteran[] SaneVeterans(SeasonVeteran[] vets)
+        {
+            var keep = new List<SeasonVeteran>(MaxVeterans);
+            if (vets != null)
+                foreach (var v in vets)
+                {
+                    if (v == null || !Carriable((UnitType)v.type, v.rank) || keep.Count >= MaxVeterans) continue;
+                    v.kills = Mathf.Max(0, v.kills);
+                    // Names kept oldest first, the newest 32 at most; the painted-over mark counts from the oldest kept.
+                    var src = v.names ?? new string[0];
+                    if (v.paintedAt < -1 || v.paintedAt > src.Length) v.paintedAt = -1;
+                    var kept = new List<string>(src.Length);
+                    int painted = v.paintedAt;
+                    for (int k = 0; k < src.Length; k++)
+                    {
+                        if (!string.IsNullOrEmpty(src[k])) kept.Add(src[k]);
+                        else if (v.paintedAt >= 0 && k < v.paintedAt) painted--;
+                    }
+                    int drop = Mathf.Max(0, kept.Count - 32);
+                    if (drop > 0) kept.RemoveRange(0, drop);
+                    v.names = kept.ToArray();
+                    v.paintedAt = v.paintedAt < 0 ? -1 : Mathf.Max(0, painted - drop);
+                    keep.Add(v);
+                }
+            return keep.ToArray();
         }
 
         public static void Save(SeasonData d)
@@ -149,6 +215,7 @@ namespace StarForge.Game
             d.acrossWing = acrossWing;
             d.engagement = d.wins = d.losses = d.draws = d.area = 0;
             d.results = "";
+            d.veterans = new SeasonVeteran[0];
             d.inProgress = false;
         }
 
@@ -177,6 +244,96 @@ namespace StarForge.Game
             d.bestWins = Mathf.Max(d.bestWins, d.wins);
             d.lastSummary = Summary(d, broken);
             d.active = d.inProgress = false;
+            d.veterans = new SeasonVeteran[0];
+        }
+
+        // ---------------------------------------------------------------- carried veterans
+        /// <summary>Places the veterans Deploy handed over (Pending, taken once), the same for both sides: the player's with
+        /// their irons, the opposing staff's as many of the same types at the same ranks; each side's supply cap rises by their cost. Called by GameBootstrap.StartMatch
+        /// after the bases and before the Commanders, so they read the army from the start. Every spawn passes its yaw, so the
+        /// match's stream is drawn as without them up to here.</summary>
+        public static void SpawnCarried(GameWorld world)
+        {
+            var vets = Pending;
+            Pending = null;
+            carriedIrons.Clear();
+            carriedSeed = world.Map != null ? world.Map.seed : 0u;
+            if (vets == null || vets.Length == 0 || !InMatch) return;
+            int n = Mathf.Min(vets.Length, MaxVeterans);
+            for (int t = 0; t < 2; t++)
+            {
+                Vector2 home = world.Map.StartPos(t), toward = world.Map.StartPos(1 - t) - home;
+                float face = Mathf.Atan2(toward.y, toward.x);
+                for (int i = 0; i < n; i++)
+                {
+                    var v = vets[i];
+                    if (v == null || !Carriable((UnitType)v.type, v.rank)) continue;
+                    // A fan 14 m out towards the enemy, clear of the Diggers' 8 m ring.
+                    float a = face + (i - (n - 1) * 0.5f) * 0.45f;
+                    Vector2 p = world.NearestReachable(home, home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 14f);   // never a pocket
+                    var u = world.Spawn((UnitType)v.type, t, p, true, t == 0 ? 0f : Mathf.PI);
+                    u.kills = v.kills;
+                    u.rank = v.rank;
+                    u.hp = u.MaxHp;
+                    u.carriedCape = true;
+                    // They come with their own quarters: the cap rises by what they cost, or 5 Diggers and four veterans
+                    // overran the Foundry's 10 and nothing could be trained until a Bunkhouse stood. Both sides alike.
+                    world.factions[t].supplyCap += u.def.supplyCost;
+                    if (t == 0 && v.names != null && v.names.Length > 0) carriedIrons[u.id] = v;
+                }
+            }
+        }
+
+        /// <summary>" Going on with you: Ilse, Wend." for the after-action line: the carried veterans by their own names.</summary>
+        public static string GoingOn(SeasonData d)
+        {
+            if (d?.veterans == null || d.veterans.Length == 0) return "";
+            var names = new List<string>(d.veterans.Length);
+            foreach (var v in d.veterans) names.Add(v.names != null && v.names.Length > 0 ? v.names[^1] : Defs.Get((UnitType)v.type).displayName);
+            return " Going on with you: " + string.Join(", ", names) + ".";
+        }
+
+        /// <summary>The iron a carried veteran brought (UI/IronLedger): his names and where it was painted over.</summary>
+        public static bool CarriedIron(uint mapSeed, int unitId, out string[] names, out int paintedAt)
+        {
+            names = null;
+            paintedAt = -1;
+            if (mapSeed != carriedSeed || !carriedIrons.TryGetValue(unitId, out var v)) return false;
+            names = v.names;
+            paintedAt = v.paintedAt;
+            return names != null && names.Length > 0;
+        }
+
+        /// <summary>Who of <paramref name="team"/> walks off the field to the next engagement: caped infantry at rank 2+, up
+        /// and loyal (not wounded, not deserted), the four best by rank, then kills. <paramref name="ironOf"/> gives a
+        /// soldier's names (the HUD's IronLedger), or null for none.</summary>
+        public static SeasonVeteran[] Survivors(GameWorld world, int team, Func<Unit, (string[] names, int paintedAt)> ironOf)
+        {
+            var found = new List<Unit>();
+            foreach (var u in world.units)
+            {
+                if (u == null || u.team != team || u.dying || u.hp <= 0f || u.deserted || u.wounded) continue;
+                if (!Carriable(u.Type, u.rank) || !WearsCape(u)) continue;
+                found.Add(u);
+            }
+            found.Sort((a, b) => a.rank != b.rank ? b.rank.CompareTo(a.rank) : a.kills != b.kills ? b.kills.CompareTo(a.kills) : a.id.CompareTo(b.id));
+            int n = Mathf.Min(found.Count, MaxVeterans);
+            var vets = new SeasonVeteran[n];
+            for (int i = 0; i < n; i++)
+            {
+                var u = found[i];
+                (string[] names, int paintedAt) iron = ironOf != null ? ironOf(u) : (new string[0], -1);
+                vets[i] = new SeasonVeteran { type = (int)u.Type, rank = u.rank, kills = u.kills, names = iron.names ?? new string[0], paintedAt = iron.paintedAt };
+            }
+            return vets;
+        }
+
+        // The cape the view gave him: carried in with one, or earned at a promotion (UnitView's rule, a hash of id and rank).
+        static bool WearsCape(Unit u)
+        {
+            if (u.carriedCape || InfantryCape.All) return true;
+            for (int r = 2; r <= u.rank; r++) if (InfantryCape.Earned(u.id, r)) return true;
+            return false;
         }
 
         /// <summary>The run told in a line (the after-action report, the record).</summary>

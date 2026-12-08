@@ -432,7 +432,7 @@ namespace StarForge.World
                 if (unit.rank > seenRank)
                 {
                     for (int r = Mathf.Max(seenRank + 1, 2); r <= unit.rank && cape == null; r++)
-                        if (InfantryCape.Earned(unit.id, r)) cape = InfantryCape.Make(body, rig != null ? rig.CapeAnchor : null, capeBackZ, unit.team, unit.rank, unit.id);
+                        if (unit.carriedCape || InfantryCape.Earned(unit.id, r)) cape = InfantryCape.Make(body, rig != null ? rig.CapeAnchor : null, capeBackZ, unit.team, unit.rank, unit.id);
                     if (cape != null) cape.SetRank(unit.rank);
                     seenRank = unit.rank;
                 }

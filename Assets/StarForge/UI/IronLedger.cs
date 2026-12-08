@@ -118,6 +118,17 @@ namespace StarForge.UI
         Iron Wear(int id, int team)
         {
             if (worn.TryGetValue(id, out var iron)) return iron;
+            // A veteran a season carried in keeps the iron he wore (Game/Season.SpawnCarried), names and all.
+            if (StarForge.Game.Season.CarriedIron(seed, id, out var carried, out int carriedPainted))
+            {
+                iron = new Iron();
+                iron.names.AddRange(carried);
+                iron.painted = carriedPainted >= 0;
+                iron.paintedAt = iron.painted ? carriedPainted : 0;
+                Issued++;
+                worn[id] = iron;
+                return iron;
+            }
             var waiting = store[team];
             for (int i = 0; i < waiting.Count; i++)
                 if (waiting[i].freeAfter < id)
@@ -140,6 +151,18 @@ namespace StarForge.UI
             iron.names.Add(Given[Hash(seed ^ 0x9E3779B9u, (uint)id) % (uint)Given.Length]);
             worn[id] = iron;
             return iron;
+        }
+
+        /// <summary>The names in a soldier's iron, oldest first, his own last, and where it was painted over (-1 if never):
+        /// what a season keeps of a veteran it carries on (Game/Season).</summary>
+        public string[] Names(Unit u, GameWorld w, out int paintedAt)
+        {
+            paintedAt = -1;
+            if (!Wears(u)) return new string[0];
+            Sync(w);
+            var iron = Wear(u.id, u.team);
+            if (iron.painted) paintedAt = iron.paintedAt;
+            return iron.names.ToArray();
         }
 
         void Fallen(Unit u, GameWorld w)

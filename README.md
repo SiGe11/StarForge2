@@ -183,8 +183,11 @@ does the mouse.
   it, with a line in the after-action report and the seasons served on the Service record. A season
   is saved between engagements (one at a time, **Abandon** on its setup page), an engagement left
   unfinished (the main menu, quitting) counts as lost, Restart is not offered, and the cheat does not
-  work in it. Each engagement also counts on the Service record and in the opponent's memory like any
-  other deployed match.
+  work in it. **Veterans go on with you**: up to four of your caped soldiers (rank 2 and above) who
+  walk off a field, wounded and deserters aside, stand at your base at the next engagement at their
+  rank, with their cape and the names in their iron, and the opposing staff fields as many of the same
+  kind at the same ranks. Each engagement also counts on the Service record and in the opponent's
+  memory like any other deployed match.
 - **Field manual**: every unit and structure from the game's own data (cost, what trains it,
   what it needs, hit points, damage a second, range, speed, sight), how the opponent thinks,
   the keys, the **Chronicle**: the world in twenty-three short entries, six of them with a

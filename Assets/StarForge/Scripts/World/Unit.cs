@@ -52,6 +52,9 @@ namespace StarForge.World
         /// waits at that ore, not where it is. Dropped once there is a Foundry to bring it to.</summary>
         [System.NonSerialized] public bool waitAtOre;
         [System.NonSerialized] public int carrying, kills, rank;
+        /// <summary>A veteran carried into this match by a season (Game/Season.SpawnCarried): placed at his rank with his
+        /// cape (the view's promotion path reads it; nothing in the rules does).</summary>
+        [System.NonSerialized] public bool carriedCape;
         /// <summary>Splash shots in a row, fired from about the same place, that burst on
         /// the ground without catching what they were aimed at -- into a rise between
         /// the two, or where a moving target used to be. The shooter knows this about
