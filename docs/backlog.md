@@ -35,15 +35,15 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 
 | # | Feature | Area | Status | Model · effort · ultracode |
 |---|---|---|---|---|
-| 1 | Drones (three kinds) | Units | open | Opus 5.5 · high · no |
+| 1 | Drones (three kinds) | Units | done (already in the game, per the author 2026-12-08) | Opus 5.5 · high · no |
 | 2 | Heavy bomber | Units | open | Opus 5.5 · high · no |
 | 3 | Light tank | Units | open | Opus 5.5 · high · no |
 | 4 | Engineer: repairs vehicles and structures | Units | open | Opus 5.5 · high · no |
 | 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.5 · xhigh · no |
 | 6 | Hover units cross deep water | Units / World | open | Opus 5.5 · xhigh · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.5 · high · no |
-| 8 | Mech-Hunter Programme needs a Mech Bay | Units | open | Sonnet 5.5 · medium · no |
-| 9 | Fit your own Mech before the match | Mech | open (design question) | Opus 5.5 · high · no |
+| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory | Units | open | Sonnet 5.5 · medium · no |
+| 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.5 · max (design), high (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.5 · high · no |
 | 11 | Matches without Mechs | Mech | open | Opus 5.5 · high · no |
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.5 · high · no |
@@ -52,7 +52,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.5 · high · no |
 | 16 | Missed rounds mark the ground | Look | open (check first) | Sonnet 5.5 · high · no |
 | 17 | Better air dogfights | Combat | open | Opus 5.5 · high · no |
-| 18 | Fire starts less often, spreads the same | World | open | Sonnet 5.5 · medium · no |
+| 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
 | 19 | Burning buildings look better | Look | open | Opus 5.5 · high · no |
 | 20 | Explosion debris falls with weight | Look | open | Sonnet 5.5 · high · no |
 | 21 | Field hospital does not block paths | World | open | Opus 5.5 · high · no |
@@ -62,7 +62,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 25 | Better death animations | Look | open | Opus 5.5 · high · no |
 | 26 | Layered soldier animation (aim over legs) | Look | open | Opus 5.5 · high · no |
 | 27 | Better-looking trees | Look | open | Opus 5.5 · high · no |
-| 28 | Take direct control of a unit (TPS/FPS) | Modes | open | Opus 5.5 · max (design), xhigh (build) · no |
+| 28 | Third-person cinematic view (beta) | Modes | open | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | open | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | open | Opus 5.5 · high · no |
 | 31 | Campaign (26 levels) | Modes | open | Opus 5.5 · max (design), high (levels) · no |
@@ -88,6 +88,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 ## Units
 
 ### 1. Drones (three kinds)
+**Done:** the author says the game already has this (2026-12-08); no unit is called a drone, so
+it is probably the guild's three workers, the Prospector being the one that fights back.
 From notes: "three kinds of drone (one auto-attacks)".
 Three small unmanned machines, e.g. a scout drone (sight, no gun), a support drone (spots for
 artillery or marks targets) and an attack drone that engages on its own without orders.
@@ -137,25 +139,30 @@ round him, friend and foe, and lights the grass. Makes standing next to a Scorch
 in with 22).
 Model: Opus 5.5 high (World rules, friendly fire, wounds).
 
-### 8. Mech-Hunter Programme needs a Mech Bay
+### 8. Mech-Hunter Programme needs a Mech Bay and an Armory
 From notes: "Mech-Hunter programme needs the Mech Bay".
-Today it needs an Armory (and the programme researched there). Add the side's own Mech Bay as
-a prerequisite (the order licenses the hunters). Update the field manual, the AI's tech wants,
+Today it needs an Armory (and the programme researched there). The author's call (2026-12-08):
+it needs **both** the side's own Mech Bay and an Armory (the order licenses the hunters). Decide
+what happens to the programme when the bay falls (the bay is never rebuilt): the safe default is
+that research already done stays. Update the field manual, the AI's tech wants,
 the unit asset and the README.
 Model: Sonnet 5.5 medium (a data rule and its mentions).
 
 ## Mech
 
-### 9. Fit your own Mech before the match
+### 9. Mech mode: fit your own Mech
+**The author's call (2026-12-08): a separate Mech mode**, not a change to skirmish, where the Mech
+stays an ally whose order picks its parts at the drop.
 From notes: "Mech can be put together on the start screen: weapons, body, drive, how many men
 crew it"; "Mech mode: choose the order, then hide the scene so you can customise the Mech".
 A fitting screen before the match: pick the knightly order, locomotion, frame, weapons and
 utility within the 100-point budget, the battlefield hidden behind it.
 **Conflicts to settle first**: today the Mech is an ally, not a unit, and its order picks the
 parts at the drop against what the enemy fields; the lore has one knight a Mech, so "how many
-men crew it" is a lore change (needs the author's OK). Possible answer: a separate "Mech mode"
-or a match setting (drawn vs fitted), not a change to skirmish.
-Model: Opus 5.5 high (UI plus MechDesign; balance check with the Mech duels).
+men crew it" is a lore change (needs the author's OK). Still to design: what the Mech mode is
+(who you play against, whether you command the Mech in it, how a match is won).
+Model: Opus 5.5 max for the mode's design, high for the build (UI plus MechDesign; balance check
+with the Mech duels).
 
 ### 10. Many more Mech parts
 From notes: "much more Mech parts".
@@ -213,6 +220,7 @@ breaking away hurt. Swift against Kestrel and Razorwing first.
 Model: Opus 5.5 high.
 
 ### 18. Fire starts less often, spreads the same
+**Done:** the author says the game already has this (2026-12-08).
 From notes: "fire should start less likely, like 40%, but same spread rate and possibilities".
 Cut the odds that a shot, burst or flame sets grass or a plant alight; leave the spread
 (`Vegetation.Spread`, vigour, wind) as it is. There is no single ignition percentage today
@@ -284,21 +292,22 @@ Model: Opus 5.5 high (assets, shaders, performance).
 
 ## Modes and content
 
-### 28. Take direct control of a unit (TPS/FPS)
-From notes: "You can assume control (not the Mech). Maybe a different game mode? Or once you
-assume, if you die you die? Can't jump from unit to unit? TPS/FPS? (Mech mode switch TPS/RTS/FPS)";
-later note: "TPS only as cinematic and beta (no graphics change, no fps cap)".
-Possess one soldier or vehicle and fight it from a third- or first-person camera.
-**The later note narrows it**: TPS only as a cinematic and beta feature, with no graphics change
-and no fps cap. Open questions: its own mode or inside skirmish; does your death end it or return
-you to the RTS view; may you jump from unit to unit. Note: an empty, stale worktree
+### 28. Third-person cinematic view (beta)
+From notes: "You can assume control (not the Mech)... TPS/FPS? (Mech mode switch TPS/RTS/FPS)";
+"TPS only cinematic and beta (no graphics change, no fps cap)".
+**The author's call (2026-12-08): only a third-person cinematic camera, not control.** The camera
+follows a chosen unit from behind (not the Mech); the unit keeps fighting by its own judgement and
+your orders as before; no first person, no taking over. It is marked beta or experimental in the
+game (a label on the setting or key). No graphics change and no fps cap in that view. Exit back to
+the RTS view at any time and when the unit dies. Note: an empty, stale worktree
 `.claude/worktrees/player-unit-switching-tps-fps-322d51` (at 855e7c2, no changes, no session found)
-was made for this once; the project's rule is no worktrees, so start in the main tree.
-Model: Opus 5.5 max for the design pass, xhigh for the build (camera, input, AI of the rest).
+was made for the older control idea; the project's rule is no worktrees, so start in the main tree.
+Model: Opus 5.5 high (camera, fog and input; no AI change).
 
 ### 29. Cutscene: walk a Trooper, drive a Mauler
 From notes: "one cutscene where you can walk with a Trooper and drive a Mauler (TPS), or a cutscene type".
-A short playable (or scripted) scene in third person. Builds on 28's camera and controls.
+A short playable (or scripted) scene in third person. 28 is a camera only, so walking and driving
+here need their own controls (or a scripted scene on 28's camera): settle which when it starts.
 Model: Opus 5.5 high.
 
 ### 30. Tutorial as the first mission
