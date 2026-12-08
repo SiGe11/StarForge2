@@ -1,0 +1,32 @@
+{
+ "name": "validation",
+ "cap": 720,
+ "seeds": [
+  1000,
+  1037
+ ],
+ "reference": "shipped",
+ "entrants": [
+  {
+   "name": "shipped",
+   "side": "ai:Standard:armour"
+  },
+  {
+   "name": "skimmer-air",
+   "side": "ai:SkimmerFirst:air"
+  },
+  {
+   "name": "handicapped",
+   "side": "ai:Standard:armour",
+   "doctrine": "Tools/league/handicapped.json"
+  },
+  {
+   "name": "Rusher",
+   "side": "scripted:Rusher"
+  },
+  {
+   "name": "Macro",
+   "side": "scripted:Macro"
+  }
+ ]
+}

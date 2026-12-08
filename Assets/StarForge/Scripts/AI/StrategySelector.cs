@@ -85,12 +85,19 @@ namespace StarForge.AI
             }
         }
 
-        public void Init(uint seed, float[] rememberedWeights = null, float trust = 0f)
+        public void Init(uint seed, float[] rememberedWeights = null, float trust = 0f, DoctrineVariant variant = null)
         {
             rng = new Rng(seed);
             System.Array.Clear(doctrine, 0, doctrine.Length);
 
-            if (VariedDoctrine) DoctrineVaried(); else DoctrineLegacy();
+            // Taken once a match: the static is an A/B switch set between matches; a league variant names its own base.
+            varied = variant != null ? variant.Varied : VariedDoctrine;
+            if (varied) DoctrineVaried(); else DoctrineLegacy();
+            // An evaluation-only variant (EvalOverrides, the league): its weights over the base; never saved (memory is off).
+            if (variant != null)
+                foreach (var v in variant.set)
+                    if (System.Enum.TryParse(v.plan, false, out Strategy st) && st != Strategy.Count && st.ToString() == v.plan && FeatureIndex(v.feature) >= 0)
+                        doctrine[(int)st, FeatureIndex(v.feature)] = v.value;
 
             // Blend in what previous matches against this player taught us. The
             // doctrine stays as a regulariser so a few odd games cannot wreck it.
@@ -122,6 +129,11 @@ namespace StarForge.AI
         /// runner, the benchmark and AgentInbox's play stop clear it). What it adds beyond its weights (FeintRun/FeintRest,
         /// LearnReach), its gates and why it is still off: Scripts/AI/CLAUDE.md, the plan bandit paragraph.</summary>
         public static bool VariedDoctrine;
+        bool varied;   // this match's: VariedDoctrine at Init, or a league variant's base
+
+        /// <summary>A feature's index by its name (a doctrine variant's JSON); -1 for none.</summary>
+        public static int FeatureIndex(string name) =>
+            System.Enum.TryParse(name, false, out F f) && f.ToString() == name ? (int)f : -1;
         /// <summary>With the varied doctrine a feint is one manoeuvre, not a plan to stay on: a Feint run ends after
         /// FeintRun s and Feint is barred for FeintRest s after it. Its attack starts no wave (no regroup, massing or
         /// Mech-away bookkeeping), and the bandit credits the plan in force with the AI's growing lead: in the varied
@@ -139,7 +151,7 @@ namespace StarForge.AI
         public const float LearnReach = 0.02f;
         readonly float[,] start = new float[S, NFEAT];
         /// <summary>Feint barred after a run (the varied doctrine only); AuditTrials' plan trace records it as not legal.</summary>
-        public bool Barred(Strategy st, float t) => VariedDoctrine && st == Strategy.Feint && t < feintBarredUntil;
+        public bool Barred(Strategy st, float t) => varied && st == Strategy.Feint && t < feintBarredUntil;
         /// <summary>The doctrine the memory file's learned weights belong to: bumped by hand whenever the DEFAULT
         /// doctrine's numbers change, and AIMemory drops saved weights of another version once. 0: the legacy doctrine
         /// (still the default); bump to 2 when <see cref="VariedDoctrine"/> becomes the default (1 was used 13:58-18:30 on
@@ -316,7 +328,7 @@ namespace StarForge.AI
             for (int i = 0; i < NFEAT; i++)
             {
                 float v = w[c, i] + lr * g * lastFeat[i];
-                if (VariedDoctrine) v = Mathf.Clamp(v, start[c, i] - LearnReach, start[c, i] + LearnReach);
+                if (varied) v = Mathf.Clamp(v, start[c, i] - LearnReach, start[c, i] + LearnReach);
                 if (!float.IsNaN(v) && !float.IsInfinity(v)) w[c, i] = Clamp(v, -4f, 4f);
             }
             runPayoff[c] += g;
@@ -328,7 +340,7 @@ namespace StarForge.AI
             Features(s, om, t, feat);
             timeIn[(int)cur] += dt;
             runTime[(int)cur] += dt;
-            if (VariedDoctrine && cur == Strategy.Feint && runTime[(int)cur] > FeintRun) feintBarredUntil = t + FeintRest;
+            if (varied && cur == Strategy.Feint && runTime[(int)cur] > FeintRun) feintBarredUntil = t + FeintRest;
             for (int i = 0; i < S; i++) if (i != (int)cur) fatigue[i] = Mathf.Max(0f, fatigue[i] - dt * 0.002f);
 
             // Online credit assignment for the plan we have been running.

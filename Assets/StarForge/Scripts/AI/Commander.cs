@@ -241,13 +241,16 @@ namespace StarForge.AI
 
             Perception.Init(world, t);
             Opponent.Init(memory.styleHistogram, trust * 0.5f);
-            Selector.Init(seed, memory.weights, trust);
+            var league = EvalOverrides.For(t);   // evaluation-only (the self-play league); null in every match
+            Selector.Init(seed, memory.weights, trust, league != null && !league.scripted ? league.doctrine : null);
             DrawPersonality(seed);
             // Only matches it learns from count as history: with memory off (the
             // benchmark, evaluations) every match starts from the seed alone.
             Selector.SetBias(Personality, learn ? memory.recentPlans : null, learn ? memory.recentWins : null);
             Influence.SetBackend(gpu);
             ConfigureDifficulty(difficulty);
+            // League only: a variant's handicap slows the APM budget's refill (the burst depth stays, so every order still fits).
+            if (league != null && !league.scripted && league.doctrine != null) Budget.regen *= league.doctrine.apmScale;
 
             main.Clear(); harass.Clear(); scouts.Clear(); prong.Clear(); reserve.Clear(); trooperRoll.Clear(); waveHigh = 0f; reissueWave = false; idleOrderAt = -1e9f; fallingBack = false; massedWave = false;
             barredSites.Clear(); fieldsTried.Clear(); explorer = null; missSince = -1f; clearedAt.Clear(); stuckUntil.Clear(); movedForMech.Clear(); mechGunAt = -1e9f; minedOut = false; minedOutCheckAt = 0f;
@@ -302,6 +305,20 @@ namespace StarForge.AI
             pe.armoryAt = r2.Range(180f, 330f);
             pe.researchTaste = r2.F01();
             pe.haulerTaste = r2.F01();
+            // The league sets opening and tech path instead of drawing them (every draw above still made, so the rest of
+            // the personality is the seed's as ever); the bay's FastExpand delay follows the opening it plays.
+            var league = EvalOverrides.For(team);
+            if (league != null && !league.scripted)
+            {
+                if (league.opening >= 0)
+                {
+                    float drawn = pe.opening == Opening.FastExpand ? 1.3f : 1f;
+                    pe.opening = (Opening)league.opening;
+                    pe.mechBayAt = pe.mechBayAt / drawn * (pe.opening == Opening.FastExpand ? 1.3f : 1f);
+                }
+                if (league.techPath >= 0) pe.techPath = league.techPath;
+                if (league.doctrine != null) pe.timing *= league.doctrine.timingScale;
+            }
             Dbg.personality = pe.Describe();
         }
 
@@ -850,18 +867,26 @@ namespace StarForge.AI
             int extraProd = F.ore > 550 ? 2 : (F.ore > 320 ? 1 : 0);
             int wantRax = Mathf.Min(5, plan.garrisons + extraProd);
             int wantFac = Mathf.Min(3, plan.workshops + (plan.workshops > 0 ? extraProd : 0));
-            if (issued < MaxPerPass && !saving && s.garrisons + s.pendingType[(int)UnitType.Garrison] < wantRax &&
-                F.ore >= Need(UnitType.Garrison) && s.pending < 2)
+            bool moreRax = s.garrisons + s.pendingType[(int)UnitType.Garrison] < wantRax;
+            if (issued < MaxPerPass && !saving && moreRax && F.ore >= Need(UnitType.Garrison) && s.pending < 2)
             {
                 var b = Builder();
-                if (b != null && PlaceNear(UnitType.Garrison, home, 12f, 28f, out var spot) && Raise(b, UnitType.Garrison, spot)) issued++;
+                bool hands = Budget.Can(3);   // read only, for the trace: Build pays 3
+                bool placed = b != null && PlaceNear(UnitType.Garrison, home, 12f, 28f, out var spot) && Raise(b, UnitType.Garrison, spot);
+                if (placed) issued++;
+                Held(0, placed ? ProdRaised : b == null ? ProdNoBuilder : !hands ? ProdBudget : ProdNoSpot);
             }
-            if (issued < MaxPerPass && !saving && s.garrisons >= 1 && s.workshops + s.pendingType[(int)UnitType.Workshop] < wantFac &&
-                F.ore >= Need(UnitType.Workshop) && s.pending < 2)
+            else if (moreRax) Held(0, ProdGate(issued >= MaxPerPass, saving, F.ore < Need(UnitType.Garrison), s.pending));
+            bool moreFac = s.garrisons >= 1 && s.workshops + s.pendingType[(int)UnitType.Workshop] < wantFac;
+            if (issued < MaxPerPass && !saving && moreFac && F.ore >= Need(UnitType.Workshop) && s.pending < 2)
             {
                 var b = Builder();
-                if (b != null && PlaceNear(UnitType.Workshop, home, 13f, 29f, out var spot) && Raise(b, UnitType.Workshop, spot)) issued++;
+                bool hands = Budget.Can(3);
+                bool placed = b != null && PlaceNear(UnitType.Workshop, home, 13f, 29f, out var spot) && Raise(b, UnitType.Workshop, spot);
+                if (placed) issued++;
+                Held(1, placed ? ProdRaised : b == null ? ProdNoBuilder : !hands ? ProdBudget : ProdNoSpot);
             }
+            else if (moreFac) Held(1, ProdGate(issued >= MaxPerPass, saving, F.ore < Need(UnitType.Workshop), s.pending));
 
             // 2a. A field hospital once it fields a company of soldiers (Commander.Wounds).
             if (issued < MaxPerPass && !saving && WantsHospital(s) && F.ore >= Need(UnitType.FieldHospital) && s.pending < 2)
@@ -2920,6 +2945,15 @@ namespace StarForge.AI
             return (Strategy)longest;
         }
         public bool PlanPaid(Strategy s) => Selector.paidIn[(int)s] > 0f;
+
+        /// <summary>Step 2's outcome on a pass that wanted another Garrison (row 0) or Workshop (row 1): measurement only
+        /// (Dbg.prodHeld, the league's trace: which gate holds production while ore piles up), nothing decides by it.</summary>
+        public const int ProdRaised = 0, ProdBusy = 1, ProdSaving = 2, ProdNoOre = 3, ProdPending = 4, ProdNoBuilder = 5, ProdNoSpot = 6, ProdBudget = 7, ProdKinds = 8;
+        /// "no spot" also counts a Build refused past the spot (the Diggers' ore reserve, CmdBuild); "APM budget" an empty budget.
+        public static readonly string[] ProdNames = { "raised", "pass full", "saving for a Foundry", "short of ore", "two sites pending", "no builder", "no spot", "APM budget" };
+        void Held(int row, int why) => Dbg.prodHeld[row * ProdKinds + why]++;
+        static int ProdGate(bool full, bool saving, bool noOre, int pending) =>
+            full ? ProdBusy : saving ? ProdSaving : noOre ? ProdNoOre : pending >= 2 ? ProdPending : ProdNoSpot;
 
         public float StyleShare(PlayerStrat p)
         {

@@ -303,6 +303,8 @@ namespace StarForge.AI
         public int diggersMoved, diggersCleared;
         /// <summary>Its own site plans it struck for want of a Digger to take them (Commander.StrikeStalePlans).</summary>
         public int plansStruck;
+        /// <summary>Step 2's outcome per pass that wanted another Garrison (0..6) or Workshop (7..13): Commander.Prod*.</summary>
+        public readonly int[] prodHeld = new int[2 * Commander.ProdKinds];
         /// <summary>Readings with their Mech by a structure within 25 m of home and an army past
         /// the plain gate but short of MechNeed: where the in-base rule and the gate differ.</summary>
         public int inBaseMechSplit;

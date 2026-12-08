@@ -19,7 +19,7 @@ using StarForge.World;
 namespace StarForge.Game
 {
     [DefaultExecutionOrder(-60)]
-    public sealed class AIEvalRunner : MonoBehaviour
+    public sealed partial class AIEvalRunner : MonoBehaviour
     {
         public const string PrefGames = "sf_eval_games";
         public const string PrefSeconds = "sf_eval_seconds";
@@ -75,6 +75,8 @@ namespace StarForge.Game
 
         static void ParseArgs(string[] args)
         {
+            // One self-play league game (AIEvalRunner.League.cs): its own flags, the same pin, isolation and quit.
+            if (System.Array.IndexOf(args, "-sfleague") >= 0) { ParseLeague(args); return; }
             int i = System.Array.IndexOf(args, "-sfeval");
             if (i < 0)
             {
@@ -331,11 +333,13 @@ namespace StarForge.Game
             World.Unit.LegacyBrace = HoldFogLegacy;
             Commander.LegacyReconFire = HoldFogLegacy;
             World.GameWorld.LegacyGuild = HoldGuildLegacy;   // Diggers answer to the guild; held off only for its A/B
+            EvalOverrides.Clear();   // the league's sides and doctrine variants: set only for a league game, below
             MatchSettings.skipMenu = true;
             MatchSettings.spectate = false;
             MatchSettings.aiMemory = false;          // every match starts from doctrine
             MatchSettings.difficulty = EvalDifficulty;
             MatchSettings.seed = 1000u + (uint)(game * 37);
+            if (league) LeagueSetup();
             MatchSettings.fixedSeed = true;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
@@ -354,15 +358,23 @@ namespace StarForge.Game
 
         void OnMatchStarted()
         {
-            opponent = new ScriptedOpponent(world, 0, (ScriptedOpponent.Kind)kind);
-            // Its own morale rolls per opponent: the five seeds alone gave every opponent the same.
-            world.ReseedCombat(MatchSettings.seed ^ ((uint)kind + 1u) * 0x9E3779B1u);
-            world.ReseedMorale(MatchSettings.seed ^ ((uint)kind + 1u) * 0x9E3779B1u);
-            world.ReseedWounds(MatchSettings.seed ^ ((uint)kind + 1u) * 0x2C1B3C6Du);
-            // And its Mechs' verdicts on deserters, for the same reason.
-            foreach (var b in boot.MechBrains) b?.ReseedPunish(MatchSettings.seed ^ ((uint)kind + 1u) * 0x85EBCA6Bu);
-            world.Ticked += OnTick;
-            world.Event += OnWorldEvent;
+            if (league)
+            {
+                LeagueStarted();
+                world.Ticked += OnLeagueTick;
+            }
+            else
+            {
+                opponent = new ScriptedOpponent(world, 0, (ScriptedOpponent.Kind)kind);
+                // Its own morale rolls per opponent: the five seeds alone gave every opponent the same.
+                world.ReseedCombat(MatchSettings.seed ^ ((uint)kind + 1u) * 0x9E3779B1u);
+                world.ReseedMorale(MatchSettings.seed ^ ((uint)kind + 1u) * 0x9E3779B1u);
+                world.ReseedWounds(MatchSettings.seed ^ ((uint)kind + 1u) * 0x2C1B3C6Du);
+                // And its Mechs' verdicts on deserters, for the same reason.
+                foreach (var b in boot.MechBrains) b?.ReseedPunish(MatchSettings.seed ^ ((uint)kind + 1u) * 0x85EBCA6Bu);
+                world.Ticked += OnTick;
+                world.Event += OnWorldEvent;
+            }
             trace.Append($"game vs {(ScriptedOpponent.Kind)kind} {game + 1} seed {MatchSettings.seed}\n");
             step = 0;
             seenNav = GameWorld.NavRebuildsStarted; seenNow = GameWorld.NavRebuildsNow;
@@ -865,6 +877,7 @@ namespace StarForge.Game
         static void RestoreUserSettings()
         {
             Unpin();
+            EvalOverrides.Clear();
             EvalDifficulty = AIDifficulty.Commander;   // a run at another level is asked for each time
             if (auditMask != 0) { auditMask = 0; SetAuditSwitches(0); }   // a held A/B ends with its run
             if (!userSaved) return;
@@ -1023,7 +1036,7 @@ namespace StarForge.Game
 
         void OnDestroy()
         {
-            if (world != null) world.Ticked -= OnTick;
+            if (world != null) { world.Ticked -= OnTick; world.Ticked -= OnLeagueTick; world.Event -= OnWorldEvent; }
             if (boot != null) boot.MatchStarted -= OnMatchStarted;
         }
     }

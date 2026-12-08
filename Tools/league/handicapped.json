@@ -1,0 +1,158 @@
+{
+ "name": "handicapped",
+ "baseDoctrine": "legacy",
+ "set": [
+  {
+   "plan": "TrooperRush",
+   "feature": "Army",
+   "value": 0.0
+  },
+  {
+   "plan": "TrooperRush",
+   "feature": "PExpand",
+   "value": 0.0
+  },
+  {
+   "plan": "TrooperRush",
+   "feature": "PMacro",
+   "value": 0.0
+  },
+  {
+   "plan": "TrooperRush",
+   "feature": "PRush",
+   "value": 0.0
+  },
+  {
+   "plan": "TrooperRush",
+   "feature": "PTech",
+   "value": 0.0
+  },
+  {
+   "plan": "TrooperRush",
+   "feature": "PTurtle",
+   "value": 0.0
+  },
+  {
+   "plan": "TrooperRush",
+   "feature": "Time",
+   "value": 0.0
+  },
+  {
+   "plan": "TrooperRush",
+   "feature": "Bias",
+   "value": -4.0
+  },
+  {
+   "plan": "Harass",
+   "feature": "Army",
+   "value": 0.0
+  },
+  {
+   "plan": "Harass",
+   "feature": "ArmyAway",
+   "value": 0.0
+  },
+  {
+   "plan": "Harass",
+   "feature": "Defensive",
+   "value": 0.0
+  },
+  {
+   "plan": "Harass",
+   "feature": "PExpand",
+   "value": 0.0
+  },
+  {
+   "plan": "Harass",
+   "feature": "PMacro",
+   "value": 0.0
+  },
+  {
+   "plan": "Harass",
+   "feature": "PRush",
+   "value": 0.0
+  },
+  {
+   "plan": "Harass",
+   "feature": "Bias",
+   "value": -4.0
+  },
+  {
+   "plan": "TimingPush",
+   "feature": "Army",
+   "value": 0.0
+  },
+  {
+   "plan": "TimingPush",
+   "feature": "ArmyRatio",
+   "value": 0.0
+  },
+  {
+   "plan": "TimingPush",
+   "feature": "ScoutConf",
+   "value": 0.0
+  },
+  {
+   "plan": "TimingPush",
+   "feature": "SupplyFill",
+   "value": 0.0
+  },
+  {
+   "plan": "TimingPush",
+   "feature": "Time",
+   "value": 0.0
+  },
+  {
+   "plan": "TimingPush",
+   "feature": "Bias",
+   "value": -4.0
+  },
+  {
+   "plan": "CounterAttack",
+   "feature": "Army",
+   "value": 0.0
+  },
+  {
+   "plan": "CounterAttack",
+   "feature": "ArmyAway",
+   "value": 0.0
+  },
+  {
+   "plan": "CounterAttack",
+   "feature": "ScoutConf",
+   "value": 0.0
+  },
+  {
+   "plan": "CounterAttack",
+   "feature": "Bias",
+   "value": -4.0
+  },
+  {
+   "plan": "Feint",
+   "feature": "Army",
+   "value": 0.0
+  },
+  {
+   "plan": "Feint",
+   "feature": "ArmyRatio",
+   "value": 0.0
+  },
+  {
+   "plan": "Feint",
+   "feature": "Defensive",
+   "value": 0.0
+  },
+  {
+   "plan": "Feint",
+   "feature": "Time",
+   "value": 0.0
+  },
+  {
+   "plan": "Feint",
+   "feature": "Bias",
+   "value": -4.0
+  }
+ ],
+ "timingScale": 2.0,
+ "apmScale": 0.15
+}

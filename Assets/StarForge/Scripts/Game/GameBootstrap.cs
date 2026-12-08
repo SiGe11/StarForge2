@@ -86,6 +86,7 @@ namespace StarForge.Game
         public event Action<MatchState> StateChanged;
 
         InfluenceComputeBackend gpu;
+        bool aiDormant;   // a league game's scripted team 1 (EvalOverrides)
 
         void Awake()
         {
@@ -156,7 +157,10 @@ namespace StarForge.Game
             gpu = InfluenceComputeBackend.TryCreate();
             AI = new Commander();
             AI.Init(world, 1, seed, MatchSettings.difficulty, MatchSettings.aiMemory, gpu);
-            if (MatchSettings.spectate)
+            // The self-play league (AIEvalRunner -sfleague; EvalOverrides, null in every match) may give team 1 to a scripted
+            // player (its Commander stays made, for what reads it, but is never ticked) and team 0 to a Commander.
+            aiDormant = !EvalOverrides.Commands(1, true);
+            if (MatchSettings.spectate || EvalOverrides.Commands(0, false))
             {
                 PlayerProxy = new Commander();
                 PlayerProxy.Init(world, 0, seed ^ 0xABCDu, MatchSettings.difficulty, false, null);
@@ -177,7 +181,7 @@ namespace StarForge.Game
             // A trial that silences the opponent silences morale too (GameWorld.Morale).
             world.moraleOn = !Commander.Suspended;
             world.TickNight();
-            AI?.Update(dt);
+            if (!aiDormant) AI?.Update(dt);
             PlayerProxy?.Update(dt);
             brainWatch.Restart();
             foreach (var b in MechBrains) b?.Update(dt);

@@ -84,6 +84,7 @@ namespace StarForge.EditorTools
             StarForge.Game.AIEvalRunner.HoldFogLegacy = false;
             StarForge.Game.AIEvalRunner.HoldUnpinned = false;   // the eval step pin's A/B (2026-12-03)
             StarForge.Game.AIEvalRunner.SetAuditSwitches(0);   // the AI audit's switches (2026-11-22/23)
+            StarForge.AI.EvalOverrides.Clear();               // the self-play league's sides and doctrine variants
             StarForge.World.NightRules.Force = -1;             // the lore features' night switch (NightTrials)
             StarForge.World.NightRules.ForceDarkeningAt = -1f;
             StarForge.AI.MechSpeech.ForceCounsel = false;     // NightTrials.ForceCounsel
