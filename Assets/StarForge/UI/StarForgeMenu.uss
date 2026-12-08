@@ -755,11 +755,11 @@
 .m-veil-tip { font-size: 15px; color: #adb5be; margin-top: 22px; width: 640px; -unity-text-align: middle-center; white-space: normal; }
 
 /* ============================================================ illustrations
-   Art/keyart.jpg behind the splash and the veil; Art/opponent_*.jpg as the opponent's hologram
-   (made with Google Gemini for StarForge: THIRD-PARTY.md). MenuController drifts the key art's
-   scale and flickers the holograms' tint; MenuTrials.ImportArt set their import settings (.meta).
-   The holograms are wide (1.83:1): tiles crop them from the top, so the helmet stays in.
-   The grades keep their holograms' colours: recruit blue, veteran amber, commander red. */
+   Art/keyart.jpg behind the splash and the veil; Art/opponent_*.jpg as the opponent's dossier
+   portrait (made with Google Gemini for StarForge: THIRD-PARTY.md). MenuController drifts the key
+   art's scale and fades a portrait in when the grade changes; MenuTrials.ImportArt set their import
+   settings (.meta). The portraits are wide (1.83:1): tiles crop them from the top, so the masts stay in.
+   The grades keep the colours of the first pictures (holograms): recruit blue, veteran amber, commander red. */
 .m-art {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
     background-image: url("project://database/Assets/StarForge/UI/Art/keyart.jpg");

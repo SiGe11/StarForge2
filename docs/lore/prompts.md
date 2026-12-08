@@ -544,6 +544,129 @@ orange, no text, no symbols, no glow, no drop shadow.
 
 ---
 
+## 18. Menu: the opponent's three dossier portraits (new)
+
+Made 2026-12-03 in the Gemini app (16:9, 1376×768), by Claude on the author's account. They replace
+the 2026-11-20 holograms: the lore's opponent is a staff with the Annalists' dossier, not a
+hologram. Save as `Art/Source/llm/portraits/opponent_<grade>_v1.jpg`; `Tools/pack_portraits.py`
+makes `UI/Art/opponent_<grade>.jpg` (1408×768) from them and turns the Veteran's trim from gold to
+bronze (Gemini kept the gold). The grade shows in the cape: none for the Recruit, bronze trim for
+the Veteran, gold for the Commander, and in the wear.
+
+**Commander.** Attach `Assets/StarForge/UI/Art/plate_iron.jpg` (for the style) and a front and
+back render of the rigged Trooper with orange-red shoulders (for the armour's shape).
+
+```text
+Paint a new picture in exactly the style of the first attached painting: the same painterly digital
+matte-painting brushwork, the same muted twilight palette of slate blue, moss green and weathered
+grey, the same soft haze and the same dark vignette toward every edge. The second attached picture
+is only a plain render of the armour (front and back): copy that armour's shape, not that picture's
+style. Wide 16:9.
+
+A dossier portrait of an enemy field officer, seen from the waist up, facing the viewer with a
+slight three-quarter turn, centred, standing still at dusk at the edge of a camp on a northern
+moorland. The officer wears the iron, exactly like the attached armour: a bulky suit of heavy plate
+with no helmet and no head at all; on top of the breastplate a raised block with one narrow
+horizontal eye slit, dark with a faint pale glint; large boxy shoulder guards painted orange-red;
+two short slim black masts rising from the back plate behind the shoulders. The plate is plain old
+grey steel, very old and much mended: dents, deep scratches, welded patches, rows of rivets, the
+orange-red paint on the shoulders chipped down to the grey and painted over again in layers. Over
+the shoulders, falling behind the back, hangs a heavy cape of orange-red cloth, worn and weathered,
+edged with a narrow gold trim. Far behind, soft and out of focus, a few orange-red camp lamps and
+the dark line of tents under the dusk sky. The eye slit and the shoulders sit in the upper middle
+of the picture and the masts reach toward the top edge. The lower third of the picture is darker
+and quiet. No text, no letters, no numbers, no logos, no badges, no insignia, no watermark. No face,
+no head, no helmet, no visor, no weapon.
+```
+
+**Veteran.** In the same chat, right after the Commander:
+
+```text
+Now paint the same picture again: the same officer in the same iron, the same framing, pose, light,
+background and painting style. Change only this: the cape's narrow trim is dull bronze instead of
+gold, and the iron is less worn than in this picture: fewer patches and fewer deep scratches, the
+orange-red paint on the shoulder guards mostly whole and chipped only along the edges. Still no
+text, no letters, no head, no face, no helmet, no weapon.
+```
+
+**Recruit.** A new chat with nothing attached. Every chat that carried an attachment or a
+companion request refused here ("the interests of third-party content providers"), even when told
+the painting is the author's own. Send this, then the correction below it:
+
+```text
+A dark, moody, painterly digital painting for a strategy game's menu, a dossier portrait: a newly
+sworn officer in a bulky suit of heavy grey plate armour, seen waist up, facing the viewer straight
+on, centred. The armour has no head, no helmet and no neck: the breastplate is one tall slab whose
+top edge rises into a short, wide, flat-topped box, flush with the front of the chest plate and as
+wide as a third of the chest, with one narrow dark horizontal eye slit across it, like a tank's
+raised visor block built into the torso. Very large boxy orange-red shoulder guards, square and
+flat-topped, freshly painted and whole. The grey plate freshly repainted, a few faint old
+scratches. Exactly two short slim black masts rising from the back plate, one behind each shoulder
+guard. No cape, no cloak. Dusk at the edge of a moorland camp, soft out-of-focus lamps and canvas
+tents behind, cold blue-grey sky, haze, heavy brushwork, a dark vignette to the edges. No people,
+no text, no letters, no logos, no insignia, no face, no weapon. Wide 16:9 landscape.
+```
+
+```text
+Good, keep everything, but change three things. Zoom out a little so the whole figure from the top
+of the masts to the waist fits with dark sky above. Make the raised eye-slit block much lower and
+wider: a squat box only about half as tall as it is wide, its top no higher than the tops of the
+shoulder guards, its front face slanting back a little, sitting directly on the breastplate so it
+reads as part of the chest armour and never as a helmet or a head. Keep exactly two slim black
+masts behind the shoulders. Wide 16:9.
+```
+
+Check: no head, helmet or neck (the first Recruit put the block on a collar ring and read as a
+head); exactly two masts; the block no taller than the guards; no cape on the Recruit; no text.
+The Recruit is framed closer than the other two (accepted: the tiles crop from the top).
+
+---
+
+## 19. UI: the command cards' emblems (new)
+
+Twenty emblems for the command card (the Armory's and the Mech Bay's upgrades, the orders), four to
+a picture in a 2 x 2 grid on black, all in one chat so the style holds. Save each as
+`Art/Source/llm/emblems/sheet_<n>.jpg`; `Tools/pack_emblems.py` cuts each medallion out (alpha
+from its silhouette against the black) into `Resources/Emblems/emblem_<name>.png`. The first
+picture sets the style:
+
+```text
+Generate an image: a 2x2 grid of four game interface button emblems on a pure black background,
+each centred in its own quarter with wide black margins, none touching. Every emblem is a square
+medallion with softly rounded corners, cast in dark blued gunmetal iron with a bevelled rim and a
+faint hammered texture, lit softly from the top left. The symbol on each is inlaid in pale
+star-blue enamel (#a8d4ff) with a thin bright edge, bold and simple so it still reads at 40
+pixels. Flat front view, no perspective, no text, no letters, no numbers, no frame around the
+grid. Top left: a rifle seen from the side. Top right: an armoured breastplate with a squat block
+above it that has one narrow horizontal eye slit (no head, no helmet). Bottom left: a single
+artillery shell standing upright. Bottom right: three overlapping riveted armour plates. Same
+size, style and lighting for all four.
+```
+
+The rest follow in the same chat as "Generate another image in exactly the same style, layout,
+size and lighting (2x2 grid on pure black, the same plain gunmetal iron medallions with a bevelled
+rim and no bolts, pale star-blue enamel symbols, no text)", then the four symbols:
+
+- 2: (three claw slashes, unused) / a segmented insect carapace seen from above / a long lance
+  head pointing up / a cog wheel with two forward chevrons beside it.
+- 3: a tall heavy shield with two thick riveted bands / (a cannon with a muzzle starburst: came
+  out a wheeled field cannon, unused) / a square mounting bracket with a bolt in each corner and a
+  plus sign / a targeting reticle.
+- 4: a straight sword pointing up and right with a bold forward arrow behind it / a solid square /
+  a heater shield planted on a short bar of ground / a circular target on the ground at a slant
+  with a bold arrow coming down onto its centre.
+- 5: a bold X / a return arrow curving back to the left / a hammer and a spanner crossed / a
+  pickaxe crossed over a faceted ore crystal.
+- 6: (a rotary cannon: its barrels crossed the rim) / one long curved fang with a single drop
+  falling from its tip / (spares).
+- 7, with "Every symbol must sit wholly inside its medallion, well clear of the rim: nothing
+  crosses the rim": a short rotary cannon, six barrels, pointing right / (spares).
+
+Check: one medallion size and rim on every sheet (sheet 3 added corner bolts on one; the later
+prompts say "no bolts"); nothing crosses the rim; no text; reads at 56 px.
+
+---
+
 ## What to check before keeping a result
 
 - The orders' sheet: eight banners in two rows of four, in the order given; nine stars with only

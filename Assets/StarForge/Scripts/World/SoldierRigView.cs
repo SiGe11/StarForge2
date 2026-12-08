@@ -51,7 +51,11 @@ namespace StarForge.World
         float pistolUntil, busySpeed;
 
         public readonly Renderer[] Renderers;
-        /// <summary>Where a cape hanging on the rigid body should sit, with him down.</summary>
+        /// <summary>Where his cape hangs: InfantryCape.Origin in the bind pose, riding his chest bone
+        /// (SoldierRigBuilder); null on a prefab built before it (the cape then hangs on the rigid body).</summary>
+        public readonly Transform CapeAnchor;
+        /// <summary>The hidden rigid body's drop and lean with him down (his wreck starts from it); the lean is
+        /// also how far from the vertical a cape on his chest lies (InfantryCape.PostureLean).</summary>
         public float CapeDrop { get; private set; }
         public float CapeLean { get; private set; }
 
@@ -74,9 +78,21 @@ namespace StarForge.World
             anim = go.GetComponentInChildren<Animator>();
             smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
             Renderers = new Renderer[] { smr };
+            CapeAnchor = Find(root, "CapeAnchor");
             state = Idle;
             prevCooldown = u.cooldown;
             prevPosture = u.posture;
+        }
+
+        static Transform Find(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                var f = Find(t.GetChild(i), name);
+                if (f != null) return f;
+            }
+            return null;
         }
 
         public void Tick(float dt, Vector3 velocity)

@@ -282,6 +282,8 @@ OWN = [
     *_own(T, 'cape_fabric.png', 'fog_unknown.png', 'ground_burnt.jpg', 'scorch.jpg', 'turf_dry.jpg', 'turf_lush.jpg'),
     *_own(T, 'armor.png', 'armor_n.png', 'ground_crater.jpg'),
     'Assets/StarForge/UI/Hud/hud_frame.png',
+    # The command cards' emblems (THIRD-PARTY.md: The command cards' emblems; Tools/pack_emblems.py)
+    *_own("Assets/StarForge/Resources/Emblems/", 'emblem_attack_move.png', 'emblem_back.png', 'emblem_cancel.png', 'emblem_creature_carapace.png', 'emblem_creature_venom.png', 'emblem_dismantle.png', 'emblem_fire_at.png', 'emblem_guild.png', 'emblem_hold.png', 'emblem_inf_armour.png', 'emblem_inf_weapons.png', 'emblem_mech_armour.png', 'emblem_mech_hardpoint.png', 'emblem_mech_hunter.png', 'emblem_mech_servos.png', 'emblem_mech_targeting.png', 'emblem_mech_weapons.png', 'emblem_stop.png', 'emblem_veh_plating.png', 'emblem_veh_weapons.png'),
     # Carried over from the original C++ StarForge (THIRD-PARTY.md: Textures carried over)
     *_own(T, 'clouds.jpg', 'crystal.jpg', 'explosion.jpg', 'particles.jpg', 'terrain-macro.jpg', 'water_n.jpg'),
     # Unit and building icons rendered by Build step 2 (PrefabBuilder; THIRD-PARTY.md: the icons)

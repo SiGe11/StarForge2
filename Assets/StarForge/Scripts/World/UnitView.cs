@@ -340,7 +340,6 @@ namespace StarForge.World
             {
                 capeBackZ = BackOf(body);
                 seenRank = u.rank;
-                if (InfantryCape.All) cape = InfantryCape.Make(body, capeBackZ, u.team, u.rank, u.id);
             }
             // A tank's roof machine gun, made before the fog's renderer list is final (it hides with the tank).
             if (roofGun == null && (roofGun = RoofGun.Attach(u, turret)) != null) CollectRenderers();
@@ -350,6 +349,8 @@ namespace StarForge.World
                 rig = SoldierRigView.Attach(u, renderers);
                 if (rig != null) { renderers = rig.Renderers; rendererBaseY = new float[1]; }
             }
+            // After the rig: a cape rides its chest.
+            if (capeable && InfantryCape.All && cape == null) cape = InfantryCape.Make(body, rig != null ? rig.CapeAnchor : null, capeBackZ, u.team, u.rank, u.id);
             // The exporter writes nested groups side by side (Tools/blender/export_fbx.py):
             // the cutter rides the arm.
             if (cutter != null && arm != null && cutter.parent != arm)
@@ -395,6 +396,8 @@ namespace StarForge.World
                 // The wreck keeps the rigid flag: the cloth would go on swinging on a dead hull.
                 if (bannerCloth != null) { bannerCloth.Destroy(); bannerCloth = null; if (banner != null) banner.gameObject.SetActive(true); }
                 if (rig != null && rig.Die(shown)) return;
+                // From his feet the rig goes (its root switched off) and the wreck is the rigid body's: the cape with it.
+                if (cape != null && shown) cape.Rehang(body);
                 HandSurfaceOver();
                 if (shown && body != null)
                 {
@@ -428,13 +431,18 @@ namespace StarForge.World
                 if (unit.rank > seenRank)
                 {
                     for (int r = Mathf.Max(seenRank + 1, 2); r <= unit.rank && cape == null; r++)
-                        if (InfantryCape.Earned(unit.id, r)) cape = InfantryCape.Make(body, capeBackZ, unit.team, unit.rank, unit.id);
+                        if (InfantryCape.Earned(unit.id, r)) cape = InfantryCape.Make(body, rig != null ? rig.CapeAnchor : null, capeBackZ, unit.team, unit.rank, unit.id);
                     if (cape != null) cape.SetRank(unit.rank);
                     seenRank = unit.rank;
                 }
                 if (cape != null)
                 {
                     cape.WearerDown = rig != null && unit.posture != Posture.Stand;
+                    if (rig != null)
+                    {
+                        cape.PostureLean = rig.CapeLean;
+                        cape.Bunched = unit.wounded || unit.ShownDragging;
+                    }
                     cape.Tick(visible, velocity, transform.forward);
                 }
             }
@@ -511,7 +519,7 @@ namespace StarForge.World
                     float ttl = unit.def.building ? 2.4f : 1.3f;
                     y -= Mathf.SmoothStep(0f, 1f, unit.deathTimer / ttl) * unit.def.visualHeight * (unit.def.building ? 1.1f : 0.7f);
                 }
-                // A cape hangs on the hidden rigid body: it goes down with the man who wears it.
+                // The hidden rigid body goes down with him: his wreck starts from it, and a cape with no anchor hangs on it.
                 if (rig != null)
                 {
                     y += rig.CapeDrop;

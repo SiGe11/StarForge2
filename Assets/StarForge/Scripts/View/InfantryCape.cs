@@ -1,9 +1,11 @@
 // InfantryCape.cs — the cape a soldier may earn: at each promotion a soldier without one
 // gets one 81% of the time (a hash of the unit and its new rank, never the match's random
 // stream), in a deep shade of the side's colour, an embroidered trim down both edges and
-// along the hem in the rank's colour. A knight's cape: hung from the shoulders under the
-// pauldrons, the pack worn over it, falling nearly straight to the ankles in a few broad
-// folds. It is Unity Cloth near the camera -- the shoulders and the stretch under the pack
+// along the hem in the rank's colour. A knight's mantle, as the officer portraits wear it: from
+// under the shoulder guards, wide enough to show beside the arms from the front, the pack worn
+// over it, falling nearly straight to mid-calf in a few broad folds. On a rigged soldier it
+// rides his chest bone (SoldierRigView.CapeAnchor), so it turns and bends with his trunk in every
+// clip, and its skirt hangs as his posture lays it. It is Unity Cloth near the camera -- the shoulders and the stretch under the pack
 // held, the skirt free, thrown back by the soldier's own movement and blown by the match's
 // wind. Away from the camera, above 3.5x, through a hitch or past the budget of simulated
 // capes it is the same mesh at rest, leant back on a spring as the soldier moves.
@@ -19,7 +21,7 @@ namespace StarForge.View
     {
         /// <summary>The chance a promotion brings a cape to a soldier without one.</summary>
         public const float Chance = 0.81f;
-        const int Cols = 15, Rows = 14;          // cloth vertices across and down; the outer columns and the last row are the trim
+        const int Cols = 17, Rows = 14;          // cloth vertices across and down; the outer columns and the last row are the trim
         const int MaxSimulated = 24;             // cloth capes at once, the nearest the camera's focus
         const float SimNear = 42f, SimFar = 50f; // metres from the focus a cape starts / stops simulating
         const float MaxStep = 0.1f;              // a longer frame (a hitch) is not simulated
@@ -29,13 +31,26 @@ namespace StarForge.View
         const float FabricGain = 6.4f;           // 1 / the fabric texture's linear average over its weave
         const float Crumple = 0.6f;              // seconds a dead soldier's cape takes to bunch up on his back
         static readonly Vector3 Crumpled = new Vector3(0.55f, 0.24f, 0.4f);   // its size bunched (of the hung cape)
-        const float Reach = 3f;                  // the hem rests ~1.4 from the shoulders: only NaN/Inf gets past this
-        // Body space (the model faces +Z, 2 units tall): the shoulder line it hangs from, where
-        // it comes out from under the pack, and the hem.
-        // Behind the back plate by 5-6 cm where it shows beside the pack (the plate lies at -0.21..-0.24):
-        // at -0.20..-0.26 it wove in and out of the plate, and the seam shimmered.
-        const float ShoulderY = 1.50f, ShoulderZ = -0.30f, HalfTop = 0.52f, UnderPackZ = -0.31f;
-        const float FreeY = 1.02f, HemY = 0.22f, HalfHem = 0.78f;
+        const float Reach = 3f;                  // the hem rests ~1.1 from the collar: only NaN/Inf gets past this
+        // Body space (the model faces +Z, 2 units tall; the rig's bind and the rigid body alike). The top row
+        // (the yoke) lies hidden inside the shoulder guards, the back plate and the pack; the first row that
+        // shows comes out from under the guards' rear faces, and the held rows stand 3.5+ cm off the back plate
+        // and the pack's sides (0.8 cm by the Thumper's at the worst fold) and cross none of them: held, they
+        // move with the chest and cannot weave (within 1 mm, as cloth, it wove in and out of the back plate and
+        // the seam shimmered). Its middle runs on under the pack to the pack's
+        // floor (y 1.10), then hangs; the skirt comes out under a deep pack and the Scorcher's tanks hang over it.
+        // The edges come forward past the guards.
+        const float YokeY = 1.46f, YokeMidZ = -0.30f, YokeGuardZ = -0.08f;
+        const float TopY = 1.40f, BackZ = -0.31f, UnderPackZ = -0.37f, HalfTop = 0.78f;
+        // The hem at mid-calf: on the rig his chest bobs 12 cm down as he walks, and hung from it a hem at 0.22
+        // (the rigid body's) swept the ground as cloth. Rows keep the spacing of a hem at HemY0 down to the free
+        // line (their gaps to the plates and the pack were tuned on it); the skirt below is pressed up to HemY.
+        const float FreeY = 1.02f, HemY = 0.40f, HemY0 = 0.22f, HalfHem = 0.98f, HemDrop = 0.40f;
+        const float EdgeFwd = 0.18f, EdgeFwdHem = 0.24f, FlatTo = 0.80f;   // the edges forward of the panel, top and hem; |s| flat to
+        const float ColPow = 1.15f;  // columns a little closer in the middle: none on the pack's side faces (x 0.22-0.23), six+ to a fold
+        /// <summary>Where the cape hangs from, body space: on the rigid body <see cref="Make"/> puts it here, and
+        /// the rig's cape anchor (SoldierRigBuilder) stands here in the bind pose.</summary>
+        public static readonly Vector3 Origin = new Vector3(0f, TopY, BackZ);
         const float EdgeHold = 0.5f;             // how much less an edge particle may swing than the middle
         const float Trim = 0.13f, HemTrim = 0.12f;   // the edge trims' share of the half-width; the hem trim's height
         // The embroidered band across the fabric texture: v at its outer rope and its inner one,
@@ -90,13 +105,13 @@ namespace StarForge.View
         SkinnedMeshRenderer smr;
         Cloth cloth;
         int team, rank, id;
-        bool shown = true, frozen, gaveUp, simulating, wanted;
-        float focusDistance, lean, leanVel, nextCheck, crumple;
+        bool shown = true, frozen, gaveUp, simulating, wanted, onRig;
+        float focusDistance, lean, leanVel, nextCheck, crumple, skirtAngle, bunch, shownBunch;
         int hem;   // the particle the give-up check reads: the lowest at rest (welded particles keep no documented order)
         // The skirt's bone: everything below the pack line hangs from it, so the rigid lean turns the
         // skirt alone and never pushes the held part above into the soldier's back.
         Transform skirt;
-        static readonly Vector3 Pivot = new Vector3(0f, FreeY - ShoulderY, UnderPackZ - ShoulderZ);
+        static readonly Vector3 Pivot = new Vector3(0f, FreeY - TopY, UnderPackZ - BackZ);
         /// <summary>Times this cape went from cloth to rest and back (for trials: flicker).</summary>
         public int Switches { get; private set; }
 
@@ -126,9 +141,10 @@ namespace StarForge.View
             return (h & 0xFFFFFF) / 16777216f < Chance;
         }
 
-        /// <summary>Hangs a cape on <paramref name="body"/>. <paramref name="backZ"/>, how far back the
-        /// torso and pack reach, sets how far the skirt stands off below a deep pack.</summary>
-        public static InfantryCape Make(Transform body, float backZ, int team, int rank, int id)
+        /// <summary>Hangs a cape on the rig's <paramref name="anchor"/> (his chest), or with none on the rigid
+        /// <paramref name="body"/>. <paramref name="backZ"/>, how far back the torso and pack reach, sets how far
+        /// the skirt stands off below a deep pack.</summary>
+        public static InfantryCape Make(Transform body, Transform anchor, float backZ, int team, int rank, int id)
         {
             var fx = FXDirector.Current;
             if (Off || body == null || fx == null || fx.debrisMaterial == null) return null;
@@ -151,9 +167,11 @@ namespace StarForge.View
                 }
             }
             var go = new GameObject("Cape");
-            go.transform.SetParent(body, false);
-            go.transform.localPosition = new Vector3(0f, ShoulderY, ShoulderZ);   // the shoulder line: the pivot
+            // The anchor stands at Origin in the bind pose, turned as the body: the cape at its zero.
+            go.transform.SetParent(anchor != null ? anchor : body, false);
+            if (anchor == null) go.transform.localPosition = Origin;
             var cape = go.AddComponent<InfantryCape>();
+            cape.onRig = anchor != null;
             cape.Build(backZ, team, rank, id);
             return cape;
         }
@@ -197,8 +215,8 @@ namespace StarForge.View
             for (int i = 1; i < verts.Length; i++) if (verts[i].y < verts[hem].y) hem = i;
             for (int i = 0; i < coeff.Length && i < verts.Length; i++)
             {
-                float by = ShoulderY + verts[i].y, below = FreeY - by;
-                float half = Mathf.Lerp(HalfTop, HalfHem, Mathf.Pow(Mathf.InverseLerp(ShoulderY, HemY, by), 0.8f));
+                float by = TopY + verts[i].y, below = FreeY - by;
+                float half = Mathf.Lerp(HalfTop, HalfHem, Mathf.Pow(Mathf.InverseLerp(TopY, HemY, by), 0.8f));
                 float edge = Mathf.Clamp01(Mathf.Abs(verts[i].x) / half);
                 coeff[i].maxDistance = below <= 0f ? 0f : Mathf.Min(0.55f, 0.06f + below * 0.65f) * (1f - EdgeHold * edge);
                 coeff[i].collisionSphereDistance = 0f;
@@ -229,22 +247,38 @@ namespace StarForge.View
             enabled = true;
         }
 
+        /// <summary>He fell from his feet: his rig goes (its root switched off) and his wreck is made of the
+        /// rigid body, so the cape goes there, to where it hangs on that body. Bunching carries on.</summary>
+        public void Rehang(Transform body)
+        {
+            if (!onRig || body == null) return;
+            onRig = false;
+            transform.SetParent(body, false);
+            transform.localPosition = Origin;
+            transform.localRotation = Quaternion.identity;
+            Lean(lean);   // the swing only: the chest-frame hang (Hang) means nothing on the rigid body
+        }
+
         void Update()
         {
             if (!frozen) return;
             crumple = Mathf.Min(1f, crumple + Time.deltaTime / Crumple);
             float k = Mathf.SmoothStep(0f, 1f, crumple);
-            lean = Mathf.Lerp(lean, 0f, k);
-            Lean(lean);
-            transform.localScale = Vector3.Lerp(Vector3.one, Crumpled, k);
+            Lean(Mathf.Lerp(skirtAngle, 0f, k));
+            transform.localScale = Vector3.Lerp(Vector3.Lerp(Vector3.one, Crumpled, Mathf.SmoothStep(0f, 1f, bunch)), Crumpled, k);
             if (crumple >= 1f) enabled = false;
         }
 
-        /// <summary>One call a frame from the soldier's UnitView: whether he is on show, his
-        /// velocity in the world, and the way he faces.</summary>
         /// <summary>The man wearing it is down (the new combat's crouch or crawl): no cloth, the rest mesh.</summary>
         [System.NonSerialized] public bool WearerDown;
+        /// <summary>On the rig, from UnitView: how far from the vertical his posture lays the skirt (degrees,
+        /// + takes the hem back; SoldierRigView.CapeLean), and whether he is struck down or dragging a comrade
+        /// (the cape bunches up on his back: on his back or bent double it would hang through him).</summary>
+        [System.NonSerialized] public float PostureLean;
+        [System.NonSerialized] public bool Bunched;
 
+        /// <summary>One call a frame from the soldier's UnitView: whether he is on show, his
+        /// velocity in the world, and the way he faces.</summary>
         public void Tick(bool visible, Vector3 velocity, Vector3 forward)
         {
             if (visible != shown)
@@ -253,19 +287,28 @@ namespace StarForge.View
                 smr.enabled = visible;
             }
             if (rankedFrame != Time.frameCount) ChooseSimulated();
-            bool sim = wanted && shown && !frozen && !gaveUp && !WearerDown;
+            bool sim = wanted && shown && !frozen && !gaveUp && !WearerDown && !Bunched && bunch <= 0f;
             if (sim != simulating) SetCloth(sim);
             if (!shown || frozen) return;
+            float dt = Mathf.Min(Time.deltaTime, MaxStep);
+            bunch = Mathf.MoveTowards(bunch, Bunched ? 1f : 0f, dt / Crumple);
+            if (bunch != shownBunch)
+            {
+                shownBunch = bunch;
+                transform.localScale = Vector3.Lerp(Vector3.one, Crumpled, Mathf.SmoothStep(0f, 1f, bunch));
+            }
 
             if (simulating)
             {
                 // Taken up from a leaning rest pose, the skirt's bone eases back to hanging, and the
-                // cloth with it (switched straight to hanging, every cape jumped at each change).
-                if (lean != 0f)
+                // cloth with it (switched straight to hanging, every cape jumped at each change). Hanging is
+                // where his posture lays it (Hang), not the chest's zero: as his chest pitched back, a skirt
+                // eased to zero took its backstop forward into his legs.
+                float h = Hang();
+                if (skirtAngle != h)
                 {
-                    lean *= Mathf.Exp(-Mathf.Min(Time.deltaTime, MaxStep) / 0.25f);
-                    if (Mathf.Abs(lean) < 0.2f) lean = 0f;
-                    Lean(lean);
+                    float a = h + (skirtAngle - h) * Mathf.Exp(-dt / 0.25f);
+                    Lean(Mathf.Abs(a - h) < 0.2f ? h : a);
                 }
                 Vector2 wind = StarForge.World.Wind.At(Time.time);
                 float gust = 0.8f + 0.35f * Mathf.PerlinNoise(Time.time * 0.9f, id * 0.37f);
@@ -292,14 +335,29 @@ namespace StarForge.View
             // the pack went back out through it; the whole cape turned, its top went into his back).
             float pace = Mathf.Max(0f, Vector3.Dot(velocity, forward));
             float target = Mathf.Clamp(pace * 5f, 0f, MaxLean);
-            float dt = Mathf.Min(Time.deltaTime, MaxStep);
             leanVel += ((target - lean) * 40f - leanVel * 9f) * dt;
             lean += leanVel * dt;
-            Lean(lean);
+            Lean(lean + Hang());
         }
 
         /// <summary>Turn the skirt about the line under the pack: +X takes the hem back.</summary>
-        void Lean(float degrees) => skirt.localRotation = Quaternion.Euler(degrees, 0f, 0f);
+        void Lean(float degrees)
+        {
+            skirtAngle = degrees;
+            skirt.localRotation = Quaternion.Euler(degrees, 0f, 0f);
+        }
+
+        /// <summary>On the rig, the skirt's turn that lays it as his posture asks, whatever his chest does: the
+        /// posture's angle from the vertical less the chest's own pitch (bent forward, the chest already takes
+        /// the hem back). On the rigid body that body is leant itself: none.</summary>
+        float Hang()
+        {
+            if (!onRig) return 0f;
+            // World down in the cape's frame: + when his top has come forward.
+            Vector3 d = Quaternion.Inverse(transform.rotation) * Vector3.down;
+            float pitch = Mathf.Atan2(d.z, -d.y) * Mathf.Rad2Deg;
+            return Mathf.Clamp(PostureLean - pitch, -45f, 100f);
+        }
 
         void SetCloth(bool on)
         {
@@ -316,31 +374,34 @@ namespace StarForge.View
             else
             {
                 // The rigid cape takes up the swing the cloth had, so the change does not show.
-                lean = LeanOfCloth();
+                float swing = LeanOfCloth();
+                lean = swing - Hang();
                 leanVel = 0f;
-                Lean(lean);
+                Lean(swing);
                 cloth.enabled = false;
             }
         }
 
         /// <summary>How far back the cloth's hem hangs now, as the skirt's lean that would put it
-        /// there (degrees; 0 for a bad cloth). Reads the cloth back (allocates): only at a change.</summary>
+        /// there (degrees; where it hangs for a bad cloth). Reads the cloth back (allocates): only at a change.</summary>
         float LeanOfCloth()
         {
             var v = cloth.vertices;
             var rest = RestParticles;
-            if (rest == null || v.Length != rest.Length) return 0f;
+            if (rest == null || v.Length != rest.Length) return Hang();
             float back = 0f;
             int n = 0;
             for (int i = 0; i < v.Length; i++)
             {
-                if (rest[i].y > HemY - ShoulderY + 0.3f) continue;   // the hem's rows
+                if (rest[i].y > HemY - TopY + 0.3f) continue;   // the hem's rows
                 back += rest[i].z - v[i].z;
                 n++;
             }
-            if (n == 0 || float.IsNaN(back) || float.IsInfinity(back)) return 0f;
+            float h = Hang();
+            if (n == 0 || float.IsNaN(back) || float.IsInfinity(back)) return h;
             float deg = Mathf.Atan2(back / n, FreeY - HemY) * Mathf.Rad2Deg;
-            return Mathf.Clamp(deg, -10f, MaxLean * 1.5f);
+            // Bounded about where it hangs: about the chest's zero, a chest pitched 10+ degrees snapped it.
+            return h + Mathf.Clamp(deg - h, -10f, MaxLean * 1.5f);
         }
 
         /// <summary>Once a frame: which capes may be cloth -- shown, near the camera's focus, at most
@@ -398,14 +459,24 @@ namespace StarForge.View
         /// deeper pack (the Scorcher's tanks) pushes the skirt a little further out.</summary>
         static float MiddleZ(float y, float backZ)
         {
-            float off = Mathf.Clamp(-0.49f - backZ, 0f, 0.3f) * 0.4f;
-            if (y >= FreeY) return Mathf.Lerp(ShoulderZ, UnderPackZ, Mathf.InverseLerp(ShoulderY, FreeY, y));
+            float off = Mathf.Clamp(-0.55f - backZ, 0f, 0.3f) * 0.4f;
+            if (y >= FreeY) return Mathf.Lerp(BackZ, UnderPackZ, Mathf.InverseLerp(TopY, FreeY, y));
             float f = 1f - Mathf.InverseLerp(FreeY, HemY, y);
-            return UnderPackZ - off - (0.44f + off) * (1f - f * f * f);
+            return UnderPackZ - off - (HemDrop + off) * (1f - f * f * f);
+        }
+
+        /// <summary>Across, -1..1: the outer columns are the trims; the others spread from the middle.</summary>
+        static float ColumnS(int c)
+        {
+            if (c == 0) return -1f;
+            if (c == Cols - 1) return 1f;
+            float l = Mathf.Lerp(-1f, 1f, (c - 1) / (Cols - 3f));
+            return (1f - Trim) * Mathf.Sign(l) * Mathf.Pow(Mathf.Abs(l), ColPow);
         }
 
         /// <summary>A few broad folds across the back, -1..1 (a ridge at 1), placed by the unit so no
-        /// two capes hang alike. At least six columns to a fold, or the hem shows its corners.</summary>
+        /// two capes hang alike. At least six columns to a fold (the main period 2pi/7 = 0.90 of s; the
+        /// widest gap with Cols 17 and ColPow 1.15 is 0.141), or the hem shows its corners.</summary>
         static float Fold(float s, int id)
         {
             float p = (id * 0.618034f) % 1f * 6.2832f;
@@ -423,8 +494,8 @@ namespace StarForge.View
         static bool[] vertTrim;
         static float[] vertDown;
 
-        /// <summary>Rows from the shoulders to the hem; across, from the left edge to the right, wrapped
-        /// a little round the soldier toward the hem. The outer columns and the last row are the trim:
+        /// <summary>The yoke (hidden in the guards and the pack), then rows from under the guards to the hem;
+        /// across, from the left edge to the right, the edges forward round the soldier. The outer columns and the last row are the trim:
         /// the band of the fabric texture runs down each edge and along the hem, and the corners show
         /// its palmette.</summary>
         static Mesh CapeMesh(float backZ, int team, int rank, int id)
@@ -434,19 +505,32 @@ namespace StarForge.View
             var downs = new float[Rows];
             for (int r = 0; r < Rows; r++)
             {
-                float by = r < Rows - 1 ? Mathf.Lerp(ShoulderY, HemY + HemTrim, r / (Rows - 2f)) : HemY;
-                float down = Mathf.InverseLerp(ShoulderY, HemY, by);
+                float by = r == 0 ? YokeY : r < Rows - 1 ? Mathf.Lerp(TopY, HemY0 + HemTrim, (r - 1) / (Rows - 3f)) : HemY;
+                if (r > 0 && r < Rows - 1 && by < FreeY) by = FreeY - (FreeY - by) * (FreeY - HemY - HemTrim) / (FreeY - HemY0 - HemTrim);
+                float down = Mathf.InverseLerp(TopY, HemY, by);
                 downs[r] = down;
                 float half = Mathf.Lerp(HalfTop, HalfHem, Mathf.Pow(down, 0.8f));
                 float mid = MiddleZ(by, backZ);
                 float depth = 0.12f * Mathf.Pow(down, 1.3f);
+                float fwd = Mathf.Lerp(EdgeFwd, EdgeFwdHem, down);
                 for (int c = 0; c < Cols; c++)
                 {
-                    float s = c == 0 ? -1f : c == Cols - 1 ? 1f : Mathf.Lerp(-1f + Trim, 1f - Trim, (c - 1) / (Cols - 3f));
-                    // None at the shoulders, growing toward the hem: wrapped forward up there, the
-                    // edges met the back plate.
-                    float wrap = s * s * 0.24f * down * down;
-                    grid[r * Cols + c] = new Vector3(s * half, by - ShoulderY, mid + wrap - Fold(s, id) * depth - ShoulderZ);
+                    float s = ColumnS(c);
+                    Vector3 p;
+                    if (r == 0)
+                    {
+                        // Across the pack, then inside each guard to its outer rim.
+                        float x = s * HalfTop;
+                        p = new Vector3(x, YokeY, Mathf.Lerp(YokeMidZ, YokeGuardZ, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.16f, 0.40f, Mathf.Abs(x)))));
+                    }
+                    else
+                    {
+                        // The edges turn forward outside the guards, more toward the hem: from the front
+                        // the mantle shows beside the arms. The back panel stays flat.
+                        float wrap = fwd * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FlatTo - 0.25f * down, 1f, Mathf.Abs(s)));
+                        p = new Vector3(s * half, by, mid + wrap - Fold(s, id) * depth);
+                    }
+                    grid[r * Cols + c] = p - Origin;
                 }
             }
             // Smooth normals over the whole grid, the trim seams included; wound so they face out
@@ -524,7 +608,7 @@ namespace StarForge.View
             m.colors = Colours(team, rank);
             m.SetTriangles(tris, 0);
             // Above the pack line on the cape's own bone (0), below it on the skirt's (1), blended over a row.
-            float freeDown = (ShoulderY - FreeY) / (ShoulderY - HemY);
+            float freeDown = (TopY - FreeY) / (TopY - HemY);
             var weights = new BoneWeight[verts.Count];
             for (int i = 0; i < weights.Length; i++)
             {

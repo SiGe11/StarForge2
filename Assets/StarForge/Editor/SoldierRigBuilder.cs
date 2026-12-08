@@ -11,6 +11,52 @@ namespace StarForge.EditorTools
 {
     public static class SoldierRigBuilder
     {
+        // build_soldier_rig.py's chest head, game space (the prefab root's: the model faces +Z).
+        static readonly Vector3 ChestHead = new Vector3(0f, 1.18f, -0.01f);
+
+        /// <summary>His cape rides his chest (InfantryCape, SoldierRigView.CapeAnchor): an empty under the exposed
+        /// chest bone, placed so that in the bind pose it stands at InfantryCape.Origin, turned as the body. The bind
+        /// is the mesh's bind pose for the bone whose head is the chest's, not the exposed transform's default
+        /// (that is whatever pose the writer left the armature in).</summary>
+        static string AddCapeAnchor(Transform root, SkinnedMeshRenderer smr)
+        {
+            var chest = Find(root, "chest");
+            if (chest == null) return "NO chest exposed (SFAssetPostprocessor.RigChest): capes hang on the rigid body";
+            var bind = smr.sharedMesh.bindposes;
+            // The rig mesh keeps Blender's axes (up is its -Z; the armature carries the turn, and the mesh's
+            // own node is not turned): +90 about X brings it upright. The exposed chest's default is no help:
+            // it holds a posed frame (turned ~31 deg), not the bind.
+            Matrix4x4 rootFromMesh = root.worldToLocalMatrix * smr.transform.localToWorldMatrix * Matrix4x4.Rotate(Quaternion.Euler(90f, 0f, 0f));
+            int best = -1;
+            float bestD = float.MaxValue;
+            for (int i = 0; i < bind.Length; i++)
+            {
+                float d = Vector3.Distance((rootFromMesh * bind[i].inverse).GetColumn(3), ChestHead);
+                if (d < bestD) { bestD = d; best = i; }
+            }
+            if (best < 0 || bestD > 0.03f) return $"NO bone at the chest's head (nearest {bestD:0.000} m): capes hang on the rigid body";
+            Matrix4x4 chestBind = rootFromMesh * bind[best].inverse;
+            Matrix4x4 local = chestBind.inverse * Matrix4x4.Translate(StarForge.View.InfantryCape.Origin);
+            var a = new GameObject("CapeAnchor").transform;
+            a.SetParent(chest, false);
+            a.localPosition = local.GetColumn(3);
+            a.localRotation = local.rotation;
+            a.localScale = local.lossyScale;
+            Matrix4x4 now = root.worldToLocalMatrix * chest.localToWorldMatrix;
+            return $"cape anchor on bind pose {best} ({bestD * 100f:0.0} cm off the chest's head; bind at {(Vector3)chestBind.GetColumn(3)} turned {chestBind.rotation.eulerAngles} scale {chestBind.lossyScale}; the exposed chest's default at {(Vector3)now.GetColumn(3)} turned {now.rotation.eulerAngles})";
+        }
+
+        static Transform Find(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                var f = Find(t.GetChild(i), name);
+                if (f != null) return f;
+            }
+            return null;
+        }
+
         const string Model = "TROOPER_RIG";
         const string Dir = "Assets/StarForge/Resources";
         const string ControllerPath = Dir + "/SoldierRig.controller";
@@ -44,6 +90,7 @@ namespace StarForge.EditorTools
             }
 
             string info = "";
+            var anchors = new List<string>();
             // The other infantry stand on the same skeleton, so one controller and one set of clips does for all.
             foreach (var kind in Kinds)
             for (int team = 0; team < 2; team++)
@@ -67,12 +114,14 @@ namespace StarForge.EditorTools
                 // The clips reach further than the T the mesh was bound in (a crawl lies forward),
                 // and the import leaves the mesh's own axes Z up: a box that holds him either way.
                 smr.localBounds = new Bounds(Vector3.zero, Vector3.one * 5f);
+                string anchor = AddCapeAnchor(root.transform, smr);
                 PrefabUtility.SaveAsPrefabAsset(root, kind == "Trooper" ? $"{Dir}/SoldierRig_T{team}.prefab" : $"{Dir}/SoldierRig_{kind}_T{team}.prefab");
                 info = $"{smr.sharedMesh.vertexCount} vertices, {smr.sharedMesh.subMeshCount} submeshes, {smr.bones.Length} bones exposed, avatar {(anim.avatar != null && anim.avatar.isValid)}, mesh bounds {smr.sharedMesh.bounds.size}";
+                anchors.Add($"{kind} T{team}: {anchor}");
                 Object.DestroyImmediate(root);
             }
             AssetDatabase.SaveAssets();
-            return $"SoldierRig: {clips.Count} clips ({string.Join(", ", clips.ConvertAll(c => $"{c.name} {c.length:0.00}s{(c.isLooping ? " loop" : "")}"))}); {info}";
+            return $"SoldierRig: {clips.Count} clips ({string.Join(", ", clips.ConvertAll(c => $"{c.name} {c.length:0.00}s{(c.isLooping ? " loop" : "")}"))}); {info}\n" + string.Join("\n", anchors);
         }
     }
 }

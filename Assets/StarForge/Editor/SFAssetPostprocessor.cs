@@ -12,6 +12,8 @@ namespace StarForge.EditorTools
         public const string ModelDir = "Assets/StarForge/Art/Models/";
         public const string UiArtDir = "Assets/StarForge/UI/Art/";
         public const string HudArtDir = "Assets/StarForge/UI/Hud/";
+        /// <summary>The command cards' emblems (Tools/pack_emblems.py; View/Emblems loads them by name).</summary>
+        public const string EmblemDir = "Assets/StarForge/Resources/Emblems/";
 
         void OnPreprocessTexture()
         {
@@ -28,9 +30,10 @@ namespace StarForge.EditorTools
                 pi.npotScale = TextureImporterNPOTScale.None;
                 return;
             }
-            if (assetPath.StartsWith(HudArtDir))
+            if (assetPath.StartsWith(HudArtDir) || assetPath.StartsWith(EmblemDir))
             {
-                // The HUD's 9-slice frames (Tools/pack_hud_frame.py): small, so no compression;
+                // The HUD's 9-slice frames (Tools/pack_hud_frame.py) and the cards' emblems (128 px drawn at
+                // 56: 112 on a Retina panel, 2:1 on a 1x one): small, so no compression;
                 // drawn at slice scale 0.5, 1:1 on a Retina panel and 2:1 on a 1x one, which
                 // bilinear covers, so no mips (a mip picked by a stretched side's long axis
                 // would blur it); alpha is the frame's coverage; clamped, or bilinear
@@ -283,10 +286,19 @@ namespace StarForge.EditorTools
                 // The field celebrant (build_celebrant_rig.py): cloth over the joints takes two bones a vertex, and her
                 // lamp's bones stay in the hierarchy (FXDirector.Celebrants scales LampLight to put the lamp out).
                 if (assetPath.Contains("/SF_CELEBRANT") || assetPath.EndsWith("/SF_SISTER_RIG.fbx")) { mi.maxBonesPerVertex = 2; mi.optimizeGameObjects = false; mi.removeConstantScaleCurves = false; }   // her skirt bones hold a non-rest scale kneeling
+                // A soldier's chest stays a transform the Animator drives: his cape rides it (SoldierRigBuilder's CapeAnchor).
+                if (mi.optimizeGameObjects)
+                {
+                    string chest = System.Array.Find(mi.transformPaths ?? new string[0], t => t.EndsWith("/chest")) ?? RigChest;
+                    mi.extraExposedTransformPaths = new[] { chest };
+                }
             }
         }
 
         public const string RigSuffix = "_RIG.fbx";
+        /// <summary>The chest bone's path in a soldier rig (build_soldier_rig.py: armature 'Soldier', KayKit's bones),
+        /// used when the importer has no paths yet (a first import).</summary>
+        public const string RigChest = "Soldier/root/hips/spine/chest";
         /// <summary>The rig's clips that play round and round; the rest run once.</summary>
         static readonly string[] RigLoops = { "Idle", "Walk", "Run", "Sneak", "CrouchWalk", "CrouchIdle", "CrouchAim", "Crawl", "ProneAim", "Aim", "PistolAim", "CrouchPistol", "RunPistol",
             // The wounded and the drag (GameWorld.Wounds), and the field celebrant's own (Idle and Walk above).

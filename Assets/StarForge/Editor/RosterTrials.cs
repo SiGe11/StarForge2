@@ -137,7 +137,7 @@ namespace StarForge.EditorTools
                         }
                     var cape = new GameObject("Cape");
                     cape.transform.SetParent(body, false);
-                    cape.transform.localPosition = new Vector3(0f, 1.5f, -0.2f);
+                    cape.transform.localPosition = InfantryCape.Origin;
                     meshes.Add(InfantryCape.PreviewMesh(backZ, 0, who[k].Item2, who[k].Item3));
                     cape.AddComponent<MeshFilter>().sharedMesh = meshes[meshes.Count - 1];
                     cape.AddComponent<MeshRenderer>().sharedMaterial = mat;
@@ -730,72 +730,245 @@ namespace StarForge.EditorTools
 
 namespace StarForge.EditorTools
 {
-    /// <summary>How a walking soldier's cloth cape sits on him, summed over the frames sampled: how far
-    /// any particle came in past where it hangs at rest, how near the ground the hem got, and how many
-    /// particle-frames were inside the soldier -- each leg a 0.15 capsule from the hip down its own
-    /// axis, the waist a box under the pack (above it the cape is meant to lie under pack and pauldrons).</summary>
+    /// <summary>How a soldier's cape sits on him, summed over the frames sampled: how far any cloth particle came
+    /// in past where it hangs at rest, how near the ground the hem got, and how many particle-frames were inside
+    /// him. **On the rig, inside the rig itself**: its skinned mesh baked each sample and the legs and hips tested
+    /// as solids (winding number, as the offline sweep does), the cloth's particles while it simulates and the
+    /// rest mesh's vertices (its skirt leant as posture and pace lay it) while it does not. Without a rig the old
+    /// stand-ins: each leg a 0.15 capsule from the hip down its axis, the waist a box under the pack.</summary>
     internal sealed class CapeFit
     {
         float intrude, lowest = 9f, far, deepest;
-        int samples, inside, checkedVerts, inLeg, inWaist;
-        // Where the inside particles hang at rest: rows of the cape from the shoulders (0) to the hem
-        // (1) in quarters, and edge (outer fifth of the width) or middle.
+        int samples, restSamples, rigSamples, inside, restInside, checkedVerts, restVerts, inLeg, inWaist;
+        // Where the inside particles hang at rest: rows of the cape from the collar (0) to the hem (1) in
+        // quarters, and edge (outer fifth of the width) or middle.
         readonly int[] byRow = new int[4];
         int atEdge;
-        string worstAt = "";
+        string worstAt = "", rigNote = "";
+        /// <summary>Cloth frames sampled: 0 means the line measured nothing.</summary>
+        public int ClothFrames => samples;
 
-        public void Sample(Unit u, InfantryCape c, GameWorld world)
+        // InfantryCape's shape: the hem 1.0 below the collar (TopY 1.40 to HemY 0.40); half-width 0.78 at the
+        // collar to 0.98 at the hem (HalfTop, HalfHem).
+        const float CapeDrop = 1.0f, HalfTop = 0.78f, HalfHem = 0.98f;
+
+        /// <summary>A rig's legs and hips as triangle lists, told apart once a mesh by the bone each vertex
+        /// mostly follows: bind origins in body space (as SoldierRigBuilder.AddCapeAnchor reads them), the hips
+        /// the middle-line bone below 1.1 with the most vertices, the legs every bone off the middle line below
+        /// 1.0 (the T-pose's arms are above 1.29). Per bone a box, so a vertex far from every bone is not tested.</summary>
+        sealed class Solids
         {
-            var v = c != null ? c.ClothVertices() : null;
-            if (v == null) return;
-            var rest = c.RestParticles;
-            float ground = world.Map.HeightAt(u.pos);
-            var body = u.view != null ? u.view.body : null;
-            Transform legL = null, legR = null;
-            if (body != null) foreach (var t in body.GetComponentsInChildren<Transform>()) { if (t.name == "LegL") legL = t; else if (t.name == "LegR") legR = t; }
-            for (int i = 0; i < v.Length && i < rest.Length; i++)
+            public int[] legs, hips;
+            public int[] legBone, hipBone;   // per triangle (first index / 3): which bone's box it is in
+            public List<int> legBones = new List<int>(), hipBones = new List<int>();
+            public int legVerts, hipVerts;
+        }
+        static readonly Dictionary<Mesh, Solids> solids = new Dictionary<Mesh, Solids>();
+        // Cleared per run: a rig reimported in the same session would keep its old triangle lists.
+        public CapeFit() => solids.Clear();
+        static Mesh baked, bakedCape;
+        static readonly List<Vector3> bv = new List<Vector3>(), cv = new List<Vector3>();
+        static Vector3[] wv = new Vector3[0];
+        static readonly Dictionary<int, Bounds> boxes = new Dictionary<int, Bounds>();
+
+        static Solids SolidsOf(SkinnedMeshRenderer smr, Transform root, Mesh bakedCopy)
+        {
+            var mesh = smr.sharedMesh;
+            if (solids.TryGetValue(mesh, out var s)) return s;
+            s = new Solids();
+            Matrix4x4 rootFromMesh = root.worldToLocalMatrix * smr.transform.localToWorldMatrix * Matrix4x4.Rotate(Quaternion.Euler(90f, 0f, 0f));
+            var bind = mesh.bindposes;
+            var origin = new Vector3[bind.Length];
+            for (int i = 0; i < bind.Length; i++) origin[i] = (rootFromMesh * bind[i].inverse).GetColumn(3);
+            var w = mesh.boneWeights;
+            var count = new int[bind.Length];
+            foreach (var bw in w) count[bw.boneIndex0]++;
+            int hipsBone = -1;
+            for (int i = 0; i < bind.Length; i++)
+                if (Mathf.Abs(origin[i].x) < 0.05f && origin[i].y > 0.6f && origin[i].y < 1.1f && (hipsBone < 0 || count[i] > count[hipsBone])) hipsBone = i;
+            var kind = new byte[w.Length];   // 0 other, 1 leg, 2 hips
+            for (int v = 0; v < w.Length; v++)
             {
-                var w = c.transform.TransformPoint(v[i]);
-                intrude = Mathf.Max(intrude, v[i].z - rest[i].z);
-                lowest = Mathf.Min(lowest, w.y - ground);
-                far = Mathf.Max(far, v[i].magnitude);
-                float legDepth = 0f, waistDepth = 0f;
-                foreach (var leg in new[] { legL, legR })
-                {
-                    if (leg == null) continue;
-                    Vector3 a0 = leg.position, a1 = leg.position - leg.up * 0.72f;
-                    Vector3 ab = a1 - a0;
-                    float tt = Mathf.Clamp01(Vector3.Dot(w - a0, ab) / ab.sqrMagnitude);
-                    legDepth = Mathf.Max(legDepth, 0.15f - Vector3.Distance(w, a0 + ab * tt));
-                }
-                if (body != null)
-                {
-                    var q = body.InverseTransformPoint(w);
-                    if (q.y > 0.80f && q.y < 1.02f && Mathf.Abs(q.x) < 0.30f && q.z > -0.17f)
-                        waistDepth = q.z + 0.17f;
-                }
-                float depth = Mathf.Max(legDepth, waistDepth);
-                if (depth > 0f)
-                {
-                    inside++;
-                    if (legDepth > 0f) inLeg++; else inWaist++;
-                    float down = Mathf.Clamp01(-rest[i].y / 1.28f);
-                    byRow[Mathf.Min(3, (int)(down * 4f))]++;
-                    if (Mathf.Abs(rest[i].x) > 0.8f * (0.52f + 0.26f * down)) atEdge++;
-                    if (depth > deepest)
-                    {
-                        deepest = depth;
-                        float pace = u.agent != null ? u.agent.velocity.magnitude : 0f;
-                        worstAt = $" (deepest: {(legDepth >= waistDepth ? "leg" : "waist")}, particle at rest x {rest[i].x:0.00} y {rest[i].y:0.00} z {rest[i].z:0.00}, now {v[i].x:0.00}/{v[i].y:0.00}/{v[i].z:0.00}, pace {pace:0.0} m/s)";
-                    }
-                }
-                checkedVerts++;
+                int b = w[v].boneIndex0;
+                if (b == hipsBone) { kind[v] = 2; s.hipVerts++; }
+                else if (Mathf.Abs(origin[b].x) >= 0.05f && origin[b].y < 1f) { kind[v] = 1; s.legVerts++; }
             }
-            samples++;
+            // From the baked copy: the rig's own mesh is not Read/Write, and in play its triangles are refused
+            // (an error, and an empty list: the first run tested nothing). Bone weights and bind poses still read.
+            var tri = bakedCopy.triangles;
+            var legs = new List<int>(); var hips = new List<int>(); var lb = new List<int>(); var hb = new List<int>();
+            for (int t = 0; t < tri.Length; t += 3)
+            {
+                byte k = kind[tri[t]];
+                if (k == 0 || kind[tri[t + 1]] != k || kind[tri[t + 2]] != k) continue;
+                int bone = w[tri[t]].boneIndex0;
+                (k == 1 ? legs : hips).AddRange(new[] { tri[t], tri[t + 1], tri[t + 2] });
+                (k == 1 ? lb : hb).Add(bone);
+                var into = k == 1 ? s.legBones : s.hipBones;
+                if (!into.Contains(bone)) into.Add(bone);
+            }
+            s.legs = legs.ToArray(); s.hips = hips.ToArray(); s.legBone = lb.ToArray(); s.hipBone = hb.ToArray();
+            solids[mesh] = s;
+            return s;
+        }
+
+        /// <summary>|winding number| of p in the triangles (about 1 inside a closed solid, 0 outside).</summary>
+        static float Winding(Vector3 p, Vector3[] V, int[] tris)
+        {
+            double sum = 0;
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                Vector3 a = V[tris[t]] - p, b = V[tris[t + 1]] - p, c = V[tris[t + 2]] - p;
+                float la = a.magnitude, lb = b.magnitude, lc = c.magnitude;
+                float num = Vector3.Dot(a, Vector3.Cross(b, c));
+                float den = la * lb * lc + Vector3.Dot(a, b) * lc + Vector3.Dot(b, c) * la + Vector3.Dot(c, a) * lb;
+                sum += 2.0 * System.Math.Atan2(num, den);
+            }
+            return Mathf.Abs((float)(sum / (4.0 * System.Math.PI)));
+        }
+
+        /// <summary>Depth of p inside a solid, read as the distance to its nearest vertex (an upper bound).</summary>
+        static float Depth(Vector3 p, Vector3[] V, int[] tris)
+        {
+            float d = float.MaxValue;
+            foreach (int i in tris) d = Mathf.Min(d, (V[i] - p).sqrMagnitude);
+            return Mathf.Sqrt(d);
+        }
+
+        static bool InAnyBox(Vector3 p, List<int> bones)
+        {
+            foreach (int b in bones) if (boxes.TryGetValue(b, out var box) && box.Contains(p)) return true;
+            return false;
+        }
+
+        static Transform RigRoot(InfantryCape c)
+        {
+            for (var t = c.transform.parent; t != null; t = t.parent) if (t.name == "SoldierRig") return t;
+            return null;
+        }
+
+        /// <summary>One frame of one soldier. <paramref name="rest"/>: test the rest mesh too while the cape is
+        /// not cloth (dearer: the caller spreads those over frames).</summary>
+        public void Sample(Unit u, InfantryCape c, GameWorld world, bool rest = false)
+        {
+            if (c == null) return;
+            var v = c.ClothVertices();
+            var root = RigRoot(c);
+            SkinnedMeshRenderer rig = null;
+            var capeSmr = c.GetComponent<SkinnedMeshRenderer>();
+            if (root != null) foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r != capeSmr) { rig = r; break; }
+            if (v == null && (!rest || rig == null)) return;
+            var restP = c.RestParticles;
+            float ground = world.Map.HeightAt(u.pos);
+
+            Solids s = null;
+            if (rig != null)
+            {
+                if (baked == null) baked = new Mesh();
+                rig.BakeMesh(baked, true);
+                s = SolidsOf(rig, root, baked);
+                baked.GetVertices(bv);
+                if (wv.Length < bv.Count) wv = new Vector3[bv.Count];
+                var m = Matrix4x4.TRS(rig.transform.position, rig.transform.rotation, Vector3.one);
+                for (int i = 0; i < bv.Count; i++) wv[i] = m.MultiplyPoint3x4(bv[i]);
+                boxes.Clear();
+                for (int t = 0; t < s.legs.Length; t += 3) Grow(s.legBone[t / 3], s.legs, t);
+                for (int t = 0; t < s.hips.Length; t += 3) Grow(s.hipBone[t / 3], s.hips, t);
+                if (rigNote.Length == 0)
+                {
+                    // Sanity: the cape's anchor sits about 0.2 m from the rig's nearest vertex on this low-poly mesh
+                    // (a wrong bake space would put it a metre off).
+                    float near = float.MaxValue;
+                    var a = c.transform.position;
+                    for (int i = 0; i < bv.Count; i++) near = Mathf.Min(near, (wv[i] - a).sqrMagnitude);
+                    rigNote = $"; rig {s.legs.Length / 3} leg and {s.hips.Length / 3} hip triangles ({s.legVerts}/{s.hipVerts} vertices, {s.legBones.Count}/{s.hipBones.Count} bones), the cape's anchor {Mathf.Sqrt(near):0.00} m from the nearest rig vertex";
+                }
+                rigSamples++;
+            }
+
+            if (v != null)
+            {
+                Transform body = null, legL = null, legR = null;
+                if (rig == null)
+                {
+                    body = u.view != null ? u.view.body : null;
+                    if (body != null) foreach (var t in body.GetComponentsInChildren<Transform>()) { if (t.name == "LegL") legL = t; else if (t.name == "LegR") legR = t; }
+                }
+                for (int i = 0; i < v.Length && i < restP.Length; i++)
+                {
+                    var w = c.transform.TransformPoint(v[i]);
+                    intrude = Mathf.Max(intrude, v[i].z - restP[i].z);
+                    lowest = Mathf.Min(lowest, w.y - ground);
+                    far = Mathf.Max(far, v[i].magnitude);
+                    float legDepth = 0f, waistDepth = 0f;
+                    if (s != null)
+                    {
+                        if (InAnyBox(w, s.legBones) && Winding(w, wv, s.legs) > 0.5f) legDepth = Depth(w, wv, s.legs);
+                        else if (InAnyBox(w, s.hipBones) && Winding(w, wv, s.hips) > 0.5f) waistDepth = Depth(w, wv, s.hips);
+                    }
+                    else
+                    {
+                        foreach (var leg in new[] { legL, legR })
+                        {
+                            if (leg == null) continue;
+                            Vector3 a0 = leg.position, a1 = leg.position - leg.up * 0.72f;
+                            Vector3 ab = a1 - a0;
+                            float tt = Mathf.Clamp01(Vector3.Dot(w - a0, ab) / ab.sqrMagnitude);
+                            legDepth = Mathf.Max(legDepth, 0.15f - Vector3.Distance(w, a0 + ab * tt));
+                        }
+                        if (body != null)
+                        {
+                            var q = body.InverseTransformPoint(w);
+                            if (q.y > 0.80f && q.y < 1.02f && Mathf.Abs(q.x) < 0.30f && q.z > -0.17f) waistDepth = q.z + 0.17f;
+                        }
+                    }
+                    float depth = Mathf.Max(legDepth, waistDepth);
+                    if (depth > 0f)
+                    {
+                        inside++;
+                        if (legDepth > 0f) inLeg++; else inWaist++;
+                        float down = Mathf.Clamp01(-restP[i].y / CapeDrop);
+                        byRow[Mathf.Min(3, (int)(down * 4f))]++;
+                        if (Mathf.Abs(restP[i].x) > 0.8f * Mathf.Lerp(HalfTop, HalfHem, Mathf.Pow(down, 0.8f))) atEdge++;
+                        if (depth > deepest)
+                        {
+                            deepest = depth;
+                            float pace = u.agent != null ? u.agent.velocity.magnitude : 0f;
+                            worstAt = $" (deepest: {(legDepth >= waistDepth ? "leg" : "hips")}, particle at rest x {restP[i].x:0.00} y {restP[i].y:0.00} z {restP[i].z:0.00}, now {v[i].x:0.00}/{v[i].y:0.00}/{v[i].z:0.00}, pace {pace:0.0} m/s, posture {u.posture})";
+                        }
+                    }
+                    checkedVerts++;
+                }
+                samples++;
+            }
+            else if (s != null && capeSmr != null && capeSmr.enabled)
+            {
+                // The rest mesh as drawn: the skirt bone leant, the cape bunched or not.
+                if (bakedCape == null) bakedCape = new Mesh();
+                capeSmr.BakeMesh(bakedCape, true);
+                bakedCape.GetVertices(cv);
+                var m = Matrix4x4.TRS(capeSmr.transform.position, capeSmr.transform.rotation, Vector3.one);
+                for (int i = 0; i < cv.Count; i++)
+                {
+                    var w = m.MultiplyPoint3x4(cv[i]);
+                    lowest = Mathf.Min(lowest, w.y - ground);
+                    bool hit = (InAnyBox(w, s.legBones) && Winding(w, wv, s.legs) > 0.5f) || (InAnyBox(w, s.hipBones) && Winding(w, wv, s.hips) > 0.5f);
+                    if (hit) restInside++;
+                    restVerts++;
+                }
+                restSamples++;
+            }
+        }
+
+        static void Grow(int bone, int[] tris, int t)
+        {
+            var b = boxes.TryGetValue(bone, out var have) ? have : new Bounds(wv[tris[t]], Vector3.zero);
+            b.Encapsulate(wv[tris[t]]); b.Encapsulate(wv[tris[t + 1]]); b.Encapsulate(wv[tris[t + 2]]);
+            boxes[bone] = b;
         }
 
         public override string ToString() =>
-            $"{samples} cape-frames; furthest any particle came in past its rest {intrude:0.000} (model units), hem lowest {lowest:0.00} m above the ground, furthest from the collar {far:0.00}; inside the soldier (legs as 0.15 capsules, the waist) {inside} of {checkedVerts} particle-frames ({inLeg} leg, {inWaist} waist; by quarter down {byRow[0]}/{byRow[1]}/{byRow[2]}/{byRow[3]}, {atEdge} at the edges), deepest {deepest:0.000}{worstAt}";
+            $"{samples} cloth frames, {restSamples} rest frames ({rigSamples} on the rig{rigNote}); furthest any particle came in past its rest {intrude:0.000} (model units), hem lowest {lowest:0.00} m above the ground, furthest from the collar {far:0.00}; cloth inside him ({(rigSamples > 0 ? "the rig's legs and hips" : "legs as 0.15 capsules, the waist")}) {inside} of {checkedVerts} particle-frames ({inLeg} leg, {inWaist} hips; by quarter down {byRow[0]}/{byRow[1]}/{byRow[2]}/{byRow[3]}, {atEdge} at the edges), deepest {deepest:0.000} m{worstAt}; rest mesh inside him {restInside} of {restVerts} vertex-frames";
     }
 
     public sealed class RosterHunter : BugTrial
@@ -1551,15 +1724,22 @@ namespace StarForge.EditorTools
                 if (rig != null) rig.JumpTo(b);
                 Vector2 side = new Vector2(-d.y, d.x);
                 var troops = new List<Unit>();
-                var types = new[] { UnitType.Trooper, UnitType.Thumper, UnitType.Scorcher, UnitType.Marksman, UnitType.Rocketeer };
+                var types = new[] { UnitType.Trooper, UnitType.Thumper, UnitType.Scorcher, UnitType.Marksman, UnitType.Rocketeer, UnitType.Gunner };
                 for (int i = 0; i < 40; i++)
                     troops.Add(Put(types[i % types.Length], 0, world.NearestReachable(b, b + side * ((i % 8) - 3.5f) * 1.8f - d * ((i / 8) - 2f) * 1.8f)));
                 yield return Wait(0.5f);
-                foreach (var u in troops) { u.CreditKill(); u.CreditKill(); }
+                // Ten kills: rank 3, two rolls (capes come from rank 2; two kills, rank 1, capes none).
+                foreach (var u in troops) for (int k = 0; k < 10; k++) u.CreditKill();
                 yield return Wait(2f);
-                int caped = 0;
-                foreach (var u in troops) if (u.GetComponentInChildren<InfantryCape>(true) != null) caped++;
-                sb.AppendLine($"{caped} of 40 caped");
+                int caped = 0, onRig = 0;
+                foreach (var u in troops)
+                {
+                    var c = u.GetComponentInChildren<InfantryCape>(true);
+                    if (c == null) continue;
+                    caped++;
+                    if (c.transform.parent != null && c.transform.parent.name == "CapeAnchor") onRig++;
+                }
+                sb.AppendLine($"{caped} of 40 caped, {onRig} on the rig's chest");
                 for (int k = 0; k < 4; k++)
                 {
                     InfantryCape.RestOnly = k % 2 == 0;
@@ -1583,26 +1763,54 @@ namespace StarForge.EditorTools
                 }
                 InfantryCape.RestOnly = false;
 
-                // Walking: four legs of 6 s each way along the field, cloth near the focus.
+                // Walking: four legs of 6 s each way along the field, cloth near the focus; then 6 s left
+                // standing (stopped in the open they lie down) and 5 s walking on (they get up): the posture
+                // changes, the rest mesh tested every other visit of each man.
                 var fits = new Dictionary<UnitType, CapeFit>();
                 foreach (var t in types) fits[t] = new CapeFit();
-                int hitchesWalk = InfantryCape.Hitches;
-                for (int leg = 0; leg < 4; leg++)
+                int hitchesWalk = InfantryCape.Hitches, frame = 0, postureChanges = 0, next = 0, budgetFrames = 0;
+                var lastPosture = new Dictionary<Unit, Posture>();
+                var visits = new Dictionary<Unit, int>();
+                // The rig test is dear (a winding number over ~1,100 leg triangles per point in a leg's box): at most
+                // 20 ms of it a frame, round the men in turn, so the trial's own frames stay under the capes' 0.1 s
+                // hitch guard (a slower frame would send them all to rest and measure the rest mesh only).
+                var clock = new System.Diagnostics.Stopwatch();
+                double sampleMs = 0;
+                for (int leg = 0; leg < 6; leg++)
                 {
-                    var goal = world.NearestReachable(b, b + d * (leg % 2 == 0 ? 9f : -9f));
                     var movers = new List<Unit>();
                     foreach (var u in troops) if (u != null && !u.dying) movers.Add(u);
-                    world.CmdMove(movers, goal, false);
-                    float until = world.time + 6f;
+                    if (leg != 4) world.CmdMove(movers, world.NearestReachable(b, b + d * (leg % 2 == 0 ? 9f : -9f)), false);
+                    float until = world.time + (leg == 5 ? 5f : 6f);
                     while (world.time < until)
                     {
+                        frame++;
+                        clock.Restart();
+                        int n = 0;
+                        for (; n < movers.Count && clock.Elapsed.TotalMilliseconds < 20.0; n++)
+                        {
+                            var u = movers[next % movers.Count];
+                            next = (next + 1) % movers.Count;
+                            if (u == null) continue;
+                            visits.TryGetValue(u, out int vis);
+                            visits[u] = vis + 1;
+                            // The rest mesh every other visit (most of a still man's frames are at rest anyway).
+                            fits[u.Type].Sample(u, u.GetComponentInChildren<InfantryCape>(true), world, vis % 2 == 0);
+                        }
+                        if (n < movers.Count) budgetFrames++;
+                        sampleMs += clock.Elapsed.TotalMilliseconds;
                         foreach (var u in movers)
-                            if (u != null) fits[u.Type].Sample(u, u.GetComponentInChildren<InfantryCape>(true), world);
+                        {
+                            if (u == null) continue;
+                            if (lastPosture.TryGetValue(u, out var was) && was != u.posture) postureChanges++;
+                            lastPosture[u] = u.posture;
+                        }
                         if (rig != null) rig.JumpTo(b);
                         yield return null;
                     }
                 }
-                foreach (var t in types) sb.AppendLine($"walking, {t}: {fits[t]}");
+                sb.AppendLine($"posture changes seen while sampled: {postureChanges}; sampling {sampleMs / Mathf.Max(1, frame):0.0} ms a frame over {frame} frames, {budgetFrames} of them cut at the 20 ms budget");
+                foreach (var t in types) sb.AppendLine($"{t}: {fits[t]}");
                 sb.AppendLine($"hitches while walking {InfantryCape.Hitches - hitchesWalk}, gave up {InfantryCape.GaveUp}");
                 sb.AppendLine($"errors {errors.count}");
             }
@@ -1623,7 +1831,7 @@ namespace StarForge.EditorTools
 
     public sealed class RosterCapes : BugTrial
     {
-        static readonly UnitType[] Soldiers = { UnitType.Trooper, UnitType.Thumper, UnitType.Scorcher, UnitType.Marksman, UnitType.Rocketeer };
+        static readonly UnitType[] Soldiers = { UnitType.Trooper, UnitType.Thumper, UnitType.Scorcher, UnitType.Marksman, UnitType.Rocketeer, UnitType.Gunner };
 
         static InfantryCape CapeOf(Unit u) => u != null ? u.GetComponentInChildren<InfantryCape>(true) : null;
 
@@ -1720,7 +1928,7 @@ namespace StarForge.EditorTools
                 yield return null; yield return null;
                 int caped1 = 0;
                 foreach (var u in troops) if (CapeOf(u) != null) caped1++;
-                sb.AppendLine($"200 soldiers, 40 each of {string.Join(", ", Soldiers)}");
+                sb.AppendLine($"200 soldiers, {200 / Soldiers.Length}-{(200 + Soldiers.Length - 1) / Soldiers.Length} each of {string.Join(", ", Soldiers)}");
                 sb.AppendLine($"rank 1: {caped1} of 200 caped ({caped1 / 2f:0.0}%, roll {InfantryCape.Chance:P0}); capes in the scene {InfantryCape.Live - livedBefore}");
                 foreach (var u in troops) { u.CreditKill(); u.CreditKill(); u.CreditKill(); }
                 yield return null; yield return null;
@@ -1790,16 +1998,28 @@ namespace StarForge.EditorTools
                 var fit = new CapeFit();
                 float until = world.time + 6f;
                 bool shotWalk = false;
+                // The capes that are cloth now (the budget's nearest 24), in turn, at most 20 ms a frame: sampling the
+                // 30 walkers alone found them all at rest (they start 22 m out, the budget goes to the nearest), and
+                // unbudgeted the rig test's own frames could trip the 0.1 s hitch guard.
+                var clock = new System.Diagnostics.Stopwatch();
+                int nextW = 0;
                 while (world.time < until)
                 {
-                    foreach (var u in walkers) fit.Sample(u, CapeOf(u), world);
+                    clock.Restart();
+                    for (int n = 0; n < troops.Count && clock.Elapsed.TotalMilliseconds < 20.0; n++)
+                    {
+                        var u = troops[nextW % troops.Count];
+                        nextW = (nextW + 1) % troops.Count;
+                        var c = CapeOf(u);
+                        if (c != null && c.IsCloth) fit.Sample(u, c, world);
+                    }
                     if (!shotWalk && world.time > until - 3f && walkers.Count > 0) { shotWalk = true; yield return Shot(walkers[0], "cloth_walk", 4.5f); }
                     yield return null;
                 }
                 int switches1 = 0;
                 foreach (var u in troops) { var c = CapeOf(u); if (c != null) switches1 += c.Switches; }
                 sb.AppendLine($"while all 200 walked {world.time - flickFrom:0.0} s: {switches1 - switches0} changes between cloth and rest over {caped2} capes, {InfantryCape.Hitches - hitches0} hitches (frames over 0.1 s: each sends every cape to rest for a second, two changes apiece){Frames()}");
-                sb.AppendLine($"walking as cloth: {fit}; gave up {InfantryCape.GaveUp}");
+                sb.AppendLine($"walking as cloth: {fit}{(fit.ClothFrames == 0 ? " -- NO CLOTH FRAME SAMPLED: nothing measured" : "")}; gave up {InfantryCape.GaveUp}");
 
                 // A hidden enemy: promoted until caped, its cape must not be drawn.
                 Unit enemy = null;
