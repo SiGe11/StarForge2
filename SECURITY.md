@@ -1,0 +1,34 @@
+# Security
+
+Quenchstone is a single-player and AI-versus-AI game. It has no server, no account, no chat and **no network code of its own**
+(its own scripts open no connection, though Unity's engine analytics setting is not measured; there is nothing to log in to). Everything below is about what the files on your own
+machine can and cannot do.
+
+## What the game protects
+
+- **Saves are sealed against casual edits.** The Season file, the service record and the AI memory file carry an HMAC-SHA256
+  seal (`Assets/StarForge/Scripts/Game/SaveSeal.cs`). A save that was hand-edited, truncated, unsealed after sealing began or
+  moved to another store is not trusted: the game starts that part fresh and logs one line. Loading a save never executes
+  anything; saves are plain JSON read into plain data.
+- **Hostile save sizes and text are bounded:** a Season save over 1 MB is not read, and names and summaries from a file
+  are length-limited and stripped of markup characters before they reach the screen.
+- **A Season cannot be played with developer switches or the cheat key:** a match with `-sfdebug`, `-sfseed`,
+  `-sffeedbackoff` or the cheat code is marked cheated and not recorded.
+- **The macOS app is ad-hoc signed with the hardened runtime where the Mono player allows it** (see README, "Build and
+  security").
+
+## What it does not protect
+
+- **The seal is not secret-keyed security.** The key is in this public repository. It only stops hand edits of the JSON; anyone
+  who reads `SaveSeal.cs` can write a valid seal for any content. Do not treat a sealed save as proof of anything.
+- **The test and benchmark flags (`-sfbench`, `-sfeval`, `-sfleague`, `-sfseed`, ...) work in every build.** They are part of
+  how the game is measured; a public release should consider gating them (README, "Build and security").
+- **No paid code signing.** The app is not notarised and has no Developer ID or Authenticode certificate, so macOS and
+  Windows will warn on first launch. Check the SHA-256 sums published beside a release (`SHA256SUMS.txt`) against your download.
+- Windows builds are not produced or tested from this repository yet.
+
+## Reporting a problem
+
+Open an issue on the repository's GitHub issues page (https://github.com/SiGe11/StarForge2/issues). Please do not post a working
+exploit for something that could harm other players' machines in a public issue: say that you have one and what it affects,
+and a private channel will be arranged there.

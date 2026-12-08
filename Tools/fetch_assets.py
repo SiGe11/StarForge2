@@ -160,6 +160,7 @@ def fetch_jangafx(only=None):
                 f.write(block)
         os.replace(archive + ".part", archive)
         print(f"  jangafx {name}  {os.path.getsize(archive) / 1e6:.1f} MB")
+        verify_archive(archive)   # unpinned (deleted after unpacking): prints its hash
         # zip and rar alike: macOS's tar (libarchive) reads both.
         os.makedirs(folder + ".part", exist_ok=True)
         subprocess.run(["tar", "-xf", archive, "-C", folder + ".part"], check=True)
@@ -183,6 +184,7 @@ def fetch_sfx():
         with urllib.request.urlopen(req, timeout=900) as r, open(path, "wb") as f:
             f.write(r.read())
         print(f"  sfx {name}  {os.path.getsize(path) / 1e6:.1f} MB")
+        verify_archive(path)
         if name.endswith(".zip"):
             os.makedirs(folder, exist_ok=True)
             with zipfile.ZipFile(path) as z:
@@ -216,6 +218,7 @@ def fetch_plain():
         req = urllib.request.Request(url, headers={"User-Agent": "StarForge-fetch/1.0"})
         with urllib.request.urlopen(req, timeout=300) as r, open(zpath, "wb") as out:
             out.write(r.read())
+        verify_archive(zpath)
         with zipfile.ZipFile(zpath) as z:
             z.extractall(folder)
         print(f"  quaternius {name}  {os.path.getsize(zpath) / 1e6:.1f} MB")
@@ -255,6 +258,7 @@ def fetch_blender_bundles():
         req = urllib.request.Request(url, headers={"User-Agent": "StarForge-fetch/1.0"})
         with urllib.request.urlopen(req, timeout=600) as rsp, open(zpath, "wb") as o:
             o.write(rsp.read())
+        verify_archive(zpath)
         with zipfile.ZipFile(zpath) as z:
             z.extractall(out)
         print(f"  blender studio {name}  {os.path.getsize(zpath) / 1e6:.1f} MB")
@@ -308,6 +312,7 @@ def fetch_itch():
         zpath = folder + ".zip"
         with urllib.request.urlopen(url, timeout=300) as r, open(zpath, "wb") as f:
             f.write(r.read())
+        verify_archive(zpath)
         with zipfile.ZipFile(zpath) as z:
             z.extractall(folder)
         print(f"  {sub} {name}  {os.path.getsize(zpath) / 1e6:.1f} MB")
@@ -349,9 +354,43 @@ def fetch_kenney():
         req = urllib.request.Request(url, headers={"User-Agent": "StarForge-fetch/1.0"})
         with urllib.request.urlopen(req, timeout=300) as r, open(zpath, "wb") as f:
             f.write(r.read())
+        verify_archive(zpath)
         with zipfile.ZipFile(zpath) as z:
             z.extractall(folder)
         print(f"  kenney {name}  {os.path.getsize(zpath) / 1e6:.1f} MB")
+
+
+# SHA-256 of the archives whose source URL is stable (versioned or content-addressed), taken from the copies first
+# fetched (trust on first use, 2026-12-08): a fetch whose archive differs is refused before it is unpacked, so a
+# swapped or tampered download cannot slip into Art/Source. An archive with no pin here is reported, not refused.
+PINS = {
+    "kenney_impact-sounds.zip": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+    "kenney_interface-sounds.zip": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+    "kenney_sci-fi-sounds.zip": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",
+    "Animal_Pack_Vol.2_by_Quaternius.zip": "6d8f6789d65dbdb352ebad98a4209f26b41b384e87d81bc05e9ca76139db1248",
+    "Animals_Pack_by_Quaternius.zip": "b3268015beed5d1e1d745e004a37ca2ec215e6ac1bf37541f91c1908c58a2e39",
+    "Farm_Animals_by_Quaternius.zip": "9ff42b7e2445eaf259e4734c08172637db92e4b59a6145909ac56d946152c39b",
+    "human-base-meshes-bundle-v1.4.1.zip": "811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515",
+    "firearms.7z": "cc1ab5a99a0a365105c7c5dd783f4b0b1fe90938114d3ceec53856bfe005f7d6",
+    "sfx_breaking_and_falling.zip": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+    "100-CC0-wood-metal-SFX.zip": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+}
+
+
+def verify_archive(zpath):
+    """Checks a downloaded archive against PINS (deleting it and exiting on a mismatch); an unpinned one prints its hash."""
+    name = os.path.basename(zpath)
+    h = hashlib.sha256()
+    with open(zpath, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    got = h.hexdigest()
+    want = PINS.get(name)
+    if want is None:
+        print(f"  unpinned archive {name}: sha256 {got}")
+    elif got != want:
+        os.remove(zpath)
+        sys.exit(f"{name}: sha256 {got} is not the pinned {want}; archive deleted, nothing unpacked")
 
 
 def get_json(url):

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The two entitlements the Mono player needs under the hardened runtime when it is only ad-hoc signed (no paid
+     certificate): allow-jit (Mono's JIT) and disable-library-validation (ad-hoc libraries carry no shared team id, so
+     UnityPlayer.dylib was refused without it). Measured 2026-12-08: with either missing the player does not start.
+     Never get-task-allow here: it would let any process attach to the shipped game. -->
+<plist version="1.0"><dict>
+<key>com.apple.security.cs.allow-jit</key><true/>
+<key>com.apple.security.cs.disable-library-validation</key><true/>
+</dict></plist>

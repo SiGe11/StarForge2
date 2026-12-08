@@ -114,11 +114,64 @@ namespace StarForge.EditorTools
             };
             var report = BuildPipeline.BuildPlayer(options);
             var s = report.summary;
+            string hardening = "";
+            if (s.result == BuildResult.Succeeded && output == OutputPath) hardening = Harden(output);   // the release app only: the eval copy stays as it was
             if (s.result == BuildResult.Succeeded && output == OutputPath) RefreshIcon(output);   // not the eval copy: one app for Launch Services
             UnityEngine.Debug.Log($"[StarForge] macOS build {s.result}: {s.outputPath}  " +
                       $"{s.totalSize / (1024f * 1024f):0.0} MB, {s.totalTime.TotalSeconds:0}s, " +
-                      $"backend {(il2cpp ? "IL2CPP" : "Mono")}, {s.totalErrors} errors, {s.totalWarnings} warnings");
+                      $"backend {(il2cpp ? "IL2CPP" : "Mono")}, {s.totalErrors} errors, {s.totalWarnings} warnings{hardening}");
             return report;
+        }
+
+        // ------------------------------------------------------------ release hardening (free: no paid certificate)
+        static bool Run(string exe, string args)
+        {
+            using var p = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true });
+            return p != null && p.WaitForExit(120000) && p.ExitCode == 0;
+        }
+
+        public const string EntitlementsPath = "Tools/entitlements.plist";
+
+        /// <summary>The release app's free hardening, after the build: Info.plist says the game makes no insecure network
+        /// connection (NSAllowsArbitraryLoads false; it makes none), the bundle is re-signed ad hoc with the hardened
+        /// runtime and only the two entitlements Mono needs (Tools/entitlements.plist; never get-task-allow), and a SHA-256
+        /// sums file is written for the zip a release would ship. Not notarised, no Developer ID: macOS still warns on
+        /// first launch. Returns a log suffix; a step that fails is named, never fatal (the build itself stands).</summary>
+        static string Harden(string app)
+        {
+            string full = Path.GetFullPath(app), plist = Path.Combine(full, "Contents", "Info.plist"), note = "";
+            try
+            {
+                const string pb = "/usr/libexec/PlistBuddy";
+                Run(pb, $"-c \"Delete :NSAppTransportSecurity\" \"{plist}\"");   // absent the first time: that failure is fine
+                bool ats = Run(pb, $"-c \"Add :NSAppTransportSecurity dict\" -c \"Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool false\" \"{plist}\"");
+                string ent = Path.GetFullPath(EntitlementsPath);
+                bool signed = File.Exists(ent) && Run("/usr/bin/codesign", $"--force --deep --options runtime --entitlements \"{ent}\" --sign - \"{full}\"")
+                              && Run("/usr/bin/codesign", $"--verify --deep --strict \"{full}\"");
+                note = $", hardened runtime {(signed ? "ok (ad hoc)" : "FAILED")}, ATS {(ats ? "closed" : "FAILED")}";
+                note += ReleaseSums(full);
+            }
+            catch (Exception e) { note = ", hardening: " + e.Message; }
+            return note;
+        }
+
+        /// <summary>Builds/Quenchstone.zip (ditto, as Finder zips an app) and Builds/SHA256SUMS.txt with its SHA-256 (and a
+        /// Quenchstone.dmg's, if one stands beside it): what a download is checked against.</summary>
+        static string ReleaseSums(string fullApp)
+        {
+            string dir = Path.GetDirectoryName(fullApp), zip = Path.Combine(dir, "Quenchstone.zip"), dmg = Path.Combine(dir, "Quenchstone.dmg");
+            if (File.Exists(zip)) File.Delete(zip);
+            if (!Run("/usr/bin/ditto", $"-c -k --keepParent \"{fullApp}\" \"{zip}\"")) return ", zip FAILED";
+            var lines = new System.Text.StringBuilder();
+            foreach (string f in new[] { zip, dmg })
+            {
+                if (!File.Exists(f)) continue;
+                using var sha = System.Security.Cryptography.SHA256.Create();
+                using var fs = File.OpenRead(f);
+                lines.Append(BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant()).Append("  ").Append(Path.GetFileName(f)).Append('\n');
+            }
+            File.WriteAllText(Path.Combine(dir, "SHA256SUMS.txt"), lines.ToString());
+            return ", Builds/SHA256SUMS.txt written";
         }
 
         static void ConfigureIcon()
