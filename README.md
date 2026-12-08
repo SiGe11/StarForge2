@@ -29,7 +29,7 @@ silicon) today, Windows planned. No multiplayer, campaign, tutorial or saves
 ([Scope, honestly](#scope-honestly)). **There is no download yet:** you build it from
 source in Unity (below).
 
-**Try it.** Open the folder in Unity **6000.6.11f1**, open
+**Try it.** Open the folder in Unity **6000.6.12f1**, open
 `Assets/StarForge/Scenes/Battlefield.unity`, press Play, choose **Skirmish** and
 **Deploy**. For a standalone app, **StarForge ▸ Build macOS Player (Apple silicon)**
 writes `Builds/Quenchstone.app` ([Quick start](#quick-start)).
@@ -53,7 +53,17 @@ quenchstone (several other games are called Starforge); the repository, the `Ass
 folder, the code's namespaces and the editor menu keep the old name. In the world, the
 Starforge is still the first hearth.
 
-This is a rebuild of the C++/Metal StarForge (`~/repositories/StarForge`) in
+**Where it came from.** This project drifted out of an earlier, smaller game: a
+from-scratch C++ and Metal RTS for Apple silicon, no engine and no dependencies, just
+`make`. It had the same skeleton (base building, ore, tanks and infantry, a fog-of-war
+minimap, a terraced procedural map) and the first version of the adaptive opponent, but
+hand-written rendering and procedural placeholder models. This Unity rebuild kept its rules
+and AI and replaced everything else. The old one is the legacy project; it is not
+maintained and nothing here depends on it.
+
+![The legacy C++/Metal prototype: a blue base ringed by tanks and infantry on a terraced green map, a red scout party at the bottom edge, minimap bottom left](docs/legacy_cpp_metal.jpg)
+
+This is a rebuild of that C++/Metal StarForge in
 **Unity 6 (URP)**, tuned for the **MacBook Neo** (Apple A18 Pro, 5-core GPU,
 8 GB unified memory, 2408×1506 display). The game rules and the adaptive AI are
 carried over faithfully; everything the engine can do better — terrain,
@@ -149,7 +159,7 @@ Some maps also have one or two **ruined twin cloisters** among the farmhouse rui
 
 ## Quick start
 
-1. Open this folder with Unity **6000.6.11f1**.
+1. Open this folder with Unity **6000.6.12f1**.
 2. Open `Assets/StarForge/Scenes/Battlefield.unity` and press Play.
 3. Press any key at the title, choose **Skirmish**, pick an opponent in *Operation setup* and **Deploy**.
 
