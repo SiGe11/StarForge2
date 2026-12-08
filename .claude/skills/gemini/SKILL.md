@@ -47,6 +47,18 @@ New chat, Hydrogen, type `Search the web: <question>. Answer in at most 3 lines,
 - Textures: "seamless tileable, orthographic, flat even shadowless lighting, no vignette, no text/logos"; say the ratio and the ground colour. Sheets: a fixed grid, each item kept inside its cell (`pack_emblems.py` crops at the rim).
 - Batch: write all prompts first, send them back to back in one chat each, collect via Library once.
 
+## Best practices (Google's guides, read 2026-12-08: cloud.google.com blog "Ultimate prompting guide for Nano Banana" 2026-03-06, deepmind.google/models/gemini-image/prompt-guide)
+- Open with a strong verb, then subject, context, composition, style, in sentences, not keyword lists. Name materials concretely ("chipped grey enamel over steel", not "metal").
+- "Describe what you want, not what you don't want": say "plain uninterrupted plates" over "no bolts". Keep a short "no text, letters or logos" only for the hard rules.
+- Ratios: 1:1, 3:2, 2:3, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 (Nano Banana 2 also 1:4, 4:1, 1:8, 8:1); state it in the prompt with a format word ("square tile", "widescreen backdrop"). 1K is what came out; 2K/4K exist, but no resolution control was seen in the Mac app (untested).
+- To edit, follow up in the same chat and say what stays exactly the same; start a new chat for a new composition. "Three distinct variations" in one request is cheaper than three requests.
+- Sets: attach the earlier result as a reference and name each object ("the plate", "the emblem") so it stays consistent. Up to 14 reference images are allowed; attaching through the "+" file picker is **untested** in the background (an Open panel may need the user).
+- No alpha channel: generate on flat solid black or green and key it out (as the packers do). Tiling is best effort: check the seams by tiling the result 2×2 before packing.
+- Every file carries an invisible SynthID watermark and C2PA Content Credentials. Do not strip them; a visible watermark is a Gemini setting (none showed on the test image).
+
+## Quota
+Compute-based, not a fixed count: the limit "refreshes every 5 hours until you reach your weekly limit"; AI Plus is "2x higher than standard limits", and images are "High" cost (support.google.com/gemini/answer/16275805). At the limit Gemini falls back to Flash-Lite, so a refusal or a text-only answer means the quota is out: stop, record it in your report, and do not retry in a loop.
+
 ## Where it goes and provenance
 - Save under `Art/Source/llm/<topic>/` (git-ignored; Gemini's originals are not fetchable again). Packers in `Tools/` turn them into `Assets/` files (`Tools/CLAUDE.md`).
 - When a picture reaches `Assets/`, in the same change: its row in `docs/generated-content.md`; its `THIRD-PARTY.md` entry under "Everything else is made for this project" (tool, date, prompt number, packer; the Google terms wording is already there); its file name in `check_licences.py`'s `OWN` (Tools/CLAUDE.md: "a new model, icon or generated texture fails the check until its file name is added there"); then run `python3 Tools/check_licences.py` and report it.
