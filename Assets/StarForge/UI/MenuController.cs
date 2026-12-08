@@ -849,7 +849,7 @@ namespace StarForge.UI
         }
 
         // ------------------------------------------------------------ operation setup
-        Label setupTitle, setupCrumb, oppKicker, oppName, oppBlurb, memoryStatus, mapName, mapStats, oppPortraitTag;
+        Label setupTitle, setupCrumb, oppKicker, oppName, oppBlurb, memoryStatus, mapName, mapStats, oppPortraitTag, oppOfficer, oppRead;
         VisualElement oppBars, oppPortrait;
         SFMapPreview mapPreview;
         Texture2D mapTex;
@@ -869,6 +869,8 @@ namespace StarForge.UI
             oppPortraitTag = root.Q<Label>("oppPortraitTag");
             AddPortrait(oppPortrait, setup);
             memoryStatus = root.Q<Label>("memoryStatus");
+            oppOfficer = root.Q<Label>("oppOfficer");
+            oppRead = root.Q<Label>("oppRead");
             mapName = root.Q<Label>("mapName");
             mapStats = root.Q<Label>("mapStats");
             mapPreview = root.Q<SFMapPreview>("mapPreview");
@@ -917,6 +919,15 @@ namespace StarForge.UI
             float apm = Apm(d), react = Reaction(d);
             StatRow(oppBars, "ACTIONS / MINUTE", apm / 330f, $"{apm:0}");
             StatRow(oppBars, "REACTION", Mathf.InverseLerp(1.1f, 0.15f, react), $"{react:0.00} s");
+            // The officer across the field and its staff's read of you (the user's call, 2026-12-04: shown in the
+            // world's words, not behind debugAI; the raw dossier and the memory controls stay debug-only).
+            // Never when watching two AIs, nor with memory off (the debug toggle: the file is not this match's).
+            bool rival = !setupSpectate && MatchSettings.aiMemory;
+            var file = rival ? AIMemory.LoadKeepingOfficer() : null;
+            oppOfficer.text = rival ? AIMemory.OfficerName(file) : "";
+            oppOfficer.style.display = rival ? DisplayStyle.Flex : DisplayStyle.None;
+            oppRead.text = rival ? StaffRead.SetupLine(file) : "";
+            oppRead.style.display = rival ? DisplayStyle.Flex : DisplayStyle.None;
             if (MatchSettings.debugAI)
             {
                 var mem = AIMemory.Load();
@@ -1778,7 +1789,7 @@ namespace StarForge.UI
         // ------------------------------------------------------------ after-action report
         Label endTitle, endSubtitle, endDossier, endRecord;
         VisualElement endBars, debriefPanel, debriefShade, endOppColumn, endPortrait;
-        Label endOppName, endOppLine, endPortraitTag;
+        Label endOppName, endOppLine, endPortraitTag, endOppOfficer, endNoteTitle, endNote;
         Portrait endPortraitP;
         Button showReport;
         BarChartElement endStyleChart;
@@ -1799,6 +1810,9 @@ namespace StarForge.UI
             endPortraitTag = root.Q<Label>("endPortraitTag");
             endOppName = root.Q<Label>("endOppName");
             endOppLine = root.Q<Label>("endOppLine");
+            endOppOfficer = root.Q<Label>("endOppOfficer");
+            endNoteTitle = root.Q<Label>("endNoteTitle");
+            endNote = root.Q<Label>("endNote");
             endPortraitP = AddPortrait(endPortrait, debrief);
             endStyleChart = root.Q<BarChartElement>("endStyleChart");
             debriefPanel = root.Q("debriefPanel");
@@ -1879,6 +1893,19 @@ namespace StarForge.UI
             var F = world.factions[me];
             var E = world.factions[1 - me];
             endBars.Clear();
+            // The officer's name and the intercepted note: only for a match the staff learnt from (deployed from the
+            // menu, memory on, not spectated, not cheated: Commander.EndMatch has already filed it).
+            bool noted = MatchFromMenu && !MatchSettings.spectate && !world.cheated && bootstrap.AI.Learns;
+            var ai0 = bootstrap.AI;
+            endOppOfficer.text = noted ? AIMemory.OfficerName(ai0.Memory) : "";
+            endNote.text = noted ? StaffRead.Note(ai0.Memory, new StaffRead.Facts
+            {
+                style = ai0.ReadStyle(), opening = ai0.OpeningStyle(), plan = (int)ai0.LongestPlan(),
+                planPaid = ai0.PlanPaid(ai0.LongestPlan()), result = result, onFile = ai0.Memory.games,
+            }) : "";
+            var show = noted ? DisplayStyle.Flex : DisplayStyle.None;
+            endOppOfficer.style.display = endNoteTitle.style.display = endNote.style.display = show;
+
             VsRow("ORE MINED", F.oreMined, E.oreMined);
             VsRow("UNITS PRODUCED", F.unitsProduced, E.unitsProduced);
             VsRow("STRUCTURES BUILT", F.structuresBuilt, E.structuresBuilt);

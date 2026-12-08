@@ -225,6 +225,7 @@ namespace StarForge.AI
         Vector2 adviceAttackAt, adviceDefendAt;
         bool adviceWave;
         readonly float[] styleAccum = new float[(int)PlayerStrat.Count];
+        readonly float[] openAccum = new float[(int)PlayerStrat.Count];   // the same read, first AIMemory.OpeningWindow s only
 
         public void Init(GameWorld world, int t, uint seed, AIDifficulty difficulty, bool useMemory, IInfluenceBackend gpu = null)
         {
@@ -258,6 +259,7 @@ namespace StarForge.AI
             scoutGuess = 0;
             thinkT = macroT = scoutT = tacticT = microT = thinkAcc = 0f;
             System.Array.Clear(styleAccum, 0, styleAccum.Length);
+            System.Array.Clear(openAccum, 0, openAccum.Length);
             Dbg.memoryGames = memory.games;
             w.Event += OnWorldEvent;
         }
@@ -646,6 +648,8 @@ namespace StarForge.AI
             // actually saw, for the cross-match memory.
             float wgt = dt * (0.3f + 0.7f * Perception.Snap.scoutConfidence);
             for (int i = 0; i < styleAccum.Length; i++) styleAccum[i] += Opponent.Belief((PlayerStrat)i) * wgt;
+            if (w.time < AIMemory.OpeningWindow)
+                for (int i = 0; i < openAccum.Length; i++) openAccum[i] += Opponent.Belief((PlayerStrat)i) * wgt;
 
             var s = Perception.Snap;
             Dbg.strategy = Selector.Current;
@@ -2890,6 +2894,33 @@ namespace StarForge.AI
             return (PlayerStrat)best;
         }
 
+        /// <summary>Weighted seconds of reading (beliefs sum to 1 a think) under which a read is no read: the prior alone
+        /// (uniform on a fresh file, index 0 winning ties) would otherwise be filed as the player's style.</summary>
+        public const float ReadAtLeast = 45f;
+
+        /// <summary>The style it read most over the opening (AIMemory.OpeningWindow); -1 with under ReadAtLeast of reading.</summary>
+        public int OpeningStyle() => Most(openAccum);
+        /// <summary>The style it read most this match; -1 with under ReadAtLeast of reading (the after-action note's).</summary>
+        public int ReadStyle() => Most(styleAccum);
+        static int Most(float[] acc)
+        {
+            float sum = 0f;
+            int best = 0;
+            for (int i = 0; i < acc.Length; i++) { sum += acc[i]; if (acc[i] > acc[best]) best = i; }
+            return sum < ReadAtLeast ? -1 : best;
+        }
+        /// <summary>Whether this match is filed in the memory (set at Init: memory on).</summary>
+        public bool Learns => learn;
+
+        /// <summary>The plan it spent longest on this match, and whether its rewards summed above zero.</summary>
+        public Strategy LongestPlan()
+        {
+            int longest = 0;
+            for (int i = 1; i < (int)Strategy.Count; i++) if (Selector.timeIn[i] > Selector.timeIn[longest]) longest = i;
+            return (Strategy)longest;
+        }
+        public bool PlanPaid(Strategy s) => Selector.paidIn[(int)s] > 0f;
+
         public float StyleShare(PlayerStrat p)
         {
             float sum = 0f;
@@ -2919,8 +2950,10 @@ namespace StarForge.AI
             m.teching = Lerp(m.teching, p.teching, k);
             for (int i = 0; i < (int)Strategy.Count; i++) m.strategySeconds[i] += Selector.timeIn[i];
             m.lastRead = AINames.Of(DominantStyle());
-            int longest = 0;
-            for (int i = 1; i < (int)Strategy.Count; i++) if (Selector.timeIn[i] > Selector.timeIn[longest]) longest = i;
+            int longest = (int)LongestPlan();
+            int opening = OpeningStyle();
+            if (opening >= 0) m.playerOpenings = AIMemory.Push(m.playerOpenings, opening);
+            m.recentPaid = AIMemory.Push(m.recentPaid, PlanPaid((Strategy)longest) ? 1 : 0);
             m.recentOpenings = AIMemory.Push(m.recentOpenings, (int)Personality.opening);
             m.recentPlans = AIMemory.Push(m.recentPlans, longest);
             m.recentWins = AIMemory.Push(m.recentWins, aiWon ? 1 : 0);

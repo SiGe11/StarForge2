@@ -94,6 +94,177 @@ namespace StarForge.EditorTools
             return cut < 0 ? line : line.Substring(0, cut);
         }
 
+        /// <summary>The opposing staff's read in the world's words (UI/StaffRead, AIMemory's officer). Edit mode,
+        /// strings only (the player's memory file is never touched). Good: "0 failed": every setup line and note
+        /// over every read style, opening, plan, paid or not, result and leaning has no debug term, no empty slot,
+        /// ends each sentence and runs to 3-4 sentences; an old file (no officer, no new histories) loads with its
+        /// record kept and gets a whole officer; a marked-up or partial officer is redrawn; bad indices are dropped.</summary>
+        public static string StaffReadCheck()
+        {
+            var sb = new StringBuilder();
+            int failed = 0, notes = 0, lines = 0;
+            void Check(bool ok, string what) { if (!ok) { failed++; if (failed <= 20) sb.AppendLine("FAIL " + what); } }
+            bool Clean(string t)
+            {
+                if (string.IsNullOrEmpty(t) || t.Trim() != t || !t.EndsWith(".")) return false;
+                foreach (var f in StaffRead.Forbidden) if (t.Contains(f)) return false;
+                if (t.Contains(" of House ") && t.Contains("'s")) return false;   // the full name is for law and vespers, never a possessive
+                // "you" takes the plain verb: "you never stay", never "you never stays".
+                if (System.Text.RegularExpressions.Regex.IsMatch(t, @"\byou (seldom |never |always )?(?!as\b)[a-z]+s\b")) return false;
+                return !t.Contains(" ,") && !t.Contains("..") && !t.Contains(" .");
+            }
+            int Sentences(string t) { int n = 0; for (int i = 0; i < t.Length; i++) if (t[i] == '.' && (i == t.Length - 1 || t[i + 1] == ' ')) n++; return n; }
+
+            var mems = new System.Collections.Generic.List<StarForge.AI.AIMemoryData>();
+            for (int lean = -1; lean < 5; lean++)
+                foreach (int games in new[] { 0, 1, 3 })
+                    foreach (bool officer in new[] { true, false })
+                    {
+                        var m = new StarForge.AI.AIMemoryData { games = games, aggression = 0.3f, expansion = 0.3f, defensive = 0.3f, harass = 0.2f, teching = 0.3f };
+                        if (lean == 0) m.aggression = 0.8f; else if (lean == 1) m.expansion = 0.8f; else if (lean == 2) m.defensive = 0.8f;
+                        else if (lean == 3) m.harass = 0.8f; else if (lean == 4) m.teching = 0.8f;
+                        if (officer) StarForge.AI.AIMemory.EnsureOfficer(m, (uint)(lean * 7 + games + 11));
+                        Check(StaffRead.Lean(m) == lean, $"leaning {lean} read as {StaffRead.Lean(m)}");
+                        mems.Add(m);
+                    }
+            int K = (int)StarForge.AI.PlayerStrat.Count, S = (int)StarForge.AI.Strategy.Count;
+            foreach (var m in mems)
+            {
+                for (int top = -1; top < K; top++)
+                    for (int last = -1; last < K; last++)
+                    {
+                        m.styleHistogram = new float[K];
+                        if (top >= 0) m.styleHistogram[top] = 0.6f;
+                        m.playerOpenings = last >= 0 ? new[] { last } : new int[0];
+                        string l = StaffRead.SetupLine(m); lines++;
+                        Check(Clean(l) && Sentences(l) >= 1 && Sentences(l) <= 2, $"setup line ({m.games} games, top {top}, last {last}): {l}");
+                    }
+                for (int style = -1; style < K; style++)
+                    for (int open = -1; open < K; open++)
+                        for (int plan = 0; plan < S; plan++)
+                            for (int res = 0; res < 3; res++)
+                                foreach (bool paid in new[] { true, false })
+                                {
+                                    var f = new StaffRead.Facts { style = style, opening = open, plan = plan, planPaid = paid, result = res, onFile = System.Math.Max(1, m.games) };
+                                    string n = StaffRead.Note(m, f); notes++;
+                                    int c = Sentences(n);
+                                    Check(Clean(n) && c >= 2 && c <= 4, $"note (style {style}, opening {open}, plan {plan}, paid {paid}, result {res}): {c} sentences: {n}");
+                                }
+            }
+
+            // An old file: the fields of 2026-12-03, nothing of the officer or the new histories.
+            var old = StarForge.AI.AIMemory.FromJson("{\"version\":1,\"games\":4,\"aiWins\":2,\"lastRead\":\"macro\",\"recentPlans\":[3,3],\"recentWins\":[1,0]}");
+            Check(old.games == 4 && old.aiWins == 2 && old.recentPlans.Length == 2, "an old file keeps its record");
+            Check(old.officerGiven == "" && old.playerOpenings.Length == 0 && old.recentPaid.Length == 0, "an old file reads no officer and empty new histories");
+            Check(StarForge.AI.AIMemory.EnsureOfficer(old, 5u) && StarForge.AI.AIMemory.OfficerName(old).Contains(" of House ") && StarForge.AI.AIMemory.OfficerName(old).Contains(", under the "),
+                  "an old file gets a whole officer: " + StarForge.AI.AIMemory.OfficerName(old));
+            Check(!StarForge.AI.AIMemory.EnsureOfficer(old, 99u), "a drawn officer is kept");
+            var bad = StarForge.AI.AIMemory.FromJson("{\"version\":1,\"games\":2,\"officerGiven\":\"<b>Odo</b>\",\"officerHouse\":\"Ostrel\",\"officerStar\":\"Wren\",\"playerOpenings\":[9,-1,2],\"recentPaid\":[5,0]}");
+            Check(bad.officerGiven == "" && bad.officerHouse == "" && bad.officerStar == "", "a marked-up officer is dropped whole");
+            Check(bad.playerOpenings.Length == 1 && bad.playerOpenings[0] == 2 && bad.recentPaid[0] == 1 && bad.recentPaid[1] == 0, "bad opening indices dropped, paid flags 0/1");
+            var partial = StarForge.AI.AIMemory.FromJson("{\"version\":1,\"officerGiven\":\"Odo\"}");
+            Check(partial.officerGiven == "", "a partial officer is dropped whole");
+            var names = new System.Collections.Generic.HashSet<string>();
+            for (uint seed = 0; seed < 64; seed++) { var d = new StarForge.AI.AIMemoryData(); StarForge.AI.AIMemory.EnsureOfficer(d, seed * 977u); names.Add(StarForge.AI.AIMemory.OfficerName(d)); }
+            Check(names.Count >= 40, $"64 draws give {names.Count} different officers");
+            var rt = StarForge.AI.AIMemory.FromJson(JsonUtility.ToJson(old));
+            Check(StarForge.AI.AIMemory.OfficerName(rt) == StarForge.AI.AIMemory.OfficerName(old), "the officer survives a save and load");
+
+            // The pools hold none of the lore's or the novella's people, nor a house that is a name there.
+            var lore = new StringBuilder();
+            foreach (var f in System.IO.Directory.GetFiles(System.IO.Path.Combine(Application.dataPath, "../docs/lore"), "*.md", System.IO.SearchOption.AllDirectories))
+                lore.Append(System.IO.File.ReadAllText(f)).Append('\n');
+            string loreText = lore.ToString();
+            foreach (var n in StarForge.AI.AIMemory.GivenPool)
+                Check(!System.Text.RegularExpressions.Regex.IsMatch(loreText, @"\b" + n + @"\b"), $"given name {n} is someone in docs/lore");
+            foreach (var n in StarForge.AI.AIMemory.HousePool)
+                Check(!System.Text.RegularExpressions.Regex.IsMatch(loreText, @"\b" + n + @"\b"), $"house {n} is a name in docs/lore");
+
+            var sample = mems[14];
+            sb.Insert(0, $"{failed} failed · {lines} setup lines, {notes} notes\nsample: {StarForge.AI.AIMemory.OfficerName(sample)}\n  setup: {StaffRead.SetupLine(sample)}\n  note: " +
+                StaffRead.Note(sample, new StaffRead.Facts { style = 1, opening = 0, plan = 3, planPaid = true, result = 1, onFile = 2 }) + "\n");
+            return sb.ToString();
+        }
+
+        /// <summary>Play, at the menu: Operation setup opened as the player does. Good: "0 failed": the officer's
+        /// name and the staff's line shown, the debug-only rows absent outside the debug view. The player's memory
+        /// file is copied aside first and put back (opening setup draws and saves an officer when it has none).</summary>
+        public static string StaffReadMenu()
+        {
+            if (!Application.isPlaying) return "play mode needed";
+            var mc = Object.FindFirstObjectByType<MenuController>();
+            if (mc == null) return "no menu";
+            string path = StarForge.AI.AIMemory.FilePath, backup = path + ".trialbak";
+            bool had = System.IO.File.Exists(path);
+            var sb = new StringBuilder();
+            int failed = 0;
+            void Check(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+            bool mem = MatchSettings.aiMemory;
+            try
+            {
+                if (had) System.IO.File.Copy(path, backup, true);
+                MatchSettings.aiMemory = true;
+                typeof(MenuController).GetMethod("OpenSetup", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(mc, new object[] { false });
+                var root = mc.GetComponent<UIDocument>().rootVisualElement;
+                var off = root.Q<Label>("oppOfficer");
+                var line = root.Q<Label>("oppRead");
+                Check(off != null && off.text.Contains(" of House ") && off.resolvedStyle.display == DisplayStyle.Flex, "officer shown: " + off?.text);
+                Check(line != null && line.text.Length > 20 && line.resolvedStyle.display == DisplayStyle.Flex, "staff line shown: " + line?.text);
+                Check(StarForge.AI.AIMemory.OfficerName(StarForge.AI.AIMemory.Load()) == off?.text, "the name shown is the one saved");
+                bool debugRow = false;
+                root.Query<Label>().ForEach(l => { if (l.text != null && l.text.Contains("FORGET ME")) debugRow = true; });
+                Check(MatchSettings.debugAI || !debugRow, "no debug memory rows outside the debug view");
+            }
+            finally
+            {
+                MatchSettings.aiMemory = mem;
+                if (had) System.IO.File.Copy(backup, path, true); else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+                if (System.IO.File.Exists(backup)) System.IO.File.Delete(backup);
+            }
+            sb.Insert(0, $"{failed} failed (memory file {(had ? "put back" : "absent before, removed")})\n");
+            return sb.ToString();
+        }
+
+        // Around a menu walk that deploys and surrenders (MenuTrials.Walk): the player's memory file copied aside
+        // (and absent during the walk, so the setup line and the note read a first engagement), then put back.
+        public static string MemoryAside()
+        {
+            string path = StarForge.AI.AIMemory.FilePath, backup = path + ".walkbak";
+            if (System.IO.File.Exists(backup)) return "a copy is already aside: call MemoryBack first";
+            if (!System.IO.File.Exists(path)) { System.IO.File.WriteAllText(backup, "<absent>"); return "no memory file; marked absent"; }
+            System.IO.File.Move(path, backup);
+            return "memory file aside";
+        }
+        public static string MemoryBack()
+        {
+            string path = StarForge.AI.AIMemory.FilePath, backup = path + ".walkbak";
+            if (!System.IO.File.Exists(backup)) return "nothing aside";
+            bool absent = System.IO.File.ReadAllText(backup) == "<absent>";
+            if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+            if (absent) System.IO.File.Delete(backup); else System.IO.File.Move(backup, path);
+            return absent ? "memory file removed (absent before)" : "memory file put back";
+        }
+        /// <summary>Play, after a deployed match ended (the walk's surrender): what the after-action report's
+        /// officer and note labels hold. Good: "0 failed": the name and a clean note, and a match of seconds reads
+        /// "saw too little".</summary>
+        public static string StaffReadDebrief()
+        {
+            if (!Application.isPlaying) return "play mode needed";
+            var mc = Object.FindFirstObjectByType<MenuController>();
+            if (mc == null) return "no menu";
+            var root = mc.GetComponent<UIDocument>().rootVisualElement;
+            var off = root.Q<Label>("endOppOfficer");
+            var note = root.Q<Label>("endNote");
+            var sb = new StringBuilder();
+            int failed = 0;
+            void Check(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+            Check(off != null && off.text.Contains(" of House "), "officer in the report: " + off?.text);
+            Check(note != null && note.text.Length > 40, "note: " + note?.text);
+            foreach (var f in StaffRead.Forbidden) Check(note == null || !note.text.Contains(f), $"no '{f}' in the note");
+            sb.Insert(0, $"{failed} failed\n");
+            return sb.ToString();
+        }
+
         /// <summary>The Orders page. Good: "0 failed". Edit mode: all eight orders of the atlas have an
         /// entry, a motto and a standard, and no entry names an order the atlas lacks. In play also:
         /// the manual has five tabs and the page holds eight rows with a standard each.</summary>

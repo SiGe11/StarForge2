@@ -35,6 +35,9 @@ namespace StarForge.AI
         readonly float[] lastFeat = new float[NFEAT];
         readonly float[] feat = new float[NFEAT];
         public readonly float[] timeIn = new float[S];
+        /// <summary>Reward summed over the whole match per plan (runPayoff restarts each run): the after-action
+        /// note's "did it pay". Read only; nothing decides by it.</summary>
+        public readonly float[] paidIn = new float[S];
         Strategy cur = Strategy.Eco, pending = Strategy.Eco;
         float commitT, conf, lastAdv, evalT;
         bool haveAdv;
@@ -105,6 +108,7 @@ namespace StarForge.AI
             switches = 0;
             System.Array.Clear(lastFeat, 0, NFEAT);
             System.Array.Clear(timeIn, 0, S);
+            System.Array.Clear(paidIn, 0, S);
             System.Array.Clear(bias, 0, S);
             System.Array.Clear(runPayoff, 0, S);
             System.Array.Clear(runTime, 0, S);
@@ -316,6 +320,7 @@ namespace StarForge.AI
                 if (!float.IsNaN(v) && !float.IsInfinity(v)) w[c, i] = Clamp(v, -4f, 4f);
             }
             runPayoff[c] += g;
+            paidIn[c] += g;
         }
 
         public void Update(Snapshot s, OpponentModel om, float t, float dt)

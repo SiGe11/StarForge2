@@ -72,8 +72,11 @@
             <ui:VisualElement class="m-opp-text">
               <ui:Label name="oppKicker" class="m-card-title" text="OPPONENT PROFILE" />
               <ui:Label name="oppName" class="m-opp-name" text="" />
+              <!-- The opposing officer (AIMemory: drawn once and kept) and its staff's read of you (UI/StaffRead.cs). -->
+              <ui:Label name="oppOfficer" class="m-text" text="" />
               <ui:Label name="oppBlurb" class="m-text" text="" />
               <ui:VisualElement name="oppBars" class="m-opp-bars" />
+              <ui:Label name="oppRead" class="m-text" text="" />
               <ui:Label name="memoryStatus" class="m-text m-text--muted" text="" />
             </ui:VisualElement>
             <!-- The opponent's dossier portrait (Art/opponent_*.jpg; the tier's portrait class picks it). -->
@@ -265,7 +268,10 @@
               <ui:Label name="endPortraitTag" class="m-portrait-tag" text="" />
             </ui:VisualElement>
             <ui:Label name="endOppName" class="m-opp-name m-end-opp-name" text="" />
+            <ui:Label name="endOppOfficer" class="m-text" text="" />
             <ui:Label name="endOppLine" class="m-text m-text--muted" text="" />
+            <ui:Label name="endNoteTitle" class="m-card-title" text="THE ANNALISTS' NOTE" />
+            <ui:Label name="endNote" class="m-text" text="" />
           </sf:SFFrame>
         </ui:VisualElement>
         <ui:VisualElement name="debriefNav" class="m-actions m-actions--center" />

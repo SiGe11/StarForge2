@@ -1395,6 +1395,8 @@ namespace StarForge.UI
             "Its Diggers answer to the guild, as yours do: it pegs out its sites as you do and a Digger comes to build each, " +
             "and a site no Digger has come to in a minute it strikes and pegs again elsewhere.\n\n" +
             "It remembers you. Between matches it keeps a record of how you tend to play and which of its plans worked against " +
-            "you, and each new match starts from that. It still scouts every game, so if you change how you play, it will notice.";
+            "you, and each new match starts from that. It still scouts every game, so if you change how you play, it will notice. " +
+            "It is one officer, named on Operation setup, whose staff keeps the file on you: before each match setup says what the staff " +
+            "expects of you, and after it the report carries the staff's note on how it read you, what it did about it and whether that paid.";
     }
 }

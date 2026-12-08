@@ -787,9 +787,9 @@ pause menu) shows the same text under *The opponent*.*
   belongs to one officer, named in the lore's way ("Ilse of House Varen, under the
   Wren"), drawn once and kept with the memory. Operation setup names the officer and
   says in one line what its staff expects of you; the after-action report carries an
-  intercepted Annalists' note of two to four sentences: how the staff read you, the
-  opening it marked, what it did about it and whether the file calls that worth
-  repeating, and how many engagements it now holds. The note is built from what the AI
+  intercepted Annalists' note of three or four sentences: how the staff read you, the
+  opening it marked, what it did about it and whether that paid, and how many
+  engagements it now holds. The note is built from what the AI
   really keeps (`UI/StaffRead.cs`), in the world's words: no numbers or plan names.
   Spectated and cheated matches show neither.
 
