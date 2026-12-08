@@ -495,7 +495,11 @@ namespace StarForge.World
                 }
                 if (time < p.restUntil) continue;
                 // A plan a gun of theirs covers is waited out, not walked into (the user's card).
-                if (GuildDanger(team, p.pos, PlanDangerMargin)) continue;
+                if (GuildDanger(team, p.pos, PlanDangerMargin))
+                {
+                    SayWhy(team, WhyCause.PlanUnderGun, p.pos, null, p.type);
+                    continue;
+                }
                 int want = HandsFor(p.type);
                 while (p.claimers.Count < want)
                 {

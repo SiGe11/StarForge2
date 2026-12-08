@@ -439,7 +439,18 @@ swear to neither wing but owe one knight and one ancient core to any side that r
 (its gantry). Its banner is your side's cloth with its order's standard sewn on, and the same
 device stands beside its name in the HUD (a Mech-Hunter flies the standard of whichever order
 licensed it); it fights on your side by its own judgement and takes no
-orders -- you can select it and read its status, but not command it. Its own AI sees the
+orders -- you can select it and read its status, but not command it. **You may petition the
+knight**: with only your Mech selected, right-click ground (hold there for a while), an enemy
+(strike it) or your Foundry or bay (come home). He answers at once in his own voice, yes or no
+with the reason, and judges it by his temper and pride, his order's custom, his hull and the
+odds: a sensible request is granted most of the time, a reckless one almost never, and he may
+do it his own way (a better target near the one you named, a hold nearer your lines). Granted,
+it is a goal for a while, which he leaves, saying so once, when his own judgement calls him
+away. He wants a rest between petitions, and a commander who keeps asking finds his ears closed
+for a minute or two (rarely, he relents). When something your people judge for themselves
+declines what you asked -- the guild waiting out a plan under an enemy gun, a man who will not
+fire on the struck-down or a field hospital, a rifleman holding fire with friends in his line --
+the field net says why, once for each cause and place. Its own AI sees the
 whole battlefield and acts as fast as it likes (about 1,200 actions a minute, where the
 opponent AI is held to a human's hands). Yours is a guardian, cautious and meaning to live:
 it defends the base when it is attacked, walks with your army when your army attacks, hunts

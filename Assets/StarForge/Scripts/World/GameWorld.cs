@@ -105,7 +105,9 @@ namespace StarForge.World
         /// <summary>A wounded soldier mended at a field hospital, standing again: <c>unit</c> him.</summary>
         Mended,
         /// <summary>A field celebrant fell to a stray round or burst (GameWorld.Celebrants): <c>team</c> hers, <c>pos</c> where.</summary>
-        CelebrantFell
+        CelebrantFell,
+        /// <summary>The field net says why something the player asked was declined (GameWorld.SayWhy): <c>text</c>, <c>pos</c> where.</summary>
+        Why
     }
 
     /// <summary>What a Mech's AI tells its side (MechBrain).</summary>
@@ -388,6 +390,7 @@ namespace StarForge.World
         public void BeginMatch(uint seed)
         {
             Night = default;   // day unless GameBootstrap says otherwise (GameWorld.Night)
+            ResetWhys();       // "say why" starts afresh (GameWorld.SayWhy)
             nightPhase = 0;
             rng = new Rng(seed);
             fireRng = new Rng(seed ^ 0xB0F1u);
@@ -1677,7 +1680,11 @@ namespace StarForge.World
         {
             // No one is attacked in the kept twin house's grounds (the player's order and the AI's alike).
             // Nor a man struck down, nor a field hospital: by custom nobody aims at them (GameWorld.Wounds).
-            if (!Unit.Live(target) || target.inGrounds || target.wounded || target.Spared) return;
+            if (!Unit.Live(target) || target.inGrounds || target.wounded || target.Spared)
+            {
+                if (Unit.Live(target) && (target.wounded || target.Spared)) TellNoAim(sel, target);
+                return;
+            }
             SquadFromOrder(sel, target.pos, target);
             List<Unit> cannot = null;
             foreach (var u in sel)
@@ -1888,6 +1895,9 @@ namespace StarForge.World
                 {
                     foreach (var u in sel)
                         if (Unit.Live(u) && u.team != hovered.team && u.TakesOrders && !hovered.wounded && !hovered.Spared) { CmdAttack(sel, hovered, hurry); return; }
+                    if (hovered.team < 2 && (hovered.wounded || hovered.Spared))
+                        foreach (var u in sel)
+                            if (Unit.Live(u) && u.team != hovered.team && u.TakesOrders) { TellNoAim(sel, hovered); break; }
                     // Right-clicking an own structure under construction sends Diggers to help.
                     if (!hovered.Complete && hovered.def.building)
                     {
@@ -1901,6 +1911,16 @@ namespace StarForge.World
                 }
             }
             CmdMove(sel, worldPos, false, hurry);
+        }
+
+        /// <summary>An attack on a man struck down or a field hospital is refused by custom: say so once (SayWhy).</summary>
+        void TellNoAim(IReadOnlyList<Unit> sel, Unit target)
+        {
+            int team = -1;
+            foreach (var u in sel) if (Unit.Live(u) && u.team != target.team && u.team < 2 && u.TakesOrders) { team = u.team; break; }
+            if (team < 0) return;
+            if (target.wounded) SayWhy(team, WhyCause.NoAimWounded, target.pos, "Our men will not fire on a man struck down");
+            else SayWhy(team, WhyCause.NoAimHospital, target.pos, "Our men will not fire on a field hospital");
         }
 
         bool Refuse(int team, string why)

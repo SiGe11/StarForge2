@@ -441,13 +441,23 @@ namespace StarForge.View
         /// <summary>The player's to command: their side's, and not a deserter (GameWorld.Morale).</summary>
         bool Mine(Unit u) => u.team == team && !u.deserted && !u.wounded;   // a wounded man takes no orders (GameWorld.Wounds)
 
+        float lastPetitionAt = -9f;
+        Vector2 lastPetitionPos;
+
         void RightClick(Vector2 gp)
         {
             var own = new List<Unit>(OwnSelection());
             if (own.Count == 0) return;
             if (own.TrueForAll(u => u.def.Autonomous))
             {
-                world.Raise(new GameEvent { kind = GameEventKind.Refused, team = team, text = "The Mech follows its own judgement -- buy it upgrades at the Mech Bay" });
+                // A petition, never an order: the knight answers on the comms (MechBrain.Petition). A double right-click
+                // (the hurry gesture elsewhere) is one petition, not an answer and then a "too soon".
+                if (Time.unscaledTime - lastPetitionAt < 0.35f && (gp - lastPetitionPos).sqrMagnitude < 9f) return;
+                lastPetitionAt = Time.unscaledTime;
+                lastPetitionPos = gp;
+                if (!world.CmdMechPetition(team, gp, Hovered))
+                    world.Raise(new GameEvent { kind = GameEventKind.Refused, team = team, text = "The Mech follows its own judgement -- buy it upgrades at the Mech Bay" });
+                else OrderMarker?.Invoke(world.Map.Ground(gp), 2);
                 return;
             }
             // Guild workers (and the Mech) take no orders: said once, rather than a click that does nothing.
@@ -637,7 +647,8 @@ namespace StarForge.View
                     kind = CardKind.Info, title = "Autonomous", glyph = "◆", enabled = false,
                     body = "The Mech takes no orders. It fights for you by its own judgement: it defends the base, joins your " +
                            "attacks, hunts what it can beat and falls back to the Mech Bay to be repaired. Buy it upgrades " +
-                           "at the bay, and watch its messages -- it sees the whole field."
+                           "at the bay, and watch its messages -- it sees the whole field. Right-click to petition the knight: ground, " +
+                           "hold there; an enemy, strike it; your Foundry or bay, come home. He answers at once and may refuse."
                 });
                 return;
             }

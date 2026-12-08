@@ -16,6 +16,9 @@ using static StarForge.SFMath;
 
 namespace StarForge.World
 {
+    /// <summary>What a petition asks of the knight (GameWorld.CmdMechPetition).</summary>
+    public enum MechPetition : byte { Hold, Strike, Home }
+
     public sealed partial class GameWorld
     {
         /// <summary>Seconds from the bay standing to the Mech landing: seven minutes (it was two until
@@ -512,6 +515,25 @@ namespace StarForge.World
         {
             if (!Unit.Live(m) || m.mech == null) return;
             m.mech.focus = target;
+        }
+
+        /// <summary>A petition to a side's knight (MechBrain.Petition): heard by that side's brain, which may refuse.</summary>
+        public event System.Action<int, MechPetition, Vector2, Unit> MechPetitioned;
+
+        /// <summary>Ask a side's knight for one thing at a place: an enemy there, strike it; its own Foundry or bay (or
+        /// within 20 m of its start), come home; else hold the ground. Never an order: the Mech still takes none.</summary>
+        public bool CmdMechPetition(int team, Vector2 at, Unit target = null)
+        {
+            if (team < 0 || team > 1 || winner >= 0) return false;
+            var m = MechOf(team);
+            if (m == null || !m.mech.Landed) return false;
+            MechPetition kind = MechPetition.Hold;
+            if (Unit.Live(target) && target.team != team && target.team < 2 && !target.Untargetable) { kind = MechPetition.Strike; at = target.pos; }
+            else if (Unit.Live(target) && target.team == team && (target.Type == UnitType.Foundry || target.Type == UnitType.MechBay)) kind = MechPetition.Home;
+            else if ((at - map.StartPos(team)).magnitude < 20f) kind = MechPetition.Home;
+            else target = null;
+            MechPetitioned?.Invoke(team, kind, at, target);
+            return true;
         }
 
         /// <summary>The Mech's AI speaks to its side.</summary>

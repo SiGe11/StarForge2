@@ -277,6 +277,7 @@ Soldiers of every wing share all of it: they were one Host until the Division.
 | Adaptive AI that remembers you | The Annalists' dossier |
 | Recruit, Veteran, Commander | Grade of the opposing officer |
 | Deserters and the Mech's verdict | The Host-oath and the knight's right of judgement |
+| Right-click your Mech to petition it | The commander's petition: the knight owes the wing service, not obedience, and answers by his order's custom |
 | Capes with bronze or gold trim | The cape of the second oath |
 | Biolab creatures that never desert | Bred from Vesper's abandoned stock, sworn to nothing |
 | One Mech-Hunter under the order's flag | The licensed lance |

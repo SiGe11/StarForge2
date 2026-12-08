@@ -115,6 +115,7 @@ namespace StarForge.AI
             team = t;
             rng = new Rng(seed ^ 0x3EC4u ^ (uint)(t * 7919));
             punishRng = new Rng(seed ^ 0x9D1E5u ^ (uint)(t * 31337));
+            petRng = new Rng(seed ^ 0x9E7110u ^ (uint)(t * 4243));   // petitions' own stream (MechBrain.Petition)
             nextAdvice = 60f;
             PlayersSide = t == 0;
             Doctrine = PlayersSide ? MechDoctrine.Guardian() : MechDoctrine.Tempered(seed ^ (uint)(t * 7919));
@@ -122,6 +123,7 @@ namespace StarForge.AI
             // on deserters. Only the player's speaks.
             speech = new MechSpeech(world, t, seed);
             w.Event += OnEvent;
+            w.MechPetitioned += OnPetition;   // MechBrain.Petition
         }
 
         /// <summary>Its verdict rolls drawn from another seed: the evaluation's per-opponent reseed
@@ -131,7 +133,7 @@ namespace StarForge.AI
 
         public void Dispose()
         {
-            if (w != null) w.Event -= OnEvent;
+            if (w != null) { w.Event -= OnEvent; w.MechPetitioned -= OnPetition; }
             speech?.Dispose();
         }
 
@@ -163,7 +165,7 @@ namespace StarForge.AI
             thinkT = thinkEvery = m != null && m.mech.Landed && InFight(m) ? CombatThink : ThinkPeriod;
             if (m != lastMech) { lastMech = m; repairing = false; greeted = false; }
             // The Night of the Quenching (MechBrain.Night): no call and no hunt until lauds; its deserter clocks wait.
-            if (w.Truce) { KeepTruce(m); return; }
+            if (w.Truce) { if (petActive) EndPetition(null, null); KeepTruce(m); return; }   // a petition does not outlive the darkening
             // Its deserters. The purge is on only in a think where Punish goes after them: cleared
             // here first, since the repair and fall-back branches return before Punish. Gone: it
             // is over. The deserters all dead: it says how that went, wherever it is. Mending, or
@@ -195,6 +197,7 @@ namespace StarForge.AI
                 var morale = w.MoraleOf(team);
                 if (morale.deserters.Count > 0) Verdict(m, morale);
             }
+            PetitionLapse(m);        // a granted petition his own calls took him from (MechBrain.Petition)
             JudgeFriends(m, core);   // friendly fire: how freely his guns spend his side's men (MechBrain.Friends)
             Think(m, core);
         }
@@ -236,7 +239,7 @@ namespace StarForge.AI
             float caution = Doctrine.Caution(hpFrac) + (core.HasShield && core.shield < 1f ? 0.25f : 0f);
 
             // ---- repair
-            if (repairing && (hpFrac >= RepairedAt && (!core.HasShield || core.shield > core.ShieldMax * 0.9f) || bay == null)) repairing = false;
+            if (repairing && !StillMending(hpFrac, core, bay != null)) repairing = false;
             // Owing its deserters a visit and too hurt to go (it goes only at 60%+), it tops up
             // when it is otherwise free to go: mended nowhere else, a Mech at 40-59% would wait
             // on them all match. (Not on "nothing within 34 m": shelled from 40 m it walked off.)
@@ -354,6 +357,9 @@ namespace StarForge.AI
                     return;
                 }
             }
+
+            // ---- a petition he granted (MechBrain.Petition): below repair, their Mech and the base
+            if (Petitioned(m, core, caution)) return;
 
             // ---- the army on the attack
             if (ArmyAttacking(out Vector2 front, out float armyValue))

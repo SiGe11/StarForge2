@@ -682,7 +682,12 @@ namespace StarForge.World
             // the target as one he has no way to: free to choose, another; sent after it (focus fire, a right-click), he
             // keeps it and, on an attack, walks on for a clear line (held and halted, a back row stood silent).
             bool laneHeld = !RoundLaneClear();
-            if (laneHeld && FriendHeldLong) { fireBlocked = true; return false; }
+            if (laneHeld && FriendHeldLong)
+            {
+                // Sent after it by the player: say once why his rounds stay in the gun.
+                if (targetOrdered && team == 0) world.SayWhy(team, WhyCause.LaneHeld, target.pos, "Holding fire: our own men stand in the line");
+                fireBlocked = true; return false;
+            }
             float want = Mathf.Atan2(target.pos.x - pos.x, target.pos.y - pos.y);
             if (HasTurret)
             {
