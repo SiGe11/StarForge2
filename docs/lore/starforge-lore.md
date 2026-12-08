@@ -404,6 +404,7 @@ For anything the game says or shows. Read this section before writing player-fac
 | A season keeps the calendar: night fields on the third and sixth, the Night of the Quenching on the seventh | Engagements 3 and 6 are night maps, 7 a Quenching night (in a real match) | `Game/Season.cs` (`SkyOf`, `AreaSeed`) |
 | The third defeat breaks a posting | A season ends at its third defeat (or after nine engagements) | `Game/Season.cs` (`BreakingDefeats`) |
 | Caped veterans go on with their officer, iron and names with them, and the staff across fields as many of its own | Up to four caped survivors (rank 2+, not wounded or deserted) stand at the base at the next engagement at their rank, with their cape and the names in their iron; the opponent fields as many of the same kind at the same ranks | `Game/Season.cs` (`Survivors`, `SpawnCarried`), `UI/IronLedger.cs` |
+| Some areas of operations lie on rich seams of quenchstone, some on lean ones, and the facing seams stay twins | In a season a quarter of areas hold rich seams (every outcrop x1.35) and a quarter lean ones (x0.65), one factor for the whole field, so every outcrop keeps its twin and both sides have the same ore; the setup names it (RICH SEAMS, LEAN SEAMS) | `Game/Season.cs` (`OreScaleOf`, `ApplyOre`, `Traits`) |
 
 The desertion rows hold in an honest match. In the Reckoning (the cheat) anyone on the ground can run, Diggers, creatures and veterans among them (`World/GameWorld.Cheat.cs`).
 
