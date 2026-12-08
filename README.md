@@ -44,29 +44,17 @@ textures) were made with an image model; the full list is in
 **Read on:** [Playing](docs/gameplay.md) (world, menus, controls, units, combat) ·
 [Mechs](docs/mechs.md) · [The opponent AI](docs/ai.md) · [How it is built](docs/building.md) ·
 [MacBook Neo tuning](docs/performance.md) · [Measurement records](docs/measurements.md) ·
-[Third-party assets](#third-party-assets) · [Scope, honestly](#scope-honestly)
+[Where it came from](#where-it-came-from) · [Third-party assets](#third-party-assets) ·
+[Scope, honestly](#scope-honestly)
 
 The game was called StarForge until 2026-12-04, when it took the name of the lore's ore,
 quenchstone (several other games are called Starforge); the repository, the `Assets/StarForge`
 folder, the code's namespaces and the editor menu keep the old name. In the world, the
 Starforge is still the first hearth.
 
-**Where it came from.** This project drifted out of an earlier, smaller game: a
-from-scratch C++ and Metal RTS for Apple silicon, no engine and no dependencies, just
-`make`. It had the same skeleton (base building, ore, tanks and infantry, a fog-of-war
-minimap, a terraced procedural map) and the first version of the adaptive opponent, but
-hand-written rendering and procedural placeholder models. This Unity rebuild kept its rules
-and AI and replaced everything else. The old one is the legacy project; it is not
-maintained and nothing here depends on it.
-
-![The legacy C++/Metal prototype: a blue base ringed by tanks and infantry on a terraced green map, a red scout party at the bottom edge, minimap bottom left](docs/legacy_cpp_metal.jpg)
-
-This is a rebuild of that C++/Metal StarForge in
-**Unity 6 (URP)**, tuned for the **MacBook Neo** (Apple A18 Pro, 5-core GPU,
-8 GB unified memory, 2408×1506 display). The game rules and the adaptive AI are
-carried over faithfully; everything the engine can do better — terrain,
-navigation, materials, effects, UI — is done with Unity's own tools instead of
-being ported.
+It is built in **Unity 6 (URP)** and tuned for the **MacBook Neo** (Apple A18 Pro,
+5-core GPU, 8 GB unified memory, 2408×1506 display): terrain, navigation, materials,
+effects and UI are done with Unity's own tools.
 
 ![The battlefield from above: scanned ground and cliffs, groves, a lake with reed beds, a burned-out grove and the ore fields](docs/overview.jpg)
 
@@ -127,6 +115,18 @@ rebuilt from the **StarForge** menu; **StarForge ▸ Build All** runs every step
 | [How it is built](docs/building.md) | The project's layout, the generators, the release build and what it protects. |
 | [MacBook Neo tuning](docs/performance.md) | How the game holds its frame rate on the 8 GB MacBook Neo, and what each setting costs. |
 | [Measurement records](docs/measurements.md) | Dated measurements, A/B histories and evaluation tallies behind the rules in the area notes. |
+
+## Where it came from
+
+Quenchstone grew out of an earlier game that is also our own work, by the same author: a
+from-scratch C++ and Metal RTS for Apple silicon, no engine and no dependencies, just
+`make`. It had the same skeleton (base building, ore, tanks and
+infantry, a fog-of-war minimap, a terraced procedural map) and the first version of the
+adaptive opponent, but hand-written rendering and procedural placeholder models. This
+Unity rebuild carried its rules and AI over faithfully and replaced everything else.
+The old one is the legacy project; it is not maintained and nothing here depends on it.
+
+![The legacy C++/Metal prototype: a blue base ringed by tanks and infantry on a terraced green map, a red scout party at the bottom edge, minimap bottom left](docs/legacy_cpp_metal.jpg)
 
 ## Third-party assets
 
