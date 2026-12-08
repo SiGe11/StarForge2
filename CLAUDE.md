@@ -21,6 +21,8 @@ This file holds only cross-cutting rules. **Lessons for an area are in that fold
 
 **Keeping this tidy:** a new lesson goes in the area file it belongs to, as the rule + a one-clause reason + any acceptance target (not the story of how it was found). Only rules that apply before you open any file belong here. Measured results that are records, not targets, go in the README.
 
+**Feature backlog: `docs/backlog.md`** (the author's ideas not yet in the game, numbered; "implement N" means its item N). Before starting a feature, look it up there; set its status in the index table (`in progress`, then `done (<commit>, <date>)` with the work) and add new ideas at the end, never renumbering.
+
 ## Licences are not optional
 
 **This repository is public. Nothing goes into it whose licence has not been checked and written down.** Standing instruction from the user, for every round of work whether or not the request mentions assets; it covers anything from outside: model, texture, sound, font, animation, shader snippet, package, code sample.
