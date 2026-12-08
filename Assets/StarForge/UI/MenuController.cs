@@ -34,12 +34,15 @@ namespace StarForge.UI
         /// <summary>The match was launched from Operation setup's Deploy (or is its rematch):
         /// only such a match goes into the service record.</summary>
         public static bool MatchFromMenu;
+        /// <summary>Deployed from Operation setup, played or observed (or its rematch): the match wears the chosen wings.</summary>
+        public static bool DeployedFromMenu;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            splashSeen = veilOnLoad = speedOnLoad = openSpectate = MatchFromMenu = false;
+            splashSeen = veilOnLoad = speedOnLoad = openSpectate = MatchFromMenu = DeployedFromMenu = false;
             difficultyRestored = false;
+            wingsRestored = false;
             veilOnLoadTitle = openOnLoad = null;
         }
 
@@ -171,6 +174,13 @@ namespace StarForge.UI
                 int d = GameSettings.SavedDifficulty;
                 if (d >= 0 && d <= 2 && !MatchSettings.skipMenu) MatchSettings.difficulty = (AIDifficulty)d;
             }
+            // The wings last chosen (in the Editor too: only a deployed match reads them, and AgentInbox puts them back).
+            if (!wingsRestored)
+            {
+                wingsRestored = true;
+                int pw = PlayerPrefs.GetInt(WingPrefPlayer, Wings.Blue), aw = PlayerPrefs.GetInt(WingPrefAcross, Wings.Red);
+                if (Wings.Valid(pw, aw)) { MatchSettings.playerWing = pw; MatchSettings.acrossWing = aw; }
+            }
 
             BuildMain();
             BuildSetup();
@@ -278,7 +288,7 @@ namespace StarForge.UI
             switch (s)
             {
                 case MatchState.Menu:
-                    MatchFromMenu = false;   // only Deploy (and its rematches) sets it
+                    MatchFromMenu = DeployedFromMenu = false;   // only Deploy (and its rematches) sets them
                     SetRoot(main);
                     if (!splashSeen) ShowSplash();
                     StartAttract();
@@ -880,6 +890,24 @@ namespace StarForge.UI
             SelectorRow(setup, rows, "OPPONENT", null, new[] { "RECRUIT", "VETERAN", "COMMANDER" },
                 () => (int)MatchSettings.difficulty,
                 v => { MatchSettings.difficulty = (AIDifficulty)v; GameSettings.SavedDifficulty = v; RefreshOpponent(); });
+            // The wings (World/Wings; lore section 10: the posting is the player's, the lore prefers none). Never one
+            // wing twice: the player's row swaps with the other, the other skips the player's.
+            SelectorRow(setup, rows, "YOUR WING", null, WingOptions, () => MatchSettings.playerWing, v =>
+            {
+                if (v == MatchSettings.acrossWing) MatchSettings.acrossWing = MatchSettings.playerWing;
+                MatchSettings.playerWing = v;
+                SaveWings();
+            });
+            SelectorRow(setup, rows, "WING ACROSS", null, WingOptions, () => MatchSettings.acrossWing, v =>
+            {
+                if (v == MatchSettings.playerWing)
+                {
+                    int dir = (v - MatchSettings.acrossWing + Wings.Count) % Wings.Count == 1 ? 1 : -1;
+                    v = (v + dir + Wings.Count) % Wings.Count;
+                }
+                MatchSettings.acrossWing = v;
+                SaveWings();
+            });
             SelectorRow(setup, rows, "GAME SPEED", null, GameSettings.SpeedNames,
                 () => GameSettings.StartSpeed, v => GameSettings.StartSpeed = v);
             ActionRow(setup, rows, "BATTLEFIELD", "NEW MAP  ›", null,
@@ -892,7 +920,41 @@ namespace StarForge.UI
             }
             ButtonNav(setup, "deployButton", Deploy);
             ButtonNav(setup, "setupBack", Pop);
-            setup.onShow += () => { RefreshOpponent(); RefreshMap(); };
+            setup.onShow += () => { RefreshOpponent(); RefreshMap(); RefreshWings(); };
+        }
+
+        static readonly string[] WingOptions = { "BLUE", "RED", "GREEN", "YELLOW" };
+        const string WingPrefPlayer = "sf_wing_player", WingPrefAcross = "sf_wing_across";
+        static bool wingsRestored;
+
+        void SaveWings()
+        {
+            PlayerPrefs.SetInt(WingPrefPlayer, MatchSettings.playerWing);
+            PlayerPrefs.SetInt(WingPrefAcross, MatchSettings.acrossWing);
+            RefreshWings();
+            RefreshOpponent();   // the officer across is that wing's (AIMemory.EnsureOfficer)
+        }
+
+        /// <summary>The setup's rows (one may have changed the other) and the map legend, after the wings.</summary>
+        void RefreshWings()
+        {
+            foreach (var r in setup.refresh) r();
+            var you = root.Q("legendYouDot");
+            var across = root.Q("legendAcrossDot");
+            var label = root.Q<Label>("legendAcross");
+            for (int w = 0; w < Wings.Count; w++)
+            {
+                string cls = "m-dot--" + Wings.Names[w].ToLowerInvariant();
+                you?.EnableInClassList(cls, w == MatchSettings.playerWing);
+                across?.EnableInClassList(cls, w == MatchSettings.acrossWing);
+            }
+            if (label != null) label.text = $"{WingOptions[MatchSettings.acrossWing]} WING";
+            if (mapPreview != null)
+            {
+                mapPreview.ColorA = SFMapPreview.WingDot[MatchSettings.playerWing];
+                mapPreview.ColorB = SFMapPreview.WingDot[MatchSettings.acrossWing];
+                mapPreview.MarkDirtyRepaint();
+            }
         }
 
         void OpenSetup(bool spectate)
@@ -923,10 +985,10 @@ namespace StarForge.UI
             // world's words, not behind debugAI; the raw dossier and the memory controls stay debug-only).
             // Never when watching two AIs, nor with memory off (the debug toggle: the file is not this match's).
             bool rival = !setupSpectate && MatchSettings.aiMemory;
-            var file = rival ? AIMemory.LoadKeepingOfficer() : null;
-            oppOfficer.text = rival ? AIMemory.OfficerName(file) : "";
+            var file = rival ? AIMemory.LoadKeepingOfficer(MatchSettings.acrossWing) : null;
+            oppOfficer.text = rival ? AIMemory.OfficerName(file, MatchSettings.acrossWing) : "";
             oppOfficer.style.display = rival ? DisplayStyle.Flex : DisplayStyle.None;
-            oppRead.text = rival ? StaffRead.SetupLine(file) : "";
+            oppRead.text = rival ? StaffRead.SetupLine(file, MatchSettings.acrossWing) : "";
             oppRead.style.display = rival ? DisplayStyle.Flex : DisplayStyle.None;
             if (MatchSettings.debugAI)
             {
@@ -1011,6 +1073,7 @@ namespace StarForge.UI
                 {
                     MatchSettings.spectate = spectate;
                     MatchFromMenu = !spectate;
+                    DeployedFromMenu = true;
                     bootstrap.StartMatch();
                     bootstrap.SetSpeed(GameSettings.Speeds[GameSettings.StartSpeed]);
                 }
@@ -1862,7 +1925,7 @@ namespace StarForge.UI
             endTitle.RemoveFromClassList("m-end-title--draw");
             if (MatchSettings.spectate)
             {
-                endTitle.text = winner > 1 ? "DRAW" : winner == 0 ? "BLUE WINS" : "RED WINS";
+                endTitle.text = winner > 1 ? "DRAW" : $"{Wings.NameOf(winner == 0 ? 0 : 1).ToUpperInvariant()} WINS";
                 endTitle.EnableInClassList("m-end-title--defeat", winner == 1);
             }
             else
@@ -1876,8 +1939,8 @@ namespace StarForge.UI
             if (world.ReckoningTeam == me) endSubtitle.text += " · cheat mode: the animals had the last word";
             else if (!MatchSettings.spectate && result == 0) endSubtitle.text += " · <i>Lighttheinto gangen</i> — gone into the light";
             ((Button)rematchNav.el).text = MatchSettings.spectate ? "WATCH AGAIN" : "REMATCH";
-            root.Q<Label>("vsLeft").text = MatchSettings.spectate ? "BLUE" : "YOU";
-            root.Q<Label>("vsRight").text = MatchSettings.spectate ? "RED" : "OPPONENT";
+            root.Q<Label>("vsLeft").text = MatchSettings.spectate ? Wings.NameOf(0).ToUpperInvariant() : "YOU";
+            root.Q<Label>("vsRight").text = MatchSettings.spectate ? Wings.NameOf(1).ToUpperInvariant() : "OPPONENT";
             // The opponent's hologram beside the summary (not when watching two AIs, nor beside the debug dossier).
             // Both columns read debugAI here, at the match's end, so a mid-session toggle shows one of them, never both.
             var diff = bootstrap.AI.Difficulty;
@@ -1897,12 +1960,12 @@ namespace StarForge.UI
             // menu, memory on, not spectated, not cheated: Commander.EndMatch has already filed it).
             bool noted = MatchFromMenu && !MatchSettings.spectate && !world.cheated && bootstrap.AI.Learns;
             var ai0 = bootstrap.AI;
-            endOppOfficer.text = noted ? AIMemory.OfficerName(ai0.Memory) : "";
+            endOppOfficer.text = noted ? AIMemory.OfficerName(ai0.Memory, Wings.Of(1)) : "";
             endNote.text = noted ? StaffRead.Note(ai0.Memory, new StaffRead.Facts
             {
                 style = ai0.ReadStyle(), opening = ai0.OpeningStyle(), plan = (int)ai0.LongestPlan(),
                 planPaid = ai0.PlanPaid(ai0.LongestPlan()), result = result, onFile = ai0.Memory.games,
-            }) : "";
+            }, Wings.Of(1)) : "";
             var show = noted ? DisplayStyle.Flex : DisplayStyle.None;
             endOppOfficer.style.display = endNoteTitle.style.display = endNote.style.display = show;
 

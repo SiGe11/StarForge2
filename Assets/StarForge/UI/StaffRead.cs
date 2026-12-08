@@ -63,8 +63,10 @@ namespace StarForge.UI
         };
         public const float LeanFrom = 0.55f;
 
-        static string Given(AIMemoryData m) =>
-            m != null && m.officerGiven.Length > 0 ? m.officerGiven : "the officer";
+        // The officer of the wing across (AIMemory keeps one per wing; World/Wings).
+        static string Given(AIMemoryData m, int wing) =>
+            AIMemory.OfficerGivenOf(m, wing) is var g && g.Length > 0 ? g : "the officer";
+        static bool HasOfficer(AIMemoryData m, int wing) => AIMemory.OfficerGivenOf(m, wing).Length > 0;
 
         static int Top(float[] a)
         {
@@ -91,17 +93,17 @@ namespace StarForge.UI
             return n >= 0 && n < w.Length ? w[n] : n.ToString();
         }
 
-        /// <summary>One line for Operation setup, before a match.</summary>
-        public static string SetupLine(AIMemoryData m)
+        /// <summary>One line for Operation setup, before a match against wing.</summary>
+        public static string SetupLine(AIMemoryData m, int wing)
         {
             if (m == null || m.games <= 0)
-                return m != null && m.officerGiven.Length > 0
-                    ? $"{Given(m)}'s staff has your peacetime papers and no engagement with you on file yet."
+                return HasOfficer(m, wing)
+                    ? $"{Given(m, wing)}'s staff has your peacetime papers and no engagement with you on file yet."
                     : "The staff across the field has your peacetime papers and no engagement with you on file yet.";
             int style = Top(m.styleHistogram);
             int last = m.playerOpenings != null && m.playerOpenings.Length > 0 ? m.playerOpenings[m.playerOpenings.Length - 1] : -1;
             var sb = new StringBuilder();
-            sb.Append(m.officerGiven.Length > 0 ? $"{Given(m)}'s staff has" : "The staff across the field has");
+            sb.Append(HasOfficer(m, wing) ? $"{Given(m, wing)}'s staff has" : "The staff across the field has");
             sb.Append($" {Engagements(m.games)} with you on file");
             if (style >= 0) sb.Append($" and expects an officer who {Does[style]}");
             sb.Append('.');
@@ -111,17 +113,17 @@ namespace StarForge.UI
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 
-        /// <summary>The intercepted note: two to four sentences.</summary>
-        public static string Note(AIMemoryData m, Facts f)
+        /// <summary>The intercepted note from wing's staff: three or four sentences.</summary>
+        public static string Note(AIMemoryData m, Facts f, int wing)
         {
             var sb = new StringBuilder();
-            string given = Given(m);
+            string given = Given(m, wing);
             int style = f.style >= 0 && f.style < (int)PlayerStrat.Count ? f.style : -1;
             int opening = f.opening >= 0 && f.opening < (int)PlayerStrat.Count ? f.opening : -1;
             int plan = f.plan >= 0 && f.plan < (int)Strategy.Count ? f.plan : 0;
 
             // 1. The read of this engagement.
-            string staff = m != null && m.officerGiven.Length > 0 ? $"{given}'s staff" : "The staff across the field";
+            string staff = HasOfficer(m, wing) ? $"{given}'s staff" : "The staff across the field";
             if (style >= 0) sb.Append($"{staff} reads you as an officer who {Does[style]}.");
             else sb.Append($"{staff} saw too little of you to say much.");
             // 2. The opening, when it differs from the whole.

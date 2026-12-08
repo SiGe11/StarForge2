@@ -43,8 +43,9 @@ namespace StarForge.View
         [Header("Water")]
         public Material rippleMaterial;
 
-        public static readonly Color PlayerColor = new Color(0.22f, 0.68f, 1f);
-        public static readonly Color EnemyColor = new Color(1f, 0.28f, 0.16f);
+        // The wing each side wears this match (World/Wings; Blue against Red is the old pair exactly).
+        public static Color PlayerColor => Wings.Pick(Wings.Fx, 0, Wings.Fx[Wings.Blue]);
+        public static Color EnemyColor => Wings.Pick(Wings.Fx, 1, Wings.Fx[Wings.Red]);
         /// <summary>Deserters' health bars and their camp's ring: an old flag of truce.</summary>
         public static readonly Color DeserterColor = new Color(0.93f, 0.86f, 0.58f);
 
@@ -2942,7 +2943,7 @@ namespace StarForge.View
                     float w = Mathf.Clamp(u.def.visualRadius * 1.5f, 1.3f, 7f) * k;
                     float hgt = 0.26f * k;
                     Color c = frac > 0.6f ? new Color(0.35f, 0.95f, 0.55f) : frac > 0.3f ? new Color(1f, 0.75f, 0.25f) : new Color(1f, 0.3f, 0.25f);
-                    if (u.team == 1) c = Color.Lerp(c, EnemyColor, 0.25f);
+                    if (u.team == 1) c = Color.Lerp(c, Wings.Fx[Wings.Red], 0.25f);   // hostile red whatever wing stands across: a green tint read as own
                     if (u.deserted) c = frac > 0.3f ? DeserterColor : Color.Lerp(DeserterColor, new Color(1f, 0.3f, 0.25f), 0.6f);
                     float segments = Mathf.Clamp(u.MaxHp / 50f, 1f, 30f);
                     float secondary = u.Complete ? 0f : u.buildProgress;
@@ -2966,7 +2967,7 @@ namespace StarForge.View
                 {
                     // Shell: a glowing slug inside a wide orange glow.
                     case 1: streak = Mathf.Clamp(len * 1.2f, 1.2f, 2.6f); width = 0.42f; c = new Color(3.4f, 2.0f, 0.8f); halo = new Color(0.9f, 0.4f, 0.12f); break;
-                    case 2: streak = 1.8f; width = 0.4f; c = p.team == 0 ? new Color(0.6f, 1.8f, 2.8f) : new Color(2.8f, 0.9f, 0.45f); halo = c * 0.3f; break;
+                    case 2: streak = 1.8f; width = 0.4f; c = Wings.Pick(Wings.Streak, p.team, Wings.Streak[Wings.Red]); halo = c * 0.3f; break;
                     case 3: streak = 4.5f; width = 0.3f; c = new Color(2.8f, 1.7f, 0.65f); halo = new Color(0.7f, 0.4f, 0.12f); break;
                     // The Mech's: a heavy tracer, a missile's motor, a mortar bomb.
                     case 4: streak = Mathf.Clamp(len * 1.4f, 1.5f, 4f); width = 0.22f; c = new Color(3.4f, 2.4f, 1.0f); halo = new Color(0.8f, 0.45f, 0.15f); break;
@@ -2984,7 +2985,7 @@ namespace StarForge.View
                     case GameWorld.ProjSmoke:
                     case GameWorld.ProjFlash: streak = 0.35f; width = 0.13f; c = new Color(1.3f, 1.15f, 0.9f); halo = new Color(0f, 0f, 0f, 0f); break;
                     case GameWorld.ProjRocket: streak = 1.7f; width = 0.38f; c = new Color(5f, 3.2f, 1.3f); halo = new Color(1.1f, 0.5f, 0.15f); break;
-                    default: streak = Mathf.Min(len * 1.5f, 3.5f); width = 0.12f; c = p.team == 0 ? new Color(0.9f, 1.8f, 2.6f) : new Color(2.6f, 1.2f, 0.5f); halo = Color.clear; break;
+                    default: streak = Mathf.Min(len * 1.5f, 3.5f); width = 0.12f; c = Wings.Pick(Wings.Tracer, p.team, Wings.Tracer[Wings.Red]); halo = Color.clear; break;
                 }
                 AddStreak(p.pos, dir, streak, width, c, 1f);
                 if (halo.maxColorComponent > 0f) AddStreak(p.pos, dir, streak * 1.4f, width * 3f, halo, 1f);

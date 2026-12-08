@@ -278,6 +278,7 @@ namespace StarForge.World
         public void Bind(Unit u)
         {
             unit = u;
+            WingPaint.Apply(gameObject, u.team);   // before anything reads or copies a material
             renderers = GetComponentsInChildren<Renderer>(true);
             mpb = new MaterialPropertyBlock();
             if (body != null) { bodyBaseY = body.localPosition.y; bodyBaseZ = body.localPosition.z; }
@@ -611,6 +612,7 @@ namespace StarForge.World
             {
                 debrisSpawned = true;
                 var d = Instantiate(debris, transform.position, transform.rotation);
+                WingPaint.Apply(d, unit.team);
                 var burst = d.GetComponent<DebrisBurst>();
                 if (burst != null) burst.Launch(transform.position + Vector3.up * unit.def.visualHeight * 0.25f);
                 foreach (var r in renderers) if (r != null) r.enabled = false;
@@ -865,7 +867,7 @@ namespace StarForge.World
 
         // A hit flash that suits a trooper turns a whole building white.
         Color FlashColor(float flash) => new Color(1f, 0.55f, 0.3f) * (flash * (unit.def.building ? 0.4f : 1.2f));
-        Color TeamGlow => (unit.team == 0 ? new Color(0.15f, 0.55f, 1f) : new Color(1f, 0.25f, 0.12f)) * 1.5f;
+        Color TeamGlow => Wings.Pick(Wings.Glow, unit.team, Wings.Glow[Wings.Red]) * 1.5f;
         float Glow => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(glowFill)) + glowFlare;
 
         /// <summary>The same surface state through one property block per renderer: the old way

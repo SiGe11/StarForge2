@@ -180,7 +180,7 @@ namespace StarForge.View
             glowLight.shadows = LightShadows.None;
             glowLight.range = 11f;
             glowLight.intensity = 0f;
-            teamLight = unit.team == 0 ? new Color(0.45f, 0.75f, 1f) : new Color(1f, 0.55f, 0.35f);
+            teamLight = Wings.Pick(Wings.Light, unit.team, Wings.Light[Wings.Red]);
             glowLight.color = teamLight;
             // The standard is real cloth where the model's rigid one hangs (that one is the fallback).
             // It carries the standard of the knight's order (docs/lore, section 7) on the side's cloth.
@@ -205,6 +205,7 @@ namespace StarForge.View
                 return g.transform;
             }
             var go = Instantiate(prefab, parent, false);
+            WingPaint.Apply(go, team);
             go.name = model;
             return go.transform;
         }
@@ -786,7 +787,7 @@ namespace StarForge.View
             bool drop = !core.Landed;
             if (flash > 0.01f || damage > 0.01f || drop)
             {
-                Color teamGlow = (unit.team == 0 ? new Color(0.15f, 0.55f, 1f) : new Color(1f, 0.25f, 0.12f)) * 1.5f;
+                Color teamGlow = Wings.Pick(Wings.Glow, unit.team, Wings.Glow[Wings.Red]) * 1.5f;
                 // Re-entry: the whole hull glows hot as it comes in, cooling as it slows.
                 float heat = drop ? Mathf.Clamp01(core.dropLeft / MechCore.DropTime * 1.4f - 0.2f) : 0f;
                 foreach (var r in renderers)

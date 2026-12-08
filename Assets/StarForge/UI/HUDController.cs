@@ -1158,8 +1158,8 @@ namespace StarForge.UI
             if (world == null || !world.running) return;
             float s = world.MapSize;
             Vector2 ToUI(Vector2 wp) => new Vector2(wp.x / s * w, (1f - wp.y / s) * h);
-            var blue = new Color(0.35f, 0.75f, 1f);
-            var red = new Color(1f, 0.32f, 0.25f);
+            var blue = Wings.Pick(Wings.Map, 0, Wings.Map[Wings.Blue]);   // the player's wing, then the one across
+            var red = Wings.Pick(Wings.Map, 1, Wings.Map[Wings.Red]);
             var ore = new Color(0.6f, 0.95f, 1f, 0.8f);
 
             foreach (var u in world.units)
@@ -1396,7 +1396,7 @@ namespace StarForge.UI
             "and a site no Digger has come to in a minute it strikes and pegs again elsewhere.\n\n" +
             "It remembers you. Between matches it keeps a record of how you tend to play and which of its plans worked against " +
             "you, and each new match starts from that. It still scouts every game, so if you change how you play, it will notice. " +
-            "It is one officer, named on Operation setup, whose staff keeps the file on you: before each match setup says what the staff " +
+            "Each wing that stands across sends its own officer, named on Operation setup, and their staffs keep one file on you: before each match setup says what the staff " +
             "expects of you, and after it the report carries the staff's note on how it read you, what it did about it and whether that paid.";
     }
 }

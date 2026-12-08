@@ -100,6 +100,7 @@ namespace StarForge.EditorTools
 
         static bool settingsSaved, sSpectate, sFixedSeed, sMemory, sSkipMenu;
         static uint sSeed, sMapSeed;
+        static int sPlayerWing, sAcrossWing;
         static StarForge.AI.AIDifficulty sDifficulty;
 
         /// <summary>MatchSettings as play mode was entered, put back when an agent's play session ends: trials set
@@ -111,6 +112,7 @@ namespace StarForge.EditorTools
             sSpectate = MatchSettings.spectate; sFixedSeed = MatchSettings.fixedSeed; sMemory = MatchSettings.aiMemory;
             sSkipMenu = MatchSettings.skipMenu; sSeed = MatchSettings.seed; sMapSeed = MatchSettings.mapSeed;
             sDifficulty = MatchSettings.difficulty;
+            sPlayerWing = MatchSettings.playerWing; sAcrossWing = MatchSettings.acrossWing;
         }
 
         static void RestoreSettings()
@@ -120,12 +122,13 @@ namespace StarForge.EditorTools
             MatchSettings.spectate = sSpectate; MatchSettings.fixedSeed = sFixedSeed; MatchSettings.aiMemory = sMemory;
             MatchSettings.skipMenu = sSkipMenu; MatchSettings.seed = sSeed; MatchSettings.difficulty = sDifficulty;
             MatchSettings.mapSeed = sMapSeed;
+            MatchSettings.playerWing = sPlayerWing; MatchSettings.acrossWing = sAcrossWing;
         }
 
         /// <summary>For checks: what an agent's play session will be put back to.</summary>
         public static string HeldSettings() => settingsSaved
-            ? $"saved: spectate {sSpectate}, fixedSeed {sFixedSeed}, seed {sSeed}, mapSeed {sMapSeed}, memory {sMemory}, difficulty {sDifficulty}; now: spectate {MatchSettings.spectate}, fixedSeed {MatchSettings.fixedSeed}, seed {MatchSettings.seed}, mapSeed {MatchSettings.mapSeed}"
-            : $"nothing saved; now: spectate {MatchSettings.spectate}, fixedSeed {MatchSettings.fixedSeed}, seed {MatchSettings.seed}, mapSeed {MatchSettings.mapSeed}, memory {MatchSettings.aiMemory}, difficulty {MatchSettings.difficulty}";
+            ? $"saved: spectate {sSpectate}, fixedSeed {sFixedSeed}, seed {sSeed}, mapSeed {sMapSeed}, memory {sMemory}, difficulty {sDifficulty}, wings {sPlayerWing}/{sAcrossWing}; now: spectate {MatchSettings.spectate}, fixedSeed {MatchSettings.fixedSeed}, seed {MatchSettings.seed}, mapSeed {MatchSettings.mapSeed}, wings {MatchSettings.playerWing}/{MatchSettings.acrossWing}"
+            : $"nothing saved; now: spectate {MatchSettings.spectate}, fixedSeed {MatchSettings.fixedSeed}, seed {MatchSettings.seed}, mapSeed {MatchSettings.mapSeed}, memory {MatchSettings.aiMemory}, difficulty {MatchSettings.difficulty}, wings {MatchSettings.playerWing}/{MatchSettings.acrossWing}";
 
         static AgentInbox()
         {

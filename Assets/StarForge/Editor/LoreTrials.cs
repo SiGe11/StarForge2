@@ -123,7 +123,7 @@ namespace StarForge.EditorTools
                         var m = new StarForge.AI.AIMemoryData { games = games, aggression = 0.3f, expansion = 0.3f, defensive = 0.3f, harass = 0.2f, teching = 0.3f };
                         if (lean == 0) m.aggression = 0.8f; else if (lean == 1) m.expansion = 0.8f; else if (lean == 2) m.defensive = 0.8f;
                         else if (lean == 3) m.harass = 0.8f; else if (lean == 4) m.teching = 0.8f;
-                        if (officer) StarForge.AI.AIMemory.EnsureOfficer(m, (uint)(lean * 7 + games + 11));
+                        if (officer) StarForge.AI.AIMemory.EnsureOfficer(m, 1, (uint)(lean * 7 + games + 11));
                         Check(StaffRead.Lean(m) == lean, $"leaning {lean} read as {StaffRead.Lean(m)}");
                         mems.Add(m);
                     }
@@ -136,7 +136,7 @@ namespace StarForge.EditorTools
                         m.styleHistogram = new float[K];
                         if (top >= 0) m.styleHistogram[top] = 0.6f;
                         m.playerOpenings = last >= 0 ? new[] { last } : new int[0];
-                        string l = StaffRead.SetupLine(m); lines++;
+                        string l = StaffRead.SetupLine(m, 1); lines++;
                         Check(Clean(l) && Sentences(l) >= 1 && Sentences(l) <= 2, $"setup line ({m.games} games, top {top}, last {last}): {l}");
                     }
                 for (int style = -1; style < K; style++)
@@ -146,7 +146,7 @@ namespace StarForge.EditorTools
                                 foreach (bool paid in new[] { true, false })
                                 {
                                     var f = new StaffRead.Facts { style = style, opening = open, plan = plan, planPaid = paid, result = res, onFile = System.Math.Max(1, m.games) };
-                                    string n = StaffRead.Note(m, f); notes++;
+                                    string n = StaffRead.Note(m, f, 1); notes++;
                                     int c = Sentences(n);
                                     Check(Clean(n) && c >= 2 && c <= 4, $"note (style {style}, opening {open}, plan {plan}, paid {paid}, result {res}): {c} sentences: {n}");
                                 }
@@ -156,19 +156,40 @@ namespace StarForge.EditorTools
             var old = StarForge.AI.AIMemory.FromJson("{\"version\":1,\"games\":4,\"aiWins\":2,\"lastRead\":\"macro\",\"recentPlans\":[3,3],\"recentWins\":[1,0]}");
             Check(old.games == 4 && old.aiWins == 2 && old.recentPlans.Length == 2, "an old file keeps its record");
             Check(old.officerGiven == "" && old.playerOpenings.Length == 0 && old.recentPaid.Length == 0, "an old file reads no officer and empty new histories");
-            Check(StarForge.AI.AIMemory.EnsureOfficer(old, 5u) && StarForge.AI.AIMemory.OfficerName(old).Contains(" of House ") && StarForge.AI.AIMemory.OfficerName(old).Contains(", under the "),
-                  "an old file gets a whole officer: " + StarForge.AI.AIMemory.OfficerName(old));
-            Check(!StarForge.AI.AIMemory.EnsureOfficer(old, 99u), "a drawn officer is kept");
-            var bad = StarForge.AI.AIMemory.FromJson("{\"version\":1,\"games\":2,\"officerGiven\":\"<b>Odo</b>\",\"officerHouse\":\"Ostrel\",\"officerStar\":\"Wren\",\"playerOpenings\":[9,-1,2],\"recentPaid\":[5,0]}");
-            Check(bad.officerGiven == "" && bad.officerHouse == "" && bad.officerStar == "", "a marked-up officer is dropped whole");
+            Check(StarForge.AI.AIMemory.OfficerName(old, 1) == "", "an old file has no officer for Red yet");
+            Check(StarForge.AI.AIMemory.EnsureOfficer(old, 1, 5u) && StarForge.AI.AIMemory.OfficerName(old, 1).Contains(" of House ") && StarForge.AI.AIMemory.OfficerName(old, 1).Contains(", under the "),
+                  "an old file gets a whole officer: " + StarForge.AI.AIMemory.OfficerName(old, 1));
+            Check(!StarForge.AI.AIMemory.EnsureOfficer(old, 1, 99u), "a drawn officer is kept");
+            Check(StarForge.AI.AIMemory.OfficerName(old, 2) == "", "drawing Red's draws no other wing's");
+            // A file of 2026-12-08 (one officer for every match): it becomes Red's, the old fields emptied.
+            var single = StarForge.AI.AIMemory.FromJson("{\"version\":1,\"games\":3,\"officerGiven\":\"Piet\",\"officerHouse\":\"Ostrel\",\"officerStar\":\"Wren\"}");
+            Check(StarForge.AI.AIMemory.OfficerName(single, 1) == "Piet of House Ostrel, under the Wren" && single.officerGiven == "" && StarForge.AI.AIMemory.OfficerName(single, 0) == "",
+                  "a one-officer file keeps its officer as Red's: " + StarForge.AI.AIMemory.OfficerName(single, 1));
+            var bad = StarForge.AI.AIMemory.FromJson("{\"version\":1,\"games\":2,\"officerGiven\":\"<b>Odo</b>\",\"officerHouse\":\"Ostrel\",\"officerStar\":\"Wren\",\"wingGiven\":[\"Piet\",\"\",\"{x}\",\"Runa\"],\"wingHouse\":[\"Ostrel\",\"\",\"Brann\",\"\"],\"wingStar\":[\"Wren\",\"\",\"Lark\",\"Key\"],\"playerOpenings\":[9,-1,2],\"recentPaid\":[5,0]}");
+            Check(StarForge.AI.AIMemory.OfficerName(bad, 1) == "" && bad.officerGiven == "", "a marked-up officer is dropped whole");
+            Check(StarForge.AI.AIMemory.OfficerName(bad, 0) == "Piet of House Ostrel, under the Wren" && StarForge.AI.AIMemory.OfficerName(bad, 2) == "" && StarForge.AI.AIMemory.OfficerName(bad, 3) == "",
+                  "per wing: a whole officer kept, a marked-up and a partial one dropped");
             Check(bad.playerOpenings.Length == 1 && bad.playerOpenings[0] == 2 && bad.recentPaid[0] == 1 && bad.recentPaid[1] == 0, "bad opening indices dropped, paid flags 0/1");
             var partial = StarForge.AI.AIMemory.FromJson("{\"version\":1,\"officerGiven\":\"Odo\"}");
-            Check(partial.officerGiven == "", "a partial officer is dropped whole");
+            Check(StarForge.AI.AIMemory.OfficerName(partial, 1) == "", "a partial officer is dropped whole");
             var names = new System.Collections.Generic.HashSet<string>();
-            for (uint seed = 0; seed < 64; seed++) { var d = new StarForge.AI.AIMemoryData(); StarForge.AI.AIMemory.EnsureOfficer(d, seed * 977u); names.Add(StarForge.AI.AIMemory.OfficerName(d)); }
-            Check(names.Count >= 40, $"64 draws give {names.Count} different officers");
+            int wrongHouse = 0, sameGiven = 0;
+            for (uint seed = 0; seed < 64; seed++)
+            {
+                var d = new StarForge.AI.AIMemoryData();
+                for (int w = 0; w < 4; w++)
+                {
+                    StarForge.AI.AIMemory.EnsureOfficer(d, w, seed * 977u);
+                    if (System.Array.IndexOf(StarForge.AI.AIMemory.HousesOf(w), d.wingHouse[w]) < 0) wrongHouse++;
+                }
+                names.Add(StarForge.AI.AIMemory.OfficerName(d, 1));
+                if (new System.Collections.Generic.HashSet<string>(d.wingGiven).Count < 4) sameGiven++;
+            }
+            Check(names.Count >= 40, $"64 draws give {names.Count} different officers for Red");
+            Check(wrongHouse == 0, $"every officer of a house of his own wing: {wrongHouse} of 256 not");
+            Check(sameGiven <= 2, $"four wings' officers share a given name in {sameGiven} of 64 files");
             var rt = StarForge.AI.AIMemory.FromJson(JsonUtility.ToJson(old));
-            Check(StarForge.AI.AIMemory.OfficerName(rt) == StarForge.AI.AIMemory.OfficerName(old), "the officer survives a save and load");
+            Check(StarForge.AI.AIMemory.OfficerName(rt, 1) == StarForge.AI.AIMemory.OfficerName(old, 1), "the officer survives a save and load");
 
             // The pools hold none of the lore's or the novella's people, nor a house that is a name there.
             var lore = new StringBuilder();
@@ -181,8 +202,8 @@ namespace StarForge.EditorTools
                 Check(!System.Text.RegularExpressions.Regex.IsMatch(loreText, @"\b" + n + @"\b"), $"house {n} is a name in docs/lore");
 
             var sample = mems[14];
-            sb.Insert(0, $"{failed} failed · {lines} setup lines, {notes} notes\nsample: {StarForge.AI.AIMemory.OfficerName(sample)}\n  setup: {StaffRead.SetupLine(sample)}\n  note: " +
-                StaffRead.Note(sample, new StaffRead.Facts { style = 1, opening = 0, plan = 3, planPaid = true, result = 1, onFile = 2 }) + "\n");
+            sb.Insert(0, $"{failed} failed · {lines} setup lines, {notes} notes\nsample: {StarForge.AI.AIMemory.OfficerName(sample, 1)}\n  setup: {StaffRead.SetupLine(sample, 1)}\n  note: " +
+                StaffRead.Note(sample, new StaffRead.Facts { style = 1, opening = 0, plan = 3, planPaid = true, result = 1, onFile = 2 }, 1) + "\n");
             return sb.ToString();
         }
 
@@ -210,7 +231,7 @@ namespace StarForge.EditorTools
                 var line = root.Q<Label>("oppRead");
                 Check(off != null && off.text.Contains(" of House ") && off.resolvedStyle.display == DisplayStyle.Flex, "officer shown: " + off?.text);
                 Check(line != null && line.text.Length > 20 && line.resolvedStyle.display == DisplayStyle.Flex, "staff line shown: " + line?.text);
-                Check(StarForge.AI.AIMemory.OfficerName(StarForge.AI.AIMemory.Load()) == off?.text, "the name shown is the one saved");
+                Check(StarForge.AI.AIMemory.OfficerName(StarForge.AI.AIMemory.Load(), MatchSettings.acrossWing) == off?.text, "the name shown is the one saved");
                 bool debugRow = false;
                 root.Query<Label>().ForEach(l => { if (l.text != null && l.text.Contains("FORGET ME")) debugRow = true; });
                 Check(MatchSettings.debugAI || !debugRow, "no debug memory rows outside the debug view");

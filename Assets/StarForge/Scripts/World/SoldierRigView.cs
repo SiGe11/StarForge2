@@ -73,6 +73,7 @@ namespace StarForge.World
             rigidParts = parts;
             foreach (var r in parts) if (r != null) r.enabled = false;
             var go = Object.Instantiate(prefab, u.transform, false);
+            StarForge.View.WingPaint.Apply(go, u.team);
             go.name = "SoldierRig";
             root = go.transform;
             anim = go.GetComponentInChildren<Animator>();

@@ -129,6 +129,7 @@ namespace StarForge.EditorTools
                 BuildPrefabs(d);
                 EditorUtility.SetDirty(d);
             }
+            BuildWingSets();
 
             var catalog = SFEditorUtil.CreateOrLoadAsset<UnitCatalog>(CatalogPath);
             catalog.defs = defs.ToArray();
@@ -431,10 +432,51 @@ namespace StarForge.EditorTools
         /// <summary>The creature's parts in the file's material order, coloured for the team: a dark carapace with the
         /// team's hue in its markings and eyes that glow the team's colour, so a swarm reads as
         /// whose it is at a glance (the animals' own materials are plain grey, as the fauna's).</summary>
+        /// <summary>The Green and Yellow wings' creature materials (no prefabs: View/WingPaint swaps them in) and the
+        /// table of every team material by wing, Resources/WingMaterials. Build step 1 makes the SF_ wing sets first.
+        /// Also on its own (`editor.sh call StarForge.EditorTools.PrefabBuilder.BuildWingSets`): it writes no prefab.</summary>
+        public static string BuildWingSets()
+        {
+            for (int w = 2; w < Wings.Count; w++)
+                foreach (var t in new[] { UnitType.Skitter, UnitType.Spitter, UnitType.Razorwing, UnitType.Gorehorn })
+                    CreatureParts(t, w);
+            AssetDatabase.SaveAssets();
+            return BuildWingTable();
+        }
+
+        const string WingTablePath = "Assets/StarForge/Resources/" + WingMaterialTable.ResourceName + ".asset";
+
+        /// <summary>Every *_T0.mat under Art/Materials and Map with all its wing siblings T1..T3, as one set each.</summary>
+        static string BuildWingTable()
+        {
+            var sets = new List<WingMaterialTable.Set>();
+            var missing = new List<string>();
+            foreach (string dir in new[] { SFMaterialLibrary.MaterialDir, MapBuilder.MapDir })
+                foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { dir }))
+                {
+                    string p = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!p.EndsWith("_T0.mat") || System.IO.Path.GetDirectoryName(p).Replace('\\', '/') != dir) continue;
+                    var set = new WingMaterialTable.Set { byWing = new Material[Wings.Count] };
+                    for (int w = 0; w < Wings.Count; w++)
+                        set.byWing[w] = AssetDatabase.LoadAssetAtPath<Material>(p.Substring(0, p.Length - "0.mat".Length) + w + ".mat");
+                    if (System.Array.IndexOf(set.byWing, null) >= 0) { missing.Add(System.IO.Path.GetFileName(p)); continue; }
+                    sets.Add(set);
+                }
+            sets.Sort((a, b) => string.CompareOrdinal(a.byWing[0].name, b.byWing[0].name));
+            var table = SFEditorUtil.CreateOrLoadAsset<WingMaterialTable>(WingTablePath);
+            table.sets = sets.ToArray();
+            EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssets();
+            string r = $"wing table: {sets.Count} sets" + (missing.Count > 0 ? $"; MISSING wing siblings for {string.Join(", ", missing)}" : "");
+            Debug.Log("[StarForge] " + r);
+            return r;
+        }
+
         static Dictionary<string, Material> CreatureParts(UnitType t, int team)
         {
-            Color glow = team == 0 ? new Color(0.15f, 0.55f, 1f) * 2.4f : new Color(1f, 0.25f, 0.12f) * 2.4f;
-            Color mark = team == 0 ? new Color(0.16f, 0.42f, 0.78f) : new Color(0.80f, 0.28f, 0.10f);
+            // team is the wing here (World/Wings; prefabs are built for 0 Blue and 1 Red, BuildWingSets makes 2 and 3).
+            Color glow = Wings.Glow[team] * 2.4f;
+            Color mark = Wings.CreatureMark[team];
             string T = "T" + team;
             // The monster parts every creature carries (Tools/blender/build_creatures.py): bone-pale
             // horn, a carapace darkened toward the side's colour, and the side's colour glowing in its
@@ -442,7 +484,7 @@ namespace StarForge.EditorTools
             var map = new Dictionary<string, Material>
             {
                 ["Horn"] = CreatureMat("Horn", new Color(0.70f, 0.64f, 0.52f), 0.45f),
-                ["Plate"] = CreatureMat("Plate_" + T, team == 0 ? new Color(0.08f, 0.10f, 0.20f) : new Color(0.20f, 0.08f, 0.07f), 0.55f),
+                ["Plate"] = CreatureMat("Plate_" + T, Wings.CreaturePlate[team], 0.55f),
                 ["Glow"] = CreatureMat("Glow_" + T, mark * 0.5f, 0.7f, glow),
             };
             var eye = CreatureMat("Eye_" + T, mark, 0.6f, glow);
@@ -450,11 +492,11 @@ namespace StarForge.EditorTools
             switch (t)
             {
                 case UnitType.Skitter:
-                    map["Material"] = Skin("Skitter", team == 0 ? new Color(0.05f, 0.06f, 0.10f) : new Color(0.10f, 0.05f, 0.05f));
+                    map["Material"] = Skin("Skitter", Wings.SkitterSkin[team]);
                     map["Material.001"] = eye;
                     break;
                 case UnitType.Spitter:
-                    map["Green"] = Skin("Spitter", team == 0 ? new Color(0.10f, 0.16f, 0.17f) : new Color(0.20f, 0.13f, 0.09f), 0.45f);
+                    map["Green"] = Skin("Spitter", Wings.SpitterSkin[team], 0.45f);
                     map["Yellow"] = Skin("Belly", Color.Lerp(new Color(0.40f, 0.36f, 0.28f), mark, 0.3f));
                     map["Red"] = eye;
                     map["Black"] = CreatureMat("Pupil", new Color(0.02f, 0.02f, 0.02f), 0.7f);
@@ -466,7 +508,7 @@ namespace StarForge.EditorTools
                     map["Orange"] = CreatureMat("Sting_" + T, mark * 0.6f, 0.5f, glow * 0.4f);
                     break;
                 case UnitType.Gorehorn:
-                    map["White"] = Skin("Gorehorn", team == 0 ? new Color(0.13f, 0.12f, 0.15f) : new Color(0.17f, 0.12f, 0.11f), 0.3f);
+                    map["White"] = Skin("Gorehorn", Wings.GorehornSkin[team], 0.3f);
                     map["Black"] = Skin("GorehornDark", new Color(0.05f, 0.05f, 0.06f), 0.3f);
                     map["Pink"] = Skin("GorehornSnout", new Color(0.18f, 0.08f, 0.08f), 0.4f);
                     break;

@@ -30,6 +30,9 @@ namespace StarForge.Game
         /// evaluation, so their numbers compare across builds. In play it is off, and
         /// the AI -- whose personality comes from the seed -- plays each match its own way.</summary>
         public static bool fixedSeed;
+        /// <summary>The wings chosen on Operation setup (World/Wings), the player's and the one across; worn only by a
+        /// match deployed from the menu (MenuController.DeployedFromMenu), never by the benchmark, evaluation or trials.</summary>
+        public static int playerWing = Wings.Blue, acrossWing = Wings.Red;
 
         public static uint MatchSeed()
         {
@@ -126,6 +129,11 @@ namespace StarForge.Game
             // the ruined cloisters (World/GameWorld.Sanctuary, placed in BeginMatch): real matches only.
             bool realMatch = NightRules.RealMatch(StarForge.UI.MenuController.MatchFromMenu, MatchSettings.fixedSeed);
             GameWorld.SanctuaryAllowed = realMatch;
+            // The wings before anything spawns: the setup's pair for a match deployed from the menu (played or
+            // observed), Blue against Red for everything else, so benchmark, evaluation and trials draw as ever.
+            if (Wings.TakesChoice(StarForge.UI.MenuController.DeployedFromMenu, MatchSettings.fixedSeed)) Wings.Set(MatchSettings.playerWing, MatchSettings.acrossWing);
+            else Wings.Reset();
+            Wings.TrialTakesChoice = false;
             world.BeginMatch(seed);
             MechSpeech.CounselAllowed = realMatch;
             world.SetNight(NightRules.ForMatch(world.Map.seed, realMatch));
@@ -222,7 +230,7 @@ namespace StarForge.Game
             AI?.Dispose();
             PlayerProxy?.Dispose();
             gpu?.Dispose();
-            if (Instance == this) Instance = null;
+            if (Instance == this) { Instance = null; Wings.Reset(); }
         }
     }
 }

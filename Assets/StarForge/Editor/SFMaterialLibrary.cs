@@ -20,12 +20,9 @@ namespace StarForge.EditorTools
         public const string MaterialDir = "Assets/StarForge/Art/Materials";
         const string Tex = SFAssetPostprocessor.TextureDir;
 
-        // Linear-space team colours: player azure, AI crimson.
-        public static readonly Color[] TeamLinear =
-        {
-            new Color(0.03f, 0.28f, 1.00f),
-            new Color(0.95f, 0.07f, 0.03f),
-        };
+        // Linear-space paint of the team slots, by wing (World/Wings: Blue azure, Red crimson, Green, Yellow):
+        // material T<n> is wing n. Prefabs use T0/T1; View/WingPaint swaps in T2/T3 for a side wearing them.
+        public static readonly Color[] TeamLinear = StarForge.World.Wings.PaintLinear;
 
         struct Entry
         {
@@ -151,7 +148,7 @@ namespace StarForge.EditorTools
                 else if (slot == "crystal") { det = crystal; detN = null; detScale = 0.5f; }
                 else if (!TakesPanelDetail(slot, e)) { det = null; detN = null; }
 
-                int teams = e.team > 0f ? 2 : 1;
+                int teams = e.team > 0f ? StarForge.World.Wings.Count : 1;
                 for (int t = 0; t < teams; t++)
                 {
                     var m = SFEditorUtil.CreateOrLoadMaterial(PathFor(slot, t), unitShader);
@@ -185,7 +182,7 @@ namespace StarForge.EditorTools
                 names.Add(m.Groups[1].Value);
             string order = string.Join(",", names) == string.Join(",", PaletteOrder) ? "same order" : "ORDER DIFFERS";
             var sb = new System.Text.StringBuilder($"{PaletteOrder.Length} slots, {order} as sf_model.py;");
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < StarForge.World.Wings.Count; t++)
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{MaterialDir}/SF_{PaletteSlot}_T{t}.asset");
                 int off = 0, slots = 0;
@@ -252,7 +249,7 @@ namespace StarForge.EditorTools
         /// shader would receive from that material). Only panel detail is shared, on or off.</summary>
         static void BuildPalette(Shader unitShader, Texture2D armor, Texture2D armorN)
         {
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < StarForge.World.Wings.Count; t++)
             {
                 string path = $"{MaterialDir}/SF_{PaletteSlot}_T{t}.asset";
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);

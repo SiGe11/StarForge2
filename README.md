@@ -115,7 +115,8 @@ to decide; Yellow would give it back to the knightly orders. Blue and Red landed
 the other two a season later, neither ruler has said a word, and four quarters of one army,
 under one oath, are fighting over a thing no living person has seen.
 
-You command a field for the Blue Wing, against Red. The officer across it is served by a staff that
+You command a field for the wing you choose, against another (Blue against Red unless you pick
+otherwise). The officer across it is served by a staff that
 studied you in peacetime and amends its file on you after every engagement. And the knightly
 orders in orbit, older than the Empire, owe each side that raises a gantry one knight and
 one ancient core: the Mech.
@@ -168,7 +169,9 @@ does the mouse.
 
 - **Skirmish** opens *Operation setup*: the battlefield from above with both bases and the
   ore, the opponent (Recruit, Veteran, Commander, with its actions a minute and reaction
-  time), the starting game speed, and **New map** for another battlefield.
+  time), **your wing** and **the wing across** (Blue, Red, Green or Yellow, never the same twice;
+  the same roster and iron for all four, only the paint differs, and the choice is kept), the
+  starting game speed, and **New map** for another battlefield.
   **Observe** is the same page for two AIs.
 - **Field manual**: every unit and structure from the game's own data (cost, what trains it,
   what it needs, hit points, damage a second, range, speed, sight), how the opponent thinks,
@@ -211,8 +214,8 @@ does the mouse.
 | **Other** | `P` pause (no orders go in until you resume) · `,` `.` game speed, kept through a pause · `Esc` unwinds placement → build card → selection → menu · hold `` ` `` for the tactical view (keys as on an international (US) keyboard: the key left of `1`) |
 
 **Tactical view and far-zoom markers.** While `` ` `` (see Other above) is held, the world is muted (greyed and
-a little darker) and every unit and structure you can see right now is drawn in a flat, bright side
-colour (for now blue for your side and red across, whichever wings you chose); the wounded pale, deserters
+a little darker) and every unit and structure you can see right now is drawn in its wing's flat, bright
+colour (blue, red, green or yellow); the wounded pale, deserters
 sand, celebrants lilac, the kept twin house grey. What the fog hides stays hidden, and an enemy
 building you saw once and lost shows only as the fog remembers it, a dull version of its side's
 colour. Zoomed far out (past about 100 m) every unit you can see also wears a small badge in its
@@ -795,7 +798,8 @@ pause menu) shows the same text under *The opponent*.*
   There is no switch for this in the game: the opponent learning you is the game.
 - **It is one officer, and you can see its file grow.** The staff across the field
   belongs to one officer, named in the lore's way ("Ilse of House Varen, under the
-  Wren"), drawn once and kept with the memory. Operation setup names the officer and
+  Wren"), drawn once and kept with the memory: one for each wing that stands across, of a
+  house that serves that wing, while what the staff has learnt of you is shared by all four. Operation setup names the officer and
   says in one line what its staff expects of you; the after-action report carries an
   intercepted Annalists' note of three or four sentences: how the staff read you, the
   opening it marked, what it did about it and whether that paid, and how many

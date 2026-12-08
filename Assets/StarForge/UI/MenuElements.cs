@@ -254,6 +254,13 @@ namespace StarForge.UI
     public partial class SFMapPreview : VisualElement
     {
         public Vector2 BaseA = new Vector2(0.2f, 0.8f), BaseB = new Vector2(0.8f, 0.2f);
+        // The legend dots' colours by wing (StarForgeMenu.uss .m-dot--blue/red/green/yellow); BaseA is the player's.
+        public static readonly Color[] WingDot =
+        {
+            new Color(0.31f, 0.82f, 1f, 1f), new Color(1f, 0.35f, 0.31f, 1f),
+            new Color(0.40f, 0.878f, 0.439f, 1f), new Color(1f, 0.835f, 0.31f, 1f),
+        };
+        public Color ColorA = WingDot[0], ColorB = WingDot[1];
         public readonly List<Vector2> Ore = new List<Vector2>();
         float scan;
         IVisualElementScheduledItem tick;
@@ -302,7 +309,7 @@ namespace StarForge.UI
             foreach (var o in Ore) { Circle(p, At(o), 2.6f); p.Fill(); }
 
             // The scan line and its fading wake. Grid, scan and frame in steel and the star's blue; the
-            // bases keep the wings' blue and red (the legend's dots).
+            // bases in the chosen wings' colours (the legend's dots).
             float sy = scan * h;
             for (int i = 0; i < 6; i++)
             {
@@ -313,8 +320,8 @@ namespace StarForge.UI
                 p.BeginPath(); p.MoveTo(new Vector2(0f, y)); p.LineTo(new Vector2(w, y)); p.Stroke();
             }
 
-            Marker(p, At(BaseA), new Color(0.31f, 0.82f, 1f, 1f));
-            Marker(p, At(BaseB), new Color(1f, 0.35f, 0.31f, 1f));
+            Marker(p, At(BaseA), ColorA);
+            Marker(p, At(BaseB), ColorB);
 
             p.strokeColor = new Color(0.47f, 0.65f, 0.82f, 0.45f);
             p.lineWidth = 1f;

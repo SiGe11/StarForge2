@@ -58,8 +58,8 @@
           <ui:Label name="mapName" class="m-map-name" text="SECTOR" />
           <ui:Label name="mapStats" class="m-mono m-mono--muted" text="" />
           <ui:VisualElement class="m-legend" picking-mode="Ignore">
-            <ui:VisualElement class="m-dot m-dot--blue" /><ui:Label class="m-legend-text" text="YOUR BASE" />
-            <ui:VisualElement class="m-dot m-dot--red" /><ui:Label class="m-legend-text" text="RED WING" />
+            <ui:VisualElement name="legendYouDot" class="m-dot m-dot--blue" /><ui:Label class="m-legend-text" text="YOUR BASE" />
+            <ui:VisualElement name="legendAcrossDot" class="m-dot m-dot--red" /><ui:Label name="legendAcross" class="m-legend-text" text="RED WING" />
             <ui:VisualElement class="m-dot m-dot--ore" /><ui:Label class="m-legend-text" text="ORE" />
           </ui:VisualElement>
         </sf:SFFrame>

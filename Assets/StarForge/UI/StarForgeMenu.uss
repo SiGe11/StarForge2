@@ -418,6 +418,8 @@
 .m-dot { width: 9px; height: 9px; border-radius: 5px; margin-right: 7px; }
 .m-dot--blue { background-color: #4fd1ff; }
 .m-dot--red { background-color: #ff5a4f; }
+.m-dot--green { background-color: #66e070; }
+.m-dot--yellow { background-color: #ffd54f; }
 .m-dot--ore { background-color: #c78cff; }
 .m-legend-text {
     -unity-font: url("project://database/Assets/StarForge/UI/Fonts/RobotoMono-Bold.ttf");

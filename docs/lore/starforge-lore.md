@@ -145,7 +145,7 @@ The Empire of the Brightest Star has kept its own peace for seven centuries. Its
 ## 6. The war on Vesper
 - **Shape.** No front line. Dozens of small engagements, each in a fresh area of operations along a seam, each wing following the ore toward an origin none has reached.
 - **The irony everyone has noticed.** The seams are the only map to the Starforge, and every wing digs them up to print tanks. The war eats its own map.
-- **The Commander.** A field officer of a wing with a service record like any other. Deliberately blank. In the game as it stands the posting is to the Blue Wing, and in a single engagement the officer across the field is Red; in an engagement of two wings against two, any wings may stand on either side. The game's text takes no side in the wings' quarrel, so the posting can become a choice later.
+- **The Commander.** A field officer of a wing with a service record like any other. Deliberately blank. The player chooses the wing they are posted to, and the wing whose officer stands across the field in a single engagement (never their own); in an engagement of two wings against two, any wings may stand on either side. The game's text takes no side in the wings' quarrel.
 - **The enemy who knows you.** Before the Division, the Host's **Annalists** kept a dossier on every officer. Each wing took its share of the archive and all of the habit. The officer across the field (graded Recruit, Veteran or Commander) is served by a staff that studied you in peacetime and amends the file after every engagement. It sees only what its own units see, because the orders in orbit share nothing with any staff.
 - **The oath.** Every soldier swears the Host-oath. Fear breaks some of them, and the broken go to ground behind their own base. The first thing a deserter does is cut the leads of the iron's masts, so as to hear no more orders: in the ranks a deserter is "gone quiet". Aircrews do not desert: there is nowhere to set down among the broken.
 - **Squads on the field net** are called by birth-star names (Wren, Lark, Heron and the rest), never by number. A squad goes by the birth-star of its leader, its **first**, and a soldier on the net is the squad and then their own star: "Heron's Plough". The rule of the net is who first, then where. A squad moves in two **halves**, which its first sends in turn.
@@ -263,8 +263,8 @@ Soldiers of every wing share all of it: they were one Host until the Division.
 ## 10. How the lore maps to the game
 | In the game | In the lore |
 |---|---|
-| BLUE and RED, identical rosters (GREEN and YELLOW with the planned two against two) | Four wings of one Imperial Host |
-| The player commands BLUE, the opponent RED | The default posting; the lore prefers neither wing |
+| BLUE, RED, GREEN and YELLOW, identical rosters | Four wings of one Imperial Host |
+| The player picks the wing posted to (BLUE by default) and the wing across (any other; RED by default) | The posting; the lore prefers no wing |
 | A new map every match | A new area of operations along a seam |
 | Teal ore, mirrored fields | Quenchstone and its twin seams |
 | Field walls, ruined houses | Farms emptied by the Clearance |
@@ -413,7 +413,7 @@ The desertion rows hold in an honest match. In the Reckoning (the cheat) anyone 
 - The Old Language on screen: the title's line *Sterrethe under* beneath the war college's motto, which stays in the Vulgar (`UI/StarForgeMenu.uxml`), each order's motto on the Mech's card (`UI/LoreText.cs` `Motto`, shown by `UI/HUDController.cs`), *Lighttheinto gangen* on a defeat and on a fallen Mech (`UI/MenuController.cs`, `UI/HUDController.cs`), the Host-oath and the vespers versicle in the Chronicle, and one core line (514).
 - README, "The world".
 - The title's key art, with the Brightest Star, the Clearance's farmhouse and the Mech's standard: `UI/Art/keyart.jpg`.
-- The Field Manual's Chronicle page with its four plates (the Quenching, the two hands, vespers, the gantry), the lore tips and the setup's "VESPER · SECTOR" and "RED WING" legend: `UI/LoreText.cs`, `UI/Art/plate_*.jpg`, `UI/StarForgeMenu.uxml`. The vespers plate predates the iron and the women clergy and is due to be replaced (prompt 4 v2); the gantry plate still shows a lit core (touch-up 12).
+- The Field Manual's Chronicle page with its four plates (the Quenching, the two hands, vespers, the gantry), the lore tips and the setup's "VESPER · SECTOR" legend and the wing-across legend: `UI/LoreText.cs`, `UI/Art/plate_*.jpg`, `UI/StarForgeMenu.uxml`. The vespers plate predates the iron and the women clergy and is due to be replaced (prompt 4 v2); the gantry plate still shows a lit core (touch-up 12).
 - The ten-second intro before the title, the key art set in motion: `UI/IntroClip.cs`, `Resources/Intro/intro.mp4`.
 - The orders' standards (section 7's table): a panel on each Mech's cloth banner and the device beside its name in the HUD, `View/OrderStandards.cs`, `Resources/MechStandards.png`. A Mech-Hunter flies the standard of an order of its own (one of the eight, fixed for that machine: the licensed lance), and the stiff banner (the drop, a wreck) carries the same panel as the cloth.
 - The HUD's dispatch headings, in the world's names over the game's plain text (THE GUILD for a structure raised, HIGH WATCH for the Mech's drop, FIELD NET for squads' and the base's news, FIELD NET · GONE QUIET for deserters, THE FALLOW OATH for the Reckoning, the knight's order over a fallen Mech) and the HUD's Host look, grey iron, bronze and gilt: `UI/HUDController.cs`, `UI/HUDController.UX.cs`, `UI/StarForgeHUD.uss`.

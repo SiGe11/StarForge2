@@ -22,7 +22,6 @@ namespace StarForge.View
         /// <summary>Trials read these as differences.</summary>
         public int MGFlashes, MGCasings, MGDustKicks, MGLights, MGTracersDrawn;
 
-        static readonly Color MGTracerBlue = new Color(1.5f, 2.6f, 3.6f), MGTracerRed = new Color(3.9f, 1.9f, 0.7f);
         static readonly Color Brass = new Color(0.78f, 0.58f, 0.26f, 1f);
 
         /// <summary>A token bucket on real time (frame rate and game speed do not multiply what it lets through).</summary>
@@ -160,7 +159,7 @@ namespace StarForge.View
             // Never back past its own muzzle.
             float streak = Mathf.Min(Mathf.Clamp(len * 2.2f, 2.2f, 6f), (head - start).magnitude + 0.2f);
             if (streak < 0.05f) return true;
-            Color c = p.team == 0 ? MGTracerBlue : MGTracerRed;
+            Color c = Wings.Pick(Wings.MGTracer, p.team, Wings.MGTracer[Wings.Red]);
             AddStreak(head, dir, streak, 0.2f, c, 1f);
             AddStreak(head, dir, streak * 1.25f, 0.62f, c * 0.2f, 1f);
             MGTracersDrawn++;
