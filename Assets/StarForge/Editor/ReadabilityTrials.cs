@@ -45,6 +45,45 @@ namespace StarForge.EditorTools
         /// structure only as remembered; the hold key's path through the Input System.</summary>
         public static string RunFog() => Stage("fog");
 
+        /// <summary>After WingTrials.Choose + Paint (Green against Yellow deployed): the view held, every tagged
+        /// renderer's colour code against its unit's wing. Call until it stops reading "running".
+        /// Target: wrong 0, tagged units of both wings > 0.</summary>
+        public static string WingTags()
+        {
+            if (!Application.isPlaying) return "play mode needed";
+            var world = GameWorld.Instance;
+            if (world == null) return "no match";
+            if (wingTagsAt < 0f)
+            {
+                FXDirector.TacticalForce = 1f;
+                wingTagsAt = Time.realtimeSinceStartup;
+                return "running: tagging";
+            }
+            if (Time.realtimeSinceStartup - wingTagsAt < 1f) return "running: tagging";
+            int right = 0, wrong = 0, untagged = 0; var byWing = new int[4]; var bad = new List<string>();
+            foreach (var u in world.units)
+            {
+                if (!Unit.Live(u) || (u.team != 0 && u.team != 1) || u.dying || u.deserted) continue;
+                int want = 1 + Wings.Of(u.team);
+                int got = -1;
+                foreach (var r in u.GetComponentsInChildren<Renderer>(false))
+                {
+                    if ((r.renderingLayerMask & TacticalLayer.Flag) == 0) continue;
+                    int code = (int)((r.renderingLayerMask >> TacticalLayer.CodeShift) & 15u);
+                    if (code >= 1 && code <= 4) { got = code; break; }
+                }
+                if (got < 0) { untagged++; continue; }
+                if (got == want) { right++; byWing[got - 1]++; }
+                else { wrong++; if (bad.Count < 6) bad.Add($"{u.Type} t{u.team} code {got} want {want}"); }
+            }
+            FXDirector.TacticalForce = -1f;
+            wingTagsAt = -1f;
+            return $"wings {Wings.NameOf(0)} against {Wings.NameOf(1)}: side-coded units right {right}, wrong {wrong}, untagged or other codes {untagged}; " +
+                   $"by wing B/R/G/Y {byWing[0]}/{byWing[1]}/{byWing[2]}/{byWing[3]}; colour of team 0 {FXDirector.TacticalSideOf(0)}, team 1 {FXDirector.TacticalSideOf(1)}" +
+                   (bad.Count > 0 ? "; " + string.Join(", ", bad) : "");
+        }
+        static float wingTagsAt = -1f;
+
         public static string Report()
         {
             var r = Object.FindAnyObjectByType<ReadabilityRun>();
@@ -314,7 +353,7 @@ namespace StarForge.EditorTools
             rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 2 };
             rt.Create();
             tex = new Texture2D(MaxCrop, MaxCrop, TextureFormat.RGBA32, false, false);
-            Vector3 refLab = Lab(LinearToSrgb(FXDirector.TacticalSide(foe)));
+            Vector3 refLab = Lab(LinearToSrgb(FXDirector.TacticalSideOf(foe)));
             float refHue = Mathf.Atan2(refLab.z, refLab.y) * Mathf.Rad2Deg;
 
             var probes = new (string name, Unit u, Vector2 at, float zoom)[]
@@ -558,7 +597,7 @@ namespace StarForge.EditorTools
                 };
                 if (npx > 0)
                 {
-                    Vector3 ref3 = Lab(LinearToSrgb(mode == "plain" ? SideColour(c.unit.team) : FXDirector.TacticalSide(c.unit.team)));
+                    Vector3 ref3 = Lab(LinearToSrgb(mode == "plain" ? SideColour(c.unit.team) : FXDirector.TacticalSideOf(c.unit.team)));
                     float refHue = Mathf.Atan2(ref3.z, ref3.y) * Mathf.Rad2Deg;
                     Vector3 sumU = Vector3.zero, sumS = Vector3.zero;
                     int nS = 0, nSide = 0, nGSide = 0, nMk = 0, nMkSide = 0;
@@ -783,7 +822,7 @@ namespace StarForge.EditorTools
         /// <summary>The side's colour as the palettes paint it (linear): parametric, so a third or
         /// fourth side is measured with its own colour once the generators carry it.</summary>
         static Color SideColour(int team) =>
-            team >= 0 && team < SFMaterialLibrary.TeamLinear.Length ? SFMaterialLibrary.TeamLinear[team] : Color.grey;
+            StarForge.World.Wings.Of(team) is int w && w >= 0 && w < SFMaterialLibrary.TeamLinear.Length ? SFMaterialLibrary.TeamLinear[w] : Color.grey;
 
         static Color32 LinearToSrgb(Color c) => (Color32)c.gamma;
 

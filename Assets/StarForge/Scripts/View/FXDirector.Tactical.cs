@@ -60,7 +60,10 @@ namespace StarForge.View
             new Color(0.06f, 0.36f, 0.90f), new Color(0.90f, 0.08f, 0.04f),
             new Color(0.10f, 0.72f, 0.10f), new Color(0.90f, 0.68f, 0.04f),
         };
-        public static Color TacticalSide(int team) => team >= 0 && team < TacticalSides.Length ? TacticalSides[team] : TacHouse;
+        /// <summary>A wing's colour (World/Wings index: Blue 0, Red 1, Green 2, Yellow 3).</summary>
+        public static Color TacticalSide(int wing) => wing >= 0 && wing < TacticalSides.Length ? TacticalSides[wing] : TacHouse;
+        /// <summary>The colour of the wing a team wears this match.</summary>
+        public static Color TacticalSideOf(int team) => TacticalSide(Wings.Of(team));
 
         static readonly Color TacDeserter = new Color(0.80f, 0.70f, 0.38f);
         static readonly Color TacCelebrant = new Color(0.78f, 0.66f, 0.90f);
@@ -129,9 +132,8 @@ namespace StarForge.View
 
         int TacticalCode(Unit u, int me)
         {
-            // By team for now: index by World/Wings.Of(team) once that (another session's) lands, or a Green
-            // against Yellow match draws blue and red here (follow-up, 2026-12-08 review).
-            int side = Mathf.Clamp(u.team, 0, 3);
+            // By wing, never by team (Green against Yellow draws green and yellow).
+            int side = Mathf.Max(0, Wings.Of(u.team));
             bool seen = u.team == me || MatchSettings.spectate || u.visibleToPlayer;
             if (!seen) return u.def.building && u.everSeenByPlayer ? CodeMemory + side : 0;
             if (u.deserted) return CodeDeserter;
