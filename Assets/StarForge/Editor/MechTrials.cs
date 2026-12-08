@@ -1323,7 +1323,10 @@ namespace StarForge.EditorTools
     /// corner, on a lake shore, in a wood, far out on a flank -- and the match run for seven
     /// minutes at 8x. Reports, per case, how long the bay stood and who went for it, where the
     /// Mech landed and whether it could stand there, how it spent its time and whether it
-    /// walked into the enemy to be repaired, and what each side's AI was doing.</summary>
+    /// walked into the enemy to be repaired, and what each side's AI was doing.
+    /// Runs under the guild (GameWorld.Guild, 2026-12-03) unless `GameWorld.LegacyGuild` is set in play first: every case
+    /// strikes side 0's own bay plan, and cases 6-7 walk their Digger in by hand (a harness step: guild workers take no
+    /// orders) and raise the pegged plan through `RaisePlan` on arrival.</summary>
     public sealed class BayEdgeCases : UnityEngine.MonoBehaviour
     {
         public static readonly string[] Cases = { "in the enemy base", "just outside the enemy base", "in a map corner", "on a lake shore", "in a wood", "far out on a flank",
@@ -1351,6 +1354,22 @@ namespace StarForge.EditorTools
                 pinned[t] = F.mechDropAt;
             }
         }
+
+        /// <summary>Strikes a side's Mech Bay site plans (GameWorld.Guild) and keeps their ore spent, as the trial's removal
+        /// of a raised bay does; returns how many. Before a case puts its own bay down: a plan left would be raised later
+        /// and take <c>Faction.bay</c> from the case's bay (the drop and the repairs follow that field).</summary>
+        static int StrikeBayPlans(StarForge.World.GameWorld world, int team)
+        {
+            int n = 0;
+            for (int i = world.Plans.Count - 1; i >= 0; i--)
+            {
+                var p = world.Plans[i];
+                if (p.team != team || p.type != StarForge.Sim.UnitType.MechBay) continue;
+                int paid = p.paid;
+                if (world.CmdCancelPlan(p)) { world.factions[team].ore -= paid; n++; }
+            }
+            return n;
+        }
         public string report = "staging";
 
         public static string Run()
@@ -1364,12 +1383,13 @@ namespace StarForge.EditorTools
 
         /// <summary>Every entry point below sets every switch, so an A/B run never inherits the
         /// last one's (a replaced run's OnDestroy does not reset them: the new one is current).</summary>
-        static string Launch(int only, bool ignoreSites = false, bool gateInBase = false)
+        static string Launch(int only, bool ignoreSites = false, bool gateInBase = false, bool legacyGuild = false)
         {
             if (!UnityEditor.EditorApplication.isPlaying) return "not playing";
             Only = only;
             StarForge.AI.Commander.IgnoreSites = ignoreSites;
             StarForge.AI.Commander.MechGateInBase = gateInBase;
+            StarForge.World.GameWorld.LegacyGuild = legacyGuild;
             return Run();
         }
 
@@ -1378,6 +1398,15 @@ namespace StarForge.EditorTools
         /// home-defence gate decides how big an army goes at a Mech and a bay's gun together.</summary>
         public static string RunJustOutside() => Launch(1);
         public static string RunLakeShore() => Launch(3);
+        /// <summary>The same cases with Diggers ordered as before the guild (`GameWorld.LegacyGuild`): the control
+        /// that tells the guild's part in a result from the spread of the match.</summary>
+        /// <summary>Case 0 alone (a finished bay 12 m inside their base at 30 s), and its old-rule control.</summary>
+        public static string RunInBase() => Launch(0);
+        public static string RunInBaseLegacy() => Launch(0, legacyGuild: true);
+        public static string RunJustOutsideLegacy() => Launch(1, legacyGuild: true);
+        public static string RunLakeShoreLegacy() => Launch(3, legacyGuild: true);
+        public static string RunDiggerLegacy() => Launch(6, legacyGuild: true);
+        public static string RunOutsideLegacy() => Launch(7, legacyGuild: true);
         /// <summary>The Digger-built case alone, with the Commander answering a structure
         /// going up in its base (<c>On</c>) or leaving it to the rule for finished ones.</summary>
         public static string RunDiggerOn() => Launch(6);
@@ -1415,16 +1444,20 @@ namespace StarForge.EditorTools
             UnityEngine.Time.timeScale = 1f;
             StarForge.AI.Commander.IgnoreSites = false;
             StarForge.AI.Commander.MechGateInBase = false;
+            StarForge.World.GameWorld.LegacyGuild = false;
         }
 
         System.Collections.IEnumerator Start()
         {
             DontDestroyOnLoad(gameObject);
-            log.AppendLine($"switches: Only {Only}, IgnoreSites {StarForge.AI.Commander.IgnoreSites}, MechGateInBase {StarForge.AI.Commander.MechGateInBase}");
+            log.AppendLine($"switches: Only {Only}, IgnoreSites {StarForge.AI.Commander.IgnoreSites}, MechGateInBase {StarForge.AI.Commander.MechGateInBase}, LegacyGuild {StarForge.World.GameWorld.LegacyGuild}");
+            int runExceptions = ExceptionCount();   // a case skipped part-way prints no count of its own
             for (int c = 0; c < Cases.Length; c++)
             {
                 if (Only >= 0 && c != Only) continue;
                 report = $"running case {c}: {Cases[c]}\n" + log;
+                // Counted from here: the setup, the walk and the raise are the case's too.
+                int exceptionsBefore = ExceptionCount();
                 StarForge.Game.MatchSettings.mapSeed = 1000u;
                 StarForge.Game.MatchSettings.seed = 1000u;
                 StarForge.Game.MatchSettings.fixedSeed = true;
@@ -1465,28 +1498,40 @@ namespace StarForge.EditorTools
                 if (spot == null) { log.AppendLine($"case {c} ({Cases[c]}): no buildable spot found"); continue; }
                 var F0 = world.factions[0];
                 var pinnedDrop = new[] { -2f, -2f };   // what PinDrops last set for each side (see there)
-                // The side's own AI may have raised a bay already: this case replaces it.
+                // The side's own AI may have raised a bay already, or (under the guild) pegged one a Digger has not raised
+                // yet: this case replaces it. A plan left standing would be raised later and take F0.bay from this case's bay.
+                int bayPlansStruck = StrikeBayPlans(world, 0);
+                if (bayPlansStruck > 0) log.AppendLine($"case {c}: team 0's own bay was still a site plan; struck ({bayPlansStruck})");
                 if (StarForge.World.Unit.Live(F0.bay)) { world.units.Remove(F0.bay); UnityEngine.Object.Destroy(F0.bay.gameObject); }
                 StarForge.World.Unit bay, digger = null, tower = null;
                 float towerFrom = -1f;
                 float walked = 0f;
+                bool gunKnownAtOrder = false;
                 if (c == 6 || c == 7)
                 {
-                    // As a player would: walk a Digger over, and place the bay once it is there
-                    // (a site placed from afar goes up at once and is shot down before it arrives).
+                    // As a player would before the guild: walk a Digger over, and raise the bay once it is there (a site
+                    // placed from afar went up at once and was shot down before it arrived). Under the guild a player only
+                    // pegs a plan, and no Digger takes one a gun its side knows of covers: so the walk is the harness's,
+                    // written straight to the Digger (guild workers take no orders), and on arrival the plan is pegged and
+                    // raised by that Digger as by one arriving at its plan (RaisePlan). The site phase is what is tested.
                     F0.bayPlaced = false; F0.bay = null; F0.bayLost = false; F0.mechDropAt = -1f;
                     foreach (var u in world.units)
                         if (u != null && !u.dying && u.team == 0 && u.Type == StarForge.Sim.UnitType.Worker && u.order != StarForge.Sim.Order.Build) { digger = u; break; }
                     float setOff = world.time;
-                    // Its own Commander would put an idle Digger back to work: keep it walking.
+                    // Its own side would put an idle Digger back to work (its Commander; under the guild the guild, which
+                    // also lets a walk it did not start go after 25 s and hands free Diggers plans): keep it walking.
                     while (digger != null && StarForge.World.Unit.Live(digger) && (digger.pos - spot.Value).magnitude > 7f && world.time < setOff + 120f &&
                            world.winner < 0 && ReferenceEquals(StarForge.World.GameWorld.Instance, world))
                     {
-                        F0.bayPlaced = true;   // nor may that Commander raise its own meanwhile
+                        F0.bayPlaced = true;   // nor may that side raise its own meanwhile
+                        // Not a free hand to the guild (no plan or site handed it) and its walk not let go after 25 s.
+                        digger.guildClearedAt = world.time; digger.guildWalkFrom = world.time;
+                        if (digger.plan != null) { digger.plan.claimers.Remove(digger); digger.plan = null; }
                         if (digger.order != StarForge.Sim.Order.Move || (digger.orderPos - spot.Value).magnitude > 1f)
                         {
                             digger.harvestNode = null; digger.buildTarget = null;
                             digger.order = StarForge.Sim.Order.Move;
+                            digger.orderPos = spot.Value;   // MoveTo sets none: unset, this asked a new path every frame
                             digger.MoveTo(spot.Value);
                         }
                         yield return null;
@@ -1496,10 +1541,47 @@ namespace StarForge.EditorTools
                     if (world.winner >= 0) { log.AppendLine($"case {c} ({Cases[c]}): the match was decided at {world.time:0} s, while the Digger walked in"); continue; }
                     F0.bayPlaced = false;
                     F0.ore += StarForge.Sim.Defs.Get(StarForge.Sim.UnitType.MechBay).cost;
+                    // Whether the guild would have taken this plan itself (a gun its side knows of reaching the spot: it would not).
+                    gunKnownAtOrder = !StarForge.World.GameWorld.LegacyGuild && world.GuildDanger(0, spot.Value, StarForge.World.GameWorld.PlanDangerMargin);
                     if (digger == null || !StarForge.World.Unit.Live(digger) || !world.CmdBuild(new[] { digger }, StarForge.Sim.UnitType.MechBay, spot.Value))
                     {
                         log.AppendLine($"case {c} ({Cases[c]}): {(digger != null && !StarForge.World.Unit.Live(digger) ? $"the Digger was killed on the way in, {walked:0} s after it set off" : "could not order the build")}");
                         continue;
+                    }
+                    if (!StarForge.World.GameWorld.LegacyGuild)
+                    {
+                        // Pegged, not raised: the walked Digger takes it before the guild's next pass and raises it within
+                        // the reach its own UpdateBuild raises from (RaisePlan asks no distance; Unit.UpdateBuild's reach
+                        // + NavSlack is about this). Men on the footprint are waited out (RaisePlan nudges its own off); the
+                        // guild drops a claim a known gun covers and the Digger may run, so the claim is handed back each
+                        // frame, and a site not up in 25 s ends the case.
+                        StarForge.World.BuildPlan plan = null;
+                        foreach (var q in world.Plans) if (q.team == 0 && q.type == StarForge.Sim.UnitType.MechBay) plan = q;
+                        float pegAt = world.time;
+                        while (plan != null && world.Plans.Contains(plan) && StarForge.World.Unit.Live(digger) && F0.bay == null && world.time < pegAt + 25f &&
+                               world.winner < 0 && ReferenceEquals(StarForge.World.GameWorld.Instance, world))
+                        {
+                            if (digger.plan != plan)
+                            {
+                                if (digger.plan != null) digger.plan.claimers.Remove(digger);
+                                digger.plan = plan; digger.order = StarForge.Sim.Order.Build;
+                                digger.buildTarget = null; digger.target = null; digger.harvestNode = null;
+                                digger.MoveTo(world.NearestReachable(digger, plan.pos));
+                                if (!plan.claimers.Contains(digger)) { if (plan.claimers.Count == 0) plan.claimedAt = world.time; plan.claimers.Add(digger); }
+                            }
+                            if ((digger.pos - plan.pos).magnitude <= plan.Def.radius + digger.def.radius + 1.6f && world.RaisePlan(digger, plan) != null) break;
+                            yield return null;
+                        }
+                        if (!ReferenceEquals(StarForge.World.GameWorld.Instance, world)) { log.AppendLine($"case {c}: the scene was reloaded under the run; stopping"); failed = true; break; }
+                        if (!StarForge.World.Unit.Live(F0.bay))
+                        {
+                            bool stillPegged = plan != null && world.Plans.Contains(plan);
+                            if (stillPegged) world.CmdCancelPlan(plan);
+                            log.AppendLine($"case {c} ({Cases[c]}): the site never went up {world.time - pegAt:0} s after the peg: " +
+                                           (world.winner >= 0 ? "the match was decided" : !StarForge.World.Unit.Live(digger) ? "the Digger was killed at the footprint" :
+                                            stillPegged ? "the footprint never cleared; plan struck" : "the plan was struck (no room)"));
+                            continue;
+                        }
                     }
                     bay = F0.bay;
                 }
@@ -1530,21 +1612,28 @@ namespace StarForge.EditorTools
                     F0.mechDropAt = world.time + (c >= 8 ? 3f : CaseDropDelay);
                     pinnedDrop[0] = F0.mechDropAt;
                 }
-                // What of theirs died round it while it stood, and when it was finished.
-                int theirWorkersLost = 0, theirArmyLost = 0;
+                // What of theirs died round it while it stood, and when it was finished; for a Digger-built bay, which
+                // Diggers of ours built it (under the guild a site short of hands is tended from home) and how many fell there.
+                int theirWorkersLost = 0, theirArmyLost = 0, ourDiggersLost = 0;
+                var builders = new System.Collections.Generic.HashSet<int>();
                 float completeAt = -1f, diggerDiedAt = -1f, diggerArrivedAt = -1f, theirArmyAtOrder = ArmyOf(world, 1), theirArmyAtFinish = -1f;
                 System.Action<StarForge.World.GameEvent> onEvent = e =>
                 {
-                    if (e.kind != StarForge.World.GameEventKind.Death || e.team != 1 || e.unit == null || !StarForge.World.Unit.Live(bay)) return;
+                    if (e.kind != StarForge.World.GameEventKind.Death || e.unit == null || !StarForge.World.Unit.Live(bay)) return;
                     if ((e.unit.pos - bay.pos).magnitude > 30f) return;
+                    if (e.team == 0) { if (e.type == StarForge.Sim.UnitType.Worker) ourDiggersLost++; return; }
+                    if (e.team != 1) return;
                     if (e.type == StarForge.Sim.UnitType.Worker) theirWorkersLost++;
                     else if (!StarForge.Sim.Defs.Get(e.type).building) theirArmyLost++;
                 };
                 world.Event += onEvent;
+                // The guild's counters (both sides) from here, to read what their Diggers did round the bay.
+                int gClaims = world.GuildClaims, gRaised = world.GuildRaised, gStruck = world.GuildStruck, gGaveUp = world.GuildGaveUp,
+                    gCleared = world.GuildCleared, gMoved = world.GuildMoved;
 
                 var enemyBase = world.Map.StartPos(1);
                 float placedAt = world.time, bayDiedAt = -1f, nearestFoe = 1e9f, lastBayHp = bay.hp;
-                float mechLandedAt = -1f, mechDiedAt = -1f, dropDist = -1f, dropDepth = 0f, maxDistFromBay = 0f, towerDiedAt = -1f;
+                float mechLandedAt = -1f, mechDiedAt = -1f, dropDist = -1f, dropDepth = 0f, maxDistFromBay = 0f, towerDiedAt = -1f, otherBayAt = -1f;
                 bool dropWalkable = true;
                 // A trip is a new docking after ten seconds away from the gantry (repairing,
                 // withdrawing to it or fighting beside it); flicking between those is not one.
@@ -1553,7 +1642,6 @@ namespace StarForge.EditorTools
                 // The last few things it was doing, and where, for a Mech that is lost.
                 var trail = new System.Collections.Generic.List<string>();
                 string lastWhy = null; float lastHp = 0f; UnityEngine.Vector2 lastPos = default;
-                int exceptionsBefore = ExceptionCount();
                 float lastT = world.time;
                 // A single case also logs the match every 20 s: armies, their Diggers at work, the
                 // bay, both Mechs -- to tell an economy starved from an army fed.
@@ -1574,6 +1662,17 @@ namespace StarForge.EditorTools
                     {
                         if (diggerDiedAt < 0f && !StarForge.World.Unit.Live(digger)) diggerDiedAt = world.time;
                         else if (diggerArrivedAt < 0f && StarForge.World.Unit.Live(bay) && (digger.pos - bay.pos).magnitude < bay.def.radius + 4f) diggerArrivedAt = world.time;
+                    }
+                    // Keyed on the case, not the walked Digger: once it is dead and gone, Unity reads it as null.
+                    if ((c == 6 || c == 7) && StarForge.World.Unit.Live(bay) && !bay.Complete)
+                        foreach (var u in world.units)
+                            if (u != null && !u.dying && u.team == 0 && u.Type == StarForge.Sim.UnitType.Worker && u.buildTarget == bay) builders.Add(u.id);
+                    // A site lost at no progress frees the side's bay (MechBookkeeping): its own AI may raise another,
+                    // and the drop and the Mech lines would then follow that one. Said once.
+                    if (otherBayAt < 0f && StarForge.World.Unit.Live(F0.bay) && !ReferenceEquals(F0.bay, bay))
+                    {
+                        otherBayAt = world.time;
+                        log.AppendLine($"case {c}: team 0's bay is now another, {(F0.bay.pos - spot.Value).magnitude:0} m from this case's, {world.time - placedAt:0} s after it went up: the Mech lines below follow that one");
                     }
                     if (StarForge.World.Unit.Live(bay))
                     {
@@ -1642,7 +1741,13 @@ namespace StarForge.EditorTools
                     log.AppendLine($"   built: walked in {walked:0} s; Digger {(diggerArrivedAt >= 0f ? $"at work {diggerArrivedAt - placedAt:0} s after the order" : "never started")}" +
                                    $"{(diggerDiedAt >= 0f ? $", died {diggerDiedAt - placedAt:0} s after it" : "")}; " +
                                    (completeAt >= 0f ? $"finished {completeAt - placedAt:0} s after the order" : "never finished") +
-                                   $"; their army {theirArmyAtOrder:0} at the order, {(theirArmyAtFinish >= 0f ? $"{theirArmyAtFinish:0}" : "-")} when it was finished");
+                                   $"; their army {theirArmyAtOrder:0} at the order, {(theirArmyAtFinish >= 0f ? $"{theirArmyAtFinish:0}" : "-")} when it was finished" +
+                                   $"; Diggers of ours sent to it {builders.Count}, lost within 30 m {ourDiggersLost}" +
+                                   (StarForge.World.GameWorld.LegacyGuild ? "" : $"; a gun our side knew of covered the spot: {(gunKnownAtOrder ? "yes (the guild would not have taken the plan)" : "no")}"));
+                if (!StarForge.World.GameWorld.LegacyGuild)
+                    log.AppendLine($"   the guild, both sides, from the bay going up: plans and sites taken {world.GuildClaims - gClaims}, plans raised {world.GuildRaised - gRaised}, " +
+                                   $"struck {world.GuildStruck - gStruck}, given up {world.GuildGaveUp - gGaveUp}; workers walked clear of a gun {world.GuildCleared - gCleared}, " +
+                                   $"sent to other ore for one {world.GuildMoved - gMoved}");
                 log.AppendLine($"   Mech: " + (mechLandedAt < 0f ? (F0.mechLost ? "never came (bay lost first)" : "not landed") :
                                $"landed {dropDist:0.0} m from the bay, ground {(dropWalkable ? "walkable" : "NOT walkable")}{(dropDepth > 0f ? $", {dropDepth:0.0} m of water" : "")}; " +
                                (mechDiedAt >= 0f ? $"destroyed {mechDiedAt - mechLandedAt:0} s after landing" : "alive at the end") +
@@ -1660,6 +1765,8 @@ namespace StarForge.EditorTools
             UnityEngine.Time.timeScale = 1f;
             StarForge.AI.Commander.IgnoreSites = false;
             StarForge.AI.Commander.MechGateInBase = false;
+            StarForge.World.GameWorld.LegacyGuild = false;
+            log.AppendLine($"exceptions over the run {ExceptionCount() - runExceptions}");
             report = (failed ? "FAILED\n" : "done\n") + log;
             finished = true;
         }
