@@ -59,7 +59,7 @@ namespace StarForge.View
             weatherReady = true;
             uint seed = world.Map != null ? world.Map.seed : 1000u;
             uint h = Hash(seed);
-            rainDay = h % 1000u < 300u;
+            rainDay = IsRainDay(seed);
             showerOffset = (h >> 10) % 1000u * 0.37f;
             var args = System.Environment.GetCommandLineArgs();
             int i = System.Array.IndexOf(args, "-sfweather");
@@ -111,6 +111,10 @@ namespace StarForge.View
         /// <summary>For checks: rain streaks alive now, and dust sheets lifted so far.</summary>
         public int RainParticles => rain != null ? rain.particleCount : 0;
         public int DustSheets { get; private set; }
+
+        /// <summary>A rain day by the map seed alone, as a match draws it (30%); the menu's Season reads it for its areas.
+        /// The -sfweather flag and ForceRain still override it in a match.</summary>
+        public static bool IsRainDay(uint seed) => Hash(seed) % 1000u < 300u;
 
         static uint Hash(uint seed)
         {

@@ -173,12 +173,24 @@ does the mouse.
   the same roster and iron for all four, only the paint differs, and the choice is kept), the
   starting game speed, and **New map** for another battlefield.
   **Observe** is the same page for two AIs.
+- **A Season**: nine engagements on one posting against the same officer, the same page in season
+  mode. The opposing staff is a Recruit for the first three, a Veteran for the next three and a
+  Commander for the last three, whatever the Skirmish setting; your wing and the wing across are
+  chosen before the first and kept. Before each engagement two **areas of operations** are offered
+  (choose one and its map is surveyed onto the page, with whether it is fought by day, by night or on
+  the Night of the Quenching, and whether showers are due): the third and sixth are night fields, the
+  seventh the Night of the Quenching. The third defeat breaks the season; nine engagements fought end
+  it, with a line in the after-action report and the seasons served on the Service record. A season
+  is saved between engagements (one at a time, **Abandon** on its setup page), an engagement left
+  unfinished (the main menu, quitting) counts as lost, Restart is not offered, and the cheat does not
+  work in it. Each engagement also counts on the Service record and in the opponent's memory like any
+  other deployed match.
 - **Field manual**: every unit and structure from the game's own data (cost, what trains it,
   what it needs, hit points, damage a second, range, speed, sight), how the opponent thinks,
   the keys, the **Chronicle**: the world in twenty-three short entries, six of them with a
   painted plate (made like the key art), and **The Orders**: the eight knightly orders, each with
   its standard, its motto in the Old Language, its teaching and its repute.
-- **Service record**: victories, defeats, win rate, time in command and the last eight
+- **Service record**: victories, defeats, win rate, time in command, the seasons served and the last eight
   engagements. Only matches started from Operation setup (and their rematches) count:
   never spectated ones, ones played with the cheat, or anything the benchmark, the
   evaluation or a trial runs.
@@ -237,7 +249,7 @@ and, for supply, what raises the ceiling.
 `Shift` + `M` during a match adds 5000 ore and 100 supply (past the 200 ceiling) with every
 press, and turns 5x training on, then off, then on. A small red CHEAT MODE stays on screen
 from the first press to the end of the match, and the match is not folded into the AI's
-memory of how you play.
+memory of how you play. It does nothing in a Season (nor, when they come, in any campaign or multiplayer mode).
 
 And you cannot win that way. Where the enemy's last structure and Digger would have given you
 the match, CHEAT MODE grows and blinks, 60% of your units desert for the camp (aircraft cannot,

@@ -232,7 +232,7 @@ namespace StarForge.View
 
             // Testing cheat, documented only in the README: Ctrl (or Cmd) + Shift + M (GameWorld.Cheat).
             // Not while watching AI against AI: it would mark a side nobody is playing.
-            if (ctrl && shift && kb.mKey.wasPressedThisFrame && !MatchSettings.spectate) world.Cheat(team);
+            if (ctrl && shift && kb.mKey.wasPressedThisFrame && !MatchSettings.spectate && !Season.InMatch) world.Cheat(team);   // never in a season (the user's rule, 2026-12-08: no cheat in sessions, campaigns or multiplayer)
 
             // The card's hotkeys act only on a key pressed this frame: built every frame to look,
             // the card cost 200-500 B of garbage a frame (BugTrials.CardAlloc).

@@ -30,7 +30,10 @@ namespace StarForge.UI
         // ---- carried across scene loads (rematch, main menu, new map); cleared at every play entry
         static bool splashSeen, veilOnLoad, speedOnLoad, difficultyRestored;
         static string veilOnLoadTitle, openOnLoad;
-        static bool openSpectate;
+        static bool openSpectate, openSeason;
+        static uint seasonReloadedFor;   // the area seed a season's setup last reloaded for (never twice in a row)
+        static bool seasonWingsOn;       // MatchSettings hold a season's wings: Skirmish takes the saved ones back
+        static string seasonNotice;      // what Season.Load settled while nobody was looking, told on season setup
         /// <summary>The match was launched from Operation setup's Deploy (or is its rematch):
         /// only such a match goes into the service record.</summary>
         public static bool MatchFromMenu;
@@ -40,7 +43,10 @@ namespace StarForge.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            splashSeen = veilOnLoad = speedOnLoad = openSpectate = MatchFromMenu = DeployedFromMenu = false;
+            splashSeen = veilOnLoad = speedOnLoad = openSpectate = openSeason = MatchFromMenu = DeployedFromMenu = false;
+            seasonReloadedFor = 0u;
+            seasonWingsOn = false;
+            seasonNotice = null;
             difficultyRestored = false;
             wingsRestored = false;
             veilOnLoadTitle = openOnLoad = null;
@@ -259,9 +265,10 @@ namespace StarForge.UI
             {
                 splashSeen = true;
                 HideSplash(true);
-                OpenSetup(openSpectate);
+                if (openSeason) OpenSeason(); else OpenSetup(openSpectate);
             }
             openOnLoad = null;
+            openSeason = false;
         }
 
         /// <summary>Puts the saved settings on the camera, the audio and the top bar.</summary>
@@ -289,6 +296,7 @@ namespace StarForge.UI
             {
                 case MatchState.Menu:
                     MatchFromMenu = DeployedFromMenu = false;   // only Deploy (and its rematches) sets them
+                    Season.InMatch = false;
                     SetRoot(main);
                     if (!splashSeen) ShowSplash();
                     StartAttract();
@@ -829,12 +837,13 @@ namespace StarForge.UI
             main = NewPage("pageMain", true, "↑↓", "SELECT", "ENTER", "CONFIRM", "ESC", "QUIT");
             var nav = root.Q("mainNav");
             NavItem(main, nav, "01", "SKIRMISH", "Deploy against the adaptive AI. It scouts, reads how you play and remembers you.", () => OpenSetup(false), "skirmishButton");
-            NavItem(main, nav, "02", "OBSERVE", "Watch two adaptive commanders fight it out.", () => OpenSetup(true), "spectateButton");
-            NavItem(main, nav, "03", "FIELD MANUAL", "Every unit and structure, the controls, the opponent, and the world itself.", () => Push(manual), "manualButton");
-            NavItem(main, nav, "04", "SERVICE RECORD", "Your victories, defeats and time in command.", () => Push(record), "recordButton");
-            NavItem(main, nav, "05", "SETTINGS", "Camera, display, graphics and audio.", () => Push(settings), "settingsButton");
-            NavItem(main, nav, "06", "CREDITS", "The people and the free assets behind Quenchstone.", () => Push(credits), "creditsButton");
-            NavItem(main, nav, "07", "QUIT", "Return to the desktop.", AskQuit, "quitButton", true);
+            NavItem(main, nav, "02", "A SEASON", "Nine engagements on one posting against the same officer, the staff stronger by thirds. Three defeats end it.", OpenSeason, "seasonButton");
+            NavItem(main, nav, "03", "OBSERVE", "Watch two adaptive commanders fight it out.", () => OpenSetup(true), "spectateButton");
+            NavItem(main, nav, "04", "FIELD MANUAL", "Every unit and structure, the controls, the opponent, and the world itself.", () => Push(manual), "manualButton");
+            NavItem(main, nav, "05", "SERVICE RECORD", "Your victories, defeats and time in command.", () => Push(record), "recordButton");
+            NavItem(main, nav, "06", "SETTINGS", "Camera, display, graphics and audio.", () => Push(settings), "settingsButton");
+            NavItem(main, nav, "07", "CREDITS", "The people and the free assets behind Quenchstone.", () => Push(credits), "creditsButton");
+            NavItem(main, nav, "08", "QUIT", "Return to the desktop.", AskQuit, "quitButton", true);
 
             profileRecord = root.Q<Label>("profileRecord");
             profileOpponent = root.Q<Label>("profileOpponent");
@@ -864,7 +873,9 @@ namespace StarForge.UI
         SFMapPreview mapPreview;
         Texture2D mapTex;
         Button deployButton;
-        bool setupSpectate;
+        bool setupSpectate, setupSeason;
+        SeasonData season;          // the run on file while setup is in season mode
+        Nav newMapRow, areaRow, abandonRow;
 
         void BuildSetup()
         {
@@ -888,18 +899,20 @@ namespace StarForge.UI
 
             var rows = root.Q("setupRows");
             SelectorRow(setup, rows, "OPPONENT", null, new[] { "RECRUIT", "VETERAN", "COMMANDER" },
-                () => (int)MatchSettings.difficulty,
-                v => { MatchSettings.difficulty = (AIDifficulty)v; GameSettings.SavedDifficulty = v; RefreshOpponent(); });
+                () => (int)SetupGrade(),
+                v => { if (setupSeason) return; MatchSettings.difficulty = (AIDifficulty)v; GameSettings.SavedDifficulty = v; RefreshOpponent(); });   // a season sets its own grade
             // The wings (World/Wings; lore section 10: the posting is the player's, the lore prefers none). Never one
             // wing twice: the player's row swaps with the other, the other skips the player's.
             SelectorRow(setup, rows, "YOUR WING", null, WingOptions, () => MatchSettings.playerWing, v =>
             {
+                if (SeasonWingsKept) return;   // a season under way keeps the wings it began on
                 if (v == MatchSettings.acrossWing) MatchSettings.acrossWing = MatchSettings.playerWing;
                 MatchSettings.playerWing = v;
                 SaveWings();
             });
             SelectorRow(setup, rows, "WING ACROSS", null, WingOptions, () => MatchSettings.acrossWing, v =>
             {
+                if (SeasonWingsKept) return;
                 if (v == MatchSettings.playerWing)
                 {
                     int dir = (v - MatchSettings.acrossWing + Wings.Count) % Wings.Count == 1 ? 1 : -1;
@@ -910,8 +923,19 @@ namespace StarForge.UI
             });
             SelectorRow(setup, rows, "GAME SPEED", null, GameSettings.SpeedNames,
                 () => GameSettings.StartSpeed, v => GameSettings.StartSpeed = v);
-            ActionRow(setup, rows, "BATTLEFIELD", "NEW MAP  ›", null,
+            newMapRow = ActionRow(setup, rows, "BATTLEFIELD", "NEW MAP  ›", null,
                 () => { MatchSettings.mapSeed = 0; Reload(() => bootstrap.ReturnToMenu(), "SURVEYING A NEW SECTOR", "setup"); });
+            // A season's rows (OpenSetup hides them outside one): the two areas offered, and leaving the run.
+            areaRow = SelectorRow(setup, rows, "AREA OF OPERATIONS", null, new[] { "FIRST AREA", "SECOND AREA" },
+                () => season != null ? season.area : 0, v => { if (setupSeason && season != null && v != season.area) ChooseArea(v); });
+            abandonRow = ActionRow(setup, rows, "THE SEASON", "ABANDON  ›", null, () => Ask("ABANDON THE SEASON",
+                "End this season where it stands? It goes into the record as broken.", () =>
+                {
+                    var d = Season.Load();
+                    Season.Abandon(d);
+                    Season.Save(d);
+                    Pop();
+                }));
             if (MatchSettings.debugAI)
             {
                 SelectorRow(setup, rows, "AI MEMORY (DEBUG)", null, new[] { "OFF", "ON" },
@@ -929,8 +953,18 @@ namespace StarForge.UI
 
         void SaveWings()
         {
-            PlayerPrefs.SetInt(WingPrefPlayer, MatchSettings.playerWing);
-            PlayerPrefs.SetInt(WingPrefAcross, MatchSettings.acrossWing);
+            if (setupSeason && season != null)
+            {
+                // Before a season's first engagement the wings are the run's (kept across ChooseArea's reload), not Skirmish's.
+                season.playerWing = MatchSettings.playerWing;
+                season.acrossWing = MatchSettings.acrossWing;
+                Season.Save(season);
+            }
+            else
+            {
+                PlayerPrefs.SetInt(WingPrefPlayer, MatchSettings.playerWing);
+                PlayerPrefs.SetInt(WingPrefAcross, MatchSettings.acrossWing);
+            }
             RefreshWings();
             RefreshOpponent();   // the officer across is that wing's (AIMemory.EnsureOfficer)
         }
@@ -959,7 +993,28 @@ namespace StarForge.UI
 
         void OpenSetup(bool spectate)
         {
+            if (setupSeason || seasonWingsOn)
+            {
+                // Back from a season (this scene or an earlier one): Skirmish takes the player's own saved wings again.
+                int pw = PlayerPrefs.GetInt(WingPrefPlayer, Wings.Blue), aw = PlayerPrefs.GetInt(WingPrefAcross, Wings.Red);
+                if (Wings.Valid(pw, aw)) { MatchSettings.playerWing = pw; MatchSettings.acrossWing = aw; }
+                seasonWingsOn = false;
+            }
+            setupSeason = false;
+            season = null;
+            SeasonRows(false);
             setupSpectate = spectate;
+            // A season's area still on the field (Back from season setup, or the menu after an engagement) is never
+            // a Skirmish's: a new sector, or the next engagement's ground could be rehearsed.
+            var sd = Season.Load(false);
+            var onField = MapInfo.Instance;
+            if (sd.active && onField != null && bootstrap != null
+                && (onField.seed == Season.AreaSeed(sd.runSeed, sd.engagement, 0) || onField.seed == Season.AreaSeed(sd.runSeed, sd.engagement, 1)))
+            {
+                MatchSettings.mapSeed = 0;
+                Reload(() => bootstrap.ReturnToMenu(), "SURVEYING A NEW SECTOR", "setup");
+                return;
+            }
             setupTitle.text = spectate ? "OBSERVER SETUP" : "OPERATION SETUP";
             setupCrumb.text = spectate ? "MAIN MENU  /  OBSERVE" : "MAIN MENU  /  SKIRMISH";
             deployButton.text = spectate ? "OBSERVE" : "DEPLOY";
@@ -968,9 +1023,81 @@ namespace StarForge.UI
             Push(setup);
         }
 
+        // ---- A Season (Game/Season.cs): Operation setup in season mode
+        AIDifficulty SetupGrade() => setupSeason && season != null ? Season.GradeOf(season.engagement) : MatchSettings.difficulty;
+        bool SeasonWingsKept => setupSeason && season != null && season.engagement > 0;
+
+        void SeasonRows(bool on)
+        {
+            if (newMapRow != null) newMapRow.el.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+            if (areaRow != null) areaRow.el.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            if (abandonRow != null) abandonRow.el.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        /// <summary>The run on file (a new one if none), its wings put on, and its chosen area's map loaded: a map that is
+        /// not the area's reloads the scene once and opens here again.</summary>
+        void OpenSeason()
+        {
+            var d = Season.Load();
+            if (Season.Settled)
+            {
+                Season.Settled = false;
+                seasonNotice = d.active
+                    ? $"The engagement left unfinished counts as lost. The season so far: {Season.Tally(d)}."
+                    : d.lastSummary + " A new season begins.";
+            }
+            if (!d.active)
+            {
+                uint run;
+                do run = (uint)UnityEngine.Random.Range(1, int.MaxValue) ^ (uint)DateTime.Now.Ticks; while (run == 0u);
+                Season.Begin(d, MatchSettings.playerWing, MatchSettings.acrossWing, run);
+                Season.Save(d);
+            }
+            uint want = Season.AreaSeed(d.runSeed, d.engagement, d.area);
+            var map = MapInfo.Instance;
+            if (map != null && map.seed != want && seasonReloadedFor != want)
+            {
+                seasonReloadedFor = want;
+                setupSeason = true;   // Reload carries it to the next scene
+                season = d;
+                MatchSettings.mapSeed = want;
+                Reload(() => bootstrap.ReturnToMenu(), "SURVEYING THE AREA", "setup");
+                return;
+            }
+            if (map != null && map.seed != want) Debug.LogWarning($"[StarForge] season area {want} did not load (map {map.seed}): setup shows the map there is");
+            seasonReloadedFor = 0u;
+            MatchSettings.mapSeed = 0;   // the area is on the field: later loads (attract, Skirmish) draw their own
+            season = d;
+            setupSeason = true;
+            setupSpectate = false;
+            seasonWingsOn = true;
+            MatchSettings.playerWing = d.playerWing;
+            MatchSettings.acrossWing = d.acrossWing;
+            SeasonRows(true);
+            setupTitle.text = $"A SEASON  ·  ENGAGEMENT {d.engagement + 1} OF {Season.Engagements}";
+            setupCrumb.text = $"MAIN MENU  /  A SEASON  ·  {d.wins} WON  ·  {d.losses} LOST" + (d.draws > 0 ? $"  ·  {d.draws} DRAWN" : "");
+            deployButton.text = "DEPLOY";
+            setup.focus = setup.items.FindIndex(n => n.el == deployButton);
+            if (Top == setup) { setup.onShow?.Invoke(); SetFocus(setup, setup.focus, false); }
+            else Push(setup);
+            if (seasonNotice != null)
+            {
+                string note = seasonNotice;
+                seasonNotice = null;
+                After(0.3f, () => Ask("THE SEASON", note, () => { }));
+            }
+        }
+
+        void ChooseArea(int area)
+        {
+            season.area = area;
+            Season.Save(season);
+            OpenSeason();   // loads the other area's map
+        }
+
         void RefreshOpponent()
         {
-            var d = MatchSettings.difficulty;
+            var d = SetupGrade();
             oppKicker.text = setupSpectate ? "BOTH COMMANDERS" : "OPPONENT PROFILE";
             oppName.text = DifficultyName(d);
             SetTier(oppName, oppPortrait, (int)d);
@@ -1023,7 +1150,9 @@ namespace StarForge.UI
             mapPreview.Animate = true;
             uint s = map.seed;
             mapName.text = $"VESPER · SECTOR {(char)('A' + s % 26)}{(char)('A' + s / 26 % 26)}-{s / 676 % 10000:0000}";
-            mapStats.text = $"{size:0} × {size:0} M  ·  {seams} ORE SEAMS  ·  BASES {Vector2.Distance(map.StartPos(0), map.StartPos(1)):0} M APART";
+            mapStats.text = setupSeason
+                ? $"{Season.Traits(s)}  ·  {seams} ORE SEAMS  ·  BASES {Vector2.Distance(map.StartPos(0), map.StartPos(1)):0} M APART"
+                : $"{size:0} × {size:0} M  ·  {seams} ORE SEAMS  ·  BASES {Vector2.Distance(map.StartPos(0), map.StartPos(1)):0} M APART";
         }
 
         /// <summary>The battlefield from above, once, before any unit exists (as the HUD's minimap).</summary>
@@ -1065,6 +1194,7 @@ namespace StarForge.UI
             if (deploying || bootstrap == null) return;
             deploying = true;
             bool spectate = setupSpectate;
+            bool inSeason = setupSeason && !spectate;
             Sound(AudioDirector.MenuCue.Confirm);
             ShowVeil(spectate ? "OBSERVATION" : "DEPLOYING", false);
             After(0.45f, () =>
@@ -1074,7 +1204,20 @@ namespace StarForge.UI
                     MatchSettings.spectate = spectate;
                     MatchFromMenu = !spectate;
                     DeployedFromMenu = true;
-                    bootstrap.StartMatch();
+                    var keepGrade = MatchSettings.difficulty;
+                    if (inSeason)
+                    {
+                        // The engagement is on file as begun: left unfinished it counts as lost (Season.Load).
+                        var d = Season.Load();
+                        if (d.engagement == 0) { d.playerWing = MatchSettings.playerWing; d.acrossWing = MatchSettings.acrossWing; }
+                        d.inProgress = true;
+                        Season.Save(d);
+                        season = d;
+                        Season.InMatch = true;
+                        MatchSettings.difficulty = Season.GradeOf(d.engagement);   // read by StartMatch only
+                    }
+                    try { bootstrap.StartMatch(); }
+                    finally { MatchSettings.difficulty = keepGrade; }
                     bootstrap.SetSpeed(GameSettings.Speeds[GameSettings.StartSpeed]);
                 }
                 finally
@@ -1097,6 +1240,7 @@ namespace StarForge.UI
             veilOnLoadTitle = title;
             openOnLoad = open;
             openSpectate = setupSpectate;
+            openSeason = setupSeason;
             After(0.4f, () => { deploying = false; act(); });
         }
 
@@ -1644,6 +1788,7 @@ namespace StarForge.UI
             ButtonNav(record, "recordErase", () => Ask("ERASE SERVICE RECORD", "Every victory, defeat and engagement on record will be gone for good. The AI's own memory of you is not touched.", () =>
             {
                 ServiceRecord.Erase();
+                Season.EraseHistory();   // the seasons served; a season under way stays
                 RefreshRecord();
             }));
             record.onShow = RefreshRecord;
@@ -1665,7 +1810,10 @@ namespace StarForge.UI
                 tiles.Add(t);
                 return t;
             }
-            Tile("ENGAGEMENTS", $"{r.matches}", r.draws > 0 ? $"{r.draws} drawn" : null);
+            var sd = Season.Load(false);
+            string engSub = r.draws > 0 ? $"{r.draws} drawn" : null;
+            if (sd.served > 0) engSub = (engSub != null ? engSub + " · " : "") + $"{sd.served} season{(sd.served == 1 ? "" : "s")}, best {sd.bestWins} won";
+            Tile("ENGAGEMENTS", $"{r.matches}", engSub);
             Tile("VICTORIES", $"{r.wins}", r.fastestWin > 0f ? $"fastest {ServiceRecord.Clock(r.fastestWin)}" : null);
             Tile("DEFEATS", $"{r.losses}", null);
             var rate = new SFFrame { Tab = false, pickingMode = PickingMode.Ignore };
@@ -1798,7 +1946,9 @@ namespace StarForge.UI
                 () => Rematch()), "restartButton");
             NavItem(pause, nav, "", "SURRENDER", null, () => Ask("SURRENDER", "Concede the match? It counts as a defeat.",
                 () => { if (!MatchSettings.spectate) bootstrap.Surrender(); }), "surrenderButton", true);
-            NavItem(pause, nav, "", "MAIN MENU", null, () => Ask("LEAVE THE MATCH", "Return to the main menu? The match will be abandoned and not recorded.",
+            NavItem(pause, nav, "", "MAIN MENU", null, () => Ask("LEAVE THE MATCH", Season.InMatch
+                    ? "Return to the main menu? In a season the engagement counts as lost."
+                    : "Return to the main menu? The match will be abandoned and not recorded.",
                 () => Reload(() => bootstrap.ReturnToMenu(), "RETURNING TO COMMAND")), "menuReturnButton");
             NavItem(pause, nav, "", "QUIT TO DESKTOP", null, AskQuit, "quitButton2", true);
             pause.onShow = RefreshPause;
@@ -1812,6 +1962,8 @@ namespace StarForge.UI
             pauseInfo.text = $"{t / 60}:{t % 60:00}  ·  {(MatchSettings.spectate ? "OBSERVING" : "OPPONENT")} {opp}  ·  SPEED x{bootstrap.Speed:0.##}";
             var surrender = root.Q("surrenderButton");
             if (surrender != null) surrender.style.display = MatchSettings.spectate ? DisplayStyle.None : DisplayStyle.Flex;
+            var restart = root.Q("restartButton");   // a season's field is fought once
+            if (restart != null) restart.style.display = Season.InMatch ? DisplayStyle.None : DisplayStyle.Flex;
 
             int me = player != null ? player.team : 0;
             int army = 0, structures = 0, workers = 0;
@@ -1844,6 +1996,15 @@ namespace StarForge.UI
 
         void Rematch()
         {
+            if (Season.InMatch)
+            {
+                // A season goes on to its next engagement (or, run over, a new season) on setup; the next area's map is
+                // the one the reload builds (a new season's comes with its own reload).
+                var d = Season.Load(false);
+                if (d.active) MatchSettings.mapSeed = Season.AreaSeed(d.runSeed, d.engagement, d.area);
+                Reload(() => bootstrap.ReturnToMenu(), "RETURNING TO COMMAND", "setup");
+                return;
+            }
             speedOnLoad = true;
             MatchSettings.mapSeed = 0;   // "on a new battlefield": a seed a trial left pinned in the Editor would give the same map again
             Reload(() => bootstrap.Restart(), MatchSettings.spectate ? "OBSERVATION" : "REDEPLOYING");
@@ -1905,6 +2066,24 @@ namespace StarForge.UI
             foreach (var n in debrief.items) { var me = n; me.adjust = dir => { SetFocus(debrief, (debrief.focus + dir + debrief.items.Count) % debrief.items.Count, false); }; }
         }
 
+        /// <summary>The engagement into the run on file (once: it is no longer in progress after), the Rematch button
+        /// turned into the season's next step, and the line for the report.</summary>
+        string SeasonResult(int result)
+        {
+            var d = Season.Load(false);
+            if (d.active && d.inProgress)
+            {
+                d.inProgress = false;
+                Season.Record(d, result);
+                Season.Save(d);
+            }
+            season = d;
+            ((Button)rematchNav.el).text = d.active ? "NEXT ENGAGEMENT" : "NEW SEASON";
+            if (!d.active) return d.lastSummary;
+            return $"Season: {d.engagement} of {Season.Engagements} engagements fought, {Season.Tally(d)}"
+                   + $" ({Season.BreakingDefeats - d.losses} more defeat{(Season.BreakingDefeats - d.losses == 1 ? "" : "s")} end it).";
+        }
+
         void SetViewField(bool view)
         {
             viewingField = view;
@@ -1939,6 +2118,7 @@ namespace StarForge.UI
             if (world.ReckoningTeam == me) endSubtitle.text += " · cheat mode: the animals had the last word";
             else if (!MatchSettings.spectate && result == 0) endSubtitle.text += " · <i>Lighttheinto gangen</i> — gone into the light";
             ((Button)rematchNav.el).text = MatchSettings.spectate ? "WATCH AGAIN" : "REMATCH";
+            string seasonLine = Season.InMatch && !world.cheated ? SeasonResult(result) : null;
             root.Q<Label>("vsLeft").text = MatchSettings.spectate ? Wings.NameOf(0).ToUpperInvariant() : "YOU";
             root.Q<Label>("vsRight").text = MatchSettings.spectate ? Wings.NameOf(1).ToUpperInvariant() : "OPPONENT";
             // The opponent's hologram beside the summary (not when watching two AIs, nor beside the debug dossier).
@@ -1986,6 +2166,7 @@ namespace StarForge.UI
             }
             else endRecord.text = MatchSettings.spectate ? "Spectated matches are not recorded."
                 : world.cheated ? "A match played with the cheat is not recorded." : "";
+            if (seasonLine != null) endRecord.text = seasonLine + (endRecord.text.Length > 0 ? "\n" + endRecord.text : "");
 
             if (!MatchSettings.debugAI) return;   // the dossier is the AI's internal read of you
             var ai = bootstrap.AI;
