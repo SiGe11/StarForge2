@@ -64,7 +64,7 @@ namespace StarForge.View
                 n++;
             }
 
-            public void Draw(Mesh mesh, Material mat)
+            public void Draw(Mesh mesh, Material mat, uint layer = 1u)
             {
                 if (n == 0 || mat == null || mesh == null) { n = 0; return; }
                 mpb ??= new MaterialPropertyBlock();
@@ -76,6 +76,7 @@ namespace StarForge.View
                     matProps = mpb,
                     shadowCastingMode = ShadowCastingMode.Off,
                     receiveShadows = false,
+                    renderingLayerMask = layer,
                     worldBounds = new Bounds(new Vector3(128f, 20f, 128f), new Vector3(2000f, 400f, 2000f))
                 };
                 Graphics.RenderMeshInstanced(rp, mesh, 0, m, n);
@@ -334,6 +335,8 @@ namespace StarForge.View
             UnhookMechs();
             ClearWeather();
             ClearNight();
+            EndTactical();
+            DropMarkerMaterial();
             if (trackMaterial != null) { Destroy(trackMaterial); trackMaterial = null; }
         }
 
@@ -1951,11 +1954,13 @@ namespace StarForge.View
                 ClearWeather();
                 ClearNight();
                 ClearCelebrantViews();
+                if (tacStrength > 0f || tacTagged.Count > 0) EndTactical();
                 return;
             }
             float now = Time.time;
             float dt = Time.deltaTime;
             CelebrantViews(dt);   // FXDirector.Celebrants (before the night, which reads their lamps)
+            TacticalTick();       // FXDirector.Tactical (after the celebrants' views are placed)
 
             for (int i = 0; i < flashes.Length; i++)
             {
@@ -2943,8 +2948,9 @@ namespace StarForge.View
                     float secondary = u.Complete ? 0f : u.buildProgress;
                     bars.Add(Matrix4x4.TRS(top, Quaternion.identity, new Vector3(w, hgt, 1f)), c, new Vector4(0f, frac, segments, secondary));
                 }
-                bars.Draw(quad, barMaterial);
+                bars.Draw(quad, barMaterial, OverlayLayer);
             }
+            DrawMarkers(me);   // FXDirector.Tactical: far zoom
 
             foreach (var p in world.projectiles)
             {

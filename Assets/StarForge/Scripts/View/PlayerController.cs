@@ -119,6 +119,9 @@ namespace StarForge.View
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (bs == null || kb == null || mouse == null) return;
+            // The tactical view while its key is held, paused too (a look, no order); never under a menu page.
+            FXDirector.TacticalHeld = (bs.State == MatchState.Playing || bs.State == MatchState.Paused)
+                                      && !(rig != null && rig.inputLocked) && kb[TacticalKey].isPressed;
 
             if (bs.State == MatchState.Paused)
             {

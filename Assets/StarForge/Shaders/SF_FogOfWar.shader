@@ -78,7 +78,7 @@ Shader "StarForge/FogOfWar"
                 return col * transmittance + inscatter * (1.0 - transmittance);
             }
 
-            half4 Frag(Varyings input) : SV_Target
+            half4 FogFrag(Varyings input)
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 uv = input.texcoord;
@@ -151,6 +151,21 @@ Shader "StarForge/FogOfWar"
                 outc += half3(0.05, 0.12, 0.2) * edge * shimmer * 0.35 * lum;
 
                 return half4(lerp(c, outc, _SF_FogParams.y), col.a);
+            }
+
+            // The tactical view held (FXDirector.Tactical, 0..1 as it eases): the whole picture muted,
+            // fog or none, before TacticalFeature paints the units over it. A plain global, no keyword.
+            float _SF_Tactical;
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                half4 col = FogFrag(input);
+                if (_SF_Tactical > 0.0)
+                {
+                    half l = dot(col.rgb, half3(0.299, 0.587, 0.114));
+                    col.rgb = lerp(col.rgb, l.xxx * half3(0.93, 0.96, 1.0), 0.75 * _SF_Tactical) * (1.0 - 0.30 * _SF_Tactical);
+                }
+                return col;
             }
             ENDHLSL
         }

@@ -208,7 +208,17 @@ does the mouse.
 | **Train** | Foundry `U` Digger, `J` Hauler, `K` Prospector · Garrison `T` Trooper, `K` Skimmer, `F` Scorcher, `M` Thumper, `N` Marksman, `B` Rocketeer, `G` Gunner · Workshop `M` Mauler, `L` Lancer, `F` Aegis, `T` Ironclad, `K` Mech-Hunter · Airfield `G` Kestrel, `F` Swift · Biolab `Z` Skitter, `T` Spitter, `V` Razorwing, `G` Gorehorn · `X` cancel. With Diggers in the selection the card shows only their builds |
 | **Armory** | The Armory selected on its own: `T` Infantry Weapons · `G` Infantry Armour · `V` Vehicle Weapons · `B` Vehicle Plating · `N` Creature Venom · `M` Creature Carapace · `K` Mech-Hunter Programme · `X` cancel |
 | **Mech Bay** | The bay selected on its own: `V` Servo Actuators · `B` Ablative Armour · `N` Weapon Overcharge · `M` Extra Hardpoint · `K` Targeting Uplink · `X` cancel · click the Mech strip (top left) to find the Mech |
-| **Other** | `P` pause (no orders go in until you resume) · `,` `.` game speed, kept through a pause · `Esc` unwinds placement → build card → selection → menu |
+| **Other** | `P` pause (no orders go in until you resume) · `,` `.` game speed, kept through a pause · `Esc` unwinds placement → build card → selection → menu · hold `` ` `` for the tactical view (keys as on an international (US) keyboard: the key left of `1`) |
+
+**Tactical view and far-zoom markers.** While `` ` `` (see Other above) is held, the world is muted (greyed and
+a little darker) and every unit and structure you can see right now is drawn in a flat, bright side
+colour (for now blue for your side and red across, whichever wings you chose); the wounded pale, deserters
+sand, celebrants lilac, the kept twin house grey. What the fog hides stays hidden, and an enemy
+building you saw once and lost shows only as the fog remembers it, a dull version of its side's
+colour. Zoomed far out (past about 100 m) every unit you can see also wears a small badge in its
+side's colour with its class on it (soldier, vehicle, aircraft, creature, worker, Mech, building;
+the glyphs are our own unit icons). The badges can be turned off (`sf_markers` 0 in the player
+preferences; a Settings row is to come). Measured: README › View: Readability.
 
 The command card shows every command for the current selection with its hotkey
 and ore cost; hover for supply, build time and a description. It holds twelve
@@ -2170,6 +2180,34 @@ Crown billows 0.5/s at 1.3-2.0 x size, firelight glows dim (0.43/0.19/0.05) and 
 *From the View notes (the command card, per-frame HUD work), trimmed 2026-12-01:*
 
 (296 px: at 290 only three 70 px slots fitted a row, so a twelve-card card ran its last row off the panel) … rebuilt every frame, a Foundry with five queued made ~5.8 KB of garbage a frame and new elements to lay out … `BugTrials.HudAlloc`: 0-341 B a call for nothing, a Digger, a Foundry idle or with five queued, a Mech Bay researching (five queued: 5,803 before); the queue row 5 slots for 5, its bar moving, 4 slots once one comes out; the research row one row, its bar moving, gone when done. … (built every frame to look, 225-532 B a frame; `BugTrials.CardAlloc`: 205 B a call now, the rest of its Update)
+### View: Readability (2026-12-08)
+
+`ReadabilityTrials` (Editor, seed 1000; every unit type, both sides, at zoom 72 and 150, on meadow,
+stony dirt, a wood's shade and burnt ground, by day and by night: 992 cases a table; side share =
+the unit's pixels within 30° of its side's hue; dE = CIELAB distance to the ground round it).
+
+| | dE min | cases dE < 10 | side share, blue day/night | red day/night | cases side < 0.10 |
+|---|---|---|---|---|---|
+| Plain (the art alone) | 1.8-2.1 (the Skitter by night) | 31 | 0.12 / 0.46 | 0.10 / 0.04 | 445 |
+| Tactical view held | 37.0 (the Skitter by day) | 0 | 0.98 / 0.97 | 0.98 / 0.92 | 0 (min 0.64, the red Skitter by night) |
+
+- Plain, worst: creatures (Skitter, Gorehorn, Razorwing) by night on stony and burnt ground, dE 2-4;
+  the Skitter 66-70 px at zoom 150, infantry 169-233; red reads as red in 4% of its pixels by night
+  (the blue night grade turns it), creatures in 0-5% day and night. Plain with the code in and the key
+  not held matches the baseline case by case within noise.
+- Silhouettes from above (1 − IoU, z72 / z150), closest pairs: Mauler–Lancer 0.22 / 0.17,
+  Trooper–Scorcher 0.29 / 0.21, Lancer–Aegis 0.26 / 0.24, Marksman–Gunner 0.27 / 0.26,
+  Rocketeer–Gunner 0.30 / 0.30 (the class markers do not tell these apart; the tactical view neither).
+- Markers at zoom 150, the badge alone (median px 350-600; atlas linear, clamped, uncompressed): side
+  share blue 0.91-0.94 by day, 0.98-1.00 by night; red 0.65-0.91 by day, 0.52-0.84 by night, min 0.44
+  (Armory and Biolab by night), 19 of 496 under 0.5 (sRGB, repeat, compressed: min 0.42, 33). Unit plus badge, infantry 0.80-0.96, creatures 0.59-0.83 (plain 0.01-0.05).
+- Fog (played as blue, spectate off): an enemy never seen 0 of 8100 px in its colour at both zooms, one
+  placed where we had looked before 0 px, a remembered Bunkhouse 2632-2716 px at L* 29-30 against 45-49 for a
+  live enemy in sight (732-736 and 361-365 px), two runs. The key read back held and released in three
+  runs; a fourth, with the user typing at the Mac, read not held (a real keyboard's state wins). Keys are named as on an international (US)
+  keyboard (the user's call, 2026-12-08); on an Apple ISO board Backquote is the key beside left Shift.
+- Not yet measured: the cost on the built player (held and not held), waiting for the user to be away.
+
 ### Game: Old-aim baselines
 
 *From the Game notes (The numbers in this section are at High's old aim, 0.28/0.10, and so are fps records in ot…):*

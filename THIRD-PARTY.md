@@ -210,6 +210,9 @@ Not third party, and not on the list above:
   `smoke_puffs.png`, `foliage_*.png`, the icons, the cloud cookie and the lens
   dirt: made by the `Tools/make_*.py` generators; the app icon `Art/AppIcon.png`, made by
   `Tools/make_app_icon.py` from `Assets/icon.png` (below, carried over).
+- **The far-zoom class markers** — `Resources/TacticalMarkers.png`: badges
+  whose glyphs are the silhouettes of our own unit icons (`Art/Icons`, rendered
+  from our models), packed by `Tools/pack_markers.py`.
 - **The cape's fabric** — `Art/Textures/cape_fabric.png` (a grey weave above,
   the embroidered band at the bottom): made for this project by the author with
   an image model on 2026-10-28. AI-generated, not a photograph.

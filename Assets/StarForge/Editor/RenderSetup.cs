@@ -87,6 +87,7 @@ namespace StarForge.EditorTools
             fow.passMaterial = fowMat;
             fow.passIndex = 0;
             EditorUtility.SetDirty(fow);
+            EnsureTactical(rd);
 
             // Selection rings, scorch marks and footprints are drawn by one
             // instanced depth-decal shader (SF_GroundDecal), so URP's decal
@@ -143,6 +144,30 @@ namespace StarForge.EditorTools
 
             AssetDatabase.SaveAssets();
             Debug.Log("[StarForge] URP configured for MacBook Neo: " + PipelinePath);
+        }
+
+        /// <summary>The tactical view's feature (View/TacticalFeature) and its override material, alone:
+        /// a change to them needs no full Build step 0 (call StarForge.EditorTools.RenderSetup.EnsureTacticalFeature).</summary>
+        public static string EnsureTacticalFeature()
+        {
+            var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
+            if (rd == null) return "no renderer at " + RendererPath + ": run Build step 0";
+            var f = EnsureTactical(rd);
+            AssetDatabase.SaveAssets();
+            return $"tactical feature '{f.name}' on {RendererPath}, material {(f.overrideMaterial != null ? f.overrideMaterial.name + " (" + (f.overrideMaterial.shader != null ? f.overrideMaterial.shader.name : "no shader") + ")" : "none")}";
+        }
+
+        // Held-key tactical view: draws nothing unless TacticalLayer.Strength > 0 (no cost otherwise).
+        static StarForge.View.TacticalFeature EnsureTactical(UniversalRendererData rd)
+        {
+            var mat = SFEditorUtil.CreateOrLoadMaterial(SFMaterialLibrary.MaterialDir + "/SF_Tactical.mat",
+                                                        Shader.Find("StarForge/Tactical"));
+            EditorUtility.SetDirty(mat);
+            var f = EnsureFeature<StarForge.View.TacticalFeature>(rd, "Tactical");
+            f.overrideMaterial = mat;
+            EditorUtility.SetDirty(f);
+            EditorUtility.SetDirty(rd);
+            return f;
         }
 
         static T EnsureFeature<T>(UniversalRendererData rd, string name) where T : ScriptableRendererFeature

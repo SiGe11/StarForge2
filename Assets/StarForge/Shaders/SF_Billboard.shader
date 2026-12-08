@@ -2,7 +2,9 @@
 // the scene), projectile streaks (stretched along the velocity, facing the
 // camera) and muzzle flares (the same, shaped as a blast bulging out of the
 // muzzle and tapering to a point). The instance matrix carries position and
-// size; _Params.x picks the kind.
+// size; _Params.x picks the kind. Kind 3, a far-zoom marker (FXDirector.Tactical): screen-aligned
+// like a bar, its class glyph read from _MarkerTex in the cell _UVRect names (R glyph, G badge,
+// B rim; Tools/pack_markers.py), the badge in the side's colour. No keyword: a branch on the kind.
 Shader "StarForge/Billboard"
 {
     Properties
@@ -10,6 +12,7 @@ Shader "StarForge/Billboard"
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend("Src Blend", Float) = 5
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend("Dst Blend", Float) = 10
         [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest("ZTest", Float) = 8
+        [NoScaleOffset] _MarkerTex("Marker atlas", 2D) = "black" {}
     }
 
     SubShader
@@ -35,8 +38,12 @@ Shader "StarForge/Billboard"
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Color)
-                UNITY_DEFINE_INSTANCED_PROP(float4, _Params)   // x kind (0 bar, 1 streak), y fill, z segments, w secondary fill
+                UNITY_DEFINE_INSTANCED_PROP(float4, _Params)   // x kind (0 bar, 1 streak, 2 flare, 3 marker), y fill, z segments, w secondary fill
+                UNITY_DEFINE_INSTANCED_PROP(float4, _UVRect)   // a marker's atlas cell: xy offset, zw size
             UNITY_INSTANCING_BUFFER_END(Props)
+
+            TEXTURE2D(_MarkerTex);
+            SAMPLER(sampler_MarkerTex);
 
             struct Attributes
             {
@@ -63,7 +70,7 @@ Shader "StarForge/Billboard"
                 float3 ax = float3(m._m00, m._m10, m._m20);
                 float3 ay = float3(m._m01, m._m11, m._m21);
                 float3 wp;
-                if (kind < 0.5)
+                if (kind < 0.5 || kind > 2.5)
                 {
                     float3 right = UNITY_MATRIX_V[0].xyz;
                     float3 up = UNITY_MATRIX_V[1].xyz;
@@ -88,6 +95,20 @@ Shader "StarForge/Billboard"
                 half4 c = UNITY_ACCESS_INSTANCED_PROP(Props, _Color);
                 float4 p = UNITY_ACCESS_INSTANCED_PROP(Props, _Params);
                 float2 uv = i.uv;
+
+                // A marker's atlas read: its gradients taken outside the branch.
+                float4 cell = UNITY_ACCESS_INSTANCED_PROP(Props, _UVRect);
+                float2 auv = cell.xy + uv * cell.zw;
+                float2 adx = ddx(auv), ady = ddy(auv);
+                if (p.x > 2.5)
+                {
+                    half3 t = SAMPLE_TEXTURE2D_GRAD(_MarkerTex, sampler_MarkerTex, auv, adx, ady).rgb;
+                    // The side's colour, the glyph dark on it, a dark rim round it.
+                    half3 col = lerp(c.rgb, half3(0.02, 0.02, 0.03), t.r * 0.88);
+                    col = lerp(col, half3(0.0, 0.0, 0.0), t.b);
+                    half a = saturate(max(t.g, t.b)) * c.a;
+                    return half4(col, a);
+                }
 
                 if (p.x < 0.5)
                 {

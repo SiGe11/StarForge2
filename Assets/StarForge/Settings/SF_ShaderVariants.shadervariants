@@ -228,6 +228,8 @@ ShaderVariantCollection:
   - first: {fileID: 4800000, guid: 0723c1259327a490ea8db367b452f5e4, type: 3}
     second:
       variants:
+      - keywords: 
+        passType: 13
       - keywords: INSTANCING_ON
         passType: 13
   - first: {fileID: 4800000, guid: cbab693e2598243d99a5fd1571d0b20f, type: 3}
@@ -297,3 +299,8 @@ ShaderVariantCollection:
       variants:
       - keywords: 
         passType: 13
+  - first: {fileID: 4800000, guid: 8eac26f5ee456476494a072972ee5747, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0

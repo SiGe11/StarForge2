@@ -1,4 +1,5 @@
-// PlayerController.Hotkeys.cs — the keys that move the eye rather than give orders. Every
+// PlayerController.Hotkeys.cs — the keys that move the eye rather than give orders (and the
+// tactical view's hold key, TacticalKey). Every
 // letter but WASD and QE is a command card's, so these sit on Option + digits, F-keys, Tab
 // and Backspace. A MacBook's F-row sends brightness and media unless fn is held, so the
 // camera spots answer Option + 1-4 as well as StarCraft II's F5-F8 (the user's call, 2026-11-24).
@@ -12,6 +13,19 @@ namespace StarForge.View
 {
     public sealed partial class PlayerController
     {
+        /// <summary>Held: the tactical view (FXDirector.Tactical). The key left of 1 on a US board; other
+        /// layouts print another character on it, so show <see cref="TacticalKeyName"/>, never a literal.</summary>
+        public const Key TacticalKey = Key.Backquote;
+        public static string TacticalKeyName
+        {
+            get
+            {
+                var kb = Keyboard.current;
+                string n = kb != null ? kb[TacticalKey].displayName : null;
+                return string.IsNullOrWhiteSpace(n) ? "`" : n;
+            }
+        }
+
         public const int CameraSpots = 4;
         readonly RTSCamera.Shot[] spots = new RTSCamera.Shot[CameraSpots];
         readonly bool[] spotSet = new bool[CameraSpots];

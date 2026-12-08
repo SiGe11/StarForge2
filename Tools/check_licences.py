@@ -305,7 +305,7 @@ OWN = [
           'opponent_veteran.jpg', 'plate_gantry.jpg', 'plate_iron.jpg', 'plate_quenching.jpg',
           'plate_taking.jpg', 'plate_two_hands.jpg', 'plate_vespers.jpg'),
     # (continued)
-    *_own("Assets/StarForge/Resources/", 'MechStandards.png', 'Intro/intro.mp4'),
+    *_own("Assets/StarForge/Resources/", 'MechStandards.png', 'Intro/intro.mp4', 'TacticalMarkers.png'),
     # Carried over from the original C++ StarForge (THIRD-PARTY.md: Textures carried over)
     *_own("Assets/", 'cursor.png', 'icon.png'),
     # Synthesised by Tools/make_audio.py (THIRD-PARTY.md: Synthesised audio)
