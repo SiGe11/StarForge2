@@ -1488,7 +1488,7 @@ namespace StarForge.EditorTools
 
     public sealed class HudAllocTrial : BugTrial
     {
-        float avg, peak, trim; int dropped;
+        float avg, peak;
 
         IEnumerator Start()
         {
@@ -1510,19 +1510,19 @@ namespace StarForge.EditorTools
                 if (digger == null || foundry == null) { report = "no Digger or Foundry of ours"; yield break; }
                 player.Selection.Clear();
                 yield return Measure();
-                sb.AppendLine($"nothing selected: {trim:0} B a call ({dropped} calls over 32 KB left out), {avg:0} with them, {peak:0} at most (the HUD's Update alone)");
+                sb.AppendLine($"nothing selected: {avg:0} B a call on average, {peak:0} at most (the HUD's Update alone)");
                 player.SelectOnly(digger);
                 yield return Measure();
-                sb.AppendLine($"a Digger: {trim:0} B ({dropped} left out), {avg:0} with them, {peak:0} at most");
+                sb.AppendLine($"a Digger: {avg:0} B, {peak:0} at most");
                 foundry.queue.Clear();
                 player.SelectOnly(foundry);
                 yield return Measure();
-                sb.AppendLine($"a Foundry, nothing queued: {trim:0} B ({dropped} left out), {avg:0} with them, {peak:0} at most");
+                sb.AppendLine($"a Foundry, nothing queued: {avg:0} B, {peak:0} at most");
                 world.factions[player.team].ore += 3000;
                 for (int i = 0; i < 5; i++) world.CmdTrain(foundry, UnitType.Worker);
                 int queued = foundry.queue.Count;
                 yield return Measure();
-                sb.AppendLine($"a Foundry, {queued} queued ({foundry.queue.Count} left after): {trim:0} B ({dropped} left out), {avg:0} with them, {peak:0} at most");
+                sb.AppendLine($"a Foundry, {queued} queued ({foundry.queue.Count} left after): {avg:0} B, {peak:0} at most");
                 // Still right: one slot per queued unit, the bar moving, rebuilt when one comes out.
                 var hud = Object.FindAnyObjectByType<StarForge.UI.HUDController>();
                 var row = typeof(StarForge.UI.HUDController).GetField("queue", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
@@ -1550,7 +1550,7 @@ namespace StarForge.EditorTools
                     if ((MechUpgrade)u != MechUpgrade.Hardpoint) started = world.CmdMechUpgrade(bay, (MechUpgrade)u);
                 player.SelectOnly(bay);
                 yield return Measure();
-                sb.AppendLine($"a Mech Bay researching ({(started ? "started" : "refused")}): {trim:0} B ({dropped} left out), {avg:0} with them, {peak:0} at most");
+                sb.AppendLine($"a Mech Bay researching ({(started ? "started" : "refused")}): {avg:0} B, {peak:0} at most");
                 if (row != null && started)
                 {
                     float r0 = UnityEngine.UIElements.UQueryExtensions.Q<StarForge.UI.BarElement>(row)?.Value ?? -1f;
@@ -1582,7 +1582,6 @@ namespace StarForge.EditorTools
             for (int i = 0; i < 10; i++) yield return null;
             double sum = 0; peak = 0f;
             int n = 0;
-            var deltas = new System.Collections.Generic.List<long>(180);
             for (int i = 0; i < 180; i++)
             {
                 yield return null;
@@ -1595,18 +1594,10 @@ namespace StarForge.EditorTools
                 if (d < 0) continue;
                 sum += d;
                 n++;
-                deltas.Add(d);
                 peak = Mathf.Max(peak, d);
             }
             avg = n > 0 ? (float)(sum / n) : -1f;
-            // The reading leaves out calls over 32 KB: the heap is the Editor's, and another thread's allocation
-            // landing inside one call put 100-930 KB steps into single calls (2026-12-08), swamping the average.
-            // Not a median: the heap moves in 4 KB blocks, so a call making a few hundred bytes mostly reads 0.
-            // 32 KB keeps the old bug in view (a Foundry with five queued made ~5.8 KB a frame).
-            double kept = 0; dropped = 0;
-            foreach (var d in deltas) { if (d > 32768) dropped++; else kept += d; }
-            trim = n > dropped ? (float)(kept / (n - dropped)) : -1f;
-            if (hud == null || update == null) avg = peak = trim = -1f;
+            if (hud == null || update == null) avg = peak = -1f;
         }
     }
 

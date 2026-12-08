@@ -418,7 +418,7 @@ The desertion rows hold in an honest match. In the Reckoning (the cheat) anyone 
 - Knights' names, birth-star bynames and Mech callsigns: `World/Mech/MechParts.cs` (men only; no house name). Squad callsigns: `World/GameWorld.Squads.cs`.
 - The Old Language on screen: the title's line *Sterrethe under* beneath the war college's motto, which stays in the Vulgar (`UI/StarForgeMenu.uxml`), each order's motto on the Mech's card (`UI/LoreText.cs` `Motto`, shown by `UI/HUDController.cs`), *Lighttheinto gangen* on a defeat and on a fallen Mech (`UI/MenuController.cs`, `UI/HUDController.cs`), the Host-oath and the vespers versicle in the Chronicle, and one core line (514).
 - A Season's texts: the menu entry "A SEASON" and its line, the setup's "AREA OF OPERATIONS" with each area's sky and showers, the after-action season line and "Going on with you: <names>.", NEXT ENGAGEMENT / NEW SEASON, the seasons served on the Service record: `UI/MenuController.cs`, `Game/Season.cs` (`Summary`, `GoingOn`, `Traits`).
-- README, "The world".
+- docs/gameplay.md, "The world".
 - The title's key art, with the Brightest Star, the Clearance's farmhouse and the Mech's standard: `UI/Art/keyart.jpg`.
 - The Field Manual's Chronicle page with its four plates (the Quenching, the two hands, vespers, the gantry), the lore tips and the setup's "VESPER · SECTOR" legend and the wing-across legend: `UI/LoreText.cs`, `UI/Art/plate_*.jpg`, `UI/StarForgeMenu.uxml`. The vespers plate predates the iron and the women clergy and is due to be replaced (prompt 4 v2); the gantry plate still shows a lit core (touch-up 12).
 - The ten-second intro before the title, the key art set in motion: `UI/IntroClip.cs`, `Resources/Intro/intro.mp4`.

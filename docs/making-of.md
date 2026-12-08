@@ -41,7 +41,7 @@ author's earlier C++/Metal StarForge, whose rules and adaptive AI were ported fa
   change in the Editor, by area), `measure-performance` (benchmark, burst capture, gallery, AI
   evaluation), `checkpoint` (commits).
 - **`.claude/README.md`** explains for humans why the setup is shaped the way it is.
-- **The README's "Measurement records"** keep results that are records rather than targets, so
+- **[`docs/measurements.md`](measurements.md)** keep results that are records rather than targets, so
   the area notes stay short.
 
 ## How a change is verified
@@ -52,7 +52,7 @@ watched or listened to from the agent's side).
 
 - **Trials.** Named play-mode scenarios in `Assets/StarForge/Editor/*Trials.cs` stage one
   situation (a Mauler behind a ridge, deserters at the rear of a fight, a Mech defending its bay)
-  and return a report. Example from the README: a Mauler firing at a rifleman behind a ridge put
+  and return a report. Example from [the AI page](ai.md): a Mauler firing at a rifleman behind a ridge put
   21 shells into the ridge in 45 seconds, every one about 9.6 m short; after the fix it missed
   three times, drove round, and the next shell landed 0.3 m from him.
 - **Map checks.** `StarForge/Debug/Check Map Blocking` (`MapChecks.Report`) samples the NavMesh
@@ -63,11 +63,11 @@ watched or listened to from the agent's side).
   scripted opponents (rusher, macro, turtle, harasser) at a fixed seed (1000), reporting wins,
   how often it read each opponent correctly, and its actions a minute. Full is 20 matches. Recorded
   results include 16 of 20 won and none lost after the Mechs arrived, and 20 of 20 after the
-  rush-reading change (README, "The opponent AI", "Developer view").
+  rush-reading change ([docs/ai.md](ai.md), "Developer view").
 - **The benchmark.** Frame rates are measured on the built player (`-sfbench 420 -sfplay`), never
   in the Editor, in alternating pairs, with the battery state recorded (`pmset -g batt`). The bar
   is 35 fps on the MacBook Neo, the user's decision of 2026-11-03; the *High* preset holds about
-  42 fps at a render scale of about 0.76 (README, "MacBook Neo tuning").
+  42 fps at a render scale of about 0.76 ([docs/performance.md](performance.md)).
 
 ## Two agents that only read
 
@@ -146,4 +146,4 @@ Recorded in the notes, and the rule each one left behind:
 ## What this page does not claim
 
 It says nothing about how good the game is or how it will be received. The measured numbers are in
-the README; the scope is in its "Scope, honestly"; the open work is in the area notes.
+[performance.md](performance.md) and [measurements.md](measurements.md); the scope is in its "Scope, honestly"; the open work is in the area notes.

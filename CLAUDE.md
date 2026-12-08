@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Unity **6000.6.12f1** (URP 17.6) rebuild of the C++/Metal StarForge RTS (`~/repositories/StarForge`), tuned for the MacBook Neo (A18 Pro, 8 GB), which is also the dev machine. **The game's title is Quenchstone** (since 2026-12-04): player-facing text, docs and the built app use it; internal names (`StarForge.*` namespaces, `Assets/StarForge`, the editor menu, file names, the repo) keep StarForge, and the in-world Starforge (the first hearth) is lore, never renamed. Rules and adaptive AI are ported faithfully; terrain, navigation, materials, effects and UI use Unity-native tools. `README.md` is the long-form description (kept current, with measured performance and AI evaluation numbers).
+Unity **6000.6.12f1** (URP 17.6) rebuild of the C++/Metal StarForge RTS (`~/repositories/StarForge`), tuned for the MacBook Neo (A18 Pro, 8 GB), which is also the dev machine. **The game's title is Quenchstone** (since 2026-12-04): player-facing text, docs and the built app use it; internal names (`StarForge.*` namespaces, `Assets/StarForge`, the editor menu, file names, the repo) keep StarForge, and the in-world Starforge (the first hearth) is lore, never renamed. Rules and adaptive AI are ported faithfully; terrain, navigation, materials, effects and UI use Unity-native tools. `README.md` is the front page (pitch, quick start, credits); the long-form description is in `docs/` (`gameplay.md`, `mechs.md`, `ai.md`, `building.md`, `performance.md`), kept current, with measured records in `docs/measurements.md`.
 
 ## Where things live (area notes load on demand)
 
@@ -19,7 +19,7 @@ This file holds only cross-cutting rules. **Lessons for an area are in that fold
 | Asset fetching/packers, audio build, music measuring | `Tools/CLAUDE.md` |
 | Blender→Unity contract, FBX export, scanned plants | `Tools/blender/CLAUDE.md` |
 
-**Keeping this tidy:** a new lesson goes in the area file it belongs to, as the rule + a one-clause reason + any acceptance target (not the story of how it was found). Only rules that apply before you open any file belong here. Measured results that are records, not targets, go in the README.
+**Keeping this tidy:** a new lesson goes in the area file it belongs to, as the rule + a one-clause reason + any acceptance target (not the story of how it was found). Only rules that apply before you open any file belong here. Measured results that are records, not targets, go in `docs/measurements.md`.
 
 **Feature backlog: `docs/backlog.md`** (the author's ideas not yet in the game, numbered; "implement N" means its item N). Before starting a feature, look it up there; set its status in the index table (`in progress`, then `done (<commit>, <date>)` with the work) and add new ideas at the end, never renumbering.
 
@@ -100,7 +100,7 @@ When compacting, keep: the task and what is done/left; files changed and whether
 
 ## Architecture map
 
-Namespaces map to folders under `Assets/StarForge`: `Sim` (UnitDef ScriptableObjects, `Defs`), `World` (rules; `GameWorld` owns all match state and ticks every `Unit`), `AI` (Perception → OpponentModel → StrategySelector → Commander; MechBrain), `Game` (match lifecycle, evaluation, benchmark), `View` (camera, input, FX, audio, rendering helpers), `UI` (UI Toolkit HUD), `EditorTools` (generators). Mechs: one Mech Bay and one autonomous Mech a side per match (README "Mechs"; `World/GameWorld.Mech.cs`, `World/Mech/`, `AI/MechBrain.cs`).
+Namespaces map to folders under `Assets/StarForge`: `Sim` (UnitDef ScriptableObjects, `Defs`), `World` (rules; `GameWorld` owns all match state and ticks every `Unit`), `AI` (Perception → OpponentModel → StrategySelector → Commander; MechBrain), `Game` (match lifecycle, evaluation, benchmark), `View` (camera, input, FX, audio, rendering helpers), `UI` (UI Toolkit HUD), `EditorTools` (generators). Mechs: one Mech Bay and one autonomous Mech a side per match (`docs/mechs.md`; `World/GameWorld.Mech.cs`, `World/Mech/`, `AI/MechBrain.cs`).
 
 ## Working through the Unity CLI
 

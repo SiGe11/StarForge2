@@ -10,7 +10,7 @@ Performance, fps, flicker, gallery and the player benchmark: use the `measure-pe
 ## 1. Pick the level (before editing: name the check you will run)
 | Level | Change | Verification |
 |---|---|---|
-| 1 | Docs, comments, area notes, README | `git diff -- <paths>` read through |
+| 1 | Docs, comments, area notes, README, docs/ | `git diff -- <paths>` read through |
 | 2 | Contained code: one area, behaviour unchanged (refactor, text, tool script, Editor helper) | compiles clean + the area's closest check or a one-off `call` + diff read |
 | 3 | Behaviour in gameplay, AI, World, View, shaders or a generator | level 2 + the named check(s) below with numbers against target + `reviewer` agent (`effort: "xhigh"` if the change touches `Scripts/AI/` or `Scripts/World/`, else its default `high`) |
 | 4 | Cross-area, balance, Commander/MechBrain, anything a gate covers | level 3 + `StarForge/Evaluate AI/Full` (perf too if per-frame cost changed) + final `git diff -- <your paths>` |
@@ -22,7 +22,7 @@ The area notes name each check and its target; take the target from there, never
 
 | Change touches | Check | Target lives in |
 |---|---|---|
-| Commander, Perception, OpponentModel, StrategySelector | `Evaluate AI/Quick` (Full to gate), `AIReview.Perceive`/`PerceiveReport` | `Scripts/AI/CLAUDE.md`, README AI section |
+| Commander, Perception, OpponentModel, StrategySelector | `Evaluate AI/Quick` (Full to gate), `AIReview.Perceive`/`PerceiveReport` | `Scripts/AI/CLAUDE.md`, docs/ai.md |
 | MechBrain, bay, Mech speech | `BayEdgeCases.Run` (+`Only`), `MechTrials.Watch`, `MechSpeech.Check`/`JournalReport`; Full eval | `Scripts/AI/CLAUDE.md` |
 | Mech rules, parts, balance, tracks | `MechDuel.Run*Fresh*`, `MechDesigns.ArmourySurvey`, `MechTrackRide.Run` | `Scripts/World/Mech/CLAUDE.md` |
 | Unit rules, targeting, harvest, commands, HUD cards | `BugTrials.*` (or a new `BugTrial`), `BugTrials.Cards`/`Quality` | `Scripts/World/CLAUDE.md` |

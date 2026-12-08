@@ -466,27 +466,27 @@ note meant something more.
 
 | Note (paraphrased) | Already there |
 |---|---|
-| Flamethrower, bazookas, a plane that cannot hover | Scorcher, Rocketeer, Swift (README › Units) |
+| Flamethrower, bazookas, a plane that cannot hover | Scorcher, Rocketeer, Swift (docs/gameplay.md › Units) |
 | Helicopter | The Kestrel gunship hovers and flies over everything (a rotor model would be a new item) |
-| Heavy machine gunner | Gunner (README › Units) |
+| Heavy machine gunner | Gunner (docs/gameplay.md › Units) |
 | Biolab with swarmers, spitters, big beasts | Biolab: Skitter, Spitter, Razorwing, Gorehorn |
-| A Mech Foundry: cheap, upgradeable, own AI, sees the map, gives tips | Mech Bay, its upgrades, MechBrain, the comms suggestions (README › Mechs) |
+| A Mech Foundry: cheap, upgradeable, own AI, sees the map, gives tips | Mech Bay, its upgrades, MechBrain, the comms suggestions (docs/mechs.md) |
 | Mech active after 2 min / Mech in 7 minutes | 7 minutes since 2026-11-04 (the later note won) |
 | Mech can recommend, the AI may not follow | Mech advice to its Commander, heeded or ignored (evaluation line) |
-| Mech morale speech; morale; low morale runs; Mech punishes deserters | Morale and desertion, the Mech's verdict and hunt (README › Units, Morale) |
+| Mech morale speech; morale; low morale runs; Mech punishes deserters | Morale and desertion, the Mech's verdict and hunt (docs/gameplay.md › Units, Morale) |
 | Too many petitions block; partial compliance | Petition rest and closed ears; "his own way" (AI notes, the petition) |
 | Nerf the Mech / Mech still a bit weak | Dropped by the author 2026-12-08 (balance stays as measured) |
-| Cheat better hidden and announced; no win, no AI record with it | CHEAT MODE, the reckoning, memory not folded (README › Controls) |
-| Cape on second-level infantry, 81% each level-up | Capes (README › Units, Veterancy) |
-| Menu, a nice menu | Menus with key art, portraits, intro clip (README › Menus) |
-| FPS-style combat: side arms, flare, smoke, grenades, crouch, crawl; knife, pistol | Tactical combat (README › Tactical combat) |
-| Randomness, veterans judge better, veteran leads the squad | "Nobody is perfect" (README › Tactical combat) |
-| Lying soldiers less visible | Sight rules (README › Tactical combat) |
-| Diggers take no orders; building is requested | The guild (README › Units) |
+| Cheat better hidden and announced; no win, no AI record with it | CHEAT MODE, the reckoning, memory not folded (docs/gameplay.md › Controls) |
+| Cape on second-level infantry, 81% each level-up | Capes (docs/gameplay.md › Units, Veterancy) |
+| Menu, a nice menu | Menus with key art, portraits, intro clip (docs/gameplay.md › Menus) |
+| FPS-style combat: side arms, flare, smoke, grenades, crouch, crawl; knife, pistol | Tactical combat (docs/gameplay.md › Tactical combat) |
+| Randomness, veterans judge better, veteran leads the squad | "Nobody is perfect" (docs/gameplay.md › Tactical combat) |
+| Lying soldiers less visible | Sight rules (docs/gameplay.md › Tactical combat) |
+| Diggers take no orders; building is requested | The guild (docs/gameplay.md › Units) |
 | Ore scattered, usable as cover, shot apart reluctantly | Ore as cover round (2026-11-25) |
 | Celebrants don't go to wounded Scorchers; lampwardens out of the biggest fights | Celebrant rules (World notes); the rest is item 22 |
 | Not only blue and red | Four wings: Blue, Red, Green, Yellow |
-| UX: camera hotkeys, unit hotkeys, selection | RTS UX round (README › Controls) |
+| UX: camera hotkeys, unit hotkeys, selection | RTS UX round (docs/gameplay.md › Controls) |
 | Digger shortcut F | `F1` next idle Digger (`Shift`+`F1` all) |
 | Hide debug stats | AI internals gated on `debugAI`; frame-rate readout is a setting |
 | Tree falls from a rocket? | Blasts fell trees by chance (World notes, Felling) |
