@@ -1324,7 +1324,8 @@ namespace StarForge.EditorTools
     /// minutes at 8x. Reports, per case, how long the bay stood and who went for it, where the
     /// Mech landed and whether it could stand there, how it spent its time and whether it
     /// walked into the enemy to be repaired, and what each side's AI was doing.
-    /// Runs under the guild (GameWorld.Guild, 2026-12-03) unless `GameWorld.LegacyGuild` is set in play first: every case
+    /// Runs under the guild (GameWorld.Guild, 2026-12-03); the `Run*Legacy` entries run the old rule (`Launch` sets
+    /// `GameWorld.LegacyGuild`; only the bare `Run()` keeps what is set). Under the guild every case
     /// strikes side 0's own bay plan, and cases 6-7 walk their Digger in by hand (a harness step: guild workers take no
     /// orders) and raise the pegged plan through `RaisePlan` on arrival.</summary>
     public sealed class BayEdgeCases : UnityEngine.MonoBehaviour
@@ -1398,10 +1399,10 @@ namespace StarForge.EditorTools
         /// home-defence gate decides how big an army goes at a Mech and a bay's gun together.</summary>
         public static string RunJustOutside() => Launch(1);
         public static string RunLakeShore() => Launch(3);
+        /// <summary>Case 0 alone (a finished bay 12 m inside their base at 30 s).</summary>
+        public static string RunInBase() => Launch(0);
         /// <summary>The same cases with Diggers ordered as before the guild (`GameWorld.LegacyGuild`): the control
         /// that tells the guild's part in a result from the spread of the match.</summary>
-        /// <summary>Case 0 alone (a finished bay 12 m inside their base at 30 s), and its old-rule control.</summary>
-        public static string RunInBase() => Launch(0);
         public static string RunInBaseLegacy() => Launch(0, legacyGuild: true);
         public static string RunJustOutsideLegacy() => Launch(1, legacyGuild: true);
         public static string RunLakeShoreLegacy() => Launch(3, legacyGuild: true);
@@ -1505,7 +1506,7 @@ namespace StarForge.EditorTools
                 if (StarForge.World.Unit.Live(F0.bay)) { world.units.Remove(F0.bay); UnityEngine.Object.Destroy(F0.bay.gameObject); }
                 StarForge.World.Unit bay, digger = null, tower = null;
                 float towerFrom = -1f;
-                float walked = 0f;
+                float walked = 0f, pegWait = -1f;
                 bool gunKnownAtOrder = false;
                 if (c == 6 || c == 7)
                 {
@@ -1579,9 +1580,10 @@ namespace StarForge.EditorTools
                             if (stillPegged) world.CmdCancelPlan(plan);
                             log.AppendLine($"case {c} ({Cases[c]}): the site never went up {world.time - pegAt:0} s after the peg: " +
                                            (world.winner >= 0 ? "the match was decided" : !StarForge.World.Unit.Live(digger) ? "the Digger was killed at the footprint" :
-                                            stillPegged ? "the footprint never cleared; plan struck" : "the plan was struck (no room)"));
+                                            stillPegged ? ((digger.pos - plan.pos).magnitude > plan.Def.radius + digger.def.radius + 1.6f ? $"the Digger never got within reach ({(digger.pos - plan.pos).magnitude:0} m off); plan struck" : "the footprint never cleared; plan struck") : "the plan was struck (no room)"));
                             continue;
                         }
+                        pegWait = world.time - pegAt;
                     }
                     bay = F0.bay;
                 }
@@ -1737,11 +1739,13 @@ namespace StarForge.EditorTools
                 if ((object)tower != null)
                     log.AppendLine($"   tower {towerFrom:0} m from their base's middle: " +
                                    (towerDiedAt >= 0f ? $"destroyed {towerDiedAt - placedAt:0} s after it went up" : "standing at the end"));
+                // Under the guild the clock starts at the raise, not the peg (pegWait between them).
+                string atWhat = StarForge.World.GameWorld.LegacyGuild ? "the order" : "the raise";
                 if (c == 6 || c == 7)
-                    log.AppendLine($"   built: walked in {walked:0} s; Digger {(diggerArrivedAt >= 0f ? $"at work {diggerArrivedAt - placedAt:0} s after the order" : "never started")}" +
+                    log.AppendLine($"   built: walked in {walked:0} s{(pegWait >= 0f ? $", raised {pegWait:0} s after the peg" : "")}; Digger {(diggerArrivedAt >= 0f ? $"at work {diggerArrivedAt - placedAt:0} s after {atWhat}" : "never started")}" +
                                    $"{(diggerDiedAt >= 0f ? $", died {diggerDiedAt - placedAt:0} s after it" : "")}; " +
-                                   (completeAt >= 0f ? $"finished {completeAt - placedAt:0} s after the order" : "never finished") +
-                                   $"; their army {theirArmyAtOrder:0} at the order, {(theirArmyAtFinish >= 0f ? $"{theirArmyAtFinish:0}" : "-")} when it was finished" +
+                                   (completeAt >= 0f ? $"finished {completeAt - placedAt:0} s after {atWhat}" : "never finished") +
+                                   $"; their army {theirArmyAtOrder:0} at {atWhat}, {(theirArmyAtFinish >= 0f ? $"{theirArmyAtFinish:0}" : "-")} when it was finished" +
                                    $"; Diggers of ours sent to it {builders.Count}, lost within 30 m {ourDiggersLost}" +
                                    (StarForge.World.GameWorld.LegacyGuild ? "" : $"; a gun our side knew of covered the spot: {(gunKnownAtOrder ? "yes (the guild would not have taken the plan)" : "no")}"));
                 if (!StarForge.World.GameWorld.LegacyGuild)
