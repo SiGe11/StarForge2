@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Unity **6000.6.11f1** (URP 17.6) rebuild of the C++/Metal StarForge RTS (`~/repositories/StarForge`), tuned for the MacBook Neo (A18 Pro, 8 GB), which is also the dev machine. **The game's title is Quenchstone** (since 2026-12-04): player-facing text, docs and the built app use it; internal names (`StarForge.*` namespaces, `Assets/StarForge`, the editor menu, file names, the repo) keep StarForge, and the in-world Starforge (the first hearth) is lore, never renamed. Rules and adaptive AI are ported faithfully; terrain, navigation, materials, effects and UI use Unity-native tools. `README.md` is the long-form description (kept current, with measured performance and AI evaluation numbers).
+Unity **6000.6.12f1** (URP 17.6) rebuild of the C++/Metal StarForge RTS (`~/repositories/StarForge`), tuned for the MacBook Neo (A18 Pro, 8 GB), which is also the dev machine. **The game's title is Quenchstone** (since 2026-12-04): player-facing text, docs and the built app use it; internal names (`StarForge.*` namespaces, `Assets/StarForge`, the editor menu, file names, the repo) keep StarForge, and the in-world Starforge (the first hearth) is lore, never renamed. Rules and adaptive AI are ported faithfully; terrain, navigation, materials, effects and UI use Unity-native tools. `README.md` is the long-form description (kept current, with measured performance and AI evaluation numbers).
 
 ## Where things live (area notes load on demand)
 
