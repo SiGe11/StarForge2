@@ -24,9 +24,9 @@ developer, open source (MIT), made LLM-first in Unity 6.
   structures come apart into pieces, blasts leave craters and scorch, and the grass
   shows where the tanks went ([How it is built](docs/building.md#how-it-is-built)).
 
-**State.** Single-player skirmish against the AI (or two AIs to watch), on macOS (Apple
-silicon) today, Windows planned. No multiplayer, campaign, tutorial or saves
-([Scope, honestly](#scope-honestly)). **There is no download yet:** you build it from
+**State.** Single player against the AI on macOS (Apple silicon): a skirmish, a Season of
+nine engagements against one officer, or two AIs to watch. A campaign, a tutorial,
+multiplayer and a Windows build are planned ([Scope, honestly](#scope-honestly)). **There is no download yet:** you build it from
 source in Unity (below).
 
 **Try it.** Open the folder in Unity **6000.6.12f1**, open
@@ -190,7 +190,12 @@ sound under `Assets/` is not accounted for by it.
 
 ## Scope, honestly
 
-- Single player against the AI (or AI vs AI). No multiplayer, campaign or saves.
+- Today: single player against the AI (a skirmish or a Season of nine engagements) or
+  AI vs AI. The Season, the service record and the AI's memory of you are saved.
+- Planned, not built yet: a 27-level campaign (designed:
+  [docs/campaign](docs/campaign/campaign-design.md)), a tutorial mission, multiplayer
+  including 2 v 2, and a Windows build. The rest of the author's ideas are in
+  [docs/backlog.md](docs/backlog.md).
 - Soldiers, creatures and wildlife are skinned and play crossfaded clips, and the
   Mech and the Ironclad walk by IK, but a soldier plays one clip at a time: one
   layer, no blend trees, no upper body aiming over the legs. Machines move only by
