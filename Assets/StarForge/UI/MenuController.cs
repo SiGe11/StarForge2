@@ -2154,9 +2154,10 @@ namespace StarForge.UI
         }
 
         // ------------------------------------------------------------ illustrations
-        // The key art (Art/keyart.jpg) drifts in on the splash and the veil; the opponent holograms
-        // (Art/opponent_*.jpg, class m-portrait--<tier>) flicker while their page is on top and fade in when
-        // the tier changes. Scale and tint only, so no layout work, and nothing runs during a match.
+        // The key art (Art/keyart.jpg) drifts in on the splash and the veil; the opponent's dossier portraits
+        // (Art/opponent_*.jpg, class m-portrait--<tier>) fade in when the tier changes, while their page is on
+        // top (painted, not holograms: no flicker). Scale and tint only, so no layout work, and nothing runs
+        // during a match.
         sealed class Portrait { public VisualElement el; public Page page; public int tab = -1; public float since = 9f; public bool dim; }
         readonly List<Portrait> portraits = new List<Portrait>();
 
@@ -2191,10 +2192,7 @@ namespace StarForge.UI
                 var p = portraits[i];
                 if (p.el == null || p.page != top || (p.tab >= 0 && manualTab != p.tab)) continue;
                 p.since += dt;
-                float h = i * 0.37f;
-                float a = 0.9f + 0.07f * Mathf.Sin(now * 5.3f + h * 9f) * Mathf.Sin(now * 1.7f + h * 4f);
-                if (Mathf.Repeat(now * 0.23f + h, 1f) < 0.012f) a *= 0.55f;   // a ~50 ms drop-out every ~4 s
-                a *= Mathf.SmoothStep(0f, 1f, p.since / 0.45f);
+                float a = Mathf.SmoothStep(0f, 1f, p.since / 0.45f);
                 if (p.dim) a *= 0.5f;
                 p.el.style.unityBackgroundImageTintColor = new Color(1f, 1f, 1f, a);
             }

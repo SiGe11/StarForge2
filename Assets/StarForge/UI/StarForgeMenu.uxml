@@ -76,7 +76,7 @@
               <ui:VisualElement name="oppBars" class="m-opp-bars" />
               <ui:Label name="memoryStatus" class="m-text m-text--muted" text="" />
             </ui:VisualElement>
-            <!-- The opponent's hologram (Art/opponent_*.jpg; the tier's portrait class picks it). -->
+            <!-- The opponent's dossier portrait (Art/opponent_*.jpg; the tier's portrait class picks it). -->
             <ui:VisualElement name="oppPortrait" class="m-portrait m-opp-portrait" picking-mode="Ignore">
               <sf:SFShade class="m-fill" direction="Vertical" from="#02060B00" to="#02060BD0" power="2.2" />
               <ui:Label name="oppPortraitTag" class="m-portrait-tag" text="" />

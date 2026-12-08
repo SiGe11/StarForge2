@@ -538,7 +538,7 @@ namespace StarForge.View
             bool guild = !GameWorld.LegacyGuild;
             if (PlacingType != UnitType.None && (own.Count > 0 || guild))
             {
-                into.Add(new CardAction { kind = CardKind.CancelPlacement, title = "Cancel placement", body = "Right-click or Esc also cancels.", glyph = "✕", enabled = true });
+                into.Add(new CardAction { kind = CardKind.CancelPlacement, title = "Cancel placement", body = "Right-click or Esc also cancels.", glyph = "✕", icon = Emblems.Get("cancel"), enabled = true });
                 return;
             }
             // Nothing selected: a plan of ours picked, else (under the guild's rule) the build menus, so a site can be
@@ -583,21 +583,21 @@ namespace StarForge.View
 
             if (anyMobile)
             {
-                into.Add(new CardAction { kind = CardKind.AttackMove, hotkey = 'R', title = "Attack-move", body = "Move, engaging every enemy met on the way.", glyph = "⚔", enabled = true });
-                into.Add(new CardAction { kind = CardKind.Stop, hotkey = 'C', title = "Stop", body = "Cancel current orders.", glyph = "■", enabled = true });
-                into.Add(new CardAction { kind = CardKind.Hold, hotkey = 'H', title = "Hold position", body = "Fire at anything in range, never chase.", glyph = "⛨", enabled = true });
+                into.Add(new CardAction { kind = CardKind.AttackMove, hotkey = 'R', title = "Attack-move", body = "Move, engaging every enemy met on the way.", glyph = "⚔", icon = Emblems.Get("attack_move"), enabled = true });
+                into.Add(new CardAction { kind = CardKind.Stop, hotkey = 'C', title = "Stop", body = "Cancel current orders.", glyph = "■", icon = Emblems.Get("stop"), enabled = true });
+                into.Add(new CardAction { kind = CardKind.Hold, hotkey = 'H', title = "Hold position", body = "Fire at anything in range, never chase.", glyph = "⛨", icon = Emblems.Get("hold"), enabled = true });
                 // F, unless a structure's training card is on the same card (the Aegis, Scorcher and Swift train on F).
                 if (anyFireAt)
                     into.Add(new CardAction { kind = CardKind.FireAt, hotkey = anyStructure ? '\0' : 'F', title = "Fire at ground",
                         body = $"Hold and fire at the spot you click: rifles and machine guns for {TacticalRules.FireAtLasts:0} s, mortars up to {TacticalRules.FireAtLobs} bombs. Use it on smoke and on cover.",
-                        glyph = "◎", enabled = true });
+                        glyph = "◎", icon = Emblems.Get("fire_at"), enabled = true });
             }
             if (canBuild) BuildMenuCards(into);
             // Guild workers alone: what they are, in place of orders they would not take.
             if (guild && anyGuild && onlyGuild)
                 into.Add(new CardAction
                 {
-                    kind = CardKind.Info, title = "Guild labour", glyph = "◆", enabled = false,
+                    kind = CardKind.Info, title = "Guild labour", glyph = "◆", icon = Emblems.Get("guild"), enabled = false,
                     body = "Diggers, Haulers and Prospectors are sworn to the Foundry, not to the war: they take no orders. They mine " +
                            "where it is safe and worth it, keep off guns your side has seen, and Prospectors shoot back at what comes " +
                            "near. To raise a structure, peg out its site (B or V): the nearest free Digger walks there and builds it."
@@ -623,7 +623,7 @@ namespace StarForge.View
                 bool armed = DismantleArmedFor(own);
                 into.Add(new CardAction
                 {
-                    kind = CardKind.Dismantle, hotkey = 'X', title = armed ? "Dismantle: X again" : "Dismantle", glyph = "✕", enabled = true,
+                    kind = CardKind.Dismantle, hotkey = 'X', title = armed ? "Dismantle: X again" : "Dismantle", glyph = "✕", icon = Emblems.Get("dismantle"), enabled = true,
                     body = armed ? $"Press X again to strike the tent: {back} ore back."
                                  : $"Strikes the tent: {back} ore back. Men on its pallets are set down by the door, still wounded. " +
                                    "Press X twice: the first press only arms it."
@@ -665,11 +665,11 @@ namespace StarForge.View
                     });
                 }
                 if (anyQueue)
-                    into.Add(new CardAction { kind = CardKind.CancelQueue, hotkey = 'X', title = "Cancel last", body = "Refunds the most recently queued unit.", glyph = "✕", enabled = true });
+                    into.Add(new CardAction { kind = CardKind.CancelQueue, hotkey = 'X', title = "Cancel last", body = "Refunds the most recently queued unit.", glyph = "✕", icon = Emblems.Get("cancel"), enabled = true });
             }
             // Not beside the Diggers' twelve: a hidden thirteenth would still answer X.
             if (anyIncomplete && !anyWorker)
-                into.Add(new CardAction { kind = CardKind.CancelConstruction, hotkey = 'X', title = "Cancel construction", body = "Refunds 75% of the cost.", glyph = "✕", enabled = true });
+                into.Add(new CardAction { kind = CardKind.CancelConstruction, hotkey = 'X', title = "Cancel construction", body = "Refunds 75% of the cost.", glyph = "✕", icon = Emblems.Get("cancel"), enabled = true });
         }
 
         /// <summary>The two build-menu cards (B basic, V advanced).</summary>
@@ -688,7 +688,7 @@ namespace StarForge.View
             foreach (var t in Menu == BuildMenu.Basic ? Defs.BasicBuildings : Defs.AdvancedBuildings)
                 into.Add(BuildAction(t, F));
             into.Add(new CardAction { kind = CardKind.MenuBack, hotkey = 'X', title = "Back", body = "Back (Esc also goes back).",
-                                      glyph = "↩", enabled = true });
+                                      glyph = "↩", icon = Emblems.Get("back"), enabled = true });
         }
 
         /// <summary>A plan of ours picked: what it waits for, and striking it (all its ore back).</summary>
@@ -702,7 +702,7 @@ namespace StarForge.View
                          : "Waiting for a free Digger.";
             into.Add(new CardAction { kind = CardKind.Info, title = d.displayName + " site", icon = d.icon, enabled = false,
                                       body = $"A site pegged out for a {d.displayName}. {state}" });
-            into.Add(new CardAction { kind = CardKind.StrikePlan, hotkey = 'X', title = "Strike the site", glyph = "✕", enabled = true,
+            into.Add(new CardAction { kind = CardKind.StrikePlan, hotkey = 'X', title = "Strike the site", glyph = "✕", icon = Emblems.Get("cancel"), enabled = true,
                                       body = $"Nothing is built yet: all {p.paid} ore comes back." });
         }
 
@@ -747,12 +747,12 @@ namespace StarForge.View
                     title = cost < 0 ? $"{info.name} (complete)" : $"{info.name} {MechParts.Roman(lvl + 1)}",
                     body = body + state + $"\nLevel {lvl} of {info.levels}.",
                     cost = Mathf.Max(0, cost), time = cost < 0 ? 0f : info.time[lvl],
-                    glyph = UpgradeGlyph(up) + (lvl > 0 ? new string('·', lvl) : ""),
+                    glyph = UpgradeGlyph(up) + (lvl > 0 ? new string('·', lvl) : ""), icon = Emblems.Of(up),
                     enabled = cost >= 0 && !F.mechLost && F.researching < 0 && F.ore >= cost
                 });
             }
             if (F.researching >= 0)
-                into.Add(new CardAction { kind = CardKind.CancelUpgrade, hotkey = 'X', title = "Cancel upgrade", body = "Refunds the upgrade in progress.", glyph = "✕", enabled = true });
+                into.Add(new CardAction { kind = CardKind.CancelUpgrade, hotkey = 'X', title = "Cancel upgrade", body = "Refunds the upgrade in progress.", glyph = "✕", icon = Emblems.Get("cancel"), enabled = true });
         }
 
         /// <summary>The Armory's card: weapons and armour for each class, one level at a time; a
@@ -783,12 +783,12 @@ namespace StarForge.View
                     title = cost < 0 ? $"{info.name} (complete)" : once ? info.name : $"{info.name} {MechParts.Roman(lvl + 1)}",
                     body = info.blurb + state + (once ? "" : $"\nLevel {lvl} of {info.Levels}."),
                     cost = Mathf.Max(0, cost), time = cost < 0 ? 0f : info.time[lvl],
-                    glyph = once ? "◎" : (info.armour ? "⛨" : "✹") + (lvl > 0 ? new string('·', lvl) : ""),
+                    glyph = once ? "◎" : (info.armour ? "⛨" : "✹") + (lvl > 0 ? new string('·', lvl) : ""), icon = Emblems.Of(up),
                     enabled = cost >= 0 && at == null && free != null && F.ore >= cost
                 });
             }
             if (busy)
-                into.Add(new CardAction { kind = CardKind.CancelResearch, hotkey = 'X', title = "Cancel research", body = "Refunds the research in progress.", glyph = "✕", enabled = true });
+                into.Add(new CardAction { kind = CardKind.CancelResearch, hotkey = 'X', title = "Cancel research", body = "Refunds the research in progress.", glyph = "✕", icon = Emblems.Get("cancel"), enabled = true });
         }
 
         static string UpgradeGlyph(MechUpgrade up) => up switch
