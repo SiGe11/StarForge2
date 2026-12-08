@@ -65,7 +65,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 28 | Third-person cinematic view (beta) | Modes | open | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | open | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | open | Opus 5.5 · high · no |
-| 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), high (levels) · no |
+| 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), high (levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open | Opus 5.5 · xhigh · no |
 | 33 | Multiplayer (several modes) | Modes | open | Opus 5.5 · max (design), xhigh (build) · no |
 | 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh · no |
@@ -167,7 +167,7 @@ with the Mech duels).
 **The author's word (2026-12-08): built before the campaign (31); the player controls the Mech and
 picks the order and the parts.** The campaign also needs the Mech steered by the player inside an
 ordinary field with a staff beside him, and nothing in the saddle that makes the core's lines an
-"inner voice" (campaign design, R5, R25 and open decision 7).
+"inner voice" (campaign design, R5, R25). **Decided 2026-12-09 (cards):** the Mech can be steered also inside an ordinary field, entered and left mid-match with the staff commanding the rest; one knight to one Mech and core, as the lore has it; in the campaign the knight's order is fixed (the Iron Lantern), not chosen.
 
 ### 10. Many more Mech parts
 From notes: "much more Mech parts".
@@ -330,9 +330,9 @@ plays one). Story from the lore (canon; section 11's questions stay unanswered).
 campaign progress and a cheat gate (no cheat in it). Uses Mech mode (9) and 2 v 2 (32), which
 are built first, and the walks of 28 and 29; the tutorial is 30.
 **Design (proposal, 2026-12-08): [campaign/campaign-design.md](campaign/campaign-design.md)**
-(structure, rules, technology, production, open decisions), with the story bible, the 27
-mission sheets, sample scripts and the research record beside it. Its lore additions wait for
-the author's approval.
+(structure, rules, technology, production, the author's decisions), with the story bible, the 27
+mission sheets, sample scripts and the research record beside it. Its fourteen decisions were
+answered and its lore additions approved on 2026-12-09 (cards); the lines are in the lore.
 Model: Opus 5.5 max for the campaign design, high per level.
 
 ### 32. 2 v 2 and four-player maps, allied Mechs
@@ -346,7 +346,7 @@ Model: Opus 5.5 xhigh (AI teams, map generation for four).
 **The author's word (2026-12-08): built before the campaign (31), which uses it from its third
 act.** The campaign asks whether this delivers general alliances (three-sided and four-way fields)
 or fixed pairs only, and needs base positions as a generator input (campaign design, R10, R17 and
-open decision 7).
+decision 7). **Decided 2026-12-09 (card): general alliances**, teams as a per-side setting, so three-sided and four-way fields work as well as 2 v 2.
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."

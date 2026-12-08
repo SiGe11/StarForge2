@@ -1,6 +1,6 @@
 # KEEP THE NINTH: sample scripts
 
-> **Status: proposal, 2026-12-08.** Samples to set the voice, not final text; nothing here is in the game or canon until the author approves it.
+> **Status: samples, 2026-12-08.** They set the voice and are not final text; nothing here is in the game. The story they follow, its names and its lore additions were approved by the author on 2026-12-09 (design file, section 12). The writer's own small inventions (section 14) were not put to him: they stay samples until the text is written.
 > Plot, names and speakers follow [campaign-story.md](campaign-story.md). Stage directions in italics; `{slots}` are filled by the game.
 > Wording drafted by an Opus writer from the story bible's brief and accepted by the main session with corrections of fact after an independent review: the seals in the choice and in one Annals entry; the order of the last days; the hours of the Kindling; the reason for the nine nights; no pronoun for the Commander; one core line cut; the unseen swearing; names moved off the game's random pools and houses made a slot. What the writer invented is listed in section 14 for the author to approve or strike.
 

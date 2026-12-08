@@ -232,7 +232,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 - **Not a skirmish because** it is a known shape played straight once, late, as the examination of every lesson since mission 1. It is the only pure wave defence in the campaign.
 - **Fail.** The awning taken; or Foundry lost.
 - **Optional.** Let the lost patrol of the seventh watch pass unharmed.
-- **Music.** "The Ninth Watch", the slow march (an asset to find or commission; design, section 9).
+- **Music.** "The Ninth Watch", the slow march, instrumental, its refrain shown as text (a licence-checked piece to find; design, section 9 and decision 8).
 - **Needs.** R2, R14, R17 (the awning as a held point), R19 (a wave director that still orders through the public commands), R26.
 
 ### 20. The Head of the Seam
@@ -296,7 +296,7 @@ Two stories told at the wall. They are tales, framed as tales, and prove nothing
 - **Play.** The player is given the foul means outright: the tale's commander had more ore and faster works than any honest officer. The opposing camp falls in minutes. Then the beasts of the fallow land come, the soldiers begin to run, and the real objective appears: bring off the squads that will still answer, to the lift, before none will. The Diggers flee on their own, as they always have. The field cannot be kept.
 - **Not a skirmish because** it is the one mission where winning is the trap, and it turns the game's own cheat into the story the lore says it is.
 - **Fail.** No squad reaches the lift.
-- **Needs.** R1, R24 (the Reckoning's rules as a mission's own, behind the campaign's cheat gate: the cheat key itself stays dead. The author's rule is that the cheat does not work in a campaign; whether a tale may borrow its rules is open decision 13).
+- **Needs.** R1, R24 (the Reckoning's rules as a mission's own, behind the campaign's cheat gate: the cheat key itself stays dead. The author's rule is that the cheat does not work in a campaign; the author allows a tale to borrow its rules, decision 13).
 
 ## Spares (designed in outline, not counted in the 27)
 

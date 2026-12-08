@@ -1,6 +1,6 @@
 # KEEP THE NINTH: single-player campaign design
 
-> **Status: proposal, 2026-12-08. Design only; nothing here is built.** Backlog item 31 (with 28, 29, 30; depends on 9 and 32). The story is in [campaign-story.md](campaign-story.md), the 27 mission sheets in [campaign-missions.md](campaign-missions.md), sample text in [campaign-scripts.md](campaign-scripts.md), the research record in [campaign-research.md](campaign-research.md). The lore ([starforge-lore.md](../lore/starforge-lore.md)) is canon and is not changed by this proposal: what the story would add is listed in the story file, section 9, for the author's approval.
+> **Status: design, decided by the author 2026-12-09 (written 2026-12-08). Design only; nothing here is built.** Backlog item 31 (with 28, 29, 30; depends on 9 and 32). The story is in [campaign-story.md](campaign-story.md), the 27 mission sheets in [campaign-missions.md](campaign-missions.md), sample text in [campaign-scripts.md](campaign-scripts.md), the research record in [campaign-research.md](campaign-research.md). The lore ([starforge-lore.md](../lore/starforge-lore.md)) is canon. What the story adds to it is listed in the story file, section 9: the author approved it on 2026-12-09 and its lines were written into the lore the same day.
 >
 > Facts about the code are from a read-only survey on 2026-12-08. Line numbers drift: check them before building on them.
 
@@ -25,7 +25,7 @@
 
 - Persistence is modest and capped (section 6). No currency, no armoury tree.
 - Missions run 12 to 22 minutes; three set pieces run 25 to 30.
-- Nobody from the novella appears except the Mother in the hills. Some of its shapes recur (open decision 11).
+- Nobody from the novella appears except the Mother in the hills. Some of its shapes recur, as the Host's customs seen in a second company (decision 11).
 - The knight's order is fixed by the story (the Iron Lantern), though Mech mode lets a player choose one.
 - No mid-match save is assumed. Long missions restart from a phase.
 - The campaign keeps its own save and its own Annalists' file, apart from skirmish and from a Season.
@@ -255,7 +255,7 @@ Everything from outside goes through the repository's licence rules (checked, fe
 | Need | Source | Note |
 |---|---|---|
 | Nine portraits, five intro plates, five act plates, the camp plate, the seam chart | Generated from prompts written to the lore's art rules | Recorded as the existing plates are. |
-| "The Ninth Watch", the slow march, for mission 19 and the epilogue | A CC0 or CC-BY piece that fits, or a commission | The lore gives its refrain; a sung version needs a singer or stays instrumental. Open decision 8. |
+| "The Ninth Watch", the slow march, for mission 19 and the epilogue | A CC0 or CC-BY instrumental piece that fits | The lore gives its refrain; it stays instrumental, the refrain shown as text (decision 8). |
 | Act music | Backlog 36, 37 | |
 | A figure in shirt-sleeves: the replacements of walk 1, everyone in walk 2, burial parties | One low figure with tints, from the Blender pipeline or a CC0/CC-BY base | Walk 2 is dark by rule and walk 1 is at dusk, which keeps it cheap; it is still a new model. |
 | Animations the rig lacks: stepping back into the iron, kneeling at the wall, digging, four carrying, a lamp given | Made, or CC0/CC-BY clips retargeted | Each outside clip goes through the licence rules. The flint is struck with the Mother's back to the camera. |
@@ -269,7 +269,7 @@ Everything from outside goes through the repository's licence rules (checked, fe
 
 | Phase | What | Depends on | Model · effort |
 |---|---|---|---|
-| 0 | The author's word on the lore additions and the open decisions | | |
+| 0 | The author's word on the lore additions and the decisions of section 12 (given 2026-12-09) | | |
 | 1 | Foundations: `MatchRules`, the director, objectives HUD, dialogue strip, the text table, `CampaignData`, the cheat gate, the trial harness (R1-R4, R6-R8) | none | Opus 5.5 · xhigh (touches World, Game, AI, UI) |
 | 2 | **The slice:** T and missions 1-4, walk 1, the camp and the chart in first form | 1; backlog 28, 29, 30 | Opus 5.5 · high per level |
 | | *Gate: the author plays the slice. Go on, change course, or stop.* | | |
@@ -299,30 +299,33 @@ Everything from outside goes through the repository's licence rules (checked, fe
 | Game updates under a half-played campaign | A save from an older build | A format version in the save (8.2). |
 | No mid-match save | A thirty-minute mission lost at minute 28 | Phase restarts (R14). A real save is a separate, larger feature. |
 | Four finales, sixteen set-ups | Test cost | One rule (story, section 6) generates the sixteen; `Winnable` runs each. |
-| The lore additions | The largest are a narrowing of the Gantry Right and a swearing outside the hold | Listed for approval; the story has fall-backs (section 12, decision 1). |
+| The lore additions | The largest are a narrowing of the Gantry Right and a swearing outside the hold | Approved by the author and written into the lore, 2026-12-09 (section 12, decision 1). |
 | Text volume with no localisation | Hard to edit, impossible to translate | One keyed table from the first line (8.6). |
 
-## 12. Open decisions for the author
+## 12. Decisions the author made (cards, 2026-12-09)
 
-1. **The lore additions** (story, section 9). Those that carry weight, each with its fall-back if refused:
-   - *Nine nights before a core changes hands.* The reason for the whole second half. If refused, the wait has to come from the wings' rival claims alone, and the order's patience becomes hard to explain.
-   - *No gantry answered and no lance granted while a host holds a core that is not its knight's.* If refused, Act IV needs another reason for the missing Mech (the wing forbids a gantry while counsel is taken: weaker, but no change to the Gantry Right).
-   - *The same knight for a season.* If refused, the company's knight is a different man each field and the story's knight is only the one who answers mission 13's gantry; the fall weighs much less.
-   - *An irregular swearing in the field* (21D). If refused, 21D becomes "a Knight-Errant answers the last cradle and takes up the core", which is lawful and less the company's own.
-   - *Bringing in the gone-quiet* (16). If refused, mission 16 keeps only the petition to leave it lying.
-2. **The title.** *Keep the Ninth* is a working title.
-3. **The knight's order.** Fixed (the Iron Lantern: its teaching is the campaign's motto), or chosen by the player at mission 4 as Mech mode allows, at the cost of eight sets of Gervase's order-coloured lines and a motto that no longer belongs to the story.
-4. **The names** of section 4 of the story file.
-5. **A mid-match save** as its own backlog item, or phase restarts for good.
+All fourteen were put to the author as cards; none is open.
+
+1. **The lore additions** (story, section 9): **all approved**, and written into the lore on 2026-12-09.
+   - *Nine nights before a core changes hands:* approved.
+   - *No gantry answered and no lance granted while a host holds a core that is not its knight's:* approved (the Gantry Right carries the exception).
+   - *The same knight for a season:* approved.
+   - *An irregular swearing in the field* (21D): approved; the orders neither confirm nor deny that it holds.
+   - *Bringing in the gone-quiet* (16): approved, so mission 16 keeps both the petition and the squads that fetch their own.
+   - *The smaller ones* (a core held in trust by a host, a core put in the ground, a crew naming its Mauler, an Annalist with a field officer's staff, the head of a seam): approved as a batch.
+2. **The title** is *Keep the Ninth*.
+3. **The knight's order is fixed:** the Order of the Iron Lantern. The player does not choose it at mission 4.
+4. **The names** of section 4 of the story file stand.
+5. **No mid-match save.** The four long missions keep their phase restarts; no backlog item for saving a running match.
 6. **Difficulty:** three settings named Story, Standard and Hard, Standard the default.
-7. **What the two prerequisites deliver.** Backlog 32: general alliances (three-sided and four-way fields) or fixed pairs only? Missions 17 and 20 have fall-backs either way. Backlog 9: the Mech steered by the player only in its own mode, or also inside an ordinary field with a staff beside him? Missions 5, 13 and 21D need the second.
-8. **"The Ninth Watch"**: find, commission, or leave instrumental.
-9. **Mech mode's crew.** Backlog 9 notes "how many men crew it" as a lore change. The campaign assumes one knight a Mech, as the lore has it.
-10. **The spares** (The other side of the file; Twins): build later, or drop.
-11. **The novella's echoes.** None of its people appear, but several of its shapes do: a caped first who will not run, a Clearance marksman as guide, eight replacements of thirty, two people and a spade on the Night of the Quenching, a lampwarden whose certainty wears, the mender's awning as the last picture. Keep them as the Host's customs seen in a second company, or move the campaign away from them.
-12. **Backlog numbering:** item 31 said 26 levels with three exclusive; it now says 27 with four.
-13. **The Reckoning as a tale.** The author's rule is that the cheat does not work in a campaign. The second tale borrows the cheat's rules (the riches, the beasts, the running) as its own mission rules, with the key itself dead. Allowed, or should the tale be built without them?
-14. **Who gives a cape when there is no knight.** The design follows the lore strictly: nobody, from mission 14. The alternative is that the pair's knight, or later the fourth wing's, swears them.
+7. **What the two prerequisites deliver.** Backlog 32 delivers **general alliances** (teams as a per-side setting: three-sided and four-way fields as well as 2 v 2), so missions 17 and 20 play as written. Backlog 9 lets the player steer the Mech **also inside an ordinary field**, with a staff beside him, so the saddle passages of missions 5, 13 and 21D play as written.
+8. **"The Ninth Watch"** stays instrumental: a licence-checked piece, the lore's refrain shown as text, no sung recording.
+9. **Mech mode's crew:** one knight to one Mech and core, as the lore has it.
+10. **The spares** (The other side of the file; Twins) stay in the mission file as spares: replacements if one of the 27 fails its playtest, not scheduled.
+11. **The novella's echoes are kept**, as the Host's customs seen in a second company.
+12. **Backlog numbering:** item 31 says 27 levels with four exclusive (the author's first message).
+13. **The Reckoning as a tale** may borrow the cheat's rules as its own mission rules; the key itself stays dead everywhere in the campaign.
+14. **No capes without a knight:** nobody gives one from mission 14, as the lore has it.
 
 ## 13. Standing rules this design keeps
 

@@ -1,6 +1,6 @@
 # KEEP THE NINTH: campaign story bible
 
-> **Status: proposal, 2026-12-08.** Design only; nothing here is in the game. The author's decisions so far are listed in [campaign-design.md](campaign-design.md), section 1. Everything this file adds to the world is listed in section 9 and **is not canon until the author approves it**; nothing goes into [starforge-lore.md](../lore/starforge-lore.md) before that. Names of people are provisional and must be checked against the game's name pools (birth-stars, knights' names) before use.
+> **Status: design, decided by the author 2026-12-09 (written 2026-12-08).** Design only; nothing here is in the game. The author's decisions are listed in [campaign-design.md](campaign-design.md), sections 1 and 12. What this file adds to the world is listed in section 9: **the author approved it on 2026-12-09**, and items 2 to 9 were written into [starforge-lore.md](../lore/starforge-lore.md) the same day. The names of people are approved; they were checked against the game's name pools (birth-stars, knights' names) on 2026-12-08 and should be checked again before use, since the pools grow.
 >
 > Companion files: [campaign-design.md](campaign-design.md) (structure, mechanics, technology, production), [campaign-missions.md](campaign-missions.md) (the 27 mission sheets), [campaign-scripts.md](campaign-scripts.md) (sample briefings, scenes and letters), [campaign-research.md](campaign-research.md) (what the research said).
 
@@ -58,7 +58,7 @@ All of one company, apart from the two knights, the rival and the Mother. In the
 | **Factor Pim, of the guild** | Sells field-hospital pitches and printworks credit to every wing and says so. The guild's neutrality with a price list; the campaign's one dry comic voice. |
 | **The Mother in the hills** | Canon (the novella): strikes the Kindling's flame at the last twin house for every wing, and answers no question about the war. One scene. |
 
-No person of the novella appears except the Mother. Its valley is elsewhere on Vesper. Some of its shapes do recur here, because they are the Host's own customs (a caped first who will not run, a Clearance marksman, a lift that brings eight of thirty, the mender's awning as the last picture, two people and a spade on the Night of the Quenching): whether to keep those echoes or move away from them is open decision 11 in the design file.
+No person of the novella appears except the Mother. Its valley is elsewhere on Vesper. Some of its shapes do recur here, because they are the Host's own customs (a caped first who will not run, a Clearance marksman, a lift that brings eight of thirty, the mender's awning as the last picture, two people and a spade on the Night of the Quenching): the author keeps those echoes (decision 11 in the design file).
 
 **Houses and names.** A house serves one wing (lore section 3), and the player picks the wing, so no house name is fixed: the company's people take a house of the player's wing and the rival one of her own, drawn from the game's lists (`AIMemory.HousesOf`), shown here as `{house}`. Given names are chosen outside the game's random pools (soldiers, officers, knights) and birth-stars inside its list, so nobody the game draws shares a name with the cast.
 
@@ -194,7 +194,7 @@ Mech mode (backlog 9) is built before the campaign: the player controls the Mech
 | Mission 13, the last phase | Gervase | As he stands | The ford. The fall is played, not watched: hold until the company is across. The scene ends when the last squad is over, whatever is left of the frame. |
 | Ending 21D, the second phase | Kell | No fitting: the frame as it fell, with the company's gifts still on it. The player chooses what the cradle mends first in the time there is | The frame the player lost at the ford, stood up again by the company's hands. |
 
-- **The order is fixed by the story** (the Iron Lantern), although Mech mode lets a player choose one. Open decision 3 in the design file gives the alternative.
+- **The order is fixed by the story** (the Iron Lantern), although Mech mode lets a player choose one (the author's decision 3 in the design file).
 - **The quiet quoted lines are shown from the saddle exactly as they are shown to a Commander**, no more often and with no other marking. A player in the saddle must be left where the lore leaves everyone: with a knight who says "we" and changes the subject.
 - From mission 14 to mission 20 there is no saddle to sit in. That absence is Act IV.
 - Mech mode as the backlog scopes it is a separate mode. The campaign needs one thing from it beyond that: the Mech steered by the player inside an ordinary field, with a staff running the company beside him (design, R5 and R25).
@@ -222,14 +222,14 @@ The closing shot at the mender's awning is a camera scene, not a fifth walk.
 - **No voice acting** in the first version. Every line is written to be speakable later.
 - **Tone**: the novella's. A terrible war between people who sang the same vespers. No glory, no speeches, the dead by name.
 
-## 9. What this would add to the world (needs the author's approval)
+## 9. What this adds to the world (approved by the author, 2026-12-09)
 
-None of this is canon yet. If approved, items 2 to 9 would each need a line in the lore; item 1 would not (one company's people). The sample scripts list their own small inventions in their section 14.
+All of it was approved on the author's cards of 2026-12-09. Items 2 to 9 are in the lore since that day (section 6: the head of a seam, the Annalist with a staff; section 7: outside the hold, the Gantry Right's exception, a season's knight, the nine nights, a core in a host's keeping, a core in the ground, brought in; section 9: Maulers). Item 1 needs no line (one company's people), and item 10 waits until the campaign is built, since those tables describe the game as it is. The sample scripts list their own small inventions in their section 14.
 
 1. The cast of section 4, and this company's season.
 2. **Nine nights before a core changes hands.** By the orders' use no core passes from one keeping to another until nine nights have been kept over its fallen knight; his serjeants ordinarily keep them aboard the High Watch. This is the reason for the nine nights, for Kell's sitting, and for the order's waiting. The lore says only that serjeants walk the field and carry the core home.
 3. **A core in a host's keeping.** When the serjeants die and the core is set down in a camp, the nights are kept there and the host holds it in trust until a carrying party comes.
-4. **No gantry answered with a knight, and no lance granted, while a host holds a core that is not its knight's.** This is what takes the Mech and the Mech-Hunter from the player in Acts IV and V. It narrows the Gantry Right ("owed one knight and one core, once, for that field"), so it needs the author's explicit word. It fits backlog 8 (the lance needs the side's own Mech Bay). A cradle may still be raised as a landing mark (21A) or to mend (21D).
+4. **No gantry answered with a knight, and no lance granted, while a host holds a core that is not its knight's.** This is what takes the Mech and the Mech-Hunter from the player in Acts IV and V. It narrows the Gantry Right ("owed one knight and one core, once, for that field"), and the author gave his explicit word for it. It fits backlog 8 (the lance needs the side's own Mech Bay). A cradle may still be raised as a landing mark (21A) or to mend (21D).
 5. **The same knight for a season.** The Gantry Right is owed field by field; here one Knight-Warden answers one company's gantries from mission 4 to mission 13, and the rival's knight likewise. The lore does not forbid it and does not say it.
 6. **An irregular swearing in the field** (ending 21D): nine nights, and a hand laid on a core outside the order's hold, in a frame the order never released. The order neither confirms nor denies that it holds. This is the largest addition.
 7. **A core put in the ground by a host** (ending 21C), and a lampwarden giving the last light over it as to "a soldier of the Host".
