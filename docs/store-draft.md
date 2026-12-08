@@ -62,6 +62,6 @@ to watch.
 ## Facts to keep true
 
 - Platforms: macOS (Apple silicon) now; Windows planned, not built.
-- Modes: single-player skirmish and AI-vs-AI observation only. No campaign, tutorial, multiplayer
-  or saves (README, "Scope, honestly").
+- Modes: single-player skirmish, a Season of nine engagements, and AI-vs-AI observation. No
+  campaign, tutorial or multiplayer yet (README, "Scope, honestly").
 - Performance claim, if any: about 42 fps on a MacBook Neo at the *High* preset (README).
