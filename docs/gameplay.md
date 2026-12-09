@@ -283,7 +283,8 @@ strike it and have all its ore back. The opponent works under the same rule.
 
 **Diggers without a Foundry** keep their load and wait until one stands again, then bring
 it in. One sent to ore with a full load goes there and waits; one on its way in when the
-last Foundry falls stops where it is rather than turning back into whatever took it. (They
+last Foundry falls stops where it is rather than turning back into whatever took it, unless it
+stands in reach of an enemy gun its side knows of: then it walks clear first. (They
 used to mine on and drop each load for the next, stripping the ore fields for nothing.)
 
 **Morale** *(new)*: a side that is losing badly may see a few of its soldiers break and
