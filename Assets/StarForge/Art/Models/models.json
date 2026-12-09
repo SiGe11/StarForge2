@@ -592,7 +592,7 @@
   "PROSPECTOR": {
     "radius": 2.07,
     "height": 1.72,
-    "triangles": 1772,
+    "triangles": 2124,
     "materials": [
       "palette",
       "ore_glow",
@@ -644,7 +644,7 @@
   "AEGIS_HULL": {
     "radius": 2.11,
     "height": 1.48,
-    "triangles": 1236,
+    "triangles": 1588,
     "materials": [
       "palette"
     ],
@@ -865,7 +865,7 @@
   "MECHHUNTER_HULL": {
     "radius": 1.66,
     "height": 3.22,
-    "triangles": 1024,
+    "triangles": 1152,
     "materials": [
       "palette"
     ],

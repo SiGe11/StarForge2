@@ -171,14 +171,14 @@ def build_prospector():
     for side in (1, -1):
         for zc in (-0.95, -0.05, 0.85):
             # cyl() grows along +x from its base: centre each wheel on x = +-0.80.
-            m.add(cyl((0.80 * side - 0.13, 0.36, zc), 0.36, 0.36, 0.26, 12, 'rubber', axis='x', bevel_w=0.03))
+            m.add(cyl((0.80 * side - 0.13, 0.36, zc), 0.36, 0.36, 0.26, 16, 'rubber', axis='x', bevel_w=0.03))
             m.add(cyl((0.93 * side - (0.03 if side < 0 else 0.0), 0.36, zc), 0.17, 0.17, 0.03, 8, 'steel', axis='x', bevel_w=0.0))
         # Mudguards over the wheels.
         m.add(frustum((0.80 * side, 0.80, -0.05), (0.17, 0.06, 1.42), top=(1.15, 0.95), shift=(0.03 * side, 0.0),
                       mat='armor_dark', bevel_w=0.03))
     m.add(frustum((0, 0.60, -0.05), (0.66, 0.18, 1.38), top=(1.0, 1.0), mat='dark', bevel_w=0.04))
     # Cab: an armoured box with a sloped glacis and a slit of glass.
-    cab = frustum((0, 1.12, 0.78), (0.70, 0.36, 0.55), top=(0.86, 0.72), shift=(0.0, -0.10), mat='armor', bevel_w=0.05)
+    cab = frustum((0, 1.12, 0.78), (0.70, 0.36, 0.55), top=(0.86, 0.72), shift=(0.0, -0.10), mat='armor', bevel_w=0.10, bevel_seg=3)
     roof = face_plate(cab, 'y', 1)
     if roof:
         inset(cab, roof, 0.08, -0.02, 'armor_lit')
@@ -196,7 +196,7 @@ def build_prospector():
         m.add(box((math.cos(a) * 0.15, 0.56 + math.sin(a) * 0.15, 1.66), (0.03, 0.03, 0.14), 'dark', bevel_w=0.0))
     m.group('')
     # The hopper: flared and armoured, ore glass down each side, the heap on top.
-    m.add(frustum((0, 1.18, -0.62), (0.74, 0.40, 0.78), top=(1.10, 1.06), mat='armor_dark', bevel_w=0.04))
+    m.add(frustum((0, 1.18, -0.62), (0.74, 0.40, 0.78), top=(1.10, 1.06), mat='armor_dark', bevel_w=0.08, bevel_seg=3))
     for side in (1, -1):
         m.add(box((0.79 * side, 1.18, -0.62), (0.035, 0.14, 0.52), 'ore_glow', bevel_w=0.0))
         m.add(box((0.80 * side, 0.95, -0.62), (0.035, 0.05, 0.70), 'team', bevel_w=0.01))
@@ -284,16 +284,16 @@ def build_aegis_hull():
     for side in (1, -1):
         for zc in (-1.15, 0.0, 1.15):
             # cyl() grows along +x from its base: centre each wheel on x = +-1.05.
-            m.add(cyl((1.05 * side - 0.17, 0.46, zc), 0.46, 0.46, 0.34, 12, 'rubber', axis='x', bevel_w=0.03))
+            m.add(cyl((1.05 * side - 0.17, 0.46, zc), 0.46, 0.46, 0.34, 16, 'rubber', axis='x', bevel_w=0.03))
             m.add(cyl((1.22 * side - (0.04 if side < 0 else 0.0), 0.46, zc), 0.22, 0.22, 0.04, 8, 'steel', axis='x', bevel_w=0.0))
         m.add(frustum((1.02 * side, 0.98, 0.0), (0.18, 0.12, 1.70), top=(1.2, 0.95), shift=(0.04 * side, 0.0),
                       mat='armor_dark', bevel_w=0.035))
-    body = frustum((0, 0.92, 0.0), (0.82, 0.42, 1.78), top=(0.92, 0.88), mat='armor', bevel_w=0.06)
+    body = frustum((0, 0.92, 0.0), (0.82, 0.42, 1.78), top=(0.92, 0.88), mat='armor', bevel_w=0.12, bevel_seg=3)
     deck = face_plate(body, 'y', 1)
     if deck:
         inset(body, deck, 0.14, -0.03, 'armor_lit')
     m.add(body)
-    m.add(frustum((0, 1.00, 1.85), (0.70, 0.30, 0.16), top=(0.85, 0.6), shift=(0.0, -0.08), mat='armor_lit', bevel_w=0.04))
+    m.add(frustum((0, 1.00, 1.85), (0.70, 0.30, 0.16), top=(0.85, 0.6), shift=(0.0, -0.08), mat='armor_lit', bevel_w=0.07, bevel_seg=3))
     for side in (1, -1):
         m.add(box((0.86 * side, 1.20, -0.4), (0.04, 0.20, 0.80), 'team', bevel_w=0.015))
         m.add(cyl((0.50 * side, 1.00, 1.98), 0.08, 0.08, 0.05, 10, 'glow_dim', axis='z', bevel_w=0.0))
@@ -424,7 +424,7 @@ def build_mechhunter_hull():
     m = Model(MESH_BASE + 18, 'MECHHUNTER_HULL')
     for side in (1, -1):
         for zc in (-0.92, 0.92):
-            m.add(cyl((0.86 * side - 0.15, 0.42, zc), 0.42, 0.42, 0.30, 12, 'rubber', axis='x', bevel_w=0.03))
+            m.add(cyl((0.86 * side - 0.15, 0.42, zc), 0.42, 0.42, 0.30, 16, 'rubber', axis='x', bevel_w=0.03))
             m.add(cyl((1.01 * side - (0.03 if side < 0 else 0.0), 0.42, zc), 0.19, 0.19, 0.03, 8, 'steel', axis='x', bevel_w=0.0))
         # Open frame rails between the wheels: you can see through it.
         m.add(box((0.62 * side, 0.70, 0.0), (0.05, 0.05, 1.20), 'steel', bevel_w=0.0))
