@@ -88,6 +88,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
+| 51 | A doctrine for each wing | Rules / AI | open (needs the author's card) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
+| 52 | The opposing staff petitions its own knight | AI / Mech | open (needs the author's card) | Opus 5.5 · xhigh · reviewer xhigh |
 
 ---
 
@@ -199,6 +201,28 @@ From notes: "Mech-Hunter: AI take account".
 Mech's AI keeps away from enemy hunters and the Commander answers them (screens its Mech,
 targets the hunters) was not found. Close the gap if there is one.
 Model: Opus 5.5 xhigh (AI invariants, MechBrain).
+
+### 52. The opposing staff petitions its own knight
+From the game audit (the follow-up to its proposal 4; the AI notes name it: "Commander use of
+it: a named follow-up, not built"); listed on the author's word, 2026-12-09.
+The player may petition his knight (Hold, Strike, Home: `GameWorld.CmdMechPetition`,
+`AI/MechBrain.Petition.cs`; `14d661c`, `708cd78`). The Commander never asks its own. New: the
+Commander petitions through the same public call the mouse uses, paid from `ActionBudget`, from
+what its side sees only, and its knight judges the ask exactly as he judges the player's (rest,
+closed ears, refusals, "his own way"): a request, never an order. When it asks is the design:
+Home when its base is attacked and he is away, Strike on the target its wave goes for, Hold on
+ground it means to keep.
+Traps: the Commander learns about the Mech only through its advice, so a petition must not
+become a channel for MechBrain's omniscience. The petition has its own stream (`petRng`), so a
+match without petitions is unchanged today; once the Commander asks, every evaluation game
+shifts: an A/B switch, and the old records stop comparing. "Say why" stays the player's (team
+0): he never hears the other staff refused.
+**Needs the author's card before a build:** whether the opponent asks at every grade or from
+Veteran up, and how often.
+Check: `PetitionTrials` with the Commander's asks added (granted and refused by the same
+numbers as the player's), `BayEdgeCases`, two Quicks per arm, then a Full as the gate.
+Model: Opus 5.5 xhigh, reviewer xhigh (`AI/Commander.cs`, `AI/MechBrain.Petition.cs`). Never
+beside another `AI/Commander.cs` or `AI/MechBrain.cs` item (8+13, 9, 11, 12, 14, 32, 51).
 
 ## Combat and the battlefield
 
@@ -407,6 +431,28 @@ Model: Opus 5.5 high (UI Toolkit HUD and menus; reviewer at default effort). Fil
 `UI/HUDController.cs`, `UI/MenuController.cs`, the USS/UXML; do not run beside 31, 35 or 45
 (shared UI files).
 
+### 51. A doctrine for each wing
+From the game audit (its proposal 5, "wing choice with a doctrine each"); listed on the
+author's word, 2026-12-09.
+The wing choice is in the game as paint only (`World/Wings.cs`, `30d3931`): Blue, Red, Green or
+Yellow change the colours and nothing else. The other half: each wing fights its own way, drawn
+from what it wants with the Starforge (the lore's four wings: the Kindlers would relight it, the
+Keepers seal it cold, the Bearers carry it whole to Matins, the Returners give it back to the
+orders). A doctrine is a trade, never plain strength: the lore keeps the wings equal, so every
+gain is paid for. It rides on the wing choice, so a match that takes no choice (evaluation,
+benchmark, trials: `Wings.TakesChoice`) stays Blue against Red with no doctrine and the
+baselines still compare. By the standing rule the opponent plays its own wing's doctrine and
+reads the player's.
+**Needs the author's card before any build:** what a doctrine may change (costs and timings, a
+unit or order of its own, the knight's temper, or only the staff's plan weights); how large it
+is; whether Skirmish offers "no doctrine"; the lore wording (a doctrine row is a lore change and
+needs his OK).
+Gate: a Full evaluation, and the league (`Tools/league.py`, taught the wing pairings) showing no wing ahead of the others
+beyond the runs' spread.
+Model: Fable or Opus max for the design card, Opus 5.5 xhigh for the build, reviewer xhigh
+(balance, `AI/Commander.cs`, `AI/StrategySelector.cs`). Before 32 (four wings on one field) or
+with it; never beside another `AI/Commander.cs` item.
+
 ## Bugs, performance, platform, maintenance
 
 ### 38. WASD panning sometimes stops (windowed)
@@ -587,3 +633,7 @@ feasibility note until 32 is done).
 - **46 Marketing plan:** after 45.
 
 **Still needs the author's card:** none of the audited items.
+
+**Added after the audit (2026-12-09):** 51 and 52 each need the author's card before a build
+(their open questions are in the items). Both are `AI/Commander.cs` items, so the "Never in
+parallel" rule above holds for them too; 51 comes before 32 or with it.

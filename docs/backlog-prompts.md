@@ -57,6 +57,8 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 | 45 | Product footing + marketing plan (46) | Opus 5.5 · high | yes | release build |
 | 48 | Tooltips and learn-to-play hints | Opus 5.5 · high | yes | none |
 | 49 | Editor queue priority line | Opus 5.5 · high | no (selftest) | none |
+| 51a / 51b | Wing doctrines: design card / build | Fable or Opus max / Opus 5.5 · xhigh | no / yes | 51b: Full eval, league |
+| 52 | The opposing staff petitions its knight | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
 
 ---
 
@@ -214,6 +216,19 @@ No own session: in the [morale round (7)](#7-morale-round-scorcher-fuel-bursts-7
 
 ### 13. Mech and opponent weigh enemy Mech-Hunters
 No own session: with [8](#8-mech-hunters-programme-needs-a-mech-bay-and-an-armory-8-mech-and-opponent-weigh-enemy-hunters-13).
+
+### 52. The opposing staff petitions its own knight
+Opus 5.5 · xhigh, reviewer xhigh. Never beside another `AI/Commander.cs` or `AI/MechBrain.cs` item (8, 9b, 7's round, 14, 31a, 32b, 51b).
+```text
+Backlog item 52 in /Users/sige/starforge: the opponent's Commander petitions its own knight (Hold, Strike, Home), as the player can. Read CLAUDE.md, docs/backlog.md (item 52 whole, its index row, "How to use", the "Added after the audit" lines), docs/mechs.md (the petition) and the area notes for AI (the petition and "say why" paragraphs, the Commander's invariants) and World/Mech.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 52 Commander petitions: Opus xhigh, AI/Commander.cs + MechBrain.Petition.cs + PetitionTrials, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: put the item's open question to the author on an AskUserQuestion card (at which grades the opponent asks, and how often), write his answer into the item, then set 52's index status to in progress (<this session's title>, <date>).
+Build: the Commander asks through GameWorld.CmdMechPetition, the call the mouse uses, paid from ActionBudget and from what its side sees only; its knight judges the ask exactly as he judges the player's (a request, never an order). The Commander learns about the Mech only through its advice: no petition may read MechBrain's state. An A/B switch (cleared at play stop and per evaluation game); "say why" stays team 0's.
+Checks: PetitionTrials.Run/Report with the Commander's asks added (granted and refused by the player's numbers, 0 failed), BayEdgeCases.Run, two Quick evaluations per arm of the switch, then a Full as the gate (heavy run: on the orchestrator's GO, or while the author is away); reviewer at effort xhigh. Old evaluation records stop comparing once it asks: say so in docs/measurements.md.
+Work by the project's rules (lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 52 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 52: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 52: <why>"); if none is running, give the author that line in your closing message.
+```
 
 ## Combat and the battlefield
 
@@ -518,6 +533,30 @@ Checks: Editor/UXTrials.cs and MenuTrials.cs still passing, a new trial (a hint 
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 48 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 48: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 48: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 51a. A doctrine for each wing: design card
+Fable or Opus max. No Editor, no code.
+```text
+Backlog item 51 in /Users/sige/starforge, design stage only: a doctrine for each of the four wings (today the wing choice is paint only). Read CLAUDE.md, docs/backlog.md (item 51 whole, its index row, "How to use", the "Added after the audit" lines, item 32), docs/lore/starforge-lore.md (the four wings and section 13), docs/gameplay.md, docs/ai.md and the area notes for AI and World.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 51 Wing doctrines design: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+First step: set 51's index status to in progress (<this session's title>, <date>).
+Write no code. Use the scout agent for what a doctrine would touch (World/Wings.cs, TacticalRules, the unit defs, StrategySelector's plan weights, the knight's temper, the Season's wing across). Draft two or three doctrine sets, each a trade and never plain strength (the lore keeps the wings equal), each drawn from what the wing wants with the Starforge, and put the item's open choices to the author on AskUserQuestion cards: what a doctrine may change, how large it is, whether Skirmish offers "no doctrine", and the lore wording (a lore change needs his OK; propose the rows, do not write them into the lore unasked). Write his answers into the item and a short design under docs/ (the rules, what the opponent does with its own doctrine and against the player's, the checks, the balance gate).
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
+End by sending the orchestrator/PM "DONE 51 design: <shas>; check: design read against the lore and docs/ai.md; open: <cards unanswered or none>" (or "BLOCKED 51: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 51b. A doctrine for each wing: build
+Opus 5.5 · xhigh, reviewer xhigh. After 51a's cards. Never beside another `AI/Commander.cs` item (2, 3, 4, 8, 23b, 31a, 32b, 52) or a roster item.
+```text
+Backlog item 51 in /Users/sige/starforge, build stage: a doctrine for each wing. Read CLAUDE.md, docs/backlog.md (item 51 whole with the author's answers, its index row, "How to use"), the design the 51a session wrote, docs/lore/starforge-lore.md (the four wings) and the area notes for AI, World and Editor.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 51 Wing doctrines build: Opus xhigh, World rules + AI/Commander.cs + StrategySelector + menu, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: confirm 51's index status reads in progress and add this session's title.
+Build to the design. A doctrine rides on the wing choice: a match that takes no choice (evaluation, benchmark, trials: Wings.TakesChoice) stays Blue against Red with no doctrine, so the baselines still compare. The opponent plays its own wing's doctrine and reads the player's, by the AI invariants (only what its side sees). The setup screen names each doctrine in the lore's words; the lore rows only as the author approved them.
+Checks: a new trial for each doctrine's rule (the numbers the design names), Editor/MenuTrials.cs for the setup screen, python3 Tools/league.py taught the wing pairings, the four wings against each other (no wing ahead beyond the runs' spread), a Quick evaluation with the default wings (unchanged from before), then a Full as the gate (heavy run: on the orchestrator's GO, or while the author is away); reviewer at effort xhigh.
+Work by the project's rules (lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 51 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 51: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 51: <why>"); if none is running, give the author that line in your closing message.
 ```
 
 ## Bugs, performance, platform, maintenance
