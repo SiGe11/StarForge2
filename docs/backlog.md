@@ -36,28 +36,28 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | # | Feature | Area | Status | Model · effort · ultracode |
 |---|---|---|---|---|
 | 1 | Drones (three kinds) | Units | done (already in the game, per the author 2026-12-08) | Opus 5.5 · high · no |
-| 2 | Heavy bomber | Units | open | Opus 5.5 · high · no |
+| 2 | Heavy bomber | Units | open | Opus 5.5 · xhigh · no |
 | 3 | Light tank | Units | open | Opus 5.5 · high · no |
-| 4 | Engineer: repairs vehicles and structures | Units | open | Opus 5.5 · high · no |
-| 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.5 · xhigh · no |
+| 4 | Engineer: repairs vehicles and structures | Units | open | Opus 5.5 · xhigh · no |
+| 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.5 · xhigh (after a Fable max design) · no |
 | 6 | Hover units cross deep water | Units / World | open | Opus 5.5 · xhigh · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.5 · high · no |
-| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory | Units | open | Sonnet 5.5 · medium · no |
-| 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.5 · max (design), high (build) · no |
+| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory | Units | open | Sonnet 5.5 · high · no |
+| 9 | Mech mode: fit your own Mech | Modes | open | Fable max (design), Opus 5.5 xhigh (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.5 · high · no |
-| 11 | Matches without Mechs | Mech | open | Opus 5.5 · high · no |
-| 12 | Deserters answer the Mech | Mech | open | Opus 5.5 · high · no |
+| 11 | Matches without Mechs | Mech | open | Opus 5.5 · xhigh · no |
+| 12 | Deserters answer the Mech | Mech | open | Opus 5.5 · high · reviewer xhigh |
 | 13 | Mech and opponent weigh enemy Mech-Hunters | AI | open (check first) | Opus 5.5 · xhigh · no |
-| 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.5 · xhigh · no |
+| 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.5 · high · no |
 | 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.5 · high · no |
-| 16 | Missed rounds mark the ground | Look | open (check first) | Sonnet 5.5 · high · no |
-| 17 | Better air dogfights | Combat | open | Opus 5.5 · high · no |
+| 16 | Missed rounds mark the ground | Look | open (check first) | Sonnet 5.5 · medium · no |
+| 17 | Better air dogfights | Combat | open | Opus 5.5 · high · reviewer xhigh |
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
 | 19 | Burning buildings look better | Look | open | Opus 5.5 · high · no |
 | 20 | Explosion debris falls with weight | Look | open | Sonnet 5.5 · high · no |
 | 21 | Field hospital does not block paths | World | open | Opus 5.5 · high · no |
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.5 · high · no |
-| 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh · no |
+| 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh (after a Fable max layout design) · no |
 | 24 | More natural cover and ruins on the map | Map | open | Opus 5.5 · xhigh · no |
 | 25 | Better death animations | Look | open | Opus 5.5 · high · no |
 | 26 | Layered soldier animation (aim over legs) | Look | open | Opus 5.5 · high · no |
@@ -65,22 +65,22 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 28 | Third-person cinematic view (beta) | Modes | open | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | open | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | open | Opus 5.5 · high · no |
-| 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), high (levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open | Opus 5.5 · xhigh · no |
-| 33 | Multiplayer (several modes) | Modes | open | Opus 5.5 · max (design), xhigh (build) · no |
-| 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh · no |
+| 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open | Opus 5.5 · xhigh (scout sweep first, max design) · no |
+| 33 | Multiplayer (several modes) | Modes | open | Fable max, feasibility study only · no |
+| 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Sonnet 5.5 · high · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.5 · medium · no |
-| 37 | Own music: LilyPond score, MuseScore 4 render | Audio | open (experiment) | Opus 5.5 · high · no |
-| 38 | WASD panning sometimes stops (windowed) | Bug | open | Opus 5.5 · high · no |
+| 37 | Own music: LilyPond score, MuseScore 4 render | Audio | open (experiment) | Opus 5.5 · medium · no |
+| 38 | WASD panning sometimes stops (windowed) | Bug | open | Opus 5.5 · medium · no |
 | 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.5 · xhigh · no |
-| 40 | Windows build | Platform | open | Opus 5.5 · high · no |
-| 41 | Engine and tool upgrades | Maintenance | open | Sonnet 5.5 · high · no |
-| 42 | Full project audit | Audit | open | Opus 5.5 · xhigh · **yes** |
-| 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Opus 5.5 · high · **yes** |
-| 44 | GDPR and EU cookie law check | Compliance | open | Opus 5.5 · high · no |
+| 40 | Windows build | Platform | open | Sonnet 5.5 · high (cross-build), Opus 5.5 · high (fixes) · no |
+| 41 | Engine and tool upgrades | Maintenance | open | Sonnet 5.5 · medium · no |
+| 42 | Full project audit | Audit | open | Opus 5.5 · high · no (delta only) |
+| 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.5 · medium reads, Opus 5.5 · high synthesis · **yes** |
+| 44 | GDPR and EU cookie law check | Compliance | open | Sonnet 5.5 · high · no |
 | 45 | A normal game, not an experiment | Release | open | Opus 5.5 · high · no |
-| 46 | Guerrilla marketing plan | Release | open | Opus 5.5 · high · no |
+| 46 | Guerrilla marketing plan | Release | open | Opus 5.5 · medium · no |
 | 47 | Project-manager session and backlog workflow | Process | open | Opus 5.5 · high · no |
 
 ---
@@ -103,7 +103,7 @@ From notes: "plane, heavy bomber: cannot hover, has to keep flying".
 A slow, tough plane that flies bombing runs over ground targets and never hovers (like the
 Swift's firing runs: in, over, out and round). Strong against structures and massed units,
 helpless against interceptors and flak. Needs an Airfield (maybe a later tech step).
-Model: Opus 5.5 high (flight rules exist for the Swift; AI must build and answer it).
+Model: Opus 5.5 xhigh (audit 2026-12-09: bombs burst on the ground (friendly-fire rules), Commander must build and answer it, needs a Full eval; reviewer xhigh).
 
 ### 3. Light tank
 From notes: "light tank".
@@ -117,20 +117,20 @@ From notes: "Engineer that repairs tanks and buildings"; "engineering team".
 An infantry or light-vehicle unit that mends damaged vehicles and structures (and perhaps the
 Mech in the field, slower than its bay). Decide: does it take orders (the Diggers do not; the
 guild lore may say who repairs). Prerequisite for 5.
-Model: Opus 5.5 high.
+Model: Opus 5.5 xhigh, design card first (audit 2026-12-09: new repair behaviour plus the guild question of who takes orders; 5 builds on it).
 
 ### 5. Field works: bridges, ramps, cover, trenches
 From notes: "Engineering team. Build bridges, ramps, covers etc. Dig trenches".
 The engineers of 4 change the ground: a bridge over deep water, a ramp up a terrace, sandbag
 cover, trenches soldiers fight from. Each changes the NavMesh, sight and the cover rules.
 Depends on 4. Area notes: World (navigation: never read "no path" as arrival), MapGen.
-Model: Opus 5.5 xhigh: NavMesh rebuilds and cover rules break silently.
+Model: Fable max for the design, then Opus 5.5 xhigh per work type (audit 2026-12-09: four features in one (bridge, ramp, sandbag, trench) over NavMesh, SightMap and cover; split after the design).
 
 ### 6. Hover units cross deep water
 From notes: "hover stuff can go over water".
 Today the Skimmer and the Wraith-legged Mech skim only shallows; deep water stops everyone.
 Let hovering machines cross deep water (a NavMesh agent type or area for them).
-Model: Opus 5.5 xhigh (NavMesh areas, every hover pathing case).
+Model: Opus 5.5 xhigh, design card first (audit 2026-12-09: deep water is not walkable today; opens base-safety and NavIslands cases).
 
 ### 7. A Scorcher's fuel can burst when hit
 From notes: "Scorchers blow up sometimes if hit".
@@ -146,7 +146,7 @@ it needs **both** the side's own Mech Bay and an Armory (the order licenses the 
 what happens to the programme when the bay falls (the bay is never rebuilt): the safe default is
 that research already done stays. Update the field manual, the AI's tech wants,
 the unit asset and the README.
-Model: Sonnet 5.5 medium (a data rule and its mentions).
+Model: Sonnet 5.5 high (audit 2026-12-09: a fallen bay changes the AI's answer to Ironclads: one evaluation).
 
 ## Mech
 
@@ -161,7 +161,7 @@ utility within the 100-point budget, the battlefield hidden behind it.
 parts at the drop against what the enemy fields; the lore has one knight a Mech, so "how many
 men crew it" is a lore change (needs the author's OK). Still to design: what the Mech mode is
 (who you play against, whether you command the Mech in it, how a match is won).
-Model: Opus 5.5 max for the mode's design, high for the build (UI plus MechDesign; balance check
+Model: Fable max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
 with the Mech duels).
 
 **The author's word (2026-12-08): built before the campaign (31); the player controls the Mech and
@@ -179,13 +179,13 @@ Model: Opus 5.5 high.
 From notes: "Mech switch-off".
 A setting on Operation setup (and for Observe) that plays a match with no Mech Bay and no Mech.
 The AI's bay, upgrade and "their Mech" logic must stand down cleanly.
-Model: Opus 5.5 high (AI paths that assume a bay).
+Model: Opus 5.5 xhigh, built as a MatchRules switch (audit 2026-12-09: no switch exists, 14 files reference MechBay; fold into campaign phase 1 (MatchRules)).
 
 ### 12. Deserters answer the Mech
 From notes: "Mech destroys deserters as a low-priority task. They fight or run again."
 The verdict and the hunt exist; today the deserters never fire on the Mech. Let them answer:
 some fight back, some break and run again (a new spot, out of its reach).
-Model: Opus 5.5 high.
+Model: Opus 5.5 high, reviewer xhigh (audit 2026-12-09: touches GameWorld.Morale.cs and MechBrain.Night).
 
 ### 13. Mech and opponent weigh enemy Mech-Hunters
 From notes: "Mech-Hunter: AI take account".
@@ -203,7 +203,7 @@ Already there: firing for a few seconds at where a lost enemy was last seen. New
 into a smoke screen enemies are known to be behind; (b) the Mech's sensors see through smoke;
 (c) less smoke overall (the View notes say cut what moving units give off, never what blasts
 and fires make). Sight rules: AI invariants (`Sees`/`Visible`).
-Model: Opus 5.5 xhigh (Perception and sight).
+Model: Opus 5.5 high, scope cut to part (b) (audit 2026-12-09: parts (a) blind fire into smoke and (c) less smoke exist since 2026-11-23).
 
 ### 15. Visible damage on structures, vehicles, soldiers
 From notes: "hits on buildings, tanks, infantry: visible wounds or elements".
@@ -216,13 +216,13 @@ From notes: "missing hits also mark ground".
 **Check first**: `FXDirector.Ground` already raises dust and clods for strikes; whether a missed
 rifle or machine-gun round that lands on the ground shows a puff and a mark is unverified. Add it
 where it is missing (cheap, pooled).
-Model: Sonnet 5.5 high.
+Model: Sonnet 5.5 medium, folded into 20 (audit 2026-12-09: impacts are drawn per kind; one burst capture to check missed rifle rounds).
 
 ### 17. Better air dogfights
 From notes: "cool dogfight (air)".
 Air-to-air fights that look like dogfights: turning chases, overshoots, tracers, a plane
 breaking away hurt. Swift against Kestrel and Razorwing first.
-Model: Opus 5.5 high.
+Model: Opus 5.5 high, reviewer xhigh (audit 2026-12-09: turning chases are flight rules in World; homing rounds are easy to break).
 
 ### 18. Fire starts less often, spreads the same
 **Done:** the author says the game already has this (2026-12-08).
@@ -265,7 +265,7 @@ From notes: "AI should build in good places, thought through, wall".
 A wall structure (player and AI), and an AI base layout that is planned: towers covering the
 approaches, production behind, walls across chokepoints. Note the open AI trace (Garrison and
 Workshop "no spot" at team 1's inner ring) in the AI area notes.
-Model: Opus 5.5 xhigh (Commander placement, NavMesh).
+Model: Fable/Opus max for the layout design, then Opus 5.5 xhigh (audit 2026-12-09: walls carve the NavMesh; a planned base layout is new Commander design).
 
 ### 24. More natural cover and ruins on the map
 From notes: "natural cover, ruins, not random walls".
@@ -313,14 +313,14 @@ Model: Opus 5.5 high (camera, fog and input; no AI change).
 From notes: "one cutscene where you can walk with a Trooper and drive a Mauler (TPS), or a cutscene type".
 A short playable (or scripted) scene in third person. 28 is a camera only, so walking and driving
 here need their own controls (or a scripted scene on 28's camera): settle which when it starts.
-Model: Opus 5.5 high.
+Model: Opus 5.5 high (audit 2026-12-09: folded into campaign phase 2 (puppet walk): no own session).
 
 ### 30. Tutorial as the first mission
 From notes: "tutorial is the first mission, and the game should tell you it would be good to do it".
 A guided first mission teaching the controls and the world, with a prompt on first start
 (dismissable). Hints stay brief tooltips at the control (the author's rule); the tutorial
 teaches by doing. Also the campaign's first level (31).
-Model: Opus 5.5 high.
+Model: Opus 5.5 high (audit 2026-12-09: = campaign mission T, built in campaign phase 2: no own session).
 
 ### 31. Campaign (27 levels)
 From notes: "campaign"; "20 campaign levels + tutorial (2 bonus levels) (3 levels mutually
@@ -333,7 +333,7 @@ are built first, and the walks of 28 and 29; the tutorial is 30.
 (structure, rules, technology, production, the author's decisions), with the story bible, the 27
 mission sheets, sample scripts and the research record beside it. Its fourteen decisions were
 answered and its lore additions approved on 2026-12-09 (cards); the lines are in the lore.
-Model: Opus 5.5 max for the campaign design, high per level.
+Model: Opus 5.5 max for design, xhigh for phase 1 foundations, high for levels (audit 2026-12-09: the campaign design (section 10) says so).
 
 ### 32. 2 v 2 and four-player maps, allied Mechs
 From notes: "4-player map, friendly (2v2): Mechs talk to each other, can use an ally's Mech Bay;
@@ -341,7 +341,7 @@ one notch weaker, so the player still matters"; "not only blue and red, because 
 Four sides on a bigger map, two allied pairs. Allied Mechs coordinate, may be mended at an
 ally's bay, and each is a little weaker so the player stays the deciding force. The four wing
 colours exist. Was set aside as "not to be started unasked": start only on the author's word.
-Model: Opus 5.5 xhigh (AI teams, map generation for four).
+Model: Scout sweep first, Fable/Opus max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
 
 **The author's word (2026-12-08): built before the campaign (31), which uses it from its third
 act.** The campaign asks whether this delivers general alliances (three-sided and four-way fields)
@@ -352,7 +352,7 @@ decision 7). **Decided 2026-12-09 (card): general alliances**, teams as a per-si
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
 Online play: 1 v 1, 2 v 2 (32), co-op against the AI, a Mech mode. Needs a deterministic or
 server-authoritative simulation, lobbies, and the cheat off.
-Model: Opus 5.5 max for the design (netcode choice), xhigh for the build.
+Model: Fable max: a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
 
 ### 34. Research: a research house and research points
 From notes: "research house"; "researcher that makes research points, buy from those and money";
@@ -360,7 +360,7 @@ From notes: "research house"; "researcher that makes research points, buy from t
 A research building where researchers produce research points; technology costs points plus
 ore. Settle how it sits with the Armory's upgrades (replace, extend, or a separate tree) and
 teach the AI to use it.
-Model: Opus 5.5 xhigh (economy, AI, balance).
+Model: Fable/Opus max for a design card, then Opus 5.5 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
 
 ### 35. The books readable in the game
 From notes: "the books should be readable in the game".
@@ -381,7 +381,7 @@ It is home-made music, which the project rejected before for synthesised tracks;
 here by the author's choice (2026-12-08). Licence: our own score is MIT; **the render's sounds
 must allow redistribution** (MuseScore's bundled General soundfont is the safe path; Muse Sounds
 have their own terms). Check and record in `THIRD-PARTY.md` before anything is committed.
-Model: Opus 5.5 high.
+Model: Opus 5.5 medium (audit 2026-12-09: an experiment judged by ear).
 
 ## Bugs, performance, platform, maintenance
 
@@ -389,7 +389,7 @@ Model: Opus 5.5 high.
 From notes: "WASD sometimes stops working, not full screen".
 In a window the WASD camera keys sometimes stop answering (focus or input state). Reproduce,
 find the cause, fix.
-Model: Opus 5.5 high (input focus bugs are elusive).
+Model: Opus 5.5 medium, start from a lead (audit 2026-12-09: RTSCamera.cs blocks WASD while Ctrl/Cmd/Alt reads pressed: a modifier stuck after Cmd+Tab (a guess, not reproduced)).
 
 ### 39. More fps without losing quality
 From notes: "where to gain fps without losing quality".
@@ -401,14 +401,14 @@ Model: Opus 5.5 xhigh (profiling and A/B diagnosis).
 From notes: "Windows support".
 Decided 2026-11-29: Windows ships too, Mono on both. Build, run and test a Windows player
 (needs a Windows machine to test on), fix what is Mac-only.
-Model: Opus 5.5 high.
+Model: Sonnet 5.5 high for the cross-build, Opus 5.5 high for fixes (audit 2026-12-09: two parts: build from this Mac, then test on a host).
 
 ### 41. Engine and tool upgrades
 From notes: "Blender update"; "Unity 7?".
 Finish the Unity 6000.6.12f1 follow-ups (version strings in docs and tools, baselines, a
 recompile and trial pass); evaluate Unity 7 when it is out (what breaks, what it gains); update
 Blender and re-run the headless model pipeline.
-Model: Sonnet 5.5 high (follow-ups); Opus 5.5 high for the Unity 7 evaluation.
+Model: Sonnet 5.5 medium (audit 2026-12-09: ProjectVersion is 6000.6.12f1 and the doc strings are fixed; left: baselines and a trial pass).
 
 ## Audits and research
 
@@ -417,19 +417,19 @@ From notes: "full audit 5.5".
 A full read-only audit with Opus 5.5: code, AI invariants, rules against the README, area
 notes against the code, licences, dead code. Findings become backlog items or fixes. (An
 audit ran 2026-12-08 in "Game audit and improvement proposals": start from its findings.)
-Model: Opus 5.5 xhigh, **ultracode yes** (read-only sweep, splits by area).
+Model: Opus 5.5 high, only what changed since the 2026-12-08 audit (audit 2026-12-09: redo after 41).
 
 ### 43. Study ~50 RTS reviews, audit the game against them
 From notes: "look at about 50 RTS reviews and audit".
 Read about fifty reviews of RTS games (players' and critics'), list what players praise and
 hate, and audit Quenchstone against that list. Output: a report and new backlog items.
-Model: Opus 5.5 high, **ultracode yes** (independent web reads).
+Model: Sonnet 5.5 medium for the reads, Opus 5.5 high for the synthesis (audit 2026-12-09: fifty web reads do not need Opus).
 
 ### 44. GDPR and EU cookie law check
 From notes: "check GDPR and the e-cookie law".
 Check what the game and its pages store or send (saves, AI memory of the player, any web page
 or store page) against the GDPR and the ePrivacy (cookie) rules; write what applies and fix gaps.
-Model: Opus 5.5 high.
+Model: Sonnet 5.5 high (audit 2026-12-09: small if the game sends nothing over the network (unverified)).
 
 ## Release and process
 
@@ -445,7 +445,7 @@ Model: Opus 5.5 high.
 From notes: "guerrilla marketing".
 A low-cost plan to make the game known: where to post (devlogs, communities, short clips),
 what to show, a calendar. Nothing is posted without the author's OK.
-Model: Opus 5.5 high (writing, research).
+Model: Opus 5.5 medium (audit 2026-12-09: pure writing; depends on 45).
 
 ### 47. Project-manager session and backlog workflow
 From notes: "agile-ish / WIP 2. No orchestrator. PM session: other sessions message it twice,
@@ -498,3 +498,30 @@ note meant something more.
 | Flying projectiles | Dropped by the author 2026-12-08 |
 | Readability of the battlefield | Hold-to-show tactical view (`) and far-zoom markers (2376657; docs/gameplay.md) |
 | Saves that cannot be edited by hand | Save seal on the Season, service record and AI memory (4708f64; SECURITY.md) |
+
+## Priorities, dependencies and merges (audit 2026-12-09)
+
+Result of a read-only audit of this file (model and effort changes are applied above; the full
+report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
+
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 41 finish; 47; 38; 31
+phase 1 with 11; 32 (scout sweep first); 9 (card, then build); 28 then 29/30 then the campaign slice;
+8 with 13; 25 with 26; 27; 19 with 20 and 16; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6;
+7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+
+**Dependencies:** 4 before 5; 28 before 29 before campaign walks; 31 phase 1 before 30 and the
+slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 8 before 13; 41 before 39, 42
+and every baseline; 45 before 46.
+
+**Never in parallel (same files):** two items on `AI/Commander.cs` (2, 3, 4, 8, 11, 13, 23, 34, 32);
+two roster items (2, 3, 4, 8, 10, 34: one roster session, one Build 2-4); 24 with 32; 25 with 26
+unless one session; 28 with 38; the `FXDirector` set (14c, 15, 16, 17, 19, 20) one at a time.
+A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take
+them once after all three.
+
+**Merges and drops:** 29 and 30 fold into campaign phase 2; 11 into 31 phase 1 as a `MatchRules`
+switch (still shown on the setup screen); 13 into 8; 16 into 20; 10 into 9's round; 46 into 45;
+14 is cut to part (b); 42 is a delta audit after 41; 33, 34 and 37 are parked (33 as a
+feasibility note until 32 is done).
+
+**Needs the author's design card first:** 4, 5, 6, 9, 11, 14b, 17, 22b, 23, 33, 34, 37, 40, 45, 46.
