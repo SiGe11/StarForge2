@@ -1,23 +1,24 @@
 # Wing doctrines: the design (backlog 51)
 
 *Part of the [Quenchstone](../README.md) documentation. The design stage of backlog item 51,
-written 2026-12-09. Nothing here is built. What the author has decided is marked **decided**;
-everything else is a **proposal** waiting for his cards (section 10). He was away when this was
-written, so no card was asked and the lore was not touched.*
+written 2026-12-09. Nothing here is built, and the lore is not changed yet. The author chose the
+units, the size of the trades and the lore rows on cards the same day (section 10); costs, caps
+and the other numbers are starting values for the build's trials.*
 
 **In brief.** A doctrine is three things: the wing's own company, the staff's leaning, and how
 the wing asks its knight. Each trade sits inside its own rule, and none of it exists in a match
 that takes no wing choice.
 
-| Wing | Its company (proposed) | Its staff | Its knight |
+| Wing | Its company | Its staff | Its knight |
 |---|---|---|---|
 | Kindlers | **Pathfinder**: flares that show both sides | raids and pushes, seldom walls up | strikes readily, stands slowly |
 | Keepers | **Douser**: cold smoke that blinds both sides | walls up and counter-attacks, seldom raids | stands readily, strikes slowly, judges deserters more |
 | Bearers | **Wain**: a wagon of litters that fires nothing | builds its economy, never rushes | spares the men, leaves deserters lying |
 | Returners | **Yeomen**: four capes who are the knight's, not the commander's | waits for its knight, marches with him | bears more asking, goes his own way more |
 
-Four cards wait for the author (section 10): which units, whose the Yeomen are, how large, and
-the lore rows. Sections 1-4 are what he decides on; 5 is the lore wording; 6-9 are for the build.
+The four units, the Yeomen being the knight's, the "plain" size and the lore rows are the
+author's choices (cards, 2026-12-09: section 10). Sections 1-4 are the rules, 5 is the lore
+wording, 6-9 are for the build (51b).
 
 ## 1. What a doctrine is
 
@@ -35,7 +36,7 @@ its own way, drawn from what it wants with the Starforge (lore, section 5).
 - A doctrine is a trade, never plain strength: the lore keeps the wings equal.
 - The opponent plays its own wing's doctrine and reads the player's.
 
-**Proposed rules, the same for every set of units below:**
+**The design's rules** (built on that card and on his answers in section 10):
 
 1. **Three parts.** The wing's **own company** (one unit type only that wing trains), the
    **staff's leaning** (only where the AI commands that wing) and **how the wing asks its
@@ -69,8 +70,8 @@ selector's `DoctrineVersion` and `DoctrineVariant`, and `AI/MechDoctrine.cs`). P
 
 ## 2. The four doctrines: the staff and the knight
 
-These come from what the wing wants, not from its unit, so they hold for every set in section 3.
-Numbers are the "plain" size of section 4.
+These come from what the wing wants with the Starforge. The numbers are the "plain" size the
+author chose (section 4).
 
 | Wing | Wants (lore) | The staff leans to | and from | Its habit | Its knight, as the wing asks him |
 |---|---|---|---|---|---|
@@ -96,17 +97,16 @@ Numbers are the "plain" size of section 4.
 - **Not leaned at plain size:** how he fights (`MechDoctrine`: repair, caution, duel, hunt).
   Both Mechs keep one judgement, and the opponent's Mech is never bolder than its band.
 
-## 3. The companies: three sets
+## 3. The companies
 
-Every set gives each wing one unit type. Common to all three: trained like any unit (ore,
-supply, the Garrison's `Y`), only by its wing (the card is hidden for the other three, greyed at
-the cap); the wing's own, so it takes orders (one exception, marked); infantry among them are
-infantry in every rule (squads, cover, wounds, morale, capes). Costs and caps are starting
-numbers for 51b's trials, not tuned values.
+**Decided** (cards, 2026-12-09): the Pathfinder, the Douser, the Wain and the Yeomen, the Yeomen
+being the knight's while he stands. Each company does its wing's errand in small, and each rule
+cuts both ways.
 
-### Set A, "Both ways" (proposed)
-
-Each company does the wing's errand in small, and each rule cuts both ways.
+Common to all four: trained like any unit (ore, supply, the Garrison's `Y`), only by its wing
+(the card is hidden for the other three, greyed at the cap); the wing's own, so it takes orders
+(one exception, the Yeomen); infantry among them are infantry in every rule (squads, cover,
+wounds, morale, capes). Costs and caps are starting numbers for 51b's trials, not tuned values.
 
 | Wing | Unit | Ore / supply / HP | Cap | What it is |
 |---|---|---|---|---|
@@ -147,7 +147,7 @@ Each company does the wing's errand in small, and each rule cuts both ways.
   petition moves him, and so them. *Answers:* splash and flame on a bunched escort, and the
   knight himself: where he will not go, they do not go.
 
-**What each wing gains and pays** (set A, plain size):
+**What each wing gains and pays:**
 
 | Wing | Gains | Pays |
 |---|---|---|
@@ -156,46 +156,18 @@ Each company does the wing's errand in small, and each rule cuts both ways.
 | Bearers | struck-down men back in the line; a knight who spares the men | a wagon that never fires; a knight whose gun is held more often; a staff that never rushes |
 | Returners | four capes at the knight's side; a knight who bears more asking | they are not the commander's; he goes his own way more; a staff that waits for him and is lost without him |
 
-### Set B, "One engine each"
-
-The same four errands, each put into one vehicle: one in the field a side at a time and a 75 s
-wait after it falls (the Mech-Hunter's rule, `HunterBarred`), from the Workshop, about 250 ore
-and 4 supply.
-
-| Wing | Unit | What it does |
-|---|---|---|
-| Kindlers | **Lightmast** | a lamp on a mast: whatever has a clear line to it within 40 m is seen by both sides, day and night |
-| Keepers | **Shroud** | a smoke engine: standing still it keeps a bank of smoke 30 m across round itself |
-| Bearers | **Ark** | a great wain: four litters, mends as the tent does |
-| Returners | **Cradle** | a mending cradle that follows the knight and takes no orders: out of a fight it mends him in the field (4 hull a second, up to 70%; the gantry gives 12) |
-
-### Set C, "The line"
-
-Plain fighting companies on weapons and rigs the game has: no new rule, the trade in their
-numbers, balanced as the roster is (`RosterTrials.Duels`).
-
-| Wing | Unit | What it is |
-|---|---|---|
-| Kindlers | **Pathfinder** | light foot: sees 55 m, walks 4.2 m/s, a carbine to 28 m, 45 HP; finds and raids, loses a stand-up fight |
-| Keepers | **Holdfast** | heavy foot: 120 HP, a rifle, 2.8 m/s, cannot be hurried |
-| Bearers | **Outrider** | an escort car: the Prospector's hull and cab gun without the drill |
-| Returners | **Yeoman** | as in set A but under orders always, and 25% harder within 30 m of the knight |
-
-### The sets compared
-
-| | A, Both ways | B, One engine each | C, The line |
-|---|---|---|---|
-| New rules | the flare's eye, the smoke shell, litters on wheels, the knight's escort | the same four, always on; field mending of a Mech | none (one bonus near the knight) |
-| New models | three soldier kits on rigs we have, one wagon on the Hauler's hull | four large vehicles | three soldier kits, one car |
-| AI work | instincts inside the units; the knight's AI leads the escort | keep one engine with the army; the knight's AI leads the Cradle | pick weights only |
-| Balance risk | low: every effect reaches both sides | medium: the Cradle touches the Mech's balance | lowest: duels decide |
-| What a player feels | a different tool for each wing | one emblem for each wing, and one thing to lose | a fifth rifleman: still mostly paint |
-
-A mix by wing is possible (the units do not depend on each other).
+**Offered and not chosen** (their tables are in this file's first version, e821c10). "One
+engine each": one vehicle a side at a time with a 75 s wait (the Mech-Hunter's rule), about 250
+ore: a Lightmast (a lamp both sides see by), a Shroud (a standing bank of smoke), an Ark (four
+litters), a Cradle (mends the knight in the field). "The line": plain fighting companies with no
+new rule: light Pathfinders, heavy Holdfasts, an Outrider car, and Yeomen under the commander's
+orders who fight 25% harder near the knight.
 
 ## 4. How large each trade is
 
-| | Light | **Plain (proposed)** | Heavy |
+**Decided** (card, 2026-12-09): plain. The other two sizes are kept here for scale.
+
+| | Light | **Plain (chosen)** | Heavy |
 |---|---|---|---|
 | The company | cap 2 (Wain 1, Yeomen 2) | cap 3 (Wain 2, Yeomen 4) | no cap |
 | The staff's lean | 0.10, fading with the match's taste | 0.20, standing all match | 0.35, and the plan leaned from is barred |
@@ -208,13 +180,15 @@ nudges (variety, exploration, a stale plan) run from 0.05 to 0.35; the orders' o
 petitions run from -0.12 to +0.10, on the men from -0.25 to +0.18 and on deserters from -0.32 to
 +0.70. Plain keeps every wing lean well inside the orders' range.
 
-## 5. Lore rows (proposed; not in the lore)
+## 5. Lore rows (approved as drafted; not in the lore yet)
 
 A company of its own for each wing changes the canon line "Same establishment, same equipment,
-same oath" (section 3) and the table row "identical rosters" (section 10), so it needs the
-author's OK. The rows below are drafts in the lore's voice for him to take, change or replace.
-The knight's lean needs a row too: the orders "swear to neither Khan nor Mother nor wing", so
-the lean is put on the wing's custom of asking, never on the order.
+same oath" (section 3) and the table row "identical rosters" (section 10). **Decided** (card,
+2026-12-09): the rows below are approved as drafted. They go into `docs/lore/starforge-lore.md`
+with the build (51b), in the change that adds the units, so the lore never describes a rule the
+game does not have; the author may still change words then. The knight's lean has a row too:
+the orders "swear to neither Khan nor Mother nor wing", so the lean is put on the wing's custom
+of asking, never on the order.
 
 - **Section 3, the Imperial Host** (the sentence becomes): "Same establishment, same equipment,
   same oath, sworn under the Brightest Star: 'by the hand that holds and the hand that blesses'.
@@ -248,9 +222,9 @@ the lean is put on the wing's custom of asking, never on the order.
   adds nothing where an order's lean is 0.25 or more | `AI/MechBrain.Petition.cs`, `.Friends.cs`,
   `.Night.cs`".
 
-Two points in them are lore-sensitive and are named on the card: a Wain is fought like any wagon
-although nobody aims at the wounded (the men on it are never the mark), and Yeomen wear the cape
-of the second oath from the day they are raised.
+Two points in them are lore-sensitive and were not asked by name; they stand as defaults
+(section 10): a Wain is fought like any wagon although nobody aims at the wounded (the men on it
+are never the mark), and Yeomen wear the cape of the second oath from the day they are raised.
 
 ## 6. The opponent
 
@@ -298,8 +272,7 @@ extended); each has its number.
 | 9 | The Season | `SeasonTrials`: carried veterans across two wings | the other side is never dealt a type its wing cannot train (a Trooper of that rank instead); Yeomen are carried only from the third stripe |
 | 10 | The setup page | `MenuTrials`: the wing rows | each wing shows its doctrine line; changing the wing changes it; a season keeps it |
 
-`RosterTrials.Smoke` trains every new type, and `RosterTrials.Duels` takes the Yeoman (in set C,
-all four).
+`RosterTrials.Smoke` trains every new type, and `RosterTrials.Duels` takes the Yeoman.
 
 ## 8. The balance gate
 
@@ -381,20 +354,20 @@ smaller army (timings); keying the AI's memory by wing (the lean is not learned,
 stays); a guess at the player's style from his wing; `DoctrineVariant` or `VariedDoctrine` as
 the carrier (evaluation-only, and blended into the saved weights).
 
-## 10. Cards waiting for the author
+## 10. The author's answers (cards, 2026-12-09)
 
-To be asked as cards on his return (the first option is the proposal):
+Six cards; each named its alternatives, and he took the proposal on all six.
 
-1. **Which special units?** A, Both ways (Pathfinder, Douser, Wain, Yeomen) · B, One engine each
-   (Lightmast, Shroud, Ark, Cradle) · C, The line (plain fighting companies) · or a mix by wing,
-   or other units and names.
-2. **Whose are the Yeomen while the knight stands?** The knight's (they take no orders from his
-   landing to his fall) · the commander's (set C's form: under orders, 25% harder near him) · no
-   Yeomen (the Returners' unit from set B instead).
-3. **How large is each trade?** Plain · Light · Heavy (section 4).
-4. **The lore rows of section 5?** As written · the substance, in his own words · not yet.
+| Card | His answer |
+|---|---|
+| The Kindlers' unit (Pathfinder with flares, Lightmast, a plain fast Pathfinder) | **Pathfinder**, with flares |
+| The Keepers' unit (Douser, Shroud, Holdfast) | **Douser** |
+| The Bearers' unit (Wain, Ark, Outrider) | **Wain** |
+| The Returners' unit (Yeomen the knight's, Yeomen under orders, Cradle) | **Yeomen, the knight's**: no orders from the commander from the Mech's landing to its fall |
+| How large each trade is (plain, light, heavy) | **Plain** |
+| The lore rows of section 5 (as drafted, his own words, not yet) | **Approved as drafted**; into the lore with the build |
 
-Taken as defaults until he says otherwise: the names; `Y` on the Garrison for all four; the caps
-and starting costs; a Wain is shot at like any wagon; Yeomen raised at the second stripe, in the
-cape, and carried in a Season only from the third; a carried veteran the other wing cannot train
-becomes a Trooper of that rank; 51b as one session unless the PM splits it.
+Not asked, taken as defaults, and his to change: the names; `Y` on the Garrison for all four; the
+caps and starting costs; a Wain is shot at like any wagon; Yeomen raised at the second stripe, in
+the cape, and carried in a Season only from the third; a carried veteran the other wing cannot
+train becomes a Trooper of that rank; 51b as one session unless the PM splits it.
