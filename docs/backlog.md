@@ -77,7 +77,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 38 | WASD panning sometimes stops (windowed) | Bug | open | Opus 5.5 · medium · no |
 | 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.5 · xhigh · no |
 | 40 | Windows build | Platform | open | Sonnet 5.5 · high (cross-build), Opus 5.5 · high (fixes) · no |
-| 41 | Engine and tool upgrades | Maintenance | open | Sonnet 5.5 · medium · no |
+| 41 | Engine and tool upgrades | Maintenance | done (engine 6000.6.12f1: 87b17d0, 01244c9, e4090eb, 2026-12-09; fps and Full baselines not re-taken, by the author's card; Unity 7 part parked) | Sonnet 5.5 · medium · no |
 | 42 | Full project audit | Audit | open | Opus 5.5 · high · no (delta only) |
 | 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.5 · medium reads, Opus 5.5 · high synthesis · **yes** |
 | 44 | GDPR and EU cookie law check | Compliance | open | Sonnet 5.5 · high · no |
