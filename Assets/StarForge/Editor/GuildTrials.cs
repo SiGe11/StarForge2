@@ -25,9 +25,9 @@ namespace StarForge.EditorTools
         public static string Run() => Stage<GuildTrial>("Run");
         public static string RunReport() => Report<GuildTrial>();
 
-        /// <summary>Loads under a seen tower (play mode, ~1 min at 1x, the opponent AI suspended). A: a full Digger set Idle
-        /// 20 m from the main Foundry, which a seen Sentinel covers: walked beside it, it brings the load in (target: within
-        /// about 10 s; it stood there for good before). B: a full Digger in a seen Sentinel's reach when
+        /// <summary>Loads under a seen tower (play mode, ~1 min at 3x, the opponent AI suspended). A: three full Diggers set
+        /// Idle 20-26 m from the main Foundry, on one side, which a seen Sentinel covers: walked beside it, they bring their
+        /// loads in (target: all within about 15 s; one stood there for good before). B: a full Digger in a seen Sentinel's reach when
         /// every Foundry of its side falls: it walks out of the reach (target: within about 6 s; "never" under
         /// LegacyGuildMech). 0 errors.</summary>
         public static string Loads() => Stage<GuildLoadsTrial>("Loads");
@@ -104,6 +104,9 @@ namespace StarForge.EditorTools
 
     public sealed class GuildLoadsTrial : BugTrial
     {
+        // Foundries part B took away and has not put back yet (put back in OnDestroy if the trial is cut short).
+        List<(UnitType t, Vector2 p, float yaw)> fallen;
+
         IEnumerator Start()
         {
             yield return EnsureMatch();
@@ -111,6 +114,7 @@ namespace StarForge.EditorTools
             if (GameWorld.LegacyGuild) { report = "GameWorld.LegacyGuild is on: the trial is for the guild's rule"; yield break; }
             HoldStatics();
             var sb = new StringBuilder();
+            sb.AppendLine($"LegacyGuildMech {GameWorld.LegacyGuildMech} (on: the first rule, B never walks clear)");
             using (var errors = new RosterTrials.ErrorCount())
             {
                 Unit home = null;
@@ -128,27 +132,38 @@ namespace StarForge.EditorTools
                     float t0 = world.time;
                     while (world.time - t0 < 6f && !(world.Sees(0, gun) && world.GuildDanger(0, home.pos))) { Hold(gun); yield return null; }
                     bool covered = world.GuildDanger(0, home.pos);
-                    var dig = Put(UnitType.Worker, 0, world.NearestReachable(home.pos, home.pos - d * 20f));
+                    // Three on one side: they share WalkToFoundry's goal, so the later ones stop behind the first.
+                    var digs = new Unit[3];
+                    var inAt = new float[3];
+                    for (int i = 0; i < 3; i++) digs[i] = Put(UnitType.Worker, 0, world.NearestReachable(home.pos, home.pos - d * (20f + 3f * i)));
                     yield return null;
                     int ore0 = world.factions[0].ore, flips = 0;
-                    Order last = Order.Idle;
-                    dig.harvestNode = null; dig.carrying = dig.def.carry; dig.order = Order.Idle; dig.Halt();
-                    float t1 = world.time, inAt = -1f;
-                    bool returned = false;
-                    while (world.time - t1 < 20f && Unit.Live(dig))
+                    var last = new Order[3];
+                    for (int i = 0; i < 3; i++)
+                    { var g = digs[i]; g.harvestNode = null; g.carrying = g.def.carry; g.order = Order.Idle; g.Halt(); inAt[i] = -1f; last[i] = Order.Idle; }
+                    float t1 = world.time;
+                    while (world.time - t1 < 30f)
                     {
                         Hold(gun);
-                        if (dig.order != last) { if (dig.order == Order.Move) flips++; last = dig.order; }
-                        returned |= dig.order == Order.Return;
-                        if (dig.carrying == 0) { inAt = world.time - t1; break; }
+                        int left = 0;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            var g = digs[i];
+                            if (!Unit.Live(g) || inAt[i] >= 0f) continue;
+                            if (g.order != last[i]) { if (g.order == Order.Move) flips++; last[i] = g.order; }
+                            if (g.carrying == 0) inAt[i] = world.time - t1; else left++;
+                        }
+                        if (left == 0) break;
                         yield return null;
                     }
                     sb.AppendLine($"covered core: Sentinel {(gun.pos - home.pos).magnitude:0} m from the main Foundry, seen {world.Sees(0, gun)}, covers it {covered}; " +
-                                  $"a full Digger {(dig.pos - home.pos).magnitude:0} m off brought its load in after {Secs(inAt)} (target within about 10 s), " +
-                                  $"walks set {flips}, Return {returned}, ore +{world.factions[0].ore - ore0}");
+                                  $"three full Diggers 20-26 m off on one side brought their loads in after {Secs(inAt[0])}, {Secs(inAt[1])}, {Secs(inAt[2])} " +
+                                  $"(target all within about 15 s; one stood there for good before), walks set {flips}, ore +{world.factions[0].ore - ore0}");
+                    Vector2 gunAt = gun.pos;
                     Remove(gun);
                     yield return Wait(2f);   // its spot seen empty (the Trooper stands by), so the guild drops it
-                    Remove(look); Remove(dig);
+                    sb.AppendLine($"  the removed Sentinel still believed after 2 s: {world.GuildDanger(0, gunAt)} (target False)");
+                    Remove(look); foreach (var g in digs) Remove(g);
                     yield return Wait(1f);
                 }
 
@@ -160,9 +175,12 @@ namespace StarForge.EditorTools
                     float t0 = world.time;
                     // Until the guild holds it as a gun (TickGuild, twice a second), not merely seen.
                     while (world.time - t0 < 6f && !(world.Sees(0, gun) && world.GuildDanger(0, dig.pos))) { Hold(gun); yield return null; }
-                    var fell = new List<(UnitType t, Vector2 p, float yaw)>();
+                    // Finished ones only (NearestDropoff skips sites); Remove is no Kill, so their supply is taken off here.
+                    int cap0 = world.factions[0].supplyCap;
+                    var fell = fallen = new List<(UnitType t, Vector2 p, float yaw)>();
                     foreach (var u in world.units)
-                        if (Unit.Live(u) && u.team == 0 && u.Type == UnitType.Foundry) { fell.Add((u.Type, u.pos, u.yaw)); Remove(u); }
+                        if (Unit.Live(u) && u.team == 0 && u.Type == UnitType.Foundry && u.Complete)
+                        { fell.Add((u.Type, u.pos, u.yaw)); world.factions[0].supplyCap -= u.def.supplyGive; Remove(u); }
                     dig.harvestNode = null; dig.carrying = dig.def.carry; dig.order = Order.Return; dig.Halt();
                     bool inReach0 = world.GuildDanger(0, dig.pos);
                     float t1 = world.time, outAt = -1f;
@@ -174,18 +192,36 @@ namespace StarForge.EditorTools
                     }
                     sb.AppendLine($"no Foundry: {fell.Count} Foundry fell, a full Digger {(dig.pos - gun.pos).magnitude:0} m from a seen Sentinel " +
                                   $"(in its reach {inReach0}) out of it after {Secs(outAt)} (target within about 6 s), order {dig.order}, load {dig.carrying}");
+                    Vector2 gunAt = gun.pos;
                     Remove(gun);
                     yield return Wait(2f);
+                    sb.AppendLine($"  the removed Sentinel still believed after 2 s: {world.GuildDanger(0, gunAt)} (target False)");
                     Remove(look); Remove(dig);
                     yield return Wait(3f);   // the ruins gone before a Foundry stands there again
-                    foreach (var f in fell) { var nf = world.Spawn(f.t, 0, f.p, true); if (nf != null) nf.yaw = f.yaw; }
+                    PutBack();
                     yield return Wait(1f);
+                    sb.AppendLine($"  put back: supply cap {cap0} -> {world.factions[0].supplyCap} (target equal)");
                 }
                 sb.AppendLine($"errors {errors.count}" + (errors.first != null ? " first: " + errors.first.Split('\n')[0] : ""));
             }
             ClearSpawned();
             ReleaseStatics();
             report = "GuildTrials.Loads\n" + sb;
+        }
+
+        // A completed Spawn adds the supply back; the yaw is passed (set after, the model kept a random one).
+        void PutBack()
+        {
+            // Not while the scene is torn down (play exit disables everything before OnDestroy).
+            if (fallen == null || world == null || !world.isActiveAndEnabled) return;
+            foreach (var f in fallen) world.Spawn(f.t, 0, f.p, true, f.yaw);
+            fallen = null;
+        }
+
+        protected override void OnDestroy()
+        {
+            PutBack();
+            base.OnDestroy();
         }
 
         static void Hold(Unit gun) { if (Unit.Live(gun)) { gun.cooldown = 99f; gun.hp = gun.MaxHp; } }

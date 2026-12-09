@@ -735,11 +735,14 @@ namespace StarForge.World
                 {
                     var home = NearestOwnFoundry(team, u.pos);
                     // Beside the main Foundry a tower covers (FoundryClearOfMech walks a full load there: mined on at a loss)
-                    // the load goes in; the way-in test refused it, and the Digger stood there for good (GuildTrials.Loads A).
-                    // Only there: taking every load at a covered main Foundry in cost Macro wins (x5: 15 of 30 against 19 of 25).
-                    bool besideCore = !LegacyGuildMech && home != null && guildCoreCovered[team] && home == guildCore[team] &&
-                                      (u.pos - home.pos).sqrMagnitude < (home.def.radius + 6f) * (home.def.radius + 6f);
-                    if (u.carrying > 0 && home != null && (besideCore || !WayInDanger(team, u.pos, home.pos, true)) && !WayNearsMech(team, u.pos, home.pos) &&
+                    // the load goes in, the towers not counted on the way (their Mech still is); the way-in test refused it, and
+                    // the Digger stood there for good (GuildTrials.Loads A). Radius + 8: WalkToFoundry aims at radius + 3 and a
+                    // Move ends within 4 m of its goal (a queue of loads stops behind the first). Only this case was kept narrow
+                    // after broader ones read worse in Macro x5 (15 of 30 against 19 of 25; likely noise: Macro may never cover
+                    // a main Foundry).
+                    bool besideCore = !LegacyGuildMech && u.carrying >= u.def.carry && home != null && guildCoreCovered[team] &&
+                                      home == guildCore[team] && (u.pos - home.pos).sqrMagnitude < (home.def.radius + 8f) * (home.def.radius + 8f);
+                    if (u.carrying > 0 && home != null && !WayInDanger(team, u.pos, home.pos, !besideCore) && !WayNearsMech(team, u.pos, home.pos) &&
                         (LegacyGuildMech || !MechDanger(team, home.pos, 0f, GuildMechLinger)))
                     {
                         u.order = Order.Return;
