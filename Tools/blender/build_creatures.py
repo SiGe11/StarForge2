@@ -805,22 +805,44 @@ def gorehorn():
 CREATURES = {'Creature_Skitter': skitter, 'Creature_Spitter': spitter, 'Creature_Razorwing': razorwing, 'Creature_Gorehorn': gorehorn}
 
 
+def _encode(v):
+    """Linear to sRGB, as the PNG stores it (Unity imports the sheet as sRGB)."""
+    v = np.asarray(v, dtype=np.float32)
+    return np.where(v <= 0.0031308, v * 12.92, 1.055 * np.power(np.maximum(v, 1e-6), 1 / 2.4) - 0.055)
+
+
+def _read_sheet(path, size):
+    """A sheet's stored values, or None when there is none there or it is another size."""
+    if not os.path.exists(path):
+        return None
+    old = bpy.data.images.load(path)
+    old.colorspace_settings.name = 'Non-Color'
+    px = None
+    if old.size[0] == size and old.size[1] == size:
+        a = np.empty(size * size * 4, dtype=np.float32)
+        old.pixels.foreach_get(a)
+        px = a.reshape(size, size, 4)[:, :, 0].copy()
+    bpy.data.images.remove(old)
+    return px
+
+
 def write_sheet(path, tiles):
-    """The four quarters into one sRGB PNG; a quarter not rebuilt keeps what the file has."""
+    """The four quarters into one sRGB PNG. A quarter not rebuilt keeps what the file there has, else what
+    the game's own sheet has (one NAME exported into an empty staging folder)."""
     size = TILE * 2
-    px = np.full((size, size), 0.5, dtype=np.float32)
-    if os.path.exists(path):
-        old = bpy.data.images.load(path)
-        old.colorspace_settings.name = 'Non-Color'
-        if old.size[0] == size and old.size[1] == size:
-            a = np.empty(size * size * 4, dtype=np.float32)
-            old.pixels.foreach_get(a)
-            px = a.reshape(size, size, 4)[:, :, 0].copy()
-        bpy.data.images.remove(old)
+    px = None
+    if len(tiles) < len(QUARTER):
+        for src in (path, os.path.join(FAUNA, SHEET)):
+            px = _read_sheet(src, size)
+            if px is not None:
+                break
+        if px is None:
+            print('WARNING: no %d px sheet to take the other quarters from: they are left plain' % size)
+    if px is None:
+        px = np.full((size, size), float(_encode(DETAIL_MEAN)), dtype=np.float32)
     for name, tile in tiles.items():
         qx, qy = QUARTER[name]
-        enc = np.where(tile <= 0.0031308, tile * 12.92, 1.055 * np.power(np.maximum(tile, 1e-6), 1 / 2.4) - 0.055)
-        px[qy * TILE:(qy + 1) * TILE, qx * TILE:(qx + 1) * TILE] = enc
+        px[qy * TILE:(qy + 1) * TILE, qx * TILE:(qx + 1) * TILE] = _encode(tile)
     img = bpy.data.images.new('sheet', size, size, alpha=False)
     img.colorspace_settings.name = 'Non-Color'
     rgba = np.repeat(px[:, :, None], 4, axis=2).astype(np.float32)
@@ -833,16 +855,31 @@ def write_sheet(path, tiles):
 
 def main():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    mode = argv[0] if argv else 'export'
-    rest = argv[1:]
+    names = {n.split('_')[1].upper(): n for n in CREATURES}
+    usage = 'usage: -- preview <dir> [NAME ...] [--pose Clip:0.4]  |  -- export [<dir>] [NAME ...]   (NAME: %s)' % ', '.join(names)
+    if not argv or argv[0] not in ('preview', 'export'):
+        sys.exit(usage)
+    mode, rest = argv[0], argv[1:]
     pose = None
     if '--pose' in rest:
         k = rest.index('--pose')
         clip, at = rest[k + 1].split(':')
         pose = (clip, float(at))
         del rest[k:k + 2]
-    out_dir = rest.pop(0) if rest and not rest[0].upper().startswith(('SKITTER', 'SPITTER', 'RAZORWING', 'GOREHORN')) else FAUNA
-    only = {'Creature_' + n.capitalize() for n in rest}
+    out_dir = None
+    if rest and rest[0].upper() not in names:
+        # A folder is written as a path or exists already: a mistyped NAME must not become one.
+        if os.sep not in rest[0] and not os.path.isdir(rest[0]):
+            sys.exit('%r is neither a creature nor a folder (write a new folder with a /)\n%s' % (rest[0], usage))
+        out_dir = rest.pop(0)
+    bad = [n for n in rest if n.upper() not in names]
+    if bad:
+        sys.exit('unknown creature %s\n%s' % (', '.join(bad), usage))
+    if out_dir is None:
+        if mode == 'preview':
+            sys.exit('preview needs a folder (outside Assets/)\n' + usage)       # never PNGs into Art/Fauna
+        out_dir = FAUNA
+    only = {names[n.upper()] for n in rest}
     os.makedirs(out_dir, exist_ok=True)
     tiles = {}
     for name, fn in CREATURES.items():

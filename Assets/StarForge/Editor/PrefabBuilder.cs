@@ -287,7 +287,7 @@ namespace StarForge.EditorTools
                 case UnitType.Pathfinder: case UnitType.Yeoman: return "TROOPER";
                 case UnitType.Douser: return "THUMPER";
                 case UnitType.Wain: return "HAULER";
-                // Animals from the Biolab: Quaternius models (CreatureBody), not a Blender build.
+                // The Biolab's animals are skinned FBXs of their own (CreatureBody, Art/Fauna/), not ModelFactory models.
                 case UnitType.Skitter: case UnitType.Spitter: case UnitType.Razorwing: case UnitType.Gorehorn: return null;
                 default: return "SCAN_BOULDER_A";   // MapBuilder makes the other scanned variants
             }
@@ -437,7 +437,8 @@ namespace StarForge.EditorTools
             var detail = AssetDatabase.LoadAssetAtPath<Texture2D>(CreatureDetailPath);
             if (detail == null) Debug.LogWarning($"[StarForge] {CreatureDetailPath} missing: run Tools/blender/build_creatures.py -- export");
             m.SetTexture("_BaseMap", detail);
-            if (detail != null) { c *= CreatureDetailGain; c.a = 1f; }
+            // In linear light: a Color here is sRGB, and 1.25 times that is 1.3 times too bright after the sheet's 0.8.
+            if (detail != null) { c = (c.linear * CreatureDetailGain).gamma; c.a = 1f; }
             m.SetColor("_BaseColor", c);
             m.SetFloat("_Smoothness", smooth);
             m.SetFloat("_Metallic", 0f);
