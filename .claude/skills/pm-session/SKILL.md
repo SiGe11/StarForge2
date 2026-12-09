@@ -1,6 +1,6 @@
 ---
 name: pm-session
-description: Run Quenchstone's backlog as the project-manager (PM) session - pick the next docs/backlog.md items, hand each to its own session (model, effort, prompt), keep the index status current, collect DONE reports with SHAs. Also the prompt the author pastes to start a backlog session himself. Use when acting as PM or orchestrator, when the author says "implement N" or "start N", or when a backlog session starts or finishes.
+description: Run Quenchstone's backlog as the project-manager (PM) session - pick the next docs/backlog.md items and give the author each one's model, effort and prompt (he starts the sessions; the PM never does), keep the index status current, collect DONE reports with SHAs. Also the prompt the author pastes to start a backlog session himself. Use when acting as PM or orchestrator, when the author says "implement N" or "start N", or when a backlog session starts or finishes.
 ---
 
 # PM session: handing out the backlog
@@ -15,9 +15,9 @@ One PM session coordinates backlog work (backlog item 47). While an orchestrator
 
 ## 2. Hand out
 - **Model and effort: the index's "Model · effort · ultracode" column**, unchanged. A "design first" item gets its design session first (Fable/Opus max), and that session ends in a card to the author, not code.
-- Start it with `mcp__ccd_session__start_session`: `context: "fresh"`, `use_worktree: false` (no worktrees here), title `Backlog N: <feature>`, `model`/`effort` from the column, prompt from section 4. Those can only be at or below the PM's own model and effort; for a higher one, propose it and let the author pick the model when he starts it (section 5).
-- **Starts on a turn a session's message woke (START/DONE) are refused by the app:** there, propose the item as an `own_initiative` card and the author clicks it. Start directly (`user_asked`) only on a turn where the author asked for it.
-- Record it at once: index status `in progress (<session title>, <date>)` (the PM writes this, or the session does it in its first step) and one line in SESSION_TABLE.md.
+- **The PM never starts work sessions or subagents for backlog work** (the author's rule, 2026-12-09: he starts them himself). No `start_session`, no session cards, no `Agent` calls for the item's work.
+- **It gives the author, per item, in its reply:** the title `Backlog N: <feature>`, model and effort from the column, and the section 4 prompt filled in, in a `text` code block ready to paste. He starts it (section 5).
+- When the session reports START, the PM records it: index status `in progress (<session title>, <date>)` (or the session does it in its first step) and one line in SESSION_TABLE.md.
 
 ## 3. Status and reports
 - **Status lives only in the index table** (`open` / `in progress (...)` / `done (<sha>, <date>)` / `dropped (<reason>)`). Partial delivery: say which part in the item's text, keep `in progress`.
