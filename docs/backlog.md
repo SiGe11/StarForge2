@@ -89,7 +89,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 2026-12-09; the -sfoldrubble Quicks after) | Opus 5.5 · high · reviewer xhigh |
-| 51 | A doctrine for each wing | Rules / AI | open (card answered 2026-12-09; design card next) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
+| 51 | A doctrine for each wing | Rules / AI | in progress (Wing doctrines design, 2026-12-09: design proposed in docs/wing-doctrines.md, the author's cards wait, then the build) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | open (card answered 2026-12-09) | Opus 5.5 · xhigh · reviewer xhigh |
 
 ---
@@ -459,13 +459,26 @@ a doctrine may change (1) **the AI staff's plan weights**, (2) **a unit or order
 wing's special unit), (3) **the knight's temper** (how the wing's Mech judges petitions and
 fights); not costs and timings. **No "no doctrine" option: picking a wing picks its doctrine**
 (Skirmish too; evaluation, benchmark and trials still take no choice, so the baselines compare).
-Still open for the design card: the four special units, how large each trade is, and the lore
-rows (his OK).
-Gate: a Full evaluation, and the league (`Tools/league.py`, taught the wing pairings) showing no wing ahead of the others
-beyond the runs' spread.
+**Design, 2026-12-09: [docs/wing-doctrines.md](wing-doctrines.md).** Proposals, not answers: the
+author was away, so no card was asked and the lore is untouched. A doctrine is the wing's own
+company, the staff's leaning and how the wing asks its knight, with each trade inside its own
+rule. Proposed companies (set A of three sets): Kindlers the **Pathfinder** (flares that show both
+sides), Keepers the **Douser** (cold smoke that blinds both sides), Bearers the **Wain** (a wagon
+of litters that fires nothing), Returners the **Yeomen** (four capes who are the knight's while he
+stands, not the commander's); all on the Garrison's `Y`, capped. Proposed size "plain": plan leans
+of 0.20, knight leans well inside the orders' own range, how the Mech fights untouched. The lore rows are
+drafted in the design's section 5.
+**Cards waiting for the author** (design, section 10; nothing is built before them): which set of
+units; whose the Yeomen are while the knight stands; how large each trade is; the lore rows.
+Gate (design, section 8): a Full evaluation on the default wings unchanged (no doctrine read at
+all), and the league (`Tools/league.py`, taught the wing pairings: 12 ordered pairings x 30 seeds,
+180 games an entrant) showing no two wings further apart than the runs' spread (two standard
+errors, about 70 Elo).
 Model: Fable or Opus max for the design card, Opus 5.5 xhigh for the build, reviewer xhigh
 (balance, `AI/Commander.cs`, `AI/StrategySelector.cs`). Before 32 (four wings on one field) or
-with it; never beside another `AI/Commander.cs` item.
+with it; never beside another `AI/Commander.cs` item, so after 52. The build's stages and files
+are in the design's section 9; it may be split into 51b (the manner) and 51c (the companies, a
+roster session).
 
 ## Bugs, performance, platform, maintenance
 
