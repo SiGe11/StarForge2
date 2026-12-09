@@ -597,7 +597,7 @@ Crown billows 0.5/s at 1.3-2.0 x size, firelight glows dim (0.43/0.19/0.05) and 
 - Debris chunks (7, 13-9440 kg): mean peak 2.31 -> 1.23 m, first landing 1.27 -> 0.68 s at 2.3 -> 3.8 m/s, at rest 2.67 -> 1.54 s, dents 0 -> 5. Heavy particles: lying and still turning 58% -> 0% (only 4 lying frames sampled).
 - Misses (rifles and a Gunner 12 m apart, 41-59 shots a run): carried to the ground 0 -> 3-14, pock marks 0 -> 20-52; `AgentPlay.RifleCheck` 14 Fire events, 20 audible, 0 virtualised.
 - Rubble (a Bunkhouse of radius 2.4 killed among 30 own Troopers on Hold): 3 chunks at 3.5-4.3 m, damage 47-69; hp lost per ring of six (330 hp) edge+0.8 m 70-87, edge+2 m 31-57, beyond 0; 0 dead, 7 dives; the Garrison beside 1000 -> 1000. Drawn chunks land 0.5-2.4 m and -0.13..+0.31 s off the plan.
-- AI Quick in the eval player, the rule on: 3/4 (Macro the time cap), 19-29 chunks landed a game, 0 hits.
+- AI Quicks in the eval player (two each arm, one build): rule on 3/4 and 3/4, off (`-sfoldrubble`) 3/4 and 3/4, Macro at the time cap in all four; wins on at Rusher 387/393 s, Turtle 322/326, Harasser 393/368; off 366/402, 346/313, 359/347; on, 19-29 chunks landed a game and 0 hits. No difference.
 
 ### View: The Mech's death
 
