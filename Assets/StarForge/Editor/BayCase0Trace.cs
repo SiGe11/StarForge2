@@ -29,6 +29,7 @@ namespace StarForge.EditorTools
             var s = Object.FindAnyObjectByType<Case0Sampler>();
             if (s == null) return "no trial running";
             string bay = BayEdgeCases.Report();
+            if (bay == "none") return "no trial running";
             if (!(bay.StartsWith("done") || bay.StartsWith("FAILED"))) return "running: " + (bay.Length > 60 ? bay.Substring(0, 60) : bay);
             return bay + "\n--- case 0 trace (team 1)\n" + s.Text();
         }
@@ -40,8 +41,11 @@ namespace StarForge.EditorTools
         readonly StringBuilder lines = new StringBuilder();
         readonly Dictionary<string, int> deaths = new Dictionary<string, int>();
         readonly List<string> events = new List<string>();
+        /// <summary>Each team-1 unit's order as last seen alive (BeginDeath sets Idle before the Death event).</summary>
+        readonly Dictionary<int, Order> lastOrder = new Dictionary<int, Order>();
         GameWorld world;
         Unit bay;
+        Vector2 bayAt;
         float t0 = -1f, next;
         int[] heldAt;
         bool hooked;
@@ -52,9 +56,10 @@ namespace StarForge.EditorTools
 
         public string Text()
         {
+            if (t0 < 0f) return "the case's bay was never found (team 0's bay within 55 m of team 1's start by 45 s): no trace";
             var sb = new StringBuilder(lines.ToString());
             var keys = new List<string>(deaths.Keys); keys.Sort();
-            sb.Append("deaths (type/order/in gun reach): ");
+            sb.Append("deaths to +240 s (type/last live order/in gun reach): ");
             foreach (var k in keys) sb.Append($"{k} {deaths[k]}; ");
             sb.AppendLine();
             sb.Append("events: ").AppendLine(string.Join(" | ", events));
@@ -69,14 +74,15 @@ namespace StarForge.EditorTools
             {
                 // The case's bay: team 0's, 12 m from team 1's start, raised at 30 s of the reloaded match.
                 var b = w.factions[0].bay;
-                if (!Unit.Live(b) || w.time > 45f || (b.pos - w.Map.StartPos(1)).magnitude > 20f) return;
-                world = w; bay = b; t0 = w.time; next = t0;
+                if (!Unit.Live(b) || w.time > 45f || (b.pos - w.Map.StartPos(1)).magnitude > 55f) return;
+                world = w; bay = b; bayAt = b.pos; t0 = w.time; next = t0;
                 world.Event += OnEvent; hooked = true;
                 var ai = Game.GameBootstrap.Instance != null ? Game.GameBootstrap.Instance.AI : null;
                 heldAt = ai != null ? (int[])ai.Dbg.prodHeld.Clone() : null;
                 lines.AppendLine($"bay at {(bay.pos - w.Map.StartPos(1)).magnitude:0} m from their start, range {bay.def.range:0} m; legacy {GameWorld.LegacyGuild}");
             }
             if (!ReferenceEquals(w, world)) return;
+            foreach (var u in world.units) if (u != null && !u.dying && u.team == 1 && u.Type == UnitType.Worker) lastOrder[u.id] = u.order;
             if (world.winner >= 0 || world.time > t0 + 240f) return;
             if (world.time < next) return;
             next += 5f;
@@ -104,7 +110,7 @@ namespace StarForge.EditorTools
                     if (u.Type == UnitType.Foundry && u.Complete) foundryHp = Mathf.Max(foundryHp, u.hp);
                     continue;
                 }
-                if (u.def.harvester)
+                if (u.Type == UnitType.Worker)
                 {
                     diggers++;
                     if (InGun(u.pos)) dgInGun++;
@@ -119,14 +125,15 @@ namespace StarForge.EditorTools
                     }
                     continue;
                 }
-                if (!u.def.IsArmy) continue;
+                if (u.def.harvester || !u.def.IsArmy || u.deserted) continue;
                 armyN++; army += Defs.ArmyValue(u.Type);
                 if (Unit.Live(bay))
                 {
                     float d = (u.pos - bay.pos).magnitude;
                     nearestArmy = Mathf.Min(nearestArmy, d);
                     if (d <= Reach) armyInGun++;
-                    if (u.target == bay || (u.orderPos - bay.pos).magnitude < 8f) armyAtBay++;
+                    bool going = u.order == Order.Move || u.order == Order.AttackMove || u.order == Order.Attack;
+                    if (going && (u.target == bay || (u.orderPos - bay.pos).magnitude < 8f)) armyAtBay++;
                 }
             }
             int plans = 0, claimed = 0, plansInGun = 0; var planTypes = new SortedDictionary<string, int>();
@@ -152,24 +159,46 @@ namespace StarForge.EditorTools
                 held = sb.ToString();
                 heldAt = (int[])ai.Dbg.prodHeld.Clone();
             }
+            // Step 2's Garrison ring (Commander: PlaceNear(Garrison, Perception.Home, 12, 28), its own plans and men allowed for
+            // under the guild): points the ground allows, and of those how many a known gun covers (+ PlanDangerMargin).
+            int ringOk = 0, ringGun = 0, ringAll = 0;
+            var ringHome = ai != null ? ai.Perception.Home : home;
+            for (float r = 12f; r <= 28f; r += 1f)
+                for (int a = 0; a < 72; a++)
+                {
+                    var q = ringHome + new Vector2(Mathf.Cos(a * 5f * Mathf.Deg2Rad), Mathf.Sin(a * 5f * Mathf.Deg2Rad)) * r;
+                    ringAll++;
+                    if (!world.CanPlace(UnitType.Garrison, q, 1, !GameWorld.LegacyGuild)) continue;
+                    ringOk++;
+                    if (world.GuildDanger(1, q, GameWorld.PlanDangerMargin)) ringGun++;
+                }
             string Join(SortedDictionary<string, int> d) { var l = new List<string>(); foreach (var kv in d) l.Add($"{kv.Key} {kv.Value}"); return string.Join(", ", l); }
             bool seen = false;
-            if (ai != null) foreach (var r in ai.Perception.Enemies) if (r.type == UnitType.MechBay && (r.pos - (Unit.Live(bay) ? bay.pos : r.pos)).magnitude < 5f) seen = true;
-            lines.AppendLine($"+{world.time - t0:0}s ore {world.factions[1].ore} | built {Join(built)}; Foundry hp {foundryHp:0} | plans {plans} (claimed {claimed}, in gun {plansInGun}: {Join(planTypes)}) | " +
+            if (ai != null) foreach (var r in ai.Perception.Enemies) if (r.type == UnitType.MechBay && (r.pos - bayAt).magnitude < 5f) seen = true;
+            lines.AppendLine($"+{world.time - t0:0}s ore {world.factions[1].ore} | built {Join(built)}; Foundry hp {foundryHp:0} | plans {(GameWorld.LegacyGuild ? "n/a" : plans.ToString())} (claimed {claimed}, in gun {plansInGun}: {Join(planTypes)}) | " +
                              $"Diggers {diggers} (harvest {dgHarvest}, return {dgReturn}, build {dgBuild}, move {dgMove}, idle {dgIdle}, other {dgOther}; in gun reach {dgInGun}) | " +
                              $"army {army:0} ({armyN}; in gun reach {armyInGun}, sent at the bay {armyAtBay}, nearest {(nearestArmy < 1e8f ? nearestArmy.ToString("0") : "-")} m) | " +
                              $"bay {(Unit.Live(bay) ? bay.hp.ToString("0") : "down")} target {(Unit.Live(bay) && bay.target != null ? bay.target.Type.ToString() : "-")} | " +
-                             $"AI: bay remembered {seen}, push {(ai != null ? ai.Dbg.pushThreshold : 0f):0}, wave '{(ai != null ? ai.Dbg.wave : "?")}', step 2 held: {held}");
+                             $"ring {ringOk}/{ringAll} placeable, {ringGun} of them under the gun | AI: bay remembered {seen}, push {(ai != null ? ai.Dbg.pushThreshold : 0f):0}, wave '{(ai != null ? ai.Dbg.wave : "?")}', step 2 per pass (raised or what held it): {held}");
         }
 
+        // Raised inside Kill/RaisePlan with no catch: a throw here would cut the match's tick short.
         void OnEvent(GameEvent e)
         {
-            if (t0 < 0f || e.team != 1) return;
+            try { Note(e); }
+            catch (System.Exception x) { events.Add("trace error: " + x.Message); }
+        }
+
+        void Note(GameEvent e)
+        {
+            // The samples' window: to +240 s, or the match's end.
+            if (t0 < 0f || e.team != 1 || world.winner >= 0 || world.time > t0 + 240f) return;
             string at = $"+{world.time - t0:0}s";
             if (e.kind == GameEventKind.Death && e.unit != null)
             {
                 bool gun = InGun(e.unit.pos);
-                string key = e.unit.def.building ? $"{e.type}(building)" : $"{e.type}/{e.unit.order}/{(gun ? "gun" : "out")}";
+                string ord = lastOrder.TryGetValue(e.unit.id, out var o) ? o.ToString() : "?";
+                string key = e.unit.def.building ? $"{e.type}(building)" : $"{e.type}/{ord}/{(gun ? "gun" : "out")}";
                 deaths.TryGetValue(key, out int c); deaths[key] = c + 1;
                 if (e.unit.def.building || e.type != UnitType.Worker) events.Add($"{at} {e.type} died{(e.unit.def.building && !e.unit.Complete ? " (site)" : "")}");
             }
