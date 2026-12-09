@@ -27,6 +27,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   novel design. **Ultracode** (`/effort ultracode`: xhigh plus automatic parallel subagents,
   very costly) only for read-only sweeps that split into independent parts, never for edits
   (one Editor, one working tree).
+- **Handing items to sessions** (who picks, max 3 at once, one per file area, the session
+  prompt, START/DONE messages with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
 - Every item still goes through the project's rules: licences for anything from outside, lore
   canon (a lore change needs the author's OK), the AI invariants, verification and the
   Definition of done.
@@ -81,7 +83,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 44 | GDPR and EU cookie law check | Compliance | open | Sonnet 5.5 · high · no |
 | 45 | A normal game, not an experiment | Release | open | Opus 5.5 · high · no |
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.5 · medium · no |
-| 47 | Project-manager session and backlog workflow | Process | open | Opus 5.5 · high · no |
+| 47 | Project-manager session and backlog workflow | Process | in progress (session "Starforge PM session workflow", 2026-12-09) | Opus 5.5 · high · no |
 
 ---
 
@@ -455,6 +457,10 @@ A PM session replaces the orchestrator: work in progress capped at two sessions;
 messages the PM when it starts and when it ends; the PM answers with what the others are doing,
 suggests the next item from this file and keeps it current; items stay coarse. Also a design
 backlog (the note names Fable). This file is its first piece.
+Delivered 2026-12-09: the `pm-session` skill (pick, hand out, status, START/DONE reports, the
+prompt the author pastes). Work in progress is 3 sessions, not 2 (the author's prompt of
+2026-12-09); the orchestrator, while it runs, is the PM. The design backlog is the "design first"
+items in the Model column (Fable/Opus max session ending in a card), not a separate file.
 Model: Opus 5.5 high.
 
 ---
