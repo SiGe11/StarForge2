@@ -396,9 +396,10 @@ first-time hints on the first use of a control or situation, remembered per play
 a settings switch to turn them off), not a permanent help screen. It complements the tutorial
 mission (30, built in the campaign's phase 2) and the readable in-game books (35); the author's
 earlier rule stands: brief hints at the control, the tutorial teaches by doing.
-Open questions for the author's card: which controls get a first-time hint first (selection,
-drag-select, camera, hotkeys, the tactical view), whether hints persist across saves, and
-whether the veteran mode hides all tooltips.
+The author's answers (card, 2026-12-09): the first hints are for **selection and drag-select**
+(camera, command cards and the tactical view follow); hints are **remembered per player
+profile** (each shows once; a settings button resets them); **one settings switch, Hints on/off**
+(off hides the first-time hints; button tooltips still show on a short hover).
 Model: Opus 5.5 high (UI Toolkit HUD and menus; reviewer at default effort). Files:
 `UI/HUDController.cs`, `UI/MenuController.cs`, the USS/UXML; do not run beside 31, 35 or 45
 (shared UI files).
