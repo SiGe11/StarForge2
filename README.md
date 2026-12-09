@@ -203,3 +203,9 @@ sound under `Assets/` is not accounted for by it.
 - The AI's learning is per machine and per player profile file; there is no
   trained neural network — the opponent model is Bayesian inference and the
   strategy layer a contextual bandit, as in the original.
+
+## Support
+
+Quenchstone is free and stays free. If you enjoy it and want to help it along,
+you can [sponsor the author on GitHub](https://github.com/sponsors/SiGe11).
+Donations buy no perks and no say over the game; they keep the work going.
