@@ -85,6 +85,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.5 · medium · no |
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
+| 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
 
 ---
 
@@ -430,6 +431,22 @@ Finish the Unity 6000.6.12f1 follow-ups (version strings in docs and tools, base
 recompile and trial pass); evaluate Unity 7 when it is out (what breaks, what it gains); update
 Blender and re-run the headless model pipeline.
 Model: Sonnet 5.5 medium (audit 2026-12-09: ProjectVersion is 6000.6.12f1 and the doc strings are fixed; left: baselines and a trial pass).
+
+### 49. Editor queue: the orchestrator/PM comes first
+From the author (2026-12-09): "the queue always needs to respect the orchestrator/PM session;
+rework that as a priority line / an extra allowed task".
+Today every session's jobs wait in arrival order in `Tools/queue.py`, so a short orchestrator job
+(a compile, a restore of a bad file, a state check, a cancel) waits behind long peer jobs (a
+12-minute probe), as happened on 2026-12-09 when a regressed file sat in the tree. New, by the
+author's card (2026-12-09): **a priority line, front of the queue, never preempting** (a
+running job always finishes; an orchestrator/PM job is the next one run, ahead of every waiting
+job), and it is **identified by a recorded session id**: only the orchestrator/PM session may
+submit with `--prio`; a peer's `--prio` is refused (the runner re-checks, like every job file).
+Also let the orchestrator cancel or hold a peer's job in an emergency (today `cancel` refuses a
+job of another session). Check `python3 Tools/queue.py selftest` (240 checks, ~3 min) plus new
+checks: priority order, refusal for a peer, no preemption, the lock hook still refusing direct
+`editor.sh`.
+Model: Opus 5.5 high (`Tools/queue.py`, `.claude/hooks/editor_lock.py`; a bug here stalls every session, so reviewer at default effort and a selftest run). Do not run beside a session that holds an Editor window or has jobs running.
 
 ## Audits and research
 
