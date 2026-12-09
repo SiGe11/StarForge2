@@ -401,15 +401,30 @@ def build_trooper():
     # Pauldrons. These are the silhouette: oversized, canted outward, and the
     # one place the faction colour is guaranteed to be visible from any angle.
     for side in (1, -1):
-        pl = frustum((0.46 * side, 1.56, -0.01), (0.20, 0.17, 0.24),
-                     top=(0.82, 0.80), shift=(0.05 * side, 0.0),
-                     mat='team', bevel_w=0.055, bevel_seg=2)
-        rot(pl, math.radians(-16 * side), 'Z', (0.30 * side, 1.52, 0))
+        # A domed shell, as the lore's plate of the iron shows it (2026-12-09; a canted block
+        # before): the upper part of a squashed sphere, cut flat below, a rolled rim round the cut.
+        piv = (0.30 * side, 1.52, 0)
+        pl = sphere((0, 0, 0), 1.0, 12, 8, 'team')
+        xform(pl, Matrix.Diagonal(Vector((0.225, 0.215, 0.265, 1.0))))
+        xform(pl, Matrix.Translation(Vector((0.475 * side, 1.50, -0.01))))
+        cut = bmesh.ops.bisect_plane(pl, geom=pl.verts[:] + pl.edges[:] + pl.faces[:],
+                                     plane_co=(0, 1.43, 0), plane_no=(0, -1, 0), clear_outer=True)
+        rim_edges = [e for e in cut['geom_cut'] if isinstance(e, bmesh.types.BMEdge)]
+        cap = bmesh.ops.contextual_create(pl, geom=rim_edges)['faces']
+        set_mat(pl, cap, 'armor_dark')
+        rot(pl, math.radians(-16 * side), 'Z', piv)
         m.add(pl)
+        rim = cyl((0.475 * side, 1.418, -0.01), 1.0, 1.0, 0.035, 12, 'team_dark', axis='y',
+                  bevel_w=0.0)
+        xform(rim, Matrix.Translation(Vector((-0.475 * side, 0, 0.01))))
+        xform(rim, Matrix.Diagonal(Vector((0.228, 1.0, 0.268, 1.0))))
+        xform(rim, Matrix.Translation(Vector((0.475 * side, 0, -0.01))))
+        rot(rim, math.radians(-16 * side), 'Z', piv)
+        m.add(rim)
         # A raised keel along its top, fore to aft.
-        keel = box((0.50 * side, 1.735, -0.01), (0.032, 0.026, 0.165), 'team_dark',
+        keel = box((0.50 * side, 1.722, -0.01), (0.026, 0.022, 0.15), 'team_dark',
                    bevel_w=0.0)
-        rot(keel, math.radians(-16 * side), 'Z', (0.30 * side, 1.52, 0))
+        rot(keel, math.radians(-16 * side), 'Z', piv)
         m.add(keel)
         m.add(box((0.52 * side, 1.40, -0.01), (0.14, 0.05, 0.21),
                   'armor_dark', bevel_w=0.022))
