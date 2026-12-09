@@ -92,6 +92,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 51 | A doctrine for each wing | Rules / AI | in progress (Wing doctrines build (item 51), 2026-12-09; 51c the companies: starforge-39, 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); wing league 2026-12-09: Red (Keepers) 84-98 Elo behind Blue and Green, beyond two SE, the design's fix is its lean shrunk; open: that fix and Red's pairings again, 51c the companies (roster, TrainBarred, the staff's answers)) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high · no |
+| 54 | Why one Mech configuration shows up more often than others | Mech / balance | open | Opus 5.5 · high · no |
 
 ---
 
@@ -256,6 +257,17 @@ under the guild, never on either. Every pass reads "able" (an explored site 91 m
 spots) and no held reason it counts: trace step 3 first (docs/measurements.md › AI: The ore float).
 Model: Opus 5.5 high, reviewer xhigh (`AI/Commander.cs`, `AI/Commander.Wounds.cs`). Never beside
 another `AI/Commander.cs` item (8+13, 9, 11, 12, 14, 32, 51).
+
+### 54. Why one Mech configuration shows up more often than others
+
+The author (2026-12-09): "why we see typical mech config more often than others". Find out first, change
+nothing until the cause is known and the author has seen it. Candidates: `MechParts.Generate(seed)`'s draw
+(locomotion and frame weights, the 100-point budget leaving few legal bodies), `MechArmoury.Score`
+converging on the same loadout (the survey's flame 47-67% and laser/railgun 71-85% shares), the AI's
+upgrade order, and the fixed seed 1000 that benchmarks and evaluations reuse. Measure: draw a few thousand
+seeds offline and count designs by frame, locomotion and gun mix; compare with what real menu matches
+field. Then propose (by card) whether to widen the draw, flatten the armoury's scores, or leave it.
+Model: Opus 5.5 high (`World/Mech/MechParts.cs`, `MechArmoury`; read `World/Mech/CLAUDE.md` first).
 
 ## Combat and the battlefield
 
