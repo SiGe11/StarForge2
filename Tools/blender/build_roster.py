@@ -238,13 +238,13 @@ def build_lancer_hull():
                           mat='team', bevel_w=0.02))
     low = frustum((0, 0.58, 0), (0.86, 0.22, 1.85), top=(1.08, 1.0), mat='dark', bevel_w=0.05)
     m.add(low)
-    up = frustum((0, 0.98, -0.15), (0.92, 0.18, 1.55), top=(0.92, 0.88), shift=(0.0, -0.05), mat='armor', bevel_w=0.05)
+    up = frustum((0, 0.98, -0.15), (0.92, 0.18, 1.55), top=(0.92, 0.88), shift=(0.0, -0.05), mat='armor', bevel_w=0.09, bevel_seg=3)   # rounded like castings (2026-12-09), as the Mauler
     deck = face_plate(up, 'y', 1)
     if deck:
         inset(up, deck, 0.14, -0.03, 'armor_lit')
     m.add(up)
     # The glacis: one long sloped plate, the shape that says "fast".
-    gl = frustum((0, 0.86, 1.62), (0.86, 0.22, 0.42), top=(0.75, 0.35), shift=(0.0, -0.18), mat='armor_lit', bevel_w=0.04)
+    gl = frustum((0, 0.86, 1.62), (0.86, 0.22, 0.42), top=(0.75, 0.35), shift=(0.0, -0.18), mat='armor_lit', bevel_w=0.07, bevel_seg=3)
     turn(gl, math.radians(24), 'X', (0, 0.86, 1.62))
     m.add(gl)
     # Engine louvres at the back.
@@ -259,7 +259,7 @@ def build_lancer_hull():
 def build_lancer_turret():
     """Lancer turret: a flat, sloped disc with a very long gun -- the gun is the unit."""
     m = Model(MESH_BASE + 5, 'LANCER_TURRET')
-    shell = frustum((0, 0.20, -0.15), (0.70, 0.20, 0.80), top=(0.62, 0.70), shift=(0.0, -0.08), mat='armor', bevel_w=0.05)
+    shell = frustum((0, 0.20, -0.15), (0.70, 0.20, 0.80), top=(0.62, 0.70), shift=(0.0, -0.08), mat='armor', bevel_w=0.08, bevel_seg=3)
     roof = face_plate(shell, 'y', 1)
     if roof:
         inset(shell, roof, 0.12, -0.025, 'armor_lit')
@@ -335,12 +335,12 @@ def build_hauler():
     B.track_unit(m, 1.08, 0.38, 5, 1.80, 0.48, 0.60)
     m.add(frustum((0, 0.70, 0), (0.92, 0.24, 1.82), top=(1.02, 1.0), mat='dark', bevel_w=0.05))
     # Cab.
-    cab = frustum((0, 1.30, 1.25), (0.78, 0.40, 0.50), top=(0.85, 0.70), shift=(0.0, -0.08), mat='armor', bevel_w=0.05)
+    cab = frustum((0, 1.30, 1.25), (0.78, 0.40, 0.50), top=(0.85, 0.70), shift=(0.0, -0.08), mat='armor', bevel_w=0.10, bevel_seg=3)
     m.add(cab)
     m.add(frustum((0, 1.42, 1.62), (0.62, 0.16, 0.06), top=(0.9, 1.0), mat='glow_cyan', bevel_w=0.0))
     m.add(box((0, 1.74, 1.20), (0.60, 0.04, 0.30), 'team', bevel_w=0.015))
     # The hopper: wide, flared, armoured, with ore glass down each side.
-    hop = frustum((0, 1.42, -0.55), (0.98, 0.50, 1.15), top=(1.12, 1.06), mat='armor_dark', bevel_w=0.05)
+    hop = frustum((0, 1.42, -0.55), (0.98, 0.50, 1.15), top=(1.12, 1.06), mat='armor_dark', bevel_w=0.09, bevel_seg=3)
     m.add(hop)
     for side in (1, -1):
         m.add(box((1.02 * side, 1.40, -0.55), (0.03, 0.18, 0.80), 'ore_glow', bevel_w=0.0))

@@ -616,7 +616,7 @@
   "LANCER_HULL": {
     "radius": 2.401,
     "height": 1.31,
-    "triangles": 3984,
+    "triangles": 4144,
     "materials": [
       "palette"
     ],
@@ -627,7 +627,7 @@
   "LANCER_TURRET": {
     "radius": 3.272,
     "height": 0.545,
-    "triangles": 780,
+    "triangles": 860,
     "materials": [
       "palette"
     ],
@@ -677,7 +677,7 @@
   "HAULER": {
     "radius": 2.268,
     "height": 2.2,
-    "triangles": 3416,
+    "triangles": 3576,
     "materials": [
       "palette",
       "ore_glow",
