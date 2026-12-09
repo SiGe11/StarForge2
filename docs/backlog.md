@@ -496,3 +496,5 @@ note meant something more.
 | Women priests, male knights | Celebrants and the Mothers; the knights (lore) |
 | Definition of done includes testing | `CLAUDE.md`, Definition of done |
 | Flying projectiles | Dropped by the author 2026-12-08 |
+| Readability of the battlefield | Hold-to-show tactical view (`) and far-zoom markers (2376657; docs/gameplay.md) |
+| Saves that cannot be edited by hand | Save seal on the Season, service record and AI memory (4708f64; SECURITY.md) |
