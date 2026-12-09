@@ -53,6 +53,7 @@ namespace StarForge.AI
             0.0020f * (s.armyValue - s.eArmyValue) + 0.030f * s.workers + 0.0008f * (LegacyLearning ? s.ore : Mathf.Min(s.ore, OreCounted));
 
         readonly float[] bias = new float[S];        // taste + novelty, fixed for the match
+        readonly float[] creed = new float[S];       // the wing's standing lean (CreedLeans): never faded, saved or learned
         readonly float[] runPayoff = new float[S];   // reward summed over the current run of a plan
         readonly float[] runTime = new float[S];
         readonly float[] fatigue = new float[S];     // lingering penalty on plans that went stale
@@ -64,6 +65,31 @@ namespace StarForge.AI
         public float ScoreOf(Strategy s) => score[(int)s];
         /// <summary>This match's offset for a plan (taste and recent matches): AuditTrials' plan trace.</summary>
         public float BiasOf(Strategy s) => bias[(int)s];
+        /// <summary>The wing's lean on a plan now (CreedTrials).</summary>
+        public float CreedOf(Strategy s) => creed[(int)s];
+
+        /// <summary>A wing's standing lean on its plans (backlog 51, docs/wing-doctrines.md section 2; the "plain" size): two
+        /// plans leaned to, one leaned from. It bends the choice and bars nothing (the staff still reads the player). Not
+        /// learned and never saved, so the remembered weights stay one set for every wing and DoctrineVersion stands.</summary>
+        public const float CreedLean = 0.20f;
+
+        /// <summary>Sets this think's wing lean (the Commander, each think while its side reads a creed; the Returners' turns on
+        /// whether their own knight stands). Draws nothing. wing &lt; 0 clears it.</summary>
+        public void SetCreed(int wing, bool knightStands)
+        {
+            System.Array.Clear(creed, 0, S);
+            switch (wing)
+            {
+                case StarForge.World.Wings.Blue:     // the Kindlers: find it and relight it
+                    creed[(int)Strategy.Harass] = CreedLean; creed[(int)Strategy.TimingPush] = CreedLean; creed[(int)Strategy.TurtleTech] = -CreedLean; break;
+                case StarForge.World.Wings.Red:      // the Keepers: find it and seal it cold
+                    creed[(int)Strategy.TurtleTech] = CreedLean; creed[(int)Strategy.CounterAttack] = CreedLean; creed[(int)Strategy.Harass] = -CreedLean; break;
+                case StarForge.World.Wings.Green:    // the Bearers: carry it whole to Matins
+                    creed[(int)Strategy.Expand] = CreedLean; creed[(int)Strategy.Eco] = CreedLean; creed[(int)Strategy.TrooperRush] = -CreedLean; break;
+                case StarForge.World.Wings.Yellow:   // the Returners: wait for the knight, march with him, back behind the wall if he falls
+                    creed[(int)(knightStands ? Strategy.TimingPush : Strategy.TurtleTech)] = CreedLean; creed[(int)Strategy.Feint] = -CreedLean; break;
+            }
+        }
         public float Confidence => conf;
         public string Reason => reason;
         public int Switches => switches;
@@ -117,6 +143,7 @@ namespace StarForge.AI
             System.Array.Clear(timeIn, 0, S);
             System.Array.Clear(paidIn, 0, S);
             System.Array.Clear(bias, 0, S);
+            System.Array.Clear(creed, 0, S);
             System.Array.Clear(runPayoff, 0, S);
             System.Array.Clear(runTime, 0, S);
             System.Array.Clear(fatigue, 0, S);
@@ -371,6 +398,8 @@ namespace StarForge.AI
                 // This match's taste and the nudge away from recent matches' plans,
                 // strongest early (the opening is where repetition shows most).
                 acc += bias[si] * Mathf.Lerp(1f, 0.5f, Saturate(t / 480f));
+                // The wing's standing lean (0 without a creed): after the draw above, so no stream moves.
+                acc += creed[si];
                 // Staleness: a plan that has run over two minutes without paying off
                 // loses its hold, so the AI moves on instead of grinding it out.
                 if (si == (int)cur && runTime[si] > 120f && runPayoff[si] <= 0.05f)

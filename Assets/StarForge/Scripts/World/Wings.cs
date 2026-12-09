@@ -1,5 +1,6 @@
 // Wings.cs -- which of the Host's four wings each side wears this match (lore section 2: Blue, Red, Green,
-// Yellow; same roster, same iron, only the paint), and every side colour the views draw, by wing.
+// Yellow; same roster, same iron), and every side colour the views draw, by wing. A chosen wing also brings its
+// doctrine (WingCreed: the staff's lean, its habits, the knight's lean), on only when the choice is taken.
 // Wing 0/1 entries are the old team 0/1 literals exactly: Blue against Red (the default, and always so for
 // the benchmark, the evaluation and trials) draws byte for byte as before.
 // Only a match deployed from Operation setup takes the player's choice (GameBootstrap.StartMatch).

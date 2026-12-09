@@ -61,6 +61,35 @@ namespace StarForge.AI
         }
 
         string PetOrder => ForcePetitionOrder ?? (F.design != null ? F.design.order : null);
+
+        /// <summary>The order's heed on this kind of ask plus the asking wing's custom (WingCreed, backlog 51: none where the
+        /// order's own heed is WingCreed.OrderBound or more; "come home" is never leaned). Pure.</summary>
+        public static float AskHeed(string order, WingCreed creed, MechPetition kind)
+        {
+            OrderHeed(order, out float heed, out _, out _);
+            return creed == null ? heed : heed + WingCreed.Lean(creed.Heed(kind), heed);
+        }
+        /// <summary>The odds he asks before he takes an ask (Judge): caution x the kind's own x his margin. Pure. One
+        /// expression, as Judge had it inline (a factor returned apart would round once more).</summary>
+        public static float NeedOf(float caution, float kindK, float heed, float temper, float pride, int asks) =>
+            caution * kindK * (1f + 0.15f * pride - 0.1f * temper + 0.1f * (asks - 1) * pride - heed);
+        /// <summary>The chance he takes a borderline ask (Compliance). Pure.</summary>
+        public static float ComplianceOf(float heed, float temper, float pride, int asks) =>
+            Mathf.Clamp01(0.35f + 0.75f * heed + 0.2f * temper - 0.2f * pride - 0.05f * (asks - 1));
+        /// <summary>Asks he bears within PetitionAskWindow (PetPatience). Pure. The wing's ask is added past the
+        /// floor: "one more ask" holds for the proudest knight too.</summary>
+        public static int PatienceOf(string order, WingCreed creed, float pride)
+        {
+            OrderHeed(order, out _, out int pat, out _);
+            return Mathf.Max(2, 4 - Mathf.RoundToInt(3f * pride) + pat) + (creed != null ? creed.patience : 0);
+        }
+        /// <summary>The chance a granted ask is done his own way, before the marginal rule (OwnWay). Pure.</summary>
+        public static float OwnWayOf(string order, WingCreed creed, float pride)
+        {
+            OrderHeed(order, out _, out _, out float ownWay);
+            if (creed != null) ownWay += WingCreed.Lean(creed.ownWay, ownWay - 0.2f);   // leaned against the no-design 0.2
+            return Mathf.Clamp01(ownWay + 0.3f * (pride - 0.5f));   // his pride outweighs his order's lean (lore section 7)
+        }
         /// <summary>For trials: the order every knight's petition judgement uses (null: his own). Cleared at play entry.</summary>
         public static string ForcePetitionOrder;
         /// <summary>For trials: temper and pride the petition judgement uses (NaN: his own), and no rest between petitions
@@ -81,18 +110,11 @@ namespace StarForge.AI
 
         /// <summary>The chance he takes a borderline petition (odds short of his margin, not reckless): his order's heed,
         /// warmth up, pride and a commander who keeps asking down. Temper and pride outweigh the order's lean (lore section 7).</summary>
-        public float Compliance()
-        {
-            OrderHeed(PetOrder, out float heed, out _, out _);
-            return Mathf.Clamp01(0.35f + 0.75f * heed + 0.2f * PTemper - 0.2f * PPride - 0.05f * (petAsks - 1));
-        }
+        public float Compliance(MechPetition kind = MechPetition.Hold) =>
+            ComplianceOf(AskHeed(PetOrder, WingCreed.Of(team), kind), PTemper, PPride, petAsks);
 
         /// <summary>Asks he bears within PetitionAskWindow before closing his ears: fewer for a proud knight.</summary>
-        int PetPatience()
-        {
-            OrderHeed(PetOrder, out _, out int pat, out _);
-            return Mathf.Max(2, 4 - Mathf.RoundToInt(3f * PPride) + pat);
-        }
+        int PetPatience() => PatienceOf(PetOrder, WingCreed.Of(team), PPride);
         /// <summary>For trials: petitions heard, granted, and the last answer's reason key.</summary>
         public int PetitionsHeard { get; private set; }
         public int PetitionsGranted { get; private set; }
@@ -231,14 +253,13 @@ namespace StarForge.AI
             // his order's repute leans it a little.
             float r = Ratio(at, 30f, m, out float enemy, out _);
             float caution = Doctrine.Caution(hp) + (core.HasShield && core.shield < 1f ? 0.25f : 0f);
-            OrderHeed(PetOrder, out float heed, out _, out _);
-            float need = caution * (kind == MechPetition.Strike ? 1.1f : 0.8f)
-                         * (1f + 0.15f * PPride - 0.1f * PTemper + 0.1f * (petAsks - 1) * PPride - heed);
+            float heed = AskHeed(PetOrder, WingCreed.Of(team), kind);
+            float need = NeedOf(caution, kind == MechPetition.Strike ? 1.1f : 0.8f, heed, PTemper, PPride, petAsks);
             petMargin = enemy > 0f ? r / Mathf.Max(0.01f, need) : 9f;
             if (enemy > 0f && r < need * 0.5f) return "reckless";
             // Short of his margin but not reckless: whether he takes the risk for his commander is his order's and his own
             // (Compliance); a reckless one he never takes.
-            if (enemy > 0f && r < need && petRng.F01() >= Compliance()) return "odds";
+            if (enemy > 0f && r < need && petRng.F01() >= ComplianceOf(heed, PTemper, PPride, petAsks)) return "odds";
             if (enemy > 0f && r < need) { grant = true; return "risk"; }
             grant = true;
             return enemy > 0f ? "odds good" : "quiet";
@@ -251,8 +272,7 @@ namespace StarForge.AI
         {
             petPartial = false;
             if (kind == MechPetition.Home) return true;
-            OrderHeed(PetOrder, out _, out _, out float ownWay);
-            ownWay = Mathf.Clamp01(ownWay + 0.3f * (PPride - 0.5f));   // his pride outweighs his order's lean (lore section 7)
+            float ownWay = OwnWayOf(PetOrder, WingCreed.Of(team), PPride);
             bool marginal = petMargin < 1.3f;
             if (petRng.F01() >= ownWay && !marginal) return true;
             if (kind == MechPetition.Strike)

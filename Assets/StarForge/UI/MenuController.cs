@@ -906,14 +906,14 @@ namespace StarForge.UI
                 v => { if (setupSeason) return; MatchSettings.difficulty = (AIDifficulty)v; GameSettings.SavedDifficulty = v; RefreshOpponent(); });   // a season sets its own grade
             // The wings (World/Wings; lore section 10: the posting is the player's, the lore prefers none). Never one
             // wing twice: the player's row swaps with the other, the other skips the player's.
-            SelectorRow(setup, rows, "YOUR WING", null, WingOptions, () => MatchSettings.playerWing, v =>
+            youWingNav = SelectorRow(setup, rows, "YOUR WING", null, WingOptions, () => MatchSettings.playerWing, v =>
             {
                 if (SeasonWingsKept) return;   // a season under way keeps the wings it began on
                 if (v == MatchSettings.acrossWing) MatchSettings.acrossWing = MatchSettings.playerWing;
                 MatchSettings.playerWing = v;
                 SaveWings();
             });
-            SelectorRow(setup, rows, "WING ACROSS", null, WingOptions, () => MatchSettings.acrossWing, v =>
+            acrossWingNav = SelectorRow(setup, rows, "WING ACROSS", null, WingOptions, () => MatchSettings.acrossWing, v =>
             {
                 if (SeasonWingsKept) return;
                 if (v == MatchSettings.playerWing)
@@ -975,6 +975,21 @@ namespace StarForge.UI
         }
 
         static readonly string[] WingOptions = { "BLUE", "RED", "GREEN", "YELLOW" };
+        // A wing brings its doctrine (World/WingCreed, backlog 51): its line shows under the rows while a wing row has focus,
+        // a tooltip at the control (the user's rule, 2026-12-08), the focused row's wing.
+        Nav youWingNav, acrossWingNav;
+        Label wingCreedLine;
+        int creedRow = -1;   // 0 your wing's row focused, 1 the wing across, -1 neither
+
+        void RefreshCreedLine()
+        {
+            wingCreedLine ??= root.Q<Label>("wingCreed");
+            if (wingCreedLine == null) return;
+            int w = creedRow == 0 ? MatchSettings.playerWing : creedRow == 1 ? MatchSettings.acrossWing : -1;
+            var c = WingCreed.ForWing(w);
+            wingCreedLine.text = c != null ? $"{WingOptions[w]} WING · {c.host.ToUpperInvariant()}\n{c.line}" : "";
+            wingCreedLine.style.display = c != null ? DisplayStyle.Flex : DisplayStyle.None;
+        }
         const string WingPrefPlayer = "sf_wing_player", WingPrefAcross = "sf_wing_across";
         static bool wingsRestored;
 
@@ -1010,6 +1025,7 @@ namespace StarForge.UI
                 across?.EnableInClassList(cls, w == MatchSettings.acrossWing);
             }
             if (label != null) label.text = $"{WingOptions[MatchSettings.acrossWing]} WING";
+            RefreshCreedLine();
             if (mapPreview != null)
             {
                 mapPreview.ColorA = SFMapPreview.WingDot[MatchSettings.playerWing];
@@ -1047,6 +1063,9 @@ namespace StarForge.UI
             deployButton.text = spectate ? "OBSERVE" : "DEPLOY";
             // Focus the button that starts it, the most likely next step.
             setup.focus = setup.items.FindIndex(n => n.el == deployButton);
+            setup.onFocus = nav => { creedRow = nav == youWingNav ? 0 : nav == acrossWingNav ? 1 : -1; RefreshCreedLine(); };
+            creedRow = -1;
+            RefreshCreedLine();
             Push(setup);
         }
 

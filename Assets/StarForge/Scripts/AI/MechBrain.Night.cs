@@ -34,9 +34,19 @@ namespace StarForge.AI
         public static float PunishWill(string order, float temper, float pride, float mood)
         {
             OrderLean(order, out float tilt, out float cap);
-            float will = 0.12f + 0.4f * Mathf.Max(0f, -temper) - 0.1f * Mathf.Max(0f, temper)
-                       + 0.15f * pride + 0.35f * Saturate(-mood * 2f) + tilt;
-            return Mathf.Clamp(will, 0.03f, cap);
+            return Mathf.Clamp(WillSum(temper, pride, mood, tilt), 0.03f, cap);
+        }
+        static float WillSum(float temper, float pride, float mood, float tilt) =>
+            0.12f + 0.4f * Mathf.Max(0f, -temper) - 0.1f * Mathf.Max(0f, temper)
+            + 0.15f * pride + 0.35f * Saturate(-mood * 2f) + tilt;
+
+        /// <summary>The same, leaned by the wing that asks him (WingCreed.punishLean, backlog 51): nothing where the order's
+        /// own lean is WingCreed.OrderBound or more (the Sable Oath, the Emberguard). Without a creed exactly the above.</summary>
+        public static float PunishWill(string order, float temper, float pride, float mood, WingCreed creed)
+        {
+            if (creed == null) return PunishWill(order, temper, pride, mood);
+            OrderLean(order, out float tilt, out float cap);
+            return Mathf.Clamp(WillSum(temper, pride, mood, tilt) + WingCreed.Lean(creed.punishLean, tilt), 0.03f, cap);
         }
 
         // ------------------------------------------------------------ the Quenching

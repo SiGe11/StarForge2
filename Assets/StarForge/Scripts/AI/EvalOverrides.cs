@@ -19,6 +19,8 @@ namespace StarForge.AI
             /// <summary>-1: drawn from the seed as in any match.</summary>
             public int opening = -1, techPath = -1;
             public DoctrineVariant doctrine;
+            /// <summary>The wing this side wears, with its doctrine (World/WingCreed, backlog 51; -sfwing0/1); -1 none.</summary>
+            public int wing = -1;
         }
 
         public static readonly Side[] Sides = new Side[2];
@@ -27,6 +29,14 @@ namespace StarForge.AI
         /// <summary>Whether the Commander plays this side: as without a league (dflt) unless a league side says.</summary>
         public static bool Commands(int team, bool dflt) => For(team) == null ? dflt : !For(team).scripted;
         public static void Clear() { Sides[0] = null; Sides[1] = null; }
+        /// <summary>A league game's wings: both sides given one, two different wings (GameBootstrap.StartMatch sets them and
+        /// their creeds); false otherwise.</summary>
+        public static bool Wings(out int w0, out int w1)
+        {
+            w0 = Sides[0] != null ? Sides[0].wing : -1;
+            w1 = Sides[1] != null ? Sides[1].wing : -1;
+            return StarForge.World.Wings.Valid(w0, w1);
+        }
 
         public static string Describe(int team)
         {
@@ -34,7 +44,8 @@ namespace StarForge.AI
             if (s == null) return "-";
             if (s.scripted) return "scripted " + s.kind;
             return $"Commander, opening {(s.opening < 0 ? "drawn" : ((Opening)s.opening).ToString())}, tech {TechName(s.techPath)}" +
-                   (s.doctrine != null ? $", doctrine {s.doctrine.name}" : ", shipped doctrine");
+                   (s.doctrine != null ? $", doctrine {s.doctrine.name}" : ", shipped doctrine") +
+                   (s.wing >= 0 ? $", wing {StarForge.World.Wings.Names[s.wing]}" : "");
         }
 
         public static string TechName(int path) => path == 0 ? "armour" : path == 1 ? "air" : path == 2 ? "bio" : "drawn";

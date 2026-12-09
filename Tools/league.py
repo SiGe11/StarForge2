@@ -12,6 +12,11 @@ CONFIG (JSON):
      {"name": "handicapped", "side": "ai:Standard:armour", "doctrine": "Tools/league/handicapped.json"},
      {"name": "Turtle",   "side": "scripted:Turtle"}],
    "opponents": null}
+An entrant may carry "wing" (Blue, Red, Green or Yellow: backlog 51, World/WingCreed): the player gets -sfwing0/1 and
+that side plays its wing's doctrine. Every entrant takes a different wing or none does, all with the same "side"
+list (the wings differ by their doctrine alone), and a scripted entrant takes none. A wing game whose result says
+the doctrine was off (or a plain game whose result says it was on) fails its check. Tools/league/wings.json ranks
+the four; Tools/league/wings_plain.json is the same AI with no doctrine, the plan-time baseline (design check 7).
 A side is "ai:<opening>:<tech>" (Standard, FastExpand, EarlyGarrison, SkimmerFirst or drawn; armour, air, bio or drawn)
 or "scripted:<Rusher|Macro|Turtle|Harasser>" (the old evaluation's archetypes, kept as fixed anchors). "side" may be a
 list: game k of a pairing (its k-th seed) takes entry k mod len, so two doctrine entrants with the same list meet with
@@ -49,6 +54,7 @@ SNAPSHOT_CALL = "StarForge.EditorTools.BuildMac.BuildEvalSnapshot"
 ELO = 400.0 / math.log(10.0)
 PRIOR_SD = 400.0 / ELO      # in logit units
 ANCHOR_NAMES = ("Rusher", "Macro", "Turtle", "Harasser")
+WINGS = ("Blue", "Red", "Green", "Yellow")
 
 
 # ---------------------------------------------------------------- config and schedule
@@ -74,6 +80,19 @@ def load_config(path):
             e["doctrine"] = d if os.path.isabs(d) else os.path.normpath(os.path.join(ROOT if os.path.exists(os.path.join(ROOT, d)) else base, d))
             if not os.path.isfile(e["doctrine"]):
                 raise SystemExit(f"entrant {e['name']}: no doctrine file {e['doctrine']}")
+        if e.get("wing") is not None:
+            if e["wing"] not in WINGS:
+                raise SystemExit(f"entrant {e['name']}: wing {e['wing']!r} is none of {', '.join(WINGS)}")
+            if e["scripted"]:
+                raise SystemExit(f"entrant {e['name']}: a scripted side has no wing (a wing's doctrine is the Commander's)")
+    winged = [e for e in cfg["entrants"] if e.get("wing")]
+    if winged:
+        if len(winged) != len(cfg["entrants"]):
+            raise SystemExit("wings: every entrant takes one or none does (the player takes both -sfwing0 and -sfwing1 or neither)")
+        if len({e["wing"] for e in winged}) != len(winged):
+            raise SystemExit("wings: two entrants on one wing would never meet (the player refuses one wing twice)")
+        if len({tuple(e["sides"]) for e in winged}) != 1:
+            raise SystemExit("wings: every wing entrant takes the same side list (the wings differ by their doctrine alone)")
     cfg.setdefault("cap", 720)
     cfg.setdefault("seeds", [1000, 1037])
     cfg.setdefault("reference", cfg["entrants"][0]["name"])
@@ -176,6 +195,8 @@ def play(app, dirpath, gid, a, b, seed, k, cfg, timeout):
     for t, e in ((0, a), (1, b)):
         if e.get("doctrine"):
             cmd += [f"-sfdoctrine{t}", e["doctrine"]]
+    if a.get("wing"):
+        cmd += ["-sfwing0", a["wing"], "-sfwing1", b["wing"]]
     before_prefs, before_files, before_sessions = pe.user_prefs(), {p: pe.digest(p) for p in pe.WATCHED}, pe.eval_sessions()
     others = pe.other_games(os.path.join(dirpath, "app"))
     t0 = time.time()
@@ -227,7 +248,23 @@ def play(app, dirpath, gid, a, b, seed, k, cfg, timeout):
         checks.append(f"player exit {code}")
     else:
         checks.append("no result")
-    rec = {"id": gid, "a": a["name"], "b": b["name"], "seed": seed, "specs": [spec(a), spec(b)],
+    if res is not None:
+        # A wing game that ran with the doctrine off (an old app, a dropped flag) would rate nothing: never rate it.
+        want = bool(a.get("wing"))
+        if bool(res.get("creed")) != want:
+            checks.append(f"wing doctrine {'off' if want else 'on'} in the player (creed {res.get('creed')})")
+        elif want:
+            got = [sd.get("wing") for sd in res.get("sides", [])]
+            if got != [a["wing"], b["wing"]]:
+                checks.append(f"wings {got}, not {[a['wing'], b['wing']]}")
+            elif not res.get("creedReads"):
+                checks.append("wing doctrine on but never read")
+        elif res.get("creedReads"):
+            checks.append(f"doctrine read {res['creedReads']} times in a game with no wing")
+        for t, e in ((0, a), (1, b)):
+            if not e["scripted"] and "planTime" not in (res.get("sides") or [{}, {}])[t]:
+                checks.append(f"side {t}: no planTime (an old app?)")
+    rec = {"id": gid, "a": a["name"], "b": b["name"], "seed": seed, "specs": [spec(a), spec(b)], "wings": [a.get("wing"), b.get("wing")],
            "doctrines": [a.get("doctrine"), b.get("doctrine")], "exit": code, "wall": round(time.time() - t0, 1),
            "exceptions": exc, "checks": checks, "game": res}
     with open(out + ".tmp", "w") as f:
@@ -384,7 +421,37 @@ def rate(cfg, dirpath, write=True):
         pairs.setdefault(key, []).append(s if r["a"] < r["b"] else 1 - s)
     both = [v for v in pairs.values() if len(v) == 2]
     split = sum(1 for v in both if v[0] != v[1])
-    kind = {e["name"]: ("anchor" if e["scripted"] else "doctrine " + os.path.basename(e["doctrine"]) if e.get("doctrine") else "shipped doctrine") for e in cfg["entrants"]}
+    kind = {e["name"]: ("anchor" if e["scripted"] else "doctrine " + os.path.basename(e["doctrine"]) if e.get("doctrine") else "shipped doctrine")
+                + (f", wing {e['wing']}" if e.get("wing") else "") for e in cfg["entrants"]}
+    # Pairs further apart than two standard errors of their difference (the wing league's pass mark: design section 8).
+    apart = []
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            if not played[i] or not played[j]:
+                continue
+            se = math.sqrt(max(cov[i][i] + cov[j][j] - 2 * cov[i][j], 0.0))
+            d = th[i] - th[j]
+            if abs(d) > 2 * se:
+                hi, lo = (names[i], names[j]) if d > 0 else (names[j], names[i])
+                apart.append(f"{hi} over {lo} by {abs(d) * ELO:.0f} Elo (two SE {2 * se * ELO:.0f})")
+    # Plan time per entrant (the Commander's seconds in each plan, from results that carry it): share of its plan time,
+    # and the share of its games that ran the plan at all.
+    plan, ran, pgames = {}, {}, {}
+    for r in recs:
+        g = r.get("game")
+        if not g:
+            continue
+        for t, x in ((0, r["a"]), (1, r["b"])):
+            pt = (g.get("sides") or [{}, {}])[t].get("planTime")
+            if not pt:
+                continue
+            pgames[x] = pgames.get(x, 0) + 1
+            for k, v in pt.items():
+                plan.setdefault(x, {}).setdefault(k, 0.0)
+                plan[x][k] += v
+                if v > 0:
+                    ran.setdefault(x, {}).setdefault(k, 0)
+                    ran[x][k] += 1
     lines = [f"League {cfg.get('name', '')}: {len(games)} games with a result of {len(schedule(cfg))} scheduled, "
              f"cap {cfg['cap']} s, seeds {cfg['seeds']}, sides swapped; time caps {caps}, draws {draws} (half a win each way); "
              f"exceptions {exc}; games failing a check {len(bad)}" + (f" ({', '.join(bad[:6])}{' ...' if len(bad) > 6 else ''})" if bad else ""),
@@ -406,14 +473,25 @@ def rate(cfg, dirpath, write=True):
     lines += ["", f"Per-game spread (model-based: an entrant's centred standard error x root of its games, mean over entrants): {c:.2f} logit "
                   f"= {c * ELO:.0f} Elo. Games each entrant needs for a 95% interval on the difference to exclude 0: "
                   + ", ".join(f"{d} Elo apart {n}" for d, n in need.items()) + ".",
-              f"Side swaps: {len(both)} pairing-seed pairs played both ways, {split} came out differently with the sides swapped."]
+              f"Side swaps: {len(both)} pairing-seed pairs played both ways, {split} came out differently with the sides swapped.",
+              "Pairs further apart than two standard errors: " + ("; ".join(apart) if apart else "none") + "."]
+    if plan:
+        keys = sorted({k for x in plan for k in plan[x]})
+        lines += ["", "Plan time (share of the entrant's plan seconds, % / games that ran the plan at all, %):",
+                  " " * 16 + "".join(f"{k[:13]:>14}" for k in keys)]
+        for x in names:
+            if x not in plan:
+                continue
+            tot = sum(plan[x].values()) or 1.0
+            lines.append(f"{x:<16}" + "".join(f"{100 * plan[x].get(k, 0) / tot:6.1f} /{100 * ran.get(x, {}).get(k, 0) / pgames[x]:5.0f}  " for k in keys))
     text = "\n".join(lines) + "\n"
     if write:
         with open(os.path.join(dirpath, "table.txt"), "w") as f:
             f.write(text)
         with open(os.path.join(dirpath, "ratings.json"), "w") as f:
             json.dump({"reference": cfg["reference"], "entrants": {x: {"elo": rt, "ci95": ci, "games": n} for x, rt, ci, n, _ in rows},
-                       "spread_logit": c, "side0_elo": side * ELO, "side0_ci95": 1.96 * side_se * ELO, "games_needed": need, "results": len(games), "exceptions": exc, "failed": bad}, f, indent=1)
+                       "spread_logit": c, "side0_elo": side * ELO, "side0_ci95": 1.96 * side_se * ELO, "games_needed": need, "results": len(games), "exceptions": exc, "failed": bad, "apart": apart,
+                       "planShare": {x: {k: v / (sum(plan[x].values()) or 1.0) for k, v in plan[x].items()} for x in plan}}, f, indent=1)
     return text, {x: (rt, ci, n) for x, rt, ci, n, _ in rows}
 
 

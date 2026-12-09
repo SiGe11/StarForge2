@@ -23,7 +23,7 @@ namespace StarForge.AI
             if (s.own[(int)UnitType.FieldHospital] + s.pendingType[(int)UnitType.FieldHospital] > 0) return false;
             int men = 0;
             foreach (var t in HospitalSoldiers) men += s.own[(int)t];
-            return men >= HospitalAfterSoldiers;
+            return men >= (creed != null && creed.hospitalAt > 0 ? creed.hospitalAt : HospitalAfterSoldiers);   // the Bearers' at six
         }
 
         bool HospitalSpot(Snapshot s, Vector2 home, out Vector2 spot)

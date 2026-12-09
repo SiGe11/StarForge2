@@ -1306,7 +1306,7 @@ namespace StarForge.AI
             // Its order leans it (MechBrain.Night, PunishWill); no new random number: the one roll below decides.
             // Real matches only (MechSpeech.CounselAllowed = NightRules.RealMatch, like the night maps): evaluations and
             // trials keep the old will, so their verdicts and records compare.
-            float will = PunishWill(MechSpeech.CounselAllowed && F.design != null ? F.design.order : null, temper, pride, mood);
+            float will = PunishWill(MechSpeech.CounselAllowed && F.design != null ? F.design.order : null, temper, pride, mood, WingCreed.Of(team));
             bool go = punishRng.F01() < will || forcePunish;
             LastVerdict = $"will {will:0.00} (temper {temper:+0.00;-0.00}, pride {pride:0.00}, mood {mood:+0.00;-0.00}){(forcePunish ? " forced" : "")}: {(go ? "punish" : "let them go")}";
             forcePunish = false;

@@ -63,7 +63,8 @@ does the mouse.
 - **Skirmish** opens *Operation setup*: the battlefield from above with both bases and the
   ore, the opponent (Recruit, Veteran, Commander, with its actions a minute and reaction
   time), **your wing** and **the wing across** (Blue, Red, Green or Yellow, never the same twice;
-  the same roster and iron for all four, only the paint differs, and the choice is kept), the
+  the same roster and iron for all four, and each brings its **doctrine**: how its staff fights and
+  how its captains ask the knight, named on the page while a wing row is chosen; the choice is kept), the
   starting game speed, and **New map** for another battlefield.
   **Observe** is the same page for two AIs.
 - **A Season**: nine engagements on one posting against the same officer, the same page in season

@@ -1369,6 +1369,12 @@ namespace StarForge.UI
             "Foundry, your Diggers), come in straight or round a flank, gather before they go in, and sometimes split to hit two " +
             "places at once. About half the time it keeps a pair of Skimmers raiding your Diggers whatever else it is doing. " +
             "A plan that is not paying off is dropped, and a way in that you beat is not tried again soon.\n\n" +
+            "It fights after its wing's doctrine. When you choose the wings on Operation setup, the staff across leans a little to its " +
+            "wing's way: the Kindlers (Blue) to raids and the timing push, seldom the wall, and they raid more; the Keepers (Red) to the " +
+            "Sentinel wall and the counter-attack, seldom raids, with one Sentinel more; the Bearers (Green) to the second ore line and " +
+            "the big economy, seldom the rush, with more Haulers and a field hospital sooner; the Returners (Yellow) to the wall until " +
+            "their knight lands and the timing push while he stands, seldom the feint, and they heed his calls more. It is a lean, not " +
+            "a rule: what it reads of you still picks its plan, and it learns nothing by wing.\n\n" +
             "It uses the whole roster. Each match it leans to armour, aircraft or the Biolab's creatures, raises an Armory and, with ten soldiers, a field hospital, " +
             "researches weapons and armour for whatever it fields most, and answers what it has seen of yours: Aegis tanks, Swifts, " +
             "Spitters and Marksmen against your aircraft, Lancers and Rocketeers against your armour, Ironclads and Gorehorns to break " +

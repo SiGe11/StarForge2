@@ -219,6 +219,8 @@ namespace StarForge.AI
 
         AIMemoryData memory;
         bool learn;
+        /// <summary>Its wing's doctrine this match (WingCreed.Of at Init), or null.</summary>
+        WingCreed creed;
 
         // What its Mech last told it, and until when that holds.
         float adviceAttackUntil = -1f, adviceDefendUntil = -1f, adviceRegroupUntil = -1f;
@@ -243,6 +245,7 @@ namespace StarForge.AI
             Opponent.Init(memory.styleHistogram, trust * 0.5f);
             var league = EvalOverrides.For(t);   // evaluation-only (the self-play league); null in every match
             Selector.Init(seed, memory.weights, trust, league != null && !league.scripted ? league.doctrine : null);
+            creed = WingCreed.Of(team);   // its wing's doctrine (backlog 51): null in every match that takes no wing choice
             DrawPersonality(seed);
             // Only matches it learns from count as history: with memory off (the
             // benchmark, evaluations) every match starts from the seed alone.
@@ -319,7 +322,14 @@ namespace StarForge.AI
                 if (league.techPath >= 0) pe.techPath = league.techPath;
                 if (league.doctrine != null) pe.timing *= league.doctrine.timingScale;
             }
-            Dbg.personality = pe.Describe();
+            // Its wing's habits (WingCreed, backlog 51): offsets after every draw, so no draw moves.
+            if (creed != null)
+            {
+                pe.raidTaste = Mathf.Min(1f, pe.raidTaste + creed.raidTaste);
+                pe.adviceTrust = Mathf.Min(0.95f, pe.adviceTrust + creed.adviceTrust);
+                pe.haulerTaste = Mathf.Min(1f, pe.haulerTaste + creed.haulerTaste);
+            }
+            Dbg.personality = pe.Describe() + (creed != null ? $", wing {Wings.Names[creed.wing]} ({creed.host})" : "");
         }
 
         void ConfigureDifficulty(AIDifficulty d)
@@ -659,6 +669,8 @@ namespace StarForge.AI
             Dbg.thinks++;
             Opponent.Update(Perception, dt, w.time);
             Influence.Build(Perception, w, team);
+            // Its wing's lean on the plans (backlog 51; none without a creed): the Returners' turns on their own knight standing.
+            if (creed != null) Selector.SetCreed(creed.wing, Perception.Snap.mechAlive);
             Selector.Update(Perception.Snap, Opponent, w.time, dt);
 
             // Accumulate the read of the player's style, weighted by how much we
@@ -897,7 +909,7 @@ namespace StarForge.AI
 
             // 2b. Sentinels on the approach: the turtle's answer, and insurance
             //     whenever the model smells early aggression.
-            int wantSent = plan.sentinels + (Opponent.ThreatOfEarlyAggression > 0.55f ? 1 : 0);
+            int wantSent = plan.sentinels + (Opponent.ThreatOfEarlyAggression > 0.55f ? 1 : 0) + (creed != null ? creed.extraSentinels : 0);
             if (issued < MaxPerPass && !saving && s.garrisons >= 1 && s.sentinels + s.pendingType[(int)UnitType.Sentinel] < wantSent &&
                 F.ore >= Need(UnitType.Sentinel) && s.pending < 2)
             {

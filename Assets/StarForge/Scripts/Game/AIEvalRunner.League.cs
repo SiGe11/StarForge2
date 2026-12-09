@@ -1,5 +1,7 @@
 // AIEvalRunner.League.cs — one self-play league game in a built player (Tools/league.py schedules them):
-//   -sfleague <cap s> -sfleagueseed <seed> -sfside0 <spec> -sfside1 <spec> [-sfdoctrine0|1 <abs json>] -sfevalout <abs json>
+//   -sfleague <cap s> -sfleagueseed <seed> -sfside0 <spec> -sfside1 <spec> [-sfdoctrine0|1 <abs json>] [-sfwing0 <w> -sfwing1 <w>] -sfevalout <abs json>
+// -sfwing0/1 (Blue, Red, Green, Yellow; both or neither, two different wings) give each side a wing with its doctrine
+// (World/WingCreed, backlog 51): the league that ranks the wings.
 // A spec is "ai:<opening>:<tech>" (the adaptive Commander, memory off, at the evaluation's difficulty, with that opening
 // and tech path; "drawn" leaves either to the seed) or "scripted:<Kind>" (an archetype, the old evaluation's anchors).
 // The run is pinned and muted as an -sfeval run is; it writes one JSON result and quits (0, 1 unwritten, 2 bad flags).
@@ -53,7 +55,16 @@ namespace StarForge.Game
                 leagueSides[t].doctrine = DoctrineVariant.Load(doc, out err);
                 if (leagueSides[t].doctrine == null) { argError = err; return; }
             }
-            if (leagueSides[0].scripted && leagueSides[1].scripted) argError = "a league game needs a Commander on one side at least";
+            if (leagueSides[0].scripted && leagueSides[1].scripted) { argError = "a league game needs a Commander on one side at least"; return; }
+            string wa = Arg("-sfwing0"), wb = Arg("-sfwing1");
+            if (wa != null || wb != null)
+            {
+                int ia = System.Array.IndexOf(Wings.Names, wa), ib = System.Array.IndexOf(Wings.Names, wb);
+                if (ia < 0 || ib < 0 || ia == ib) { argError = "-sfwing0 and -sfwing1 want two different wings (Blue, Red, Green, Yellow)"; return; }
+                if (leagueSides[0].scripted || leagueSides[1].scripted) { argError = "a wing's doctrine is the Commander's: no wing for a scripted side"; return; }
+                leagueSides[0].wing = ia;
+                leagueSides[1].wing = ib;
+            }
         }
 
         /// <summary>Awake's part: the sides (read by GameBootstrap.StartMatch and Commander.Init) and the seed.</summary>
@@ -164,7 +175,8 @@ namespace StarForge.Game
               .Append(",\"oreMined\":").Append(F.oreMined)
               .Append(",\"bayStanding\":").Append(F.bay != null ? "true" : "false")
               .Append(",\"mechStanding\":").Append(m != null ? "true" : "false")
-              .Append(",\"mech\":\"").Append(Esc(MechLine(t))).Append('"');
+              .Append(",\"mech\":\"").Append(Esc(MechLine(t))).Append('"')
+              .Append(",\"wing\":\"").Append(leagueSides[t].wing >= 0 ? Wings.Names[Wings.Of(t)] : "-").Append('"');
             if (c != null)
             {
                 sb.Append(",\"personality\":\"").Append(Esc(c.Dbg.personality)).Append('"')
@@ -172,7 +184,13 @@ namespace StarForge.Game
                   .Append(",\"longestPlan\":\"").Append(Esc(AINames.Of(c.LongestPlan()))).Append('"')
                   .Append(",\"switches\":").Append(c.Dbg.switches)
                   .Append(",\"actions\":").Append(c.Dbg.actions)
-                  .Append(",\"denied\":").Append(c.Dbg.denied);
+                  .Append(",\"denied\":").Append(c.Dbg.denied)
+                  .Append(",\"planTime\":{");
+                // Seconds in each plan (the wing doctrines' plan check, backlog 51).
+                for (int i = 0; i < (int)Strategy.Count; i++)
+                    sb.Append(i > 0 ? "," : "").Append('"').Append(((Strategy)i).ToString()).Append("\":")
+                      .Append(c.Selector.timeIn[i].ToString("0", CultureInfo.InvariantCulture));
+                sb.Append('}');
             }
             return sb.Append('}').ToString();
         }
@@ -193,6 +211,8 @@ namespace StarForge.Game
               .Append(",\"wall\":").Append(wall.ToString("0.0", CultureInfo.InvariantCulture))
               .Append(",\"build\":\"").Append(Esc(Application.buildGUID)).Append('"')
               .Append(",\"difficulty\":\"").Append(MatchSettings.difficulty).Append('"')
+              .Append(",\"creed\":").Append(WingCreed.Active ? "true" : "false")
+              .Append(",\"creedReads\":").Append(WingCreed.Reads)
               .Append(",\"prodNames\":[");
             for (int i = 0; i < Commander.ProdNames.Length; i++) sb.Append(i > 0 ? "," : "").Append('"').Append(Commander.ProdNames[i]).Append('"');
             sb.Append("],\"sides\":[").Append(SideJson(0)).Append(',').Append(SideJson(1)).Append(']')

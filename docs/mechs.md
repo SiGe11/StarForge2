@@ -34,7 +34,14 @@ odds: a sensible request is granted most of the time, a reckless one almost neve
 do it his own way (a better target near the one you named, a hold nearer your lines). Granted,
 it is a goal for a while, which he leaves, saying so once, when his own judgement calls him
 away. He wants a rest between petitions, and a commander who keeps asking finds his ears closed
-for a minute or two (rarely, he relents). The opposing staff petitions its own knight the same way
+for a minute or two (rarely, he relents). **Each wing asks after its own custom** (chosen on
+Operation setup; benchmarks and evaluations have none), and a knight leans a little to it, less
+than to his order's repute and nothing where that repute is strong: a Kindler (Blue) strike is
+granted a little more readily and a hold a little less, and he spends the men more freely; a
+Keeper (Red) hold the other way round, and he judges deserters more readily; for the Bearers
+(Green) he spends the men more sparingly and spares deserters more often; a Returner (Yellow)
+knight bears one more ask before his ears close and does a granted ask his own way more often.
+The opposing staff petitions its own knight the same way
 and is answered by the same judgement: home when its base is attacked (enemy men there, or
 its buildings struck) and he is away, a strike at
 what its attack goes for, a hold by an outlying Foundry under a raid. When something your people judge for themselves

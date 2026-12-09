@@ -352,6 +352,7 @@ namespace StarForge.Game
             World.GameWorld.LegacyRubble = HoldRubbleLegacy || World.GameWorld.OldRubbleFlag;   // falling building chunks hurt (backlog 50); held on only for its A/B
             Commander.LegacyPetition = HoldPetitionLegacy;   // the staff petitions its knight (backlog 52); held off only for its A/B
             EvalOverrides.Clear();   // the league's sides and doctrine variants: set only for a league game, below
+            World.WingCreed.Clear();   // the wings' doctrines: StartMatch sets it again, on only for a league game given wings
             MatchSettings.skipMenu = true;
             MatchSettings.spectate = false;
             MatchSettings.aiMemory = false;          // every match starts from doctrine

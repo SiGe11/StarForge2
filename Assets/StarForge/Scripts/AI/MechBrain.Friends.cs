@@ -54,11 +54,18 @@ namespace StarForge.AI
 
         /// <summary>How freely he spends his side's men, 0..1 (MechCore.FriendsAllowed: under 0.35 he risks none, to 0.6
         /// one, to 0.8 two, above it four). A cold, proud knight whose war goes badly spends more. Pure: no random number.</summary>
-        public static float FriendSpend(string order, float temper, float pride, float mood, MechIntent intent)
+        public static float FriendSpend(string order, float temper, float pride, float mood, MechIntent intent) =>
+            Mathf.Clamp01(SpendSum(order, temper, pride, mood, intent));
+        static float SpendSum(string order, float temper, float pride, float mood, MechIntent intent) =>
+            0.15f + 0.3f * Mathf.Max(0f, -temper) - 0.15f * Mathf.Max(0f, temper) + 0.15f * pride
+            + 0.2f * Saturate(-mood * 2f) + OrderSpendLean(order) + MissionSpendLean(intent);
+
+        /// <summary>The same, leaned by the wing that asks him (WingCreed.spendLean, backlog 51): nothing where the order's
+        /// own lean on the men is WingCreed.OrderBound or more (the Emberguard). Without a creed exactly the above.</summary>
+        public static float FriendSpend(string order, float temper, float pride, float mood, MechIntent intent, WingCreed creed)
         {
-            float s = 0.15f + 0.3f * Mathf.Max(0f, -temper) - 0.15f * Mathf.Max(0f, temper) + 0.15f * pride
-                      + 0.2f * Saturate(-mood * 2f) + OrderSpendLean(order) + MissionSpendLean(intent);
-            return Mathf.Clamp01(s);
+            if (creed == null) return FriendSpend(order, temper, pride, mood, intent);
+            return Mathf.Clamp01(SpendSum(order, temper, pride, mood, intent) + WingCreed.Lean(creed.spendLean, OrderSpendLean(order)));
         }
 
         bool friendHeldSaid, friendFiredSaid;
@@ -71,7 +78,7 @@ namespace StarForge.AI
         {
             if (TacticalRules.LegacyFriendlyFire) { core.friendSpend = 0f; return; }
             string order = MechSpeech.CounselAllowed && F.design != null ? F.design.order : null;
-            core.friendSpend = ForceFriendSpend >= 0f ? ForceFriendSpend : FriendSpend(order, speech.Temper, speech.Pride, speech.Mood(m), core.intent);
+            core.friendSpend = ForceFriendSpend >= 0f ? ForceFriendSpend : FriendSpend(order, speech.Temper, speech.Pride, speech.Mood(m), core.intent, WingCreed.Of(team));
             if (!(MechSpeech.CounselAllowed || ForceFriendWords)) return;
             bool odd = (m.id & 1) != 0;
             if (!friendHeldSaid && core.heldForFriends > 0 && core.friendSpend < 0.35f)

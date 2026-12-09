@@ -22,6 +22,16 @@ pause menu) shows the same text under *The opponent*.*
   a Sentinel wall while it techs to Maulers, a second ore line, a counter-attack
   while your army is away, or a feint. When its picture of you changes, so does
   its plan.
+- **It fights after its wing's doctrine.** When you choose the wings on Operation setup, the
+  staff across leans a little to its wing's way (a standing nudge on its plans, never learnt or
+  saved): the Kindlers (Blue) to raids and the timing push, seldom the wall, and they raid more;
+  the Keepers (Red) to the Sentinel wall and the counter-attack, seldom raids, with one Sentinel
+  more; the Bearers (Green) to the second ore line and the big economy, seldom the rush, with more
+  Haulers and a field hospital from six soldiers; the Returners (Yellow) to the wall until their
+  knight lands and the timing push while he stands, seldom the feint, and they heed his calls
+  more. What it reads of you still picks its plan. Each side's knight leans a little to how its
+  wing asks (docs/mechs.md). Benchmarks, evaluations and trials take no choice: Blue against Red
+  with no doctrine (`World/WingCreed.cs`).
 - **It uses the whole roster.** Each match it leans to armour, aircraft or the
   Biolab's creatures (leaning to aircraft, it saves for its Airfield and its first
   aircraft before the next rifle; whatever it leans to, it raises an Airfield by nine

@@ -132,8 +132,13 @@ namespace StarForge.Game
             GameWorld.SanctuaryAllowed = realMatch;
             // The wings before anything spawns: the setup's pair for a match deployed from the menu (played or
             // observed), Blue against Red for everything else, so benchmark, evaluation and trials draw as ever.
-            if (Wings.TakesChoice(StarForge.UI.MenuController.DeployedFromMenu, MatchSettings.fixedSeed)) Wings.Set(MatchSettings.playerWing, MatchSettings.acrossWing);
+            // A wing chosen brings its doctrine (World/WingCreed, backlog 51): only then; a league game given wings (-sfwing0/1)
+            // is the one other way in. Everything else reads no creed and draws nothing, so its seeded match is the same match.
+            bool chosen = Wings.TakesChoice(StarForge.UI.MenuController.DeployedFromMenu, MatchSettings.fixedSeed);
+            if (chosen) Wings.Set(MatchSettings.playerWing, MatchSettings.acrossWing);
+            else if (EvalOverrides.Wings(out int w0, out int w1)) { Wings.Set(w0, w1); chosen = true; }
             else Wings.Reset();
+            WingCreed.Begin(chosen);
             Wings.TrialTakesChoice = false;
             world.BeginMatch(seed);
             MechSpeech.CounselAllowed = realMatch;
@@ -240,7 +245,7 @@ namespace StarForge.Game
             AI?.Dispose();
             PlayerProxy?.Dispose();
             gpu?.Dispose();
-            if (Instance == this) { Instance = null; Wings.Reset(); }
+            if (Instance == this) { Instance = null; Wings.Reset(); WingCreed.Clear(); }
         }
     }
 }

@@ -94,6 +94,7 @@ namespace StarForge.EditorTools
             StarForge.Game.Season.TestOreScale = 0f;   // a trial's ore size for an evaluation (Season.ApplyOre)
             StarForge.Game.AIEvalRunner.SetAuditSwitches(0);   // the AI audit's switches (2026-11-22/23)
             StarForge.AI.EvalOverrides.Clear();               // the self-play league's sides and doctrine variants
+            StarForge.World.WingCreed.Clear();                // the wings' doctrines (backlog 51): a chosen match's, never the next
             StarForge.World.NightRules.Force = -1;             // the lore features' night switch (NightTrials)
             StarForge.World.NightRules.ForceDarkeningAt = -1f;
             StarForge.AI.MechSpeech.ForceCounsel = false;     // NightTrials.ForceCounsel

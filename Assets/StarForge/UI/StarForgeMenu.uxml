@@ -67,6 +67,8 @@
           <sf:SFFrame class="m-card">
             <ui:Label class="m-card-title" text="PARAMETERS" />
             <ui:VisualElement name="setupRows" class="m-rows" />
+            <!-- The focused wing row's doctrine (World/WingCreed, backlog 51), shown only while a wing row has focus. -->
+            <ui:Label name="wingCreed" class="m-text m-text--muted" text="" style="display: none; font-size: 13px; margin-top: 8px;" />
           </sf:SFFrame>
           <sf:SFFrame class="m-card m-grow m-row">
             <ui:VisualElement class="m-opp-text">
