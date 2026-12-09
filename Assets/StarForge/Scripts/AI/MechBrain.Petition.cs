@@ -6,6 +6,7 @@
 // Orders heed petitions differently (OrderHeed: lore section 7's repute as a lean); asked too often he closes his ears
 // for a while, or now and then relents; granted, he may do it his own way (a better mark near the one asked, ground
 // nearer his lines). Its draws come from its own stream (petRng), so a match without petitions is the same match.
+// The opposing staff petitions its own knight too (Commander.Petition, backlog 52) and hears the outcome alone (Heard).
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.World;
@@ -101,7 +102,7 @@ namespace StarForge.AI
         void OnPetition(int t, MechPetition kind, Vector2 at, Unit target)
         {
             if (t != team || w.winner >= 0) return;
-            if (w.Truce) { if (Mech is Unit tm && tm.mech.Landed) Narrate(tm.pos, "My guns are cold until lauds, Commander. Ask me then.", tm); return; }
+            if (w.Truce) { if (Mech is Unit tm && tm.mech.Landed) { Narrate(tm.pos, "My guns are cold until lauds, Commander. Ask me then.", tm); Heard(kind, PetitionHeard.Refused); } return; }
             var m = Mech;
             if (m == null || !m.mech.Landed) return;
             PetitionsHeard++;
@@ -111,6 +112,7 @@ namespace StarForge.AI
             {
                 LastPetition = "closed";
                 if (w.time - petTooSoonSaid > 15f) { petTooSoonSaid = w.time; Narrate(m.pos, "I said I would hear no more requests for now, Commander.", m); }
+                Heard(kind, PetitionHeard.Closed);
                 return;
             }
             // Asked again too soon: not moved, and a proud knight grows shorter with a commander who keeps asking.
@@ -125,6 +127,7 @@ namespace StarForge.AI
                         ? "You have my answer, Commander. Asking again will not change it."
                         : "Give me a moment, Commander. I have only just answered you.", m);
                 }
+                Heard(kind, PetitionHeard.TooSoon);
                 return;
             }
             // Asks within the last PetitionAskWindow s (a sliding window: polite asks a minute apart never add up).
@@ -150,6 +153,7 @@ namespace StarForge.AI
                     Narrate(m.pos, PPride > 0.5f
                         ? "Enough, Commander. I fight this war by my own judgement. No more requests for a while."
                         : "Commander, you ask too often. Let me work. I will hear you again later.", m);
+                    Heard(kind, PetitionHeard.Closed);
                     return;
                 }
                 relent = true;
@@ -179,6 +183,15 @@ namespace StarForge.AI
             string answer = Answer(kind, grant, why, target);
             if (relent) answer = "You keep asking. " + answer;
             Narrate(kind == MechPetition.Home ? m.pos : at, answer, m);
+            Heard(kind, grant ? PetitionHeard.Granted : PetitionHeard.Refused);
+        }
+
+        /// <summary>The answer to its staff (backlog 52): team 1's knight says nothing aloud, so its Commander hears the outcome
+        /// alone, never the reason, the place or a mark of his own choosing (his reasons read the whole field; the Commander may
+        /// not). Last in each branch, after every change it makes.</summary>
+        void Heard(MechPetition kind, PetitionHeard what)
+        {
+            if (!PlayersSide) Listener?.HearPetition(kind, what);
         }
 
         /// <summary>His judgement of a petition: the reason key, and whether he grants it. Pure but for what he reads.</summary>

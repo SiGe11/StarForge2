@@ -84,6 +84,8 @@ namespace StarForge.EditorTools
             GameWorld.LegacyRubble = false;   // falling building chunks hurt, A/B (backlog 50, 2026-12-09)
             StarForge.View.FXDirector.LegacyFireDebris = false;   // fire, debris and miss marks, A/B (backlog 19/20/16)
             StarForge.Game.AIEvalRunner.HoldRubbleLegacy = false;
+            StarForge.AI.Commander.LegacyPetition = false;   // the staff petitions its knight, A/B (backlog 52, 2026-12-09)
+            StarForge.Game.AIEvalRunner.HoldPetitionLegacy = false;
             StarForge.Game.AIEvalRunner.HoldGuildLegacy = false;   // an A/B run stopped before its report
             StarForge.Game.AIEvalRunner.HoldGuildMechLegacy = false;
             StarForge.Game.AIEvalRunner.HoldGuildProbe = false;

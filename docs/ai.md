@@ -70,7 +70,14 @@ pause menu) shows the same text under *The opponent*.*
   not under its command any more than yours is under yours (it fights as carefully as
   yours, with a temper of its own): it listens to the calls its Mech sends it,
   silently, a kind and a place, and sometimes acts on them -- meeting a raid its Mech saw coming,
-  striking when its Mech says the moment has come -- and sometimes does not. Around
+  striking when its Mech says the moment has come -- and sometimes does not. It
+  petitions its knight as you may yours, as often as a good player would and from what
+  its side has seen: home when its base is attacked (enemy men there, or its buildings
+  struck) and he is away, a strike at what its
+  attack goes for, a hold by an outlying Foundry under a raid. He answers it as he answers
+  you, a request and never an order; it hears only his answer, never his reasons, and
+  keeps within his patience: a rest between asks, no more than two in a minute and a half,
+  a refused strike or hold not asked again in the same fight. Around
   your Mech it keeps its army together and puts everything it has on it, and it does
   not feed it: it waits for an army that can break your Mech (less once it has seen
   your Mech hurt, less again with its own Mech going in), each attack your Mech throws

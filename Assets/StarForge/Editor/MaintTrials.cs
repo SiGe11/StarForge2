@@ -63,6 +63,7 @@ namespace StarForge.EditorTools
             ("Commander.LegacySweep", () => Commander.LegacySweep, v => Commander.LegacySweep = v),
             ("Commander.LegacyDiggerSafety", () => Commander.LegacyDiggerSafety, v => Commander.LegacyDiggerSafety = v),
             ("Commander.LegacyWayHome", () => Commander.LegacyWayHome, v => Commander.LegacyWayHome = v),
+            ("Commander.LegacyPetition", () => Commander.LegacyPetition, v => Commander.LegacyPetition = v),
             ("Perception.LegacyMechMemory", () => Perception.LegacyMechMemory, v => Perception.LegacyMechMemory = v),
             ("MechBrain.LegacyHunt", () => MechBrain.LegacyHunt, v => MechBrain.LegacyHunt = v),
             ("MechBrain.LegacyCommit", () => MechBrain.LegacyCommit, v => MechBrain.LegacyCommit = v),

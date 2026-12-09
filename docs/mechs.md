@@ -34,7 +34,10 @@ odds: a sensible request is granted most of the time, a reckless one almost neve
 do it his own way (a better target near the one you named, a hold nearer your lines). Granted,
 it is a goal for a while, which he leaves, saying so once, when his own judgement calls him
 away. He wants a rest between petitions, and a commander who keeps asking finds his ears closed
-for a minute or two (rarely, he relents). When something your people judge for themselves
+for a minute or two (rarely, he relents). The opposing staff petitions its own knight the same way
+and is answered by the same judgement: home when its base is attacked (enemy men there, or
+its buildings struck) and he is away, a strike at
+what its attack goes for, a hold by an outlying Foundry under a raid. When something your people judge for themselves
 declines what you asked -- the guild waiting out a plan under an enemy gun, a man who will not
 fire on the struck-down or a field hospital, a rifleman holding fire with friends in his line --
 the field net says why, once for each cause and place. Its own AI sees the

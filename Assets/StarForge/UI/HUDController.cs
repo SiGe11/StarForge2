@@ -1382,7 +1382,9 @@ namespace StarForge.UI
             "and goes for your Mech Bay while your Mech has not yet landed. " +
             "Its Mech is not under its command any more than yours is under yours: it listens to what its Mech tells it and " +
             "sometimes acts on it -- meeting a raid its Mech saw coming, striking when its Mech says the moment has come -- and " +
-            "sometimes does not. Around your Mech it keeps its army together and puts everything it has on it, and it does not " +
+            "sometimes does not. It petitions its knight as you may yours, from what its side has seen: home when its base is " +
+            "attacked (enemy men there, or its buildings struck) and he is away, a strike at what its attack goes for, a hold by an outlying Foundry under a raid; he answers " +
+            "it as he answers you, a request and never an order. Around your Mech it keeps its army together and puts everything it has on it, and it does not " +
             "feed it: it waits for an army that can break your Mech (less once it has seen your Mech hurt, less again with its own " +
             "Mech going in), each attack your Mech throws back makes it wait longer -- after two it stops trickling in and masses a far " +
             "bigger army, or as big as it can get, before its next planned push -- and it does not forget your Mech just because it " +

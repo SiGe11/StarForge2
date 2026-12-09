@@ -645,7 +645,7 @@ namespace StarForge.AI
             scoutT -= dt;
             if (scoutT <= 0f) { scoutT = Mathf.Max(0f, scoutT + 1.1f); RunScouts(); }
             tacticT -= dt;
-            if (tacticT <= 0f) { tacticT = Mathf.Max(0f, tacticT + 0.42f); RunTactics(); }
+            if (tacticT <= 0f) { tacticT = Mathf.Max(0f, tacticT + 0.42f); RunTactics(); AskKnight(); }   // AskKnight: Commander.Petition, after its own orders
             microT -= dt;
             if (microT <= 0f) { microT = Mathf.Max(0f, microT + (Unit.Live(focusTarget) ? 0.16f : 0.34f)); RunMicro(); }
 
@@ -1765,6 +1765,7 @@ namespace StarForge.AI
         void OnWorldEvent(GameEvent e)
         {
             if (e.kind == GameEventKind.UnderAttack && e.team == team && e.unit != null && e.unit.def.harvester) lastWorkerHitAt = w.time;
+            if (e.kind == GameEventKind.UnderAttack && e.team == team && e.unit != null) NoteStructureHit(e.unit);   // Commander.Petition
             if (e.kind == GameEventKind.UnitReady && e.team == team && e.type >= 0 && e.type < UnitType.Count) Dbg.trained[(int)e.type]++;
             if (e.kind == GameEventKind.SquadReport && e.team == team && w.winner < 0 && !Suspended && heardReports.Count < 8)
                 heardReports.Add((e, w.time + reactionDelay));
@@ -2045,6 +2046,7 @@ namespace StarForge.AI
                 homeFoes.Add((r.pos, worth, r.type == UnitType.Mech));
                 if (d < (threatAt - home).magnitude || threatAt == home) threatAt = r.pos;
             }
+            NoteHomeThreat(threatHome, threatAt);   // Commander.Petition: the men it has seen at home, before any structure, site or Mech-call rule
             // ...but it is taken on with an army that can: a handful of Troopers sent at a Mech
             // Bay's gun tower only fed it, the bay stood, and its Mech came down among them. With
             // their Mech standing guard over it, that means an army that can break the Mech too
@@ -2110,6 +2112,7 @@ namespace StarForge.AI
                 threatHome = Mathf.Max(45f, s.armyValue * 0.14f) + 1f;
                 threatAt = siteAt;
             }
+
 
             Vector2 mainCentre = Vector2.zero;
             int n = 0;

@@ -177,6 +177,7 @@ namespace StarForge.Game
             AI.Commander.LegacySweep = false;
             AI.Commander.LegacyDiggerSafety = false;
             AI.Commander.LegacyWayHome = false;
+            AI.Commander.LegacyPetition = false;
             AIEvalRunner.SetAuditSwitches(0);
             AI.EvalOverrides.Clear();   // a league's sides (the benchmark spectates: its proxy would take them)
             MatchSettings.skipMenu = true;

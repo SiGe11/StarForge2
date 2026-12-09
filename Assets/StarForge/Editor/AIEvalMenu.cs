@@ -38,6 +38,7 @@ namespace StarForge.EditorTools
             AIEvalRunner.HoldGuildMechLegacy = false;
             AIEvalRunner.HoldGuildProbe = false;
             AIEvalRunner.HoldFogLegacy = false;
+            AIEvalRunner.HoldPetitionLegacy = false;
             AIEvalRunner.HoldUnpinned = false;
             PlayerPrefs.DeleteKey(AIEvalRunner.PrefOnly);
             PlayerPrefs.DeleteKey(AIEvalRunner.PrefFirst);

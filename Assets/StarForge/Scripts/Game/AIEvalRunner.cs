@@ -140,6 +140,7 @@ namespace StarForge.Game
             HoldGuildMechLegacy = false;
             HoldRubbleLegacy = false;
             HoldGuildProbe = false;
+            HoldPetitionLegacy = false;
             HoldUnpinned = false;
         }
 
@@ -211,6 +212,8 @@ namespace StarForge.Game
         /// <summary>Held for one run (`FireDebrisTrials.EvalOldRubble`): falling building chunks hurt no one (`LegacyRubble`, backlog 50;
         /// the player's arm is `-sfoldrubble`).</summary>
         public static bool HoldRubbleLegacy;
+        /// <summary>Held for one run (`PetitionTrials.EvalOld`): the staff never petitions its knight (`Commander.LegacyPetition`, backlog 52).</summary>
+        public static bool HoldPetitionLegacy;
         /// <summary>Held for one run (`GuildTrials.MacroProbe`, debug only): each AI worker lost near their Mech is
         /// written to its game's line with what its guild knew (`GameWorld.GuildMechProbe`).</summary>
         public static bool HoldGuildProbe;
@@ -313,6 +316,7 @@ namespace StarForge.Game
                              "its step; isl: islands built; fw: field waited for; fl: field landed; fh=: every influence field built so far, chained)" +
                              $"{StepName(HoldUnpinned)}, {(Application.isEditor ? "Editor" : "player build " + Application.buildGUID)}\n");
                 Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}{HoldNames(HoldFogLegacy, HoldGuildLegacy)}{StepName(HoldUnpinned)}");
+                if (HoldPetitionLegacy) Debug.Log("[AIEval] held for this run: the staff never petitions its knight (HoldPetitionLegacy)");
             }
             if (!active) { Unpin(); enabled = false; return; }   // a pin set at play entry for a request gone meanwhile
 
@@ -346,6 +350,7 @@ namespace StarForge.Game
             World.GameWorld.LegacyGuild = HoldGuildLegacy;   // Diggers answer to the guild; held off only for its A/B
             World.GameWorld.LegacyGuildMech = HoldGuildMechLegacy;   // its answer to their Mech; held on only for its A/B (GuildTrials.MacroMechOld)
             World.GameWorld.LegacyRubble = HoldRubbleLegacy || World.GameWorld.OldRubbleFlag;   // falling building chunks hurt (backlog 50); held on only for its A/B
+            Commander.LegacyPetition = HoldPetitionLegacy;   // the staff petitions its knight (backlog 52); held off only for its A/B
             EvalOverrides.Clear();   // the league's sides and doctrine variants: set only for a league game, below
             MatchSettings.skipMenu = true;
             MatchSettings.spectate = false;
@@ -725,6 +730,7 @@ namespace StarForge.Game
                       $"style {ai.Dbg.personality}; {ai.Dbg.waves} attack waves, last {ai.Dbg.wave}; " +
                       $"Mechs: AI {MechLine(1)}, opponent {MechLine(0)}; advice heeded {ai.Dbg.adviceHeeded}, ignored {ai.Dbg.adviceIgnored}, upgrades bought {ai.Dbg.upgradesBought}, wider roster trained {RosterTrained(ai)}, Armory research {ai.Dbg.researchBought}, waves while their Mech was away {ai.Dbg.mechWindows}, gathered on its Mech {ai.Dbg.stagedWithMech}; " +
                       $"AI Mech's time: {IntentShares()}; " +
+                      $"petitions to its knight: {ai.PetitionLine()}; " +
                       $"their Mech's time: {Shares(theirIntent)}; " +
                       $"left at the end: AI {Left(1)}, opponent {Left(0)}; AI retreats {ai.Retreats}, waves at their Mech hurt {ai.Dbg.hurtWindows}, raids {ai.Dbg.raidSorties} ({ai.Dbg.sideRaidSorties} beside another plan), plans {PlanShares()}; " +
                       $"waves at a Mech it knew of: threshold {ai.Dbg.mechWavesBy[0]}, its Mech's call {ai.Dbg.mechWavesBy[1]}, theirs away {ai.Dbg.mechWavesBy[2]}, theirs hurt {ai.Dbg.mechWavesBy[3]}, broke {ai.Dbg.mechWavesBy[4]}; " +
@@ -983,12 +989,14 @@ namespace StarForge.Game
         static void Report()
         {
             string holds = HoldNames(HoldFogLegacy, HoldGuildLegacy) + StepName(HoldUnpinned);
+            if (HoldPetitionLegacy) holds += ", the staff never petitions its knight (HoldPetitionLegacy)";
             bool fieldWaited = !HoldUnpinned && (argLoose & GameWorld.RepeatField) == 0;   // the next think waited for a late field
             HoldFogLegacy = false;
             HoldGuildLegacy = false;
             HoldGuildMechLegacy = false;
             HoldRubbleLegacy = false;
             HoldGuildProbe = false;
+            HoldPetitionLegacy = false;
             HoldUnpinned = false;
             active = false;
             reportMask = auditMask;
