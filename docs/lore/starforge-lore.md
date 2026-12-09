@@ -333,6 +333,7 @@ Soldiers of every wing share all of it: they were one Host until the Division.
 - Whether a core has a name, and whether it remembers a knight it was sworn to before.
 - Which tyrant the lance's saying first meant.
 - What the Makers left in the orders' keeping besides the lance's principle.
+- Whether a swearing kept outside an order's hold holds.
 
 ## 12. Sample lines for the core
 In the game since 2026-11-22 with 107 more written to the same rules (`MechSpeech`, lines 407-519), eight more in which the core counsels against its knight's call (lines 520-527), three more on the twin houses, the watchmen and a knight's fire (lines 528-530), and eight in which the core recalls the Book of Makings and the Annals (lines 531-538).

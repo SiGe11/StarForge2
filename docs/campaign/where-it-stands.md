@@ -13,8 +13,9 @@
 ## Left as it is, on purpose
 
 - The lore's section 10 table and its "game rules the lore leans on" get the campaign's rows when the missions exist, not before.
-- "Whether a swearing outside the hold holds" is stated in the lore's section 7 only. Putting it on section 11's never-answered list is a further lore change: ask the author.
-- The script writer's small inventions (scripts file, section 14) were not put to the author. They stay samples until the real text is written.
+- "Whether a swearing kept outside an order's hold holds" is on the lore's section 11 list since 2026-12-09 (the author's card): no text may answer it.
+- The script writer's small inventions (scripts file, section 14) stay samples (the author's card, 2026-12-09): each is decided when the real text of its scene is written.
+- The author's card of 2026-12-09: the design stops here. No further design work until he asks.
 
 ## Next (design, section 10)
 

@@ -224,7 +224,7 @@ The closing shot at the mender's awning is a camera scene, not a fifth walk.
 
 ## 9. What this adds to the world (approved by the author, 2026-12-09)
 
-All of it was approved on the author's cards of 2026-12-09. Items 2 to 9 are in the lore since that day (section 6: the head of a seam, the Annalist with a staff; section 7: outside the hold, the Gantry Right's exception, a season's knight, the nine nights, a core in a host's keeping, a core in the ground, brought in; section 9: Maulers). Item 1 needs no line (one company's people), and item 10 waits until the campaign is built, since those tables describe the game as it is. The sample scripts list their own small inventions in their section 14.
+All of it was approved on the author's cards of 2026-12-09. Items 2 to 9 are in the lore since that day (section 6: the head of a seam, the Annalist with a staff; section 7: outside the hold, the Gantry Right's exception, a season's knight, the nine nights, a core in a host's keeping, a core in the ground, brought in; section 9: Maulers; section 11: whether a swearing outside the hold holds, by a further card). Item 1 needs no line (one company's people), and item 10 waits until the campaign is built, since those tables describe the game as it is. The sample scripts list their own small inventions in their section 14.
 
 1. The cast of section 4, and this company's season.
 2. **Nine nights before a core changes hands.** By the orders' use no core passes from one keeping to another until nine nights have been kept over its fallen knight; his serjeants ordinarily keep them aboard the High Watch. This is the reason for the nine nights, for Kell's sitting, and for the order's waiting. The lore says only that serjeants walk the field and carry the core home.
