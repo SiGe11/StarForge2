@@ -875,7 +875,10 @@ namespace StarForge.AI
             // 1d. The Armory's research for what it fields most, from ore it can spare.
             if (issued < MaxPerPass && !saving && BuyResearch(s, F)) issued++;
 
-            // 2. Production structures, at most two going up at once.
+            // 2. Production structures, at most two going up at once. When the inner ring's 26 draws find no spot (its own
+            //    structures fill it by ~240 s: FloatTrace, 0 of 1,224 points left; a nearly full ring misses some passes too)
+            //    one further out, where a builder can walk, as the tech buildings (2c); else step 2 held "no spot" every
+            //    pass and the AI floated 1,000-5,400 ore against Macro.
             int extraProd = F.ore > 550 ? 2 : (F.ore > 320 ? 1 : 0);
             int wantRax = Mathf.Min(5, plan.garrisons + extraProd);
             int wantFac = Mathf.Min(3, plan.workshops + (plan.workshops > 0 ? extraProd : 0));
@@ -884,7 +887,8 @@ namespace StarForge.AI
             {
                 var b = Builder();
                 bool hands = Budget.Can(3);   // read only, for the trace: Build pays 3
-                bool placed = b != null && PlaceNear(UnitType.Garrison, home, 12f, 28f, out var spot) && Raise(b, UnitType.Garrison, spot);
+                bool placed = b != null && (PlaceNear(UnitType.Garrison, home, 12f, 28f, out var spot) ||
+                                            (PlaceNear(UnitType.Garrison, home, 28f, 44f, out spot) && Walks(b, spot))) && Raise(b, UnitType.Garrison, spot);
                 if (placed) issued++;
                 Held(0, placed ? ProdRaised : b == null ? ProdNoBuilder : !hands ? ProdBudget : ProdNoSpot);
             }
@@ -894,7 +898,8 @@ namespace StarForge.AI
             {
                 var b = Builder();
                 bool hands = Budget.Can(3);
-                bool placed = b != null && PlaceNear(UnitType.Workshop, home, 13f, 29f, out var spot) && Raise(b, UnitType.Workshop, spot);
+                bool placed = b != null && (PlaceNear(UnitType.Workshop, home, 13f, 29f, out var spot) ||
+                                            (PlaceNear(UnitType.Workshop, home, 29f, 45f, out spot) && Walks(b, spot))) && Raise(b, UnitType.Workshop, spot);
                 if (placed) issued++;
                 Held(1, placed ? ProdRaised : b == null ? ProdNoBuilder : !hands ? ProdBudget : ProdNoSpot);
             }

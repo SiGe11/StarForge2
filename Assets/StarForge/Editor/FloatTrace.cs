@@ -1,7 +1,8 @@
 // Read-only probe beside an evaluation's Macro games (the AI's ore float, AI/CLAUDE.md "Open (2026-12-03)"): why step 2
 // holds a wanted Garrison or Workshop "no spot" while ore piles up. Every 30 s of match time from 240 s it counts step 2's
 // held reasons since the last sample and sorts team 1's placing ring (PlaceNear's 12-28 m round Perception.Home, a polar grid
-// 1 m x 5 degrees) by the first rule that refuses each point, in PlaceNear's and CanPlace's order. Nothing writes to the match.
+// 1 m x 5 degrees) by the first rule that refuses each point, in PlaceNear's and CanPlace's order; at the last sample
+// whether the carved NavMesh still joins the bases (MapChecks) and which structures stand past the ring. Nothing writes to the match.
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -74,6 +75,24 @@ namespace StarForge.EditorTools
             Write(line.ToString());
             Write("  G ring " + Ring(w, ai.Perception.Home, UnitType.Garrison, 12f, 28f));
             Write("  W ring " + Ring(w, ai.Perception.Home, UnitType.Workshop, 13f, 29f));
+            if (nextAt > 460f)
+            {
+                // The live NavMesh with every structure carved: still joined base to base, and exits moved off a pocket.
+                string m = MapChecks.Report();
+                int i = m.IndexOf("bases ", System.StringComparison.Ordinal);
+                if (i < 0) i = m.IndexOf("BASES ", System.StringComparison.Ordinal);
+                Write($"  map: {(i >= 0 ? m.Substring(i, Mathf.Min(40, m.Length - i)) : "no connectivity line")}; exits moved off a pocket {w.ExitsMovedOffPocket}; " +
+                      $"team 1 structures over 28 m from home {Far(w, ai.Perception.Home)}");
+            }
+        }
+
+        static string Far(GameWorld w, Vector2 home)
+        {
+            var sb2 = new StringBuilder();
+            foreach (var u in w.units)
+                if (u != null && !u.dying && u.team == 1 && u.def.building && (u.pos - home).magnitude > 28f)
+                    sb2.Append($"{u.Type} {(u.pos - home).magnitude:0} m, ");
+            return sb2.Length == 0 ? "none" : sb2.ToString();
         }
 
         // Each point of the ring by the first rule refusing it, in PlaceNear's then CanPlace's order.
