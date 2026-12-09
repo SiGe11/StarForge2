@@ -526,6 +526,22 @@ namespace StarForge.EditorTools
             return r == null ? "no trial running" : r.report;
         }
 
+        // ---- check 3: the Pathfinder (backlog 51c; play, polled: wait CreedTrials.PathfinderReport "failed" 300)
+        public static string Pathfinder()
+        {
+            if (!EditorApplication.isPlaying) return "not playing";
+            var old = UnityEngine.Object.FindAnyObjectByType<FlareEyeTrial>();
+            if (old != null) UnityEngine.Object.Destroy(old.gameObject);
+            new GameObject("FlareTrial").AddComponent<FlareEyeTrial>();
+            return "staging; call CreedTrials.PathfinderReport";
+        }
+
+        public static string PathfinderReport()
+        {
+            var r = UnityEngine.Object.FindAnyObjectByType<FlareEyeTrial>();
+            return r == null ? "no trial running" : r.report;
+        }
+
         // ---- the setup page's line (check 10)
         static object F(object o, string name) =>
             o?.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(o);
@@ -841,6 +857,199 @@ namespace StarForge.EditorTools
             C(errors.count == 0, $"errors {errors.count}{(errors.first != null ? " first: " + errors.first.Split('\n')[0] : "")}");
             errors.Dispose();
             ClearSpawned(); world.SmokeClouds.Clear();
+            ReleaseStatics();
+            sb.Insert(0, $"{failed} failed\n");
+            report = sb.ToString();
+        }
+    }
+
+    /// <summary>Check 3 of backlog 51c: a man lying in a wood 30 m off, unseen without a flare and seen by his foes within
+    /// 1.2 s of one lighting; one's own man in the light seen by the other side too; a cloud over him hides him again;
+    /// at most FlaresMax alight a side; flares sent on his own in a fight. Any match; Commanders held, 3x.</summary>
+    public sealed class FlareEyeTrial : TacticalTrial
+    {
+        int maxAlight0, maxAlight1;
+
+        void Sample()
+        {
+            int a0 = 0, a1 = 0;
+            foreach (var f in world.Flares) if (world.time < f.until) { if (f.team == 0) a0++; else a1++; }
+            maxAlight0 = Mathf.Max(maxAlight0, a0); maxAlight1 = Mathf.Max(maxAlight1, a1);
+        }
+
+        IEnumerator Run(float seconds)
+        {
+            float until = world.time + seconds, lastT = world.time, lastReal = Time.realtimeSinceStartup;
+            while (Ready && world.time < until)
+            {
+                Sample();
+                if (world.time > lastT) { lastT = world.time; lastReal = Time.realtimeSinceStartup; }
+                else if (Time.realtimeSinceStartup - lastReal > 30f) yield break;
+                yield return null;
+            }
+        }
+
+        bool FindWood(System.Random rng, out Vector2 at)
+        {
+            at = default;
+            for (int t = 0; t < 8000; t++)
+            {
+                var p = new Vector2((float)rng.NextDouble() * world.MapSize, (float)rng.NextDouble() * world.MapSize);
+                if (!map.InBounds(p, 40f) || map.WaterDepth(p) > -0.3f || !world.Walkable(p, 1f)) continue;
+                if ((p - map.StartPos(0)).magnitude < 60f || (p - map.StartPos(1)).magnitude < 60f) continue;
+                if (world.Sight.WoodsAt(p) < 0.6f) continue;
+                at = p;
+                return true;
+            }
+            return false;
+        }
+
+        IEnumerator Start()
+        {
+            yield return TacticalMatch();
+            if (!Ready) { if (report == "staging") report = "no match running"; yield break; }
+            HoldStatics();
+            var errors = new RosterTrials.ErrorCount();
+            var rng = new System.Random(5152);
+            var sb = new StringBuilder();
+            int failed = 0;
+            void C(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+            world.Flares.Clear(); world.SmokeClouds.Clear();
+            world.FlaresSent = world.FlaresAuto = world.FlaresRefused = 0;
+
+            int fields = 0, unseenWithout = 0, seenBy = 0, ownSeen = 0, hidden = 0;
+            float worstSeen = 0f, worstOwn = 0f;
+            var lines = new StringBuilder();
+            for (int f = 0; f < 3; f++)
+            {
+                report = $"running: field {f}";
+                if (!FindWood(rng, out var wood)) continue;
+                // A foe lying in the wood; two of ours 30 m off on the way out of it; one of ours in the light, 8 m from him.
+                var foe = Soldier(1, wood);
+                Vector2 dir = Vector2.zero; Vector2 lookAt = default; bool found = false;
+                for (int k = 0; k < 16 && !found; k++)
+                {
+                    float a = k * Mathf.PI / 8f;
+                    dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    lookAt = world.NearestReachable(wood, wood + dir * 30f);
+                    found = Mathf.Abs((lookAt - wood).magnitude - 30f) < 3f && world.Sight.WoodsAt(lookAt) < 0.3f;
+                }
+                if (!found) { ClearSpawned(); continue; }
+                var looker = Soldier(0, lookAt);
+                var pf = Put(UnitType.Pathfinder, 0, world.NearestReachable(lookAt, lookAt + new Vector2(-dir.y, dir.x) * 2f));
+                pf.hp = 1e6f; world.CmdHold(new List<Unit> { pf });
+                fields++;
+                yield return Run(5f);
+                bool seenWithout = false;
+                float t0 = world.time;
+                while (Ready && world.time < t0 + 3f) { if (world.Sees(0, foe) && world.time - foe.firedAt > 3f) seenWithout = true; yield return null; }   // a shot gives him away by rule
+                if (!seenWithout) unseenWithout++;
+                world.CmdFireAt(new List<Unit> { pf }, foe.pos);
+                float seenAt = -1f, hidAt = -1f;
+                float fired0 = world.time;
+                while (Ready && world.Flares.Count == 0 && world.time < fired0 + 3f) yield return null;
+                var first = world.Flares.Count > 0 ? world.Flares[0] : null;
+                if (first != null)
+                {
+                    while (Ready && world.time < first.litAt + 4f && seenAt < 0f)
+                    {
+                        Sample();
+                        if (world.time >= first.litAt && world.Sees(0, foe)) seenAt = world.time - first.litAt;
+                        yield return null;
+                    }
+                    // A cloud over him: hidden again while the flares still burn.
+                    world.StartSmoke(foe.pos, 1);
+                    yield return Run(2.5f);
+                    bool alight = false; foreach (var fl in world.Flares) if (fl.Alight(world.time)) alight = true;
+                    if (alight && !world.Sees(0, foe)) { hidden++; hidAt = 1f; }
+                }
+                if (seenAt >= 0f && seenAt <= 1.2f) seenBy++;
+                worstSeen = Mathf.Max(worstSeen, seenAt < 0f ? 99f : seenAt);
+                string foeLine = $" f{f}: posture {foe.posture}, woods {world.Sight.WoodsAt(foe.pos):0.00}, seen without {seenWithout}, seen {seenAt:0.00} s after lighting, under the cloud {(hidAt > 0f ? "hidden" : "SEEN or no flare")}";
+                ClearSpawned(); world.Flares.Clear(); world.SmokeClouds.Clear();
+                yield return Run(2f);
+
+                // One of ours lying in the same wood, no enemy near: the flare is the other side's only eye.
+                var own = Soldier(0, wood);
+                var pf2 = Put(UnitType.Pathfinder, 0, lookAt);
+                pf2.hp = 1e6f; world.CmdHold(new List<Unit> { pf2 });
+                yield return Run(5f);
+                bool ownBefore = false;
+                t0 = world.time;
+                while (Ready && world.time < t0 + 2f) { if (world.Sees(1, own)) ownBefore = true; yield return null; }
+                world.CmdFireAt(new List<Unit> { pf2 }, own.pos);
+                float ownAt = -1f;
+                float fired = world.time;
+                while (Ready && world.Flares.Count == 0 && world.time < fired + 3f) yield return null;
+                if (world.Flares.Count > 0)
+                {
+                    var fl0 = world.Flares[0];
+                    while (Ready && world.time < fl0.litAt + 4f && ownAt < 0f)
+                    {
+                        if (world.time >= fl0.litAt && world.Sees(1, own)) ownAt = world.time - fl0.litAt;
+                        yield return null;
+                    }
+                }
+                if (!ownBefore && ownAt >= 0f && ownAt <= 1.2f) ownSeen++;
+                worstOwn = Mathf.Max(worstOwn, ownAt < 0f ? 99f : ownAt);
+                lines.Append(foeLine + $"; ours: seen before {ownBefore}, {ownAt:0.00} s after lighting;");
+                ClearSpawned(); world.Flares.Clear(); world.SmokeClouds.Clear();
+                yield return Run(2f);
+            }
+            C(fields >= 2 && unseenWithout == fields, $"without a flare: {unseenWithout} of {fields} lying in a wood 30 m off unseen (while not firing)");
+            C(fields >= 2 && seenBy == fields, $"with: seen by his foes within 1.2 s in {seenBy} of {fields} (worst {worstSeen:0.00} s)");
+            C(fields >= 2 && ownSeen == fields, $"own man in the light seen by the other side within 1.2 s in {ownSeen} of {fields} (worst {worstOwn:0.00} s)");
+            C(fields >= 2 && hidden == fields, $"a cloud over him: hidden in {hidden} of {fields}");
+            sb.AppendLine("    " + lines);
+
+            // The cap: two Pathfinders told F at once (six asked): never past four alight or rising for the side.
+            report = "running: cap";
+            maxAlight0 = maxAlight1 = 0;
+            if (FindRange(rng, 30f, out var c0, out var cd))
+            {
+                var two = new List<Unit>();
+                for (int i = 0; i < 2; i++) { var u = Put(UnitType.Pathfinder, 0, world.NearestReachable(c0, c0 + new Vector2(-cd.y, cd.x) * (i * 3f))); u.hp = 1e6f; two.Add(u); }
+                yield return Run(1f);
+                int refused0 = world.FlaresRefused, sent0 = world.FlaresSent;
+                world.CmdFireAt(new List<Unit> { two[0] }, c0 + cd * 25f);
+                world.CmdFireAt(new List<Unit> { two[1] }, c0 + cd * 25f + new Vector2(-cd.y, cd.x) * 15f);
+                yield return Run(8f);
+                C(maxAlight0 <= 4 && world.FlaresSent - sent0 == 4 && world.FlaresRefused > refused0,
+                  $"cap: {world.FlaresSent - sent0} sent of 6 asked, refused {world.FlaresRefused - refused0} times, at most {maxAlight0} alight or rising (<= 4)");
+                int sentBefore = world.FlaresSent;
+                world.CmdFireAt(new List<Unit> { two[0] }, c0 + cd * 45f);
+                yield return Run(1f);
+                C(world.FlaresSent == sentBefore, $"F at 45 m: refused (sent {world.FlaresSent - sentBefore})");
+            }
+            else C(false, "cap: no range found");
+            ClearSpawned(); world.Flares.Clear();
+            yield return Run(1f);
+
+            // On his own: our five (a Pathfinder among four riflemen) and six of theirs 34 m apart, both on Hold, 45 s.
+            report = "running: a fight";
+            int auto0 = world.FlaresAuto, episodes0 = world.FogEpisodes;
+            int fights = 0;
+            for (int f = 0; f < 2; f++)
+            {
+                if (!FindRange(rng, 40f, out var a, out var d)) continue;
+                fights++;
+                var side = new Vector2(-d.y, d.x);
+                var ours = new List<Unit>();
+                for (int i = 0; i < 4; i++) ours.Add(Put(UnitType.Trooper, 0, world.NearestReachable(a, a + side * ((i - 1.5f) * 2f))));
+                ours.Add(Put(UnitType.Pathfinder, 0, world.NearestReachable(a, a - d * 3f)));
+                foreach (var u in ours) u.hp = 1e6f;
+                world.CmdHold(ours);
+                for (int i = 0; i < 6; i++) Soldier(1, world.NearestReachable(a + d * 34f, a + d * 34f + side * ((i - 2.5f) * 2f)));
+                yield return Run(45f);
+                ClearSpawned(); world.Flares.Clear(); world.SmokeClouds.Clear();
+                yield return Run(2f);
+            }
+            sb.AppendLine($"     a fight: {fights} fields, fog-fire episodes {world.FogEpisodes - episodes0}, flares sent on his own {world.FlaresAuto - auto0}");
+            C(fights == 0 || world.FogEpisodes - episodes0 == 0 || world.FlaresAuto - auto0 > 0, "on his own: a flare where a man was lost (some, if any was lost)");
+            C(maxAlight1 == 0, $"the other side sent none (at most {maxAlight1})");
+            C(errors.count == 0, $"errors {errors.count}{(errors.first != null ? " first: " + errors.first.Split('\n')[0] : "")}");
+            errors.Dispose();
+            ClearSpawned(); world.Flares.Clear(); world.SmokeClouds.Clear();
             ReleaseStatics();
             sb.Insert(0, $"{failed} failed\n");
             report = sb.ToString();

@@ -7,13 +7,16 @@ namespace StarForge.World
 {
     public sealed partial class Unit
     {
-        // ------------------------------------------------------------ the Keepers' Douser
-        [System.NonSerialized] float shellAt = -99f;      // the mortar is ready again
+        // ------------------------------------------------------------ the Douser's mortar, the Pathfinder's flare gun
+        [System.NonSerialized] float shellAt = -99f;      // the gun is ready again
         [System.NonSerialized] float screenLookAt = -99f;
-        [System.NonSerialized] int shellsOrdered;         // F: shells still to put at shellOrderAt
+        [System.NonSerialized] int shellsOrdered;         // F: charges still to put at shellOrderAt
         [System.NonSerialized] Vector2 shellOrderAt;
 
-        /// <summary>Can shell now and is free to (no salvo of the player's under way): a man by him keeps his grenade.</summary>
+        bool Douses => def.type == UnitType.Douser;
+
+        /// <summary>Can fire his company's gun now and is free to (no salvo of the player's under way): a man by a Douser
+        /// keeps his grenade.</summary>
         public bool ShellReady => Live(this) && !deserted && !wounded && !noMind && mode != SoldierMode.Panic &&
                                   shellsOrdered == 0 && world != null && world.time >= shellAt;
 
@@ -21,32 +24,48 @@ namespace StarForge.World
         public bool WantsScreen => suppression > 0.3f &&
             (mode == SoldierMode.Pinned || (mode == SoldierMode.Free && noCoverLast && (TacticalRules.LegacySmoke || suppression >= TacticalRules.SmokeFreeSuppression)));
 
-        /// <summary>The player's F on a Douser (GameWorld.Shells): a salvo at the point as the mortar allows.</summary>
+        /// <summary>Has just lost, in a fight, an armed man he was firing at (a fog-fire episode begun in the last 1.5 s):
+        /// where he was last seen. The Pathfinder's trigger (GameWorld.FlareAim).</summary>
+        public bool JustLostInFog(out Vector2 at)
+        {
+            at = blindAt;
+            return blindFog && world.time < blindFireUntil && world.time - (blindFireUntil - FogFireFor) < 1.5f;
+        }
+
+        /// <summary>The player's F on a Douser or a Pathfinder (GameWorld.Shells): a salvo at the point as the gun allows.</summary>
         public void OrderShells(Vector2 at)
         {
-            shellsOrdered = TacticalRules.DouseSalvo;
+            shellsOrdered = Douses ? TacticalRules.DouseSalvo : TacticalRules.FlareSalvo;
             shellOrderAt = at;
         }
 
-        /// <summary>From Think, four times a second. A salvo ordered goes first (DouseGap apart, then the full reload);
-        /// otherwise once a DouseLook he screens a man of his side who needs it (GameWorld.ScreenAim).</summary>
-        void TickDouser()
+        bool FireCharge(Vector2 at, bool own) => Douses ? world.DouseShell(this, at) : world.SendFlare(this, at, own);
+        bool ChargesFull => Douses ? world.SmokeFull : world.FlaresFull(team);
+        float Gap => Douses ? TacticalRules.DouseGap : TacticalRules.FlareGap;
+        float Reload => Douses ? TacticalRules.DouseReload : TacticalRules.FlareReload;
+
+        /// <summary>From Think, four times a second. A salvo ordered goes first (Gap apart, then the full reload);
+        /// otherwise once a second he answers his own trigger: a Douser screens a man of his side who needs it
+        /// (GameWorld.ScreenAim), a Pathfinder lights where his squad has just lost a man (GameWorld.FlareAim).</summary>
+        void TickCompany()
         {
             if (deserted || wounded || noMind || mode == SoldierMode.Panic || world.time < shellAt) return;
             if (shellsOrdered > 0)
             {
-                if (world.DouseShell(this, shellOrderAt))
+                if (FireCharge(shellOrderAt, false))
                 {
                     shellsOrdered--;
-                    shellAt = world.time + (shellsOrdered > 0 ? TacticalRules.DouseGap : TacticalRules.DouseReload);
+                    shellAt = world.time + (shellsOrdered > 0 ? Gap : Reload);
                 }
-                else if (!world.SmokeFull) shellsOrdered = 0;   // out of reach now, the truce or the kept house: it lapses
-                return;                                          // the reserve full: it waits for a cloud to thin
+                else if (!ChargesFull) shellsOrdered = 0;   // out of reach now, the truce or the kept house: it lapses
+                return;                                      // full: it waits for a cloud to thin, a flare to die
             }
             if (world.time < screenLookAt) return;
-            screenLookAt = world.time + TacticalRules.DouseLook;
+            screenLookAt = world.time + (Douses ? TacticalRules.DouseLook : 0.5f);
             if (world.Truce || inGrounds || hurry) return;
-            if (world.ScreenAim(this, out var at) && world.DouseShell(this, at)) shellAt = world.time + TacticalRules.DouseReload;
+            Vector2 at;
+            if (Douses ? world.ScreenAim(this, out at) : world.FlareAim(this, out at))
+                if (FireCharge(at, true)) shellAt = world.time + Reload;
         }
     }
 }

@@ -51,6 +51,10 @@ namespace StarForge.Sim
         /// again a grenade's that puts out burning ground under it; one every DouseReload, F puts DouseSalvo DouseGap apart.</summary>
         public const float DouseRadius = SmokeRadius * 1.5f, DouseReach = 26f, DouseReload = 20f, DouseGap = 2f, DouseLook = 1f;
         public const int DouseSalvo = 3;
+        /// <summary>The Kindlers' Pathfinder (backlog 51c): a flare FlareReach out, alight FlareLasts, one a FlareReload,
+        /// FlaresMax alight a side; it shows what has a clear line to it within FlareLight, to both sides.</summary>
+        public const float FlareReach = 40f, FlareLasts = 10f, FlareReload = 20f, FlareGap = 1.5f, FlareLight = 12f, FlareHeight = 10f;
+        public const int FlareSalvo = 3, FlaresMax = 4;
         public const float FlashReach = 6.5f, FlashFuse = 0.5f, FlashStun = 2.5f, FlashMin = 9.5f, FlashMax = 18f;
         public const float RestockReach = 20f;
 

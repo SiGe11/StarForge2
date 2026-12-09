@@ -1289,6 +1289,8 @@ namespace StarForge.World
                 if (Visible(side, e.pos) || NearVisible(side, e)) e.Spot(side, time + SpotHold, null);
                 return;
             }
+            // A Pathfinder's flare shows both sides what it lights (GameWorld.Companies): posture, stillness, woods hide nobody.
+            if (Flares.Count > 0 && Lit(e)) { e.Spot(side, time + SpotHold, null); return; }
             float k = Conceal(e);
             var last = side == 0 ? e.seer0 : e.seer1;
             if (Unit.Live(last) && Notices(last, e, k)) { e.Spot(side, time + SpotHold, last); return; }
@@ -1377,6 +1379,7 @@ namespace StarForge.World
                     seenT[c] = time;
                 }
             }
+            if (Flares.Count > 0) StampFlares();   // the ground a flare lights, both sides' (GameWorld.Companies)
             VisVersion++;
 
             TickSpotting();

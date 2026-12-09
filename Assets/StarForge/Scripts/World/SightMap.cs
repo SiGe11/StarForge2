@@ -291,7 +291,7 @@ namespace StarForge.World
         /// <summary>Can an eye at <paramref name="a"/> see <paramref name="b"/>? The ground, what stands
         /// on it and the foliage along the line, walked a metre at a time. A structure looks out of
         /// itself: <paramref name="ownRadius"/> of the line round the eye ignores what stands there.</summary>
-        public bool Clear(Vector3 a, Vector3 b, float ownRadius = 0f)
+        public bool Clear(Vector3 a, Vector3 b, float ownRadius = 0f, bool foliage = true)
         {
             float dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y;
             float flat = Mathf.Sqrt(dx * dx + dz * dz);
@@ -306,7 +306,7 @@ namespace StarForge.World
                 float g = GroundAt(x, z);
                 if (y <= g + (t < own ? 0f : standing[iz * N + ix])) return false;
                 int c = (iz >> LeafShift) * LeafN + (ix >> LeafShift);
-                if (leaves[c] > 0f && y - g < leafTop[c])
+                if (foliage && leaves[c] > 0f && y - g < leafTop[c])   // a flare's light passes leaves (smoke: GameWorld.Lit)
                 {
                     leaf += leaves[c] * cell;
                     if (leaf >= 1f) return false;

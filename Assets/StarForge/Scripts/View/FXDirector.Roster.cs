@@ -267,6 +267,50 @@ namespace StarForge.View
             }
         }
 
+        // A Pathfinder's flare (backlog 51c): a white-gold glow hanging over its point and a light on the ground under it
+        // while alight; its ground is seen by both sides, so it is drawn wherever it hangs. No light past FlareLightsMax.
+        const int FlareLightsMax = 8;
+        readonly Light[] flareLights = new Light[FlareLightsMax];
+
+        void FlareLights(float dt)
+        {
+            int used = 0;
+            var flares = world.Flares;
+            for (int i = 0; i < flares.Count; i++)
+            {
+                var f = flares[i];
+                if (!f.Alight(world.time)) continue;
+                float left = f.until - world.time, age = world.time - f.litAt;
+                float k = Mathf.Clamp01(age / 0.4f) * Mathf.Clamp01(left / 1.5f);
+                Vector3 eye = f.Eye(world) + Vector3.up * (-1.2f * age / StarForge.Sim.TacticalRules.FlareLasts);   // it sinks as it burns
+                float want = 30f * Mathf.Min(dt, 0.1f);
+                int n = (int)want + (Random.value < want - (int)want ? 1 : 0);
+                for (int e = 0; e < n; e++)
+                    Emit(glow, eye + Random.insideUnitSphere * 0.15f, Random.insideUnitSphere * 0.2f, Random.Range(1.2f, 2.0f) * (0.5f + 0.5f * k),
+                         Random.Range(0.12f, 0.2f), new Color(1f, 0.92f, 0.7f, 0.9f), Random.Range(0f, 360f));
+                if (Random.value < 6f * Mathf.Min(dt, 0.1f))
+                    Emit(smoke, eye + Vector3.up * 0.3f, Vector3.up * 0.3f, Random.Range(0.8f, 1.3f), Random.Range(2.5f, 3.5f), new Color(0.8f, 0.8f, 0.8f, 0.5f), Random.Range(0f, 360f));
+                if (used >= FlareLightsMax) continue;
+                var l = flareLights[used];
+                if (l == null)
+                {
+                    var go = new GameObject("FlareLight" + used);
+                    go.transform.SetParent(transform, false);
+                    l = go.AddComponent<Light>();
+                    l.type = LightType.Point;
+                    l.shadows = LightShadows.None;
+                    l.color = new Color(1f, 0.9f, 0.72f);
+                    flareLights[used] = l;
+                }
+                l.transform.position = eye;
+                l.range = StarForge.Sim.TacticalRules.FlareLight * 1.6f;
+                l.intensity = 3.5f * k * (0.9f + 0.1f * Mathf.Sin(world.time * 23f + i));
+                l.enabled = true;
+                used++;
+            }
+            for (int i = used; i < FlareLightsMax; i++) if (flareLights[i] != null) flareLights[i].enabled = false;
+        }
+
         bool CloudInView(Vector3 foot, float radius)
         {
             if (Seen(foot)) return true;

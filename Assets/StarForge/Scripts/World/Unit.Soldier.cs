@@ -244,7 +244,7 @@ namespace StarForge.World
                 return;
             }
             var threat = world.NearestThreat(this, def.sight);
-            if (def.type == UnitType.Douser) TickDouser();   // Unit.Companies
+            if (def.type == UnitType.Douser || def.type == UnitType.Pathfinder) TickCompany();   // Unit.Companies
             if (throwing != Thrown.None) return;
             // Nothing thrown in the Quenching's truce, nor into, out of or across the kept twin house's grounds.
             if (threat != null && !world.Truce && !inGrounds && !world.SanctBlocks(this, threat)) TryThrow(threat);

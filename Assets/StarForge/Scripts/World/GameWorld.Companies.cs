@@ -34,14 +34,17 @@ namespace StarForge.World
             return Throw(s, Thrown.Smoke, at, true) != null;
         }
 
-        /// <summary>A Douser's "Fire at ground" (F): DouseSalvo shells at the point as the mortar allows. Past his reach the
-        /// order is refused with a word; he is not walked there. True for a Douser: CmdFireAt leaves him out of the rifles'.</summary>
+        /// <summary>"Fire at ground" (F) on a Douser or a Pathfinder: a salvo at the point as his gun allows (DouseSalvo
+        /// shells, FlareSalvo flares). Past his reach the order is refused with a word; he is not walked there. True for
+        /// either: CmdFireAt leaves him out of the rifles'.</summary>
         bool Shells(Unit u, Vector2 at)
         {
-            if (u.def.type != UnitType.Douser) return false;
-            if ((at - u.pos).sqrMagnitude > TacticalRules.DouseReach * TacticalRules.DouseReach)
+            var t = u.def.type;
+            if (t != UnitType.Douser && t != UnitType.Pathfinder) return false;
+            float reach = t == UnitType.Douser ? TacticalRules.DouseReach : TacticalRules.FlareReach;
+            if ((at - u.pos).sqrMagnitude > reach * reach)
             {
-                Refuse(u.team, $"Out of the Douser's reach ({TacticalRules.DouseReach:0} m)");
+                Refuse(u.team, $"Out of the {u.def.displayName}'s reach ({reach:0} m)");
                 return true;
             }
             u.OrderShells(at);
@@ -96,6 +99,123 @@ namespace StarForge.World
                 var c = SmokeClouds[i];
                 if (c.douse && time < c.until && (c.at - p).sqrMagnitude < (c.radius + reach) * (c.radius + reach)) return true;
             }
+            return false;
+        }
+
+        // ------------------------------------------------------------ the Kindlers' Pathfinder
+        /// <summary>A flare: lit from litAt (its flight) to until, hanging FlareHeight over at; the ground it lights is
+        /// both sides' (cells, made at lighting).</summary>
+        public sealed class Flare
+        {
+            public Vector2 at, from;
+            public float sent, litAt, until;
+            public int team;
+            public bool auto;
+            public ushort[] cells;
+            public int cellCount = -1;
+            public Vector3 Eye(GameWorld w) => new Vector3(at.x, w.Map.HeightAt(at) + TacticalRules.FlareHeight, at.y);
+            public bool Alight(float now) => now >= litAt && now < until;
+        }
+
+        public readonly System.Collections.Generic.List<Flare> Flares = new System.Collections.Generic.List<Flare>(8);
+        /// <summary>For the trials: flares sent (by F or on his own), refused at FlaresMax.</summary>
+        public int FlaresSent, FlaresAuto, FlaresRefused;
+
+        int FlaresOf(int team)
+        {
+            int n = 0;
+            for (int i = 0; i < Flares.Count; i++) if (Flares[i].team == team && time < Flares[i].until) n++;
+            return n;
+        }
+
+        public bool FlaresFull(int team) => FlaresOf(team) >= TacticalRules.FlaresMax;
+
+        /// <summary>A Pathfinder's flare at this point: refused out of his reach, in the truce, from or over the kept house,
+        /// or while his side has FlaresMax up or rising.</summary>
+        public bool SendFlare(Unit s, Vector2 at, bool auto)
+        {
+            if (!Unit.Live(s) || s.def.type != UnitType.Pathfinder) return false;
+            if ((at - s.pos).sqrMagnitude > TacticalRules.FlareReach * TacticalRules.FlareReach) return false;
+            if (Truce || s.inGrounds || SanctBlocks(s.pos, at)) return false;
+            if (FlaresFull(s.team)) { FlaresRefused++; return false; }
+            at = ClampToMap(at);
+            float flight = Mathf.Clamp((at - s.pos).magnitude / 30f, 0.4f, 1.3f);
+            Flares.Add(new Flare { at = at, from = s.pos, sent = time, litAt = time + flight, until = time + flight + TacticalRules.FlareLasts, team = s.team, auto = auto });
+            FlaresSent++;
+            if (auto) FlaresAuto++;
+            return true;
+        }
+
+        /// <summary>Lit by a flare: within FlareLight of one alight, a bare line from it (ground and what stands; leaves do
+        /// not hide), no smoke cloud between or over him. Both sides see what it lights.</summary>
+        public bool Lit(Unit e)
+        {
+            if (e.def.flying) return false;
+            float r = TacticalRules.FlareLight + e.def.radius;
+            for (int i = 0; i < Flares.Count; i++)
+            {
+                var f = Flares[i];
+                if (!f.Alight(time) || (e.pos - f.at).sqrMagnitude > r * r) continue;
+                if (SmokeBetween(f.at, e.pos)) continue;
+                if (Sight.Clear(f.Eye(this), e.Ground + Vector3.up * (e.BodyHeight * 0.9f), 0f, false)) return true;
+            }
+            return false;
+        }
+
+        bool SmokeBetween(Vector2 a, Vector2 b)
+        {
+            for (int i = 0; i < SmokeClouds.Count; i++)
+            {
+                var c = SmokeClouds[i];
+                if (time >= c.until) continue;
+                Vector2 ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(c.at - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                if ((a + ab * t - c.at).sqrMagnitude < c.radius * c.radius) return true;
+            }
+            return false;
+        }
+
+        /// <summary>From UpdateSight: the ground round each flare alight is seen by both sides; spent flares go.</summary>
+        void StampFlares()
+        {
+            for (int i = Flares.Count - 1; i >= 0; i--)
+            {
+                var f = Flares[i];
+                if (time >= f.until) { Flares.RemoveAt(i); continue; }
+                if (!f.Alight(time)) continue;
+                if (f.cellCount < 0) f.cellCount = Sight.SweepOpen(f.at, TacticalRules.FlareLight, ref f.cells);
+                for (int t = 0; t < 2; t++)
+                {
+                    var visT = vis[t]; var exploredT = explored[t]; var seenT = lastSeen[t];
+                    for (int k = 0; k < f.cellCount; k++) { int c = f.cells[k]; visT[c] = 1; exploredT[c] = 1; seenT[c] = time; }
+                }
+            }
+        }
+
+        /// <summary>The Pathfinder's own trigger, fire into the fog's: a man of his squad (or he) has just lost an armed
+        /// man he was fighting (a fog-fire episode begun in the last 1.5 s) where no flare lights yet.</summary>
+        public bool FlareAim(Unit p, out Vector2 at)
+        {
+            at = default;
+            float reach2 = TacticalRules.FlareReach * TacticalRules.FlareReach;
+            var men = p.squad != null ? p.squad.men : null;
+            int n = men != null ? men.Count : 0;
+            for (int i = -1; i < n; i++)
+            {
+                var f = i < 0 ? p : men[i];
+                if (i >= 0 && f == p) continue;
+                if (!Unit.Live(f) || !f.JustLostInFog(out var spot)) continue;
+                if ((spot - p.pos).sqrMagnitude > reach2 || FlareNear(spot)) continue;
+                at = spot;
+                return true;
+            }
+            return false;
+        }
+
+        bool FlareNear(Vector2 p)
+        {
+            float r = TacticalRules.FlareLight * 0.75f;
+            for (int i = 0; i < Flares.Count; i++) if (time < Flares[i].until && (Flares[i].at - p).sqrMagnitude < r * r) return true;
             return false;
         }
     }

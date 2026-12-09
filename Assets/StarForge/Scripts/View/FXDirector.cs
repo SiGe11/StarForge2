@@ -2962,6 +2962,7 @@ namespace StarForge.View
                 WreckLightsDone();
                 FlameJets(dt);
                 SmokeScreens(dt);
+                FlareLights(dt);
                 MechEffects(dt, rig != null ? new Vector3(rig.Focus.x, 0f, rig.Focus.y) : Vector3.zero,
                             new Vector3(w2.x, 0f, w2.y));
                 NightEffects(dt);   // before the weather, which writes the sky with the night's gains
