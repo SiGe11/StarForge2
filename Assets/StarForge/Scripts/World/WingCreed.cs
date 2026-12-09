@@ -100,7 +100,7 @@ namespace StarForge.World
         /// <summary>A side's most of it, fielded and on order (the "plain" size: Wain 2, Yeomen a half of 4, the rest 3).</summary>
         public static int CapOf(UnitType t) => t == UnitType.Wain ? 2 : t == UnitType.Yeoman ? 4 : 3;
         /// <summary>Companies whose rules are in (51c lands them one a commit): the rest stay refused and their cards hidden.</summary>
-        public static bool Raised(UnitType t) => t == UnitType.Douser || t == UnitType.Pathfinder || t == UnitType.Wain;
+        public static bool Raised(UnitType t) => t == UnitType.Douser || t == UnitType.Pathfinder || t == UnitType.Wain || t == UnitType.Yeoman;
 
         /// <summary>Whether this match reads doctrines at all.</summary>
         public static bool Active { get; private set; }

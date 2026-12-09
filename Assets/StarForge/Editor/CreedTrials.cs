@@ -542,6 +542,22 @@ namespace StarForge.EditorTools
             return r == null ? "no trial running" : r.report;
         }
 
+        // ---- check 6: the knight's company (backlog 51c; play, polled: wait CreedTrials.YeomenReport "failed" 600)
+        public static string Yeomen()
+        {
+            if (!EditorApplication.isPlaying) return "not playing";
+            var old = UnityEngine.Object.FindAnyObjectByType<YeomenEscortTrial>();
+            if (old != null) UnityEngine.Object.Destroy(old.gameObject);
+            new GameObject("YeomenTrial").AddComponent<YeomenEscortTrial>();
+            return "staging; call CreedTrials.YeomenReport";
+        }
+
+        public static string YeomenReport()
+        {
+            var r = UnityEngine.Object.FindAnyObjectByType<YeomenEscortTrial>();
+            return r == null ? "no trial running" : r.report;
+        }
+
         // ---- check 5: the Wain (backlog 51c; play, polled: wait CreedTrials.WainReport "failed" 900)
         public static string Wain()
         {
@@ -1287,6 +1303,120 @@ namespace StarForge.EditorTools
             errors.Dispose();
             ReleaseStatics();
             report = $"WainLitter: {failed} failed\n{sb}";
+        }
+    }
+
+    /// <summary>Check 6 (docs/wing-doctrines.md section 9): a knight of side 0 down on a field with four Yeomen, then a
+    /// 3-minute walk and fight under his own brain (six of side 1 sent at him, a Rocketeer among them, and one of our
+    /// men deserted beside them). Orders at the Yeomen while he stands; then his fall.</summary>
+    public sealed class YeomenEscortTrial : TacticalTrial
+    {
+        IEnumerator Start()
+        {
+            yield return TacticalMatch();
+            if (!Ready) { if (report == "staging") report = "no match running"; yield break; }
+            HoldStatics();
+            var errors = new RosterTrials.ErrorCount();
+            var rng = new System.Random(6161);
+            var sb = new StringBuilder();
+            int failed = 0;
+            void C(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+
+            Vector2 at = default, dir = default;
+            bool found = false;
+            for (int k = 0; k < 40 && !found; k++)
+                found = FindField(rng, out at, out dir) && (at - map.StartPos(0)).magnitude > 90f && (at - map.StartPos(1)).magnitude > 90f;
+            if (!found) { report = "no open field 90 m from both bases"; yield break; }
+            Vector2 side = new Vector2(-dir.y, dir.x);
+            Vector2 kAt = world.NearestReachable(map.StartPos(0), at - dir * 20f);
+            var knight = world.TrialMech(0, MechParts.Generate(4242u), kAt, Mathf.Atan2(dir.x, dir.y), false, true);
+            spawned.Add(knight);
+            var men = new List<Unit>();
+            for (int i = 0; i < 4; i++) men.Add(Put(UnitType.Yeoman, 0, world.NearestReachable(kAt, kAt - dir * 8f + side * ((i - 1.5f) * 3f)), true));
+            yield return Wait(1f);
+            C(men.TrueForAll(m => m.rank == 2 && m.carriedCape && Mathf.Abs(m.hp - m.MaxHp) < 0.01f && m.KnightsMan),
+              $"raised at the second stripe in the cape: rank {men[0].rank}, hp {men[0].hp:0}/{men[0].MaxHp:0}, cape {men[0].carriedCape}, the knight's {men[0].KnightsMan}");
+
+            // Orders while he stands: a move and an attack, five times each, two cells apart.
+            report = "running: orders at the yeomen";
+            int whyFrom = world.WhysSaid[(int)WhyCause.KnightsMen], taken = 0, asked = 0;
+            var foe0 = Put(UnitType.Trooper, 1, world.NearestReachable(kAt, kAt + dir * 60f), true);
+            for (int k = 0; k < 5; k++)
+            {
+                Vector2 far = world.NearestReachable(kAt, kAt + side * (k % 2 == 0 ? 30f : -30f) - dir * 10f);
+                world.CmdMove(men, far, k % 2 == 1);
+                asked++;
+                foreach (var m in men) if ((m.order == Order.Move || m.order == Order.AttackMove) && (m.orderPos - far).magnitude < 6f) { taken++; break; }
+                world.CmdAttack(men, foe0);
+                asked++;
+                foreach (var m in men) if (m.order == Order.Attack && m.target == foe0) { taken++; break; }
+                yield return Wait(1.5f);
+            }
+            int whys = world.WhysSaid[(int)WhyCause.KnightsMen] - whyFrom;
+            C(taken == 0 && whys >= 1 && whys <= 2, $"orders while he stands: {taken} of {asked} taken (target 0); say-why lines {whys} (target one; a second only past the 6 s gap)");
+            Remove(foe0);
+
+            // The walk and fight: one of ours deserts beside them, then six of side 1 come at the knight.
+            report = "running: the walk and fight";
+            var deserter = Put(UnitType.Trooper, 0, world.NearestReachable(kAt, kAt - dir * 4f + side * 9f), true);
+            yield return Wait(0.5f);
+            world.Desert(0, deserter.pos, new List<Unit> { deserter }, 1);
+            int friendHitsFrom = world.MechFriendHits;
+            float near = 0f, all = 0f, worst = 0f, fightFrom = world.time, foesAt = fightFrom + 20f;
+            int deserterShots = 0, marked = 0;
+            var lastFired = new Dictionary<Unit, float>();
+            foreach (var m in men) lastFired[m] = m.firedAt;
+            bool foesSent = false;
+            var foes = new List<Unit>();
+            while (world.time < fightFrom + 180f && Unit.Live(knight))
+            {
+                if (!foesSent && world.time >= foesAt)
+                {
+                    foesSent = true;
+                    Vector2 fAt = world.NearestReachable(map.StartPos(1), knight.pos + dir * 45f);
+                    for (int i = 0; i < 6; i++) foes.Add(Put(i == 0 ? UnitType.Rocketeer : UnitType.Trooper, 1, world.NearestReachable(fAt, fAt + side * ((i - 2.5f) * 2.5f)), true));
+                    yield return null;
+                    world.CmdAttack(foes, knight);
+                }
+                float dt = Time.deltaTime * Time.timeScale;
+                foreach (var m in men)
+                {
+                    if (!Unit.Live(m) || m.wounded) continue;
+                    float d = (m.pos - knight.pos).magnitude;
+                    all += dt;
+                    if (d < 16f) near += dt;
+                    worst = Mathf.Max(worst, d);
+                    if (m.firedAt != lastFired[m]) { if (m.target != null && m.target.deserted) deserterShots++; if (m.target != null && m.target.team == 1) marked++; lastFired[m] = m.firedAt; }
+                }
+                report = $"running: walk and fight, {world.time - fightFrom:0} s";
+                yield return null;
+            }
+            float share = all > 0f ? near / all : 0f;
+            int friendHits = world.MechFriendHits - friendHitsFrom;
+            C(share >= 0.9f, $"within 16 m of him {share:P0} of the time (target 90%; furthest {worst:0} m; {world.time - fightFrom:0} s, the knight {(Unit.Live(knight) ? "standing" : "fallen")}, its intent {knight.mech.intent})");
+            C(friendHits == 0, $"hits on his own men from his guns: {friendHits} (target 0; shots over friends {world.MechShotsOverFriends})");
+            C(deserterShots == 0, $"shots at the deserter: {deserterShots} (target 0); their shots at side 1: {marked}");
+            sb.AppendLine($"     foes left {foes.FindAll(f => Unit.Live(f) && !f.wounded).Count} of {foes.Count}; yeomen standing {men.FindAll(m => Unit.Live(m) && !m.wounded).Count} of 4");
+
+            // His fall: back under orders within a second.
+            report = "running: the knight's fall";
+            float fellAt = world.time;
+            for (int k = 0; k < 400 && Unit.Live(knight); k++) world.Damage(knight, 5000f, knight.pos + dir, null);
+            yield return null;
+            var up = men.FindAll(m => Unit.Live(m) && !m.wounded && !m.deserted);
+            Vector2 from0 = up.Count > 0 ? up[0].pos : at;
+            Vector2 goal = world.NearestReachable(from0, from0 + side * 12f);
+            if (up.Count > 0) world.CmdMove(up, goal, false);
+            int obey = up.FindAll(m => m.TakesOrders && m.order == Order.Move && (m.orderPos - goal).magnitude < 6f).Count;
+            C(!Unit.Live(knight) && up.Count > 0 && obey == up.Count && world.time - fellAt <= 1f,
+              $"after his fall: {obey} of {up.Count} under orders again, {world.time - fellAt:0.00} s after (target all, within 1 s)");
+
+            int err = errors.count;
+            errors.Dispose();
+            C(err == 0, $"errors {err}{(err > 0 ? ": " + errors.first : "")}");
+            ClearSpawned();
+            ReleaseStatics();
+            report = $"YeomenEscort: {failed} failed\n{sb}";
         }
     }
 }

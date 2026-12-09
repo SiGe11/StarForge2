@@ -15,6 +15,11 @@ namespace StarForge.World
 
         bool Douses => def.type == UnitType.Douser;
 
+        /// <summary>A Yeoman from his side's knight's landing to his fall: the knight's, not the commander's
+        /// (TakesOrders; led by MechBrain.Escort). A deserter or a man struck down is no one's.</summary>
+        public bool KnightsMan => def.type == UnitType.Yeoman && !deserted && !wounded && world != null &&
+                                  world.MechOf(team) is Unit k && k.mech.Landed;
+
         /// <summary>Can fire his company's gun now and is free to (no salvo of the player's under way): a man by a Douser
         /// keeps his grenade.</summary>
         public bool ShellReady => Live(this) && !deserted && !wounded && !noMind && mode != SoldierMode.Panic &&

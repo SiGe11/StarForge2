@@ -1,5 +1,6 @@
 // The wings' own companies' rules (backlog 51c, docs/wing-doctrines.md section 3). Inert in a match with no wing
 // choice: no company can be trained there (GameWorld.TrainBarred), so none of these is ever asked of one.
+using System.Collections.Generic;
 using UnityEngine;
 using StarForge.Sim;
 
@@ -267,6 +268,39 @@ namespace StarForge.World
             }
             if ((w.pos - h.pos).sqrMagnitude > 6f * 6f) { w.SetDownAt(w.pos); return false; }
             return true;
+        }
+    
+        // ------------------------------------------------------------ the Returners' Yeomen
+        // His from the knight's landing to his fall (Unit.KnightsMan): no order of the commander's reaches them (the field
+        // net says why, once), only the knight's, through these two (MechBrain.Escort), the mouse's own paths.
+        static bool knightSpeaks;
+
+        public void KnightMove(IReadOnlyList<Unit> sel, Vector2 at)
+        {
+            knightSpeaks = true;
+            try { CmdMove(sel, at, false); } finally { knightSpeaks = false; }
+        }
+
+        /// <summary>Shoot what he shoots: a Yeoman free to fire takes the knight's mark when it is in his reach and his side
+        /// sees it, never a deserter (only the knight's guns go after those), and stays where he is (no chase).</summary>
+        public void KnightMark(Unit y, Unit mark)
+        {
+            if (!Unit.Live(y) || !y.KnightsMan || !Unit.Live(mark) || mark.deserted || mark.team == y.team || mark.team > 1 ||
+                mark.Untargetable || !CanHit(y, mark) || !Sees(y.team, mark)) return;
+            if ((mark.pos - y.pos).magnitude - mark.def.radius > y.def.range || y.target == mark) return;
+            y.target = mark;
+            y.targetOrdered = false;
+        }
+
+        void TellKnightsMen(IReadOnlyList<Unit> sel)
+        {
+            if (knightSpeaks) return;
+            foreach (var u in sel)
+                if (Unit.Live(u) && u.team == 0 && u.KnightsMan)
+                {
+                    SayWhy(0, WhyCause.KnightsMen, u.pos, "The yeomen are the knight's while he stands: they go where he goes");
+                    return;
+                }
         }
     }
 }

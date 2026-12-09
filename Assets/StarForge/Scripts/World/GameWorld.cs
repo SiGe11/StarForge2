@@ -473,6 +473,8 @@ namespace StarForge.World
             if (u == null) u = go.AddComponent<Unit>();
             if (float.IsNaN(yaw)) yaw = rng.Range(-PI, PI);
             u.Init(this, def, team, nextId++, complete, yaw);
+            // The Returners raise their Yeomen at the second stripe, in the cape of the second oath (backlog 51c).
+            if (type == UnitType.Yeoman) { u.rank = 2; u.hp = u.MaxHp; u.carriedCape = true; }
             units.Add(u);
             if (type == UnitType.Foundry) foundries.Add(u);
             if (type == UnitType.Ore) OreNodes.Add(u);
@@ -1630,6 +1632,7 @@ namespace StarForge.World
         /// guild workers too; no side's order does (GameWorld.Guild).</summary>
         public void CmdMove(IReadOnlyList<Unit> sel, Vector2 dest, bool attackMove, bool hurry = false, bool guildToo = false)
         {
+            TellKnightsMen(sel);
             SquadFromOrder(sel, dest, null);
             // Spread the destination over a ring so a group does not stack on one point.
             int n = 0;
@@ -1679,7 +1682,7 @@ namespace StarForge.World
             }
         }
 
-        static bool Obeys(Unit u, bool guildToo) => u.TakesOrders || (guildToo && u.Guild && !u.deserted && !u.wounded);
+        static bool Obeys(Unit u, bool guildToo) => u.TakesOrders || (guildToo && u.Guild && !u.deserted && !u.wounded) || (knightSpeaks && u.KnightsMan);
 
         public void CmdAttack(IReadOnlyList<Unit> sel, Unit target, bool hurry = false)
         {
@@ -1690,11 +1693,12 @@ namespace StarForge.World
                 if (Unit.Live(target) && (target.wounded || target.Spared)) TellNoAim(sel, target);
                 return;
             }
+            TellKnightsMen(sel);
             SquadFromOrder(sel, target.pos, target);
             List<Unit> cannot = null;
             foreach (var u in sel)
             {
-                if (!Unit.Live(u) || u.def.building || !u.def.Armed || !u.TakesOrders) continue;
+                if (!Unit.Live(u) || u.def.building || !u.def.Armed || !Obeys(u, false)) continue;
                 // A gun that cannot reach it (a tank at an aircraft) goes there on attack-move
                 // instead, and fights what it can on the way.
                 if (!CanHit(u, target)) { (cannot ??= new List<Unit>()).Add(u); continue; }

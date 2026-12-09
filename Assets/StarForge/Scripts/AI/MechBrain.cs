@@ -200,6 +200,7 @@ namespace StarForge.AI
             PetitionLapse(m);        // a granted petition his own calls took him from (MechBrain.Petition)
             JudgeFriends(m, core);   // friendly fire: how freely his guns spend his side's men (MechBrain.Friends)
             Think(m, core);
+            Escort(m, core);         // his Yeomen behind him (MechBrain.Escort)
         }
 
         void Think(Unit m, MechCore core)

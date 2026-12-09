@@ -358,7 +358,8 @@ namespace StarForge.AI
             foreach (var e in w.units)
             {
                 // Deserters (GameWorld.Morale) take no orders: not part of any squad.
-                if (e == null || e.dying || e.team != team || e.Type != t || !e.Complete || e.deserted || e.wounded || e.aiding != null) continue;
+                // A Yeoman is his knight's while the knight stands (Unit.KnightsMan): not the staff's to send.
+                if (e == null || e.dying || e.team != team || e.Type != t || !e.Complete || e.deserted || e.wounded || e.aiding != null || e.KnightsMan) continue;
                 if (idleOnly && e.order != Order.Idle) continue;
                 v.Add(e);
             }

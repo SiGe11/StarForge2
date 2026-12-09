@@ -11,8 +11,8 @@ namespace StarForge.World
         public bool Guild => def.harvester && !GameWorld.LegacyGuild;
 
         /// <summary>Whether its side's orders reach it: not the Mech (its own AI), a deserter, a man struck down, or a
-        /// guild worker. Every Cmd* that moves or arms a unit asks this.</summary>
-        public bool TakesOrders => !def.Autonomous && !deserted && !wounded && !Guild;
+        /// guild worker, a Yeoman while his knight stands (Unit.Companies). Every Cmd* that moves or arms a unit asks this.</summary>
+        public bool TakesOrders => !def.Autonomous && !deserted && !wounded && !Guild && !KnightsMan;
 
         /// <summary>The site plan this Digger is walking to (GameWorld.Guild), or null.</summary>
         [System.NonSerialized] public BuildPlan plan;
