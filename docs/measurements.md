@@ -4,7 +4,7 @@
 
 ## Measurement records
 
-**Baselines predate Unity 6000.6.12f1 (engine upgraded 2026-12-09).** Records below were taken on 6000.6.9f1 or earlier. Only the fps baselines and the Full-eval baseline are to be re-taken on the new engine (when the author is away); a Quick eval and `MenuTrials.Walk` on 6000.6.12f1 are recorded under "Engine upgrade 6000.6.12f1" when they have run.
+**Baselines predate Unity 6000.6.12f1 (engine upgraded 2026-12-09).** Records below were taken on 6000.6.9f1 or earlier. The author chose not to re-take the fps and Full-eval baselines (2026-12-09 card): read them as 6000.6.9f1-era numbers; a Quick and `MenuTrials.Walk` on 6000.6.12f1 are under "Engine upgrade 6000.6.12f1".
 
 ### Engine upgrade 6000.6.12f1 (2026-12-09)
 Editor and player on 6000.6.12f1 (tree 96fa588 + dirty files, AC 100% charged, 0 exceptions). `SeasonTrials.Run` 0 failed. `MenuTrials.Walk` (queue job, 30 s): 0 outside and 0 labels too wide on every page, tab step 1 2 3 4 0 4 3 2 1 0, Deploy, pause, surrender and battlefield view as specified. Player-lane Quick (`queue.py player-eval quick`): 4/4 won (Rusher 407 s, Macro 368, Turtle 338, Harasser 382), 18.4x, 88 s wall, peak RSS 402 MB, 0 exceptions, isolation checks clean: inside the 2026-12-04 range (17.6-18.3x, 78-120 s). Release player rebuilt (Mono, 241.5 MB): hardened runtime ok, `codesign --verify --deep --strict` ok, flags `adhoc,runtime`, entitlements allow-jit and disable-library-validation only; a copy ran `-sfbench 20 -sfmute` to the end (exit 0, 1110 frames, avg 55.4 fps; a smoke test, not a baseline: not taken in an alternating pair). fps and Full-eval baselines not re-taken yet.
