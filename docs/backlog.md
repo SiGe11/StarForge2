@@ -481,6 +481,7 @@ are in the design's section 9; it may be split into 51b (the manner) and 51c (th
 roster session).
 
 ## Bugs, performance, platform, maintenance
+**Author's cards on the design, 2026-12-09 (docs/wing-doctrines.md):** special units **Set A "Both ways"** (Kindlers' Pathfinder, Keepers' Douser, Bearers' Wain, Returners' Yeomen); **the Yeomen are the knight's: no orders while he stands** (the commander's again only if he falls); trade size **Plain** (company cap 3: Wain 2, Yeomen 4; staff lean 0.20 all match; the knight's section-2 numbers); **the drafted lore rows (design section 5) go into the lore with the build, as drafted**. Next: 51b, the build, after 52; never beside another AI/Commander.cs or roster item.
 
 ### 38. WASD panning sometimes stops (windowed)
 From notes: "WASD sometimes stops working, not full screen".
