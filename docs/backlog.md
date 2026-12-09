@@ -89,7 +89,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 2026-12-09; the -sfoldrubble Quicks after) | Opus 5.5 · high · reviewer xhigh |
-| 51 | A doctrine for each wing | Rules / AI | in progress (Wing doctrines build (item 51), 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); open: 51c the companies (roster, TrainBarred, the staff's answers), then the 360-game wing league) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
+| 51 | A doctrine for each wing | Rules / AI | in progress (Wing doctrines build (item 51), 2026-12-09; 51c the companies: starforge-39, 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); wing league 2026-12-09: Red (Keepers) 84-98 Elo behind Blue and Green, beyond two SE, the design's fix is its lean shrunk; open: that fix and Red's pairings again, 51c the companies (roster, TrainBarred, the staff's answers)) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high · no |
 
@@ -229,6 +229,7 @@ Check: `PetitionTrials` with the Commander's asks added (granted and refused by 
 numbers as the player's), `BayEdgeCases`, two Quicks per arm, then a Full as the gate.
 Model: Opus 5.5 xhigh, reviewer xhigh (`AI/Commander.cs`, `AI/MechBrain.Petition.cs`). Never
 beside another `AI/Commander.cs` or `AI/MechBrain.cs` item (8+13, 9, 11, 12, 14, 32, 51).
+
 ### 53. The AI's other building rings and home defence's reach
 From the ore-float fix (`c3871a3`, 2026-12-09) and its review. When its inner ring finds no spot,
 step 2 (Garrisons, Workshops) now tries one ring further out (28-44 / 29-45 m, where a builder can
@@ -548,6 +549,10 @@ Also let the orchestrator cancel or hold a peer's job in an emergency (today `ca
 job of another session). Check `python3 Tools/queue.py selftest` (240 checks, ~3 min) plus new
 checks: priority order, refusal for a peer, no preemption, the lock hook still refusing direct
 `editor.sh`.
+Also (found 2026-12-09, 51c): a staged copy made before another session's commit reverts that commit's
+hunks when applied, since the compare-and-swap checks only for changes after submit. At submit (and again
+at apply) refuse a staged copy whose base is not HEAD's version of the file, or 3-way merge it against
+HEAD; selftest: a copy taken before a peer commit is refused or merged, never applied as is.
 Model: Opus 5.5 high (`Tools/queue.py`, `.claude/hooks/editor_lock.py`; a bug here stalls every session, so reviewer at default effort and a selftest run). Do not run beside a session that holds an Editor window or has jobs running.
 
 ### 50. Blown-up building chunks fall heavy and hurt

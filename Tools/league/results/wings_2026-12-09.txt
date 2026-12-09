@@ -1,0 +1,26 @@
+League wings: 360 games with a result of 360 scheduled, cap 900 s, seeds [1000, 1037, 1074, 1111, 1148, 1185, 1222, 1259, 1296, 1333, 1370, 1407, 1444, 1481, 1518, 1555, 1592, 1629, 1666, 1703, 1740, 1777, 1814, 1851, 1888, 1925, 1962, 1999, 2036, 2073], sides swapped; time caps 121, draws 0 (half a win each way); exceptions 0; games failing a check 0
+Bradley-Terry with a side term, Elo points against Blue (0), 95% interval from the fit (prior sd 400 Elo); side 0's edge +55 +-37 Elo (negative: side 1, the AI's usual seat, is stronger)
+
+entrant           rating  95% +- games  score   kind
+Green                 14      63   180  102.5/180 shipped doctrine, wing Green
+Blue                   0       0   180  98.0/180 shipped doctrine, wing Blue
+Yellow               -25      63   180  89.5/180 shipped doctrine, wing Yellow
+Red                  -84      64   180  70.0/180 shipped doctrine, wing Red
+
+Pairing matrix (row's wins-draws/caps-losses against the column):
+                       Blue        Red      Green     Yellow
+Blue                      -    25-27-8   24-11-25   19-22-19
+Red                 8-27-25          -   13-14-33   15-27-18
+Green              25-11-24   33-14-13          -   22-20-18
+Yellow             19-22-19   18-27-15   18-20-22          -
+
+Per-game spread (model-based: an entrant's centred standard error x root of its games, mean over entrants): 1.54 logit = 267 Elo. Games each entrant needs for a 95% interval on the difference to exclude 0: 100 Elo apart 55, 200 Elo apart 14, 300 Elo apart 7.
+Side swaps: 180 pairing-seed pairs played both ways, 123 came out differently with the sides swapped.
+Pairs further apart than two standard errors: Blue over Red by 84 Elo (two SE 65); Green over Red by 98 Elo (two SE 66).
+
+Plan time (share of the entrant's plan seconds, % / games that ran the plan at all, %):
+                 CounterAttack           Eco        Expand         Feint        Harass    TimingPush   TrooperRush    TurtleTech
+Blue              12.8 /   93    11.4 /  100     0.4 /   12     1.8 /   24     2.9 /   96    40.3 /  100     0.0 /    1    30.4 /  100  
+Red               13.3 /   96     0.9 /  100     0.4 /   12     1.5 /   24     2.9 /   98    23.9 /   99     0.0 /    0    57.0 /  100  
+Green             11.7 /   93    11.6 /  100     1.1 /   20     2.1 /   22     2.6 /   96    36.8 /  100     0.0 /    0    34.1 /   99  
+Yellow            11.1 /   93     1.0 /  100     0.6 /   17     0.9 /   15     3.0 /   98    31.7 /  100     0.0 /    0    51.8 /  100  
