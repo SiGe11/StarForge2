@@ -534,9 +534,12 @@ feasibility note until 32 is done).
 - **14b Smoke:** the Mech spots for its side through smoke (feeds `Sees`).
 - **17 Dogfights:** rules too, not look only (needs a Full evaluation and AI changes).
 - **23 Walls:** walls with gates; the AI builds only where lanes stay open.
+- **22b Wounded Scorchers:** other infantry sometimes carry a wounded Scorcher, but far less than they carry other infantry; lampwardens (celebrants) never; fellow Scorchers do. The reason is dislike, not fear of fire (lore: the flame-troops are called lamplighters, "not kindly": `docs/lore/starforge-lore.md`, the flame-troops line). Build 22a (celebrant steadies soldiers) and 22b to this.
+- **33 Multiplayer:** a feasibility note only, after 32; no build.
+- **37 Own music:** parked until the author has time to listen.
 - **34 Research:** parked.
 - **40 Windows:** the author has a Windows PC to test on; cross-build here, give him the test steps.
 - **45 A normal game:** an itch.io page, version 0.x.
 - **46 Marketing plan:** after 45.
 
-**Still needs the author's card:** 22b, 33 (parked), 37 (his ear).
+**Still needs the author's card:** none of the audited items.
