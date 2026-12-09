@@ -692,6 +692,11 @@ namespace StarForge.World
                 case Order.Harvest:
                 case Order.Return:
                 {
+                    // A load with no Foundry left waits where it stands (Unit.UpdateHarvest): never in a known gun's reach.
+                    // With the Foundry fallen under a gun its Diggers stood by the ruin until shot (BayEdgeCases case 0: 6 of
+                    // its 13 lost so, none walked clear; only the seam was judged).
+                    if (u.order == Order.Return && !LegacyGuildMech && NearestDropoff(u) == null && GuildDanger(team, u.pos))
+                    { u.Halt(); GuildClear(u); break; }
                     // A load walking in to a Foundry their Mech covers (Return takes the nearest) is turned away first.
                     if (u.order == Order.Return && !LegacyGuildMech && LoadPastMech(u)) break;
                     var n = u.harvestNode;
@@ -705,7 +710,7 @@ namespace StarForge.World
                     // Noted only for an outlying seam their Mech, seen within 4 s, put in its ring (not one left for a tower or a plan).
                     if (!LegacyGuildMech && OutlyingMargin(team, n.pos) > 0f && MechDanger(team, n.pos, 2f + GuildMechOutlying, GuildMechGun)) NoteFled(team, n.pos);
                     var safe = GuildOre(u, null, MechDrives(team, u.pos));
-                    if (underPlan && safe == null) break;   // nothing else to work: kept on (the give-up after 20 s frees the plan)
+                    if (underPlan && !walkNears && safe == null) break;   // nothing else to work: kept on (the give-up after 20 s frees the plan)
                     if (safe != null && safe != n)
                     {
                         u.harvestNode = safe;
@@ -722,13 +727,16 @@ namespace StarForge.World
                         if (u.carrying > 0 && home != null && !GuildDanger(team, home.pos) && !WayInDanger(team, u.pos, home.pos, true) &&
                             !WayNearsMech(team, u.pos, home.pos))
                         { u.order = Order.Return; u.MoveTo(home.pos); }
-                        else { u.order = Order.Idle; u.Halt(); GuildClear(u); }   // halted: Idle alone left a turned walk going
+                        else { u.order = Order.Idle; if (!LegacyGuildMech) u.Halt(); GuildClear(u); }   // halted: Idle alone left a turned walk going
                     }
                     break;
                 }
                 case Order.Idle:
                 {
                     var home = NearestOwnFoundry(team, u.pos);
+                    // Held for the user (2026-12-09): with the main Foundry under a tower this refuses the way in that
+                    // FoundryClearOfMech allowed, so a full Digger walked beside it stands there for good (GuildTrials.Loads A).
+                    // Every way of taking those loads in tried cost Macro wins (x5: 15 of 30 against 16 of 20 without).
                     if (u.carrying > 0 && home != null && !WayInDanger(team, u.pos, home.pos, true) && !WayNearsMech(team, u.pos, home.pos) &&
                         (LegacyGuildMech || !MechDanger(team, home.pos, 0f, GuildMechLinger)))
                     {
@@ -760,7 +768,7 @@ namespace StarForge.World
                         if (PlanNear(team, to, u.def.radius) || WayNearsMech(team, u.pos, to) || OffWorkNearMech(team, to)) break;   // not onto a pegged site, nor past or near their Mech
                         u.order = Order.Move;
                         u.orderPos = to;
-                        u.target = null;   // a Move ends by arrival only with no target
+                        if (!LegacyGuildMech) u.target = null;   // a Move ends by arrival only with no target
                         u.MoveTo(to);
                         u.guildClearedAt = time;
                     }
@@ -821,7 +829,8 @@ namespace StarForge.World
                 bool statics = !(guildCoreCovered[team] && f == guildCore[team]);
                 // Not the 60 m keep ring here: a Foundry in it skipped for the 30 s linger left full loads standing at their
                 // seams with nowhere to go (Macro probe 2026-12-09: 34 lost to their Mech, 12 of them so; skipped only while
-                // it was in sight, 19). A walk in to one it is seen near is cleared on the way (the Move case).
+                // it was in sight, 19). A walk in to one it is then seen near is cleared from the next judge, only with it
+                // seen in the last 4 s, the worker within the keep and not inside the main base (the Move case).
                 if (GuildDanger(team, f.pos, 0f, statics) || WayInDanger(team, u.pos, f.pos, statics) || WayNearsMech(team, u.pos, f.pos)) continue;
                 bestD = d;
                 best = f;

@@ -25,6 +25,14 @@ namespace StarForge.EditorTools
         public static string Run() => Stage<GuildTrial>("Run");
         public static string RunReport() => Report<GuildTrial>();
 
+        /// <summary>Loads under a seen tower (play mode, ~1 min at 1x, the opponent AI suspended). A: a full Digger set Idle
+        /// 20 m from the main Foundry, which a seen Sentinel covers: under the shipped rule it stalls beside it for good
+        /// ("never"; held for the user's call, World/CLAUDE.md, the guild). B: a full Digger in a seen Sentinel's reach when
+        /// every Foundry of its side falls: it walks out of the reach (target: within about 6 s; "never" under
+        /// LegacyGuildMech). 0 errors.</summary>
+        public static string Loads() => Stage<GuildLoadsTrial>("Loads");
+        public static string LoadsReport() => Report<GuildLoadsTrial>();
+
         /// <summary>The guild round's A/B: a Quick evaluation with every game under the old rule (Diggers ordered, sites
         /// raised at the order; AIEvalRunner.HoldGuildLegacy, cleared when the run reports). Not in play mode.</summary>
         public static string EvalOld()
@@ -92,6 +100,96 @@ namespace StarForge.EditorTools
             var r = Object.FindAnyObjectByType<T>();
             return r == null ? "no trial running" : r.report;
         }
+    }
+
+    public sealed class GuildLoadsTrial : BugTrial
+    {
+        IEnumerator Start()
+        {
+            yield return EnsureMatch();
+            if (!Ready) { report = "no match running"; yield break; }
+            if (GameWorld.LegacyGuild) { report = "GameWorld.LegacyGuild is on: the trial is for the guild's rule"; yield break; }
+            HoldStatics();
+            var sb = new StringBuilder();
+            using (var errors = new RosterTrials.ErrorCount())
+            {
+                Unit home = null;
+                Vector2 start = map.StartPos(0);
+                foreach (var u in world.units)
+                    if (Unit.Live(u) && u.team == 0 && u.Type == UnitType.Foundry && u.Complete && (home == null || (u.pos - start).sqrMagnitude < (home.pos - start).sqrMagnitude)) home = u;
+                if (home == null) { report = "no Foundry"; ReleaseStatics(); yield break; }
+                float reach = Defs.Get(UnitType.Sentinel).range;
+                Vector2 d = (map.StartPos(1) - home.pos).normalized;
+
+                // A. The main Foundry under a seen Sentinel; a full Digger 20 m off on the far side, set Idle.
+                {
+                    var gun = Put(UnitType.Sentinel, 1, world.NearestWalkable(home.pos + d * (reach - 10f), 6f));
+                    var look = Put(UnitType.Trooper, 0, world.NearestWalkable(gun.pos - d * 6f, 4f));
+                    float t0 = world.time;
+                    while (world.time - t0 < 6f && !(world.Sees(0, gun) && world.GuildDanger(0, home.pos))) { Hold(gun); yield return null; }
+                    bool covered = world.GuildDanger(0, home.pos);
+                    var dig = Put(UnitType.Worker, 0, world.NearestReachable(home.pos, home.pos - d * 20f));
+                    yield return null;
+                    int ore0 = world.factions[0].ore, flips = 0;
+                    Order last = Order.Idle;
+                    dig.harvestNode = null; dig.carrying = dig.def.carry; dig.order = Order.Idle; dig.Halt();
+                    float t1 = world.time, inAt = -1f;
+                    bool returned = false;
+                    while (world.time - t1 < 20f && Unit.Live(dig))
+                    {
+                        Hold(gun);
+                        if (dig.order != last) { if (dig.order == Order.Move) flips++; last = dig.order; }
+                        returned |= dig.order == Order.Return;
+                        if (dig.carrying == 0) { inAt = world.time - t1; break; }
+                        yield return null;
+                    }
+                    sb.AppendLine($"covered core: Sentinel {(gun.pos - home.pos).magnitude:0} m from the main Foundry, seen {world.Sees(0, gun)}, covers it {covered}; " +
+                                  $"a full Digger {(dig.pos - home.pos).magnitude:0} m off brought its load in after {Secs(inAt)} (shipped rule: never, held for the user's call), " +
+                                  $"walks set {flips}, Return {returned}, ore +{world.factions[0].ore - ore0}");
+                    Remove(gun);
+                    yield return Wait(2f);   // its spot seen empty (the Trooper stands by), so the guild drops it
+                    Remove(look); Remove(dig);
+                    yield return Wait(1f);
+                }
+
+                // B. Every Foundry of ours falls with a full Digger in a seen Sentinel's reach: it walks out of the reach.
+                {
+                    var gun = Put(UnitType.Sentinel, 1, world.NearestWalkable(home.pos + d * 30f, 6f));
+                    var look = Put(UnitType.Trooper, 0, world.NearestWalkable(gun.pos + new Vector2(-d.y, d.x) * 8f, 4f));
+                    var dig = Put(UnitType.Worker, 0, world.NearestReachable(home.pos, gun.pos - d * 15f));
+                    float t0 = world.time;
+                    // Until the guild holds it as a gun (TickGuild, twice a second), not merely seen.
+                    while (world.time - t0 < 6f && !(world.Sees(0, gun) && world.GuildDanger(0, dig.pos))) { Hold(gun); yield return null; }
+                    var fell = new List<(UnitType t, Vector2 p, float yaw)>();
+                    foreach (var u in world.units)
+                        if (Unit.Live(u) && u.team == 0 && u.Type == UnitType.Foundry) { fell.Add((u.Type, u.pos, u.yaw)); Remove(u); }
+                    dig.harvestNode = null; dig.carrying = dig.def.carry; dig.order = Order.Return; dig.Halt();
+                    bool inReach0 = world.GuildDanger(0, dig.pos);
+                    float t1 = world.time, outAt = -1f;
+                    while (world.time - t1 < 12f && Unit.Live(dig))
+                    {
+                        Hold(gun);
+                        if (!world.GuildDanger(0, dig.pos)) { outAt = world.time - t1; break; }
+                        yield return null;
+                    }
+                    sb.AppendLine($"no Foundry: {fell.Count} Foundry fell, a full Digger {(dig.pos - gun.pos).magnitude:0} m from a seen Sentinel " +
+                                  $"(in its reach {inReach0}) out of it after {Secs(outAt)} (target within about 6 s), order {dig.order}, load {dig.carrying}");
+                    Remove(gun);
+                    yield return Wait(2f);
+                    Remove(look); Remove(dig);
+                    yield return Wait(3f);   // the ruins gone before a Foundry stands there again
+                    foreach (var f in fell) { var nf = world.Spawn(f.t, 0, f.p, true); if (nf != null) nf.yaw = f.yaw; }
+                    yield return Wait(1f);
+                }
+                sb.AppendLine($"errors {errors.count}" + (errors.first != null ? " first: " + errors.first.Split('\n')[0] : ""));
+            }
+            ClearSpawned();
+            ReleaseStatics();
+            report = "GuildTrials.Loads\n" + sb;
+        }
+
+        static void Hold(Unit gun) { if (Unit.Live(gun)) { gun.cooldown = 99f; gun.hp = gun.MaxHp; } }
+        static string Secs(float s) => s < 0f ? "never" : $"{s:0.0} s";
     }
 
     public sealed class GuildTrial : BugTrial
