@@ -83,7 +83,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 44 | GDPR and EU cookie law check | Compliance | open | Sonnet 5.5 · high · no |
 | 45 | A normal game, not an experiment | Release | open | Opus 5.5 · high · no |
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.5 · medium · no |
-| 47 | Project-manager session and backlog workflow | Process | in progress (session "Starforge PM session workflow", 2026-12-09) | Opus 5.5 · high · no |
+| 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
 
 ---
 
