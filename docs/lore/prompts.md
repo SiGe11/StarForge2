@@ -667,6 +667,74 @@ prompts say "no bolts"); nothing crosses the rim; no text; reads at 56 px.
 
 ---
 
+## 20-23. Textures asked for by the realism pass (needed, not yet made)
+
+Asked for on 2026-12-09 by the model and realism round, for the author to generate at the end of it
+(Gemini app, 1:1, 1024 px, as prompt 15). **None is wired into the game yet**: each entry says what
+it is for and what the packer or shader still has to do. All four are used for their light and dark
+only, so colour does not matter; each must tile.
+
+### 20. Texture: the iron's field plate (infantry-scale plating)
+
+Save as `Art/Source/llm/iron_plate.jpg`. For the infantry: prompt 15's hull plates are a vehicle's
+(four to six plates a square), and on a man's breastplate one plate fills the whole suit. To do: a
+second detail sheet in `SF_Unit` for small models, packed as `pack_plating.py` packs prompt 15.
+
+```text
+Seamless tileable texture, square, viewed perfectly straight-on (orthographic, no perspective), flat
+even shadowless lighting, no vignette: the surface of old hand-forged steel plate armour worn by
+heavy infantry, steel-grey. One continuous plate with no large seams: fine hammer marks, many thin
+scratches running in different directions, a few shallow dents, two small riveted patch plates of
+different sizes mending old damage, a short row of small dome rivets along one edge, faint dark
+staining round the rivets. Dull worn metal, no shine, no reflections, no text, no symbols, no
+people, no objects. The left edge matches the right and the top matches the bottom.
+```
+
+### 21. Texture: chipped-paint mask
+
+Save as `Art/Source/llm/paint_chips.jpg`. For every painted plate: the flakes `SF_Unit` now makes
+from two octaves of noise (2026-12-09) are round blobs; real paint comes off in ragged flakes and
+scratches. To do: pack it into a spare channel of `armor.png` and read it in place of the noise.
+
+```text
+Seamless tileable texture, square, viewed perfectly straight-on, pure black and white mask with no
+grey shading and no lighting: white marks on a solid black ground showing where paint has chipped
+off an old steel machine. Clusters of small ragged angular flakes of different sizes, a few long
+thin scratches in different directions, scattered pin-point specks; most of the square (about four
+fifths) stays solid black, the marks unevenly spread with some empty areas. No text, no symbols, no
+gradients, no border. The left edge matches the right and the top matches the bottom.
+```
+
+### 22. Texture: creature hide
+
+Save as `Art/Source/llm/creature_hide.jpg`. For the four Biolab creatures: their detail sheet
+(`Art/Fauna/Creature_detail.png`) is baked occlusion and mottling only. To do: multiply it into the
+flesh islands in `build_creatures.py`'s bake.
+
+```text
+Seamless tileable texture, square, viewed perfectly straight-on (orthographic), flat even shadowless
+lighting, greyscale: the skin of a large unnatural animal bred in a vat, seen very close. Small
+irregular pebbled scales packed together, crossed by fine creases and a few thicker wrinkles, here
+and there a raised wart or a pore, faint darker veins under the surface. Mid-grey overall with
+gentle light and dark, no strong shadows, no hair, no eyes, no text. The left edge matches the right
+and the top matches the bottom.
+```
+
+### 23. Texture: foam on water
+
+Save as `Art/Source/llm/water_foam.jpg`. For the lake's shoreline: `SF_Water`'s foam is a band cut
+from the ripple normals (`water_n.jpg` itself stays: the author rejected a replacement). To do: read
+it in the foam band of `SF_Water`, drifting.
+
+```text
+Seamless tileable texture, square, viewed perfectly straight-on from above, greyscale on a solid
+black ground: sea foam lying on still dark water. A loose net of thin white foam lines enclosing
+irregular dark cells of different sizes, the lines breaking into strings of small bubbles in places,
+a few denser white patches; about two thirds of the square stays black. Soft edges, no waves, no
+horizon, no perspective, no objects, no text. The left edge matches the right and the top matches
+the bottom.
+```
+
 ## What to check before keeping a result
 
 - The orders' sheet: eight banners in two rows of four, in the order given; nine stars with only
