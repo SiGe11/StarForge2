@@ -29,7 +29,7 @@ pause menu) shows the same text under *The opponent*.*
   more; the Bearers (Green) to the second ore line and the big economy, seldom the rush, with more
   Haulers and a field hospital from six soldiers; the Returners (Yellow) to the wall until their
   knight lands and the timing push while he stands, seldom the feint, and they heed his calls
-  more. What it reads of you still picks its plan. Each side's knight leans a little to how its
+  more. It trains its wing's company up to the cap and answers yours (more armour against Yeomen, raids on a Wain as on Diggers); its Wain is kept about 25 m behind its soldiers, one order every 10 s from its budget, and its Yeomen are its knight's, led outside that budget as he is. What it reads of you still picks its plan. Each side's knight leans a little to how its
   wing asks (docs/mechs.md). Benchmarks, evaluations and trials take no choice: Blue against Red
   with no doctrine (`World/WingCreed.cs`).
 - **It uses the whole roster.** Each match it leans to armour, aircraft or the

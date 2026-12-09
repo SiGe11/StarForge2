@@ -63,7 +63,7 @@ does the mouse.
 - **Skirmish** opens *Operation setup*: the battlefield from above with both bases and the
   ore, the opponent (Recruit, Veteran, Commander, with its actions a minute and reaction
   time), **your wing** and **the wing across** (Blue, Red, Green or Yellow, never the same twice;
-  the same roster and iron for all four, and each brings its **doctrine**: how its staff fights and
+  the same roster and iron for all four but one **company** of its own each, trained only by that wing (the four last rows of the unit table; none in a match with no wing choice), and each brings its **doctrine**: how its staff fights and
   how its captains ask the knight, named on the page while a wing row is chosen; the choice is kept), the
   starting game speed, and **New map** for another battlefield.
   **Observe** is the same page for two AIs.
@@ -179,6 +179,10 @@ the deserters alone, and they do not stop until you have lost.
 | **Spitter** | 90 | 2 | 100 | Bred acid-spitter (Biolab): hops into range, hits ground and air |
 | **Razorwing** | 150 | 2 | 130 | Bred flyer (Biolab): fast raider with a scything sting; hits ground and air |
 | **Gorehorn** | 275 | 5 | 520 | Bred armoured beast (Biolab, needs an Armory): charges in and sweeps its tusks through everything round what it strikes; cannot reach aircraft |
+| **Pathfinder** | 90 | 2 | 55 | The Kindlers' (Blue) company, Garrison `Y`, three at most: a rifleman with a flare gun (40 m, one in 20 s). A flare lights 12 m round it for **both** sides; he sends one where his squad has just lost a man it was fighting, `F` sends three at a point |
+| **Douser** | 90 | 2 | 70 | The Keepers' (Red) company, Garrison `Y`, three at most: a light mortar of cold smoke (26 m, one in 20 s). Its cloud blinds both sides and puts out burning plants and grass under it; it screens your pinned men as their own smoke would, `F` lays three at a point |
+| **Wain** | 135 | 2 | 280 | The Bearers' (Green) company, Garrison `Y`, two at most: an unarmed wagon that is a field hospital on wheels (two litters, 35 s, up at a third of health). It is shot at like any wagon; a man on its litter is never hurt and rides with it, and if it is destroyed its men are set down where it stood, still wounded |
+| **Yeoman** | 80 | 1 | 55 (66 at his stripes) | The Returners' (Yellow) company, Garrison `Y` with a Mech Bay, four at most: a rifleman raised at the second stripe in the cape. **From your knight's landing to his fall the Yeomen are his, not yours**: no order reaches them; they keep about 14 m behind him and shoot what he shoots, first whatever kills knights |
 
 | Structure | Cost | HP | Provides |
 |---|---|---|---|
