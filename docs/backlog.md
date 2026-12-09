@@ -524,4 +524,19 @@ switch (still shown on the setup screen); 13 into 8; 16 into 20; 10 into 9's rou
 14 is cut to part (b); 42 is a delta audit after 41; 33, 34 and 37 are parked (33 as a
 feasibility note until 32 is done).
 
-**Needs the author's design card first:** 4, 5, 6, 9, 11, 14b, 17, 22b, 23, 33, 34, 37, 40, 45, 46.
+**Author's answers by card, 2026-12-09** (the design cards are settled; build the item to these):
+
+- **4 Engineer:** takes orders (right-click a unit or structure to repair it); the AI must use the same orders. Note: the guild Diggers take none, so this is a deliberate difference.
+- **5 Field works:** cover first (sandbags, trenches); bridges and ramps after.
+- **6 Hover units:** the hover units **and the Mech** may cross deep water (opens base-connectivity and NavIslands cases: check them).
+- **9 Mech mode:** the player's Mech inside a full match, won by the normal rule (not a duel, not waves).
+- **11 Matches without Mechs:** what counters Ironclads without a bay is decided later (with 8 and the campaign setup screen).
+- **14b Smoke:** the Mech spots for its side through smoke (feeds `Sees`).
+- **17 Dogfights:** rules too, not look only (needs a Full evaluation and AI changes).
+- **23 Walls:** walls with gates; the AI builds only where lanes stay open.
+- **34 Research:** parked.
+- **40 Windows:** the author has a Windows PC to test on; cross-build here, give him the test steps.
+- **45 A normal game:** an itch.io page, version 0.x.
+- **46 Marketing plan:** after 45.
+
+**Still needs the author's card:** 22b, 33 (parked), 37 (his ear).
