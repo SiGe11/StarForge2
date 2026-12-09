@@ -87,6 +87,21 @@ namespace StarForge.World
                       "Their captains trust his calls, and he bears more asking and goes his own way more often."),
         };
 
+        // ---- the wing's own company (backlog 51c; design section 3): one unit type only that wing trains, at the Garrison's Y,
+        // capped. Read through GameWorld.TrainBarred, which asks Active before any read (a default run reads nothing).
+        public UnitType Company => CompanyOf(wing);
+        public static UnitType CompanyOf(int wing) =>
+            wing == Wings.Blue ? UnitType.Pathfinder : wing == Wings.Red ? UnitType.Douser :
+            wing == Wings.Green ? UnitType.Wain : wing == Wings.Yellow ? UnitType.Yeoman : UnitType.None;
+        /// <summary>The wing that raises this company, or -1 for every type of the common roster.</summary>
+        public static int WingOf(UnitType t) =>
+            t == UnitType.Pathfinder ? Wings.Blue : t == UnitType.Douser ? Wings.Red :
+            t == UnitType.Wain ? Wings.Green : t == UnitType.Yeoman ? Wings.Yellow : -1;
+        /// <summary>A side's most of it, fielded and on order (the "plain" size: Wain 2, Yeomen a half of 4, the rest 3).</summary>
+        public static int CapOf(UnitType t) => t == UnitType.Wain ? 2 : t == UnitType.Yeoman ? 4 : 3;
+        /// <summary>Companies whose rules are in (51c lands them one a commit): the rest stay refused and their cards hidden.</summary>
+        public static bool Raised(UnitType t) => false;
+
         /// <summary>Whether this match reads doctrines at all.</summary>
         public static bool Active { get; private set; }
         /// <summary>Doctrine reads this play session (zeroed at each play entry by ResetStatics): read it after a

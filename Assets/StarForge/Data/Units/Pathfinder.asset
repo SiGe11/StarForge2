@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bea8dcdffa772411b8732f9c9b8585a7, type: 3}
+  m_Name: Pathfinder
+  m_EditorClassIdentifier: Assembly-CSharp::StarForge.Sim.UnitDef
+  type: 34
+  displayName: Pathfinder
+  blurb: 'The Kindlers'' own: a flare gun and a pistol. Sees farther than a rifleman, and his flares light a stretch of ground for both sides alike: woods and lying low hide nobody in them, smoke still does. Three at most.'
+  building: 0
+  neutral: 0
+  radius: 0.58
+  hp: 55
+  speed: 6
+  turnRate: 9
+  range: 15
+  damage: 9
+  cooldown: 0.55
+  splash: 0
+  sight: 55
+  bonusVsWorkers: 1
+  weapon: 0
+  hitsAir: 1
+  hitsGround: 1
+  minRange: 0
+  vsLight: 1
+  vsHeavy: 1
+  vsStructure: 1
+  vsAir: 1
+  vsMech: 1
+  bounces: 0
+  ignite: 0
+  upgradeClass: 1
+  harvester: 0
+  builder: 0
+  carry: 8
+  harvestTime: 1.6
+  heavyArmour: 0
+  flying: 0
+  fixedWing: 0
+  altitude: 0
+  organic: 0
+  buildTime: 18
+  cost: 90
+  supplyCost: 2
+  supplyGive: 0
+  hotkey: 89
+  producer: 5
+  requires: -1
+  prefabs:
+  - {fileID: 3144927702836277969, guid: e0d94496f2ff04695acec701a8cac7e1, type: 3}
+  - {fileID: 252773316609915849, guid: 449982dc9e9464a0881827e5f220e6b7, type: 3}
+  icon: {fileID: 2800000, guid: c1fcbabf67d1a46849f2be47e584ea78, type: 3}
+  visualRadius: 0.928
+  visualHeight: 2.003

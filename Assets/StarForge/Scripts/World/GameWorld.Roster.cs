@@ -144,6 +144,37 @@ namespace StarForge.World
             return null;
         }
 
+        /// <summary>Why this side cannot train this type for its wing (null: it may, or the type is the common roster's):
+        /// a wing's own company (backlog 51c, World/WingCreed) only by that wing, only in a match that took a wing choice,
+        /// and no more than its cap fielded and on order. Asks WingCreed.Active before any read, so a default run reads
+        /// nothing. Shaped so a campaign's allow-list can ask here too.</summary>
+        public string TrainBarred(int team, UnitType type)
+        {
+            int wing = WingCreed.WingOf(type);
+            if (wing < 0) return null;
+            if (team < 0 || team > 1 || !WingCreed.Active) return "Raised only by a wing's own doctrine";
+            var creed = WingCreed.Of(team);
+            string name = Defs.Get(type).displayName;
+            if (creed == null || creed.wing != wing) return $"Only {WingCreed.All[wing].host} raise {name}s";
+            if (!WingCreed.Raised(type)) return $"No {name}s raised yet";
+            int n = 0;
+            foreach (var u in units)
+            {
+                if (u == null || u.dying || u.team != team) continue;
+                if (u.Type == type && !u.deserted) n++;
+                if (u.def.building) foreach (var q in u.queue) if (q == type) n++;
+            }
+            int cap = WingCreed.CapOf(type);
+            return n >= cap ? $"{cap} {name}s at most in the field and on order" : null;
+        }
+
+        /// <summary>Hidden, not greyed: a wing's company is shown only to its own wing (the other three never see the card).</summary>
+        public bool CompanyHidden(int team, UnitType type)
+        {
+            int wing = WingCreed.WingOf(type);
+            return wing >= 0 && (!WingCreed.Active || Wings.Of(team) != wing || !WingCreed.Raised(type));
+        }
+
         public static ArmyUpgradeInfo ArmyUpgradeOf(ArmyUpgrade up) => armyUpgradeInfo[(int)up];
 
         static ArmyUpgrade WeaponsLine(UnitClass c) => c == UnitClass.Infantry ? ArmyUpgrade.InfantryWeapons

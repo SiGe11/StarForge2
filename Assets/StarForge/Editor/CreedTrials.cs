@@ -14,6 +14,11 @@
 //     deploy takes a choice only through Wings.TrialTakesChoice). Then `wait StarForge.EditorTools.CreedTrials.ChosenReport`:
 //     Active true, both creeds read, the opposing staff's plan leans the Keepers', its personality names its wing.
 //     Stop the play after; State then reads Active False.
+//   Companies (play, a match running; checks 1-2 for backlog 51c): no creed, every company refused to both sides with the
+//     reason, its card hidden, 0 reads; then each wing on team 0 (the next on team 1): the three others' companies refused by
+//     wing with the reason and their cards hidden, its own passing every gate but "not raised yet" until that company is in
+//     (WingCreed.Raised), then trained up to its cap and refused past it; the staff's pick weight 0 for what it may not
+//     train. Puts the wings, the creed and the staff's creed back. Good: "0 failed".
 //   Line (play, at the menu, after LoreTrials.MemoryAside; check 10; puts the saved wing choice back): the setup's doctrine line for each wing on each row, hidden off the wing rows,
 //     changing with the wing, kept by a season under way. Good: "0 failed".
 using System;
@@ -25,7 +30,9 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using StarForge.AI;
 using StarForge.Game;
+using StarForge.Sim;
 using StarForge.UI;
+using StarForge.View;
 using StarForge.World;
 
 namespace StarForge.EditorTools
@@ -285,6 +292,217 @@ namespace StarForge.EditorTools
             C(sel.CreedOf(Strategy.TurtleTech) == StrategySelector.CreedLean && sel.CreedOf(Strategy.Harass) == -StrategySelector.CreedLean,
               $"the opposing staff leans the Keepers': TurtleTech {sel.CreedOf(Strategy.TurtleTech):+0.00;-0.00}, CounterAttack {sel.CreedOf(Strategy.CounterAttack):+0.00;-0.00}, Harass {sel.CreedOf(Strategy.Harass):+0.00;-0.00}");
             C(boot.AI.Dbg.personality.Contains("the Keepers"), $"its personality: {boot.AI.Dbg.personality}");
+            sb.Insert(0, $"{failed} failed\n");
+            return sb.ToString();
+        }
+
+        // ---- the wings' companies (backlog 51c, checks 1-2)
+        static readonly UnitType[] Companies4 = { UnitType.Pathfinder, UnitType.Douser, UnitType.Wain, UnitType.Yeoman };
+
+        public static string Companies()
+        {
+            if (!Application.isPlaying) return "play mode needed";
+            var boot = GameBootstrap.Instance;
+            var world = GameWorld.Instance;
+            var pc = UnityEngine.Object.FindAnyObjectByType<PlayerController>();
+            // At the menu (an agent's play): start a plain match, memory off (as BugTrial.EnsureMatch); the agent's stop puts the settings back.
+            if (boot != null && world != null && !world.running)
+            {
+                MatchSettings.aiMemory = false;
+                MatchSettings.spectate = false;
+                boot.StartMatch();
+                return "starting a match";
+            }
+            if (boot == null || world == null || pc == null || boot.State != MatchState.Playing || boot.AI == null) return "no match playing";
+            var sb = new StringBuilder();
+            int failed = 0;
+            void C(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+            bool wasActive = WingCreed.Active;
+            int was0 = Wings.Of(0), was1 = Wings.Of(1);
+            var creedField = typeof(Commander).GetField("creed", BindingFlags.Instance | BindingFlags.NonPublic);
+            var weight = typeof(Commander).GetMethod("CompanyWeight", BindingFlags.Instance | BindingFlags.NonPublic);
+            object wasCreed = creedField?.GetValue(boot.AI);
+            var made = new List<Unit>();
+            var g = new Unit[2];
+            try
+            {
+                for (int t = 0; t < 2; t++)
+                {
+                    var home = world.Map.StartPos(t);
+                    for (int i = 0; i < 64 && g[t] == null; i++)
+                    {
+                        float a = i * 0.7f, r = 16f + i * 0.6f;
+                        var spot = home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                        if (world.CanPlace(UnitType.Garrison, spot)) g[t] = world.Spawn(UnitType.Garrison, t, spot, true);
+                    }
+                    if (g[t] == null) return "no room for a Garrison";
+                    made.Add(g[t]);
+                    world.CheatOre(t, 5000);
+                }
+                int CardsOf(int t, out string shown)
+                {
+                    var cards = new List<CardAction>();
+                    pc.Selection.Clear(); pc.Selection.Add(g[t]);
+                    pc.BuildCard(cards);
+                    int n = 0; shown = "";
+                    foreach (var c in cards) if (WingCreed.WingOf(c.type) >= 0) { n++; shown += c.type + (c.enabled ? "" : "(grey)") + " "; }
+                    return n;
+                }
+                string Try(int t, UnitType type)
+                {
+                    world.lastRefusal = null;
+                    int before = g[t].queue.Count;
+                    bool ok = world.CmdTrain(g[t], type);
+                    if (ok) { g[t].queue.RemoveAt(g[t].queue.Count - 1); return "ok"; }
+                    return world.lastRefusal ?? "refused, no reason";
+                }
+
+                // Check 1: no creed.
+                Wings.Reset(); WingCreed.Begin(false);
+                int reads = WingCreed.Reads;
+                int refused = 0, hidden = 0;
+                foreach (var type in Companies4)
+                    for (int t = 0; t < 2; t++)
+                    {
+                        string why = world.TrainBarred(t, type);
+                        if (why != null && why.Contains("doctrine") && Try(t, type) != "ok") refused++;
+                        if (world.CompanyHidden(t, type)) hidden++;
+                    }
+                C(refused == 8 && hidden == 8, $"no creed: {refused} of 8 refused with the doctrine reason, {hidden} of 8 hidden");
+                C(CardsOf(0, out var s0) == 0, $"no creed: company cards on the Garrison '{s0}'");
+                C(WingCreed.Reads == reads, $"no creed: reads {reads} -> {WingCreed.Reads}");
+                if (weight != null && creedField != null)
+                {
+                    creedField.SetValue(boot.AI, null);
+                    C((float)weight.Invoke(boot.AI, null) == 0f, "no creed: the staff's company weight 0");
+                }
+
+                // Check 2: each wing in turn.
+                for (int w = 0; w < 4; w++)
+                {
+                    int across = (w + 1) % 4;
+                    Wings.Set(w, across); WingCreed.Begin(true);
+                    var own = WingCreed.CompanyOf(w);
+                    int byWing = 0;
+                    string ownWhy = null;
+                    foreach (var type in Companies4)
+                    {
+                        string why = world.TrainBarred(0, type);
+                        if (type == own) { ownWhy = why; continue; }
+                        if (why != null && why.StartsWith("Only ") && world.CompanyHidden(0, type)) byWing++;
+                    }
+                    C(byWing == 3, $"{Wings.Names[w]}: the other three refused by wing and hidden ({byWing} of 3)");
+                    CardsOf(0, out var shown);
+                    if (!WingCreed.Raised(own))
+                    {
+                        C(ownWhy != null && ownWhy.StartsWith("No ") && world.CompanyHidden(0, own),
+                          $"{Wings.Names[w]}: its own {own} waits to be raised ('{ownWhy}'), card hidden; cards '{shown}'");
+                    }
+                    else
+                    {
+                        int cap = WingCreed.CapOf(own), queued = 0;
+                        string past = null;
+                        bool needBay = Defs.Get(own).requires != UnitType.None;
+                        Unit bay = null;
+                        if (needBay)
+                        {
+                            var home = world.Map.StartPos(0);
+                            for (int i = 0; i < 64 && bay == null; i++)
+                            {
+                                float a = i * 0.9f + 0.3f, r = 22f + i * 0.6f;
+                                var spot = home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                                if (world.CanPlace(Defs.Get(own).requires, spot)) bay = world.Spawn(Defs.Get(own).requires, 0, spot, true);
+                            }
+                            if (bay != null) made.Add(bay);
+                        }
+                        for (int k = 0; k <= cap; k++)
+                        {
+                            world.lastRefusal = null;
+                            if (world.CmdTrain(g[0], own)) queued++; else { past = world.lastRefusal; break; }
+                        }
+                        C(queued == cap && past != null && past.Contains("at most"), $"{Wings.Names[w]}: {own} trained {queued} of cap {cap}, then '{past}'; cards '{shown}'");
+                        C(!world.CompanyHidden(0, own), $"{Wings.Names[w]}: its own {own} card shown");
+                        g[0].queue.Clear();
+                    }
+                    if (weight != null && creedField != null)
+                    {
+                        creedField.SetValue(boot.AI, WingCreed.ForWing(across));
+                        float wt = (float)weight.Invoke(boot.AI, null);
+                        bool may = world.TrainBarred(1, WingCreed.CompanyOf(across)) == null
+                                   && (Defs.Get(WingCreed.CompanyOf(across)).requires == UnitType.None || world.HasComplete(1, Defs.Get(WingCreed.CompanyOf(across)).requires));
+                        C(may ? wt > 0f : wt == 0f, $"{Wings.Names[across]} staff: company weight {wt:0.00} ({(may ? "may train" : "may not")})");
+                    }
+                }
+            }
+            finally
+            {
+                pc.Selection.Clear();
+                foreach (var u in made) if (Unit.Live(u)) { u.queue.Clear(); u.BeginDeath(); }
+                Wings.Set(was0, was1); WingCreed.Begin(wasActive);
+                creedField?.SetValue(boot.AI, wasCreed);
+            }
+            sb.Insert(0, $"{failed} failed\n");
+            return sb.ToString();
+        }
+
+        // The four companies in the field, both sides (backlog 51c's foundation): their numbers under the tactical rules,
+        // a rigged body on the soldiers, a model on the Wain, no error. CompaniesSpawn, then wait CompaniesSpawnReport.
+        static readonly List<Unit> spawnedCompanies = new List<Unit>();
+        static RosterTrials.ErrorCount spawnErrors;
+        static float spawnedAt;
+
+        public static string CompaniesSpawn()
+        {
+            if (!Application.isPlaying) return "play mode needed";
+            var world = GameWorld.Instance;
+            if (world == null || GameBootstrap.Instance == null || GameBootstrap.Instance.State != MatchState.Playing) return "no match playing";
+            spawnErrors?.Dispose();
+            spawnErrors = new RosterTrials.ErrorCount();
+            spawnedCompanies.Clear();
+            for (int t = 0; t < 2; t++)
+            {
+                var home = world.Map.StartPos(t);
+                var toward = (world.Map.StartPos(1 - t) - home).normalized;
+                for (int i = 0; i < Companies4.Length; i++)
+                {
+                    var at = world.NearestReachable(home, home + toward * 18f + new Vector2(-toward.y, toward.x) * (i * 4f - 6f));
+                    spawnedCompanies.Add(world.Spawn(Companies4[i], t, at, true, 0f));
+                }
+            }
+            spawnedAt = Time.realtimeSinceStartup;
+            return $"spawning {spawnedCompanies.Count}";
+        }
+
+        public static string CompaniesSpawnReport()
+        {
+            if (!Application.isPlaying) return "play mode needed";
+            if (spawnErrors == null) return "no trial running";
+            if (Time.realtimeSinceStartup - spawnedAt < 3f) return "running";
+            var sb = new StringBuilder();
+            int failed = 0;
+            void C(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+            foreach (var u in spawnedCompanies)
+            {
+                if (u == null || !Unit.Live(u)) { C(false, "a company died or is gone"); continue; }
+                var d = u.def;
+                bool soldier = d.bodyRadius > 0f;
+                bool rig = u.transform.Find("SoldierRig") != null;
+                bool drawn = u.GetComponentInChildren<Renderer>(true) != null;
+                string want;
+                bool ok;
+                switch (u.Type)
+                {
+                    case UnitType.Pathfinder: ok = soldier && rig && d.sight == 55f && d.range == 15f && d.shotSpread > 0f; want = "soldier, rigged, sight 55, pistol 15 m"; break;
+                    case UnitType.Douser: ok = soldier && rig && d.sight == 45f && d.range == 15f && d.shotSpread > 0f; want = "soldier, rigged, sight 45, pistol 15 m"; break;
+                    case UnitType.Yeoman: ok = soldier && rig && d.damage == 16f && d.range == 35f && d.requires == UnitType.MechBay; want = "soldier, rigged, a Trooper's rifle, needs a Mech Bay"; break;
+                    default: ok = !soldier && drawn && !d.Armed && d.IsArmy && !d.harvester && !u.Guild && d.Heavy; want = "unarmed armoured wagon, takes orders"; break;
+                }
+                C(ok, $"{u.Type} T{u.team}: {want} (soldier {soldier}, rig {rig}, drawn {drawn}, sight {d.sight}, range {d.range}, dmg {d.damage}, hp {u.hp}/{d.hp}, cost {d.cost}/{d.supplyCost}, key {d.hotkey})");
+            }
+            C(spawnErrors.count == 0, $"errors {spawnErrors.count}{(spawnErrors.count > 0 ? ": " + spawnErrors.first : "")}");
+            spawnErrors.Dispose(); spawnErrors = null;
+            foreach (var u in spawnedCompanies) if (Unit.Live(u)) u.BeginDeath();
+            spawnedCompanies.Clear();
             sb.Insert(0, $"{failed} failed\n");
             return sb.ToString();
         }

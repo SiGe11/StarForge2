@@ -113,6 +113,17 @@ namespace StarForge.EditorTools
                 Def(UnitType.MechHunter,"Mech-Hunter",false, false, 1.10f, 160, 5.4f,  3.0f, 26f, 60, 3.20f, 0f,   30, 32, 250, 3, 0, 'K',
                     "Mech killer, licensed by an order and flying its flag: the lance was made for knights and their cheap copies. A coil lance that tears through Mechs and Ironclads; little use against anything else, and thinly armoured. " +
                     "One in the field at a time, and a wait for a new grant after it falls. Requires an Armory and its Mech-Hunter Programme."),
+
+                // ---- the wings' own companies (backlog 51c, World/WingCreed): only the wing's own doctrine trains each, capped.
+                //   type                 name          bld    neu    rad    hp   spd    turn  rng  dmg  cd     spl   sight bt  cost sup give key
+                Def(UnitType.Pathfinder,"Pathfinder", false, false, 0.58f,  55, 6.0f,  9.0f, 15f,  9, 0.55f, 0f,   55, 18,  90, 2, 0, 'Y',
+                    "The Kindlers' own: a flare gun and a pistol. Sees farther than a rifleman, and his flares light a stretch of ground for both sides alike: woods and lying low hide nobody in them, smoke still does. Three at most."),
+                Def(UnitType.Douser,    "Douser",     false, false, 0.60f,  70, 5.2f,  8.0f, 15f,  9, 0.55f, 0f,   45, 18,  90, 2, 0, 'Y',
+                    "The Keepers' own: a smoke mortar and a pistol. Lays cold smoke half again as wide as a grenade's, which blinds both sides, and puts out the ground burning under it. Three at most."),
+                Def(UnitType.Wain,      "Wain",       false, false, 1.25f, 280, 4.6f,  3.0f,  0f,  0, 0f,    0f,   24, 24, 135, 2, 0, 'Y',
+                    "The Bearers' own, the cart: an armoured wagon with two litters, which fires nothing. Men struck down are carried to it and stand again at a third of their strength. Two at most."),
+                Def(UnitType.Yeoman,    "Yeoman",     false, false, 0.58f,  55, 6.0f,  9.0f, 16f,  7, 0.70f, 0f,   30, 18,  80, 1, 0, 'Y',
+                    "The Returners' own: capes of the second stripe detailed to the knight. From his landing to his fall they are his and take no orders of yours; before and after, they are riflemen like any. Four at most. Requires a Mech Bay."),
             };
             Find(defs, UnitType.Worker).producer = UnitType.Foundry;
             Find(defs, UnitType.Trooper).producer = UnitType.Garrison;
@@ -185,6 +196,12 @@ namespace StarForge.EditorTools
             R(UnitType.FieldHospital, d => { d.requires = UnitType.Garrison; });
             // Light and thinly armoured on purpose: easily destroyed.
             R(UnitType.MechHunter,d => { d.producer = UnitType.Workshop; d.requires = UnitType.Armory; d.weapon = WeaponKind.Lance; d.hitsAir = false; d.heavyArmour = false; d.upgradeClass = UnitClass.Vehicle; });
+            // The wings' companies: their main guns are the soldiers' small arms (decided when fired, TacticalRules.Apply).
+            R(UnitType.Pathfinder,d => { d.producer = UnitType.Garrison; d.requires = UnitType.None; d.weapon = WeaponKind.Auto; d.hitsAir = true; d.upgradeClass = UnitClass.Infantry; });
+            R(UnitType.Douser,    d => { d.producer = UnitType.Garrison; d.requires = UnitType.None; d.weapon = WeaponKind.Auto; d.hitsAir = true; d.upgradeClass = UnitClass.Infantry; });
+            // Unarmed, takes orders: not a harvester (Unit.Guild reads harvester as "the guild's").
+            R(UnitType.Wain,      d => { d.producer = UnitType.Garrison; d.requires = UnitType.None; d.weapon = WeaponKind.Auto; d.hitsAir = false; d.harvester = false; d.heavyArmour = true; d.upgradeClass = UnitClass.Vehicle; });
+            R(UnitType.Yeoman,    d => { d.producer = UnitType.Garrison; d.requires = UnitType.MechBay; d.weapon = WeaponKind.Auto; d.hitsAir = true; d.upgradeClass = UnitClass.Infantry; });
         }
 
         /// <summary>The wider roster's numbers beyond Def's columns, written only into an asset this
@@ -266,6 +283,10 @@ namespace StarForge.EditorTools
                 case UnitType.Ironclad: return "IRONCLAD_LEGS";
                 case UnitType.MechHunter: return "MECHHUNTER_HULL";
                 case UnitType.FieldHospital: return "FIELD_HOSPITAL";
+                // The wings' companies wear the nearest kit for now (own models: a follow-up).
+                case UnitType.Pathfinder: case UnitType.Yeoman: return "TROOPER";
+                case UnitType.Douser: return "THUMPER";
+                case UnitType.Wain: return "HAULER";
                 // Animals from the Biolab: Quaternius models (CreatureBody), not a Blender build.
                 case UnitType.Skitter: case UnitType.Spitter: case UnitType.Razorwing: case UnitType.Gorehorn: return null;
                 default: return "SCAN_BOULDER_A";   // MapBuilder makes the other scanned variants

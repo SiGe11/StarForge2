@@ -288,6 +288,7 @@ OWN = [
     *_own(T, 'clouds.jpg', 'crystal.jpg', 'explosion.jpg', 'particles.jpg', 'terrain-macro.jpg', 'water_n.jpg'),
     # Unit and building icons rendered by Build step 2 (PrefabBuilder; THIRD-PARTY.md: the icons)
     *_own("Assets/StarForge/Art/Icons/", 'sf_ui_icon_Aegis.png', 'sf_ui_icon_Airfield.png', 'sf_ui_icon_Armory.png',
+          'sf_ui_icon_Douser.png', 'sf_ui_icon_Pathfinder.png', 'sf_ui_icon_Wain.png', 'sf_ui_icon_Yeoman.png',
           'sf_ui_icon_Biolab.png', 'sf_ui_icon_Bunkhouse.png', 'sf_ui_icon_FieldHospital.png', 'sf_ui_icon_Foundry.png', 'sf_ui_icon_Garrison.png',
           'sf_ui_icon_Gorehorn.png', 'sf_ui_icon_Gunner.png', 'sf_ui_icon_Hauler.png', 'sf_ui_icon_Ironclad.png',
           'sf_ui_icon_Kestrel.png', 'sf_ui_icon_Lancer.png', 'sf_ui_icon_Marksman.png', 'sf_ui_icon_Mauler.png',

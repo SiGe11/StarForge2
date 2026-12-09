@@ -110,6 +110,8 @@ namespace StarForge.Game
         public static bool Carriable(UnitType type, int rank)
         {
             if (rank < 2 || rank > 3 || (int)type < 0 || type >= UnitType.Count) return false;   // None and Count are declared values too
+            // Yeomen are raised at the second stripe, so only a third makes one a veteran worth carrying (backlog 51c).
+            if (type == UnitType.Yeoman && rank < 3) return false;
             var def = Defs.Get(type);
             return def != null && InfantryCape.Eligible(def);
         }
@@ -380,7 +382,11 @@ namespace StarForge.Game
                     // A fan 14 m out towards the enemy, clear of the Diggers' 8 m ring.
                     float a = face + (i - (n - 1) * 0.5f) * 0.45f;
                     Vector2 p = world.NearestReachable(home, home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 14f);   // never a pocket
-                    var u = world.Spawn((UnitType)v.type, t, p, true, t == 0 ? 0f : Mathf.PI);
+                    // A side is never dealt a company its wing does not raise: a Trooper of that rank instead (backlog 51c).
+                    var type = (UnitType)v.type;
+                    int wing = WingCreed.WingOf(type);
+                    if (wing >= 0 && (!WingCreed.Active || Wings.Of(t) != wing)) type = UnitType.Trooper;
+                    var u = world.Spawn(type, t, p, true, t == 0 ? 0f : Mathf.PI);
                     u.kills = v.kills;
                     u.rank = v.rank;
                     u.hp = u.MaxHp;

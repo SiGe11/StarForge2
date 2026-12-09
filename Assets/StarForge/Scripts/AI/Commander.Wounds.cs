@@ -15,7 +15,8 @@ namespace StarForge.AI
         // reached it (7 mended in 20 evaluation games); the AI's wins ran 21% longer (Full, 2026-11-26).
         const int HospitalAfterSoldiers = 10;
         static readonly UnitType[] HospitalSoldiers =
-            { UnitType.Trooper, UnitType.Marksman, UnitType.Thumper, UnitType.Scorcher, UnitType.Rocketeer, UnitType.Gunner };
+            { UnitType.Trooper, UnitType.Marksman, UnitType.Thumper, UnitType.Scorcher, UnitType.Rocketeer, UnitType.Gunner,
+              UnitType.Pathfinder, UnitType.Douser, UnitType.Yeoman };
 
         bool WantsHospital(Snapshot s)
         {

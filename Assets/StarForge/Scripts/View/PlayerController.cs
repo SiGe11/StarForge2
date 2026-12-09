@@ -664,10 +664,12 @@ namespace StarForge.View
                 {
                     var d = Defs.Get((UnitType)i);
                     if (d == null || d.producer != structureType) continue;
+                    // A wing's own company: absent for the other wings (an absent card answers no key; all four share Y).
+                    if (world.CompanyHidden(team, d.type)) continue;
                     bool supplyOk = F.supplyUsed + d.supplyCost <= world.SupplyCap(team);
                     bool reqOk = d.requires == UnitType.None || world.HasComplete(team, d.requires);
-                    // The Mech-Hunter: the Armory's programme, one at a time, a wait after it falls.
-                    string barred = d.type == UnitType.MechHunter && reqOk ? world.HunterBarred(team) : null;
+                    // The Mech-Hunter: the Armory's programme, one at a time, a wait after it falls; a company: its cap.
+                    string barred = !reqOk ? null : d.type == UnitType.MechHunter ? world.HunterBarred(team) : world.TrainBarred(team, d.type);
                     into.Add(new CardAction
                     {
                         kind = CardKind.Train, type = d.type, hotkey = d.hotkey, title = "Train " + d.displayName,

@@ -63,7 +63,10 @@ namespace StarForge.World
         public static SoldierRigView Attach(Unit u, Renderer[] parts)
         {
             int side = Mathf.Clamp(u.team, 0, 1);
-            var prefab = Resources.Load<GameObject>(u.Type == UnitType.Trooper ? $"SoldierRig_T{side}" : $"SoldierRig_{u.Type}_T{side}");
+            // The wings' companies (backlog 51c) wear the nearest kind's rig until they have their own.
+            var kind = u.Type == UnitType.Pathfinder || u.Type == UnitType.Yeoman ? UnitType.Trooper
+                : u.Type == UnitType.Douser ? UnitType.Thumper : u.Type;
+            var prefab = Resources.Load<GameObject>(kind == UnitType.Trooper ? $"SoldierRig_T{side}" : $"SoldierRig_{kind}_T{side}");
             return prefab == null ? null : new SoldierRigView(u, parts, prefab);
         }
 

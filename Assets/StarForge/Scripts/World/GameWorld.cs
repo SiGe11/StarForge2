@@ -1848,6 +1848,11 @@ namespace StarForge.World
                 string why = HunterBarred(team);
                 if (why != null) return Refuse(team, why);
             }
+            if (WingCreed.WingOf(what) >= 0)   // a wing's own company (backlog 51c)
+            {
+                string why = TrainBarred(team, what);
+                if (why != null) return Refuse(team, why);
+            }
             if (factions[team].ore < D.cost) return Refuse(team, "Not enough ore");
             int cap = SupplyCap(team);
             if (factions[team].supplyUsed + D.supplyCost > cap) return Refuse(team, "Not enough supply — build a Bunkhouse");

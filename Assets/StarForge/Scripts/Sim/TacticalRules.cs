@@ -53,14 +53,18 @@ namespace StarForge.Sim
         public static void Loadout(UnitType t, out int frags, out int smokes, out int flashes)
         {
             frags = smokes = flashes = 0;
-            if (t == UnitType.Trooper) { frags = 2; smokes = 1; flashes = 1; }
+            if (t == UnitType.Trooper || t == UnitType.Yeoman) { frags = 2; smokes = 1; flashes = 1; }
+            // The wings' companies (backlog 51c): the Douser's smoke is his shell, not a grenade.
+            else if (t == UnitType.Pathfinder) { frags = 1; smokes = 1; }
+            else if (t == UnitType.Douser) frags = 1;
             else if (t == UnitType.Marksman || t == UnitType.Thumper || t == UnitType.Scorcher || t == UnitType.Rocketeer || t == UnitType.Gunner) { frags = 1; smokes = 1; }
         }
 
         /// <summary>This definition, under the new rules.</summary>
         public static void Apply(UnitDef d)
         {
-            if (d.type == UnitType.Trooper)
+            // The Yeoman is a Trooper on the sheet; his two stripes are given at training (Unit.rank).
+            if (d.type == UnitType.Trooper || d.type == UnitType.Yeoman)
             {
                 float old = d.damage;
                 d.speed = 3.5f;
@@ -145,6 +149,20 @@ namespace StarForge.Sim
                 d.vsAir *= keep;
                 d.vsSoldier = 1f / keep;
                 d.pistolInside = 5f;
+            }
+            else if (d.type == UnitType.Pathfinder || d.type == UnitType.Douser)
+            {
+                // Backlog 51c: a pistol is their gun (the flare and the smoke shell are side arms of their own).
+                d.speed = 3.5f;
+                d.range = PistolRange;
+                d.damage = PistolDamage;
+                d.cooldown = PistolCooldown;
+                d.magazine = 8;
+                d.reloadTime = 1.5f;
+                d.shotSpread = PistolSpread;
+                d.bodyRadius = InfantryBody;
+                d.vsSoldier = 1f;
+                if (d.type == UnitType.Pathfinder) d.sight = 55f;
             }
             // Everything that fights has the eyes the new ranges need (its own numbers come in their phases).
             if (d.Armed && !d.harvester && d.sight < 45f) d.sight = 45f;

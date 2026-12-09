@@ -25,6 +25,8 @@ namespace StarForge.Sim
         Gunner,
         // The guild's field hospital, pitched where a wing pays for it (GameWorld.Wounds).
         FieldHospital,
+        // The wings' own companies (backlog 51c, World/WingCreed): each trained only by its wing, at the Garrison, capped.
+        Pathfinder, Douser, Wain, Yeoman,
         Count
     }
 

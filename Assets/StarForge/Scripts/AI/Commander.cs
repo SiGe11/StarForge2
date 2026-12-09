@@ -96,7 +96,11 @@ namespace StarForge.AI
         float MechNeed(Snapshot s)
         {
             float worth = Mathf.Lerp(TacticalRules.MechTrooperWorth, Defs.ArmyValue(UnitType.Mech), s.eMechDesignKnown ? s.eMechAntiLight : 0.5f);
-            return worth * Mathf.Lerp(0.3f, 1f, s.eMechHpFrac) * (s.mechAlive && s.mechHpFrac > 0.6f ? 0.55f : 1f);
+            worth = worth * Mathf.Lerp(0.3f, 1f, s.eMechHpFrac) * (s.mechAlive && s.mechHpFrac > 0.6f ? 0.55f : 1f);
+            // Their knight's Yeomen walk with him (backlog 51c, design section 6): their worth goes on the Mech's side of the
+            // odds. Seen ones only, and none in a match with no wing choice (the sum is then the old one exactly).
+            int yeo = s.seen[(int)UnitType.Yeoman];
+            return yeo > 0 ? worth + yeo * Defs.ArmyValue(UnitType.Yeoman) : worth;
         }
 
         /// <summary>The army a maxed-out side fields: 85% of the supply its Diggers leave, at 50 a
@@ -386,7 +390,8 @@ namespace StarForge.AI
                 for (int i = 0; i < (int)UnitType.Count; i++)
                 {
                     var d = Defs.Get((UnitType)i);
-                    if (d != null && d.IsArmy && !d.Autonomous && !l.Contains(d.type)) l.Add(d.type);
+                    // The Wain fires nothing and keeps behind the men on an order of its own (backlog 51c), never in a wave.
+                    if (d != null && d.IsArmy && !d.Autonomous && d.type != UnitType.Wain && !l.Contains(d.type)) l.Add(d.type);
                 }
                 return squadTypes = l.ToArray();
             }
@@ -1637,13 +1642,32 @@ namespace StarForge.AI
         {
             Shares(s, out float air, out float heavy, out float light, out _);
             bool armory = s.own[(int)UnitType.Armory] > 0;
+            // The wings' companies it has seen (backlog 51c, design section 6; memory only, 0 in every match with no wing
+            // choice, so these terms add exactly 0): bearers with flares by Marksmen, smoke by bombs and flame, the wagon by
+            // rockets, the knight's capes by mortars.
+            float pathSeen = Mathf.Min(3, s.seen[(int)UnitType.Pathfinder]), douseSeen = Mathf.Min(3, s.seen[(int)UnitType.Douser]);
+            float wainSeen = Mathf.Min(2, s.seen[(int)UnitType.Wain]), yeoSeen = Mathf.Min(4, s.seen[(int)UnitType.Yeoman]);
             return Weighted((UnitType.Trooper, 1f + 0.6f * air),
-                            (UnitType.Rocketeer, Few(s, UnitType.Rocketeer, 0.15f + 1.4f * heavy)),
-                            (UnitType.Scorcher, Few(s, UnitType.Scorcher, 0.2f + 1.1f * light)),
-                            (UnitType.Thumper, armory ? Few(s, UnitType.Thumper, 0.15f + (s.eSentinels > 0 ? 0.6f : 0f) + 0.4f * light) : 0f),
-                            (UnitType.Marksman, armory ? Few(s, UnitType.Marksman, 0.1f + 0.9f * air + 0.2f * light) : 0f),
-                            (UnitType.Gunner, armory ? Few(s, UnitType.Gunner, 0.15f + 0.8f * light) : 0f));
+                            (UnitType.Rocketeer, Few(s, UnitType.Rocketeer, 0.15f + 1.4f * heavy + 0.25f * wainSeen)),
+                            (UnitType.Scorcher, Few(s, UnitType.Scorcher, 0.2f + 1.1f * light + 0.2f * douseSeen)),
+                            (UnitType.Thumper, armory ? Few(s, UnitType.Thumper, 0.15f + (s.eSentinels > 0 ? 0.6f : 0f) + 0.4f * light + 0.2f * douseSeen + 0.15f * yeoSeen) : 0f),
+                            (UnitType.Marksman, armory ? Few(s, UnitType.Marksman, 0.1f + 0.9f * air + 0.2f * light + 0.25f * pathSeen) : 0f),
+                            (UnitType.Gunner, armory ? Few(s, UnitType.Gunner, 0.15f + 0.8f * light) : 0f),
+                            // Last, so with no creed (weight 0) the one draw picks exactly as before.
+                            (creed != null ? creed.Company : UnitType.Trooper, CompanyWeight()));
         }
+
+        /// <summary>Its wing's own company up to the cap (backlog 51c; design section 6: it uses the whole roster), only while
+        /// one may be trained (a refused pick would idle the Garrison's pass); 0 with no creed.</summary>
+        float CompanyWeight()
+        {
+            if (creed == null) return 0f;
+            var t = creed.Company;
+            var d = Defs.Get(t);
+            if (d == null || (d.requires != UnitType.None && !w.HasComplete(team, d.requires)) || w.TrainBarred(team, t) != null) return 0f;
+            return CompanyTaste;
+        }
+        const float CompanyTaste = 0.8f;
 
         /// <summary>The Workshop's tank: Maulers by default (towers above all), Lancers against
         /// armour and their Mech, the Aegis once it has seen aircraft, the Ironclad (once the Armory
@@ -1651,7 +1675,8 @@ namespace StarForge.AI
         UnitType PickTank(Snapshot s)
         {
             Shares(s, out float air, out float heavy, out float light, out _);
-            return Weighted((UnitType.Mauler, 1f + (s.eSentinels > 0 ? 0.8f : 0f) + 0.3f * light),
+            // Their knight's capes seen (backlog 51c): shells for a bunched escort; 0 with no wing choice.
+            return Weighted((UnitType.Mauler, 1f + (s.eSentinels > 0 ? 0.8f : 0f) + 0.3f * light + 0.15f * Mathf.Min(4, s.seen[(int)UnitType.Yeoman])),
                             (UnitType.Lancer, Few(s, UnitType.Lancer, 0.3f + 1.6f * heavy)),
                             (UnitType.Aegis, air > 0.05f ? Few(s, UnitType.Aegis, 0.2f + 3f * air) : 0f),
                             (UnitType.Ironclad, s.own[(int)UnitType.Armory] > 0 ? Few(s, UnitType.Ironclad, 0.25f + 0.8f * air + 0.5f * heavy) : 0f),
