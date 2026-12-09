@@ -8,7 +8,7 @@ mandibles, spines down its back, armour plates, a glowing venom sac. The new par
 from primitives here, joined into the animal's skinned mesh and weighted wholly to the bone
 they grow from, so they move with every one of its cycles. Three material slots are added
 after the animal's own, always in this order -- Horn, Plate, Glow -- and the result is
-exported with every action as Art/Fauna/Creature_<Name>.fbx, which Editor/PrefabBuilder.cs
+exported with every action as Assets/StarForge/Art/Fauna/Creature_<Name>.fbx, which Editor/PrefabBuilder.cs
 colours per team by slot.
 
     SKITTER     the spider: fangs, a crest, a row of spines on the abdomen, a venom tip

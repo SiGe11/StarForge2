@@ -5,7 +5,7 @@
 Same authoring rules as build_models.py (game space, +Y up, +Z forward, the
 house palette, bevels on every silhouette edge) and the same exporter
 (export_fbx.py), but its own entry point: it writes only the SF_MECH_*.fbx files
-and Art/Models/mechs.json, so the rest of the models are not re-exported (the FBX
+and Assets/StarForge/Art/Models/mechs.json, so the rest of the models are not re-exported (the FBX
 writer changes every file byte for byte).
 
 A Mech is a locomotion module, a frame on its waist and weapons on the frame's

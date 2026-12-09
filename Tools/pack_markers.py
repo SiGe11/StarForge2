@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Pack the far-zoom class markers (FXDirector.Tactical) into Resources/TacticalMarkers.png.
+"""Pack the far-zoom class markers (FXDirector.Tactical) into Assets/StarForge/Resources/TacticalMarkers.png.
 
 Own art: each class's glyph is the silhouette (alpha) of one of our own unit icons
-(Art/Icons, rendered from our models by Build step 2). Eight 64 px cells in a row, in
+(Assets/StarForge/Art/Icons, rendered from our models by Build step 2). Eight 64 px cells in a row, in
 FXDirector.MarkerClass order: infantry, vehicle, aircraft, creature, worker, Mech,
 structure, then a plain badge. Channels are masks: R the glyph, G the badge, B its dark
 rim; SF_Billboard kind 3 paints the badge in the side's colour.
