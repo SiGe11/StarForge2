@@ -254,11 +254,17 @@ Shader "StarForge/Unit"
                 if (_UsePalette > 0.5 && wearAmount > 0.0)
                 {
                     half chipN = SFNoise3(i.positionOS * 9.0) * 0.6 + SFNoise3(i.positionOS * 23.0 + 3.1) * 0.4;
+                    // Only the wing-colour paint chips (the lore's plate: steel-grey iron, chipped colour on
+                    // it); those slots are the ones with wear and a faint glow of their own. On the grey
+                    // plate the flakes read as pinholes at the match's camera, whatever their colour.
+                    half painted = step(0.02, max(max(emissionColor.r, emissionColor.g), emissionColor.b));
                     chips = smoothstep(0.64, 0.71, chipN + edge * 0.35 + (detailLum - 0.45) * 0.5)
-                          * wearAmount * smoothstep(0.5, 0.8, i.color.r);
-                    albedo = lerp(albedo, _WearColor.rgb * (0.45 + detailLum * 0.3), chips);
-                    metallic = lerp(metallic, 0.45, chips);
-                    smooth = lerp(smooth, 0.42, chips);
+                          * wearAmount * smoothstep(0.5, 0.8, i.color.r) * painted;
+                    // Paler than the grey paint and barely metallic: in the match, under the sky's dim
+                    // reflection, darker or shinier flakes were black pinholes on every hull.
+                    albedo = lerp(albedo, _WearColor.rgb * (0.66 + detailLum * 0.3), chips);
+                    metallic = lerp(metallic, 0.25, chips);
+                    smooth = lerp(smooth, 0.40, chips);
                 }
                 albedo = lerp(albedo, _WearColor.rgb * (0.7 + detailLum * 0.6), wear);
                 metallic = lerp(metallic, 0.85, wear);
