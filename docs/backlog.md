@@ -76,7 +76,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 35 | The books readable in the game | Content | open | Sonnet 5.5 · high · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.5 · medium · no |
 | 37 | Own music: LilyPond score, MuseScore 4 render | Audio | open (experiment) | Opus 5.5 · medium · no |
-| 38 | WASD panning sometimes stops (windowed) | Bug | open | Opus 5.5 · medium · no |
+| 38 | WASD panning sometimes stops (windowed) | Bug | in progress (focus reset + CameraKeyTrials; player check open) | Opus 5.5 · medium · no |
 | 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.5 · xhigh · no |
 | 40 | Windows build | Platform | open | Sonnet 5.5 · high (cross-build), Opus 5.5 · high (fixes) · no |
 | 41 | Engine and tool upgrades | Maintenance | done (engine 6000.6.12f1: 87b17d0, 01244c9, e4090eb, 2026-12-09; fps and Full baselines not re-taken, by the author's card; Unity 7 part parked) | Sonnet 5.5 · medium · no |

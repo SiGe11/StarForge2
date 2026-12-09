@@ -107,22 +107,26 @@ namespace StarForge.View
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            if (resetFrames > 0) { resetFrames--; ResetKeyboards(); }
             var kb = scripted || inputLocked ? null : Keyboard.current;
             var mouse = scripted || inputLocked ? null : Mouse.current;
             if (mouse == null) dragging = false;   // a drag released while the menu had the mouse
 
             Vector2 pan = Vector2.zero;
+            ModifierHeld = false;
             if (kb != null)
             {
                 // WASD pans too, unless a modifier is held (Ctrl/Cmd+Shift+M and the
-                // group keys use them).
-                bool modifier = kb.ctrlKey.isPressed || kb.leftCommandKey.isPressed || kb.rightCommandKey.isPressed || kb.altKey.isPressed;
+                // group keys use them). A modifier stuck by a focus change: OnApplicationFocus.
+                bool ctrl = kb.ctrlKey.isPressed;
+                bool modifier = ctrl || kb.leftCommandKey.isPressed || kb.rightCommandKey.isPressed || kb.altKey.isPressed;
+                ModifierHeld = modifier;
                 if (kb.leftArrowKey.isPressed || (!modifier && kb.aKey.isPressed)) pan.x -= 1f;
                 if (kb.rightArrowKey.isPressed || (!modifier && kb.dKey.isPressed)) pan.x += 1f;
                 if (kb.upArrowKey.isPressed || (!modifier && kb.wKey.isPressed)) pan.y += 1f;
                 if (kb.downArrowKey.isPressed || (!modifier && kb.sKey.isPressed)) pan.y -= 1f;
-                if (kb.qKey.isPressed && !kb.ctrlKey.isPressed) yawTarget -= rotateSpeed * dt;
-                if (kb.eKey.isPressed && !kb.ctrlKey.isPressed) yawTarget += rotateSpeed * dt;
+                if (kb.qKey.isPressed && !ctrl) yawTarget -= rotateSpeed * dt;
+                if (kb.eKey.isPressed && !ctrl) yawTarget += rotateSpeed * dt;
             }
 
             if (mouse != null)
@@ -194,6 +198,29 @@ namespace StarForge.View
             yaw = Mathf.LerpAngle(yaw, yawTarget, k);
             if (map != null) groundY = Mathf.Lerp(groundY, map.HeightAt(focus), 1f - Mathf.Exp(-dt * 3f));
             Apply();
+        }
+
+        /// <summary>A modifier read as held last frame (WASD blocked); for CameraKeyTrials.</summary>
+        public bool ModifierHeld { get; private set; }
+
+        int resetFrames;
+
+        /// <summary>Backlog 38: Cmd+Tab out leaves Cmd "pressed" (its key-up goes to the other
+        /// app; the backend's stale state can come back with the re-enable sync), so WASD
+        /// stayed blocked. Every keyboard is hard-reset at each focus change (in the player a
+        /// hard reset also sends RequestReset to the backend; unverified on macOS) and again on
+        /// the first two frames after focus returns, since this message may arrive before the
+        /// Input System's own focus event re-enables and syncs the keyboard. Check: CameraKeyTrials.</summary>
+        void OnApplicationFocus(bool focused)
+        {
+            ResetKeyboards();
+            resetFrames = focused ? 2 : 0;
+        }
+
+        static void ResetKeyboards()
+        {
+            foreach (var d in InputSystem.devices)
+                if (d is Keyboard k && k.added) InputSystem.ResetDevice(k);
         }
 
         static float EdgeRamp(float into, float band)
