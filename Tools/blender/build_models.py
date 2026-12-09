@@ -323,6 +323,20 @@ def build_worker():
 
 # ---------------------------------------------------------------- trooper
 
+def _limb(base, rx, rz, h, top, mat, bevel_w):
+    """A rounded limb plate: an upright 12-sided shell of half-widths rx, rz at its base, `top`
+    times that at the other end. A negative h hangs it down from `base`."""
+    down = h < 0
+    r0, r1 = (top, 1.0) if down else (1.0, top)
+    y0 = base[1] + h if down else base[1]
+    # Bevelled while still round (unit radius, so the width is scaled up to it): squashed first, the
+    # seams at the narrow ends pass cyl's 35 degree limit and are bevelled into zigzags.
+    bm = cyl((0, 0, 0), r0, r1, abs(h), 12, mat, axis='y', bevel_w=bevel_w / max(rx, rz))
+    xform(bm, Matrix.Diagonal(Vector((rx, 1.0, rz, 1.0))))
+    xform(bm, Matrix.Translation(Vector((base[0], y0, base[2]))))
+    return bm
+
+
 def build_trooper():
     """Trooper: powered infantry.
 
@@ -347,8 +361,9 @@ def build_trooper():
         # Each leg swings from the hip.
         m.group('LegR' if side > 0 else 'LegL', (x, 0.80, 0.0))
         m.add(box((x, 0.78, -0.02), (0.14, 0.13, 0.17), 'dark', bevel_w=0.03))
-        thigh = frustum((x, 0.58, 0.0), (0.155, 0.20, 0.19), top=(1.12, 1.05),
-                        mat='armor', bevel_w=0.04)
+        # Limb plates are rounded shells (2026-12-09, after the lore's plate of the iron; blocks
+        # before): 12 sides, so the wall shades smooth and cyl's rim bevel leaves its seams alone.
+        thigh = _limb((x, 0.38, 0.0), 0.155, 0.19, 0.40, 1.10, 'armor', 0.03)
         rot(thigh, math.radians(-5 * side), 'Z', (x, 0.78, 0))
         m.add(thigh)
         # Tasset: a darker plate hung down the outside of the thigh.
@@ -359,8 +374,7 @@ def build_trooper():
         m.add(cyl((x, 0.36, 0.0), 0.135, 0.135, 0.24, 8, 'dark', axis='x',
                   bevel_w=0.025))
         xform(m.parts[-1], Matrix.Translation(Vector((-0.12, 0, 0))))
-        shin = frustum((x, 0.21, 0.02), (0.145, 0.17, 0.16), top=(0.88, 1.0),
-                       mat='armor_dark', bevel_w=0.035)
+        shin = _limb((x, 0.04, 0.02), 0.145, 0.16, 0.34, 0.92, 'armor_dark', 0.028)
         m.add(shin)
         # Shin plate, team, on the silhouette edge where it will be seen.
         m.add(box((x, 0.24, 0.17), (0.115, 0.15, 0.04), 'team', bevel_w=0.02))
@@ -433,8 +447,7 @@ def build_trooper():
                        top=(1.12, 1.06), mat='team_dark', bevel_w=0.02)
         m.add(lame)
         # Arms hang inboard and slightly forward.
-        m.add(frustum((0.47 * side, 1.20, 0.05), (0.10, 0.16, 0.115),
-                      top=(0.9, 0.9), mat='armor_dark', bevel_w=0.028))
+        m.add(_limb((0.47 * side, 1.36, 0.05), 0.10, 0.115, -0.32, 1.0 / 0.9, 'armor_dark', 0.024))
         # Elbow cop, standing out behind the joint.
         cop = cyl((0.47 * side, 1.10, -0.03), 0.082, 0.082, 0.235, 8, 'dark',
                   axis='x', bevel_w=0.018)
