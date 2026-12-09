@@ -91,6 +91,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 2026-12-09; the -sfoldrubble Quicks after) | Opus 5.5 · high · reviewer xhigh |
 | 51 | A doctrine for each wing | Rules / AI | in progress (Wing doctrines build (item 51), 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); open: 51c the companies (roster, TrainBarred, the staff's answers), then the 360-game wing league) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
+| 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high · no |
 
 ---
 
@@ -228,6 +229,32 @@ Check: `PetitionTrials` with the Commander's asks added (granted and refused by 
 numbers as the player's), `BayEdgeCases`, two Quicks per arm, then a Full as the gate.
 Model: Opus 5.5 xhigh, reviewer xhigh (`AI/Commander.cs`, `AI/MechBrain.Petition.cs`). Never
 beside another `AI/Commander.cs` or `AI/MechBrain.cs` item (8+13, 9, 11, 12, 14, 32, 51).
+### 53. The AI's other building rings and home defence's reach
+From the ore-float fix (`c3871a3`, 2026-12-09) and its review. When its inner ring finds no spot,
+step 2 (Garrisons, Workshops) now tries one ring further out (28-44 / 29-45 m, where a builder can
+walk), as tech buildings did (2c). The other placing steps still try one ring each and can fill
+the same way as the base grows:
+- Bunkhouses (step 1, 10-26 m): +8 supply each, the likely next wall once the army trains faster.
+- The field hospital (2a: 0-10 m round a point 14 m out, then 10-26 m).
+- Sentinels (2b, 7-27 m).
+Outer buildings at 28-33 m also take inner-ring points.
+Home defence reads threats only within 55 m of home (`threatHome`), so a wave 70-100 m out can
+shoot an outer Garrison (44 m; Troopers reach 35 m, Marksmen 55 m) with no home-defence order.
+The tech buildings at 30-46 m had this exposure before.
+Trace first, as for the float: extend `FloatTrace.Ring` (`Editor/FloatTrace.cs`) to the Bunkhouse,
+FieldHospital and Sentinel, and read supply used/cap and each step's held reasons to 900 s against
+Macro. Fix only what is held. For home defence: count losses of production buildings more than
+40 m from home on the Rusher and Harasser evaluation lines, or stage Troopers attack-moving onto an
+outer Garrison and count home-defence orders.
+Check: the `FloatTrace` probe; Macro x5 against the same tree without the change (HEAD's
+`Commander.cs` staged); a Quick; `MapChecks` connectivity at 450 s; `RosterTrials.AIvsAIAir`.
+Also found by the same checks: running dry late, the AI is slow to expand on both trees, with the
+float fix and without it. `BugTrials.DryExpandLate`'s target is placed within about 20 s of the cut.
+On map 1000 under the old rule it placed after 79 s with the fix and never in 240 s without it;
+under the guild, never on either. Every pass reads "able" (an explored site 91 m out, hands, ore,
+spots) and no held reason it counts: trace step 3 first (docs/measurements.md › AI: The ore float).
+Model: Opus 5.5 high, reviewer xhigh (`AI/Commander.cs`, `AI/Commander.Wounds.cs`). Never beside
+another `AI/Commander.cs` item (8+13, 9, 11, 12, 14, 32, 51).
 
 ## Combat and the battlefield
 

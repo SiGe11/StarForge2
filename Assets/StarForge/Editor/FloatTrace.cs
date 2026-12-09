@@ -38,6 +38,15 @@ namespace StarForge.EditorTools
             return "started: Macro x2, 460 s, float probe on";
         }
 
+        /// <summary>BugTrials.DryExpandLate under the old rule (it orders Diggers, so the World notes run it with
+        /// LegacyGuild; AgentInbox clears that at play stop). Play first.</summary>
+        public static string DryExpandLateLegacy()
+        {
+            if (!EditorApplication.isPlaying) return "not playing";
+            GameWorld.LegacyGuild = true;
+            return BugTrials.DryExpandLate();
+        }
+
         /// <summary>"running" while the evaluation plays, then the probe's lines (and the probe off).</summary>
         public static string Report()
         {
