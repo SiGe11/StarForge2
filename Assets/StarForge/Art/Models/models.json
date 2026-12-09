@@ -2,7 +2,7 @@
   "WORKER": {
     "radius": 1.369,
     "height": 2.019,
-    "triangles": 3916,
+    "triangles": 4556,
     "materials": [
       "palette",
       "ore_glow",
@@ -63,7 +63,7 @@
   "MAULER_HULL": {
     "radius": 2.504,
     "height": 1.867,
-    "triangles": 3732,
+    "triangles": 4532,
     "materials": [
       "palette"
     ],
@@ -616,7 +616,7 @@
   "LANCER_HULL": {
     "radius": 2.401,
     "height": 1.31,
-    "triangles": 3024,
+    "triangles": 3984,
     "materials": [
       "palette"
     ],
@@ -677,7 +677,7 @@
   "HAULER": {
     "radius": 2.268,
     "height": 2.2,
-    "triangles": 2616,
+    "triangles": 3416,
     "materials": [
       "palette",
       "ore_glow",

@@ -198,7 +198,7 @@
   "MECH_TRACKS": {
     "radius": 3.055,
     "height": 2.75,
-    "triangles": 4316,
+    "triangles": 5276,
     "materials": [
       "palette"
     ],

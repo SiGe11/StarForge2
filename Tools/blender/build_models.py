@@ -141,10 +141,19 @@ def track_unit(m, x, wheel_r, wheel_n, half_len, y_axle, width, tread=True, seat
         t = (i / max(1, wheel_n - 1)) * 2.0 - 1.0
         # Road wheels sit largely behind the track band, so they are the
         # cheapest thing on the vehicle to coarsen: 8 sides, no rim bevel.
-        w = cyl((x, y_axle, t * half_len * 0.72), wheel_r, wheel_r,
-                width * 0.78, 8, 'steel', axis='x', bevel_w=0.0)
+        # 2026-12-09 (realism pass): a rubber-tyred wheel with a steel dish and a hub on its outer
+        # face, 12 sides so it shades round (8-sided steel drums before, which read as hex blocks
+        # from the side). Dish and hub stand proud of the tyre's face, never flush with it.
+        wz = t * half_len * 0.72
+        w = cyl((x, y_axle, wz), wheel_r, wheel_r,
+                width * 0.78, 12, 'rubber', axis='x', bevel_w=0.0)
         xform(w, Matrix.Translation(Vector((-width * 0.39, 0, 0))))
         m.add_mirrored(w)
+        face = x + width * 0.39
+        m.add_mirrored(cyl((face - 0.01, y_axle, wz), wheel_r * 0.74, wheel_r * 0.66, 0.035, 12,
+                           'steel', axis='x', bevel_w=0.0))
+        m.add_mirrored(cyl((face + 0.02, y_axle, wz), wheel_r * 0.26, wheel_r * 0.20, 0.03, 6,
+                           'dark', axis='x', bevel_w=0.0))
 
     # Drive sprocket (back, toothed) and idler (front, plain), both larger
     # than the road wheels so the running gear has a front and a back.
