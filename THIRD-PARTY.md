@@ -98,8 +98,8 @@ bird into a flying one and paints it with a palette texture.
 |---|---|
 | [Animals Pack](https://opengameart.org/content/5-low-poly-animals) | `Art/Fauna/Fox.fbx`, `Songbird.fbx`, `Songbird_palette.png` |
 | [Animal Pack Vol. 2](https://opengameart.org/content/animated-animales-low-poly) | `Art/Fauna/Wolf.fbx`, `Eagle.fbx` |
-| [Easy Animated Enemy Pack](https://quaternius.itch.io/animated-easy-enemies) (itch.io, "CC0 license"; fetched by `Tools/fetch_assets.py` through itch's free-download flow) | the spider, frog and wasp `Tools/blender/build_creatures.py` makes monstrous (horns, plates, spines, glands joined into the skinned mesh) as `Art/Fauna/Creature_Skitter.fbx`, `Creature_Spitter.fbx`, `Creature_Razorwing.fbx`: the Biolab's creatures (`Editor/PrefabBuilder.cs` colours them per team) |
-| [Farm Animals Pack](https://opengameart.org/content/lowpoly-animated-farm-animal-pack) (its `License.txt`: CC0 1.0) | the cow `build_creatures.py` turns into the armoured, tusked `Art/Fauna/Creature_Gorehorn.fbx` |
+| [Easy Animated Enemy Pack](https://quaternius.itch.io/animated-easy-enemies) (itch.io, "CC0 license"; fetched by `Tools/fetch_assets.py` through itch's free-download flow) | the rigs and animation cycles of its spider, frog and wasp, kept under the bodies `Tools/blender/build_creatures.py` builds on them: `Art/Fauna/Creature_Skitter.fbx`, `Creature_Spitter.fbx`, `Creature_Razorwing.fbx`, the Biolab's creatures (since 2026-12-09 the meshes are ours, the animals' own are not in the files; `Editor/PrefabBuilder.cs` colours them per wing) |
+| [Farm Animals Pack](https://opengameart.org/content/lowpoly-animated-farm-animal-pack) (its `License.txt`: CC0 1.0) | the cow's rig and animation cycles, kept under the armoured, tusked body `build_creatures.py` builds on them: `Art/Fauna/Creature_Gorehorn.fbx` (the mesh is ours) |
 
 ## JangaFX — CC0 1.0 (<https://jangafx.com/software/embergen/download/free-vdb-animations>)
 
@@ -204,7 +204,10 @@ Not third party, and not on the list above:
   `build_roofgun.py`, and the Mech kit (`SF_MECH_*.fbx`, `mechs.json`: the legs,
   frames, weapons and the Mech Bay) by `Tools/blender/build_mechs.py`. No
   third-party model went into the Mechs: no CC0 kit had modular parts in the
-  game's style.
+  game's style. The Biolab creatures' bodies (the meshes in
+  `Art/Fauna/Creature_*.fbx`) and their detail sheet `Art/Fauna/Creature_detail.png`
+  (occlusion and mottling baked from those meshes) are built by
+  `Tools/blender/build_creatures.py`; their rigs and cycles are Quaternius's (above).
 - **Shaders, scripts, UI** — written for this project.
 - **Generated textures** — `flames.png`,
   `smoke_puffs.png`, `foliage_*.png`, the icons, the cloud cookie and the lens

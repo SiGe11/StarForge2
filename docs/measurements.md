@@ -800,3 +800,9 @@ Every win the same in all 36 games; 18 of 20 player lengths inside the Editor's 
 *From the blender notes (Keep a hand on the rifle under 0.95 of the arm's length, and ease the reach, never cut it…):*
 
 : 2026-11-03 misses 0.5-1.7 cm, reach 0.94 at most on the rifle (Reload's belt trip 0.97, Crawl's free hand 0.99), every loop's seam 0.000, Fire's elbow step 0.018 m; 2026-11-04 with the bind fixed and the side-arm clips,
+
+### blender: Model round (2026-12-09)
+
+*Infantry's second armour layer and the Biolab creatures' own bodies (`Tools/blender/CLAUDE.md`):*
+
+: triangles, before to after: Trooper 2,604 to 3,780, Gunner 3,884, Marksman 3,744, Scorcher 4,112, Thumper 3,964, Rocketeer 4,052 (+1,176 each; the skinned Trooper 3,108 to 4,284); Skitter 3,742 to 4,660, Spitter 5,856 to 4,424, Razorwing 4,278 to 3,744, Gorehorn 3,816 to 5,846. The creatures' materials gained one shared 1024 px base map (0.75 MB) and no new material. Soldier clips: 86,270 keys of 30 actions, largest difference 0 against the old rig. Creature prefab scales unchanged (0.2412, 0.5894, 0.7833, 0.4015). `ModelSheet` A against C: only the six infantry models differ outside the half-built shots (worst shot mean 1.07-1.64 of 255). `RosterTrials.StrikeLook`: all four creatures struck, 0 errors. **fps not measured** (benchmark pairs were on hold that day): a pair on the built player is owed.

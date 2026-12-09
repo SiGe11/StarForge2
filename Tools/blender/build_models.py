@@ -331,6 +331,13 @@ def build_trooper():
     are heavy, and the head is small and sunk between the pauldrons so there
     is no neck -- a caricature, because a realistically proportioned figure
     twenty metres from the camera is a grey smudge.
+
+    The second layer (2026-12-09: tassets, poleyns, a fauld and belt, lames
+    under the pauldrons, vambraces and fists, a helm with brow, cheeks and
+    chin) is for the close camera: lighter plate laid over darker, each part
+    standing 1.5 cm or more proud of what it lies on. build_soldier_rig.py
+    binds every part to a bone by where its centre is (`part_bone`): a new
+    part's centre decides what it moves with.
     """
     m = Model(MESH_TROOPER, 'TROOPER')
 
@@ -344,6 +351,11 @@ def build_trooper():
                         mat='armor', bevel_w=0.04)
         rot(thigh, math.radians(-5 * side), 'Z', (x, 0.78, 0))
         m.add(thigh)
+        # Tasset: a darker plate hung down the outside of the thigh.
+        tas = frustum((x + 0.185 * side, 0.64, 0.01), (0.032, 0.155, 0.165),
+                      top=(1.0, 0.86), mat='armor_dark', bevel_w=0.02)
+        rot(tas, math.radians(-5 * side), 'Z', (x, 0.78, 0))
+        m.add(tas)
         m.add(cyl((x, 0.36, 0.0), 0.135, 0.135, 0.24, 8, 'dark', axis='x',
                   bevel_w=0.025))
         xform(m.parts[-1], Matrix.Translation(Vector((-0.12, 0, 0))))
@@ -352,6 +364,9 @@ def build_trooper():
         m.add(shin)
         # Shin plate, team, on the silhouette edge where it will be seen.
         m.add(box((x, 0.24, 0.17), (0.115, 0.15, 0.04), 'team', bevel_w=0.02))
+        # Poleyn over the knee (it rides the shin).
+        m.add(frustum((x, 0.385, 0.19), (0.105, 0.07, 0.04), top=(0.72, 0.8),
+                      mat='armor_lit', bevel_w=0.02))
         boot = frustum((x, 0.07, 0.07), (0.175, 0.07, 0.25), top=(0.85, 0.88),
                        mat='dark', bevel_w=0.03)
         m.add(boot)
@@ -362,6 +377,13 @@ def build_trooper():
     # Waist, pinched, then a chest that flares out and up.
     m.add(frustum((0, 0.98, 0.0), (0.20, 0.13, 0.16), top=(1.25, 1.2),
                   mat='dark', bevel_w=0.03))
+    # Belt, buckle, a fauld over the belly and a plate before the hips.
+    m.add(box((0, 0.885, 0.0), (0.235, 0.04, 0.19), 'armor_dark', bevel_w=0.018))
+    m.add(box((0, 0.885, 0.195), (0.06, 0.05, 0.02), 'steel', bevel_w=0.0))
+    m.add(frustum((0, 1.00, 0.175), (0.12, 0.075, 0.03), top=(1.25, 1.0),
+                  mat='armor', bevel_w=0.02))
+    m.add(frustum((0, 0.79, 0.11), (0.085, 0.085, 0.08), top=(1.2, 1.0),
+                  mat='armor', bevel_w=0.025))
     chest = frustum((0, 1.32, -0.01), (0.27, 0.23, 0.20), top=(1.42, 1.18),
                     shift=(0.0, 0.02), mat='armor', bevel_w=0.05)
     cf = face_plate(chest, 'z', 1)
@@ -370,6 +392,8 @@ def build_trooper():
         if inner:
             inset(chest, inner, 0.05, -0.022, 'shadowed')
     m.add(chest)
+    # The wing's badge on the right breast (the knife hangs on the left).
+    m.add(box((0.15, 1.44, 0.20), (0.055, 0.05, 0.022), 'team', bevel_w=0.0))
     # Collar the head sinks into.
     m.add(frustum((0, 1.60, -0.02), (0.30, 0.08, 0.22), top=(0.80, 0.80),
                   mat='armor_dark', bevel_w=0.035))
@@ -382,13 +406,33 @@ def build_trooper():
                      mat='team', bevel_w=0.055, bevel_seg=2)
         rot(pl, math.radians(-16 * side), 'Z', (0.30 * side, 1.52, 0))
         m.add(pl)
+        # A raised keel along its top, fore to aft.
+        keel = box((0.50 * side, 1.735, -0.01), (0.032, 0.026, 0.165), 'team_dark',
+                   bevel_w=0.0)
+        rot(keel, math.radians(-16 * side), 'Z', (0.30 * side, 1.52, 0))
+        m.add(keel)
         m.add(box((0.52 * side, 1.40, -0.01), (0.14, 0.05, 0.21),
                   'armor_dark', bevel_w=0.022))
+        # A lame under it, over the top of the arm.
+        lame = frustum((0.545 * side, 1.315, -0.005), (0.115, 0.05, 0.185),
+                       top=(1.12, 1.06), mat='team_dark', bevel_w=0.02)
+        m.add(lame)
         # Arms hang inboard and slightly forward.
         m.add(frustum((0.47 * side, 1.20, 0.05), (0.10, 0.16, 0.115),
                       top=(0.9, 0.9), mat='armor_dark', bevel_w=0.028))
+        # Elbow cop, standing out behind the joint.
+        cop = cyl((0.47 * side, 1.10, -0.03), 0.082, 0.082, 0.235, 8, 'dark',
+                  axis='x', bevel_w=0.018)
+        xform(cop, Matrix.Translation(Vector((-0.1175, 0, 0))))
+        m.add(cop)
         m.add(box((0.45 * side, 0.99, 0.16), (0.095, 0.115, 0.105),
                   'armor', bevel_w=0.025))
+        # Vambrace on the outside of the forearm, and a fist. The rig stretches
+        # the forearm's parts 1.8 x down their length (build_soldier_rig.py).
+        m.add(box((0.555 * side, 1.00, 0.16), (0.022, 0.085, 0.08), 'armor_lit',
+                  bevel_w=0.012))
+        m.add(box((0.45 * side, 0.845, 0.165), (0.075, 0.034, 0.085), 'dark',
+                  bevel_w=0.016))
 
     # Backpack with two stacks rising above the shoulder line, which gives the
     # top of the silhouette something other than a dome.
@@ -403,16 +447,26 @@ def build_trooper():
                   axis='y')
         rot(st, math.radians(-13), 'X', (0.15 * side, 1.58, -0.34))
         m.add(st)
+        # A canister strapped down each side of the pack.
+        m.add(cyl((0.262 * side, 1.12, -0.32), 0.052, 0.052, 0.30, 8, 'steel',
+                  axis='y', bevel_w=0.012))
     m.add(box((0, 1.20, -0.45), (0.15, 0.04, 0.03), 'glow_warm',
               bevel_w=0.012, bevel_seg=1))
 
-    # Head: small, low, and mostly visor.
+    # Head: small, low, and mostly visor, under a brow, between cheek plates
+    # and over a chin guard.
     helm = frustum((0, 1.74, 0.02), (0.145, 0.115, 0.15), top=(0.80, 0.78),
                    shift=(0.0, -0.01), mat='armor_dark', bevel_w=0.04)
     m.add(helm)
-    m.add(box((0, 1.74, 0.16), (0.115, 0.055, 0.035), 'glow_cyan',
+    m.add(box((0, 1.745, 0.16), (0.115, 0.045, 0.035), 'glow_cyan',
               bevel_w=0.018, bevel_seg=1))
+    m.add(box((0, 1.812, 0.165), (0.128, 0.02, 0.05), 'armor', bevel_w=0.012))
+    m.add(box((0, 1.663, 0.155), (0.082, 0.034, 0.05), 'dark', bevel_w=0.014))
+    for side in (1, -1):
+        m.add(box((0.128 * side, 1.705, 0.085), (0.03, 0.062, 0.075), 'armor',
+                  bevel_w=0.014))
     m.add(box((0, 1.88, -0.03), (0.10, 0.035, 0.12), 'team', bevel_w=0.02))
+    m.add(box((0, 1.925, -0.03), (0.028, 0.018, 0.125), 'team_dark', bevel_w=0.0))
 
     # Gauss rifle: chunky, with a drum magazine and a heavy muzzle. It kicks
     # back from the grip when firing.

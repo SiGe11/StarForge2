@@ -299,6 +299,8 @@ OWN = [
           'sf_ui_icon_Worker.png', 'sf_ui_icon_Workshop.png'),
     # The cloud cookie and the lens dirt (THIRD-PARTY.md: Generated textures)
     *_own("Assets/StarForge/Map/", 'SF_CloudCookie.png', 'SF_LensDirt.png'),
+    # The Biolab creatures' detail sheet, baked from our own meshes (Tools/blender/build_creatures.py)
+    *_own("Assets/StarForge/Art/Fauna/", 'Creature_detail.png'),
     # The app icon, made from Assets/icon.png by Tools/make_app_icon.py (THIRD-PARTY.md: Generated textures)
     *_own("Assets/StarForge/Art/", 'AppIcon.png'),
     # Menu art, the Chronicle's plates, the intro and the orders' standards: the author with Google Gemini (THIRD-PARTY.md: Menu illustrations)

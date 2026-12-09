@@ -407,9 +407,9 @@ namespace StarForge.EditorTools
         // Where the new tanks' turrets sit on their hulls (Tools/blender/build_roster.py).
         const float LancerTurretY = 1.18f, AegisTurretY = 1.30f, IroncladTorsoY = 2.30f, ProspectorTurretY = 1.50f, MechHunterTurretY = 0.92f;
 
-        /// <summary>A Biolab creature's model: the Quaternius file (Art/Fauna/, imported with its
-        /// legacy clips), its length in metres, how tall it stands, which way its head runs in
-        /// the file, and its parts' colours largest-first (the team's in its markings).</summary>
+        /// <summary>A Biolab creature's model: our body on Quaternius's rig (Art/Fauna/, Tools/blender/
+        /// build_creatures.py; imported with the rig's legacy clips), its length in metres, how tall it
+        /// stands, and which way its head runs in the file.</summary>
         struct CreatureModel { public string file; public float length, height; public Vector3 facing; public bool span; }
 
         static CreatureModel Creature(UnitType t)
@@ -425,9 +425,19 @@ namespace StarForge.EditorTools
             }
         }
 
+        /// <summary>The creatures' shared detail sheet (occlusion, mottling and edge wear, grey): each creature is
+        /// unwrapped into its quarter, so every creature material carries it as its base map.</summary>
+        const string CreatureDetailPath = SFAssetPostprocessor.FaunaDir + "Creature_detail.png";
+        /// <summary>1 / build_creatures.py's DETAIL_MEAN: the sheet's mean over a creature is 0.8, so a part keeps the brightness its colour says.</summary>
+        const float CreatureDetailGain = 1.25f;
+
         static Material CreatureMat(string name, Color c, float smooth, Color emission = default)
         {
             var m = SFEditorUtil.CreateOrLoadMaterial($"{MapBuilder.MapDir}/Creature_{name}.mat", Shader.Find("Universal Render Pipeline/Lit"));
+            var detail = AssetDatabase.LoadAssetAtPath<Texture2D>(CreatureDetailPath);
+            if (detail == null) Debug.LogWarning($"[StarForge] {CreatureDetailPath} missing: run Tools/blender/build_creatures.py -- export");
+            m.SetTexture("_BaseMap", detail);
+            if (detail != null) { c *= CreatureDetailGain; c.a = 1f; }
             m.SetColor("_BaseColor", c);
             m.SetFloat("_Smoothness", smooth);
             m.SetFloat("_Metallic", 0f);
@@ -499,39 +509,37 @@ namespace StarForge.EditorTools
             Color glow = Wings.Glow[team] * 2.4f;
             Color mark = Wings.CreatureMark[team];
             string T = "T" + team;
-            // The monster parts every creature carries (Tools/blender/build_creatures.py): bone-pale
-            // horn, a carapace darkened toward the side's colour, and the side's colour glowing in its
-            // eyes, sacs and glands. Keyed by the file's material names.
+            // Keyed by the file's material names (Tools/blender/build_creatures.py's slots). Every creature:
+            // bone-pale horn, a carapace darkened toward the side's colour, black chitin, and the side's
+            // colour glowing in its eyes, sacs and glands. `Skin` is each creature's own hide.
             var map = new Dictionary<string, Material>
             {
                 ["Horn"] = CreatureMat("Horn", new Color(0.70f, 0.64f, 0.52f), 0.45f),
                 ["Plate"] = CreatureMat("Plate_" + T, Wings.CreaturePlate[team], 0.55f),
                 ["Glow"] = CreatureMat("Glow_" + T, mark * 0.5f, 0.7f, glow),
+                ["Eye"] = CreatureMat("Eye_" + T, mark, 0.6f, glow),
+                ["Chitin"] = CreatureMat("Chitin", new Color(0.04f, 0.04f, 0.05f), 0.5f),
+                ["Pupil"] = CreatureMat("Pupil", new Color(0.02f, 0.02f, 0.02f), 0.7f),
             };
-            var eye = CreatureMat("Eye_" + T, mark, 0.6f, glow);
             Material Skin(string name, Color c, float smooth = 0.35f) => CreatureMat(name + "_" + T, c, smooth);
             switch (t)
             {
                 case UnitType.Skitter:
-                    map["Material"] = Skin("Skitter", Wings.SkitterSkin[team]);
-                    map["Material.001"] = eye;
+                    map["Skin"] = Skin("Skitter", Wings.SkitterSkin[team]);
                     break;
                 case UnitType.Spitter:
-                    map["Green"] = Skin("Spitter", Wings.SpitterSkin[team], 0.45f);
-                    map["Yellow"] = Skin("Belly", Color.Lerp(new Color(0.40f, 0.36f, 0.28f), mark, 0.3f));
-                    map["Red"] = eye;
-                    map["Black"] = CreatureMat("Pupil", new Color(0.02f, 0.02f, 0.02f), 0.7f);
+                    map["Skin"] = Skin("Spitter", Wings.SpitterSkin[team], 0.45f);
+                    map["Belly"] = Skin("Belly", Color.Lerp(new Color(0.40f, 0.36f, 0.28f), mark, 0.3f));
                     break;
                 case UnitType.Razorwing:
-                    map["Yellow"] = Skin("Razorwing", mark * 0.8f, 0.4f);
-                    map["Black"] = CreatureMat("Chitin", new Color(0.04f, 0.04f, 0.05f), 0.5f);
-                    map["LightBlue"] = CreatureMat("Wing", new Color(0.30f, 0.32f, 0.36f), 0.8f);
-                    map["Orange"] = CreatureMat("Sting_" + T, mark * 0.6f, 0.5f, glow * 0.4f);
+                    map["Skin"] = Skin("Razorwing", mark * 0.8f, 0.4f);        // the bands round its abdomen, its face
+                    map["Wing"] = CreatureMat("Wing", new Color(0.30f, 0.32f, 0.36f), 0.8f);
+                    map["Sting"] = CreatureMat("Sting_" + T, mark * 0.6f, 0.5f, glow * 0.4f);
                     break;
                 case UnitType.Gorehorn:
-                    map["White"] = Skin("Gorehorn", Wings.GorehornSkin[team], 0.3f);
-                    map["Black"] = Skin("GorehornDark", new Color(0.05f, 0.05f, 0.06f), 0.3f);
-                    map["Pink"] = Skin("GorehornSnout", new Color(0.18f, 0.08f, 0.08f), 0.4f);
+                    map["Skin"] = Skin("Gorehorn", Wings.GorehornSkin[team], 0.3f);
+                    map["Dark"] = Skin("GorehornDark", new Color(0.05f, 0.05f, 0.06f), 0.3f);
+                    map["Snout"] = Skin("GorehornSnout", new Color(0.18f, 0.08f, 0.08f), 0.4f);
                     break;
             }
             return map;
@@ -557,7 +565,7 @@ namespace StarForge.EditorTools
         {
             string fbx = SFAssetPostprocessor.FaunaDir + cm.file + ".fbx";
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
-            if (src == null) { Debug.LogWarning($"[StarForge] {fbx} missing: run python3 Tools/pack_fauna.py"); return; }
+            if (src == null) { Debug.LogWarning($"[StarForge] {fbx} missing: run Tools/blender/build_creatures.py -- export"); return; }
             var model = (GameObject)Object.Instantiate(src, body, false);
             model.name = cm.file;
             var unitType = cm.file == "Creature_Skitter" ? UnitType.Skitter : cm.file == "Creature_Spitter" ? UnitType.Spitter

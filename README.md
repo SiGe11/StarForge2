@@ -152,8 +152,8 @@ out of it.
   Mech's footfalls, hydraulics, launches, lasers and drop are built from the first two).
 - **Quaternius** (via opengameart.org): *Animals Pack* and *Animal Pack Vol. 2* (wolf,
   fox, eagle, songbird); (via itch.io) *Easy Animated Enemy Pack* and (via opengameart.org) *Farm Animals Pack*
-  (the spider, frog, wasp and cow the Biolab's Skitter, Spitter, Razorwing and Gorehorn are
-  made from, given horns, plates, spines and glands in Blender).
+  (the rigs and animation cycles of its spider, frog, wasp and cow, which the Biolab's Skitter,
+  Spitter, Razorwing and Gorehorn move on; their bodies are our own, built in Blender by script).
 - **KayKit** (Kay Lousberg, via itch.io): *Character Animations*, the skeleton and the motion of the
   legs and trunk under the rigged soldier.
 - **Blender Studio** (blender.org): *Human Base Meshes* (its *Body Female - Stylized* by Julien Kaspar), the body

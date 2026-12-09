@@ -283,7 +283,8 @@ def part_bone(c, group):
     n = 'l' if c.x < 0 else 'r'
     if abs(c.x) >= 0.33 and c.y < 1.30:
         return ('upperarm.' if c.y >= 1.08 else 'lowerarm.') + n
-    if c.y >= 1.66 and c.z > -0.2:
+    # The head is narrow: a plate out over a shoulder at head height (a pauldron's keel) is the chest's.
+    if c.y >= 1.66 and c.z > -0.2 and abs(c.x) < 0.30:
         return 'head'
     return 'hips' if c.y < 1.08 else 'chest'
 
