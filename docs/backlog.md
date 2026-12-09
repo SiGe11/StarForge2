@@ -88,8 +88,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
-| 51 | A doctrine for each wing | Rules / AI | open (needs the author's card) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
-| 52 | The opposing staff petitions its own knight | AI / Mech | open (needs the author's card) | Opus 5.5 · xhigh · reviewer xhigh |
+| 51 | A doctrine for each wing | Rules / AI | open (card answered 2026-12-09; design card next) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
+| 52 | The opposing staff petitions its own knight | AI / Mech | open (card answered 2026-12-09) | Opus 5.5 · xhigh · reviewer xhigh |
 
 ---
 
@@ -219,6 +219,10 @@ shifts: an A/B switch, and the old records stop comparing. "Say why" stays the p
 0): he never hears the other staff refused.
 **Needs the author's card before a build:** whether the opponent asks at every grade or from
 Veteran up, and how often.
+**Author's card, 2026-12-09:** at **every grade** (Recruit, Veteran, Commander alike), and **as
+often as a good player would**: no cap of its own beyond the player's petition limits (the
+knight's rest and closed ears); the three moments above are where it asks, judged by what its side
+sees. Grade differences come only from the Commander's own reaction time and APM.
 Check: `PetitionTrials` with the Commander's asks added (granted and refused by the same
 numbers as the player's), `BayEdgeCases`, two Quicks per arm, then a Full as the gate.
 Model: Opus 5.5 xhigh, reviewer xhigh (`AI/Commander.cs`, `AI/MechBrain.Petition.cs`). Never
@@ -447,6 +451,13 @@ reads the player's.
 unit or order of its own, the knight's temper, or only the staff's plan weights); how large it
 is; whether Skirmish offers "no doctrine"; the lore wording (a doctrine row is a lore change and
 needs his OK).
+**Author's card, 2026-12-09:** already decided that **every wing has a special unit of its own**;
+a doctrine may change (1) **the AI staff's plan weights**, (2) **a unit or order of its own** (the
+wing's special unit), (3) **the knight's temper** (how the wing's Mech judges petitions and
+fights); not costs and timings. **No "no doctrine" option: picking a wing picks its doctrine**
+(Skirmish too; evaluation, benchmark and trials still take no choice, so the baselines compare).
+Still open for the design card: the four special units, how large each trade is, and the lore
+rows (his OK).
 Gate: a Full evaluation, and the league (`Tools/league.py`, taught the wing pairings) showing no wing ahead of the others
 beyond the runs' spread.
 Model: Fable or Opus max for the design card, Opus 5.5 xhigh for the build, reviewer xhigh
