@@ -63,7 +63,7 @@
   "MAULER_HULL": {
     "radius": 2.504,
     "height": 1.867,
-    "triangles": 4532,
+    "triangles": 4772,
     "materials": [
       "palette"
     ],
@@ -74,7 +74,7 @@
   "MAULER_TURRET": {
     "radius": 2.905,
     "height": 0.775,
-    "triangles": 1620,
+    "triangles": 1940,
     "materials": [
       "palette"
     ],

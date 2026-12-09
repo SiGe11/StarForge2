@@ -547,7 +547,7 @@ def build_mauler_hull():
 
     # Upper hull, widening toward the deck.
     up = frustum((0, 1.14, -0.18), (1.04, 0.24, 1.48), top=(1.06, 0.90),
-                 shift=(0.0, -0.06), mat='armor', bevel_w=0.06)
+                 shift=(0.0, -0.06), mat='armor', bevel_w=0.10, bevel_seg=3)
     deck = face_plate(up, 'y', 1)
     if deck:
         inner = inset(up, deck, 0.16, -0.035, 'armor_lit')
@@ -560,7 +560,7 @@ def build_mauler_hull():
     for side in (1, -1):
         gl = frustum((0.50 * side, 1.00, 1.46), (0.56, 0.30, 0.34),
                      top=(0.80, 0.55), shift=(-0.10 * side, -0.14),
-                     mat='armor_lit', bevel_w=0.05)
+                     mat='armor_lit', bevel_w=0.09, bevel_seg=3)
         rot(gl, math.radians(30), 'X', (0.50 * side, 1.00, 1.46))
         rot(gl, math.radians(-17 * side), 'Y', (0, 0, 1.70))
         m.add(gl)
@@ -616,8 +616,10 @@ def build_mauler_turret():
 
     # Shell: wide at the base, narrowing and sloping up, and tapered toward
     # the muzzle end so the whole turret is a wedge in plan.
+    # Rounded like a casting (2026-12-09, realism pass): wide three-step bevels that shade smooth,
+    # where 6 cm chamfers left a faceted block.
     shell = frustum((0, 0.30, -0.20), (0.86, 0.30, 0.92), top=(0.66, 0.74),
-                    shift=(0.0, -0.10), mat='armor', bevel_w=0.06)
+                    shift=(0.0, -0.10), mat='armor', bevel_w=0.15, bevel_seg=3)
     roof = face_plate(shell, 'y', 1)
     if roof:
         inset(shell, roof, 0.13, -0.03, 'armor_lit')
@@ -627,13 +629,13 @@ def build_mauler_turret():
     for side in (1, -1):
         ck = frustum((0.50 * side, 0.30, 0.52), (0.30, 0.27, 0.40),
                      top=(0.70, 0.80), shift=(-0.06 * side, -0.04),
-                     mat='armor_lit', bevel_w=0.05)
+                     mat='armor_lit', bevel_w=0.11, bevel_seg=3)
         rot(ck, math.radians(-26 * side), 'Y', (0, 0.30, 0.20))
         m.add(ck)
 
     # Overhanging rear bustle.
     bus = frustum((0, 0.40, -1.02), (0.74, 0.24, 0.34), top=(0.92, 1.12),
-                  shift=(0.0, -0.08), mat='armor_dark', bevel_w=0.05)
+                  shift=(0.0, -0.08), mat='armor_dark', bevel_w=0.10, bevel_seg=3)
     m.add(bus)
     for i in range(4):
         m.add(box((-0.48 + i * 0.32, 0.40, -1.34), (0.11, 0.16, 0.04),
