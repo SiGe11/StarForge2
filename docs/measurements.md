@@ -456,6 +456,12 @@ Engine 6000.6.12f1, the Editor through the queue, step pinned 0.1 s, seed 1000.
 - `BayEdgeCases.RunAll` (846 s, final code): 0 exceptions in all ten cases; case 0 the bay stands (accepted), case 1 down 166 s, case 3 276 s, case 4 362 s, case 7 14 s, case 8 32 s, case 9 39 s, case 6 its Digger killed on the way in. The first version: case 1 169 s, 3 215 s, 7 12 s, 8 43 s, 9 29 s.
 - Quick pairs (petitions on against `PetitionTrials.EvalOld`, one game an opponent: noise): before the struck-structure rule, on 3/4 and 3/4, off 3/4 and 3/4, every loss the Macro game at the 720 s cap; final, on 4/4 (Rusher 432 s, Macro 376, Turtle 342, Harasser 331), off 3/4 (Rusher 424, Macro at the cap, Turtle 319, Harasser 321). **Asks are rare in these matches**: its Mech lands 420 s after the bay, so only a long game sees one (the two earlier Macro cap games asked one Strike each, refused; the final on-run's four games ended before it landed: 0). The Full gate is still to run.
 
+### AI: Wing doctrines (backlog 51, 2026-12-09)
+Engine 6000.6.12f1, the Editor through the queue, step pinned 0.1 s, seed 1000. 51b, the manner (70beadb): the staff's lean, habits and the knight's lean, on only when a match takes a wing choice.
+- `CreedTrials.Knight` 0 failed: 240 cells (8 orders x temper x pride), sensible asks granted >= 93% and reckless <= 6% under every wing; a borderline ask the wing leans to +7.5..+11.6 points, one it leans from -6.9..-1.0; the verdict Sable 94% / Emberguard 16% under every wing; with no creed every new function equal to the pre-51 inline expression, 0 of 7,000,000 draws. `Staff`, `Line`, `Chosen` 0 failed.
+- Smoke league (`Tools/league/wings.json`, one seed, 12 games): the doctrine on in all 12, 0 failed checks, no pair beyond two standard errors (one seed: says nothing about balance). The 360-game league is still to run.
+- **The Full gate on the default wings (695e17d with peers' uncommitted work, AC charged, 767 s run at 12.6x): 19/20, 0 lost** (Rusher 5/5 avg 435 s, Macro 4/5 avg 744 s with 1 at the 900 s cap, Turtle 5/5 345 s, Harasser 5/5 402 s), 0 exceptions, desertion in 2 of 20, `WingCreed.Reads` 0 after. Against 52's gate the same day (18/20; 450 / 739 / 341 / 400 s): unchanged, as it must be with no wing chosen.
+
 ### AI: Commander vs the enemy Mech
 
 *From the AI notes (A Mech lands seven minutes after its bay stands (GameWorld.MechDropDelay 420 s since 2026-…):*

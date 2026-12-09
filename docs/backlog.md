@@ -89,7 +89,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 2026-12-09; the -sfoldrubble Quicks after) | Opus 5.5 · high · reviewer xhigh |
-| 51 | A doctrine for each wing | Rules / AI | in progress (Wing doctrines build (item 51), 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings); open: 51c the companies (roster, TrainBarred, the staff's answers), then the 360-game wing league and a Full on the default wings as the gate) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
+| 51 | A doctrine for each wing | Rules / AI | in progress (Wing doctrines build (item 51), 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); open: 51c the companies (roster, TrainBarred, the staff's answers), then the 360-game wing league) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 
 ---
