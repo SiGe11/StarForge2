@@ -462,6 +462,9 @@ Engine 6000.6.12f1, the Editor through the queue, step pinned 0.1 s, seed 1000. 
 - Smoke league (`Tools/league/wings.json`, one seed, 12 games): the doctrine on in all 12, 0 failed checks, no pair beyond two standard errors (one seed: says nothing about balance). The 360-game league is still to run.
 - **The Full gate on the default wings (695e17d with peers' uncommitted work, AC charged, 767 s run at 12.6x): 19/20, 0 lost** (Rusher 5/5 avg 435 s, Macro 4/5 avg 744 s with 1 at the 900 s cap, Turtle 5/5 345 s, Harasser 5/5 402 s), 0 exceptions, desertion in 2 of 20, `WingCreed.Reads` 0 after. Against 52's gate the same day (18/20; 450 / 739 / 341 / 400 s): unchanged, as it must be with no wing chosen.
 
+### AI: The ore float (2026-12-09)
+`FloatTrace.Macro` (Editor probe, read-only: two Macro games of the evaluation, seeds 1000 and 1037, 460 s cap; team 1's step-2 held counts and its placing ring every 30 s from 240 s; home (199.7, 189.4)). Game 1: ore 931, 825, 895, 1322, 1546, 1647, 2031, 2316 at 240-450 s on 2-3 Garrisons and 1 Workshop; game 2: 1000, 538, 584, 451, 972, 1184, 1259, 1205 on 3 and 1. "No spot" 107-108 a 30 s window (every pass) from 300 s, both kinds. The Garrison ring (12-28 m, 1,224 points): placeable 0 at every sample but one (11 at 360 s in game 1, taken by the next pass); refused by own structures 780-940, ore and rock 0-148, unwalkable middle 12-13, the footprint's ground 219-286; under a known gun 0, own plans 0, map edge 0, twin house 0. The Workshop ring (13-29 m) the same, placeable 0 throughout.
+
 ### AI: Commander vs the enemy Mech
 
 *From the AI notes (A Mech lands seven minutes after its bay stands (GameWorld.MechDropDelay 420 s since 2026-…):*
