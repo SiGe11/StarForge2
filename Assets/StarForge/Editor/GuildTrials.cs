@@ -33,6 +33,13 @@ namespace StarForge.EditorTools
         public static string Loads() => Stage<GuildLoadsTrial>("Loads");
         public static string LoadsReport() => Report<GuildLoadsTrial>();
 
+        /// <summary>The guild's rarer paths, both sides, at 8x (play mode, ~1 min, the AIs suspended). N: with no Foundry
+        /// left a full Digger waiting in Return stands where a Foundry is pegged: asked off, the site goes up (target: raised
+        /// within about 10 s, given up 0). C: a claimer held where it stands lets its plan go after `PlanClaimFor` (target
+        /// 90-91 s after the claim, given up +1). 0 errors.</summary>
+        public static string Extra() => Stage<GuildExtraTrial>("Extra");
+        public static string ExtraReport() => Report<GuildExtraTrial>();
+
         /// <summary>The guild round's A/B: a Quick evaluation with every game under the old rule (Diggers ordered, sites
         /// raised at the order; AIEvalRunner.HoldGuildLegacy, cleared when the run reports). Not in play mode.</summary>
         public static string EvalOld()
@@ -225,6 +232,151 @@ namespace StarForge.EditorTools
         }
 
         static void Hold(Unit gun) { if (Unit.Live(gun)) { gun.cooldown = 99f; gun.hp = gun.MaxHp; } }
+        static string Secs(float s) => s < 0f ? "never" : $"{s:0.0} s";
+    }
+
+    public sealed class GuildExtraTrial : BugTrial
+    {
+        // Foundries part N took away and has not put back yet (put back in OnDestroy if the trial is cut short).
+        List<(int team, UnitType t, Vector2 p, float yaw)> fallen;
+
+        IEnumerator Start()
+        {
+            yield return EnsureMatch();
+            if (!Ready) { report = "no match running"; yield break; }
+            if (GameWorld.LegacyGuild) { report = "GameWorld.LegacyGuild is on: the trial is for the guild's rule"; yield break; }
+            HoldStatics();
+            Time.timeScale = 8f;   // ReleaseStatics puts back the speed from before the hold
+            var sb = new StringBuilder();
+            var rng = new System.Random(1209);
+            using (var errors = new RosterTrials.ErrorCount())
+            {
+                for (int team = 0; team < 2; team++)
+                {
+                    Unit home = null;
+                    Vector2 start = map.StartPos(team);
+                    foreach (var u in world.units)
+                        if (Unit.Live(u) && u.team == team && u.Type == UnitType.Foundry && u.Complete && (home == null || (u.pos - start).sqrMagnitude < (home.pos - start).sqrMagnitude)) home = u;
+                    if (home == null) { sb.AppendLine($"team {team}: no Foundry"); continue; }
+                    int ore0 = world.factions[team].ore;
+
+                    // C. Its claimer held where it stands: the plan is let go after PlanClaimFor.
+                    {
+                        Vector2 spot = SpotNear(team, home.pos, UnitType.Bunkhouse, 18f, 34f, rng);
+                        if (float.IsNaN(spot.x)) sb.AppendLine($"team {team} claim timeout: no spot");
+                        else
+                        {
+                            var hand = Put(UnitType.Worker, team, world.NearestReachable(home.pos, spot + (home.pos - spot).normalized * 12f));
+                            yield return null;
+                            int gave0 = world.GuildGaveUp;
+                            world.factions[team].ore += Defs.Get(UnitType.Bunkhouse).cost;
+                            world.CmdBuild(team, UnitType.Bunkhouse, spot);
+                            var plan = world.PlanAt(team, spot);
+                            float t0 = world.time, claimedAt = -1f, letGo = -1f, moved = 0f;
+                            Unit first = null;
+                            Vector2 at = Vector2.zero;
+                            while (plan != null && world.time - t0 < 130f && world.Plans.Contains(plan))
+                            {
+                                if (first == null && plan.claimers.Count > 0) { first = plan.claimers[0]; claimedAt = plan.claimedAt; at = first.pos; }
+                                if (first != null)
+                                {
+                                    foreach (var c in plan.claimers) if (Unit.Live(c)) c.Halt();
+                                    if (Unit.Live(first)) moved = Mathf.Max(moved, (first.pos - at).magnitude);
+                                    if (plan.claimers.Count == 0) { letGo = world.time - claimedAt; break; }
+                                }
+                                yield return null;
+                            }
+                            sb.AppendLine($"team {team} claim timeout: claimed {(first != null)}, let go {Secs(letGo)} after the claim (target 90-91 s), " +
+                                          $"given up {world.GuildGaveUp - gave0} (target 1), the claimer moved {moved:0.0} m while held");
+                            if (plan != null && world.Plans.Contains(plan)) world.CmdCancelPlan(plan);
+                            Remove(hand);
+                            yield return Wait(1f);
+                        }
+                    }
+
+                    // N. No Foundry left: a full Digger waiting in Return stands where a Foundry is pegged.
+                    {
+                        Vector2 spot = SpotNear(team, home.pos, UnitType.Foundry, 22f, 40f, rng);
+                        if (float.IsNaN(spot.x)) sb.AppendLine($"team {team} no-Foundry nudge: no spot");
+                        else
+                        {
+                            // Two hands at the middle (a Foundry takes two, HandsFor): the nearest free Diggers, they claim it;
+                            // the loaded one waits 2.5 m off, inside the footprint, and must be asked off (NudgeOff, guildToo).
+                            var hand = Put(UnitType.Worker, team, spot);
+                            var hand2 = Put(UnitType.Worker, team, world.NearestReachable(spot, spot + (home.pos - spot).normalized * -0.8f));
+                            var wait = Put(UnitType.Worker, team, world.NearestReachable(spot, spot + (home.pos - spot).normalized * 2.5f));
+                            int cap0 = world.factions[team].supplyCap;
+                            fallen = new List<(int team, UnitType t, Vector2 p, float yaw)>();
+                            foreach (var u in world.units)
+                                if (Unit.Live(u) && u.team == team && u.Type == UnitType.Foundry && u.Complete)
+                                { fallen.Add((team, u.Type, u.pos, u.yaw)); world.factions[team].supplyCap -= u.def.supplyGive; Remove(u); }
+                            yield return null;
+                            wait.harvestNode = null; wait.carrying = wait.def.carry; wait.order = Order.Return; wait.Halt();
+                            yield return null;
+                            int gave0 = world.GuildGaveUp;
+                            world.factions[team].ore += Defs.Get(UnitType.Foundry).cost;
+                            bool pegged = world.CmdBuild(team, UnitType.Foundry, spot);
+                            var plan = world.PlanAt(team, spot);
+                            Vector2 mid = plan != null ? plan.pos : spot;
+                            float t0 = world.time, raisedAt = -1f, off = -1f, inAtPeg = (wait.pos - mid).magnitude;
+                            bool waitClaimed = false, nudged = false;
+                            while (plan != null && world.time - t0 < 40f)
+                            {
+                                waitClaimed |= plan.claimers.Contains(wait);
+                                nudged |= wait.order == Order.Move;
+                                if (!world.Plans.Contains(plan)) { raisedAt = world.time - t0; off = Unit.Live(wait) ? (wait.pos - mid).magnitude : -1f; break; }
+                                yield return null;
+                            }
+                            sb.AppendLine($"team {team} no-Foundry nudge: {fallen.Count} Foundry gone, pegged {pegged}, the loaded Digger {inAtPeg:0.0} m in at the peg, " +
+                                          $"claimed by it {waitClaimed} (target False), asked off {nudged} (target True), raised after {Secs(raisedAt)} (target within about 10 s), " +
+                                          $"it {off:0.0} m from the middle then (radius {Defs.Get(UnitType.Foundry).radius:0.0}), load {wait.carrying}, given up {world.GuildGaveUp - gave0} (target 0)");
+                            if (plan != null && world.Plans.Contains(plan)) world.CmdCancelPlan(plan);
+                            foreach (var u in world.units)
+                                if (Unit.Live(u) && u.team == team && u.Type == UnitType.Foundry && !u.Complete && (u.pos - mid).sqrMagnitude < 4f) Remove(u);
+                            Remove(wait); Remove(hand); Remove(hand2);
+                            yield return Wait(3f);   // the ruins gone before a Foundry stands there again
+                            PutBack();
+                            yield return Wait(1f);
+                            sb.AppendLine($"  put back: supply cap {cap0} -> {world.factions[team].supplyCap} (target equal)");
+                        }
+                    }
+                    world.factions[team].ore = ore0;
+                }
+                sb.AppendLine($"errors {errors.count}" + (errors.first != null ? " first: " + errors.first.Split('\n')[0] : ""));
+            }
+            ClearSpawned();
+            ReleaseStatics();
+            report = "GuildTrials.Extra\n" + sb;
+        }
+
+        Vector2 SpotNear(int team, Vector2 c, UnitType t, float from, float to, System.Random rng)
+        {
+            for (int i = 0; i < 400; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f, r = from + (float)rng.NextDouble() * (to - from);
+                var p = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                if (!map.InBounds(p, 20f) || map.WaterDepth(p) > -0.3f || !world.Walkable(p, 1f)) continue;
+                if (!world.CanPlace(t, p, team, true) || !world.Reaches(c, p)) continue;
+                return p;
+            }
+            return new Vector2(float.NaN, float.NaN);
+        }
+
+        // Not while the scene is torn down (play exit disables everything before OnDestroy). A completed Spawn adds the
+        // supply back; the yaw is passed.
+        void PutBack()
+        {
+            if (fallen == null || world == null || !world.isActiveAndEnabled) return;
+            foreach (var f in fallen) world.Spawn(f.t, f.team, f.p, true, f.yaw);
+            fallen = null;
+        }
+
+        protected override void OnDestroy()
+        {
+            PutBack();
+            base.OnDestroy();
+        }
+
         static string Secs(float s) => s < 0f ? "never" : $"{s:0.0} s";
     }
 
