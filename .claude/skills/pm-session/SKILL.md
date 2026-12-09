@@ -28,6 +28,7 @@ One PM session coordinates backlog work (backlog item 47). While an orchestrator
 - On DONE the PM reads the commit (`git show --stat <sha>`), confirms the index row, updates SESSION_TABLE.md, frees the slot and suggests the next item. New ideas a session found go at the end of the backlog with the next free number. Pushes stay batched and on the author's word.
 
 ## 4. The session prompt (fill N, title, model)
+**Start from the item's sample in `docs/backlog-prompts.md`** (one per session as the audit groups them, staged items one per stage; Grep the item's heading, read only that block) and bring it up to date: index row, new card answers, what runs now, the tree. An item with no sample there gets the generic prompt below, and its sample is added.
 ```text
 Backlog item N in /Users/sige/starforge: <feature>. Read CLAUDE.md, docs/backlog.md (item N whole, its index row, "How to use", the 2026-12-09 audit section for N) and the area notes it names.
 Message the PM session (ListAgents: the orchestrator/PM) "START N ..." per the pm-session skill; start work only after it says go.

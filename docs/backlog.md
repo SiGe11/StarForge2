@@ -29,6 +29,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   (one Editor, one working tree).
 - **Handing items to sessions** (who picks, max 3 at once, one per file area, the session
   prompt, START/DONE messages with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
+  A sample prompt for each session is in [backlog-prompts.md](backlog-prompts.md); the PM brings
+  it up to date at hand-out, and a new item gets its prompt there in the same change.
 - Every item still goes through the project's rules: licences for anything from outside, lore
   canon (a lore change needs the author's OK), the AI invariants, verification and the
   Definition of done.
