@@ -614,7 +614,7 @@ namespace StarForge.World
                 var d = Instantiate(debris, transform.position, transform.rotation);
                 WingPaint.Apply(d, unit.team);
                 var burst = d.GetComponent<DebrisBurst>();
-                if (burst != null) burst.Launch(transform.position + Vector3.up * unit.def.visualHeight * 0.25f);
+                if (burst != null) burst.Launch(transform.position + Vector3.up * unit.def.visualHeight * 0.25f, unit.id);
                 foreach (var r in renderers) if (r != null) r.enabled = false;
                 shown = false;
             }

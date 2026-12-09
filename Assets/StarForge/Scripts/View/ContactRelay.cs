@@ -13,6 +13,9 @@ namespace StarForge.View
         public float size = 1f;
         /// <summary>Slower than this into the ground (m/s) and it throws nothing up.</summary>
         public float minSpeed = 2.5f;
+        /// <summary>0 for the old landing; over 0 a heavy chunk's (DebrisBurst, backlog 20): a harder thud of dust,
+        /// clods and a dent in the ground, more for the heavier.</summary>
+        public float weight;
         float quietUntil;
 
         void OnCollisionEnter(Collision c)
@@ -22,7 +25,7 @@ namespace StarForge.View
             float speed = Mathf.Abs(Vector3.Dot(c.relativeVelocity, contact.normal));
             if (speed < minSpeed) return;
             quietUntil = Time.time + 0.3f;   // a bounce is one landing, not a dozen contacts
-            FXDirector.Current?.Landed(contact.point, speed, size);
+            FXDirector.Current?.Landed(contact.point, speed, size, weight);
         }
     }
 }

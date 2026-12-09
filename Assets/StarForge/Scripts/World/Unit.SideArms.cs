@@ -185,13 +185,17 @@ namespace StarForge.World
         }
 
         /// <summary>A frag has landed by him: away from it, whatever he was doing.</summary>
-        public void DiveFrom(Vector2 at)
+        public bool DiveFrom(Vector2 at, float clearTo = 0f)
         {
-            if (noMind || deserted || wounded || aiding != null || hurry || mode == SoldierMode.Panic || inGrounds) return;   // inside the kept twin house no burst reaches him
+            if (noMind || deserted || wounded || aiding != null || hurry || mode == SoldierMode.Panic || inGrounds) return false;   // inside the kept twin house no burst reaches him
             Vector2 away = pos - at;
             float len = away.magnitude;
+            // clearTo: how far from the danger's middle is clear (a frag's reach by default; a falling building's
+            // outer chunk for GameWorld.PlanRubble, which asks no dive of a man already past it).
+            float reach = clearTo > 0f ? clearTo : TacticalRules.FragReach + 1.5f;
+            if (clearTo > 0f && len >= reach) return false;
             away = len > 0.2f ? away / len : new Vector2(Mathf.Cos(id * 2.4f), Mathf.Sin(id * 2.4f));
-            Vector2 spot = world.NearestReachable(this, pos + away * (TacticalRules.FragReach + 1.5f - len));
+            Vector2 spot = world.NearestReachable(this, pos + away * (reach - len));
             throwing = Thrown.None;
             diving = true;
             coverAt = spot;
@@ -202,6 +206,7 @@ namespace StarForge.World
             StopLeaning();
             posture = Posture.Stand;
             MoveTo(spot);
+            return true;
         }
 
         void EndDive()

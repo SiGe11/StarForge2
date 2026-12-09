@@ -351,7 +351,8 @@ So far, for infantry (rules and numbers: `Assets/StarForge/Scripts/World/CLAUDE.
 - **Shots can miss.** A round goes where it goes: an aim error, then the first thing on its line. A far
   or low target is a small one, and cover works by stopping the round.
 - **Friendly fire is on, and everyone is careful with it.** A round strikes the first body on its line,
-  friend or foe; bursts, flame and a falling aircraft catch friends as well. So no gun fires while a
+  friend or foe; bursts, flame, a falling aircraft and the heavy chunks of a structure blown apart
+  catch friends as well (men who see a structure go dive clear). So no gun fires while a
   friend stands in the lane its round may take (as wide as its aim error at his range), shells,
   rockets and grenades wait for friends to clear the target, and a soldier held more than 2 s takes
   another target or, on an attack, walks up for a clear line. The AI's units follow the same rules as

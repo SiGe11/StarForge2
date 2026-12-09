@@ -112,6 +112,9 @@ namespace StarForge.View
         struct Drive { public float speed, puff, dust, barrel; }
 
         ParticleSystem fire, flames, smoke, sparks, glow, embers, debris, trail, droplets;
+        // Explosions' and heavy landings' chunks and clods (backlog 20): heavier pull, a dead bounce, spin that
+        // stops when they stop. The ~20 other users of `debris` (ore glass, footfalls, MG clods) keep theirs.
+        ParticleSystem heavyDebris;
         // Explosions: the simulated fireball-to-smoke flipbook played whole (fire plays
         // only its fireball stretch, for flamer puffs, jets and flare-ups).
         ParticleSystem blast;
@@ -119,6 +122,21 @@ namespace StarForge.View
 
         /// <summary>The one in the scene, for the physics that reports to it (ContactRelay).</summary>
         public static FXDirector Current { get; private set; }
+
+        /// <summary>A/B for backlog 19/20/16 (2026-12-09): the old building fire, light debris and unmarked misses.
+        /// `-sfoldfx` on the player; trials set and clear it.</summary>
+        public static bool LegacyFireDebris = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfoldfx") >= 0;
+
+        // Missed rounds' marks in the ground (backlog 16): a ring of their own, never the shells' 96 scorches
+        // (machine-gun fire would turn those over in seconds), rationed on real time and laid only near the focus.
+        struct Pock { public Vector3 pos; public float rot, size, born, shade; public int frame; }
+        const int MaxPocks = 192;
+        const float PockLife = 20f, PocksPerSecond = 30f, PockReach = 90f;
+        readonly Pock[] pocks = new Pock[MaxPocks];
+        int pockHead, pockCount;
+        float pockBank, pockAt;
+        /// <summary>Marks laid since the play started (trials read it).</summary>
+        public static int PocksLaid;
 
         // Where the ground is in a cell of fx_explosion.png (from the ground's pixel up,
         // as a share of the cell: Tools/blender/flipbooks/fx_explosion.json), and how much
@@ -253,7 +271,7 @@ namespace StarForge.View
             var elv = embers.limitVelocityOverLifetime;
             elv.enabled = true;
             elv.drag = 0.6f;
-            if (debrisMaterial != null) debris = MakeDebris();
+            if (debrisMaterial != null) { debris = MakeDebris(); heavyDebris = MakeDebris(true); }
 
             // Shell smoke trails, gun blast smoke and blast dust: puffs that start
             // large and swell less, with more drag, than the rising smoke above.
@@ -510,32 +528,49 @@ namespace StarForge.View
 
         /// <summary>Solid chunks thrown by explosions: lit mesh particles with 3D spin that
         /// bounce off the terrain collider and settle, the hottest trailing fire.</summary>
-        ParticleSystem MakeDebris()
+        ParticleSystem MakeDebris(bool heavy = false)
         {
-            var go = new GameObject("Debris");
+            var go = new GameObject(heavy ? "HeavyDebris" : "Debris");
             go.transform.SetParent(transform, false);
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
             main.playOnAwake = false;
             main.loop = true;
-            main.maxParticles = 700;
+            main.maxParticles = heavy ? 500 : 700;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startSpeed = 0f;
             main.startLifetime = 3f;
             main.startSize = 1f;
             main.startRotation3D = true;
-            main.gravityModifier = 1.6f;
+            main.gravityModifier = heavy ? 2.5f : 1.6f;
             var em = ps.emission;
             em.rateOverTime = 0f;
             var shape = ps.shape;
             shape.enabled = false;
-            var rot = ps.rotationOverLifetime;
-            rot.enabled = true;
-            rot.separateAxes = true;
-            rot.x = new ParticleSystem.MinMaxCurve(-9f, 9f);
-            rot.y = new ParticleSystem.MinMaxCurve(-9f, 9f);
-            rot.z = new ParticleSystem.MinMaxCurve(-9f, 9f);
+            if (heavy)
+            {
+                // Tumbling with its speed, still once it lies (a constant spin kept them turning on the
+                // ground: 58% of lying frames, the "confetti").
+                var rbs = ps.rotationBySpeed;
+                rbs.enabled = true;
+                rbs.separateAxes = true;
+                rbs.range = new Vector2(0f, 9f);
+                var up = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+                var down = AnimationCurve.Linear(0f, 0f, 1f, -1f);
+                rbs.x = new ParticleSystem.MinMaxCurve(8f, down, up);
+                rbs.y = new ParticleSystem.MinMaxCurve(8f, down, up);
+                rbs.z = new ParticleSystem.MinMaxCurve(8f, down, up);
+            }
+            else
+            {
+                var rot = ps.rotationOverLifetime;
+                rot.enabled = true;
+                rot.separateAxes = true;
+                rot.x = new ParticleSystem.MinMaxCurve(-9f, 9f);
+                rot.y = new ParticleSystem.MinMaxCurve(-9f, 9f);
+                rot.z = new ParticleSystem.MinMaxCurve(-9f, 9f);
+            }
             var sol = ps.sizeOverLifetime;
             sol.enabled = true;
             sol.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.82f, 1f), new Keyframe(1f, 0f)));
@@ -544,8 +579,8 @@ namespace StarForge.View
             col.type = ParticleSystemCollisionType.World;
             col.mode = ParticleSystemCollisionMode.Collision3D;
             col.quality = ParticleSystemCollisionQuality.Medium;
-            col.dampen = 0.45f;
-            col.bounce = 0.3f;
+            col.dampen = heavy ? 0.7f : 0.45f;
+            col.bounce = heavy ? 0.12f : 0.3f;
             col.lifetimeLoss = 0f;
             col.radiusScale = 0.6f;
             col.enableDynamicColliders = false;
@@ -698,7 +733,7 @@ namespace StarForge.View
                     // heaviest thing in the game that does not destroy a building, and
                     // it should look it.
                     if (e.scale > 1f) Explosion(e.pos, e.projectileKind == 1 ? e.scale * 1.2f : e.scale, false);
-                    else ImpactSparks(e.pos, e.team, e.projectileKind);
+                    else ImpactSparks(e.pos, e.team, e.projectileKind, e.dir);
                     break;
                 case GameEventKind.Death:
                     if (!Seen(e.pos) && !(e.unit != null && e.unit.everSeenByPlayer && e.unit.def.building)
@@ -1129,6 +1164,7 @@ namespace StarForge.View
                           Vector3.up * Random.Range(0.7f, 1.5f) + wind * 0.3f + Random.insideUnitSphere * 0.2f,
                           w, h, Random.Range(0.55f, 0.9f), Color.white);
             }
+            if (!LegacyFireDebris) { BuildingFireBody(u, dt, heat, rad, size, crest, at, roof, from, arc, toCam, wind); return; }
             // At its height the roof throws up rolling billows of flame, and something
             // inside gives way now and then in a burst of sparks.
             if (heat > 0.6f && Random.value < dt * 1.0f)
@@ -1169,6 +1205,96 @@ namespace StarForge.View
                      Random.Range(0.1f, 0.18f), Random.Range(1.2f, 2.4f), new Color(1f, 0.6f, 0.25f));
             if (Random.value < dt * heat * 3f)
                 Emit(glow, at + Vector3.up * (crest + 0.6f), Vector3.up * 0.4f, Random.Range(5f, 7.5f) * size, Random.Range(0.4f, 0.7f), new Color(0.95f, 0.42f, 0.12f));
+        }
+
+        /// <summary>Backlog 19 (2026-12-09): the fire's body over the tongues, within the smoke it had (~50 puffs a
+        /// building of the 900 shared). The column was emitted big at the roof, where the system's size-scaled drag
+        /// held it: a dark disc behind the flames. Its puffs are now laid along a column of heights leaning with the
+        /// wind (each lives a few seconds, so the column stands and churns), lit warm by the fire at its foot; the
+        /// roof throws flipbook fire billows while it burns hard; light leaks at the walls; the ground round it is lit.</summary>
+        void BuildingFireBody(Unit u, float dt, float heat, float rad, float size, float crest, Vector3 at, float[] roof,
+                              float from, float arc, Vector3 toCam, Vector3 wind)
+        {
+            // Rolling billows of flame off the roof, from the flipbook's fireball stretch (fire), steady while it
+            // burns hard and now and then early on.
+            // Fewer and smaller than first tried: at 0.32-0.5 x radius and 1.6 + 0.35 rad a second they sat on a
+            // Foundry's roof as round orange blobs (gallery 5i).
+            if (Random.value < dt * (0.3f + heat * heat * (1.1f + 0.25f * rad)))
+            {
+                var p = HouseFlameFoot(u, roof, from + Random.Range(-arc, arc) * 0.8f, true, toCam);
+                Emit(fire, p + Vector3.up * 1.0f + toCam * 1.2f, Vector3.up * Random.Range(1.4f, 2.4f) + wind * 0.4f,
+                     Random.Range(0.24f, 0.38f) * Mathf.Clamp(rad, 2f, 5f) * Mathf.Lerp(0.7f, 1f, heat), Random.Range(0.8f, 1.15f),
+                     new Color(1f, 0.82f, 0.62f), Random.Range(0f, 360f));
+            }
+            // Something inside gives way now and then in a burst of sparks.
+            if (Random.value < dt * heat * 1.3f)
+            {
+                var p = HouseFlameFoot(u, roof, from + Random.Range(-arc, arc), true, toCam) + Vector3.up * 0.3f;
+                for (int i = Random.Range(6, 12); i > 0; i--)
+                    Emit(sparks, p, new Vector3(Random.Range(-2.5f, 2.5f), Random.Range(3.5f, 8f), Random.Range(-2.5f, 2.5f)) + wind,
+                         Random.Range(0.16f, 0.24f), Random.Range(0.5f, 1f), new Color(1f, 0.72f, 0.32f));
+            }
+            // The column: puffs laid up a leaning line from 1.5 m over the crest (born on the roof, the soft fade
+            // hid them) to 9-17 m, wider and thinner the higher, drifting up and downwind from there. Bigger puffs,
+            // not more: at 3.6-5 m it read faint from the RTS camera, and 12 alight already use ~700 of the 900.
+            float colH = (9f + 1.6f * rad) * Mathf.Lerp(0.6f, 1f, heat);
+            if (Random.value < dt * heat * 7f)
+            {
+                float f = Mathf.Pow(Random.value, 0.85f);
+                float h = 1.5f + f * colH;
+                float shade = Mathf.Lerp(0.27f, 0.40f, f) + Random.Range(-0.03f, 0.03f);
+                var c = at + new Vector3(Random.Range(-rad, rad) * Mathf.Lerp(0.35f, 0.6f, f), crest + h, Random.Range(-rad, rad) * Mathf.Lerp(0.35f, 0.6f, f))
+                        + wind * (0.45f * h);
+                Emit(smoke, c, Vector3.up * Random.Range(0.8f, 1.6f) + wind * Random.Range(0.9f, 1.4f) + Random.insideUnitSphere * 0.3f,
+                     Random.Range(4.6f, 6.4f) * size * (0.8f + 0.5f * f), Random.Range(3.6f, 5.2f),
+                     new Color(shade, shade * 0.97f, shade * 0.93f, Mathf.Lerp(0.95f, 0.68f, f)), Random.Range(0f, 360f));
+            }
+            // A darker, heavier roll off the roof that the wind drags along before it lifts.
+            if (Random.value < dt * heat * heat * 2.5f)
+            {
+                float shade = Random.Range(0.22f, 0.28f);
+                Emit(smoke, at + new Vector3(Random.Range(-rad, rad) * 0.5f, crest + 1.6f, Random.Range(-rad, rad) * 0.5f),
+                     Vector3.up * Random.Range(1.0f, 1.8f) + wind * Random.Range(1.2f, 1.9f) + Random.insideUnitSphere * 0.3f,
+                     Random.Range(3.4f, 4.8f) * size, Random.Range(3.0f, 4.2f), new Color(shade, shade * 0.96f, shade * 0.92f, 0.8f), Random.Range(0f, 360f));
+            }
+            // The column's foot lit by the fire under it: small warm puffs just over the flames, short-lived.
+            if (Random.value < dt * heat * 5f)
+            {
+                var p = HouseFlameFoot(u, roof, from + Random.Range(-arc, arc), true, toCam);
+                float warm = Random.Range(0.85f, 1f);
+                Emit(smoke, p + Vector3.up * Random.Range(1.8f, 2.6f) + toCam * 1.2f, Vector3.up * Random.Range(1.2f, 2f) + wind * 0.6f,
+                     Random.Range(1.8f, 2.6f) * size, Random.Range(1.0f, 1.5f), new Color(0.62f * warm, 0.38f * warm, 0.2f * warm, 0.62f), Random.Range(0f, 360f));
+            }
+            if (Random.value < dt * heat * 9f)
+                Emit(embers, at + new Vector3(Random.Range(-rad, rad) * 0.6f, crest * Random.Range(0.5f, 1f) + 0.3f, Random.Range(-rad, rad) * 0.6f),
+                     Random.insideUnitSphere * 1.0f + Vector3.up * Random.Range(2.2f, 4.4f) + wind * 0.8f,
+                     Random.Range(0.1f, 0.18f), Random.Range(1.4f, 2.8f), new Color(1f, 0.6f, 0.25f));
+            if (Random.value < dt * heat * 3f)
+                Emit(glow, at + Vector3.up * (crest + 0.6f), Vector3.up * 0.4f, Random.Range(5f, 7.5f) * size, Random.Range(0.4f, 0.7f), new Color(0.95f, 0.42f, 0.12f));
+            // Light leaking out low on the walls where the fire is (doors, windows, a breach): flickering patches.
+            if (Random.value < dt * heat * 6f)
+            {
+                var p = HouseFlameFoot(u, roof, from + Random.Range(-arc, arc), false, toCam) + toCam * 0.6f;
+                Emit(glow, p, Vector3.zero, Random.Range(1.4f, 2.4f) * size, Random.Range(0.25f, 0.5f), new Color(1f, 0.46f, 0.14f) * Random.Range(0.7f, 1f));
+            }
+            housePools.Add((u, heat));
+        }
+
+        // The ground lit round each burning building this frame (drawn with the overlays: an additive pool).
+        readonly List<(Unit u, float heat)> housePools = new List<(Unit, float)>(8);
+
+        void DrawHousePools(float now)
+        {
+            for (int i = 0; i < housePools.Count; i++)
+            {
+                var (u, heat) = housePools[i];
+                if (u == null) continue;
+                float flicker = 0.75f + 0.17f * Mathf.PerlinNoise(now * 5f, u.id * 0.37f) + 0.08f * Mathf.PerlinNoise(now * 15f, u.id * 1.3f);
+                float size = (u.def.radius * 2f + 5f) * (0.92f + 0.08f * flicker);
+                rings.Add(Matrix4x4.TRS(u.Ground, Quaternion.identity, new Vector3(size, 4f, size)),
+                          new Color(1f, 0.42f, 0.13f) * (0.55f * heat * flicker * NightGain(0.6f)), new Vector4(7f, 0f, 0f, 0f));
+            }
+            housePools.Clear();
         }
 
         /// <summary>After its fire a building smoulders for a while: thin pale smoke off
@@ -1453,23 +1579,134 @@ namespace StarForge.View
             }
         }
 
-        void ImpactSparks(Vector3 at, int team, int kind)
+        void ImpactSparks(Vector3 at, int team, int kind, Vector3 dir = default)
         {
+            var p2 = new Vector2(at.x, at.z);
+            bool low = at.y - world.Map.HeightAt(p2) < 0.4f;
+            bool water = low && world.Map.WaterDepth(p2) > 0.15f;
+            // Soil throws few sparks (backlog 16): its own dust instead, below.
+            bool soil = low && !water && !LegacyFireDebris;
             Color c = kind == 3 ? new Color(1f, 0.7f, 0.3f) : Color.Lerp(new Color(1f, 0.75f, 0.4f), TeamColor(team), 0.35f);
-            for (int i = 0; i < 6; i++)
+            for (int i = soil ? 4 : 0; i < 6; i++)
                 Emit(sparks, at, Random.insideUnitSphere * 7f + Vector3.up * 2f, 0.18f, Random.Range(0.15f, 0.35f), c);
-            Emit(glow, at, Vector3.zero, 0.9f, 0.08f, c);
+            Emit(glow, at, Vector3.zero, soil ? 0.6f : 0.9f, 0.08f, c);
             // Rounds striking the water ring it; the ground, a puff of dust.
-            if (at.y - world.Map.HeightAt(new Vector2(at.x, at.z)) < 0.4f && world.Map.WaterDepth(new Vector2(at.x, at.z)) > 0.15f)
+            if (water)
             {
                 AddRipple(new Vector3(at.x, world.Map.waterLevel + 0.03f, at.z), 1.8f, 1.2f, 0);
                 for (int i = 0; i < 4; i++)
                     Emit(droplets, new Vector3(at.x, world.Map.waterLevel, at.z), Random.insideUnitSphere * 1.2f + Vector3.up * Random.Range(2f, 4f),
                          Random.Range(0.1f, 0.18f), Random.Range(0.4f, 0.6f), new Color(0.86f, 0.94f, 1f, 0.75f));
             }
-            else if (at.y - world.Map.HeightAt(new Vector2(at.x, at.z)) < 0.4f)
+            // A round in the ground: its own soil thrown up (trail, not the smoke 900 the fires need) and a mark.
+            else if (soil) GroundPuff(at, dir);
+            else if (low)
                 Emit(smoke, at + Vector3.up * 0.2f, Vector3.up * Random.Range(0.6f, 1.2f), Random.Range(0.6f, 0.9f), Random.Range(0.5f, 0.8f),
                      new Color(0.5f, 0.45f, 0.38f, 0.35f), Random.Range(0f, 360f));
+        }
+
+        /// <summary>A small-arms round into the ground (backlog 16): a spurt of that ground's dust, a low puff that
+        /// lingers, and a pock mark. Rationed with the marks on real time, so 8x costs what 1x does.</summary>
+        void GroundPuff(Vector3 at, Vector3 dir)
+        {
+            var g = GroundAt(at);
+            float gy = world.Map.HeightAt(new Vector2(at.x, at.z));
+            var foot = new Vector3(at.x, gy, at.z);
+            float thick = Mathf.Clamp(g.dustAmount + 0.35f, 0.5f, 1.3f);
+            Vector3 way = new Vector3(dir.x, 0f, dir.z);
+            Emit(trail, foot + Vector3.up * 0.15f, Vector3.up * Random.Range(2.4f, 3.4f) + way * 0.6f, Random.Range(0.4f, 0.6f), Random.Range(0.45f, 0.7f),
+                 new Color(g.dust.r, g.dust.g, g.dust.b, 0.5f * thick), Random.Range(0f, 360f));
+            Emit(trail, foot + Vector3.up * 0.1f, way * 0.8f + Vector3.up * 0.3f, Random.Range(0.7f, 1.0f), Random.Range(0.6f, 0.9f),
+                 new Color(g.dust.r, g.dust.g, g.dust.b, 0.28f * thick), Random.Range(0f, 360f));
+            LayPock(foot, g.clod);
+        }
+
+        // A round that missed everything ends its drawn line in the air (the simulation decides a shot only out to
+        // 1.25x the gun's range). Drawn on, it comes down somewhere: the line carried on under gravity to the ground,
+        // and its dust and mark shown there when it would arrive. View only; pooled, no new events.
+        struct PendingMiss { public Vector3 at, dir; public float due; }
+        const int MaxPendingMisses = 64;
+        const float RoundSpeed = 260f;   // GameWorld.Tracer's
+        readonly PendingMiss[] pendingMisses = new PendingMiss[MaxPendingMisses];
+        int pendingMissCount;
+        float missBank, missAt;
+        readonly Dictionary<Projectile, Vector3> missFrom = new Dictionary<Projectile, Vector3>();
+        readonly List<Projectile> missGone = new List<Projectile>();
+        /// <summary>Missed rounds carried on to the ground and shown there (trials read it).</summary>
+        public static int MissesCarried;
+
+        void NoteMiss(Projectile p)
+        {
+            // Projectiles are pooled: a reused one is a new shot when it comes from somewhere else.
+            if (missFrom.TryGetValue(p, out var from) && from == p.from) return;
+            missFrom[p] = p.from;
+            var map = world.Map;
+            Vector3 d = p.aim - p.from;
+            float dl = d.magnitude;
+            if (dl < 1f) return;
+            d /= dl;
+            // Already at the ground (a machine gun's: GameWorld raises its own dust there).
+            if (p.aim.y - map.HeightAt(new Vector2(p.aim.x, p.aim.z)) < 0.45f) return;
+            const float Step = 3f, Reach = 150f;
+            Vector3 prev = p.aim;
+            for (float s = Step; s <= Reach; s += Step)
+            {
+                float t = s / RoundSpeed;
+                var q = p.aim + d * s + Vector3.down * (4.9f * t * t);
+                if (q.x < 0f || q.z < 0f || q.x > world.MapSize || q.z > world.MapSize) return;
+                float gy = map.HeightAt(new Vector2(q.x, q.z));
+                if (q.y > gy) { prev = q; continue; }
+                // Between the last point above and this one.
+                float gp = map.HeightAt(new Vector2(prev.x, prev.z));
+                float k = Mathf.Clamp01((prev.y - gp) / Mathf.Max(1e-3f, (prev.y - gp) - (q.y - gy)));
+                var hit = Vector3.Lerp(prev, q, k);
+                if (pendingMissCount >= MaxPendingMisses) return;
+                pendingMisses[pendingMissCount++] = new PendingMiss
+                {
+                    at = new Vector3(hit.x, map.HeightAt(new Vector2(hit.x, hit.z)), hit.z), dir = d,
+                    due = Time.time + ((p.aim - p.pos).magnitude + s - Step * (1f - k)) / RoundSpeed
+                };
+                return;
+            }
+        }
+
+        /// <summary>Shows the carried-on misses whose time has come; forgets shots no longer flying.</summary>
+        void MissedRounds(float now)
+        {
+            for (int i = pendingMissCount - 1; i >= 0; i--)
+            {
+                if (pendingMisses[i].due > now) continue;
+                var m = pendingMisses[i];
+                pendingMisses[i] = pendingMisses[--pendingMissCount];
+                if (LegacyFireDebris || !Seen(m.at)) continue;
+                if (world.Map.WaterDepth(new Vector2(m.at.x, m.at.z)) > 0.15f) { AddRipple(new Vector3(m.at.x, world.Map.waterLevel + 0.03f, m.at.z), 1.3f, 0.9f, 0); continue; }
+                if (!Take(ref missBank, ref missAt, 45f)) continue;
+                MissesCarried++;
+                GroundPuff(m.at, m.dir);
+            }
+            if (missFrom.Count > 0)
+            {
+                missGone.Clear();
+                foreach (var kv in missFrom) if (!kv.Key.alive) missGone.Add(kv.Key);
+                foreach (var gone in missGone) missFrom.Remove(gone);
+            }
+        }
+
+        /// <summary>A missed round's mark: a small dark pit, 0.4-0.55 m so it is not sub-pixel at the RTS camera
+        /// (finer, it would flicker), faded over 20 s and with camera distance when drawn.</summary>
+        void LayPock(Vector3 foot, Color soil)
+        {
+            if (LegacyFireDebris) return;
+            if (rig != null && new Vector2(foot.x - rig.Focus.x, foot.z - rig.Focus.y).sqrMagnitude > PockReach * PockReach) return;
+            if (!Take(ref pockBank, ref pockAt, PocksPerSecond)) return;
+            pocks[pockHead] = new Pock
+            {
+                pos = foot, rot = Random.Range(0f, 6.283f), size = Random.Range(0.4f, 0.55f), born = Time.time,
+                frame = Random.Range(0, 4), shade = Mathf.Clamp01((soil.r + soil.g + soil.b) / 3f)
+            };
+            pockHead = (pockHead + 1) % MaxPocks;
+            pockCount = Mathf.Min(pockCount + 1, MaxPocks);
+            PocksLaid++;
         }
 
         void CrystalShatter(Vector3 at)
@@ -1690,7 +1927,11 @@ namespace StarForge.View
 
             // 5. Debris: small, dark, charred chunks thrown out on arcs, the hot ones
             // trailing fire, bouncing off the terrain and settling.
-            if (debris != null)
+            // Backlog 20: on the heavy system (a stronger pull, dead bounces, spin only while moving), the
+            // larger pieces thrown lower and slower than the splinters.
+            bool heavyBits = !LegacyFireDebris && heavyDebris != null;
+            var chunks = heavyBits ? heavyDebris : debris;
+            if (chunks != null)
             {
                 int n = structure ? (secondary ? 8 : 30) : Mathf.RoundToInt(8f * scale);
                 float sz = root * (structure ? 1.3f : 1f);
@@ -1698,12 +1939,14 @@ namespace StarForge.View
                 {
                     Vector3 v = Random.insideUnitSphere * 8f * scale;
                     v.y = Mathf.Abs(v.y) * 1.3f + Random.Range(4f, 10f) * root;
+                    float bit = Random.Range(0.05f, 0.17f);
+                    if (heavyBits) v *= Mathf.Lerp(1.2f, 0.75f, Mathf.InverseLerp(0.05f, 0.17f, bit));
                     float g = Random.Range(0.3f, 0.65f);
-                    debris.Emit(new ParticleSystem.EmitParams
+                    chunks.Emit(new ParticleSystem.EmitParams
                     {
                         position = at + Random.insideUnitSphere * 0.6f * scale + Vector3.up * 0.4f,
                         velocity = v,
-                        startSize = Random.Range(0.05f, 0.17f) * sz,
+                        startSize = bit * sz,
                         startLifetime = Random.Range(2.5f, 4.5f),
                         startColor = new Color(g, g * 0.97f, g * 0.95f),
                         rotation3D = new Vector3(Random.Range(0f, 360f), Random.Range(0f, 360f), Random.Range(0f, 360f)),
@@ -1724,14 +1967,14 @@ namespace StarForge.View
                 Vector3 ground = new Vector3(at.x, gy, at.z);
                 // 6. A ground burst throws a fountain of earth: dark clods on arcs
                 // and a brown spray column that slows and hangs.
-                if (debris != null)
+                if (chunks != null)
                     for (int i = 0; i < Mathf.RoundToInt(12 * scale); i++)
                     {
                         Vector3 v = Random.insideUnitSphere * 4f * root;
-                        v.y = Random.Range(6f, 13f) * root;
+                        v.y = Random.Range(6f, 13f) * root * (heavyBits ? 1.1f : 1f);
                         // Tinted by the debris material's grey, so these read as soil.
                         float g = Random.Range(0.6f, 0.95f);
-                        debris.Emit(new ParticleSystem.EmitParams
+                        chunks.Emit(new ParticleSystem.EmitParams
                         {
                             position = ground + Random.insideUnitSphere * 0.5f * scale + Vector3.up * 0.2f,
                             velocity = v,
@@ -2143,7 +2386,7 @@ namespace StarForge.View
         /// <summary>Hard landings reported so far (FxLook checks the relays are wired).</summary>
         public static int landings;
 
-        public void Landed(Vector3 at, float speed, float size)
+        public void Landed(Vector3 at, float speed, float size, float weight = 0f)
         {
             landings++;
             if (world == null || !world.running || !Seen(at)) return;
@@ -2155,6 +2398,7 @@ namespace StarForge.View
                 Splash(at, Mathf.Lerp(0.4f, 1.2f, k) * Mathf.Sqrt(size), Vector3.zero);
                 return;
             }
+            if (weight > 0f && !LegacyFireDebris) { HeavyLanding(at, k, size, weight); return; }
             int puffs = 2 + Mathf.RoundToInt(4f * k * Mathf.Sqrt(size));
             for (int i = 0; i < puffs; i++)
             {
@@ -2180,6 +2424,65 @@ namespace StarForge.View
                     }, 1);
                 }
         }
+
+        /// <summary>A structure's chunk coming down hard (backlog 20): the ground's own dust thrown out low and
+        /// wide from under it, clods of that ground, a dent where it struck, and for the heaviest a jolt.</summary>
+        void HeavyLanding(Vector3 at, float k, float size, float weight)
+        {
+            var g = GroundAt(at);
+            float gy = world.Map.HeightAt(new Vector2(at.x, at.z));
+            var foot = new Vector3(at.x, gy, at.z);
+            float w = Mathf.Clamp01(weight);
+            float thick = Mathf.Clamp(g.dustAmount + 0.4f, 0.6f, 1.4f);
+            int puffs = 3 + Mathf.RoundToInt(5f * k * Mathf.Sqrt(size) * w);
+            for (int i = 0; i < puffs; i++)
+            {
+                float a = (i + Random.value * 0.6f) / puffs * Mathf.PI * 2f;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                // Out low along the ground (a slab drives the air out from under it), not up.
+                Emit(trail, foot + dir * size * 0.45f + Vector3.up * 0.2f,
+                     dir * Random.Range(2.2f, 4.2f) * (0.5f + k) + Vector3.up * Random.Range(0.2f, 0.6f),
+                     Random.Range(1.0f, 1.7f) * (0.6f + 0.7f * size), Random.Range(1.1f, 1.9f),
+                     new Color(g.dust.r, g.dust.g, g.dust.b, (0.34f + 0.22f * k) * thick), Random.Range(0f, 360f));
+            }
+            Emit(trail, foot + Vector3.up * 0.4f, Vector3.up * Random.Range(1.2f, 2f) * (0.4f + k),
+                 Random.Range(1.4f, 2f) * (0.6f + 0.5f * size), Random.Range(1.4f, 2.2f),
+                 new Color(g.dust.r, g.dust.g, g.dust.b, 0.3f * thick), Random.Range(0f, 360f));
+            if (heavyDebris != null)
+                for (int i = 0; i < Mathf.RoundToInt((3f + 7f * k) * Mathf.Min(size, 1.5f) * g.clods); i++)
+                {
+                    Vector3 v = Random.insideUnitSphere * 2.6f;
+                    v.y = Random.Range(2f, 4.5f) * (0.5f + k);
+                    var c = g.clod * Random.Range(0.8f, 1.15f);
+                    heavyDebris.Emit(new ParticleSystem.EmitParams
+                    {
+                        position = foot + Vector3.up * 0.15f, velocity = v,
+                        startSize = Random.Range(0.05f, 0.11f), startLifetime = Random.Range(1.2f, 2f),
+                        startColor = new Color(c.r, c.g, c.b, 1f), rotation3D = Random.insideUnitSphere * 180f, applyShapeToPosition = false
+                    }, 1);
+                }
+            if (k > 0.35f && size > 0.4f)
+                LayDent(foot, Mathf.Clamp(size * 0.8f, 0.5f, 1.6f), g.clod);
+            if (w > 0.7f && k > 0.6f && rig != null && rig.cam != null)
+                rig.Shake(Mathf.Clamp01(1.2f - Vector3.Distance(rig.cam.transform.position, at) / 120f) * 0.05f * w);
+        }
+
+        /// <summary>A heavy chunk's dent: the pock mark's ring, larger; not rationed with the misses (a building
+        /// throws a dozen at most), and never past the focus's reach.</summary>
+        void LayDent(Vector3 foot, float size, Color soil)
+        {
+            if (rig != null && new Vector2(foot.x - rig.Focus.x, foot.z - rig.Focus.y).sqrMagnitude > PockReach * PockReach) return;
+            pocks[pockHead] = new Pock
+            {
+                pos = foot, rot = Random.Range(0f, 6.283f), size = size, born = Time.time,
+                frame = Random.Range(0, 4), shade = Mathf.Clamp01((soil.r + soil.g + soil.b) / 3f)
+            };
+            pockHead = (pockHead + 1) % MaxPocks;
+            pockCount = Mathf.Min(pockCount + 1, MaxPocks);
+            DentsLaid++;
+        }
+        /// <summary>Dents heavy chunks have left since the play started (trials read it).</summary>
+        public static int DentsLaid;
 
         void MaulerEffects(float dt, Vector3 camFocus, Vector3 wind)
         {
@@ -2794,6 +3097,25 @@ namespace StarForge.View
                 scorches.Add(Matrix4x4.TRS(s.pos, Quaternion.identity, new Vector3(s.size * 2f, 3f, s.size * 2f)),
                              new Color(0.035f, 0.03f, 0.026f, a), new Vector4(1f, 0f, s.rot, 0f), rect);
             }
+            // Missed rounds' pocks (backlog 16): the scorch sheet small and in the soil's dark, fading over their
+            // life and out with the camera's distance (past ~110 m one is a pixel or less and would only flicker).
+            if (pockCount > 0 && !LegacyFireDebris)
+            {
+                float camDist = rig != null ? rig.distance : 40f;
+                float far = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(70f, 110f, camDist));
+                for (int k = 0; k < pockCount && far > 0f; k++)
+                {
+                    ref var pk = ref pocks[(pockHead - 1 - k + MaxPocks) % MaxPocks];
+                    float age = now - pk.born;
+                    if (age > PockLife || age < 0f) continue;
+                    if (!Seen(pk.pos) && !world.Explored(me, new Vector2(pk.pos.x, pk.pos.z))) continue;
+                    float a = 0.62f * far * (1f - Mathf.SmoothStep(0f, 1f, age / PockLife));
+                    float d = Mathf.Lerp(0.05f, 0.12f, pk.shade);
+                    var rect = new Vector4((pk.frame % 2) * 0.5f, (pk.frame / 2) * 0.5f, 0.5f, 0.5f);
+                    scorches.Add(Matrix4x4.TRS(pk.pos, Quaternion.identity, new Vector3(pk.size * 2f, 1.5f, pk.size * 2f)),
+                                 new Color(d, d * 0.9f, d * 0.78f, a), new Vector4(1f, 0f, pk.rot, 0f), rect);
+                }
+            }
             scorches.Draw(cube, scorchMaterial);
 
             // Newest first: the stencil lets TrackDeep marks through to a pixel, and those must be
@@ -2922,6 +3244,7 @@ namespace StarForge.View
                           DeserterColor * 1.3f, new Vector4(4f, 0f, 0f, 0f));
             }
             DrawMechOverlays(now);
+            DrawHousePools(now);
             rings.Draw(cube, ringMaterial);
 
             // Health bars: damaged, selected or hovered, and only what the player can see.
@@ -2953,9 +3276,11 @@ namespace StarForge.View
             }
             DrawMarkers(me);   // FXDirector.Tactical: far zoom
 
+            MissedRounds(now);
             foreach (var p in world.projectiles)
             {
                 if (!Seen(p.pos)) continue;
+                if (p.cosmetic && !p.strikes && p.kind == 0 && !LegacyFireDebris) NoteMiss(p);
                 Vector3 seg = p.pos - p.prevPos;
                 float len = seg.magnitude;
                 if (len < 0.01f) continue;

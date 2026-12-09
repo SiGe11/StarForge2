@@ -36,12 +36,15 @@ namespace StarForge.View
         public float Heat => Mathf.Clamp01(1f - age / (settleTime * 0.6f));
 
         static readonly int BurnId = Shader.PropertyToID("_Burn");
-        static PhysicsMaterial rubble;
+        static PhysicsMaterial rubble, heavyRubble;
 
-        public void Launch(Vector3 origin)
+        /// <param name="unitId">The structure's id: its heaviest chunks are thrown to where the world has them land
+        /// (GameWorld.Rubble, backlog 50); -1 for none.</param>
+        public void Launch(Vector3 origin, int unitId = -1)
         {
             bodies = GetComponentsInChildren<Rigidbody>();
             renderers = GetComponentsInChildren<Renderer>();
+            heavy = !FXDirector.LegacyFireDebris;
             // Broken masonry and plate: grips the ground, barely bounces.
             // Unity's null check, not ??=: the static outlives a play session (no domain
             // reload) while the native material it points at may not.
@@ -51,25 +54,138 @@ namespace StarForge.View
                     staticFriction = 0.8f, dynamicFriction = 0.6f, bounciness = 0.12f,
                     frictionCombine = PhysicsMaterialCombine.Average, bounceCombine = PhysicsMaterialCombine.Minimum
                 };
+            if (heavyRubble == null)
+                heavyRubble = new PhysicsMaterial("Heavy rubble")
+                {
+                    staticFriction = 0.95f, dynamicFriction = 0.75f, bounciness = 0.04f,
+                    frictionCombine = PhysicsMaterialCombine.Average, bounceCombine = PhysicsMaterialCombine.Minimum
+                };
             settleAt = settleTime;
+            // Weight (backlog 20): the median chunk is the yardstick; a slab heavier than it leaves slower and
+            // turns slower, a splinter a little faster. Mass alone changes nothing in PhysX (all fall alike),
+            // so the weight shows in the throw, the spin, a stronger pull down and a dead landing.
+            float median = 1f;
+            if (heavy && bodies.Length > 0)
+            {
+                var masses = new float[bodies.Length];
+                for (int i = 0; i < bodies.Length; i++) masses[i] = bodies[i].mass;
+                System.Array.Sort(masses);
+                median = Mathf.Max(1f, masses[masses.Length / 2]);
+            }
             foreach (var rb in bodies)
             {
                 var col = rb.GetComponent<Collider>();
-                if (col != null) col.sharedMaterial = rubble;
+                if (col != null) col.sharedMaterial = heavy ? heavyRubble : rubble;
                 var relay = rb.gameObject.AddComponent<ContactRelay>();
                 var b = col != null ? col.bounds : new Bounds(rb.worldCenterOfMass, Vector3.one);
                 relay.size = Mathf.Max(b.extents.x, b.extents.z);
-                relay.minSpeed = 3f;
+                relay.minSpeed = heavy ? 2.5f : 3f;
+                float k = 1f;
+                if (heavy)
+                {
+                    k = Mathf.Clamp(Mathf.Pow(median / rb.mass, 0.18f), 0.55f, 1.2f);
+                    relay.weight = Mathf.Clamp01(rb.mass / (median * 4f)) * 0.6f + 0.4f;
+                    rb.linearDamping = 0.02f;   // the prefab's 0.2 held them up like cardboard
+                    rb.angularDamping = Mathf.Lerp(0.6f, 1.4f, 1f - k / 1.2f);
+                }
 
                 // Up and out from low in the building, the upper chunks furthest: the
-                // velocity it would give a unit mass, so a slab and a splinter fly alike.
+                // velocity it would give a unit mass, so a slab and a splinter fly alike
+                // (but for the weight's k above).
                 Vector3 away = rb.worldCenterOfMass - origin;
                 away.y = 0f;
                 if (away.sqrMagnitude < 1e-4f) away = new Vector3(Random.Range(-1f, 1f), 0f, Random.Range(-1f, 1f));
-                rb.linearVelocity = away.normalized * outward * Random.Range(0.5f, 1.2f) + Vector3.up * upward * Random.Range(0.4f, 1.1f);
-                rb.angularVelocity = Random.insideUnitSphere * spin;
+                // Under the stronger pull a throw needs sqrt(Gravity) more speed to carry as far; the heavy are
+                // given less than that, so they go up less and come down sooner.
+                float boost = heavy ? Mathf.Sqrt(Gravity) * 0.9f : 1f;
+                rb.linearVelocity = (away.normalized * outward * Random.Range(0.5f, 1.2f) + Vector3.up * upward * Random.Range(0.4f, 1.1f)) * (k * boost);
+                rb.angularVelocity = Random.insideUnitSphere * spin * (heavy ? k * k * 0.8f : 1f);
             }
+            if (heavy && unitId >= 0) AimAtRubble(unitId);
             Active.Add(this);
+        }
+
+        static readonly List<StarForge.World.GameWorld.RubbleFall> falls = new List<StarForge.World.GameWorld.RubbleFall>(8);
+        Rigidbody[] aimBodies;
+        Vector3[] aimAt;
+        float[] aimDue, aimDist, aimLate, aimVy;
+
+        /// <summary>The heaviest chunks go where the world lands its rubble (GameWorld.PlanRubble, heaviest first):
+        /// a ballistic throw under the stronger pull, timed to the world's due time. What hurts is the world's;
+        /// this makes the drawn chunk come down on it.</summary>
+        void AimAtRubble(int unitId)
+        {
+            var w = StarForge.World.GameWorld.Instance;
+            if (w == null || bodies.Length == 0) return;
+            falls.Clear();
+            foreach (var f in w.Rubble) if (f.unitId == unitId && !f.landed) falls.Add(f);
+            if (falls.Count == 0) return;
+            var order = (Rigidbody[])bodies.Clone();
+            System.Array.Sort(order, (a, b) => b.mass.CompareTo(a.mass));
+            int n = Mathf.Min(falls.Count, order.Length);
+            aimBodies = new Rigidbody[n]; aimAt = new Vector3[n];
+            aimDue = new float[n]; aimDist = new float[n]; aimLate = new float[n]; aimVy = new float[n];
+            float g = -Physics.gravity.y * Gravity;
+            // The world steps at most 0.1 s a frame while physics runs the whole scaled frame (above ~6x at 60 fps
+            // the world lags): a world interval is that much longer in physics time.
+            float dtScaled = Mathf.Max(1e-4f, Time.deltaTime);
+            float toPhysics = dtScaled / Mathf.Min(dtScaled, 0.1f);
+            for (int i = 0; i < n; i++)
+            {
+                var rb = order[i];
+                var f = falls[i];
+                float t = Mathf.Max(0.35f, (f.due - w.time) * toPhysics);
+                Vector3 to = f.at + Vector3.up * 0.4f;
+                Vector3 v = (to - rb.worldCenterOfMass) / t;
+                v.y += 0.5f * g * t;
+                rb.linearVelocity = v;
+                aimBodies[i] = rb; aimAt[i] = f.at; aimDue[i] = f.due; aimDist[i] = -1f;
+            }
+        }
+
+        /// <summary>Chunks thrown at the world's rubble points (the trial reads these).</summary>
+        public int Aimed => aimBodies?.Length ?? 0;
+        /// <summary>Per aimed chunk: how far from its point it first came down (m) and how late against the world's
+        /// time (s), or "-" if it has not landed.</summary>
+        public string AimReport()
+        {
+            if (aimBodies == null) return "none";
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < aimBodies.Length; i++)
+                sb.Append(aimDist[i] < 0f ? "- " : $"{aimDist[i]:0.0}m/{aimLate[i]:+0.00;-0.00}s ");
+            return sb.ToString();
+        }
+
+        void TrackAimed()
+        {
+            var w = StarForge.World.GameWorld.Instance;
+            for (int i = 0; i < aimBodies.Length; i++)
+            {
+                var rb = aimBodies[i];
+                if (rb == null || aimDist[i] >= 0f) continue;
+                float vy = rb.linearVelocity.y;
+                if (aimVy[i] < -1f && vy > -0.2f)
+                {
+                    var p = rb.worldCenterOfMass;
+                    aimDist[i] = new Vector2(p.x - aimAt[i].x, p.z - aimAt[i].z).magnitude;
+                    aimLate[i] = w != null ? w.time - aimDue[i] : 0f;
+                }
+                aimVy[i] = vy;
+            }
+        }
+
+        /// <summary>The stronger pull on a thrown chunk (backlog 20): falling at 1 g a building's pieces hung in
+        /// the air like confetti from the RTS camera.</summary>
+        const float Gravity = 1.9f;
+        bool heavy;
+
+        void FixedUpdate()
+        {
+            if (!heavy || frozen || bodies == null) return;
+            if (aimBodies != null) TrackAimed();
+            var extra = Physics.gravity * (Gravity - 1f);
+            foreach (var rb in bodies)
+                if (rb != null && !rb.isKinematic) rb.AddForce(extra, ForceMode.Acceleration);
         }
 
         /// <summary>A blast nearby shoves the chunks still loose, the lighter ones further.</summary>

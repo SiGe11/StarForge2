@@ -138,6 +138,7 @@ namespace StarForge.Game
             HoldFogLegacy = false;   // the A/B holds go with the request they were set for
             HoldGuildLegacy = false;
             HoldGuildMechLegacy = false;
+            HoldRubbleLegacy = false;
             HoldGuildProbe = false;
             HoldUnpinned = false;
         }
@@ -207,6 +208,9 @@ namespace StarForge.Game
         public static bool HoldGuildLegacy;
         /// <summary>Held for one run (`GuildTrials.MacroMechOld`): the guild's first answer to their Mech (`LegacyGuildMech`).</summary>
         public static bool HoldGuildMechLegacy;
+        /// <summary>Held for one run (`FireDebrisTrials.EvalOldRubble`): falling building chunks hurt no one (`LegacyRubble`, backlog 50;
+        /// the player's arm is `-sfoldrubble`).</summary>
+        public static bool HoldRubbleLegacy;
         /// <summary>Held for one run (`GuildTrials.MacroProbe`, debug only): each AI worker lost near their Mech is
         /// written to its game's line with what its guild knew (`GameWorld.GuildMechProbe`).</summary>
         public static bool HoldGuildProbe;
@@ -341,6 +345,7 @@ namespace StarForge.Game
             Commander.LegacyReconFire = HoldFogLegacy;
             World.GameWorld.LegacyGuild = HoldGuildLegacy;   // Diggers answer to the guild; held off only for its A/B
             World.GameWorld.LegacyGuildMech = HoldGuildMechLegacy;   // its answer to their Mech; held on only for its A/B (GuildTrials.MacroMechOld)
+            World.GameWorld.LegacyRubble = HoldRubbleLegacy || World.GameWorld.OldRubbleFlag;   // falling building chunks hurt (backlog 50); held on only for its A/B
             EvalOverrides.Clear();   // the league's sides and doctrine variants: set only for a league game, below
             MatchSettings.skipMenu = true;
             MatchSettings.spectate = false;
@@ -730,6 +735,7 @@ namespace StarForge.Game
                       (probeLines.Count > 0 ? $"guild probe ({probeLines.Count}): {string.Join(" | ", probeLines)}; " : "") +
                       $"APM {ai.BudgetBySite()}; " +
                       $"ore: {OreLine()}; " +
+                      $"rubble{(World.GameWorld.LegacyRubble ? " (off: LegacyRubble)" : "")}: chunks {world.RubbleLanded}, hits {world.RubbleHits} (own side {world.RubbleOwnHits}), kills {world.RubbleKills}, hp {world.RubbleDamageDealt:F0}, dives {world.RubbleDives}; " +
                       $"guild{(World.GameWorld.LegacyGuild ? " (off: LegacyGuild)" : "")}: both sides' plans claimed {world.GuildClaims}, raised {world.GuildRaised}, struck for room {world.GuildStruck}, given up {world.GuildGaveUp}, workers cleared {world.GuildCleared}, seams changed {world.GuildMoved}, plans left AI {PlansLeft(1)} opponent {PlansLeft(0)}, AI stale plans struck {ai.Dbg.plansStruck}; " +
                       $"wounds: struck down {world.Wounded} of {world.Wounded + world.KilledOutright} soldiers' killing blows, mended {world.MendedBack}, bled out {world.BledOut}, finished {world.FinishedWounded}, " +
                       $"comrades' drags {world.DragsDone} of {world.AidsBegun}, celebrants tended {world.CelebrantTends} (enemy {world.CelebrantTendsEnemy}) brought in {world.CelebrantDragsDone} fell {world.CelebrantsFell}, hospitals standing {world.Hospitals.Count}; " +
@@ -971,7 +977,8 @@ namespace StarForge.Game
         /// <summary>The A/B holds a run played under, for its header and start line.</summary>
         static string HoldNames(bool fog, bool guild) =>
             (fog ? ", fog fire, bracing and recon fire OFF (HoldFogLegacy)" : "") + (guild ? ", Diggers under orders (HoldGuildLegacy)" : "") +
-            (HoldGuildMechLegacy ? ", the guild's first answer to their Mech (HoldGuildMechLegacy)" : "") + (HoldGuildProbe ? ", guild probe on" : "");
+            (HoldGuildMechLegacy ? ", the guild's first answer to their Mech (HoldGuildMechLegacy)" : "") + (HoldGuildProbe ? ", guild probe on" : "") +
+            (HoldRubbleLegacy ? ", falling chunks hurt no one (HoldRubbleLegacy)" : "");
 
         static void Report()
         {
@@ -980,6 +987,7 @@ namespace StarForge.Game
             HoldFogLegacy = false;
             HoldGuildLegacy = false;
             HoldGuildMechLegacy = false;
+            HoldRubbleLegacy = false;
             HoldGuildProbe = false;
             HoldUnpinned = false;
             active = false;

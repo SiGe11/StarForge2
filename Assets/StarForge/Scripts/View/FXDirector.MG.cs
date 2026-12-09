@@ -117,6 +117,7 @@ namespace StarForge.View
                 return;
             }
             var g = GroundAt(at);
+            LayPock(at, g.clod);   // backlog 16: the round leaves its mark (off under LegacyFireDebris)
             float thick = Mathf.Clamp(g.dustAmount + 0.35f, 0.5f, 1.3f);
             Vector3 way = new Vector3(e.dir.x, 0f, e.dir.z);
             // A spurt thrown up (a little along the round's way) and a low puff that lingers.

@@ -435,6 +435,7 @@ namespace StarForge.World
             BeginOre(seed);
             BeginWounds(seed);
             BeginGuild();
+            BeginRubble();
             RebuildGrid();
             Sight.Refresh(this, true);
             UpdateVisibility();
@@ -633,7 +634,7 @@ namespace StarForge.World
                 foreach (var e in UnitsNear(u.pos, 8f).ToArray())
                     if (e != u && e.team < 2 && !e.def.building && !e.def.flying) Damage(e, 140f * (1f - Saturate((e.pos - u.pos).magnitude / 8f)), u.pos, null, true);
             }
-            else if (d.building) Blast(u.Ground, d.radius * 1.4f, 0f, 0f, 0.7f);
+            else if (d.building) { Blast(u.Ground, d.radius * 1.4f, 0f, 0f, 0.7f); PlanRubble(u); }   // its heavy chunks land and hurt (GameWorld.Rubble)
             else if (d.type == UnitType.Mauler || (d.heavyArmour && !d.organic)) Blast(u.Ground, 3.2f, 2.8f, 0.4f, 0.35f);
             // An aircraft falls on its way and strikes where it comes down (GameWorld.Air: BeginCrash, LandCrash;
             // its wreck falls the same: View/UnitWreck); a creature and a rifleman do not blow up.
@@ -744,6 +745,7 @@ namespace StarForge.World
 
             UpdateProjectiles(dt);
             TickCrashes(dt);
+            TickRubble();
             TickCoverLooks(dt);
             TickSquads();
             TickSmoke();

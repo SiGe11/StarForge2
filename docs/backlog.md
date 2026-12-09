@@ -54,11 +54,11 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 13 | Mech and opponent weigh enemy Mech-Hunters | AI | open (check first) | Opus 5.5 · xhigh · no |
 | 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.5 · high · no |
 | 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.5 · high · no |
-| 16 | Missed rounds mark the ground | Look | open (check first) | Sonnet 5.5 · medium · no |
+| 16 | Missed rounds mark the ground | Look | in progress (Fire and debris round, 2026-12-09) | Sonnet 5.5 · medium · no |
 | 17 | Better air dogfights | Combat | open | Opus 5.5 · high · reviewer xhigh |
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
-| 19 | Burning buildings look better | Look | open | Opus 5.5 · high · no |
-| 20 | Explosion debris falls with weight | Look | open | Sonnet 5.5 · high · no |
+| 19 | Burning buildings look better | Look | in progress (Fire and debris round, 2026-12-09) | Opus 5.5 · high · no |
+| 20 | Explosion debris falls with weight | Look | in progress (Fire and debris round, 2026-12-09) | Sonnet 5.5 · high · no |
 | 21 | Field hospital does not block paths | World | open | Opus 5.5 · high · no |
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.5 · high · no |
 | 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh (after a Fable max layout design) · no |
@@ -88,6 +88,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
+| 50 | Blown-up building chunks fall heavy and hurt | World / Look | in progress (Fire and debris round, 2026-12-09) | Opus 5.5 · high · reviewer xhigh |
 | 51 | A doctrine for each wing | Rules / AI | open (card answered 2026-12-09; design card next) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | open (card answered 2026-12-09) | Opus 5.5 · xhigh · reviewer xhigh |
 
@@ -508,6 +509,18 @@ job of another session). Check `python3 Tools/queue.py selftest` (240 checks, ~3
 checks: priority order, refusal for a peer, no preemption, the lock hook still refusing direct
 `editor.sh`.
 Model: Opus 5.5 high (`Tools/queue.py`, `.claude/hooks/editor_lock.py`; a bug here stalls every session, so reviewer at default effort and a selftest run). Do not run beside a session that holds an Editor window or has jobs running.
+
+### 50. Blown-up building chunks fall heavy and hurt
+From the author (2026-12-09, during the fire and debris round): "blowed up building parts should
+fall as heavy objects, making damage etc." (his card: in that round). A world rule, not the view's:
+when a structure is destroyed `GameWorld` plans where its heaviest chunks come down (own stream
+from the match seed and the unit id) and hurts ground units where they land; the view throws the
+drawn chunks to those points. Soldiers whose side sees it go down dive clear on a roll (both sides,
+fog-fair). No structure, aircraft, Mech or field hospital is hurt; damage is the world's alone, so it
+lands the same whether the player sees the death or not. A/B switch (`LegacyRubble`, `-sfoldrubble`);
+checked by a trial (hp lost per ring from the wall, a neighbouring structure untouched, how near the
+drawn chunks land to the world's points) and Quicks per arm.
+Model: Opus 5.5 high (World rule; reviewer xhigh).
 
 ## Audits and research
 
