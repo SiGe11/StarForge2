@@ -26,8 +26,8 @@ namespace StarForge.EditorTools
         public static string RunReport() => Report<GuildTrial>();
 
         /// <summary>Loads under a seen tower (play mode, ~1 min at 1x, the opponent AI suspended). A: a full Digger set Idle
-        /// 20 m from the main Foundry, which a seen Sentinel covers: under the shipped rule it stalls beside it for good
-        /// ("never"; held for the user's call, World/CLAUDE.md, the guild). B: a full Digger in a seen Sentinel's reach when
+        /// 20 m from the main Foundry, which a seen Sentinel covers: walked beside it, it brings the load in (target: within
+        /// about 10 s; it stood there for good before). B: a full Digger in a seen Sentinel's reach when
         /// every Foundry of its side falls: it walks out of the reach (target: within about 6 s; "never" under
         /// LegacyGuildMech). 0 errors.</summary>
         public static string Loads() => Stage<GuildLoadsTrial>("Loads");
@@ -144,7 +144,7 @@ namespace StarForge.EditorTools
                         yield return null;
                     }
                     sb.AppendLine($"covered core: Sentinel {(gun.pos - home.pos).magnitude:0} m from the main Foundry, seen {world.Sees(0, gun)}, covers it {covered}; " +
-                                  $"a full Digger {(dig.pos - home.pos).magnitude:0} m off brought its load in after {Secs(inAt)} (shipped rule: never, held for the user's call), " +
+                                  $"a full Digger {(dig.pos - home.pos).magnitude:0} m off brought its load in after {Secs(inAt)} (target within about 10 s), " +
                                   $"walks set {flips}, Return {returned}, ore +{world.factions[0].ore - ore0}");
                     Remove(gun);
                     yield return Wait(2f);   // its spot seen empty (the Trooper stands by), so the guild drops it

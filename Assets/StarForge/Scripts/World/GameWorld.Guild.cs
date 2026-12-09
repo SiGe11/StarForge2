@@ -734,10 +734,12 @@ namespace StarForge.World
                 case Order.Idle:
                 {
                     var home = NearestOwnFoundry(team, u.pos);
-                    // Held for the user (2026-12-09): with the main Foundry under a tower this refuses the way in that
-                    // FoundryClearOfMech allowed, so a full Digger walked beside it stands there for good (GuildTrials.Loads A).
-                    // Every way of taking those loads in tried cost Macro wins (x5: 15 of 30 against 16 of 20 without).
-                    if (u.carrying > 0 && home != null && !WayInDanger(team, u.pos, home.pos, true) && !WayNearsMech(team, u.pos, home.pos) &&
+                    // Beside the main Foundry a tower covers (FoundryClearOfMech walks a full load there: mined on at a loss)
+                    // the load goes in; the way-in test refused it, and the Digger stood there for good (GuildTrials.Loads A).
+                    // Only there: taking every load at a covered main Foundry in cost Macro wins (x5: 15 of 30 against 19 of 25).
+                    bool besideCore = !LegacyGuildMech && home != null && guildCoreCovered[team] && home == guildCore[team] &&
+                                      (u.pos - home.pos).sqrMagnitude < (home.def.radius + 6f) * (home.def.radius + 6f);
+                    if (u.carrying > 0 && home != null && (besideCore || !WayInDanger(team, u.pos, home.pos, true)) && !WayNearsMech(team, u.pos, home.pos) &&
                         (LegacyGuildMech || !MechDanger(team, home.pos, 0f, GuildMechLinger)))
                     {
                         u.order = Order.Return;
