@@ -33,5 +33,38 @@ namespace StarForge.AI
             Vector2 around = home + Norm(face - home) * 14f;
             return PlaceNear(UnitType.FieldHospital, around, 0f, 10f, out spot) || PlaceNear(UnitType.FieldHospital, home, 10f, 26f, out spot);
         }
+
+        // The Bearers' Wain (backlog 51c, design section 6): the companies cost the staff no actions but this one move
+        // every WainEvery s, keeping each Wain about WainBehind m behind the middle of its soldiers on the home side.
+        // Its own units only; paid from ActionBudget through Issue.
+        const float WainEvery = 10f, WainBehind = 25f, WainNear = 8f;
+        float wainNext;
+        public int wainOrders, wainUnpaid;   // trials (CreedTrials.Wain)
+        readonly System.Collections.Generic.List<Unit> wainsOut = new System.Collections.Generic.List<Unit>();
+
+        void KeepWainsBehind()
+        {
+            if (w.time < wainNext) return;
+            var wains = OwnOf(UnitType.Wain);
+            if (wains.Count == 0) { wainNext = w.time + WainEvery; return; }
+            Vector2 sum = Vector2.zero;
+            int n = 0;
+            foreach (var e in w.units)
+            {
+                if (e == null || e.dying || e.team != team || !e.Complete || e.deserted || e.wounded || e.aiding != null) continue;
+                if (System.Array.IndexOf(HospitalSoldiers, e.Type) < 0) continue;
+                sum += e.pos;
+                n++;
+            }
+            if (n == 0) { wainNext = w.time + WainEvery; return; }
+            Vector2 mid = sum / n, home = Perception.Home;
+            Vector2 to = mid + Norm(home - mid) * Mathf.Min(WainBehind, (home - mid).magnitude);
+            wainsOut.Clear();
+            foreach (var u in wains) if ((u.pos - to).sqrMagnitude > WainNear * WainNear) wainsOut.Add(u);
+            if (wainsOut.Count == 0) { wainNext = w.time + WainEvery; return; }
+            // Last in the tactics pass, the budget is often spent: unpaid, it asks again next pass, not in 10 s.
+            if (Issue(wainsOut, 0, to, null)) { wainOrders++; wainNext = w.time + WainEvery; }
+            else wainUnpaid++;
+        }
     }
 }

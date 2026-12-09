@@ -55,6 +55,9 @@ namespace StarForge.Sim
         /// FlaresMax alight a side; it shows what has a clear line to it within FlareLight, to both sides.</summary>
         public const float FlareReach = 40f, FlareLasts = 10f, FlareReload = 20f, FlareGap = 1.5f, FlareLight = 12f, FlareHeight = 10f;
         public const int FlareSalvo = 3, FlaresMax = 4;
+        /// <summary>The Bearers' Wain (backlog 51c): a field hospital's pallets on wheels, poorer than the tent (4, 25 s, half).</summary>
+        public const int WainLitters = 2;
+        public const float WainMendTime = 35f, WainMendHp = 1f / 3f;
         public const float FlashReach = 6.5f, FlashFuse = 0.5f, FlashStun = 2.5f, FlashMin = 9.5f, FlashMax = 18f;
         public const float RestockReach = 20f;
 

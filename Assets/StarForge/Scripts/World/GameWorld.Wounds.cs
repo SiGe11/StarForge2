@@ -191,13 +191,13 @@ namespace StarForge.World
 
         // ------------------------------------------------------------ the field hospital
         /// <summary>The side's nearest finished field hospital, or null.</summary>
-        public Unit HospitalFor(int team, Vector2 from)
+        public Unit HospitalFor(int team, Vector2 from, bool tentOnly = false)
         {
             Unit best = null;
             float bestD = float.MaxValue;
             foreach (var h in hospitals)
             {
-                if (!Unit.Live(h) || h.team != team || !h.Complete) continue;
+                if (!Unit.Live(h) || h.team != team || !h.Complete || (tentOnly && IsWain(h))) continue;   // the celebrants camp at a tent
                 float d = (h.pos - from).sqrMagnitude;
                 if (d < bestD) { bestD = d; best = h; }
             }
@@ -208,6 +208,7 @@ namespace StarForge.World
         /// its wing's start.</summary>
         public Vector2 HospitalDoor(Unit h)
         {
+            if (IsWain(h)) return WainDoor(h);   // it moves (GameWorld.Companies)
             if (hospitalDoors.TryGetValue(h, out var door)) return door;
             Vector2 p = OnHospital(h, DoorAt);
             door = NavMesh.SamplePosition(map.Ground(p), out var hit, 3f, FootAreas) ? new Vector2(hit.position.x, hit.position.z) : NearestReachable(h.pos, p);
@@ -236,6 +237,7 @@ namespace StarForge.World
         {
             var f = h.transform.forward;
             facing = Mathf.Atan2(f.x, f.z);
+            if (IsWain(h)) { WainPlace(h, i, out at); return; }
             // Waiting for a pallet: side by side on the ground before them.
             at = i >= 0 ? OnHospital(h, BedAt[i % BedAt.Length]) : OnHospital(h, new Vector2(-0.85f + (((-i) % 4) - 1.5f) * 0.9f, 3.1f));
         }
@@ -249,13 +251,13 @@ namespace StarForge.World
             int waiting = 0;
             if (bed < 0) foreach (var w in woundedNow) if (w != man && w.hospital == h && w.woundStage == WoundStage.Mending && w.bed < 0) waiting++;
             BedPlace(h, bed >= 0 ? bed : -(waiting + 1), out var at, out float facing);
-            man.LieAt(h, bed, at, facing, bed >= 0 ? BedTop : 0f);
+            man.LieAt(h, bed, at, facing, bed >= 0 ? BedLift(h) : 0f);
             man.fetchedBy = null;
         }
 
         int FreeBed(Unit h)
         {
-            for (int b = 0; b < Beds; b++)
+            for (int b = 0; b < BedsOf(h); b++)
             {
                 bool taken = false;
                 foreach (var w in woundedNow) if (w.hospital == h && w.bed == b && w.woundStage == WoundStage.Mending && Unit.Live(w)) { taken = true; break; }
@@ -272,21 +274,23 @@ namespace StarForge.World
             {
                 if (u == null || u.dying) continue;
                 if (u.wounded) woundedNow.Add(u);
-                else if (u.Spared) hospitals.Add(u);
+                else if (u.Spared || IsWain(u)) hospitals.Add(u);   // a Wain is a hospital on wheels (GameWorld.Companies)
             }
             if (hospitalDoors.Count > 0 && hospitalDoors.Count > hospitals.Count + 2) hospitalDoors.Clear();
             // The surgeons' work: a man on a cot for MendTime stands again; a free cot takes the next waiting.
             foreach (var w in woundedNow)
             {
-                if (w.woundStage != WoundStage.Mending || !Unit.Live(w.hospital)) continue;
+                if (w.woundStage != WoundStage.Mending) continue;
+                if (!Unit.Live(w.hospital)) { if (IsWain(w.hospital)) w.SetDownAt(w.pos); continue; }   // a Wain destroyed: set down where it stood
+                if (IsWain(w.hospital) && !RideWain(w)) continue;
                 if (w.bed < 0)
                 {
                     int b = FreeBed(w.hospital);
-                    if (b >= 0) { BedPlace(w.hospital, b, out var at, out float f); w.LieAt(w.hospital, b, at, f, BedTop); }
+                    if (b >= 0) { BedPlace(w.hospital, b, out var at, out float f); w.LieAt(w.hospital, b, at, f, BedLift(w.hospital)); }
                     continue;
                 }
                 if (time < w.woundStageUntil) continue;
-                w.Rise(MendHp);
+                w.Rise(MendHpOf(w.hospital));
                 MendedBack++;
                 Raise(new GameEvent { kind = GameEventKind.Mended, unit = w, type = w.Type, team = w.team, pos = w.Ground });
             }

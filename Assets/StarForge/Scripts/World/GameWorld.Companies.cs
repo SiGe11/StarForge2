@@ -218,5 +218,55 @@ namespace StarForge.World
             for (int i = 0; i < Flares.Count; i++) if (time < Flares[i].until && (Flares[i].at - p).sqrMagnitude < r * r) return true;
             return false;
         }
+
+        // ------------------------------------------------------------ the Bearers' Wain
+        /// <summary>A Wain is a field hospital on wheels for every wounds rule (HospitalFor, crawl, drag, AidHaulMax,
+        /// celebrants): WainLitters litters, WainMendTime, up at WainMendHp. Shot at like any wagon; the men on its litters
+        /// are never hurt (Unit.OnLitter) and are set down where it stood when it is destroyed (TickWounds).</summary>
+        static bool IsWain(Unit h) => h != null && h.def.type == UnitType.Wain;
+        int BedsOf(Unit h) => IsWain(h) ? TacticalRules.WainLitters : Beds;
+        public float MendTimeOf(Unit h) => IsWain(h) ? TacticalRules.WainMendTime : MendTime;
+        float MendHpOf(Unit h) => IsWain(h) ? TacticalRules.WainMendHp : MendHp;
+        float BedLift(Unit h) => IsWain(h) ? WainLitterTop : BedTop;
+
+        /// <summary>The two litters on the wagon's bed, in its own frame (+z forward), and their height.</summary>
+        static readonly Vector2[] WainLitter = { new Vector2(-0.42f, -0.55f), new Vector2(0.42f, -0.55f) };
+        const float WainLitterTop = 1.05f;
+        readonly System.Collections.Generic.Dictionary<Unit, (Vector2 from, Vector2 door)> wainDoors = new System.Collections.Generic.Dictionary<Unit, (Vector2, Vector2)>();
+
+        /// <summary>Behind it, on ground a man can reach; worked out again once it has moved a metre.</summary>
+        Vector2 WainDoor(Unit h)
+        {
+            if (wainDoors.TryGetValue(h, out var d) && (d.from - h.pos).sqrMagnitude < 1f) return d.door;
+            if (wainDoors.Count > 16) wainDoors.Clear();
+            var f = h.transform.forward;
+            Vector2 back = h.pos - new Vector2(f.x, f.z) * (h.def.radius + 1.2f);
+            Vector2 door = NearestReachable(h.pos, back);
+            wainDoors[h] = (h.pos, door);
+            return door;
+        }
+
+        void WainPlace(Unit h, int i, out Vector2 at)
+        {
+            // Waiting for a litter: on the ground beside it, one side then the other.
+            at = i >= 0 ? OnHospital(h, WainLitter[i % WainLitter.Length])
+                        : OnHospital(h, new Vector2(((-i) % 2 == 0 ? 1f : -1f) * (h.def.radius + 0.8f), -0.6f - ((-i - 1) / 2) * 0.9f));
+        }
+
+        /// <summary>Each tick for a man in a Wain's care: on a litter he rides with it; waiting beside it, he is set down
+        /// once it has gone off (6 m), bleeding again (his comrades or he may bring him to it anew). False: no longer its.</summary>
+        bool RideWain(Unit w)
+        {
+            var h = w.hospital;
+            if (w.bed >= 0)
+            {
+                BedPlace(h, w.bed, out var at, out float facing);
+                w.PlaceDragged(at, facing);
+                w.transform.position += Vector3.up * WainLitterTop;
+                return true;
+            }
+            if ((w.pos - h.pos).sqrMagnitude > 6f * 6f) { w.SetDownAt(w.pos); return false; }
+            return true;
+        }
     }
 }

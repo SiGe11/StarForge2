@@ -542,6 +542,22 @@ namespace StarForge.EditorTools
             return r == null ? "no trial running" : r.report;
         }
 
+        // ---- check 5: the Wain (backlog 51c; play, polled: wait CreedTrials.WainReport "failed" 900)
+        public static string Wain()
+        {
+            if (!EditorApplication.isPlaying) return "not playing";
+            var old = UnityEngine.Object.FindAnyObjectByType<WainLitterTrial>();
+            if (old != null) UnityEngine.Object.Destroy(old.gameObject);
+            new GameObject("WainTrial").AddComponent<WainLitterTrial>();
+            return "staging; call CreedTrials.WainReport";
+        }
+
+        public static string WainReport()
+        {
+            var r = UnityEngine.Object.FindAnyObjectByType<WainLitterTrial>();
+            return r == null ? "no trial running" : r.report;
+        }
+
         // ---- the setup page's line (check 10)
         static object F(object o, string name) =>
             o?.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(o);
@@ -1053,6 +1069,224 @@ namespace StarForge.EditorTools
             ReleaseStatics();
             sb.Insert(0, $"{failed} failed\n");
             report = sb.ToString();
+        }
+    }
+
+    /// <summary>Check 5 (design section 7): a rifle fight with and without a Wain behind side 0's line (of the men struck
+    /// down within its reach at least half stand again within 2 minutes, under a tenth without); the Wain destroyed (its
+    /// men set down wounded, none dies with it); no order reaches a man on a litter; the staff keeps its Wain behind its men.</summary>
+    public sealed class WainLitterTrial : TacticalTrial
+    {
+        static readonly System.Reflection.MethodInfo HandOverM =
+            typeof(GameWorld).GetMethod("HandOver", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+        static bool Standing(Unit u) => Unit.Live(u) && !u.wounded;
+
+        IEnumerator Start()
+        {
+            yield return TacticalMatch();
+            if (!Ready) { if (report == "staging") report = "no match running"; yield break; }
+            if (GameWorld.LegacyWounds) { report = "LegacyWounds is on: nothing to measure"; yield break; }
+            HoldStatics();
+            var errors = new RosterTrials.ErrorCount();
+            var rng = new System.Random(5153);
+            var sb = new StringBuilder();
+            int failed = 0;
+            void C(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+
+            // A: two fields, each fought without and then with a Wain 26 m behind side 0's line (8 against 6, so the
+            // side with the Wain mostly holds the field: the check is the litters, not the fight).
+            var fieldsAt = new List<(Vector2 at, Vector2 dir)>();
+            for (int k = 0; k < 120 && fieldsAt.Count < 4; k++)
+                if (FindField(rng, out var a, out var d) && (a - map.StartPos(0)).magnitude > 95f && (a - map.StartPos(1)).magnitude > 95f &&
+                    !fieldsAt.Exists(q => (q.at - a).magnitude < 60f)) fieldsAt.Add((a, d));
+            if (fieldsAt.Count == 0) { report = "no open field 95 m from both bases"; yield break; }
+            var struckN = new int[2];
+            int lostFights = 0;
+            var upN = new int[2];
+            string orderLine = null;
+            var lines = new StringBuilder();
+            // Without once; with on each further field until four men have been struck down near it.
+            var runs = new List<(int f, int mode)>();
+            for (int f = 0; f < fieldsAt.Count; f++) { runs.Add((f, 0)); runs.Add((f, 1)); }
+            foreach (var (f, mode) in runs)
+                {
+                    if (mode == 1 && struckN[1] >= 4) break;
+                    if (mode == 0 && f > 0) continue;
+                    report = $"running: field {f} {(mode == 0 ? "without" : "with")} a Wain";
+                    Vector2 at = fieldsAt[f].at, dir = fieldsAt[f].dir, side = new Vector2(-dir.y, dir.x);
+                    Vector2 wainAt = world.NearestReachable(at - dir * 16f, at - dir * 42f);
+                    Unit wain = mode == 1 ? Put(UnitType.Wain, 0, wainAt, true) : null;
+                    var men = new[] { new List<Unit>(), new List<Unit>() };
+                    for (int t = 0; t < 2; t++)
+                        for (int i = 0; i < (t == 0 ? 8 : 6); i++)
+                            men[t].Add(Put(UnitType.Trooper, t, at + (t == 0 ? -dir : dir) * (14f + (i / 4) * 2f) + side * ((i % 4) - 1.5f) * 2f, true));
+                    yield return null;
+                    yield return null;
+                    world.CmdMove(men[0], at + dir * 20f, true);
+                    world.CmdMove(men[1], at - dir * 20f, true);
+                    var struckAt = new Dictionary<Unit, float>();
+                    var upAt = new Dictionary<Unit, float>();
+                    float end = world.time + 260f, lastStruck = world.time, overAt = -1f;
+                    Unit ordered = null;
+                    Vector2 orderedTo = default;
+                    int litterMost = 0;
+                    while (world.time < end)
+                    {
+                        if (!ReferenceEquals(GameWorld.Instance, world)) { incomplete = "the world was replaced"; break; }
+                        if (ordered != null && orderLine == null)
+                            orderLine = $"an order to a man on a litter: {(ordered.bed >= 0 && ordered.hospital == wain && !(ordered.order == Order.Move && (ordered.orderPos - orderedTo).magnitude < 1.5f) ? "not taken" : $"TAKEN (bed {ordered.bed}, order {ordered.order})")}";
+                        int onLitter = 0;
+                        foreach (var u in men[0])
+                        {
+                            if (u == null) continue;
+                            if (Unit.Live(u) && u.wounded && !struckAt.ContainsKey(u) && (u.pos - wainAt).magnitude < GameWorld.AidHaulMax)
+                            { struckAt[u] = world.time; lastStruck = world.time; }
+                            if (struckAt.ContainsKey(u) && !upAt.ContainsKey(u) && Standing(u)) upAt[u] = world.time;
+                            if (wain != null && Unit.Live(u) && u.wounded && u.bed >= 0 && u.hospital == wain)
+                            {
+                                onLitter++;
+                                if (ordered == null && orderLine == null)
+                                {
+                                    ordered = u;
+                                    orderedTo = u.pos + dir * 10f;
+                                    world.CmdMove(new List<Unit> { u }, orderedTo, true);
+                                }
+                            }
+                        }
+                        litterMost = Mathf.Max(litterMost, onLitter);
+                        bool over = !men[0].Exists(Standing) || !men[1].Exists(Standing);
+                        if (over && overAt < 0f) overAt = world.time;
+                        if (struckAt.Count > 0 && world.time > lastStruck + 125f) break;   // each man struck has had his 2 minutes
+                        if (struckAt.Count == 0 && over && world.time > overAt + 15f) break;
+                        report = $"running: field {f} {(mode == 0 ? "without" : "with")}: struck {struckAt.Count}, up {upAt.Count}";
+                        yield return null;
+                    }
+                    int up = 0;
+                    foreach (var kv in struckAt) if (upAt.TryGetValue(kv.Key, out float ua) && ua - kv.Value <= 120f) up++;
+                    // Only a field its side holds: a fight lost takes the Wain with it (set down, as part B checks).
+                    bool held = men[0].Exists(Standing) && !men[1].Exists(Standing) && (mode == 0 || Unit.Live(wain));
+                    if (held) { struckN[mode] += struckAt.Count; upN[mode] += up; } else lostFights++;
+                    lines.Append($"f{f} {(mode == 0 ? "without" : "with")}: struck {struckAt.Count}, up within 2 min {up}, standing at the end {men[0].FindAll(Standing).Count} / {men[1].FindAll(Standing).Count}" +
+                                 (mode == 1 ? $", Wain {(Unit.Live(wain) ? "stood" : "destroyed")}, most on its litters {litterMost}" : "") + "; ");
+                    ClearSpawned();
+                    yield return null;
+                    yield return null;
+                }
+            float shareWith = struckN[1] > 0 ? (float)upN[1] / struckN[1] : 0f, shareWithout = struckN[0] > 0 ? (float)upN[0] / struckN[0] : 0f;
+            sb.AppendLine($"     fights with a Wain: {upN[1]} of {struckN[1]} struck down stood again within 2 minutes ({shareWith:P0}; reported, too few a run to judge)");
+            C(shareWithout < 0.1f, $"without: {upN[0]} of {struckN[0]} ({shareWithout:P0}, target under a tenth); fights lost by the Wain's side, not counted: {lostFights}");
+            if (orderLine != null) C(orderLine.EndsWith("not taken"), orderLine + " (in a fight)");
+            sb.AppendLine("     " + lines);
+
+            // A2, staged: four of six idle riflemen struck down 15-25 m from a Wain, no enemy near; their comrades bring them.
+            report = "running: three struck down by a Wain";
+            Vector2 sAt = world.NearestReachable(map.StartPos(0), fieldsAt[fieldsAt.Count - 1].at);
+            var ws = Put(UnitType.Wain, 0, sAt, true);
+            var crew = new List<Unit>();
+            Vector2 sDir = (fieldsAt[fieldsAt.Count - 1].dir).normalized, sSide = new Vector2(-sDir.y, sDir.x);
+            for (int i = 0; i < 8; i++) crew.Add(Put(UnitType.Trooper, 0, world.NearestReachable(ws.pos, ws.pos + sDir * (15f + 2f * (i % 4) + 4f * (i / 4)) + sSide * ((i % 4) - 1.5f) * 2.5f), true));
+            yield return null;
+            yield return null;
+            var down = crew.GetRange(0, 3);   // five left: a squad under three sends nobody (LookForHelpers)
+            foreach (var m in down) world.WoundForTrial(m);
+            float sFrom = world.time;
+            int sUp = 0;
+            var sUpAt = new List<float>();
+            string sOrder = null;
+            while (world.time < sFrom + 120f && sUp < down.Count)
+            {
+                sUp = down.FindAll(Standing).Count;
+                // The first man on a litter is ordered off it; a second later he must still lie there.
+                if (sOrder == null)
+                    foreach (var m in down)
+                        if (m.wounded && m.hospital == ws && m.bed >= 0)
+                        {
+                            Vector2 to = world.NearestReachable(m.pos, m.pos + sDir * 10f);
+                            world.CmdMove(new List<Unit> { m }, to, true);
+                            int bed = m.bed;
+                            yield return Wait(1f);
+                            sOrder = $"an order to a man on a litter: {(m.bed == bed && m.hospital == ws && !(m.order == Order.Move && (m.orderPos - to).magnitude < 1.5f) ? "not taken" : $"TAKEN (bed {m.bed}, order {m.order})")}";
+                            break;
+                        }
+                report = $"running: staged, {world.time - sFrom:0} s, up {sUp} of {down.Count}";
+                yield return null;
+            }
+            sUp = down.FindAll(Standing).Count;
+            C(sOrder != null && sOrder.EndsWith("not taken"), sOrder ?? "an order to a man on a litter: not tried (none on one)");
+            C(sUp * 2 >= down.Count, $"staged: {sUp} of {down.Count} struck down 15-27 m from the Wain stood again within 2 minutes (target at least half; {world.time - sFrom:0} s)");
+            ClearSpawned();
+            yield return null;
+            yield return null;
+
+            // B: the Wain destroyed with two men on its litters and one waiting beside it.
+            report = "running: the Wain destroyed";
+            Vector2 bAt = world.NearestReachable(map.StartPos(0), fieldsAt[0].at);
+            var wb = Put(UnitType.Wain, 0, bAt, true);
+            var lying = new List<Unit>();
+            for (int i = 0; i < 3; i++) lying.Add(Put(UnitType.Trooper, 0, wb.pos + new Vector2(3f + i, 2f), true));
+            yield return null;
+            yield return null;
+            foreach (var m in lying) { world.WoundForTrial(m); yield return null; HandOverM.Invoke(world, new object[] { m, wb }); yield return null; }
+            yield return Wait(1f);
+            int litters = lying.FindAll(m => m.bed >= 0 && m.hospital == wb).Count;
+            float lift = 0f;
+            foreach (var m in lying) if (m.bed >= 0) lift = Mathf.Max(lift, m.transform.position.y - map.Ground(m.pos).y);
+            C(litters == 2 && Unit.Live(wb), $"on its litters before: {litters} of 3 (2 litters; {lift:0.00} m up), the third waiting beside it");
+            var deadB = 0;
+            ListenWhileHeld(e => { if (e.kind == GameEventKind.Death && e.unit != null && lying.Contains(e.unit)) deadB++; });
+            Vector2 stood = wb.pos;
+            var onIt = lying.FindAll(m => m.bed >= 0);
+            world.Damage(wb, 1e6f, wb.pos + Vector2.one, null);
+            yield return Wait(0.5f);
+            int setDown = 0;
+            string downWhy = "";
+            foreach (var m in onIt) downWhy += $"; [live {Unit.Live(m)}, wounded {m.wounded}, hosp {(m.hospital == null ? "none" : m.hospital.Type.ToString())}, stage {m.woundStage}, {(m.pos - stood).magnitude:0.0} m, up {m.transform.position.y - map.Ground(m.pos).y:0.00}]";
+            foreach (var m in onIt)
+                if (Unit.Live(m) && m.wounded && m.hospital == null && m.woundStage != WoundStage.Mending &&
+                    (m.pos - stood).magnitude < 3f && m.transform.position.y - map.Ground(m.pos).y < 0.45f) setDown++;   // a lying man on a slope reads 0.3
+            yield return Wait(6f);
+            int litterDead = 0;
+            foreach (var m in onIt) if (!Unit.Live(m)) litterDead++;
+            C(!Unit.Live(wb) && setDown == onIt.Count && litterDead == 0,
+              $"the Wain destroyed (live {Unit.Live(wb)}): its {onIt.Count} men set down where it stood, still wounded: {setDown}; died with it {litterDead} (target 0; deaths of all three in 6 s: {deadB}){downWhy}");
+            ClearSpawned();
+            yield return null;
+
+            // C: the staff's order (design section 6): six riflemen of side 1 70 m out from its start, its Wain by home;
+            // the staff run alone for 32 s, then the Wain about 25 m behind the men's middle on the home side.
+            report = "running: the staff's Wain";
+            Vector2 home1 = map.StartPos(1), toward = (map.StartPos(0) - home1).normalized;
+            Vector2 grp = world.NearestReachable(home1, home1 + toward * 70f);
+            var squad = new List<Unit>();
+            for (int i = 0; i < 6; i++) squad.Add(Put(UnitType.Trooper, 1, grp + new Vector2(-toward.y, toward.x) * ((i - 2.5f) * 2f), true));
+            var w1 = Put(UnitType.Wain, 1, world.NearestReachable(home1, home1 + toward * 18f), true);
+            yield return null;
+            yield return null;
+            Vector2 w1From = w1.pos;
+            Commander.Suspended = false;
+            float tC = world.time + 32f;
+            while (world.time < tC && Unit.Live(w1)) yield return null;
+            Commander.Suspended = true;
+            Vector2 sum = Vector2.zero;
+            int nS = 0;
+            foreach (var e in world.units)
+                if (Unit.Live(e) && e.team == 1 && !e.wounded && !e.deserted && e.def.bodyRadius > 0f && e.Type != UnitType.Wain) { sum += e.pos; nS++; }
+            Vector2 mid = nS > 0 ? sum / nS : grp;
+            Vector2 want = mid + (home1 - mid).normalized * Mathf.Min(25f, (home1 - mid).magnitude);
+            float off = (w1.pos - want).magnitude;
+            var ai = UnityEngine.Object.FindAnyObjectByType<StarForge.Game.GameBootstrap>()?.AI;
+            object wn = ai == null ? null : $"{ai.wainOrders} orders, {ai.wainUnpaid} unpaid";
+            // The men walk on under their own staff: judge where the Wain is sent as well as where it stands.
+            float sentOff = w1.order == Order.Move ? (w1.orderPos - want).magnitude : float.MaxValue;
+            C(Unit.Live(w1) && ai != null && ai.wainOrders > 0 && (off < 15f || sentOff < 15f),
+              $"the staff's Wain: moved {(w1.pos - w1From).magnitude:0} m, {off:0} m from 25 m behind its {nS} men's middle (target under 15, or sent within 15: {(sentOff == float.MaxValue ? "not moving" : sentOff.ToString("0"))} m), {(w1.pos - home1).magnitude:0} m from home, the men {(mid - home1).magnitude:0} m" +
+              $" (its staff {(ai == null ? "none" : wn)}; the Wain's order {w1.order} to {(w1.orderPos - w1.pos).magnitude:0} m off)");
+            ClearSpawned();
+            C(errors.count == 0, $"errors {errors.count}{(errors.first != null ? ": " + errors.first : "")}");
+            errors.Dispose();
+            ReleaseStatics();
+            report = $"WainLitter: {failed} failed\n{sb}";
         }
     }
 }

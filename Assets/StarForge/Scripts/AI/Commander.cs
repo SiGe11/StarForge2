@@ -660,7 +660,7 @@ namespace StarForge.AI
             scoutT -= dt;
             if (scoutT <= 0f) { scoutT = Mathf.Max(0f, scoutT + 1.1f); RunScouts(); }
             tacticT -= dt;
-            if (tacticT <= 0f) { tacticT = Mathf.Max(0f, tacticT + 0.42f); RunTactics(); AskKnight(); }   // AskKnight: Commander.Petition, after its own orders
+            if (tacticT <= 0f) { tacticT = Mathf.Max(0f, tacticT + 0.42f); KeepWainsBehind(); RunTactics(); AskKnight(); }   // AskKnight: Commander.Petition, after its own orders; the Wain first (Commander.Wounds): last, the pass had spent the budget
             microT -= dt;
             if (microT <= 0f) { microT = Mathf.Max(0f, microT + (Unit.Live(focusTarget) ? 0.16f : 0.34f)); RunMicro(); }
 
@@ -2248,7 +2248,9 @@ namespace StarForge.AI
                 bool victimPending = false;
                 foreach (var e in w.units)
                 {
-                    if (e == null || e.dying || e.team == team || e.team == 2 || !e.def.harvester || e.def.Heavy || e.inGrounds) continue;   // the kept twin house
+                    // A Wain is prey as a Digger is (backlog 51c, design section 6: a raid target weighed as workers are).
+                    bool prey = e != null && ((e.def.harvester && !e.def.Heavy) || e.Type == UnitType.Wain);
+                    if (e == null || e.dying || e.team == team || e.team == 2 || !prey || e.inGrounds) continue;   // the kept twin house
                     if (!w.Sees(team, e)) continue;           // must actually see it
                     // ...and for its reaction time: until then it is neither taken nor read as "none in
                     // sight" (the raid was sent on to their base's middle for a pass or two, and back).

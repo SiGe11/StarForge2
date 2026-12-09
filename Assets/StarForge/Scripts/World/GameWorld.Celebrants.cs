@@ -100,7 +100,7 @@ namespace StarForge.World
         Vector2 HomeSpot(int team, int slot)
         {
             Vector2 start = map.StartPos(team);
-            var h = HospitalFor(team, start);
+            var h = HospitalFor(team, start, true);   // a tent, never a Wain (it moves)
             Vector2 p;
             if (h != null)
             {
@@ -208,7 +208,7 @@ namespace StarForge.World
             Unit cot = null;
             foreach (var w in woundedNow)
                 if (w.team == c.team && w.woundStage == WoundStage.Mending && w.bed == c.slot && w.hospital != null &&
-                    HospitalFor(c.team, map.StartPos(c.team)) == w.hospital) { cot = w; break; }
+                    HospitalFor(c.team, map.StartPos(c.team), true) == w.hospital) { cot = w; break; }
             if (cot != null)
             {
                 // At the head of his pallet, facing down it (the next pallet lies 0.87 m to either side).

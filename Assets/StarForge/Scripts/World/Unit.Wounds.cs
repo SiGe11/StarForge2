@@ -49,7 +49,10 @@ namespace StarForge.World
         /// <summary>Struck by its own side (GameWorld.CmdDismantle): the view lowers it, no debris or char.</summary>
         [System.NonSerialized] public bool dismantled;
         /// <summary>Nothing can hurt it at all: a Mech still coming down, a unit in the sanctuary's grounds.</summary>
-        public bool Immune => (mech != null && !mech.Landed) || inGrounds;
+        public bool Immune => (mech != null && !mech.Landed) || inGrounds || OnLitter;
+
+        /// <summary>On a Wain's litter: never hurt while it stands or goes down (set down the next tick, GameWorld.TickWounds).</summary>
+        bool OnLitter => wounded && woundStage == WoundStage.Mending && bed >= 0 && hospital != null && hospital.def.type == UnitType.Wain;
 
         /// <summary>Free to go for a wounded comrade: out of the fight for a while, not pinned or hurried, on no
         /// order that needs him where he is (an Attack, a "Fire at ground").</summary>
@@ -191,7 +194,7 @@ namespace StarForge.World
             hospital = h;
             bed = bedIndex;
             woundStage = WoundStage.Mending;
-            woundStageUntil = world.time + GameWorld.MendTime;
+            woundStageUntil = world.time + world.MendTimeOf(h);   // a Wain's litter is slower (GameWorld.Companies)
             posture = Posture.Prone;
             if (agent != null && agent.enabled) { if (agent.isOnNavMesh) agent.ResetPath(); agent.enabled = false; }
             PlaceDragged(at, facing);
