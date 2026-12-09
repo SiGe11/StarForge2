@@ -272,7 +272,8 @@ best: on the lines of your Foundries first, spreading over the seams, and on to 
 line is crowded or worked out. They keep off ore that a tower or Mech Bay you have seen covers,
 or that the enemy's Mech was seen by in the last half minute (out past your main base they give
 it a wider berth; near it they go to ore nearer home rather than the next seam along, and turn
-their loads away from a Foundry it stands by) -- except under a tower over your main Foundry,
+their loads away from a Foundry it stands by; any of them not at work keeps about 60 m from
+where it was last seen, and none walks a way that passes nearer it) -- except under a tower over your main Foundry,
 where they mine on at a loss rather than let the base starve. To build, peg out a
 site (the build cards open with a Digger, a Foundry or nothing selected): it is paid at once,
 drawn as a dashed ring, blocks nothing and cannot be shot, and the nearest free Digger comes and
