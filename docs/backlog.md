@@ -71,7 +71,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 30 | Tutorial as the first mission | Modes | open | Opus 5.5 · high · no |
 | 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open | Opus 5.5 · xhigh (scout sweep first, max design) · no |
-| 33 | Multiplayer (several modes) | Modes | open | Fable max, feasibility study only · no |
+| 33 | Multiplayer (several modes) | Modes | in progress (first audit, Multiplayer feasibility audit, 2026-12-09) | Fable max, feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Sonnet 5.5 · high · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.5 · medium · no |
@@ -381,12 +381,14 @@ Model: Scout sweep first, Fable/Opus max for the design, Opus 5.5 xhigh for the 
 act.** The campaign asks whether this delivers general alliances (three-sided and four-way fields)
 or fixed pairs only, and needs base positions as a generator input (campaign design, R10, R17 and
 decision 7). **Decided 2026-12-09 (card): general alliances**, teams as a per-side setting, so three-sided and four-way fields work as well as 2 v 2.
+For multiplayer's sake (33): what 32's author should keep in mind is in [docs/multiplayer-audit-1.md, "Advice for 32"](multiplayer-audit-1.md#133-advice-for-32); what that audit assumed about 32 (A1 to A16) is in its section 12.
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
 Online play: 1 v 1, 2 v 2 (32), co-op against the AI, a Mech mode. Needs a deterministic or
 server-authoritative simulation, lobbies, and the cheat off.
 Model: Fable max: a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
+First audit: [docs/multiplayer-audit-1.md](multiplayer-audit-1.md) (2026-12-09, before 32); redo after 32.
 
 ### 34. Research: a research house and research points
 From notes: "research house"; "researcher that makes research points, buy from those and money";

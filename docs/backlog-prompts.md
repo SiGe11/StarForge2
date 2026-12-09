@@ -461,15 +461,17 @@ Commit only your files (checkpoint skill; docs/backlog.md with only your hunks),
 End by sending the orchestrator/PM "DONE 32: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 32: <why>"); if none is running, give the author that line in your closing message.
 ```
 
-### 33. Multiplayer: feasibility note (parked)
-Fable max. **Parked until 32 is done**; a note only, no build.
+### 33. Multiplayer: second audit (after 32)
+Fable or Opus 5.5 · max. **Waits until 32 is built.** The first audit is done: `docs/multiplayer-audit-1.md` (2026-12-09, before 32). This session redoes it against the built 32; a note only, no build.
 ```text
-Backlog item 33 in /Users/sige/starforge, feasibility note only: Multiplayer. Read CLAUDE.md, docs/backlog.md (item 33 whole, its index row, "How to use", 33's lines in "Priorities, dependencies and merges") and the area notes for World, AI and Game.
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 33 Multiplayer feasibility note: Fable max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
-First step: set 33's index status to in progress (<this session's title>, <date>).
-Write no code. The audit's finding to test: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful. Use the scout agent to list what is not deterministic and what a server-authoritative model would have to send; check current Unity networking options against their licences and against Mono on macOS and Windows. Write one short note under docs/ (the models that could work, their cost in sessions, what would have to be rebuilt, lobbies, the cheat off, a recommendation) and ask the author on a card whether to keep it parked, drop it or plan it.
+Backlog item 33 in /Users/sige/starforge, SECOND AUDIT (after 32 is built): Multiplayer. Read CLAUDE.md, docs/backlog.md (items 33 and 32 whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges"), docs/multiplayer-audit-1.md whole (the first audit: this session starts from it), the design note the 32a session wrote, and the area notes for World, AI and Game.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 33 Multiplayer second audit: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+First step: confirm 32's index status reads done (if it does not, stop and report BLOCKED 33); set 33's index status to in progress (second audit, <this session's title>, <date>).
+Write no code. Work through the first audit's section 13. Re-check every file:line and count (13.1). Mark each assumption A1 to A16 held or not against the built 32 and say what that changes in the verdict and in the cost table. Answer what only a built 32 can answer (13.2): use the scout agent, a four-side benchmark report and the headless evaluation's trace; a run that needs the Editor or a player goes through queue.py, a heavy one waits for the orchestrator's GO. Read the package versions, the prices, the relay's free-traffic rule and the licences left unverified again.
+Write docs/multiplayer-audit-2.md: what changed since the first audit, the verdict, the cost in sessions redone, the recommendation, what is still unmeasured. Link it from item 33.
+Then ask the author on a card: plan it now (a design session and the spike next), keep it parked, or drop it.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); set the status to what his card says; no push.
-End by sending the orchestrator/PM "DONE 33 note: <shas>; check: note read against the code; open: <the author's card or none>" (or "BLOCKED 33: <why>"); if none is running, give the author that line in your closing message.
+End by sending the orchestrator/PM "DONE 33 second audit: <shas>; check: A1 to A16 marked against the code; open: <the author's card or none>" (or "BLOCKED 33: <why>"); if none is running, give the author that line in your closing message.
 ```
 
 ### 34. Research: design card (parked)
