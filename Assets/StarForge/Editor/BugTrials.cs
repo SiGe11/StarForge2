@@ -2979,6 +2979,11 @@ namespace StarForge.EditorTools
             int homeBefore = HomeMiners(), homeWhileThere = -1;
             int ore0 = world.factions[1].ore, trained = 0, samples = 0, inReach = 0, inReachMost = 0, trainedAfter = 0;
             int mined0 = world.factions[1].oreMined, idleSeconds = 0;
+            // Digger-seconds by what it was doing (where the guild's ore goes while their Mech hunts).
+            int secMine = 0, secToSeam = 0, secReturn = 0, secMove = 0, secIdleLoaded = 0, secIdleEmpty = 0, secOther = 0;
+            // Idle loaded seconds whose nearest Foundry lies in their Mech's reach of its last spot (the Idle case's
+            // MechDanger gate on the Foundry: unlike WayNearsMech it has no AtHome exemption).
+            int secHeldAtFoundry = 0;
             bool leave = Leave; float firstAfter = -1f;
             world.Event += OnEvent;
             float t0 = world.time, nextSample = 0f;
@@ -3082,6 +3087,27 @@ namespace StarForge.EditorTools
                     }
                     if (sample && Unit.Live(mech) && (u.pos - mech.pos).magnitude < reach) n++;
                     if (sample && u.order == Order.Idle) idleSeconds++;
+                    if (sample)
+                    {
+                        if (u.order == Order.Harvest)
+                        {
+                            bool atSeam = Unit.Live(u.harvestNode) && (u.pos - u.harvestNode.pos).magnitude < u.harvestNode.def.radius + 3f;
+                            if (atSeam) secMine++; else secToSeam++;
+                        }
+                        else if (u.order == Order.Return) secReturn++;
+                        else if (u.order == Order.Move) secMove++;
+                        else if (u.order == Order.Idle)
+                        {
+                            if (u.carrying > 0)
+                            {
+                                secIdleLoaded++;
+                                var f = world.NearestOwnFoundry(1, u.pos);
+                                if (f != null && world.MechDanger(1, f.pos, 0f, GameWorld.GuildMechLinger)) secHeldAtFoundry++;
+                            }
+                            else secIdleEmpty++;
+                        }
+                        else secOther++;
+                    }
                 }
                 if (sample) { inReach += n; inReachMost = Mathf.Max(inReachMost, n); }
                 if (aiC != null && aiC.Dbg.waves > waves0 + waveTexts.Count && waveTexts.Count < 6) waveTexts.Add($"{world.time - t0:0}s {aiC.Dbg.wave}");
@@ -3105,7 +3131,9 @@ namespace StarForge.EditorTools
                            (snapEnd != null ? $", their Mech {(snapEnd.eMech ? $"remembered, seen {snapEnd.eMechSeenAgo:0} s ago" : "not remembered")}" : "");
             ClearSpawned();
             Time.timeScale = 1f;
-            string economy = $"; idle Digger-seconds {idleSeconds}, ore mined {world.factions[1].oreMined - mined0}";
+            string economy = $"; idle Digger-seconds {idleSeconds}, ore mined {world.factions[1].oreMined - mined0}" +
+                             $"; Digger-seconds mining {secMine}, to a seam {secToSeam}, returning {secReturn}, moved off {secMove}, " +
+                             $"idle loaded {secIdleLoaded} (its Foundry in their Mech's reach {secHeldAtFoundry}), idle empty {secIdleEmpty}, other {secOther}";
             string orders = economy + (aiC != null ? $"; step 5b cleared {aiC.Dbg.diggersCleared - cleared0} and moved {aiC.Dbg.diggersMoved - moved0} Diggers, {aiC.Budget.denied - denied0} actions refused for the APM cap" +
                                                      $"; their Mech seen in the last 4 s at {seenSeconds} of {samples} samples, budget under 2 at {lowBudgetSeconds}" +
                                                      $"; waves started {aiC.Dbg.waves - waves0} (their Mech away {aiC.Dbg.mechWindows - away0}, hurt {aiC.Dbg.hurtWindows - hurt0}){(waveTexts.Count > 0 ? ": " + string.Join(" | ", waveTexts) : "")}" +
