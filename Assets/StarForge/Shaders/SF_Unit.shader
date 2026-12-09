@@ -246,6 +246,20 @@ Shader "StarForge/Unit"
                 half edge = saturate(curvature * _WearCurvature);
                 half wear = saturate((edge - 0.35 + (detailLum - 0.45) * 1.4) * 2.5) * wearAmount
                           * smoothstep(0.55, 0.85, i.color.r);
+                // Chipped paint (palette only): flakes gone to dull bare steel, most along the edges and in
+                // the plating's bright scratches, none in the cavities. Two octaves, the finer one 4 cm:
+                // smaller chips are sub-pixel at the RTS camera and would shimmer. Duller and less
+                // metallic than the polished edge wear: as mirror steel the flakes read as bullet holes.
+                half chips = 0.0;
+                if (_UsePalette > 0.5 && wearAmount > 0.0)
+                {
+                    half chipN = SFNoise3(i.positionOS * 9.0) * 0.6 + SFNoise3(i.positionOS * 23.0 + 3.1) * 0.4;
+                    chips = smoothstep(0.64, 0.71, chipN + edge * 0.35 + (detailLum - 0.45) * 0.5)
+                          * wearAmount * smoothstep(0.5, 0.8, i.color.r);
+                    albedo = lerp(albedo, _WearColor.rgb * (0.45 + detailLum * 0.3), chips);
+                    metallic = lerp(metallic, 0.45, chips);
+                    smooth = lerp(smooth, 0.42, chips);
+                }
                 albedo = lerp(albedo, _WearColor.rgb * (0.7 + detailLum * 0.6), wear);
                 metallic = lerp(metallic, 0.85, wear);
                 smooth = lerp(smooth, 0.55, wear);
@@ -261,7 +275,7 @@ Shader "StarForge/Unit"
                 smooth *= 1.0 - grime * 0.6;
 
                 half3 viewWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                half3 emission = emissionColor * lerp(1.0, _OreGlow, _OreGlowMask) + _FlashColor.rgb;
+                half3 emission = emissionColor * (1.0 - max(wear, chips)) * lerp(1.0, _OreGlow, _OreGlowMask) + _FlashColor.rgb;   // bare steel does not glow
 
                 if (_Crystal > 0.5)
                 {
