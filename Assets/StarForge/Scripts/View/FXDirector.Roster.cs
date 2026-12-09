@@ -249,16 +249,16 @@ namespace StarForge.View
             {
                 Vector3 foot = new Vector3(c.at.x, world.Map.HeightAt(c.at), c.at.y);
                 // A cloud hides its own middle from whoever threw it: it is drawn if any of it is in view.
-                if (!CloudInView(foot)) continue;
+                if (!CloudInView(foot, c.radius)) continue;
                 float age = world.time - c.born, left = c.until - world.time;
                 float grow = Mathf.Clamp01(age / 2f);
                 // It thins for its last few seconds, and the particles already up outlive it by theirs.
-                float rate = left < 4f ? 3f : age < 2f ? 34f : 15f;
+                float rate = (left < 4f ? 3f : age < 2f ? 34f : 15f) * (c.radius / StarForge.Sim.TacticalRules.SmokeRadius);   // a Douser's is wider
                 float want = rate * Mathf.Min(dt, 0.1f);
                 int n = (int)want + (Random.value < want - (int)want ? 1 : 0);
                 for (int i = 0; i < n; i++)
                 {
-                    Vector2 disk = Random.insideUnitCircle * (StarForge.Sim.TacticalRules.SmokeRadius * 0.85f * grow + 1f);
+                    Vector2 disk = Random.insideUnitCircle * (c.radius * 0.85f * grow + 1f);
                     Vector3 p = foot + new Vector3(disk.x, Random.Range(1f, 4.5f), disk.y);
                     Vector3 vel = Vector3.up * Random.Range(0.1f, 0.4f) + Random.insideUnitSphere * 0.25f;
                     float g = Random.Range(0.7f, 0.86f);
@@ -267,10 +267,10 @@ namespace StarForge.View
             }
         }
 
-        bool CloudInView(Vector3 foot)
+        bool CloudInView(Vector3 foot, float radius)
         {
             if (Seen(foot)) return true;
-            float r = StarForge.Sim.TacticalRules.SmokeRadius + 3f;
+            float r = radius + 3f;
             for (int i = 0; i < 8; i++)
             {
                 float a = i * Mathf.PI / 4f;

@@ -547,13 +547,13 @@ namespace StarForge.World
         public bool SmokeScreens(Vector2 from, Vector2 to, int team)
         {
             bool screened = false;
-            float inside = TacticalRules.SmokeRadius + 1f;
             for (int i = 0; i < SmokeClouds.Count; i++)
             {
                 var c = SmokeClouds[i];
                 if (time >= c.until) continue;
+                float inside = c.radius + 1f;
                 if ((c.at - from).sqrMagnitude < inside * inside) return false;
-                if (DistToSegment(c.at, from, to) >= TacticalRules.SmokeRadius) continue;
+                if (DistToSegment(c.at, from, to) >= c.radius) continue;
                 if (c.team == team) return false;
                 screened = true;
             }

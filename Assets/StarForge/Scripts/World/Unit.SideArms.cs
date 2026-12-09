@@ -105,7 +105,7 @@ namespace StarForge.World
             // Pinned, or caught in the open with nowhere to go: smoke between him and them.
             if (smokes > 0 && suppression > 0.3f && d > 8f && !squadWaits &&
                 (mode == SoldierMode.Pinned || (mode == SoldierMode.Free && noCoverLast && (TacticalRules.LegacySmoke || suppression >= TacticalRules.SmokeFreeSuppression))) &&
-                !world.SmokeNear(pos, TacticalRules.SmokeRadius * 1.5f))
+                !world.SmokeOver(pos, 1.5f) && !world.DouserScreens(this))   // a Douser by him screens instead (backlog 51c)
             {
                 Vector2 to = (threat.pos - pos) / d;
                 BeginThrow(Thrown.Smoke, pos + to * Mathf.Min(d * 0.4f, mode == SoldierMode.Pinned ? 3.5f : 8f));

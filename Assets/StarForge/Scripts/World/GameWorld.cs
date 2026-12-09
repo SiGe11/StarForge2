@@ -143,6 +143,8 @@ namespace StarForge.World
     public sealed class Projectile
     {
         public bool alive;
+        /// <summary>A Douser's smoke shell (backlog 51c): lands as a wider cloud that puts out fire. Pool: reset in Recycle.</summary>
+        public bool douse;
         public int kind;            // 0 tracer, 1 shell, 2 pulse, 3 bolt, 4 autocannon, 5 missile, 6 mortar
         public Vector3 pos, prevPos, vel;
         public Unit target, shooter;
@@ -1614,6 +1616,7 @@ namespace StarForge.World
             p.coverStopped = false;
             p.targetSheltered = false;
             p.landed = false;
+            p.douse = false;
             int last = projectiles.Count - 1;
             projectiles[index] = projectiles[last];
             projectiles.RemoveAt(last);
@@ -1754,7 +1757,7 @@ namespace StarForge.World
         {
             var able = new List<Unit>();
             foreach (var u in sel)
-                if (Unit.Live(u) && !u.def.building && u.TakesOrders && u.CanFireAtGround) able.Add(u);
+                if (Unit.Live(u) && !u.def.building && u.TakesOrders && u.CanFireAtGround && !Shells(u, at)) able.Add(u);   // a Douser shells it (GameWorld.Companies)
             CmdHold(able);
             foreach (var u in able) u.OrderFireAt(at);
         }

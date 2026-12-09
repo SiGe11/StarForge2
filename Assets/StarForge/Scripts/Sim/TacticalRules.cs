@@ -47,6 +47,10 @@ namespace StarForge.Sim
         public const float KnifeReach = 1.7f, KnifeDamage = 45f, KnifeCooldown = 1f;
         public const float FragReach = 6f, FragDamage = 110f, FragFuse = 1f, FragMin = 9f, FragMax = 24f;
         public const float SmokeRadius = 6f, SmokeLasts = 20f;
+        /// <summary>The Keepers' Douser (backlog 51c, design section 3): a shell lobbed from DouseReach lands as a cloud half
+        /// again a grenade's that puts out burning ground under it; one every DouseReload, F puts DouseSalvo DouseGap apart.</summary>
+        public const float DouseRadius = SmokeRadius * 1.5f, DouseReach = 26f, DouseReload = 20f, DouseGap = 2f, DouseLook = 1f;
+        public const int DouseSalvo = 3;
         public const float FlashReach = 6.5f, FlashFuse = 0.5f, FlashStun = 2.5f, FlashMin = 9.5f, FlashMax = 18f;
         public const float RestockReach = 20f;
 

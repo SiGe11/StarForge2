@@ -437,6 +437,44 @@ namespace StarForge.World
 
         readonly List<int> nearFire = new List<int>(64);
 
+        /// <summary>How far a plant's fire reaches: its crown standing, its trunk once down (FireNear, Douse, Ignite).</summary>
+        float FireReach(int i)
+        {
+            var k = KindOf(i);
+            return live[i].state == PlantState.Standing && k.HasCrown ? k.crownRadii.x * plants[i].scale : TrunkRadius(i) + 0.5f;
+        }
+
+        /// <summary>A Douser's cloud lands (backlog 51c): plants burning within it and grass alight under it go out at once,
+        /// the grass left burnt out (it never burns twice), a plant charred as it stands; nothing catches under the cloud
+        /// while it stands (GameWorld.DouseCovers). Returns how many went out.</summary>
+        public int Douse(GameWorld world, Vector2 c, float radius)
+        {
+            int n = 0;
+            if (fires > 0)
+                foreach (int i in Near(c, radius + 8f, nearFire))
+                {
+                    ref var s = ref live[i];
+                    if (!s.burning) continue;
+                    if ((Pos2(i) - c).magnitude - FireReach(i) > radius) continue;
+                    s.burning = false;
+                    s.fire = 0f;
+                    s.fuel = 0f;
+                    fires--;
+                    n++;
+                }
+            if (grassFuel != null)
+                for (int m = burningGrass.Count - 1; m >= 0; m--)
+                {
+                    int cell = burningGrass[m];
+                    if ((GrassMiddle(cell) - c).sqrMagnitude > radius * radius) continue;
+                    grassState[cell] = 2;
+                    GrassVersion++;
+                    burningGrass.RemoveAt(m);
+                    n++;
+                }
+            return n;
+        }
+
         /// <summary>A cell's fuel, 0 (bare: cannot burn) .. 255.</summary>
         public int GrassFuel(int cell) => grassFuel != null ? grassFuel[cell] : 0;
 
@@ -977,6 +1015,7 @@ namespace StarForge.World
             ref var s = ref live[i];
             if (s.state == PlantState.Gone || s.burning || s.charred > 0.85f) return;
             if (fires >= MaxBurning) return;
+            if (world.DouseCovers(Pos2(i), FireReach(i))) return;   // under a Douser's cloud nothing catches, crown in it (backlog 51c)
             // Damp ground: the plants along the water barely catch.
             if (generation > 0 && rng.F01() < s.wet * 0.97f) return;
             if (blaze < 0) blaze = NewBlaze(vigour);
@@ -1173,6 +1212,7 @@ namespace StarForge.World
             if (grassFuel == null || cell < 0 || cell >= grassFuel.Length) return false;
             if (grassState[cell] != 0 || grassFuel[cell] < 25) return false;
             if (burningGrass.Count >= MaxGrassFires) return false;
+            if (world.DouseCovers(GrassMiddle(cell))) return false;
             if (blazeCells[blaze] >= blazeCapCells[blaze]) return false;
             // Thin, damp grass may simply not take.
             if (rng.F01() > grassFuel[cell] / 255f) return false;

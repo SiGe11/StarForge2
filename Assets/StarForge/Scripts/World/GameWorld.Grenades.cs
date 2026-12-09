@@ -18,6 +18,10 @@ namespace StarForge.World
         public float born, until;
         /// <summary>The side that laid it (-1: nobody's, a trial's): no one fires blind through his own side's screen.</summary>
         public int team = -1;
+        /// <summary>A grenade's or a tank's is SmokeRadius; a Douser's shell DouseRadius (backlog 51c).</summary>
+        public float radius = TacticalRules.SmokeRadius;
+        /// <summary>A Douser's: burning ground under it went out and does not catch while it stands.</summary>
+        public bool douse;
     }
 
     public sealed partial class GameWorld
@@ -53,9 +57,12 @@ namespace StarForge.World
         public static float ThrowFlight(float dist) => Mathf.Clamp(dist / TossSpeed, 0.5f, 1.6f);
 
         /// <summary>It leaves his hand: a little off where he meant, flying for a time worked out to land there.</summary>
-        public void Throw(Unit s, Thrown what, Vector2 at)
+        public void Throw(Unit s, Thrown what, Vector2 at) => Throw(s, what, at, false);
+
+        /// <summary><paramref name="shell"/>: a Douser's smoke shell (GameWorld.Companies), counted apart from thrown smoke.</summary>
+        Projectile Throw(Unit s, Thrown what, Vector2 at, bool shell)
         {
-            if (Truce || s.inGrounds || SanctBlocks(s.pos, at)) return;   // the Quenching's truce; the kept twin house
+            if (Truce || s.inGrounds || SanctBlocks(s.pos, at)) return null;   // the Quenching's truce; the kept twin house
             float meant = (at - s.pos).magnitude;
             Gauss(out float ex, out float ey);
             Vector2 err = new Vector2(ex, ey) * (meant * ThrowError);
@@ -63,7 +70,7 @@ namespace StarForge.World
             Vector2 land = OffWhatStands(ClampToMap(at + err));
             // Thrown wide over the kept twin house (only the aim was tested), it is not thrown: dropped short at the
             // wall it could land by the thrower and his friends, whom FriendsClear judged at the aim.
-            if (Sanct != null && Sanct.Crosses(s.pos, land)) return;
+            if (Sanct != null && Sanct.Crosses(s.pos, land)) return null;
             Vector2 flat = land - s.pos;
             float len = flat.magnitude;
             Vector3 fwd = len > 1e-3f ? new Vector3(flat.x / len, 0f, flat.y / len) : Vector3.forward;
@@ -88,6 +95,7 @@ namespace StarForge.World
             p.purge = false;
             p.friendly = true;
             p.landed = false;
+            p.douse = shell;
             p.aim = aim;
             p.flight = t;
             p.age = 0f;
@@ -95,8 +103,10 @@ namespace StarForge.World
             Vector3 d = aim - hand;
             p.vel = new Vector3(d.x / t, d.y / t + 0.5f * ThrowGravity * t, d.z / t);
             projectiles.Add(p);
-            ThrownCount[(int)what]++;
+            if (shell) DouseShells++;
+            else ThrownCount[(int)what]++;
             Raise(new GameEvent { kind = GameEventKind.Fire, unit = s, type = s.Type, team = s.team, pos = hand, dir = p.vel.normalized, projectileKind = kind });
+            return p;
         }
 
         /// <summary>It does not lie on top of a rock, an ore outcrop or a wall: it rolls off, to the side it came down on.</summary>
@@ -158,7 +168,7 @@ namespace StarForge.World
             Vector2 c = new Vector2(p.pos.x, p.pos.z);
             if (p.kind == ProjSmoke)
             {
-                StartSmoke(c, p.team);
+                StartSmoke(c, p.team, p.douse);
                 Raise(new GameEvent { kind = GameEventKind.Impact, team = p.team, pos = p.pos, scale = 0.3f, projectileKind = ProjSmoke });
                 return;
             }
@@ -235,11 +245,13 @@ namespace StarForge.World
         }
 
         // ------------------------------------------------------------ smoke
-        public void StartSmoke(Vector2 at, int team = -1)
+        public void StartSmoke(Vector2 at, int team = -1, bool douse = false)
         {
             if (SmokeClouds.Count >= MostSmoke) SmokeClouds.RemoveAt(0);
-            SmokeClouds.Add(new SmokeCloud { at = at, born = time, until = time + TacticalRules.SmokeLasts, team = team });
-            Sight.AddSmoke(at, TacticalRules.SmokeRadius);
+            float r = douse ? TacticalRules.DouseRadius : TacticalRules.SmokeRadius;
+            SmokeClouds.Add(new SmokeCloud { at = at, born = time, until = time + TacticalRules.SmokeLasts, team = team, radius = r, douse = douse });
+            Sight.AddSmoke(at, r);
+            if (douse && Plants != null) DousedFires += Plants.Douse(this, at, r);
             // What the units round it see of the ground has just changed: they look again.
             foreach (var o in units)
                 if (o != null && (o.pos - at).sqrMagnitude < 70f * 70f) o.viewAt = -99f;
@@ -250,6 +262,17 @@ namespace StarForge.World
             // The leaf cells forget a cloud at their next refresh, within 2 s.
             for (int i = SmokeClouds.Count - 1; i >= 0; i--)
                 if (time >= SmokeClouds[i].until) SmokeClouds.RemoveAt(i);
+        }
+
+        /// <summary>A cloud within <paramref name="mul"/> of its own radius of this point (a grenade's 6 m, a Douser's 9 m).</summary>
+        public bool SmokeOver(Vector2 at, float mul)
+        {
+            foreach (var s in SmokeClouds)
+            {
+                float reach = s.radius * mul;
+                if ((s.at - at).sqrMagnitude < reach * reach) return true;
+            }
+            return false;
         }
 
         public bool SmokeNear(Vector2 at, float reach)

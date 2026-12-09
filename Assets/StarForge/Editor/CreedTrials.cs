@@ -22,6 +22,7 @@
 //   Line (play, at the menu, after LoreTrials.MemoryAside; check 10; puts the saved wing choice back): the setup's doctrine line for each wing on each row, hidden off the wing rows,
 //     changing with the wing, kept by a season under way. Good: "0 failed".
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
@@ -338,6 +339,7 @@ namespace StarForge.EditorTools
                     if (g[t] == null) return "no room for a Garrison";
                     made.Add(g[t]);
                     world.CheatOre(t, 5000);
+                    world.factions[t].cheatSupply += 40;   // room for a company to its cap (taken back below)
                 }
                 int CardsOf(int t, out string shown)
                 {
@@ -438,6 +440,7 @@ namespace StarForge.EditorTools
             {
                 pc.Selection.Clear();
                 foreach (var u in made) if (Unit.Live(u)) { u.queue.Clear(); u.BeginDeath(); }
+                for (int t = 0; t < 2; t++) world.factions[t].cheatSupply = Mathf.Max(0, world.factions[t].cheatSupply - 40);
                 Wings.Set(was0, was1); WingCreed.Begin(wasActive);
                 creedField?.SetValue(boot.AI, wasCreed);
             }
@@ -505,6 +508,22 @@ namespace StarForge.EditorTools
             spawnedCompanies.Clear();
             sb.Insert(0, $"{failed} failed\n");
             return sb.ToString();
+        }
+
+        // ---- check 4: the Douser (backlog 51c; play, polled: wait CreedTrials.DouserReport "failed" 600)
+        public static string Douser()
+        {
+            if (!EditorApplication.isPlaying) return "not playing";
+            var old = UnityEngine.Object.FindAnyObjectByType<DouserScreenTrial>();
+            if (old != null) UnityEngine.Object.Destroy(old.gameObject);
+            new GameObject("DouserTrial").AddComponent<DouserScreenTrial>();
+            return "staging; call CreedTrials.DouserReport";
+        }
+
+        public static string DouserReport()
+        {
+            var r = UnityEngine.Object.FindAnyObjectByType<DouserScreenTrial>();
+            return r == null ? "no trial running" : r.report;
         }
 
         // ---- the setup page's line (check 10)
@@ -589,6 +608,242 @@ namespace StarForge.EditorTools
             }
             sb.Insert(0, $"{failed} failed\n");
             return sb.ToString();
+        }
+    }
+
+    /// <summary>Check 4 of backlog 51c (docs/wing-doctrines.md section 9): a Douser's shells for a pinned squad land on the
+    /// line between the men and the guns; the cloud reserve; burning ground under his cloud out; an 8 v 8 over open ground
+    /// with and without Dousers. Any match (it starts one at the menu); Commanders held, 3x (4x for the 8 v 8s).</summary>
+    public sealed class DouserScreenTrial : TacticalTrial
+    {
+        readonly HashSet<SmokeCloud> seen = new HashSet<SmokeCloud>();
+        readonly List<SmokeCloud> fresh = new List<SmokeCloud>();
+        int maxClouds, maxDouse;
+
+        void Sample()
+        {
+            int dn = 0;
+            foreach (var c in world.SmokeClouds)
+            {
+                if (!c.douse) continue;
+                dn++;
+                if (seen.Add(c)) fresh.Add(c);
+            }
+            maxClouds = Mathf.Max(maxClouds, world.SmokeClouds.Count);
+            maxDouse = Mathf.Max(maxDouse, dn);
+        }
+
+        IEnumerator Run(float seconds)
+        {
+            float until = world.time + seconds, lastT = world.time, lastReal = Time.realtimeSinceStartup;
+            while (Ready && world.time < until)
+            {
+                Sample();
+                if (world.time > lastT) { lastT = world.time; lastReal = Time.realtimeSinceStartup; }
+                else if (Time.realtimeSinceStartup - lastReal > 30f) yield break;
+                yield return null;
+            }
+        }
+
+        static Vector2 Mid(List<Unit> us)
+        {
+            var s = Vector2.zero; int n = 0;
+            foreach (var u in us) if (Unit.Live(u)) { s += u.pos; n++; }
+            return n > 0 ? s / n : Vector2.zero;
+        }
+
+        static float ToSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+            return (a + ab * t - p).magnitude;
+        }
+
+        static int Fighting(List<Unit> us)
+        {
+            int n = 0;
+            foreach (var u in us) if (Unit.Live(u) && !u.wounded && !u.deserted) n++;
+            return n;
+        }
+
+        Unit Douser(Vector2 at)
+        {
+            var u = Put(UnitType.Douser, 0, at);
+            u.hp = 1e6f;
+            world.CmdHold(new List<Unit> { u });
+            return u;
+        }
+
+        IEnumerator Start()
+        {
+            yield return TacticalMatch();
+            if (!Ready) { if (report == "staging") report = "no match running"; yield break; }
+            HoldStatics();
+            var errors = new RosterTrials.ErrorCount();
+            var rng = new System.Random(5151);
+            var sb = new StringBuilder();
+            int failed = 0;
+            void C(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+            world.SmokeClouds.Clear();
+            world.DouseShells = world.DouseRefused = world.DousedFires = 0;
+            int smokeBefore = world.ThrownCount[(int)Thrown.Smoke];
+
+            // A: four fields at once: four riflemen of ours in the open on Hold, six of theirs 34 m off, a Douser 12 m behind ours.
+            report = "running: screens";
+            var fields = new List<(List<Unit> own, List<Unit> foe, Unit douser)>();
+            var centres = new List<Vector2>();
+            for (int tries = 0; tries < 40 && fields.Count < 4; tries++)
+            {
+                if (!FindRange(rng, 40f, out var a, out var d)) continue;
+                bool apart = true;
+                foreach (var c in centres) if ((c - a).sqrMagnitude < 70f * 70f) { apart = false; break; }
+                if (!apart) continue;
+                centres.Add(a);
+                var side = new Vector2(-d.y, d.x);
+                var own = new List<Unit>(); var foe = new List<Unit>();
+                for (int i = 0; i < 4; i++) own.Add(Soldier(0, world.NearestReachable(a, a + side * ((i - 1.5f) * 2f))));
+                for (int i = 0; i < 6; i++) foe.Add(Soldier(1, world.NearestReachable(a + d * 34f, a + d * 34f + side * ((i - 2.5f) * 2f))));
+                fields.Add((own, foe, Douser(world.NearestReachable(a, a - d * 12f))));
+            }
+            yield return Run(75f);
+            int onLine = 0; float worst = 0f;
+            var offs = new StringBuilder();
+            foreach (var c in fresh)
+            {
+                float bd = 1e9f, off = 0f;
+                foreach (var f in fields)
+                {
+                    float dd = (Mid(f.own) - c.at).magnitude;
+                    if (dd < bd) { bd = dd; off = ToSegment(c.at, Mid(f.own), Mid(f.foe)); }
+                }
+                if (off <= 6f) onLine++;
+                worst = Mathf.Max(worst, off);
+                offs.Append($" {off:0.0}");
+            }
+            int shellsA = fresh.Count;
+            C(fields.Count >= 3 && shellsA >= 6 && onLine >= 0.8f * shellsA,
+              $"screens: {fields.Count} fields, {shellsA} shells in 75 s, {onLine} within 6 m of the line men-guns ({(shellsA > 0 ? 100f * onLine / shellsA : 0f):0}%), worst {worst:0.0} m; off:{offs}");
+            sb.AppendLine($"     their own smoke grenades meanwhile {world.ThrownCount[(int)Thrown.Smoke] - smokeBefore}");
+
+            // B: the reserve: six Dousers each told to put three 18 m out (18 shells), nothing else smoking: never past ten.
+            ClearSpawned(); world.SmokeClouds.Clear();
+            yield return Run(1f);
+            report = "running: reserve";
+            fresh.Clear(); maxClouds = 0; maxDouse = 0;
+            if (FindRange(rng, 30f, out var b0, out var bd0))
+            {
+                var side = new Vector2(-bd0.y, bd0.x);
+                var six = new List<Unit>();
+                for (int i = 0; i < 6; i++) six.Add(Douser(world.NearestReachable(b0, b0 + side * (i * 2f - 5f))));
+                yield return Run(1f);
+                int refused0 = world.DouseRefused, shells0 = world.DouseShells;
+                // F past his reach is refused: no shell, and no pistol into the ground either.
+                world.CmdFireAt(new List<Unit> { six[0] }, b0 + bd0 * 40f);
+                yield return Run(3f);
+                C(world.DouseShells == shells0 && !six[0].FiringBlind, $"F at 40 m: refused (shells {world.DouseShells - shells0}, firing blind {six[0].FiringBlind})");
+                for (int i = 0; i < 6; i++) world.CmdFireAt(new List<Unit> { six[i] }, b0 + bd0 * 18f + side * (i * 6f - 15f));
+                yield return Run(9f);
+                int douseNow = 0; foreach (var c in world.SmokeClouds) if (c.douse) douseNow++;
+                world.StartSmoke(b0 - bd0 * 20f, 0);
+                world.StartSmoke(b0 - bd0 * 30f, 0);
+                int douseAfter = 0; foreach (var c in world.SmokeClouds) if (c.douse) douseAfter++;
+                C(maxDouse <= 10 && maxClouds <= 12 && world.DouseRefused > refused0 && douseAfter == douseNow && world.SmokeClouds.Count <= 12,
+                  $"reserve: {world.DouseShells - shells0} shells of 18 ordered, refused {world.DouseRefused - refused0} times, Douser clouds at most {maxDouse} (<= 10), clouds at most {maxClouds}; two grenades after: {world.SmokeClouds.Count} clouds, Douser clouds {douseNow} -> {douseAfter}");
+            }
+            else C(false, "reserve: no range found");
+
+            // C: burning grass under his cloud goes out, and nothing catches there while it stands.
+            ClearSpawned(); world.SmokeClouds.Clear();
+            yield return Run(1f);
+            report = "running: fire";
+            Vector2 fc = default; bool found = false;
+            var veg = world.Plants;
+            for (int t = 0; t < 6000 && !found && veg != null; t++)
+            {
+                var p = new Vector2((float)rng.NextDouble() * world.MapSize, (float)rng.NextDouble() * world.MapSize);
+                if (!WalkClear(p)) continue;
+                int fuelled = 0;
+                for (int k = 0; k < 25; k++)
+                {
+                    int cell = veg.GrassIndex(p + new Vector2((k % 5 - 2) * Vegetation.GrassCell, (k / 5 - 2) * Vegetation.GrassCell));
+                    if (cell >= 0 && veg.GrassFuel(cell) >= 120) fuelled++;
+                }
+                if (fuelled < 20) continue;
+                fc = p; found = true;
+            }
+            if (found)
+            {
+                veg.BurnGrass(world, fc, 5f, 1f);
+                var dz = Douser(world.NearestReachable(fc, fc + new Vector2(0.6f, 0.8f) * 17f));
+                yield return Run(1f);
+                float heat0 = veg.FireNear(fc, 3f, world.time);
+                fresh.Clear();
+                int doused0 = world.DousedFires;
+                world.CmdFireAt(new List<Unit> { dz }, fc);
+                float t0 = world.time;
+                while (Ready && fresh.Count == 0 && world.time < t0 + 8f) { Sample(); yield return null; }
+                if (fresh.Count > 0)
+                {
+                    var cl = fresh[0];
+                    float inner = cl.radius - Vegetation.GrassCell, outAt = -1f;
+                    float heatAt = veg.FireNear(cl.at, inner, world.time);
+                    while (Ready && world.time < cl.born + 6f)
+                    {
+                        if (veg.FireNear(cl.at, inner, world.time) <= 0f) { outAt = world.time - cl.born; break; }
+                        yield return null;
+                    }
+                    yield return Run(8f);
+                    float later = veg.FireNear(cl.at, inner, world.time);
+                    C(heat0 > 0f && outAt >= 0f && outAt <= 3f && later <= 0f,
+                      $"fire: grass alight ({heat0:0.00}), the cloud {(cl.at - fc).magnitude:0.0} m off the aim, heat under it at landing {heatAt:0.00}, out {outAt:0.0} s after, {world.DousedFires - doused0} fires put out; 8 s on {later:0.00}");
+                }
+                else C(false, "fire: no Douser cloud within 8 s of F");
+            }
+            else C(false, "fire: no meadow found");
+
+            // D: an 8 v 8 over open ground, both attack-moving from 50 m, with and without two Dousers following ours.
+            ClearSpawned(); world.SmokeClouds.Clear();
+            Time.timeScale = 4f;
+            var times = new[] { new List<float>(), new List<float>() };
+            for (int f = 0; f < 2; f++)
+            {
+                if (!FindRange(rng, 50f, out var a, out var d)) continue;
+                var side = new Vector2(-d.y, d.x);
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    report = $"running: 8 v 8, field {f} {(pass == 1 ? "with" : "without")} Dousers";
+                    var t0s = new List<Unit>(); var t1s = new List<Unit>(); var dz = new List<Unit>();
+                    for (int i = 0; i < 8; i++) t0s.Add(Put(UnitType.Trooper, 0, world.NearestReachable(a, a + side * ((i - 3.5f) * 1.8f))));
+                    for (int i = 0; i < 8; i++) t1s.Add(Put(UnitType.Trooper, 1, world.NearestReachable(a + d * 50f, a + d * 50f + side * ((i - 3.5f) * 1.8f))));
+                    if (pass == 1) for (int i = 0; i < 2; i++) dz.Add(Put(UnitType.Douser, 0, world.NearestReachable(a, a - d * 6f + side * (i * 6f - 3f))));
+                    yield return Run(0.5f);
+                    world.CmdMove(t0s, a + d * 50f, true);
+                    world.CmdMove(t1s, a, true);
+                    if (dz.Count > 0) world.CmdMove(dz, a + d * 20f, true);
+                    float start = world.time, end = 150f;
+                    while (Ready && world.time < start + 150f)
+                    {
+                        Sample();
+                        if (Fighting(t0s) == 0 || Fighting(t1s) == 0) { end = world.time - start; break; }
+                        yield return null;
+                    }
+                    times[pass].Add(end);
+                    sb.AppendLine($"     8 v 8 field {f} {(pass == 1 ? "with" : "without")}: {end:0} s, left {Fighting(t0s)}-{Fighting(t1s)}");
+                    ClearSpawned(); world.SmokeClouds.Clear();
+                    yield return Run(2f);
+                }
+            }
+            Time.timeScale = 3f;
+            float Mean(List<float> l) { float s = 0f; foreach (var x in l) s += x; return l.Count > 0 ? s / l.Count : 0f; }
+            float without = Mean(times[0]), with = Mean(times[1]);
+            C(times[0].Count >= 2 && times[1].Count >= 2 && with <= without * 1.25f,
+              $"8 v 8: without Dousers {without:0} s ({string.Join(", ", times[0])}), with {with:0} s ({string.Join(", ", times[1])}): {(without > 0f ? with / without : 0f):0.00}x (target <= 1.25x)");
+            C(errors.count == 0, $"errors {errors.count}{(errors.first != null ? " first: " + errors.first.Split('\n')[0] : "")}");
+            errors.Dispose();
+            ClearSpawned(); world.SmokeClouds.Clear();
+            ReleaseStatics();
+            sb.Insert(0, $"{failed} failed\n");
+            report = sb.ToString();
         }
     }
 }

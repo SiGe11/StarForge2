@@ -210,7 +210,7 @@ namespace StarForge.World
                 }
             }
 
-            foreach (var c in w.SmokeClouds) AddSmoke(c.at, StarForge.Sim.TacticalRules.SmokeRadius);
+            foreach (var c in w.SmokeClouds) AddSmoke(c.at, c.radius);
 
             Array.Clear(standing, 0, standing.Length);
             Structures.Clear();

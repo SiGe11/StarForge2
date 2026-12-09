@@ -16,13 +16,13 @@ namespace StarForge.World
         /// (firing out of or through it gives away the men it screens).</summary>
         public bool OwnSmokeBlocks(Vector2 from, Vector2 to, int team)
         {
-            float inside = TacticalRules.SmokeRadius + 1f;
             for (int i = 0; i < SmokeClouds.Count; i++)
             {
                 var c = SmokeClouds[i];
                 if (time >= c.until) continue;
+                float inside = c.radius + 1f;
                 if ((c.at - from).sqrMagnitude < inside * inside) return true;
-                if (c.team == team && DistToSegment(c.at, from, to) < TacticalRules.SmokeRadius) return true;
+                if (c.team == team && DistToSegment(c.at, from, to) < c.radius) return true;
             }
             return false;
         }
