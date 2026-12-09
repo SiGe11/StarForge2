@@ -270,8 +270,10 @@ war). Diggers, Haulers and Prospectors are your units -- they count, the enemy s
 Prospector's gun fires back at its work -- but they take no orders. They mine where they judge
 best: on the lines of your Foundries first, spreading over the seams, and on to new ore when a
 line is crowded or worked out. They keep off ore that a tower or Mech Bay you have seen covers,
-or that the enemy's Mech was seen by in the last half minute -- except under a tower over your
-main Foundry, where they mine on at a loss rather than let the base starve. To build, peg out a
+or that the enemy's Mech was seen by in the last half minute (out past your main base they give
+it a wider berth; near it they go to ore nearer home rather than the next seam along, and turn
+their loads away from a Foundry it stands by) -- except under a tower over your main Foundry,
+where they mine on at a loss rather than let the base starve. To build, peg out a
 site (the build cards open with a Digger, a Foundry or nothing selected): it is paid at once,
 drawn as a dashed ring, blocks nothing and cannot be shot, and the nearest free Digger comes and
 raises it -- two on a Foundry, Airfield, Armory or Mech Bay when hands are spare. None goes to a

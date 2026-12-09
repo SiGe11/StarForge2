@@ -444,15 +444,24 @@ namespace StarForge.EditorTools
         /// <summary>Hunting at 80% hull: over the 40% at which the AI sends its hurt-Mech wave, as the bayless Mechs
         /// of the evaluation were at 23-91%. Reports what sent its army (waves started, hurt-Mech waves).</summary>
         public static string MechInOreHuntingWhole() => StageMechInOre(leave: false, walk: false, second: true, stand: 0f, outlying: true, tower: false, hunting: true, hull: 0.8f);
+        /// <summary>HuntingWhole with our Mech held at 80% hull all through (it cannot be killed): a hunt the AI's army
+        /// cannot end, as in the guild's capped Macro game (2026-12-03), where the Diggers' own judgement is all that
+        /// saves them. For the guild's answer to their Mech: GuildTrials.MechOld or MechNew first, in the same play.</summary>
+        public static string MechInOreHuntingUndying() => StageMechInOre(leave: false, walk: false, second: true, stand: 0f, outlying: true, tower: false, hunting: true, hull: 0.8f, undying: true);
+        /// <summary>The outlying line with our Mech (80% hull, undying, no MechBrain) sent by the trial after the AI's
+        /// nearest worker every 2.5 s: a Mech loose among the Diggers with nothing to stop it, the guild's capped Macro
+        /// game (2026-12-03: 25 of 27 Diggers lost to it). GuildTrials.MechOld or MechNew first, in the same play.</summary>
+        public static string MechInOreChase() => StageMechInOre(leave: false, walk: false, second: true, stand: 0f, outlying: true, tower: false, hull: 0.8f, undying: true, chase: true);
 
         /// <summary>Every MechInOre entry sets every switch (one left from a staging that never ran -- called out of
         /// play mode -- would otherwise carry into the next).</summary>
         static string StageMechInOre(bool leave, bool walk, bool second, float stand, bool outlying, bool tower,
-                                     bool hunting = false, bool noSafe = false, bool rich = false, float hull = 0.3f)
+                                     bool hunting = false, bool noSafe = false, bool rich = false, float hull = 0.3f, bool undying = false, bool chase = false)
         {
             MechInOreTrial.Leave = leave; MechInOreTrial.Walk = walk; MechInOreTrial.Second = second; MechInOreTrial.Stand = stand;
             MechInOreTrial.Outlying = outlying; MechInOreTrial.TowerOnWay = tower; MechInOreTrial.Hunting = hunting;
             MechInOreTrial.NoSafeOre = noSafe; MechInOreTrial.Rich = rich; MechInOreTrial.Hull = hull;
+            MechInOreTrial.Undying = undying; MechInOreTrial.Chase = chase;
             return Stage<MechInOreTrial>("MechInOre");
         }
 
@@ -2797,7 +2806,7 @@ namespace StarForge.EditorTools
         public static bool Leave, Walk, Second;
         public static float Stand;
         public static bool Outlying, TowerOnWay;
-        public static bool Hunting, NoSafeOre, Rich;
+        public static bool Hunting, NoSafeOre, Rich, Undying, Chase;
         /// <summary>The outlying variants' hull cap for our Mech (share of its full hull).</summary>
         public static float Hull = 0.3f;
         Unit outlyingLine, wayTower;
@@ -2842,6 +2851,8 @@ namespace StarForge.EditorTools
         {
             bool hunting = Hunting, noSafe = NoSafeOre, rich = Rich;
             float hullCap = Hull;
+            bool undying = Undying, chase = Chase;
+            float nextChase = 0f;
             yield return EnsureMatch();
             if (!Ready) { report = "no match running"; yield break; }
             if (Commander.Suspended) { report = "the opponent AI is silenced"; yield break; }
@@ -2972,6 +2983,7 @@ namespace StarForge.EditorTools
             world.Event += OnEvent;
             float t0 = world.time, nextSample = 0f;
             var aiC = GameBootstrap.Instance != null ? GameBootstrap.Instance.AI : null;
+            int guildCleared0 = world.GuildCleared, guildMoved0 = world.GuildMoved;
             int cleared0 = aiC != null ? aiC.Dbg.diggersCleared : 0, moved0 = aiC != null ? aiC.Dbg.diggersMoved : 0, denied0 = aiC != null ? aiC.Budget.denied : 0;
             // What its actions went on in the window, by the step that asked (the evaluation line's
             // tally is the whole match's), and how often 5b could have run at all.
@@ -2990,6 +3002,19 @@ namespace StarForge.EditorTools
                 if (firstSeen < 0f && aiC != null)
                     foreach (var r in aiC.Perception.Enemies) if (r.type == UnitType.Mech) { firstSeen = r.firstSeen; break; }
                 if (walk && Unit.Live(mech) && mech.order != Order.Move && (mech.pos - at).magnitude > 4f) world.CmdMechMove(mech, at);
+                // The chase: after the AI's nearest worker, wherever it goes (the trial is the hunter, not the AI's picture).
+                if (chase && Unit.Live(mech) && world.time >= nextChase)
+                {
+                    nextChase = world.time + 2.5f;
+                    Unit prey = null; float pd = float.MaxValue;
+                    foreach (var u in world.units)
+                    {
+                        if (!Unit.Live(u) || u.team != 1 || !Defs.IsWorkerType(u.Type)) continue;
+                        float d = (u.pos - mech.pos).sqrMagnitude;
+                        if (d < pd) { pd = d; prey = u; }
+                    }
+                    if (prey != null) world.CmdMechMove(mech, prey.pos);
+                }
                 if (walk)
                     foreach (var u in world.units)
                         if (Unit.Live(u) && u.team == 1 && u.Type == UnitType.Foundry && u.Complete) u.hp = u.def.hp;
@@ -3006,7 +3031,7 @@ namespace StarForge.EditorTools
                     if (Unit.Live(mech) && mech.mech != null && mech.mech.MaxHp > 0f)
                     {
                         if (!hullSet) { hullSet = true; nearestMiner = NearestMiner(mech.pos); }
-                        mech.hp = Mathf.Min(mech.hp, mech.mech.MaxHp * hullCap);
+                        mech.hp = undying ? mech.mech.MaxHp * hullCap : Mathf.Min(mech.hp, mech.mech.MaxHp * hullCap);
                     }
                     if (hullSet && !Unit.Live(mech) && mechDiedAt < 0f) mechDiedAt = world.time - t0;
                     // Each Digger whose ore changes from the line's to another: where it was sent, how near
@@ -3090,7 +3115,9 @@ namespace StarForge.EditorTools
                 lineNote += (wayTower != null ? $"; {lostToTower} Diggers lost in the Sentinel's reach, {sentHome.Count} sent home from far out" : "") + $"; our Mech put down {(at - outlyingLine.pos).magnitude:0} m from that line's Foundry, the nearest of its Diggers {nearestMiner:0} m off, reach {reach:0} m" +
                             $"; at that line {lostAtLine} Diggers lost, the AI's army within 35 m of our Mech {armyNearMost} at most (within 40 m of our base, held standing, {armyAtOursMost}), our Mech {mechEnd}" +
                             (rich ? "; the AI's ore held at 2,500 or more" : "") +
-                            (hunting ? $"; our Mech hunting on its own (no bay), travelled {travelled:0} m, Diggers lost anywhere {diggersLost}" : "") +
+                            (hunting ? $"; our Mech hunting on its own (no bay){(undying ? ", held at its hull cap (undying)" : "")}, travelled {travelled:0} m, Diggers lost anywhere {diggersLost}" : "") +
+                            (chase ? $"; our Mech sent after the AI's nearest worker every 2.5 s (undying), travelled {travelled:0} m, Diggers lost anywhere {diggersLost}" : "") +
+                            (GameWorld.LegacyGuild ? "" : $"; the guild ({(GameWorld.LegacyGuildMech ? "first answer to their Mech, LegacyGuildMech" : "homeward answer to their Mech")}; both sides' counters): workers cleared {world.GuildCleared - guildCleared0}, seams changed {world.GuildMoved - guildMoved0}") +
                             (movedTo.Count > 0 ? $"; moved off the line {movedTo.Count}: sent {moveSentDist / movedTo.Count:0} m on average to ore {moveNodeFromMech / movedTo.Count:0} m from our Mech, the straight way passing it at {moveWayNearestSum / movedTo.Count:0} m on average ({moveWayNearest:0} at the nearest); of them lost on the way {movedDiedOnWay}, at that ore {movedDiedAtNode}, back at the line {movedDiedBack}" : "; moved off the line 0");
             string seen = secondNote + (walk ? $"walked in from {(from - foundry.pos).magnitude:0} m (the AI first had it in memory {(firstSeen >= 0f ? $"{firstSeen - t0:0} s in" : "never")}; Diggers lost more than 3 s after that {lostAfterSeen}), " : "");
             report = seen + $"our Mech ({reach:0} m reach{(alive ? "" : ", killed")}) stood {(at - foundry.pos).magnitude:0} m from the AI's main Foundry, {(at - node.pos).magnitude:0} m from the ore {most} of its Diggers mined, " +

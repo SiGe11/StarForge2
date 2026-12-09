@@ -42,6 +42,32 @@ namespace StarForge.EditorTools
         public static string MacroOld() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Macro, true);
         public static string TurtleNew() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Turtle, false);
         public static string TurtleOld() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Turtle, true);
+
+        /// <summary>The guild's answer to their Mech, A/B for a trial in the same play (e.g. BugTrials.MechInOreHuntingWhole
+        /// after it): MechOld the first rule (a seam just outside its 40 m, nearest the Digger), MechNew today's (homeward,
+        /// outlying seams 20 m further out, never a walk past it). Cleared at play stop (AgentInbox).</summary>
+        public static string MechOld() { if (!EditorApplication.isPlaying) return "not playing (the switch is cleared at play stop)"; GameWorld.LegacyGuildMech = true; return "LegacyGuildMech on: the guild's first answer to their Mech, until play stops"; }
+        public static string MechNew() { GameWorld.LegacyGuildMech = false; return "LegacyGuildMech off: Diggers their Mech drives go to ore nearest home, never past it"; }
+        /// <summary>For a queue `wait` after MacroNew/MacroOld/TurtleNew/TurtleOld (a `call` that starts an evaluation):
+        /// "running" while it is asked for or playing, then where its report is.</summary>
+        public static string EvalReport() => AIEvalRunner.Pending
+            ? $"running: {(EditorApplication.isPlaying ? "playing" : "starting")}"
+            : "done: " + System.IO.Path.Combine(Application.persistentDataPath, "starforge_ai_eval.txt");
+
+        /// <summary>Macro x5 under the guild with the probe on (debug: each AI worker lost near their Mech, what its guild knew).</summary>
+        public static string MacroProbe() => Probed(() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Macro, false), false);
+        /// <summary>The same with the guild's first answer to their Mech held (`LegacyGuildMech`): the game-level A/B.</summary>
+        public static string MacroMechOld() => Probed(() => OpponentRun(StarForge.AI.ScriptedOpponent.Kind.Macro, false), true);
+
+        static string Probed(System.Func<string> run, bool mechOld)
+        {
+            AIEvalRunner.HoldGuildProbe = true;
+            AIEvalRunner.HoldGuildMechLegacy = mechOld;
+            string r = run();
+            if (!r.StartsWith("started")) { AIEvalRunner.HoldGuildProbe = false; AIEvalRunner.HoldGuildMechLegacy = false; }
+            return r + (mechOld ? ", the guild's first answer to their Mech" : "") + ", guild probe on";
+        }
+
         static string OpponentRun(StarForge.AI.ScriptedOpponent.Kind kind, bool old)
         {
             PlayerPrefs.SetInt(AIEvalRunner.PrefOnly, (int)kind);

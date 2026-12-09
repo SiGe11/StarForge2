@@ -137,6 +137,8 @@ namespace StarForge.Game
             }
             HoldFogLegacy = false;   // the A/B holds go with the request they were set for
             HoldGuildLegacy = false;
+            HoldGuildMechLegacy = false;
+            HoldGuildProbe = false;
             HoldUnpinned = false;
         }
 
@@ -203,6 +205,11 @@ namespace StarForge.Game
         /// <summary>The guild round's A/B (2026-12-03): every game of the next run with Diggers under orders again
         /// (GameWorld.LegacyGuild; GuildTrials.EvalOld); cleared when the run reports.</summary>
         public static bool HoldGuildLegacy;
+        /// <summary>Held for one run (`GuildTrials.MacroMechOld`): the guild's first answer to their Mech (`LegacyGuildMech`).</summary>
+        public static bool HoldGuildMechLegacy;
+        /// <summary>Held for one run (`GuildTrials.MacroProbe`, debug only): each AI worker lost near their Mech is
+        /// written to its game's line with what its guild knew (`GameWorld.GuildMechProbe`).</summary>
+        public static bool HoldGuildProbe;
         public const string PrefLegacy = "sf_eval_legacy";
         /// <summary>When the mask was asked for (UTC ticks, a string): honoured only by a run that starts
         /// within three minutes of it, so one whose run never started cannot ride into a later Quick or Full.</summary>
@@ -333,6 +340,7 @@ namespace StarForge.Game
             World.Unit.LegacyBrace = HoldFogLegacy;
             Commander.LegacyReconFire = HoldFogLegacy;
             World.GameWorld.LegacyGuild = HoldGuildLegacy;   // Diggers answer to the guild; held off only for its A/B
+            World.GameWorld.LegacyGuildMech = HoldGuildMechLegacy;   // its answer to their Mech; held on only for its A/B (GuildTrials.MacroMechOld)
             EvalOverrides.Clear();   // the league's sides and doctrine variants: set only for a league game, below
             MatchSettings.skipMenu = true;
             MatchSettings.spectate = false;
@@ -473,6 +481,13 @@ namespace StarForge.Game
                     lastOrder[u] = u.order;
                     if (u.order == StarForge.Sim.Order.Build && u.buildTarget != null) lastBuild[u] = u.buildTarget.Type;
                 }
+            if (HoldGuildProbe)
+            {
+                var m0 = world.MechOf(0);
+                if (m0 != null)
+                    foreach (var u in world.units)
+                        if (Unit.Live(u) && u.team == 1 && u.Guild && (u.pos - m0.pos).sqrMagnitude < 60f * 60f) lastProbe[u] = world.GuildMechProbe(u, m0);
+            }
 
             if (world.time >= nextSum)
             {
@@ -632,6 +647,7 @@ namespace StarForge.Game
                 if (nf < 25f) toMechByFoundry++;
                 var brain0 = boot.MechBrains[0];
                 if (brain0 != null) toMechMode[(int)brain0.Mode]++;
+                if (HoldGuildProbe && probeLines.Count < 30 && lastProbe.TryGetValue(e.unit, out var pr)) probeLines.Add($"{world.time:0}s {pr}");
             }
             int left = 0;
             foreach (var u in world.units)
@@ -663,6 +679,8 @@ namespace StarForge.Game
         }
         int diggersLost, diggersToMech, toMechSeen, toMechAtHome, toMechNearThem, toMechByFoundry;
         readonly Dictionary<Unit, StarForge.Sim.Order> lastOrder = new Dictionary<Unit, StarForge.Sim.Order>();
+        readonly Dictionary<Unit, string> lastProbe = new Dictionary<Unit, string>();
+        readonly List<string> probeLines = new List<string>();
         readonly Dictionary<Unit, StarForge.Sim.UnitType> lastBuild = new Dictionary<Unit, StarForge.Sim.UnitType>();
         readonly int[] builderLostAt = new int[(int)StarForge.Sim.UnitType.Count];
         readonly int[] toMechMode = new int[16];
@@ -709,6 +727,7 @@ namespace StarForge.Game
                       $"AI army peak {peakArmy:0} (supply up to {peakSupply}), at waves started while it knew of their Mech {(mechWavesKnown > 0 ? armyAtMechWaves / mechWavesKnown : 0f):0} on average, at the end {ArmyValue(1):0} against their {ArmyValue(0):0}; " +
                       $"{(massingFrom >= 0f ? $"massing from {massingFrom:0}s (last needed {massedNeed:0}), massed waves {ai.Dbg.massedWaves} ({ai.Dbg.stalledWaves} on a stalled army){(ai.Dbg.firstMassedAt >= 0f ? $" (first at {ai.Dbg.firstMassedAt:0}s)" : "")}" : "never massing")}, waves called off {ai.Dbg.wavesCalledOff}, beaten {ai.Dbg.wavesBeaten} ({ai.Dbg.spentRetreats} spent, {ai.Dbg.massedBeaten} massed), reinforced by {ai.Dbg.reinforcements} groups ({(ai.Dbg.reinforcements > 0 ? ai.Dbg.reinforcedValue / ai.Dbg.reinforcements : 0f):0} each), sweeps {ai.Dbg.sweeps} (longest {ai.Dbg.sweepMsMax:0.0} ms); " +
                       $"AI Diggers lost {diggersLost} ({diggersToMech} by their Mech: {toMechSeen} with it seen in the last 4 s, from {(diggersToMech > 0 ? toMechRange / diggersToMech : 0f):0} m on average, {toMechAtHome} within 40 m of its start, {toMechNearThem} within 60 m of theirs, {toMechByFoundry} within 25 m of a Foundry of its own; their Mech {ModeShares(toMechMode)}; mining {toMechDoing[0]}, carrying {toMechDoing[1]}, walking {toMechDoing[2]}, building {toMechDoing[3]}{BuiltShares()}, other {toMechDoing[4]}){(noDiggersAt >= 0f ? $", none left from {noDiggersAt:0}s" : "")}, moved off guns {ai.Dbg.diggersMoved}, cleared {ai.Dbg.diggersCleared}; " +
+                      (probeLines.Count > 0 ? $"guild probe ({probeLines.Count}): {string.Join(" | ", probeLines)}; " : "") +
                       $"APM {ai.BudgetBySite()}; " +
                       $"ore: {OreLine()}; " +
                       $"guild{(World.GameWorld.LegacyGuild ? " (off: LegacyGuild)" : "")}: both sides' plans claimed {world.GuildClaims}, raised {world.GuildRaised}, struck for room {world.GuildStruck}, given up {world.GuildGaveUp}, workers cleared {world.GuildCleared}, seams changed {world.GuildMoved}, plans left AI {PlansLeft(1)} opponent {PlansLeft(0)}, AI stale plans struck {ai.Dbg.plansStruck}; " +
@@ -951,7 +970,8 @@ namespace StarForge.Game
 
         /// <summary>The A/B holds a run played under, for its header and start line.</summary>
         static string HoldNames(bool fog, bool guild) =>
-            (fog ? ", fog fire, bracing and recon fire OFF (HoldFogLegacy)" : "") + (guild ? ", Diggers under orders (HoldGuildLegacy)" : "");
+            (fog ? ", fog fire, bracing and recon fire OFF (HoldFogLegacy)" : "") + (guild ? ", Diggers under orders (HoldGuildLegacy)" : "") +
+            (HoldGuildMechLegacy ? ", the guild's first answer to their Mech (HoldGuildMechLegacy)" : "") + (HoldGuildProbe ? ", guild probe on" : "");
 
         static void Report()
         {
@@ -959,6 +979,8 @@ namespace StarForge.Game
             bool fieldWaited = !HoldUnpinned && (argLoose & GameWorld.RepeatField) == 0;   // the next think waited for a late field
             HoldFogLegacy = false;
             HoldGuildLegacy = false;
+            HoldGuildMechLegacy = false;
+            HoldGuildProbe = false;
             HoldUnpinned = false;
             active = false;
             reportMask = auditMask;

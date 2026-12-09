@@ -35,6 +35,8 @@ namespace StarForge.EditorTools
         {
             // A plain Quick or Full runs the game as it is: an A/B hold left by a run that never started goes too.
             AIEvalRunner.HoldGuildLegacy = false;
+            AIEvalRunner.HoldGuildMechLegacy = false;
+            AIEvalRunner.HoldGuildProbe = false;
             AIEvalRunner.HoldFogLegacy = false;
             AIEvalRunner.HoldUnpinned = false;
             PlayerPrefs.DeleteKey(AIEvalRunner.PrefOnly);

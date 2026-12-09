@@ -5,8 +5,9 @@
 // (`BuildPlan`, CmdBuild): paid when pegged, not a unit (nothing walks round it, nothing can aim at it, only its own side
 // sees it), claimed by the nearest free Digger (two for the big four when hands are spare) and raised as the real site
 // when that Digger gets there. Their judgement reads only what their side knows (`Sees`): towers and bays it has seen,
-// their Mech seen in the last 4 s and where it was for 30 s more. `LegacyGuild` is the A/B: Diggers ordered as before and
-// sites raised the moment they are ordered (reset at play stop by AgentInbox and per game by AIEvalRunner).
+// their Mech seen in the last 4 s and where it was for 30 s more; a Digger it drives off goes to ore nearest home, never
+// past it (`MechDrives`, `LegacyGuildMech` its A/B). `LegacyGuild` is the A/B: Diggers ordered as before and sites raised
+// the moment they are ordered (both reset at play stop by AgentInbox and per game by AIEvalRunner).
 using System.Collections.Generic;
 using UnityEngine;
 using StarForge.Sim;
@@ -47,6 +48,18 @@ namespace StarForge.World
         /// <summary>Their Mech: its reach as the guild reads it (its guns are not known), how long a sighting is a gun and
         /// how long its last spot stays a danger (the Commander's `MechReach`/`MechLingers` before it).</summary>
         public const float GuildMechReach = 40f, GuildMechGun = 4f, GuildMechLinger = 30f;
+        /// <summary>Their Mech when it drives a Digger off its seam (the Commander's old 5b and `MechLingers`, 2026-12-09):
+        /// a seam over `GuildMechHome` from the side's start is judged `GuildMechOutlying` further out, and a Digger within
+        /// `GuildMechNear` of its last spot picks the safe seam nearest home, by a walk that never takes it nearer the Mech
+        /// inside its reach (picked nearest itself, it hopped to the next seam just outside the ring and the Mech followed).</summary>
+        public const float GuildMechHome = 40f, GuildMechOutlying = 20f, GuildMechNear = 80f;
+        /// <summary>Seams their Mech drove workers off stay barred within `GuildLineReach` while it was seen in the last
+        /// `GuildMechBack` s within `GuildMechNear` of them (the Commander's old 5c: none back while it is seen): its last spot
+        /// moves on as it hunts, and the line it left read safe at once (chase trial: 7 of 10 lost had gone back).</summary>
+        public const float GuildMechBack = 10f;
+        /// <summary>Editor A/B only: the guild's first answer to their Mech (seams just outside its 40 m, nearest the Digger).
+        /// Cleared at play stop (AgentInbox) and per evaluation game (AIEvalRunner).</summary>
+        public static bool LegacyGuildMech;
         /// <summary>A plan is left unclaimed while a known gun reaches within this of it (the user's card: wait it out).</summary>
         public const float PlanDangerMargin = 4f;
         /// <summary>Men on the footprint this long: its Digger gives it up for `PlanRest` and goes back to work.</summary>
@@ -58,6 +71,7 @@ namespace StarForge.World
         readonly List<GuildGun>[] guildGuns = { new List<GuildGun>(4), new List<GuildGun>(4) };
         readonly Vector2[] guildMechAt = new Vector2[2];
         readonly float[] guildMechSeen = { -1e9f, -1e9f };
+        readonly List<Vector2>[] guildFled = { new List<Vector2>(8), new List<Vector2>(8) };
         readonly Unit[] guildCore = new Unit[2];
         readonly bool[] guildCoreCovered = new bool[2];
         float guildNext;
@@ -77,6 +91,7 @@ namespace StarForge.World
             {
                 guildGuns[t].Clear();
                 guildMechSeen[t] = -1e9f;
+                guildFled[t].Clear();
                 guildCore[t] = null;
                 guildCoreCovered[t] = false;
             }
@@ -294,6 +309,74 @@ namespace StarForge.World
             return time - guildMechSeen[team] < GuildMechGun && DistToSegment(guildMechAt[team], a, b) < GuildMechReach;
         }
 
+        /// <summary>Their Mech is why a worker at p should leave or pick its seam homeward: its last spot, within the linger,
+        /// lies within `GuildMechNear`. Never under `LegacyGuildMech`.</summary>
+        public bool MechDrives(int team, Vector2 p) => !LegacyGuildMech && MechDanger(team, p, GuildMechNear - GuildMechReach, GuildMechLinger);
+
+        /// <summary>A seam their Mech's last spot covers as the guild reads it for mining: `GuildMechOutlying` further out
+        /// from the side's start than `GuildMechHome` (the Commander's `MechLingers` margin).</summary>
+        bool MechOverSeam(int team, Vector2 p, float margin)
+        {
+            if (LegacyGuildMech) return false;
+            float extra = OutlyingMargin(team, p);
+            if (MechDanger(team, p, margin + extra, GuildMechLinger)) return true;
+            // The fled bar holds outlying seams only: home seams are worked to 42 m of it (stood clear there, the base fell).
+            if (extra <= 0f || time - guildMechSeen[team] >= GuildMechBack || (p - guildMechAt[team]).sqrMagnitude >= GuildMechNear * GuildMechNear) return false;
+            foreach (var q in guildFled[team])
+                if ((p - q).sqrMagnitude < GuildLineReach * GuildLineReach) return true;
+            return false;
+        }
+
+        /// <summary>The evaluation's probe (`AIEvalRunner.HoldGuildProbe`, debug only): what `u`'s side's guild knew of
+        /// their Mech, for a worker lost near it.</summary>
+        public string GuildMechProbe(Unit u, Unit mech)
+        {
+            int t = u.team;
+            Vector2 last = guildMechAt[t];
+            var sb = new System.Text.StringBuilder(200);
+            sb.Append(u.order).Append(' ').Append(Mathf.RoundToInt(u.carrying)).Append('/').Append(u.def.carry)
+              .Append(", Mech ").Append(mech != null ? (mech.pos - u.pos).magnitude.ToString("0") : "-")
+              .Append(" m, its last spot ").Append((last - u.pos).magnitude.ToString("0"))
+              .Append(" m seen ").Append((time - guildMechSeen[t]).ToString("0.0")).Append(" s ago, ")
+              .Append((u.pos - map.StartPos(t)).magnitude.ToString("0")).Append(" m from home, drives ").Append(MechDrives(t, u.pos) ? 'y' : 'n')
+              .Append(", running ").Append(u.WorkerRunning ? 'y' : 'n');
+            var n = u.harvestNode;
+            if (Unit.Live(n))
+            {
+                var dp = NearestOwnFoundry(t, n.pos);
+                sb.Append("; seam ").Append((n.pos - last).magnitude.ToString("0")).Append(" m from the spot, ")
+                  .Append((n.pos - map.StartPos(t)).magnitude.ToString("0")).Append(" from home, ")
+                  .Append(dp != null ? (n.pos - dp.pos).magnitude.ToString("0") : "-").Append(" from a Foundry, over ").Append(MechOverSeam(t, n.pos, 2f) ? 'y' : 'n')
+                  .Append(" unsafe ").Append(SeamUnsafe(t, n, dp) ? 'y' : 'n')
+                  .Append(", the worker ").Append((n.pos - u.pos).magnitude.ToString("0")).Append(" m from it");
+            }
+            else sb.Append("; no seam");
+            sb.Append("; cleared ").Append((time - u.guildClearedAt).ToString("0")).Append(" s ago, fled spots ").Append(guildFled[t].Count);
+            return sb.ToString();
+        }
+
+        /// <summary>`GuildMechOutlying` for a point over `GuildMechHome` from the side's start, else 0.</summary>
+        float OutlyingMargin(int team, Vector2 p) => (p - map.StartPos(team)).sqrMagnitude > GuildMechHome * GuildMechHome ? GuildMechOutlying : 0f;
+
+        /// <summary>A seam their Mech drove a worker off (see `GuildMechBack`); kept apart by 15 m, the newest 8.</summary>
+        void NoteFled(int team, Vector2 p)
+        {
+            var L = guildFled[team];
+            for (int i = 0; i < L.Count; i++) if ((L[i] - p).sqrMagnitude < 15f * 15f) return;
+            if (L.Count >= 8) L.RemoveAt(0);
+            L.Add(p);
+        }
+
+        /// <summary>The walk a-b takes a worker nearer their Mech's last spot (within the linger) than it stands at a, inside
+        /// its reach: refused (the Commander's `WayBlocked`). Straight away or round it is allowed.</summary>
+        bool WayNearsMech(int team, Vector2 a, Vector2 b)
+        {
+            if (LegacyGuildMech || time - guildMechSeen[team] >= GuildMechLinger) return false;
+            Vector2 m = guildMechAt[team];
+            float way = DistToSegment(m, a, b);
+            return way < GuildMechReach && way < (a - m).magnitude - 1f;
+        }
+
         /// <summary>Its nearest finished Foundry to p (any distance), or null.</summary>
         public Unit NearestOwnFoundry(int team, Vector2 p)
         {
@@ -314,7 +397,7 @@ namespace StarForge.World
         bool SeamUnsafe(int team, Unit n, Unit dropoff)
         {
             bool statics = !(guildCoreCovered[team] && dropoff != null && dropoff == guildCore[team]);
-            if (GuildDanger(team, n.pos, 2f, statics)) return true;
+            if (GuildDanger(team, n.pos, 2f, statics) || MechOverSeam(team, n.pos, 2f)) return true;
             if (dropoff == null) return false;
             return GuildDanger(team, dropoff.pos, 0f, statics) || WayInDanger(team, n.pos, dropoff.pos, statics);
         }
@@ -330,10 +413,13 @@ namespace StarForge.World
         /// safe by what its side knows, reachable, scored by the walk there and back and how many already work it (spreads
         /// a line, and sends hands to a new line once the old one is crowded); the seam it has is kept unless another is
         /// clearly better. None on a line: the nearest safe ore within `NextOreReach` not by a structure of theirs it has
-        /// seen. Keeps the per-seam counts current for the pass.</summary>
-        public Unit GuildOre(Unit u, Unit keep = null)
+        /// seen. <paramref name="homeward"/> (their Mech drives it, `MechDrives`): scored by the seam's distance from the
+        /// side's start instead of the worker's, and never by a walk that takes it nearer the Mech (`WayNearsMech`).
+        /// Keeps the per-seam counts current for the pass.</summary>
+        public Unit GuildOre(Unit u, Unit keep = null, bool homeward = false)
         {
             int team = u.team;
+            Vector2 home = map.StartPos(team);
             Unit best = null;
             float bestScore = float.MaxValue, keepScore = float.MaxValue;
             for (int pass = 0; pass < 2 && best == null; pass++)
@@ -347,8 +433,9 @@ namespace StarForge.World
                     if (SeamUnsafe(team, n, pass == 0 ? dp : null)) continue;
                     if (pass == 1 && NearTheirStructure(team, n.pos, 25f)) continue;
                     if (SeamUnderPlan(team, n, u)) continue;
+                    if (homeward && WayNearsMech(team, u.pos, n.pos)) continue;
                     int load = LoadOf(n, team) - (u.harvestNode == n ? 1 : 0);
-                    float score = dU + (pass == 0 ? toDp : 0f) + 6f * load + 25f * Mathf.Max(0, load - 2);
+                    float score = (homeward ? (n.pos - home).magnitude : dU) + (pass == 0 ? toDp : 0f) + 6f * load + 25f * Mathf.Max(0, load - 2);
                     if (n == keep) keepScore = score;
                     if (score >= bestScore) continue;
                     if (!Reaches(u, n.pos)) continue;
@@ -398,6 +485,7 @@ namespace StarForge.World
             }
             for (int t = 0; t < 2; t++)
             {
+                if (time - guildMechSeen[t] >= GuildMechBack) guildFled[t].Clear();
                 // A gun it saw is believed there until its side sees the spot without it.
                 var L = guildGuns[t];
                 for (int i = L.Count - 1; i >= 0; i--)
@@ -584,17 +672,22 @@ namespace StarForge.World
                 case Order.Harvest:
                 case Order.Return:
                 {
+                    // A load walking in to a Foundry their Mech covers (Return takes the nearest) is turned away first.
+                    if (u.order == Order.Return && !LegacyGuildMech && LoadPastMech(u)) break;
                     var n = u.harvestNode;
                     if (!Unit.Live(n) || n.oreLeft <= 0) break;   // its own rules find the next (UpdateHarvest)
                     var dp = NearestOwnFoundry(team, n.pos);
                     bool underPlan = SeamUnderPlan(team, n, u);
                     if (!underPlan && !SeamUnsafe(team, n, dp)) break;
-                    var safe = GuildOre(u);
+                    // Noted only for an outlying seam their Mech, seen within 4 s, put in its ring (not one left for a tower or a plan).
+                    if (!LegacyGuildMech && OutlyingMargin(team, n.pos) > 0f && MechDanger(team, n.pos, 2f + GuildMechOutlying, GuildMechGun)) NoteFled(team, n.pos);
+                    var safe = GuildOre(u, null, MechDrives(team, u.pos));
                     if (underPlan && safe == null) break;   // nothing else to work: kept on (the give-up after 20 s frees the plan)
                     if (safe != null && safe != n)
                     {
                         u.harvestNode = safe;
                         if (u.order == Order.Harvest) u.MoveToOre(safe);
+                        else if (!LegacyGuildMech) LoadPastMech(u);
                         if (!underPlan) GuildMoved++;
                     }
                     else if (safe == null)
@@ -603,7 +696,8 @@ namespace StarForge.World
                         // (GuildOre has already taken it off the seam's count.)
                         u.harvestNode = null;
                         var home = NearestOwnFoundry(team, u.pos);
-                        if (u.carrying > 0 && home != null && !GuildDanger(team, home.pos) && !WayInDanger(team, u.pos, home.pos, true))
+                        if (u.carrying > 0 && home != null && !GuildDanger(team, home.pos) && !WayInDanger(team, u.pos, home.pos, true) &&
+                            !WayNearsMech(team, u.pos, home.pos))
                         { u.order = Order.Return; u.MoveTo(home.pos); }
                         else { u.order = Order.Idle; GuildClear(u); }
                     }
@@ -612,13 +706,22 @@ namespace StarForge.World
                 case Order.Idle:
                 {
                     var home = NearestOwnFoundry(team, u.pos);
-                    if (u.carrying > 0 && home != null && !WayInDanger(team, u.pos, home.pos, true))
+                    if (u.carrying > 0 && home != null && !WayInDanger(team, u.pos, home.pos, true) && !WayNearsMech(team, u.pos, home.pos) &&
+                        (LegacyGuildMech || !MechDanger(team, home.pos, 0f, GuildMechLinger)))
                     {
                         u.order = Order.Return;
                         u.MoveTo(home.pos);
                         break;
                     }
-                    var n = GuildOre(u);
+                    // A full load is not sent to a seam (it turns straight back to Return, to the Foundry just refused): it
+                    // is walked to a Foundry clear of the guns and their Mech, else it waits.
+                    bool full = !LegacyGuildMech && u.carrying >= u.def.carry;
+                    if (full)
+                    {
+                        var clear = FoundryClearOfMech(u);
+                        if (clear != null) { WalkToFoundry(u, clear); break; }
+                    }
+                    var n = full ? null : GuildOre(u, null, MechDrives(team, u.pos));
                     if (n != null)
                     {
                         u.order = Order.Harvest;
@@ -631,7 +734,7 @@ namespace StarForge.World
                     else if (home != null && u.Dist(home) > 18f && !GuildDanger(team, home.pos) && time - u.guildClearedAt > 20f)
                     {
                         Vector2 to = NearestReachable(u, home.pos + (u.pos - home.pos).normalized * (home.def.radius + 5f));
-                        if (PlanNear(team, to, u.def.radius)) break;   // not to stand on a pegged site
+                        if (PlanNear(team, to, u.def.radius) || WayNearsMech(team, u.pos, to)) break;   // not onto a pegged site, nor past their Mech
                         u.order = Order.Move;
                         u.orderPos = to;
                         u.MoveTo(to);
@@ -653,6 +756,58 @@ namespace StarForge.World
             }
         }
 
+        /// <summary>A load walking in (Return takes the nearest Foundry) to one their Mech's last spot covers: with room,
+        /// topped up at its own seam if that is safe; else walked to the nearest Foundry clear of the guns and their Mech;
+        /// none: it stands clear with the load (Idle, judged again). True when it changed the order.</summary>
+        bool LoadPastMech(Unit u)
+        {
+            int team = u.team;
+            var inTo = NearestDropoff(u);
+            if (inTo == null || !MechDanger(team, inTo.pos, 0f, GuildMechLinger)) return false;
+            var n = u.harvestNode;
+            if (u.carrying < u.def.carry && Unit.Live(n) && n.oreLeft > 0 && !SeamUnsafe(team, n, NearestOwnFoundry(team, n.pos)))
+            {
+                u.order = Order.Harvest;
+                u.MoveToOre(n);
+                return true;
+            }
+            var f = FoundryClearOfMech(u);
+            if (f != null) { WalkToFoundry(u, f); return true; }
+            u.order = Order.Idle;
+            u.Halt();
+            GuildClear(u);
+            return true;
+        }
+
+        /// <summary>Its side's nearest finished Foundry that no known gun covers (the main one under a tower counts, as for
+        /// seams), by a way past no gun and never nearer their Mech; null if none.</summary>
+        Unit FoundryClearOfMech(Unit u)
+        {
+            int team = u.team;
+            Unit best = null;
+            float bestD = float.MaxValue;
+            foreach (var f in foundries)
+            {
+                if (f == null || f.dying || f.team != team || !f.Complete) continue;
+                float d = (f.pos - u.pos).sqrMagnitude;
+                if (d >= bestD) continue;
+                bool statics = !(guildCoreCovered[team] && f == guildCore[team]);
+                if (GuildDanger(team, f.pos, 0f, statics) || WayInDanger(team, u.pos, f.pos, statics) || WayNearsMech(team, u.pos, f.pos)) continue;
+                bestD = d;
+                best = f;
+            }
+            return best;
+        }
+
+        /// <summary>A walk to beside a Foundry; on arrival it is Idle and brings its load in there (the nearest).</summary>
+        void WalkToFoundry(Unit u, Unit f)
+        {
+            Vector2 to = NearestReachable(u, f.pos + (u.pos - f.pos).normalized * (f.def.radius + 3f));
+            u.order = Order.Move;
+            u.orderPos = to;
+            u.MoveTo(to);
+        }
+
         /// <summary>Walks a worker out of every known gun's reach: to its nearest Foundry no gun covers, else straight away
         /// from the danger, else 60 or 120 degrees round (straight away from a Mech between its Foundry and its ore ran into
         /// the corner, still in reach); none found: it stays (judged again in 1.5 s).</summary>
@@ -668,7 +823,7 @@ namespace StarForge.World
             {
                 if (f == null || f.dying || f.team != team || !f.Complete || GuildDanger(team, f.pos)) continue;
                 float d = (f.pos - u.pos).sqrMagnitude;
-                if (d < bestD && !WayInDanger(team, u.pos, f.pos, false)) { bestD = d; safeHome = f; }
+                if (d < bestD && !WayInDanger(team, u.pos, f.pos, false) && !WayNearsMech(team, u.pos, f.pos)) { bestD = d; safeHome = f; }
             }
             if (safeHome != null) { to = NearestReachable(u, safeHome.pos + (u.pos - safeHome.pos).normalized * (safeHome.def.radius + 4f)); clear = !GuildDanger(team, to); }
             if (!clear)

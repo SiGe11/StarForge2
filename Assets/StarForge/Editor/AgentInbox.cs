@@ -80,7 +80,10 @@ namespace StarForge.EditorTools
             StarForge.View.FXDirector.LegacyMGLook = false;
             StarForge.AI.Commander.LegacyReconFire = false;
             GameWorld.LegacyGuild = false;   // the guild round's A/B (2026-12-03)
+            GameWorld.LegacyGuildMech = false;   // the guild's answer to their Mech, A/B (2026-12-09)
             StarForge.Game.AIEvalRunner.HoldGuildLegacy = false;   // an A/B run stopped before its report
+            StarForge.Game.AIEvalRunner.HoldGuildMechLegacy = false;
+            StarForge.Game.AIEvalRunner.HoldGuildProbe = false;
             StarForge.Game.AIEvalRunner.HoldFogLegacy = false;
             StarForge.Game.AIEvalRunner.HoldUnpinned = false;   // the eval step pin's A/B (2026-12-03)
             StarForge.Game.Season.TestOreScale = 0f;   // a trial's ore size for an evaluation (Season.ApplyOre)

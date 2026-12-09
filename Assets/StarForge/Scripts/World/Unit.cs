@@ -934,7 +934,7 @@ namespace StarForge.World
                     order = Order.Harvest;
                     // The guild weighs its seam again at every load (a crowded line sends hands to a new one); kept
                     // unless another is clearly better.
-                    if (Guild) harvestNode = world.GuildOre(this, Live(harvestNode) && harvestNode.oreLeft > 0 ? harvestNode : null);
+                    if (Guild) harvestNode = world.GuildOre(this, Live(harvestNode) && harvestNode.oreLeft > 0 ? harvestNode : null, world.MechDrives(team, pos));
                     else if (!Live(harvestNode) || harvestNode.oreLeft <= 0) harvestNode = world.NearestFreeNode(pos, team);
                     if (harvestNode != null) MoveToOre(harvestNode);
                     else if (Guild) order = Order.Idle;
@@ -948,7 +948,7 @@ namespace StarForge.World
         }
 
         /// <summary>The seam it takes next: the guild's choice, or the nearest lightly worked one as before.</summary>
-        Unit NextSeam() => Guild ? world.GuildOre(this) : world.NearestFreeNode(pos, team);
+        Unit NextSeam() => Guild ? world.GuildOre(this, null, world.MechDrives(team, pos)) : world.NearestFreeNode(pos, team);
 
         void UpdateBuild(float dt)
         {
@@ -1067,7 +1067,7 @@ namespace StarForge.World
             if (wantHarvest)
             {
                 n.order = Order.Harvest;
-                n.harvestNode = n.Guild ? world.GuildOre(n) : world.NearestFreeNode(n.pos, team);
+                n.harvestNode = n.Guild ? world.GuildOre(n, null, world.MechDrives(team, n.pos)) : world.NearestFreeNode(n.pos, team);
                 if (n.harvestNode != null) n.MoveToOre(n.harvestNode);
                 else if (n.Guild) n.order = Order.Idle;
             }
