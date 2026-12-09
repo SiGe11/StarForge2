@@ -84,6 +84,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 45 | A normal game, not an experiment | Release | open | Opus 5.5 · high · no |
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.5 · medium · no |
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
+| 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 
 ---
 
@@ -384,6 +385,23 @@ here by the author's choice (2026-12-08). Licence: our own score is MIT; **the r
 must allow redistribution** (MuseScore's bundled General soundfont is the safe path; Muse Sounds
 have their own terms). Check and record in `THIRD-PARTY.md` before anything is committed.
 Model: Opus 5.5 medium (audit 2026-12-09: an experiment judged by ear).
+
+### 48. Rework the tooltips and add a learn-to-play system
+From notes (2026-12-09): "the button tooltip is not necessary to show all the time; we need to
+rework our tooltip and a user-learns-how-to-play system".
+Today the button tooltips show all the time. New: (a) rework them so they appear when they help
+and not otherwise (what triggers, how long, what the first-time user sees versus the veteran,
+no clutter during play); (b) a system that teaches a new player the game as they go (contextual
+first-time hints on the first use of a control or situation, remembered per player, dismissable,
+a settings switch to turn them off), not a permanent help screen. It complements the tutorial
+mission (30, built in the campaign's phase 2) and the readable in-game books (35); the author's
+earlier rule stands: brief hints at the control, the tutorial teaches by doing.
+Open questions for the author's card: which controls get a first-time hint first (selection,
+drag-select, camera, hotkeys, the tactical view), whether hints persist across saves, and
+whether the veteran mode hides all tooltips.
+Model: Opus 5.5 high (UI Toolkit HUD and menus; reviewer at default effort). Files:
+`UI/HUDController.cs`, `UI/MenuController.cs`, the USS/UXML; do not run beside 31, 35 or 45
+(shared UI files).
 
 ## Bugs, performance, platform, maintenance
 
