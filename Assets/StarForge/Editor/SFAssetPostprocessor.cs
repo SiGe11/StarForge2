@@ -295,6 +295,45 @@ namespace StarForge.EditorTools
             }
         }
 
+        /// <summary>What SF_Unit's vertex stage looks for in a rest position's w (a mesh without the channel
+        /// reads 0 or 1 there, by the platform).</summary>
+        public const float RestFlag = 2f;
+
+        /// <summary>A rig's mesh keeps Blender's axes (the armature carries the turn, SoldierRigBuilder.AddCapeAnchor):
+        /// this stands it up and faces it as its static model stands (SF_TROOPER.fbx against SF_TROOPER_RIG.fbx),
+        /// so a soldier's trunk, head and legs carry the very plating and chips his model and icon show
+        /// (RigRestTrials.Check: a rest point's nearest model vertex, median 0.0000 m). The arms are bound
+        /// held out, so theirs are their own.</summary>
+        public static readonly Quaternion RestUpright = Quaternion.Euler(0f, 180f, 0f) * Quaternion.Euler(90f, 0f, 0f);
+
+        /// <summary>A skinned mesh takes its bind pose along as two more vertex channels (TEXCOORD1 the position
+        /// with RestFlag in w, TEXCOORD2 the normal, both stood upright): SF_Unit anchors its plating, paint
+        /// chips and char there, or they slide over every limb that moves (the shader is handed posed
+        /// positions). A rigid image of the posed surface, which is all the detail asks. TEXCOORD1 on purpose:
+        /// the one channel the player's vertex compression leaves at full floats. A rig imported before this
+        /// has no channel and draws as it did: RigRestTrials.Reimport brings it in, .Check proves it.</summary>
+        void OnPostprocessModel(GameObject root)
+        {
+            if (!assetPath.StartsWith(ModelDir) || !assetPath.EndsWith(RigSuffix)) return;
+            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var mesh = smr.sharedMesh;
+                if (mesh == null) continue;
+                var at = mesh.vertices;
+                var normals = mesh.normals;
+                var rest = new System.Collections.Generic.List<Vector4>(at.Length);
+                var restNormal = new System.Collections.Generic.List<Vector3>(at.Length);
+                for (int i = 0; i < at.Length; i++)
+                {
+                    Vector3 p = RestUpright * at[i];
+                    rest.Add(new Vector4(p.x, p.y, p.z, RestFlag));
+                    restNormal.Add(i < normals.Length ? RestUpright * normals[i] : Vector3.up);
+                }
+                mesh.SetUVs(1, rest);
+                mesh.SetUVs(2, restNormal);
+            }
+        }
+
         public const string RigSuffix = "_RIG.fbx";
         /// <summary>The chest bone's path in a soldier rig (build_soldier_rig.py: armature 'Soldier', KayKit's bones),
         /// used when the importer has no paths yet (a first import).</summary>

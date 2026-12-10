@@ -150,9 +150,15 @@ def track_unit(m, x, wheel_r, wheel_n, half_len, y_axle, width, tread=True, seat
         xform(w, Matrix.Translation(Vector((-width * 0.39, 0, 0))))
         m.add_mirrored(w)
         face = x + width * 0.39
-        m.add_mirrored(cyl((face - 0.01, y_axle, wz), wheel_r * 0.74, wheel_r * 0.66, 0.035, 12,
+        # Dish and hub stay inside the band's side plane (0.11 of the width out from the tyre's
+        # face): on a narrow track (the Digger's 0.32) the hub stood 1.5 cm past it.
+        room = width * 0.11
+        dish_h = min(0.035, room * 0.6 + 0.01)
+        hub_at = min(0.02, room * 0.45)
+        hub_h = min(0.03, room - hub_at - 0.004)
+        m.add_mirrored(cyl((face - 0.01, y_axle, wz), wheel_r * 0.74, wheel_r * 0.66, dish_h, 12,
                            'steel', axis='x', bevel_w=0.0))
-        m.add_mirrored(cyl((face + 0.02, y_axle, wz), wheel_r * 0.26, wheel_r * 0.20, 0.03, 6,
+        m.add_mirrored(cyl((face + hub_at, y_axle, wz), wheel_r * 0.26, wheel_r * 0.20, hub_h, 6,
                            'dark', axis='x', bevel_w=0.0))
 
     # Drive sprocket (back, toothed) and idler (front, plain), both larger
@@ -444,9 +450,17 @@ def build_trooper():
         xform(rim, Matrix.Translation(Vector((0.475 * side, 0, -0.01))))
         rot(rim, math.radians(-16 * side), 'Z', piv)
         m.add(rim)
-        # A raised keel along its top, fore to aft.
-        keel = box((0.50 * side, 1.722, -0.01), (0.026, 0.022, 0.15), 'team_dark',
+        # A raised keel along its top, fore to aft: the crown of an upright disc about the dome's
+        # own centre, 2.5 cm proud on top and sunk into the dome at both ends (2026-12-10; a
+        # straight bar before, whose ends stood 3-5 cm clear of the dome).
+        keel = cyl((0.50 * side - 0.026, 0, 0), 1.0, 1.0, 0.052, 20, 'team_dark', axis='x',
                    bevel_w=0.0)
+        xform(keel, Matrix.Diagonal(Vector((1.0, 0.239, 0.227, 1.0))))
+        xform(keel, Matrix.Translation(Vector((0, 1.50, -0.01))))
+        kcut = bmesh.ops.bisect_plane(keel, geom=keel.verts[:] + keel.edges[:] + keel.faces[:],
+                                      plane_co=(0, 1.60, 0), plane_no=(0, -1, 0), clear_outer=True)
+        bmesh.ops.contextual_create(keel, geom=[e for e in kcut['geom_cut']
+                                                if isinstance(e, bmesh.types.BMEdge)])
         rot(keel, math.radians(-16 * side), 'Z', piv)
         m.add(keel)
         m.add(box((0.52 * side, 1.40, -0.01), (0.14, 0.05, 0.21),
@@ -619,7 +633,7 @@ def build_mauler_turret():
     # Rounded like a casting (2026-12-09, realism pass): wide three-step bevels that shade smooth,
     # where 6 cm chamfers left a faceted block.
     shell = frustum((0, 0.30, -0.20), (0.86, 0.30, 0.92), top=(0.66, 0.74),
-                    shift=(0.0, -0.10), mat='armor', bevel_w=0.15, bevel_seg=3)
+                    shift=(0.0, -0.10), mat='armor', bevel_w=0.14, bevel_seg=3)
     roof = face_plate(shell, 'y', 1)
     if roof:
         inset(shell, roof, 0.13, -0.03, 'armor_lit')
@@ -629,7 +643,7 @@ def build_mauler_turret():
     for side in (1, -1):
         ck = frustum((0.50 * side, 0.30, 0.52), (0.30, 0.27, 0.40),
                      top=(0.70, 0.80), shift=(-0.06 * side, -0.04),
-                     mat='armor_lit', bevel_w=0.11, bevel_seg=3)
+                     mat='armor_lit', bevel_w=0.10, bevel_seg=3)
         rot(ck, math.radians(-26 * side), 'Y', (0, 0.30, 0.20))
         m.add(ck)
 

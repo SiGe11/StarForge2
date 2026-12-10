@@ -239,7 +239,7 @@ def build_lancer_hull():
                           mat='team', bevel_w=0.02))
     low = frustum((0, 0.58, 0), (0.86, 0.22, 1.85), top=(1.08, 1.0), mat='dark', bevel_w=0.05)
     m.add(low)
-    up = frustum((0, 0.98, -0.15), (0.92, 0.18, 1.55), top=(0.92, 0.88), shift=(0.0, -0.05), mat='armor', bevel_w=0.09, bevel_seg=3)   # rounded like castings (2026-12-09), as the Mauler
+    up = frustum((0, 0.98, -0.15), (0.92, 0.18, 1.55), top=(0.92, 0.88), shift=(0.0, -0.05), mat='armor', bevel_w=0.085, bevel_seg=3)   # rounded like castings (2026-12-09), as the Mauler
     deck = face_plate(up, 'y', 1)
     if deck:
         inset(up, deck, 0.14, -0.03, 'armor_lit')
@@ -294,7 +294,7 @@ def build_aegis_hull():
     if deck:
         inset(body, deck, 0.14, -0.03, 'armor_lit')
     m.add(body)
-    m.add(frustum((0, 1.00, 1.85), (0.70, 0.30, 0.16), top=(0.85, 0.6), shift=(0.0, -0.08), mat='armor_lit', bevel_w=0.07, bevel_seg=3))
+    m.add(frustum((0, 1.00, 1.85), (0.70, 0.30, 0.16), top=(0.85, 0.6), shift=(0.0, -0.08), mat='armor_lit', bevel_w=0.045, bevel_seg=3))
     for side in (1, -1):
         m.add(box((0.86 * side, 1.20, -0.4), (0.04, 0.20, 0.80), 'team', bevel_w=0.015))
         m.add(cyl((0.50 * side, 1.00, 1.98), 0.08, 0.08, 0.05, 10, 'glow_dim', axis='z', bevel_w=0.0))
@@ -307,7 +307,7 @@ def build_aegis_turret():
     radar dish behind (group Head)."""
     m = Model(MESH_BASE + 7, 'AEGIS_TURRET')
     m.add(cyl((0, 0.0, 0), 0.78, 0.66, 0.42, 16, 'armor', bevel_w=0.06))
-    m.add(ring_flat((0, 0.42, 0), 0.40, 0.66, 10, 'team', thickness=0.04))
+    m.add(ring_flat((0, 0.42, 0), 0.40, 0.64, 16, 'team', thickness=0.04))
     m.group('Barrels', (0.0, 0.62, 0.30))
     m.add(box((0, 0.62, 0.36), (0.42, 0.20, 0.22), 'armor_dark', bevel_w=0.045, bevel_seg=3))
     for side in (1, -1):
@@ -388,7 +388,7 @@ def build_kestrel():
         m.group('')
         # Rocket pod under the wing root.
         m.add(cyl((0.82 * side, 0.30, -0.35), 0.15, 0.15, 0.80, 12, 'armor_dark', axis='z', bevel_w=0.02))
-        m.add(cyl((0.82 * side, 0.30, 0.45), 0.13, 0.13, 0.02, 8, 'shadowed', axis='z', bevel_w=0.0))
+        m.add(cyl((0.82 * side, 0.30, 0.45), 0.13, 0.13, 0.02, 12, 'shadowed', axis='z', bevel_w=0.0))
     return m
 
 
@@ -991,7 +991,8 @@ ROSTER_CHUNKED = {'ARMORY': 8, 'AIRFIELD': 10, 'BIOLAB': 9, 'FIELD_HOSPITAL': 9}
 
 
 ORIGINALS_BY_NAME = [B.build_worker, B.build_ore, B.build_trooper, B.build_mauler_hull, B.build_mauler_turret,
-                     E.build_skimmer, E.build_sentinel_head]
+                     E.build_skimmer, E.build_sentinel_head,
+                     B.build_foundry, B.build_garrison, B.build_workshop, B.build_bunkhouse, E.build_sentinel_base]
 
 
 def main():
@@ -1005,14 +1006,21 @@ def main():
     # Asked for by name, the original models this file can rewrite on their own.
     models = [fn() for fn in ROSTER_BUILDERS + (ORIGINALS_BY_NAME if only else [])]
     if only:
+        unknown = sorted(only - {m.name for m in models})
+        if unknown:      # a mistyped name exported nothing, exited 0 and rewrote models.json
+            sys.exit('build_roster: no such model: %s' % ', '.join(unknown))
         models = [m for m in models if m.name in only]
+    # An original structure asked for by name keeps its debris chunks (export_fbx's table): without
+    # them its entry read "chunks": 0 and the old _CHUNKS.fbx stayed beside the new building.
+    chunked = dict(X.CHUNKED)
+    chunked.update(ROSTER_CHUNKED)
     meta_path = os.path.join(out_dir, 'models.json')
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
     for i, model in enumerate(models):
         slots, rad, top = X.prepare(model)
         X.bake_ao(model, rad)
         objs, tris = X.export_groups(model, slots, out_dir)
-        chunks = X.export_chunks(model, slots, ROSTER_CHUNKED[model.name], out_dir) if model.name in ROSTER_CHUNKED else []
+        chunks = X.export_chunks(model, slots, chunked[model.name], out_dir) if model.name in chunked else []
         for o in objs[1:]:
             o.name = '%s_%s' % (model.name, o.name)
         for o in chunks:

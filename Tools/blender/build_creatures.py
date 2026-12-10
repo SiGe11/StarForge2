@@ -378,18 +378,11 @@ class Creature:
         for slot in self.obj.material_slots:
             m = slot.material
             c = SKIN[self.name] if m.name == 'Skin' else LOOK[m.name][0]
+            # The bake left its own nodes in the tree (an image node whose image is gone, an
+            # emission, no Principled BSDF), and Blender 5.3 ignores `use_nodes = False`. Cleared,
+            # the FBX writer finds no shader and takes the material's own colour, as it did before.
+            m.node_tree.nodes.clear()
             m.diffuse_color = (*c, 1.0)
-            # Blender 5.3 ignores `use_nodes = False`: the plain colour goes into the node tree
-            # itself and the bake's image nodes come out, so the FBX names no bake image.
-            nt = m.node_tree
-            for n in [n for n in nt.nodes if n.type == 'TEX_IMAGE']:
-                nt.nodes.remove(n)
-            for n in nt.nodes:
-                if n.type == 'BSDF_PRINCIPLED':
-                    base = n.inputs['Base Color']
-                    for link in list(base.links):
-                        nt.links.remove(link)
-                    base.default_value = (*c, 1.0)
 
     def to_quarter(self):
         qx, qy = QUARTER[self.name]
