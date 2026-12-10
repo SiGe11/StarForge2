@@ -251,15 +251,16 @@ Shader "StarForge/Unit"
                 // smaller chips are sub-pixel at the RTS camera and would shimmer. Duller and less
                 // metallic than the polished edge wear: as mirror steel the flakes read as bullet holes.
                 half chips = 0.0;
-                if (_UsePalette > 0.5 && wearAmount > 0.0)
+                // Only the wing-colour paint chips (the lore's plate: steel-grey iron, chipped colour on
+                // it); those slots are the ones with wear and a faint glow of their own. On the grey
+                // plate the flakes read as pinholes at the match's camera, whatever their colour.
+                // Tested before the noise: the grey plate is most of every hull and skips both octaves.
+                half painted = step(0.02, max(max(emissionColor.r, emissionColor.g), emissionColor.b));
+                if (_UsePalette > 0.5 && wearAmount > 0.0 && painted > 0.5)
                 {
                     half chipN = SFNoise3(i.positionOS * 9.0) * 0.6 + SFNoise3(i.positionOS * 23.0 + 3.1) * 0.4;
-                    // Only the wing-colour paint chips (the lore's plate: steel-grey iron, chipped colour on
-                    // it); those slots are the ones with wear and a faint glow of their own. On the grey
-                    // plate the flakes read as pinholes at the match's camera, whatever their colour.
-                    half painted = step(0.02, max(max(emissionColor.r, emissionColor.g), emissionColor.b));
                     chips = smoothstep(0.64, 0.71, chipN + edge * 0.35 + (detailLum - 0.45) * 0.5)
-                          * wearAmount * smoothstep(0.5, 0.8, i.color.r) * painted;
+                          * wearAmount * smoothstep(0.5, 0.8, i.color.r);
                     // Paler than the grey paint and barely metallic: in the match, under the sky's dim
                     // reflection, darker or shinier flakes were black pinholes on every hull.
                     albedo = lerp(albedo, _WearColor.rgb * (0.66 + detailLum * 0.3), chips);
