@@ -30,6 +30,7 @@ namespace StarForge.EditorTools
         static readonly int TuneId = Shader.PropertyToID("_SF_UnitTune");
         const float EdgeTolerance = 0.002f;     // relative, on edges over a centimetre
         const float NormalTolerance = 0.004f;   // radians, the mean over a figure's pixels
+        const float HeightTolerance = 0.03f;    // metres, the mean over a figure's pixels
 
         public static string Reimport()
         {
@@ -204,6 +205,8 @@ namespace StarForge.EditorTools
                     sb.AppendLine(Through(rig, true, rigid, rigid ? "Crawl" : "Kneel", rigid ? 0.3f : 0.8f, plant, stage.transform, ref fail));
                 }
                 sb.AppendLine(Through("TROOPER", false, true, "", 0f, plant, stage.transform, ref fail));
+                foreach (string rig in all)
+                    sb.AppendLine(Heights(rig, System.Array.IndexOf(Rigs, rig) >= 0, plant, stage.transform, ref fail));
             }
             finally
             {
@@ -281,53 +284,120 @@ namespace StarForge.EditorTools
             cam.transform.position = b.center - cam.transform.forward * dist;
         }
 
+        /// <summary>The figure's SF_Unit ForwardLit passes alone, under a check view, into the target and read back.
+        /// A camera's own render first: it skins the mesh. Then the renderers alone: the camera's picture also
+        /// holds the pipeline's full-screen passes (the fog pass lifted every value of the check view).</summary>
+        static int Draw(Camera cam, GameObject go, RenderTexture rt, Texture2D tex, Vector4 tune)
+        {
+            cam.Render();
+            Shader.SetGlobalVector(TuneId, tune);
+            var cmd = new CommandBuffer { name = "RigRest" };
+            cmd.SetRenderTarget(rt);
+            cmd.ClearRenderTarget(true, true, new Color(0f, 0f, 0f, 0f));
+            cmd.SetViewProjectionMatrices(cam.worldToCameraMatrix, cam.projectionMatrix);
+            int drawn = 0;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    int pass = mats[m] != null ? mats[m].FindPass("ForwardLit") : -1;
+                    if (pass < 0) continue;
+                    cmd.DrawRenderer(r, mats[m], m, pass);
+                    drawn++;
+                }
+            }
+            Graphics.ExecuteCommandBuffer(cmd);
+            cmd.Release();
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, Res, Res), 0, 0);
+            RenderTexture.active = prev;
+            return drawn;
+        }
+
+        /// <summary>What goes by height in SF_Unit (the dust from the ground) reads the posed position's y. Here that
+        /// y against the figure's real height over its feet, pixel by pixel through the shader (check view 3), in
+        /// two poses. It also proves the pose reaches the draw: the two poses must stand differently high (drawn
+        /// unskinned, a mesh would pass every test of the rest channel as an exact image of itself). A planted run
+        /// lifts the ground by five times its plant and must read that back.</summary>
+        static string Heights(string rig, bool rigid, float plant, Transform stage, ref bool fail)
+        {
+            var poses = new[] { (clip: "Walk", at: 0.25f), rigid ? (clip: "Crawl", at: 0.3f) : (clip: "Kneel", at: 0.8f) };
+            var rt = new RenderTexture(Res, Res, 24, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
+            var tex = new Texture2D(Res, Res, TextureFormat.RGBAFloat, false, true);
+            var cam = MakeCamera(stage, rt);
+            GameObject go = null;
+            var text = new System.Text.StringBuilder($"heights, {rig}:");
+            var high = new float[poses.Length];
+            try
+            {
+                for (int k = 0; k < poses.Length; k++)
+                {
+                    // A figure of its own for each pose: one posed again is not skinned again for a second
+                    // render in the same Editor frame (it drew the first pose twice, to the pixel).
+                    if (go != null) Object.DestroyImmediate(go);
+                    go = Stand(rig, stage, out var anim, out _);
+                    if (go == null || anim == null) { fail = true; return $"heights, {rig}: no prefab or animator"; }
+                    if (!anim.HasState(0, Animator.StringToHash(poses[k].clip))) { fail = true; return $"heights, {rig}: no state {poses[k].clip}"; }
+                    Pose(anim, poses[k].clip, poses[k].at);
+                    Frame(cam, go, 205f, 1.15f);
+                    if (Draw(cam, go, rt, tex, new Vector4(0f, 0f, 3f, go.transform.position.y - plant * 5f)) == 0) { fail = true; return $"heights, {rig}: no SF_Unit ForwardLit pass on its materials"; }
+                    int covered = 0;
+                    double sum = 0, posed = 0, rest = 0;
+                    foreach (var c in tex.GetPixels())
+                    {
+                        if (c.a < 0.5f) continue;
+                        covered++;
+                        sum += c.g;
+                        posed += Mathf.Abs(c.r - c.g);
+                        rest += Mathf.Abs(c.b - c.g);
+                    }
+                    if (covered <= 2000) { fail = true; return $"heights, {rig} {poses[k].clip}: UNMEASURED, {covered} pixels"; }
+                    high[k] = (float)(sum / covered);
+                    float off = (float)(posed / covered);
+                    if (off > HeightTolerance) fail = true;
+                    text.Append($" {poses[k].clip} {poses[k].at:0.00} a mean {high[k]:0.00} m over the feet on {covered} pixels, the posed y off it by a mean {off:0.000} m{(off > HeightTolerance ? " (OVER: the dust goes by another axis)" : "")}, the rest y by {rest / covered:0.000};");
+                }
+                if (Mathf.Abs(high[0] - high[1]) < 0.1f * Mathf.Abs(high[0]))
+                {
+                    fail = true;
+                    text.Append(" BOTH POSES STAND AS HIGH: the pose did not reach the draw");
+                }
+                return text.ToString();
+            }
+            finally
+            {
+                Shader.SetGlobalVector(TuneId, Vector4.zero);
+                cam.targetTexture = null;
+                if (go != null) Object.DestroyImmediate(go);
+                Object.DestroyImmediate(cam.gameObject);
+                Object.DestroyImmediate(rt);
+                Object.DestroyImmediate(tex);
+            }
+        }
+
         static string Through(string what, bool rig, bool rigid, string clip, float at, float plant, Transform stage, ref bool fail)
         {
             var rt = new RenderTexture(Res, Res, 24, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
             var tex = new Texture2D(Res, Res, TextureFormat.RGBAFloat, false, true);
             var cam = MakeCamera(stage, rt);
-            GameObject go;
-            if (rig)
-            {
-                go = Stand(what, stage, out var anim, out _);
-                if (go != null && anim != null)
-                {
-                    if (!anim.HasState(0, Animator.StringToHash(clip))) { Object.DestroyImmediate(go); Object.DestroyImmediate(cam.gameObject); Object.DestroyImmediate(rt); Object.DestroyImmediate(tex); fail = true; return $"shader view, {what}: no state {clip}"; }
-                    Pose(anim, clip, at);
-                }
-            }
-            else go = ModelFactory.Create(what, 0, stage);
-            if (go == null) { fail = true; return $"shader view, {what}: nothing to draw"; }
+            GameObject go = null;
             try
             {
-                Frame(cam, go, 205f, 1.15f);
-                // A camera's own render first: it skins the mesh. Then the renderers alone, straight into the
-                // target: the camera's picture also holds the pipeline's full-screen passes (the fog pass
-                // lifted every value of the check view).
-                cam.Render();
-                Shader.SetGlobalVector(TuneId, new Vector4(0f, 0f, 1f, plant));
-                var cmd = new CommandBuffer { name = "RigRest" };
-                cmd.SetRenderTarget(rt);
-                cmd.ClearRenderTarget(true, true, new Color(0f, 0f, 0f, 0f));
-                cmd.SetViewProjectionMatrices(cam.worldToCameraMatrix, cam.projectionMatrix);
-                int drawn = 0;
-                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                if (rig)
                 {
-                    var mats = r.sharedMaterials;
-                    for (int m = 0; m < mats.Length; m++)
+                    go = Stand(what, stage, out var anim, out _);
+                    if (go != null && anim != null)
                     {
-                        int pass = mats[m] != null ? mats[m].FindPass("ForwardLit") : -1;
-                        if (pass < 0) continue;
-                        cmd.DrawRenderer(r, mats[m], m, pass);
-                        drawn++;
+                        if (!anim.HasState(0, Animator.StringToHash(clip))) { fail = true; return $"shader view, {what}: no state {clip}"; }
+                        Pose(anim, clip, at);
                     }
                 }
-                Graphics.ExecuteCommandBuffer(cmd);
-                cmd.Release();
-                var prev = RenderTexture.active;
-                RenderTexture.active = rt;
-                tex.ReadPixels(new Rect(0, 0, Res, Res), 0, 0);
-                RenderTexture.active = prev;
+                else go = ModelFactory.Create(what, 0, stage);
+                if (go == null) { fail = true; return $"shader view, {what}: nothing to draw"; }
+                Frame(cam, go, 205f, 1.15f);
+                int drawn = Draw(cam, go, rt, tex, new Vector4(0f, 0f, 1f, plant));
                 if (drawn == 0) { fail = true; return $"shader view, {what}: no SF_Unit ForwardLit pass on its materials"; }
                 int covered = 0, flagged = 0, turned = 0, over = 0;
                 float worst = 0f;
@@ -361,7 +431,7 @@ namespace StarForge.EditorTools
             {
                 Shader.SetGlobalVector(TuneId, Vector4.zero);
                 cam.targetTexture = null;
-                Object.DestroyImmediate(go);
+                if (go != null) Object.DestroyImmediate(go);
                 Object.DestroyImmediate(cam.gameObject);
                 Object.DestroyImmediate(rt);
                 Object.DestroyImmediate(tex);
@@ -386,13 +456,15 @@ namespace StarForge.EditorTools
                 if (l.enabled) { l.enabled = false; lights.Add(l); }
             AddLight(stage, 1.0f, new Color(1f, 0.92f, 0.82f), Quaternion.Euler(40f, -35f, 0f));
             AddLight(stage, 0.35f, new Color(0.55f, 0.7f, 1f), Quaternion.Euler(20f, 150f, 0f));
-            var go = Stand("SoldierRig_T0", stage.transform, out var anim, out _);
             try
             {
-                if (go == null || anim == null) return "no SoldierRig_T0";
                 for (int row = 0; row < 2; row++)
                     for (int k = 0; k < 4; k++)
                     {
+                        // A figure of its own for each moment (see Heights): one figure posed four times
+                        // came out as its first pose four times.
+                        var go = Stand("SoldierRig_T0", stage.transform, out var anim, out _);
+                        if (go == null || anim == null) return "no SoldierRig_T0";
                         Pose(anim, "Walk", k * 0.25f);
                         Frame(cam, go, 115f, 0.7f);
                         Shader.SetGlobalVector(TuneId, new Vector4(0f, row == 0 ? 1f : 0f, 0f, 0f));
@@ -402,6 +474,7 @@ namespace StarForge.EditorTools
                         tex.ReadPixels(new Rect(0, 0, Res, Res), 0, 0);
                         RenderTexture.active = prev;
                         sheet.SetPixels(k * Res, (1 - row) * Res, Res, Res, tex.GetPixels());
+                        Object.DestroyImmediate(go);
                     }
                 sheet.Apply();
                 Directory.CreateDirectory("Temp");

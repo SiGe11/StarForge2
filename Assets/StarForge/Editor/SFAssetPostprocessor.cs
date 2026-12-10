@@ -302,7 +302,7 @@ namespace StarForge.EditorTools
         /// <summary>A rig's mesh keeps Blender's axes (the armature carries the turn, SoldierRigBuilder.AddCapeAnchor):
         /// this stands it up and faces it as its static model stands (SF_TROOPER.fbx against SF_TROOPER_RIG.fbx),
         /// so a soldier's trunk, head and legs carry the very plating and chips his model and icon show
-        /// (RigRestTrials.Check: a rest point's nearest model vertex, median 0.0000 m). The arms are bound
+        /// (RigRestTrials.Check: a rest point's nearest model vertex, median 0.0002 m). The arms are bound
         /// held out, so theirs are their own.</summary>
         public static readonly Quaternion RestUpright = Quaternion.Euler(0f, 180f, 0f) * Quaternion.Euler(90f, 0f, 0f);
 

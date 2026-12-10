@@ -105,7 +105,8 @@ Shader "StarForge/Unit"
         // Zero unless -sftune: x added to the paint chips' strength (-1 none), y 1 anchors a skinned
         // mesh's surface to its posed position again (as before the rest channel), z 1 draws
         // RigRestTrials' check (2: its errors alone, black where there are none, for a player's picture,
-        // which the grading tints), w stretches the rest channel in that check (its planted defect).
+        // which the grading tints; 3: the heights, with w the ground's world y), w stretches the rest
+        // channel in that check (its planted defect).
         float4 _SF_UnitTune;
         ENDHLSL
 
@@ -138,7 +139,7 @@ Shader "StarForge/Unit"
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 half4  color      : COLOR;
-                // A skinned mesh's bind pose (SFAssetPostprocessor.WriteRest): position with 2 in w, and
+                // A skinned mesh's bind pose (SFAssetPostprocessor.OnPostprocessModel): position with 2 in w, and
                 // the normal. A mesh without the channels reads 0 or 1 in w, by the platform.
                 float4 restOS     : TEXCOORD1;
                 float3 restNormal : TEXCOORD2;
@@ -154,8 +155,9 @@ Shader "StarForge/Unit"
                 half4  color      : TEXCOORD4;
                 half4  fogLight   : TEXCOORD5;   // x fog, yzw vertex lighting
                 // Where the plating, the paint chips and the char are anchored: the posed position, or on
-                // a skinned mesh its bind pose (w 1), which no limb's swing moves. A rigid image of the
-                // posed surface, in the mesh's own axes, so only detail may read it (never height).
+                // a skinned mesh its bind pose (w 1), which no limb's swing moves. It stands as the man
+                // was bound, whatever he does (a crawling man's boots are at standing height in it), so
+                // what goes by height, the view or the clock reads the posed position.
                 float4 restOS     : TEXCOORD6;
                 half3  restNormal : TEXCOORD7;
             };
@@ -287,7 +289,11 @@ Shader "StarForge/Unit"
                     // edge-on) say nothing: the plain normal there.
                     float3 rc = cross(ra, rb);
                     float rcSq = dot(rc, rc);
-                    float3 bump = SFTurnToPose(ra, rb, pa, pb, float3(nDetail) - float3(nRest)) / max(rcSq, 1e-8);
+                    float3 relief = float3(nDetail) - float3(nRest);
+                    float3 bump = SFTurnToPose(ra, rb, pa, pb, relief) / max(rcSq, 1e-8);
+                    // Turned, never scaled: where cloth stretches the steps' map lengthens what it turns
+                    // (a step twice as long, a bump two to four times as deep). A turn keeps the length.
+                    bump *= length(relief) / max(length(bump), 1e-6);
                     nDetail = rcSq > 1e-8 ? half3(normalize(float3(nOS) + bump)) : nOS;
                 }
                 half3 n = TransformObjectToWorldNormal(nDetail);
@@ -476,6 +482,12 @@ Shader "StarForge/Unit"
 
                 half4 col = UniversalFragmentPBR(inputData, s);
                 col.rgb = MixFog(col.rgb, inputData.fogCoord);
+                if (_SF_UnitTune.z > 2.5)
+                {
+                    // RigRestTrials.Heights: the y that the dust from the ground goes by, the real height
+                    // over the feet (w = the ground's world y) and the rest channel's y.
+                    return half4(i.positionOS.y, i.positionWS.y - _SF_UnitTune.w, rp.y, 1.0);
+                }
                 if (_SF_UnitTune.z > 0.5)
                 {
                     // RigRestTrials: red = how far the rest channel is from a rigid image of the posed
