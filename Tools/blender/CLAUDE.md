@@ -1,11 +1,11 @@
 # Blender → Unity contract — area notes
 
-Regenerate models (Blender 5.3, headless; the user updates it: after a version change re-export only if a model's output differs, and check `check_palette_fbx.py` first), then re-run Build step 2:
+Regenerate models (Blender 5.3.1 since 2026-12-10, headless; the user updates it: after a version change re-export only if a model's output differs, and check `check_palette_fbx.py` first), then re-run Build step 2:
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python-exit-code 1 --python Tools/blender/export_fbx.py -- Assets/StarForge/Art/Models Tools/blender/starforge_models.blend
 ```
-**Every Blender run takes `--python-exit-code 1` before `--python`**: without it a script that raises exits 0 (5.3.0, 2026-12-10). The bpy API as 5.3 has it, headless traps and trustworthy checks: the `blender-scripting` skill.
+**Every Blender run takes `--python-exit-code 1` before `--python`**: without it a script that raises exits 0 (5.3.0 and 5.3.1, 2026-12-10). The bpy API as 5.3 has it, headless traps and trustworthy checks: the `blender-scripting` skill.
 
 **The new combat's cover pieces** (`WALL_LOW`, `WALL_SHORT`, `RUIN_WALL`, `RUIN_CORNER` in `build_env.py`, rock blocks under rusted plate): `build_env.py -- <dir>` exports only these and merges them into the folder's models.json. Each carries its shape for the rules in `meta['cover']` (segments ax, az, bx, bz, height, thickness, model frame), which `MapBuilder.CoverPieces` reads into the kit: change the geometry and the numbers together, then Build steps 3 and 4. The low runs stand 1.12-1.2 m (a crouching man is 1.15: at 1.0 his head showed over them), a ruin's tall ones 1.5-1.8. Own art: no CC0 kit could be fetched (Quaternius's ruins sit on a quota-capped Google Drive, Kenney's kits behind script).
 `sf_model.py` and `build_models.py` come from the original; `build_models_ext.py` (Skimmer, Sentinel), `build_env.py` (scenery) and `build_flora.py` (trees and bushes, bark slot before foliage, crown shape into `models.json`) are new. `build_mechs.py` has its own entry point and exports only `SF_MECH_*` and `mechs.json`, so the other FBXs are not rewritten. **The export rewrites every FBX byte-for-byte differently: restore the ones you did not mean to change** (`git checkout` them).
