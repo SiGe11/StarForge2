@@ -102,6 +102,11 @@ Shader "StarForge/Unit"
         CBUFFER_END
         float _SF_Rain;   // how wet a shower has left everything, 0..1 (FXDirector.Weather)
         float _SF_LampsOut;   // the Quenching's lamps out, 0..1 (FXDirector.Night); 0 by day
+        // Zero unless -sftune: x added to the paint chips' strength (-1 none), y 1 anchors a skinned
+        // mesh's surface to its posed position again (as before the rest channel), z 1 draws
+        // RigRestTrials' check (2: its errors alone, black where there are none, for a player's picture,
+        // which the grading tints), w stretches the rest channel in that check (its planted defect).
+        float4 _SF_UnitTune;
         ENDHLSL
 
         Pass
@@ -133,6 +138,10 @@ Shader "StarForge/Unit"
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 half4  color      : COLOR;
+                // A skinned mesh's bind pose (SFAssetPostprocessor.WriteRest): position with 2 in w, and
+                // the normal. A mesh without the channels reads 0 or 1 in w, by the platform.
+                float4 restOS     : TEXCOORD1;
+                float3 restNormal : TEXCOORD2;
             };
 
             struct Varyings
@@ -144,6 +153,11 @@ Shader "StarForge/Unit"
                 half3  normalOS   : TEXCOORD3;
                 half4  color      : TEXCOORD4;
                 half4  fogLight   : TEXCOORD5;   // x fog, yzw vertex lighting
+                // Where the plating, the paint chips and the char are anchored: the posed position, or on
+                // a skinned mesh its bind pose (w 1), which no limb's swing moves. A rigid image of the
+                // posed surface, in the mesh's own axes, so only detail may read it (never height).
+                float4 restOS     : TEXCOORD6;
+                half3  restNormal : TEXCOORD7;
             };
 
             float SFHash3(float3 p)
@@ -164,6 +178,14 @@ Shader "StarForge/Unit"
                                  lerp(SFHash3(i + float3(0, 1, 1)), SFHash3(i + float3(1, 1, 1)), f.x), f.y), f.z);
             }
 
+            // v out of a rest frame into the posed one, from two steps along the surface in each (ra, rb
+            // go to pa, pb, and their normal to its own). Not normalised: |ra x rb|^2 long.
+            float3 SFTurnToPose(float3 ra, float3 rb, float3 pa, float3 pb, float3 v)
+            {
+                float3 rc = cross(ra, rb);
+                return pa * dot(cross(rb, rc), v) + pb * dot(cross(rc, ra), v) + cross(pa, pb) * dot(rc, v);
+            }
+
             Varyings Vert(Attributes v)
             {
                 Varyings o;
@@ -173,6 +195,9 @@ Shader "StarForge/Unit"
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.positionOS = v.positionOS.xyz;
                 o.normalOS = v.normalOS;
+                bool rest = v.restOS.w > 1.5 && _SF_UnitTune.y < 0.5;
+                o.restOS = rest ? float4(v.restOS.xyz, 1.0) : float4(v.positionOS.xyz, 0.0);
+                o.restNormal = rest ? v.restNormal : v.normalOS;
                 o.color = v.color;
                 o.fogLight.x = ComputeFogFactor(p.positionCS.z);
                 o.fogLight.yzw = VertexLighting(p.positionWS, o.normalWS);
@@ -182,8 +207,19 @@ Shader "StarForge/Unit"
             half4 Frag(Varyings i) : SV_Target
             {
                 half3 nOS = normalize(i.normalOS);
-                float3 tp = i.positionOS * _DetailTiling;
-                half3 w = abs(nOS);
+                // The detail's own frame: the posed one, or a skinned mesh's bind pose. A mesh without
+                // the channel reads the interpolants it always did.
+                bool atRest = i.restOS.w > 0.5;
+                half3 nRest = atRest ? normalize(i.restNormal) : nOS;
+                float3 rp = atRest ? i.restOS.xyz : i.positionOS;
+                // One pixel's step along the surface, at rest and posed (gradients: outside every branch),
+                // brought to about unit length so that nothing below runs out of float.
+                float3 ra = ddx(i.restOS.xyz), rb = ddy(i.restOS.xyz);
+                float3 pa = ddx(i.positionOS), pb = ddy(i.positionOS);
+                float stepScale = 1.0 / max(length(ra) + length(rb), 1e-12);
+                ra *= stepScale; rb *= stepScale; pa *= stepScale; pb *= stepScale;
+                float3 tp = rp * _DetailTiling;
+                half3 w = abs(nRest);
                 w *= w; w *= w;
                 w /= max(1e-4, w.x + w.y + w.z);
 
@@ -234,10 +270,27 @@ Shader "StarForge/Unit"
                 half3 tnX = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailAlbedoMap, tp.zy), normalScale);
                 half3 tnY = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailAlbedoMap, tp.xz), normalScale);
                 half3 tnZ = UnpackNormalScale(SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailAlbedoMap, tp.xy), normalScale);
-                tnX = half3(tnX.xy + nOS.zy, abs(tnX.z) * nOS.x);
-                tnY = half3(tnY.xy + nOS.xz, abs(tnY.z) * nOS.y);
-                tnZ = half3(tnZ.xy + nOS.xy, abs(tnZ.z) * nOS.z);
-                half3 n = TransformObjectToWorldNormal(normalize(tnX.zyx * w.x + tnY.xzy * w.y + tnZ.xyz * w.z));
+                tnX = half3(tnX.xy + nRest.zy, abs(tnX.z) * nRest.x);
+                tnY = half3(tnY.xy + nRest.xz, abs(tnY.z) * nRest.y);
+                tnZ = half3(tnZ.xy + nRest.xy, abs(tnZ.z) * nRest.z);
+                half3 nDetail = normalize(tnX.zyx * w.x + tnY.xzy * w.y + tnZ.xyz * w.z);
+                if (atRest)
+                {
+                    // The bump (what the plating adds to the rest normal) goes from the bind pose into
+                    // the pose by the surface's own turn, and onto the skinned normal. A soldier's parts
+                    // hang whole on one bone each, so within a triangle the posed surface is a rigid
+                    // image of the rest one and the two pairs of steps give that turn exactly, twist
+                    // included (the shortest arc between the two normals lit a groove from a side that
+                    // swung with the limb). Cloth on two bones stretches: there the steps' map is only
+                    // near a turn, which a bump can bear and the whole normal could not (RigRestTrials:
+                    // 0.21 rad off the skinned normal on a celebrant). Steps almost in line (a face seen
+                    // edge-on) say nothing: the plain normal there.
+                    float3 rc = cross(ra, rb);
+                    float rcSq = dot(rc, rc);
+                    float3 bump = SFTurnToPose(ra, rb, pa, pb, float3(nDetail) - float3(nRest)) / max(rcSq, 1e-8);
+                    nDetail = rcSq > 1e-8 ? half3(normalize(float3(nOS) + bump)) : nOS;
+                }
+                half3 n = TransformObjectToWorldNormal(nDetail);
 
                 half ao = lerp(1.0, i.color.r, aoStrength);
 
@@ -246,10 +299,10 @@ Shader "StarForge/Unit"
                 half edge = saturate(curvature * _WearCurvature);
                 half wear = saturate((edge - 0.35 + (detailLum - 0.45) * 1.4) * 2.5) * wearAmount
                           * smoothstep(0.55, 0.85, i.color.r);
-                // Chipped paint (palette only): flakes gone to dull bare steel, most along the edges and in
+                // Chipped paint (palette only): flakes gone to pale bare steel, most along the edges and in
                 // the plating's bright scratches, none in the cavities. Two octaves, the finer one 4 cm:
-                // smaller chips are sub-pixel at the RTS camera and would shimmer. Duller and less
-                // metallic than the polished edge wear: as mirror steel the flakes read as bullet holes.
+                // smaller chips are sub-pixel at the RTS camera and would shimmer. Barely metallic,
+                // unlike the polished edge wear: as mirror steel the flakes read as bullet holes.
                 half chips = 0.0;
                 // Only the wing-colour paint chips (the lore's plate: steel-grey iron, chipped colour on
                 // it); those slots are the ones with wear and a faint glow of their own. On the grey
@@ -258,9 +311,9 @@ Shader "StarForge/Unit"
                 half painted = step(0.02, max(max(emissionColor.r, emissionColor.g), emissionColor.b));
                 if (_UsePalette > 0.5 && wearAmount > 0.0 && painted > 0.5)
                 {
-                    half chipN = SFNoise3(i.positionOS * 9.0) * 0.6 + SFNoise3(i.positionOS * 23.0 + 3.1) * 0.4;
+                    half chipN = SFNoise3(rp * 9.0) * 0.6 + SFNoise3(rp * 23.0 + 3.1) * 0.4;
                     chips = smoothstep(0.64, 0.71, chipN + edge * 0.35 + (detailLum - 0.45) * 0.5)
-                          * wearAmount * smoothstep(0.5, 0.8, i.color.r);
+                          * wearAmount * smoothstep(0.5, 0.8, i.color.r) * saturate(1.0 + _SF_UnitTune.x);
                     // Paler than the grey paint and barely metallic: in the match, under the sky's dim
                     // reflection, darker or shinier flakes were black pinholes on every hull.
                     albedo = lerp(albedo, _WearColor.rgb * (0.66 + detailLum * 0.3), chips);
@@ -366,7 +419,7 @@ Shader "StarForge/Unit"
                     // height or nothing, and keep the noise and their own grain as before.
                     bool plated = _UsePalette > 0.5;
                     half struck = plated ? detail4.a : detailLum;
-                    half grow = SFNoise3(i.positionOS * 1.9);
+                    half grow = SFNoise3(rp * 1.9);
                     half nse = plated ? grow * 0.55 + struck * 0.45 : grow * 0.65 + struck * 0.35;
                     half d = saturate(max(_Damage, _Burn));
                     half charred = smoothstep(1.0 - d, 1.0 - d + 0.12, nse);
@@ -423,6 +476,25 @@ Shader "StarForge/Unit"
 
                 half4 col = UniversalFragmentPBR(inputData, s);
                 col.rgb = MixFog(col.rgb, inputData.fogCoord);
+                if (_SF_UnitTune.z > 0.5)
+                {
+                    // RigRestTrials: red = how far the rest channel is from a rigid image of the posed
+                    // surface (relative, x10), green = the channel is there, blue = how far the rest
+                    // normal, turned into the pose, stands from the posed normal (radians, x10; -1 where
+                    // the steps said nothing). w plants a known error in both: the rest steps longer by
+                    // it, the rest normal turned by it about x.
+                    float posed = length(pa) + length(pb);
+                    float bind = (length(ra) + length(rb)) * (1.0 + _SF_UnitTune.w);
+                    float planted = _SF_UnitTune.w;
+                    float3 nr = normalize(i.restNormal);
+                    nr = float3(nr.x, nr.y * cos(planted) - nr.z * sin(planted), nr.y * sin(planted) + nr.z * cos(planted));
+                    float3 np = SFTurnToPose(ra, rb, pa, pb, nr);
+                    float3 nc = cross(ra, rb);
+                    float off = dot(nc, nc) > 1e-8 ? length(normalize(np) - normalize(i.normalOS)) * 10.0 : -1.0;
+                    bool errorsOnly = _SF_UnitTune.z > 1.5;
+                    return half4(saturate(abs(posed - bind) / max(posed, 1e-6) * 10.0),
+                                 errorsOnly ? 0.0 : i.restOS.w, errorsOnly ? max(off, 0.0) : off, 1.0);
+                }
                 return half4(col.rgb, 1.0);
             }
             ENDHLSL
