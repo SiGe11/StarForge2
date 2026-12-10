@@ -198,7 +198,7 @@
   "SENTINEL_HEAD": {
     "radius": 1.752,
     "height": 1.04,
-    "triangles": 976,
+    "triangles": 1360,
     "materials": [
       "palette"
     ],

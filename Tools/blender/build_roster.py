@@ -991,7 +991,7 @@ ROSTER_CHUNKED = {'ARMORY': 8, 'AIRFIELD': 10, 'BIOLAB': 9, 'FIELD_HOSPITAL': 9}
 
 
 ORIGINALS_BY_NAME = [B.build_worker, B.build_ore, B.build_trooper, B.build_mauler_hull, B.build_mauler_turret,
-                     E.build_skimmer]
+                     E.build_skimmer, E.build_sentinel_head]
 
 
 def main():

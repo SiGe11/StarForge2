@@ -115,14 +115,14 @@ def build_sentinel_head():
     m = Model(MESH_SENTINEL_HEAD, 'SENTINEL_HEAD')
 
     body = frustum((0, 0.36, -0.10), (0.60, 0.30, 0.68), top=(0.72, 0.70),
-                   shift=(0.0, -0.08), mat='armor', bevel_w=0.05)
+                   shift=(0.0, -0.08), mat='armor', bevel_w=0.10, bevel_seg=3)
     roof = face_plate(body, 'y', 1)
     if roof:
         inset(body, roof, 0.10, -0.025, 'armor_lit')
     m.add(body)
     for side in (1, -1):
         m.add(frustum((0.62 * side, 0.34, 0.08), (0.14, 0.24, 0.44), top=(0.6, 0.8),
-                      shift=(-0.06 * side, -0.04), mat='armor_dark', bevel_w=0.03))
+                      shift=(-0.06 * side, -0.04), mat='armor_dark', bevel_w=0.04, bevel_seg=3))
     # The barrels recoil together.
     m.group('Barrels', (0.0, 0.38, 0.45))
     for side in (1, -1):
@@ -131,7 +131,7 @@ def build_sentinel_head():
         m.add(cyl((0.24 * side, 0.38, 1.50), 0.12, 0.12, 0.22, 10, 'dark',
                   axis='z', bevel_w=0.02))
     m.group('')
-    m.add(box((0, 0.38, 0.56), (0.40, 0.17, 0.12), 'armor_dark', bevel_w=0.03))
+    m.add(box((0, 0.38, 0.56), (0.40, 0.17, 0.12), 'armor_dark', bevel_w=0.05, bevel_seg=3))
     m.add(cyl((0, 0.60, 0.50), 0.09, 0.09, 0.08, 10, 'glow_amber', axis='z',
               bevel_w=0.0))
     m.add(box((0, 0.68, -0.52), (0.38, 0.03, 0.18), 'team', bevel_w=0.015))
