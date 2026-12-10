@@ -955,22 +955,22 @@ def build_ironclad_torso():
     visor, a heavy cannon on each shoulder for the ground and a missile pod on each
     side for the air."""
     m = Model(MESH_BASE + 16, 'IRONCLAD_TORSO')
-    cab = frustum((0, 0.55, -0.05), (0.95, 0.55, 0.80), top=(0.85, 0.80), shift=(0.0, -0.06), mat='armor', bevel_w=0.07)
+    cab = frustum((0, 0.55, -0.05), (0.95, 0.55, 0.80), top=(0.85, 0.80), shift=(0.0, -0.06), mat='armor', bevel_w=0.14, bevel_seg=3)
     roof = face_plate(cab, 'y', 1)
     if roof:
         inset(cab, roof, 0.12, -0.03, 'armor_lit')
     m.add(cab)
     m.add(box((0, 0.78, 0.76), (0.55, 0.08, 0.05), 'glow_cyan', bevel_w=0.0))
     m.add(box((0, 1.13, -0.10), (0.60, 0.04, 0.45), 'team', bevel_w=0.015))
-    m.add(frustum((0, 0.50, -0.95), (0.70, 0.40, 0.25), top=(0.9, 1.0), mat='armor_dark', bevel_w=0.05))
+    m.add(frustum((0, 0.50, -0.95), (0.70, 0.40, 0.25), top=(0.9, 1.0), mat='armor_dark', bevel_w=0.09, bevel_seg=3))
     m.group('Barrels', (0.0, 0.85, 0.40))
     for side in (1, -1):
-        m.add(box((1.20 * side, 0.85, 0.15), (0.26, 0.26, 0.55), 'armor_dark', bevel_w=0.04))
+        m.add(box((1.20 * side, 0.85, 0.15), (0.26, 0.26, 0.55), 'armor_dark', bevel_w=0.08, bevel_seg=3))
         m.add(cyl((1.20 * side, 0.85, 0.65), 0.10, 0.09, 1.30, 10, 'steel', axis='z', bevel_w=0.01))
         m.add(cyl((1.20 * side, 0.85, 1.90), 0.15, 0.15, 0.18, 10, 'dark', axis='z', bevel_w=0.02))
     m.group('')
     for side in (1, -1):
-        pod = box((1.25 * side, 1.45, -0.35), (0.34, 0.30, 0.42), 'armor', bevel_w=0.04)
+        pod = box((1.25 * side, 1.45, -0.35), (0.34, 0.30, 0.42), 'armor', bevel_w=0.09, bevel_seg=3)
         m.add(pod)
         for r in range(2):
             for c in range(3):

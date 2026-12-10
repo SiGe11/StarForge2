@@ -831,7 +831,7 @@
   "IRONCLAD_TORSO": {
     "radius": 2.465,
     "height": 1.75,
-    "triangles": 1512,
+    "triangles": 1992,
     "materials": [
       "palette"
     ],
