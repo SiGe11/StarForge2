@@ -9,6 +9,10 @@ date when it hands the item out, and the author pastes it into a new Code sessio
   share one prompt (8+13, 19+20+16, 7+12+22, 9+10, 31 phase 1 + 11, 31 phase 2 + 29 + 30, 45+46);
   a merged item's entry points to its host. Staged items have one prompt per stage (a, b, c).
   Parked items (33, 34, 37) have a prompt marked parked. Done items (1, 18, 41, 47) have none.
+- **Every prompt uses the project skills** (the author's word, 2026-12-10): `blender-scripting` for any bpy
+  code (Blender runs take `--python-exit-code 1` before `--python`), `measure-performance` for fps,
+  bursts, evaluations and GC allocation (a "no new allocation" claim is measured), `verify-change`,
+  `editor-queue`, `checkpoint`; the PM adds the ones an item needs to its prompt.
 - **Every prompt reports itself**: START to the orchestrator/PM session if one is listed, DONE
   (or BLOCKED) at the end; with none running, the session checks the table itself and reports to
   the author.
