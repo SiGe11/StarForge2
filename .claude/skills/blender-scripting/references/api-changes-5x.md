@@ -1,4 +1,4 @@
-> **Source:** [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills), `skills/blender-core/references/api-changes-5x.md` at commit `6a3a46fe136f07a00f27ac961d6cb3762057e7a0`, MIT (© 2026 EL4CTEO, [LICENSE-EL4CTEO.txt](LICENSE-EL4CTEO.txt)). **Changed for Quenchstone:** this note and the last section, "Measured here", added; the table is as upstream wrote it. 44 of its claims were probed on this Mac's Blender 5.3.0 through `bl_rna` (2026-12-10): all held.
+> **Source:** [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills), `skills/blender-core/references/api-changes-5x.md` at commit `6a3a46fe136f07a00f27ac961d6cb3762057e7a0`, MIT (© 2026 EL4CTEO, [LICENSE-EL4CTEO.txt](LICENSE-EL4CTEO.txt)). **Changed for Quenchstone:** this note and the last section, "Measured here", added; the table is as upstream wrote it. 43 of its claims were probed on this Mac's Blender 5.3.0 through `bl_rna` (2026-12-10): all held.
 
 # bpy migration: 4.x → 5.3 (what LLM memory / old tutorials get wrong)
 
