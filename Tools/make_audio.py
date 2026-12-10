@@ -1030,7 +1030,7 @@ def encode_ogg(src, dst, kbps=112):
     import subprocess
     if not os.path.exists(BLENDER):
         sys.exit(f"{src} needs encoding to Ogg and {BLENDER} is not there")
-    subprocess.run([BLENDER, "--background", "--factory-startup", "--python",
+    subprocess.run([BLENDER, "--background", "--factory-startup", "--python-exit-code", "1", "--python",
                     os.path.join(ROOT, "Tools", "blender", "encode_audio.py"),
                     "--", src, dst, str(kbps)], check=True, capture_output=True)
 

@@ -181,6 +181,10 @@ out of it.
   *Roboto Mono* by the Roboto Mono Project Authors (Apache License 2.0) and
   *Cinzel* by the Cinzel Project Authors, Natanael Gama (SIL Open Font License 1.1;
   the HUD's headings).
+- **Agent skill text** (read by Claude Code sessions, not part of the game): the Blender 5.x API table from
+  *blender-skills* by EL4CTEO, and the headless-Blender pitfalls and the rules for trusting a check from
+  *scripting-blender-scenes* by aaddrick, both MIT, in `.claude/skills/blender-scripting/references/`
+  beside their licences.
 
 `python3 Tools/fetch_assets.py` downloads them into `Art/Source/` (ignored by
 git, checked against Poly Haven's published md5s); the packers turn them into

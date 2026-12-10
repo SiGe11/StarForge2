@@ -383,7 +383,7 @@ def verify_blender(src, bundle, asset):
     import subprocess
     expr = ("import bpy; c = bpy.data.collections.get(%r); a = c.asset_data if c else None; "
             "print('LICENCE=' + (a.license if a else '?') + '|' + (a.author if a else '?'))" % asset)
-    res = subprocess.run([app, "--background", "--factory-startup", blend, "--python-expr", expr],
+    res = subprocess.run([app, "--background", "--factory-startup", "--python-exit-code", "1", blend, "--python-expr", expr],
                          capture_output=True, text=True, timeout=300)
     m = re.search(r"LICENCE=([^|\n]*)\|([^\n]*)", res.stdout)
     lic = m.group(1).strip() if m else "?"

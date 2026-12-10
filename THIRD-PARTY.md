@@ -7,7 +7,7 @@ CC BY-SA, CC BY-NC and CC BY-ND, the Unity Asset Store and Fab EULAs, CGTrader's
 licence, Mixamo and "free for personal use", however generous they sound. CC BY is for art and
 audio only, never code. A CC BY asset is credited by author, title, source, licence and what we
 changed, here, in the README and on the game's Credits page. Today the art and audio here are
-all CC0, and the three font families (Inter, Roboto Mono, Cinzel) carry the only attribution obligations we have.
+all CC0, and the three font families (Inter, Roboto Mono, Cinzel) and the MIT text in the Blender skill carry the only attribution obligations we have.
 
 The project's own code and art are MIT ([LICENSE](LICENSE), © Simon Gergely).
 That covers what we wrote; everything below keeps the terms of whoever made it,
@@ -20,6 +20,7 @@ and fails if a committed asset is not on this list.
 | CC0 1.0 | Nothing. Credit is given here anyway, because the people who made these deserve it. | [LICENSES/CC0-1.0.txt](LICENSES/CC0-1.0.txt) |
 | SIL OFL 1.1 | Ship the licence text with the font; don't sell the font on its own; don't release a modified copy under the original name. We do none of those. | [LICENSES/OFL-1.1-Inter.txt](LICENSES/OFL-1.1-Inter.txt), [LICENSES/OFL-1.1-Cinzel.txt](LICENSES/OFL-1.1-Cinzel.txt) |
 | Apache 2.0 | Ship the licence text and keep the copyright notice. | [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) |
+| MIT | Keep the copyright and permission notice with every copy. | [.claude/skills/blender-scripting/references/LICENSE-EL4CTEO.txt](.claude/skills/blender-scripting/references/LICENSE-EL4CTEO.txt), [.claude/skills/blender-scripting/references/LICENSE-aaddrick.txt](.claude/skills/blender-scripting/references/LICENSE-aaddrick.txt) |
 
 `python3 Tools/fetch_assets.py` downloads the sources into `Art/Source/`, which
 git ignores; the packers listed in each table turn them into the files committed
@@ -193,6 +194,15 @@ Unity's URP project template also left a "URP Empty Template" readme behind —
 `URP.png`) and the `Assets/Readme.asset` that used them. Redistributable under the
 Unity Companion License, but not ours and referenced by nothing, so they were
 deleted. `Tools/check_licences.py` warns if a template upgrade puts them back.
+
+## Agent skill text — MIT
+
+The `blender-scripting` skill (`.claude/skills/blender-scripting/`, read by Claude Code sessions, not part of the game) carries three reference files written by others. They are text, committed as changed copies: each opens with its source, the commit it was taken from and what we changed, and its licence lies beside it. So `Tools/fetch_assets.py` does not fetch them, and `Tools/check_licences.py`, which covers media under `Assets/`, does not check them. Both repositories state MIT in their LICENSE file (checked on GitHub, 2026-12-10).
+
+| Source | Author | Licence | Committed files |
+|---|---|---|---|
+| [blender-skills](https://github.com/EL4CTEO/blender-skills), commit `6a3a46f`: `skills/blender-core/references/api-changes-5x.md` | EL4CTEO | MIT ([LICENSE-EL4CTEO.txt](.claude/skills/blender-scripting/references/LICENSE-EL4CTEO.txt)) | `.claude/skills/blender-scripting/references/api-changes-5x.md`: a note on its source and a section of rows measured on Blender 5.3.0 here added; the table as written |
+| [scripting-blender-scenes](https://github.com/aaddrick/scripting-blender-scenes), commit `9c057dc`: `skills/scripting-blender-scenes/bpy-pitfalls.md`, `trusting-checks.md` | aaddrick | MIT ([LICENSE-aaddrick.txt](.claude/skills/blender-scripting/references/LICENSE-aaddrick.txt)) | `.claude/skills/blender-scripting/references/bpy-pitfalls.md`, `.claude/skills/blender-scripting/references/trusting-checks.md`: a note on the source and on what was checked here added at the top; the text as written |
 
 ## Everything else is made for this project
 
