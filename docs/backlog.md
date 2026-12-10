@@ -93,6 +93,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high · no |
 | 54 | Why one Mech configuration shows up more often than others | Mech / balance | open | Opus 5.5 · high · no |
+| 55 | Voiced Mech lines and a narrator | Mech / audio | open (Kokoro trial 2026-12-10: three voices accepted) | Opus 5.5 · high · no |
 
 ---
 
@@ -268,6 +269,21 @@ upgrade order, and the fixed seed 1000 that benchmarks and evaluations reuse. Me
 seeds offline and count designs by frame, locomotion and gun mix; compare with what real menu matches
 field. Then propose (by card) whether to widen the draw, flatten the armoury's scores, or leave it.
 Model: Opus 5.5 high (`World/Mech/MechParts.cs`, `MechArmoury`; read `World/Mech/CLAUDE.md` first).
+
+### 55. Voiced Mech lines and a narrator
+
+The author (2026-12-10): the Mech's lines are text only (`AI/MechSpeech.cs`); give them a voice, a
+different voice for different Mechs, and perhaps a narrator. Trial 2026-12-10: Kokoro-82M (weights
+Apache 2.0, run offline through `kokoro-onnx`; its espeak-ng is GPL but only a build tool, the WAVs
+are ours) voiced line 436 three ways, and the author took all three: A `am_onyx` 2.5 semitones down,
+slight hall; B `bm_george`+`am_fenrir` blended, 3 down, a 4.5 ms comb (hollow iron), hall; C
+`bm_daniel` 4 down, 38 Hz throb, 3 ms comb, long hall. Speed 0.92; ~2x real time, 0.77 GB peak.
+To decide: which Mech gets which voice (wing, core or design seed), the narrator's role and voice
+(briefings, dispatches, victory/defeat), whether every line is voiced (~100 lore lines per voice,
+size budget) or subtitles stay. Build: a generator under `Tools/` (pinned model hashes, the three
+treatments) fetched and recorded per the licence rules, audio through the existing audio build;
+playback in View, presentation only, silent in agent runs.
+Model: Opus 5.5 high (design card first).
 
 ## Combat and the battlefield
 
