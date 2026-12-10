@@ -305,10 +305,10 @@ def build_aegis_turret():
     """Aegis turret: a squat drum with twin cannons angled up at the sky and a spinning
     radar dish behind (group Head)."""
     m = Model(MESH_BASE + 7, 'AEGIS_TURRET')
-    m.add(cyl((0, 0.0, 0), 0.78, 0.66, 0.42, 10, 'armor', bevel_w=0.04))
+    m.add(cyl((0, 0.0, 0), 0.78, 0.66, 0.42, 16, 'armor', bevel_w=0.06))
     m.add(ring_flat((0, 0.42, 0), 0.40, 0.66, 10, 'team', thickness=0.04))
     m.group('Barrels', (0.0, 0.62, 0.30))
-    m.add(box((0, 0.62, 0.36), (0.42, 0.20, 0.22), 'armor_dark', bevel_w=0.035))
+    m.add(box((0, 0.62, 0.36), (0.42, 0.20, 0.22), 'armor_dark', bevel_w=0.045, bevel_seg=3))
     for side in (1, -1):
         b = cyl((0.26 * side, 0.62, 0.50), 0.065, 0.055, 1.50, 10, 'steel', axis='z', bevel_w=0.01)
         turn(b, math.radians(-18), 'X', (0.26 * side, 0.62, 0.36))
@@ -455,11 +455,11 @@ def build_mechhunter_turret():
     than the vehicle needs -- a coil gun for punching through a Mech's armour -- its coils
     lit (group Barrel kicks back)."""
     m = Model(MESH_BASE + 19, 'MECHHUNTER_TURRET')
-    m.add(cyl((0, 0.0, 0), 0.40, 0.34, 0.18, 10, 'armor', bevel_w=0.02))
+    m.add(cyl((0, 0.0, 0), 0.40, 0.34, 0.18, 16, 'armor', bevel_w=0.035))
     m.add(frustum((0, 0.42, 0.34), (0.42, 0.26, 0.04), top=(0.85, 1.0), mat='armor_dark', bevel_w=0.015))
-    m.add(box((0.30, 0.34, -0.24), (0.12, 0.14, 0.18), 'team', bevel_w=0.015))
+    m.add(box((0.30, 0.34, -0.24), (0.12, 0.14, 0.18), 'team', bevel_w=0.028, bevel_seg=3))
     m.group('Barrel', (0.0, 0.40, 0.10))
-    m.add(box((0, 0.40, -0.10), (0.16, 0.14, 0.34), 'dark', bevel_w=0.02))
+    m.add(box((0, 0.40, -0.10), (0.16, 0.14, 0.34), 'dark', bevel_w=0.03, bevel_seg=3))
     m.add(box((0, 0.40, -0.30), (0.10, 0.08, 0.10), 'glow_cyan', bevel_w=0.0))
     m.add(cyl((0, 0.40, 0.24), 0.08, 0.07, 2.70, 10, 'steel', axis='z', bevel_w=0.0))
     for k, zc in enumerate((0.70, 1.30, 1.90)):
