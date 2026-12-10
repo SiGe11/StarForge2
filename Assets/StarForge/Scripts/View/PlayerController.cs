@@ -112,6 +112,9 @@ namespace StarForge.View
             ground = world.Map.terrain.GetComponent<TerrainCollider>();
         }
 
+        // Held once: pruneGone's lambda reads `team` (captures this), so passed inline it built a delegate every frame (128 B). pruneDeserted captures nothing (already static-cached); kept alike for symmetry.
+        System.Predicate<Unit> pruneGone, pruneDeserted;
+
         // ------------------------------------------------------------ per frame
         void Update()
         {
@@ -133,9 +136,9 @@ namespace StarForge.View
             if (bs.State != MatchState.Playing) return;
 
             int before = Selection.Count;
-            Selection.RemoveAll(u => !Unit.Live(u) || (u.team != team && !u.visibleToPlayer && !u.def.building));
+            Selection.RemoveAll(pruneGone ??= u => !Unit.Live(u) || (u.team != team && !u.visibleToPlayer && !u.def.building));
             // A soldier who deserts leaves a group selection (one alone stays, to be looked at).
-            if (Selection.Count > 1) Selection.RemoveAll(u => u.deserted);
+            if (Selection.Count > 1) Selection.RemoveAll(pruneDeserted ??= u => u.deserted);
             if (Selection.Count != before) { pruning = true; SelectionChanged?.Invoke(); pruning = false; }
 
             Vector2 mp = mouse.position.ReadValue();

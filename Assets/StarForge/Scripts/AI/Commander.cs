@@ -352,9 +352,12 @@ namespace StarForge.AI
         }
 
         // ------------------------------------------------------------ order paths
-        List<Unit> OwnOf(UnitType t, bool idleOnly = false)
+        List<Unit> OwnOf(UnitType t, bool idleOnly = false) => OwnOfInto(new List<Unit>(), t, idleOnly);
+        // Per-pass loops fill a kept buffer (no garbage); a caller that keeps the list uses OwnOf.
+        readonly List<Unit> ownScratch = new List<Unit>(), freeWorkersBuf = new List<Unit>();
+        List<Unit> OwnOfInto(List<Unit> v, UnitType t, bool idleOnly = false)
         {
-            var v = new List<Unit>();
+            v.Clear();
             foreach (var e in w.units)
             {
                 // Deserters (GameWorld.Morale) take no orders: not part of any squad.
@@ -721,8 +724,9 @@ namespace StarForge.AI
             // Under the guild's rule (GameWorld.Guild) it names no builder: a Digger of its side is enough for a plan
             // (the guild sends the nearest free one), so every Digger counts and none is used up by a pass.
             bool guild = !GameWorld.LegacyGuild;
-            var freeWorkers = new List<Unit>();
-            foreach (var h in OwnOf(UnitType.Worker))
+            var freeWorkers = freeWorkersBuf;
+            freeWorkers.Clear();
+            foreach (var h in OwnOfInto(ownScratch, UnitType.Worker))
                 if (guild || (!Reserved(h) && h.order != Order.Build && !(h == explorer && h.order == Order.Move))) freeWorkers.Add(h);
             foundriesNow.Clear();
             foreach (var f in w.units)
@@ -2019,7 +2023,7 @@ namespace StarForge.AI
             bool sideRaid = st != Strategy.Harass && Personality.raidTaste > 0.5f && w.time > 180f && s.skimmers >= 2;
             int harassWant = st == Strategy.Harass ? 4 : sideRaid ? 2 : 0;
             foreach (var t in SquadTypes)
-                foreach (var h in OwnOf(t))
+                foreach (var h in OwnOfInto(ownScratch, t))
                 {
                     if (Reserved(h)) continue;
                     if (Raider(t) && harass.Count < harassWant && (!sideRaid || t == UnitType.Skimmer)) harass.Add(h);

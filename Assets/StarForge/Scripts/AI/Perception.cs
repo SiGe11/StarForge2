@@ -357,14 +357,23 @@ namespace StarForge.AI
 
         void Forget()
         {
-            float now = w.time;
+            forgetNow = w.time;
             // In sight now is what Observe matched this tick's sightings to. (Matching again
             // here, first come first served, kept one entry per clump and dropped the rest as
             // "looked and it's gone".)
             foreach (var r in mem) r.stillVisible = claimed.Contains(r);
             // Evidence of absence: if we can see where we last saw something and it
             // is not there, drop it -- "I looked and it's gone" is information.
-            mem.RemoveAll(r =>
+            mem.RemoveAll(forgetDrop ??= Forgotten);
+            mechSeenFalling = false;
+        }
+
+        // Forget's test, a method held in one delegate: a lambda here built a closure every tick.
+        float forgetNow;
+        System.Predicate<Remembered> forgetDrop;
+        bool Forgotten(Remembered r)
+        {
+            float now = forgetNow;
             {
                 if (r.stillVisible) return false;
                 // Their Mech is one of a kind and does not fall unseen: once seen, it is about until
@@ -385,8 +394,7 @@ namespace StarForge.AI
                     return LegacyForget || RD.building || now - r.lastSeen > (RD.bodyRadius > 0f ? GraceSoldier : GraceOther);
                 if (RD.building) return false;  // buildings do not move
                 return now - r.lastSeen > 50f;
-            });
-            mechSeenFalling = false;
+            }
         }
 
         /// <summary>Editor A/B only: forget their Mech like any unit (50 s unseen, or its spot seen
