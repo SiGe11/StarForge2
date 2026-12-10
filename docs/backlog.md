@@ -96,6 +96,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 55 | Voiced Mech lines and a narrator | Mech / audio | open (voices A/B/C chosen, PoC a24ad8a; next: the ~60 key lines, item 57) | Opus 5.5 · high · no |
 | 56 | Generated sound effects (Stable Audio Open small) | Audio / Tools | parked (author, 2026-12-10) | Opus 5.5 · medium · no |
 | 57 | How much to voice: a proposal | Audio / design | decided 2026-12-10: ~60 key Mech lines x3 voices first (build is 55) | Opus 5.5 · high · no |
+| 58 | Voiced units, two or three voices each | Units / audio | open (author's idea 2026-12-10) | Opus 5.5 · high · no |
+| 59 | Voiced campaign | Campaign / audio | open (waits for campaign text) | Opus 5.5 · high · no |
 
 ---
 
@@ -317,6 +319,28 @@ the rest); all Mech lines later if the key set plays well; narration once the ca
 unit acknowledgements only with a design for them (the knight is the only speaking person on
 the field by the lore's rules?). Regenerating is cheap, so wording changes cost nothing but a run.
 Model: Opus 5.5 high (design card first).
+
+### 58. Voiced units, two or three voices each
+
+The author (2026-12-10): voice every unit, with 2-3 different voices per unit type so a squad does
+not sound like one man; crewed machines (the Mauler and the other tanks, Haulers, aircraft) speak
+over their own background (engine, tracks, cockpit), as from inside the hull. Today units have no
+spoken lines at all: write them first (select, move, attack, under fire, lost; lore rules, section
+13 of `docs/lore/starforge-lore.md`; who on the field may speak is a lore question for the author).
+Size from item 57: ~20 types x ~12 lines x 2-3 voices is ~500-700 short lines, ~15-20 min of audio,
+~5-7 MB as Vorbis. Voices from Kokoro-82M (item 55's generator, `Tools/make_voice_poc.py`, pinned
+model); the backgrounds from the registered engine and track sounds (`Tools/make_audio.py`), mixed
+under the voice at build time. Playback in View only (presentation, never writes to the `Unit`),
+rate-limited so a selected army does not talk over itself, silent in agent runs.
+Model: Opus 5.5 high (design card first: the lines and the speaking rule).
+
+### 59. Voiced campaign
+
+The author (2026-12-10): voice the whole campaign (briefings, narration, dispatches, the Mech's
+and officers' lines in it). Waits for the campaign's text. Same generator and licence path as 55;
+a narrator voice of its own (not A, B or C), chosen by the author from samples. Size from item 57:
+~1,500 words per 10 briefings is ~10 min, ~4 MB; scale by the written text.
+Model: Opus 5.5 high (after the campaign is written).
 
 ## Combat and the battlefield
 
