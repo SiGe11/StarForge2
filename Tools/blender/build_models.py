@@ -710,7 +710,7 @@ def build_foundry():
     m = Model(MESH_FOUNDRY, 'FOUNDRY')
 
     # Stage one: a low battered plinth with heavy angled buttresses.
-    m.add(cyl((0, 0, 0), 4.30, 4.05, 0.80, 8, 'armor_dark', bevel_w=0.09))
+    m.add(cyl((0, 0, 0), 4.30, 4.05, 0.80, 8, 'armor_dark', bevel_w=0.16, bevel_seg=3))
     for i in range(8):
         a = face_angle(i, 8)
         bt = frustum((math.cos(a) * 3.95, 0.62, math.sin(a) * 3.95),
@@ -721,7 +721,7 @@ def build_foundry():
     m.add(cyl((0, 0.80, 0), 3.95, 3.80, 0.34, 8, 'dark', bevel_w=0.05))
 
     # Stage two: the main drum, tapering hard so the eye reads height.
-    m.add(cyl((0, 1.14, 0), 3.40, 2.75, 1.80, 8, 'armor', bevel_w=0.08))
+    m.add(cyl((0, 1.14, 0), 3.40, 2.75, 1.80, 8, 'armor', bevel_w=0.20, bevel_seg=3))
     for i in range(8):
         a = face_angle(i, 8)
         rr = cone_radius_at(3.40, 2.75, 1.80, 0.90) + 0.14
@@ -752,11 +752,18 @@ def build_foundry():
     # Stage three: the control head, narrow and glazed. It turns slowly, with
     # the mast, like a traffic-control tower sweeping the pad.
     m.group('Head', (0.0, 3.16, 0.0))
-    m.add(cyl((0, 3.16, 0), 1.86, 1.30, 1.34, 8, 'armor', bevel_w=0.06))
+    # Rounded at its top only: the foot stands on the drum as it did, and
+    # FXDirector.RoofOf's row is measured on it (rounded too, the roof at
+    # r/R 3/8 read 0.28 m lower).
+    tower = cyl((0, 3.16, 0), 1.86, 1.30, 1.34, 8, 'armor', bevel_w=0.0)
+    for y, w, seg in ((3.16, 0.06, 1), (4.50, 0.14, 3)):
+        bevel(tower, w, seg, geom=[e for e in tower.edges
+                                   if all(abs(v.co.y - y) < 1e-4 for v in e.verts)])
+    m.add(tower)
     gl_r = cone_radius_at(1.86, 1.30, 1.34, 0.96) + 0.05
     m.add(cyl((0, 4.12, 0), gl_r, gl_r, 0.30, 8, 'glow_cyan', caps=False,
               bevel_w=0.0))
-    m.add(cyl((0, 4.50, 0), 1.42, 0.98, 0.30, 8, 'armor_dark', bevel_w=0.05))
+    m.add(cyl((0, 4.50, 0), 1.42, 0.98, 0.30, 8, 'armor_dark', bevel_w=0.07, bevel_seg=3))
     m.add(cyl((0, 4.80, 0), 0.86, 0.70, 0.14, 8, 'dark', bevel_w=0.03))
 
     m.group('')
@@ -765,8 +772,8 @@ def build_foundry():
     dx, dz = math.cos(duct_a), math.sin(duct_a)
     for (yb, hh, rr2) in ((1.10, 2.00, 0.26), (3.10, 1.05, 0.20)):
         pr = cone_radius_at(3.40, 2.75, 1.80, min(yb - 1.14, 1.80)) + 0.26
-        m.add(cyl((dx * pr, yb, dz * pr), rr2, rr2, hh, 8, 'steel', bevel_w=0.03))
-    m.add(cyl((dx * 3.40, 3.16, dz * 3.40), 0.34, 0.24, 0.30, 8, 'dark',
+        m.add(cyl((dx * pr, yb, dz * pr), rr2, rr2, hh, 12, 'steel', bevel_w=0.03))
+    m.add(cyl((dx * 3.40, 3.16, dz * 3.40), 0.34, 0.24, 0.30, 12, 'dark',
               bevel_w=0.04))
     m.group('Head', (0.0, 3.16, 0.0))
     m.add(cyl((-dx * 1.30, 4.70, -dz * 1.30), 0.075, 0.045, 0.34, 6, 'steel',
@@ -788,11 +795,11 @@ def build_garrison():
 
     m.add(box((0, 0.26, 0), (3.20, 0.26, 3.70), 'dark', bevel_w=0.07))
     m.add(frustum((0, 0.62, 0), (3.02, 0.36, 3.52), top=(0.95, 0.96),
-                  mat='armor_dark', bevel_w=0.06))
+                  mat='armor_dark', bevel_w=0.14, bevel_seg=3))
 
     # Main block, battered.
     main = frustum((0, 1.72, -0.16), (2.78, 1.10, 3.24), top=(0.80, 0.88),
-                   shift=(0.0, 0.06), mat='armor', bevel_w=0.08)
+                   shift=(0.0, 0.06), mat='armor', bevel_w=0.24, bevel_seg=3)
     panel(main, 'x', 1, 0.34, -0.08, 'shadowed')
     panel(main, 'x', -1, 0.34, -0.08, 'shadowed')
     m.add(main)
@@ -808,7 +815,7 @@ def build_garrison():
     # Angled roof plates meeting at a ridge, rather than a flat lid.
     for side in (1, -1):
         rp = frustum((1.05 * side, 2.94, -0.10), (1.18, 0.14, 3.00),
-                     top=(0.92, 0.94), mat='armor_lit', bevel_w=0.05)
+                     top=(0.92, 0.94), mat='armor_lit', bevel_w=0.065, bevel_seg=3)
         rot(rp, math.radians(-9 * side), 'Z', (0, 2.88, 0))
         m.add(rp)
     m.add(box((0, 3.10, -0.10), (0.34, 0.11, 3.02), 'team', bevel_w=0.04))
@@ -816,9 +823,9 @@ def build_garrison():
     # Watchtower on one corner. This is the silhouette.
     tx, tz = -1.90, -2.42
     m.add(frustum((tx, 2.30, tz), (0.98, 2.30, 0.98), top=(0.82, 0.82),
-                  mat='armor', bevel_w=0.06))
+                  mat='armor', bevel_w=0.18, bevel_seg=3))
     m.add(frustum((tx, 4.72, tz), (0.92, 0.22, 0.92), top=(1.18, 1.18),
-                  mat='armor_dark', bevel_w=0.05))
+                  mat='armor_dark', bevel_w=0.09, bevel_seg=3))
     m.add(box((tx, 4.44, tz + 0.84), (0.60, 0.22, 0.05), 'glow_amber',
               bevel_w=0.02))
     m.add(box((tx + 0.84, 4.44, tz), (0.05, 0.22, 0.60), 'glow_amber',
@@ -830,7 +837,7 @@ def build_garrison():
 
     # Armoured bay door in a heavy angled frame.
     frame = frustum((0, 1.32, 3.06), (1.66, 1.20, 0.24), top=(0.86, 1.0),
-                    mat='armor_dark', bevel_w=0.055)
+                    mat='armor_dark', bevel_w=0.09, bevel_seg=3)
     df = face_plate(frame, 'z', 1)
     if df:
         inset(frame, df, 0.16, -0.12, 'dark')
@@ -868,10 +875,10 @@ def build_workshop():
                   mat='armor_dark', bevel_w=0.055))
 
     # Arched hangar. Its rim is left unbevelled so the arch keeps its curve.
-    m.add(cyl((0, 0.94, -3.42), 2.46, 2.46, 6.90, 14, 'armor', axis='z',
+    m.add(cyl((0, 0.94, -3.42), 2.46, 2.46, 6.90, 24, 'armor', axis='z',
               bevel_w=0.0))
     for zc in (-2.45, -0.85, 0.75, 2.35):
-        m.add(tube((0, 0.94, zc), 2.58, 2.42, 0.24, 14, 'armor_dark', axis='z'))
+        m.add(tube((0, 0.94, zc), 2.58, 2.42, 0.24, 24, 'armor_dark', axis='z'))
     m.add(frustum((0, 1.10, -3.58), (2.52, 1.50, 0.20), top=(0.86, 1.0),
                   mat='armor_dark', bevel_w=0.055))
     m.add(box((0, 0.90, -3.76), (1.05, 1.00, 0.06), 'dark', bevel_w=0.02))
@@ -941,8 +948,8 @@ def build_bunkhouse():
     """
     m = Model(MESH_BUNKHOUSE, 'BUNKHOUSE')
 
-    m.add(cyl((0, 0, 0), 2.00, 1.90, 0.34, 6, 'dark', bevel_w=0.05))
-    body = cyl((0, 0.34, 0), 1.76, 1.44, 0.92, 6, 'armor', bevel_w=0.06)
+    m.add(cyl((0, 0, 0), 2.00, 1.90, 0.34, 6, 'dark', bevel_w=0.08, bevel_seg=3))
+    body = cyl((0, 0.34, 0), 1.76, 1.44, 0.92, 6, 'armor', bevel_w=0.16, bevel_seg=3)
     m.add(body)
 
     # Radiator fins, canted and reaching past the drum.
@@ -969,7 +976,7 @@ def build_bunkhouse():
     m.add(cyl((0, 1.14, 0), slit_r, slit_r, 0.12, 6, 'glow_cyan', caps=False,
               bevel_w=0.0))
     m.add(ring_flat((0, 1.26, 0), 0.96, 1.54, 18, 'team', thickness=0.10))
-    m.add(cyl((0, 1.26, 0), 0.94, 0.78, 0.26, 6, 'armor_dark', bevel_w=0.04))
+    m.add(cyl((0, 1.26, 0), 0.94, 0.78, 0.26, 6, 'armor_dark', bevel_w=0.06, bevel_seg=3))
     m.add(cyl((0, 1.52, 0), 0.62, 0.44, 0.12, 6, 'steel', bevel_w=0.025))
     # Beacon.
     m.add(cyl((0, 1.62, 0), 0.13, 0.13, 0.08, 8, 'dark', bevel_w=0.018))

@@ -476,12 +476,12 @@ def build_armory():
     and racks of barrels and plates outside -- where weapons and armour are made."""
     m = Model(MESH_BASE + 11, 'ARMORY')
     m.add(box((0, 0.15, 0), (3.40, 0.15, 3.10), 'dark', bevel_w=0.05))
-    hall = frustum((0, 1.30, 0.2), (2.40, 1.05, 2.10), top=(0.96, 0.96), mat='armor', bevel_w=0.07)
+    hall = frustum((0, 1.30, 0.2), (2.40, 1.05, 2.10), top=(0.96, 0.96), mat='armor', bevel_w=0.20, bevel_seg=3)
     for ax in ('x',):
         B.panel(hall, ax, 1, 0.18, -0.04, 'armor_dark')
         B.panel(hall, ax, -1, 0.18, -0.04, 'armor_dark')
     m.add(hall)
-    roof = frustum((0, 2.62, 0.2), (2.55, 0.30, 2.25), top=(0.15, 1.0), mat='armor_dark', bevel_w=0.05)
+    roof = frustum((0, 2.62, 0.2), (2.55, 0.30, 2.25), top=(0.15, 1.0), mat='armor_dark', bevel_w=0.09, bevel_seg=3)
     m.add(roof)
     # The ridge stripe stops short of the gables (run to them, its ends lay in their planes).
     m.add(box((0, 2.92, 0.2), (0.12, 0.05, 2.18), 'team', bevel_w=0.015))
@@ -490,10 +490,10 @@ def build_armory():
     # The light under it stands proud of the door (flush with it, the two faces z-fought).
     m.add(box((0, 0.35, 2.41), (1.00, 0.15, 0.03), 'glow_warm', bevel_w=0.0))
     # Chimney.
-    m.add(cyl((-1.70, 0.30, -1.70), 0.62, 0.48, 4.20, 10, 'armor_dark', bevel_w=0.05))
+    m.add(cyl((-1.70, 0.30, -1.70), 0.62, 0.48, 4.20, 16, 'armor_dark', bevel_w=0.08, bevel_seg=3))
     m.add(cyl((-1.70, 4.50, -1.70), 0.52, 0.52, 0.20, 10, 'dark', bevel_w=0.03))
     m.add(cyl((-1.70, 4.62, -1.70), 0.36, 0.36, 0.06, 10, 'glow_amber', caps=True, bevel_w=0.0))
-    m.add(ring_flat((-1.70, 2.80, -1.70), 0.56, 0.68, 10, 'team', thickness=0.10))
+    m.add(ring_flat((-1.70, 2.80, -1.70), 0.56, 0.68, 16, 'team', thickness=0.10))
     # Weapon racks: barrels and armour plates outside the east wall.
     for k in range(4):
         m.add(cyl((2.75, 0.30, -1.2 + k * 0.55), 0.10, 0.10, 1.30, 8, 'steel', bevel_w=0.0))
@@ -510,15 +510,15 @@ def build_airfield():
     m = Model(MESH_BASE + 12, 'AIRFIELD')
     m.add(box((0, 0.12, 0), (4.60, 0.12, 4.20), 'dark', bevel_w=0.05))
     for x in (-2.20, 2.20):
-        m.add(cyl((x, 0.24, 1.70), 1.70, 1.70, 0.10, 16, 'armor_dark', bevel_w=0.02))
-        m.add(ring_flat((x, 0.34, 1.70), 1.30, 1.55, 16, 'team', thickness=0.02))
+        m.add(cyl((x, 0.24, 1.70), 1.70, 1.70, 0.10, 24, 'armor_dark', bevel_w=0.02))
+        m.add(ring_flat((x, 0.34, 1.70), 1.30, 1.55, 24, 'team', thickness=0.02))
         for k in range(4):
             a = 2.0 * math.pi * k / 4 + math.pi / 4
             m.add(box((x + math.cos(a) * 1.62, 0.36, 1.70 + math.sin(a) * 1.62), (0.06, 0.03, 0.06), 'glow_cyan', bevel_w=0.0))
         m.add(box((x, 0.35, 1.70), (0.60, 0.012, 0.08), 'armor_lit', bevel_w=0.0))
         m.add(box((x, 0.35, 1.70), (0.08, 0.012, 0.60), 'armor_lit', bevel_w=0.0))
     # Hangar: a long half-barrel at the back.
-    hang = cyl((0, 1.10, -2.30), 1.55, 1.55, 6.60, 12, 'armor', axis='x', bevel_w=0.04)
+    hang = cyl((0, 1.10, -2.30), 1.55, 1.55, 6.60, 20, 'armor', axis='x', bevel_w=0.04)
     xform(hang, Matrix.Translation(Vector((-3.30, -0.25, 0.0))))
     for v in hang.verts:
         if v.co.y < 0.24:
@@ -528,9 +528,9 @@ def build_airfield():
     for x in (-2.0, 0.0, 2.0):
         m.add(box((x, 2.40, -2.30), (0.08, 0.06, 1.45), 'team', bevel_w=0.01))
     # Control tower.
-    m.add(cyl((3.70, 0.24, -2.60), 0.55, 0.42, 3.80, 8, 'armor_dark', bevel_w=0.04))
-    m.add(cyl((3.70, 4.00, -2.60), 0.95, 0.80, 0.80, 8, 'glow_cyan', bevel_w=0.02))
-    m.add(cyl((3.70, 4.78, -2.60), 1.02, 0.60, 0.25, 8, 'armor', bevel_w=0.03))
+    m.add(cyl((3.70, 0.24, -2.60), 0.55, 0.42, 3.80, 16, 'armor_dark', bevel_w=0.06, bevel_seg=2))
+    m.add(cyl((3.70, 4.00, -2.60), 0.95, 0.80, 0.80, 16, 'glow_cyan', bevel_w=0.02))
+    m.add(cyl((3.70, 4.78, -2.60), 1.02, 0.60, 0.25, 16, 'armor', bevel_w=0.03))
     m.add(cyl((3.70, 5.03, -2.60), 0.04, 0.04, 0.80, 6, 'steel', bevel_w=0.0))
     m.add(box((3.70, 5.88, -2.60), (0.08, 0.08, 0.08), 'glow_amber', bevel_w=0.0))
     return m
@@ -540,25 +540,25 @@ def build_biolab():
     """Biolab: a low domed hall ringed by tall glass vats, each lit a sickly green with
     something curled inside -- the only structure that looks grown, not built."""
     m = Model(MESH_BASE + 13, 'BIOLAB')
-    m.add(cyl((0, 0, 0), 4.10, 4.00, 0.30, 12, 'dark', bevel_w=0.05))
-    m.add(cyl((0, 0.30, 0), 2.70, 2.55, 1.40, 12, 'armor', bevel_w=0.06))
-    dome = sphere((0, 1.70, 0), 2.45, 16, 10, 'armor_dark')
+    m.add(cyl((0, 0, 0), 4.10, 4.00, 0.30, 24, 'dark', bevel_w=0.07, bevel_seg=3))
+    m.add(cyl((0, 0.30, 0), 2.70, 2.55, 1.40, 24, 'armor', bevel_w=0.12, bevel_seg=3))
+    dome = sphere((0, 1.70, 0), 2.45, 24, 12, 'armor_dark')
     for v in dome.verts:
         if v.co.y < 1.70:
             v.co.y = 1.70
         else:
             v.co.y = 1.70 + (v.co.y - 1.70) * 0.62
     m.add(dome)
-    m.add(ring_flat((0, 1.70, 0), 2.40, 2.75, 16, 'team', thickness=0.10))
+    m.add(ring_flat((0, 1.70, 0), 2.40, 2.75, 24, 'team', thickness=0.10))
     m.add(cyl((0, 3.18, 0), 0.55, 0.40, 0.40, 10, 'steel', bevel_w=0.03))
     m.add(cyl((0, 3.58, 0), 0.30, 0.30, 0.10, 10, 'glow_bio', bevel_w=0.0))
     for k in range(6):
         a = B.face_angle(k * 2, 12)
         x, z = math.cos(a) * 3.35, math.sin(a) * 3.35
-        m.add(cyl((x, 0.30, z), 0.62, 0.62, 0.22, 10, 'armor_dark', bevel_w=0.03))
-        m.add(cyl((x, 0.52, z), 0.52, 0.52, 2.10, 10, 'glow_bio', caps=False, bevel_w=0.0))
+        m.add(cyl((x, 0.30, z), 0.62, 0.62, 0.22, 16, 'armor_dark', bevel_w=0.03))
+        m.add(cyl((x, 0.52, z), 0.52, 0.52, 2.10, 16, 'glow_bio', caps=False, bevel_w=0.0))
         m.add(sphere((x, 1.45, z), 0.30, 8, 6, 'dark'))
-        m.add(cyl((x, 2.62, z), 0.62, 0.50, 0.24, 10, 'armor', bevel_w=0.03))
+        m.add(cyl((x, 2.62, z), 0.62, 0.50, 0.24, 16, 'armor', bevel_w=0.03))
         pipe = cyl((x * 0.82, 2.70, z * 0.82), 0.07, 0.07, 1.0, 6, 'steel', axis='x', bevel_w=0.0)
         turn(pipe, -a, 'Y', (x * 0.82, 2.70, z * 0.82))
         m.add(pipe)

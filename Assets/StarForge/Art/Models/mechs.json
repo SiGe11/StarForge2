@@ -786,9 +786,9 @@
     "chunks": 0
   },
   "MECH_BAY": {
-    "radius": 4.494,
+    "radius": 4.509,
     "height": 6.247,
-    "triangles": 2968,
+    "triangles": 3880,
     "materials": [
       "palette"
     ],

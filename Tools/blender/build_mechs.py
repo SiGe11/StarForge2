@@ -681,7 +681,7 @@ def build_mech_bay():
     stands at the rear left, its head a separate model (MECH_BAY_GUN). Banners in
     the team's colour hang from the towers: the order's standard."""
     m = Model(70, 'MECH_BAY')
-    m.add(cyl((0, 0, 0), 4.20, 4.00, 0.34, 8, 'dark', bevel_w=0.05))
+    m.add(cyl((0, 0, 0), 4.20, 4.00, 0.34, 8, 'dark', bevel_w=0.08, bevel_seg=3))
     deck = cyl((0, 0.34, 0), 3.80, 3.72, 0.14, 8, 'armor_dark', bevel_w=0.03)
     m.add(deck)
     m.add(ring_flat((0, 0.48, 0), 3.30, 3.62, 8, 'team', thickness=0.03))
@@ -694,7 +694,7 @@ def build_mech_bay():
     for side in (1, -1):
         x = 2.85 * side
         # Tower: a tapering lattice-ish column of stacked blocks.
-        m.add(frustum((x, 2.20, -0.70), (0.62, 2.20, 0.70), top=(0.62, 0.66), mat='armor', bevel_w=0.06))
+        m.add(frustum((x, 2.20, -0.70), (0.62, 2.20, 0.70), top=(0.62, 0.66), mat='armor', bevel_w=0.14, bevel_seg=3))
         B_panel = frustum((x, 4.70, -0.70), (0.48, 0.30, 0.52), top=(0.8, 0.8), mat='armor_dark', bevel_w=0.05)
         m.add(B_panel)
         for k in range(4):
@@ -707,7 +707,7 @@ def build_mech_bay():
         m.add(strut((x, 0.4, 0.8), (x, 2.8, -0.05), 0.10, 0.18, 'armor_dark', bevel_w=0.03))
         m.add(rod((x - 0.40 * side, 0.45, -1.5), (x - 0.40 * side, 4.3, -1.5), 0.08, 0.08, 8, 'steel', bevel_w=0.0))
     # The bridge across the towers, with the crane trolley and the repair arms.
-    m.add(box((0, 5.20, -0.70), (3.30, 0.26, 0.34), 'armor_dark', bevel_w=0.05))
+    m.add(box((0, 5.20, -0.70), (3.30, 0.26, 0.34), 'armor_dark', bevel_w=0.10, bevel_seg=3))
     m.add(box((0, 5.48, -0.70), (3.10, 0.04, 0.10), 'team', bevel_w=0.01))
     for k in range(7):
         m.add(box((-2.4 + k * 0.8, 4.92, -0.70), (0.04, 0.04, 0.30), 'glow_amber' if k % 2 == 0 else 'dark', bevel_w=0.0))
@@ -737,9 +737,9 @@ def build_mech_bay():
     m.group('')
     # The gun tower, rear left.
     gx, gz = -2.55, -2.35
-    m.add(cyl((gx, 0.34, gz), 1.05, 0.86, 1.8, 8, 'armor_dark', bevel_w=0.05))
-    m.add(cyl((gx, 2.14, gz), 0.78, 0.66, 2.5, 8, 'armor', bevel_w=0.05))
-    m.add(ring_flat((gx, 3.2, gz), 0.72, 0.84, 8, 'team', thickness=0.06))
+    m.add(cyl((gx, 0.34, gz), 1.05, 0.86, 1.8, 16, 'armor_dark', bevel_w=0.08, bevel_seg=3))
+    m.add(cyl((gx, 2.14, gz), 0.78, 0.66, 2.5, 16, 'armor', bevel_w=0.07, bevel_seg=3))
+    m.add(ring_flat((gx, 3.2, gz), 0.72, 0.84, 16, 'team', thickness=0.06))
     m.add(cyl((gx, 4.64, gz), 0.70, 0.70, 0.14, 12, 'steel', bevel_w=0.02))
     point(m, 'GunMount', (gx, 4.78, gz))
     # Containers and a fuel stack for bulk.

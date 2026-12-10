@@ -83,8 +83,8 @@ def build_sentinel_base():
     """
     m = Model(MESH_SENTINEL_BASE, 'SENTINEL_BASE')
 
-    m.add(cyl((0, 0, 0), 1.74, 1.64, 0.28, 8, 'dark', bevel_w=0.04))
-    m.add(cyl((0, 0.28, 0), 1.46, 1.18, 0.50, 8, 'armor', bevel_w=0.05))
+    m.add(cyl((0, 0, 0), 1.74, 1.64, 0.28, 8, 'dark', bevel_w=0.065, bevel_seg=3))
+    m.add(cyl((0, 0.28, 0), 1.46, 1.18, 0.50, 8, 'armor', bevel_w=0.11, bevel_seg=3))
     for i in range(4):
         a = B.face_angle(i * 2, 8)
         r = 1.28
@@ -98,9 +98,9 @@ def build_sentinel_base():
     # 0.08 thick, so the collar's top clears the buttress tops at 0.84 instead
     # of sitting flush with them.
     m.add(ring_flat((0, 0.78, 0), 0.92, 1.22, 16, 'team', thickness=0.08))
-    m.add(cyl((0, 0.78, 0), 0.90, 0.76, 0.52, 8, 'armor_dark', bevel_w=0.04))
+    m.add(cyl((0, 0.78, 0), 0.90, 0.76, 0.52, 16, 'armor_dark', bevel_w=0.06, bevel_seg=3))
     glow_r = S.cone_radius_at(0.90, 0.76, 0.52, 0.30) + 0.03
-    m.add(cyl((0, 1.04, 0), glow_r, glow_r, 0.08, 8, 'glow_cyan', caps=False,
+    m.add(cyl((0, 1.04, 0), glow_r, glow_r, 0.08, 16, 'glow_cyan', caps=False,
               bevel_w=0.0))
     m.add(cyl((0, 1.30, 0), 0.68, 0.68, 0.10, 16, 'steel', bevel_w=0.02))
     return m
