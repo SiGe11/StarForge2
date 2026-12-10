@@ -93,9 +93,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high · no |
 | 54 | Why one Mech configuration shows up more often than others | Mech / balance | open | Opus 5.5 · high · no |
-| 55 | Voiced Mech lines and a narrator | Mech / audio | open (Kokoro trial 2026-12-10: three voices accepted) | Opus 5.5 · high · no |
+| 55 | Voiced Mech lines and a narrator | Mech / audio | open (voices A/B/C chosen, PoC a24ad8a; next: the ~60 key lines, item 57) | Opus 5.5 · high · no |
 | 56 | Generated sound effects (Stable Audio Open small) | Audio / Tools | parked (author, 2026-12-10) | Opus 5.5 · medium · no |
-| 57 | How much to voice: a proposal | Audio / design | open (estimates 2026-12-10) | Opus 5.5 · high · no |
+| 57 | How much to voice: a proposal | Audio / design | decided 2026-12-10: ~60 key Mech lines x3 voices first (build is 55) | Opus 5.5 · high · no |
 
 ---
 
@@ -282,9 +282,9 @@ slight hall; B `bm_george`+`am_fenrir` blended, 3 down, a 4.5 ms comb (hollow ir
 `bm_daniel` 4 down, 38 Hz throb, 3 ms comb, long hall. Speed 0.92; ~2x real time, 0.77 GB peak.
 **Selected voices (the author, 2026-12-10): all three, A, B and C, one per Mech.** Proof of concept:
 `Tools/make_voice_poc.py` (see item 57 for how much to voice). To decide: which Mech gets which
-voice (wing, core or design seed), and whose voice it is: the lines are the core's, but the
-author notes the knight is the one aboard (lore: the core speaks through or beside its knight?
-a lore call, needs the author's OK). Build: a generator under `Tools/` (pinned model hashes, the three
+voice (wing, core or design seed). **Who speaks (the author, 2026-12-10):** the lore leaves open
+whether the core speaks; the knight repeats its words aloud; the three treated voices stand as
+heard. No lore change. Build: a generator under `Tools/` (pinned model hashes, the three
 treatments) fetched and recorded per the licence rules, audio through the existing audio build;
 playback in View, presentation only, silent in agent runs.
 Model: Opus 5.5 high (design card first).
@@ -312,7 +312,7 @@ Vorbis mono 22 kHz ~48 kbps is ~6 KB a second.
 | Key Mech lines only (drop, victory, defeat, death, first sight; ~60), three voices | ~180 | ~15 min | ~5 MB | ~8 min |
 | Unit acknowledgements (none in the game now; ~20 types x 12 x 2 sides) | ~480 short | ~12 min | ~4 MB | ~6 min |
 | Campaign narration (none written yet; ~10 briefings x 150 words) | ~1,500 words | ~10 min | ~4 MB | ~5 min |
-Recommendation: key Mech lines in three voices first (small, the most heard, keeps text for
+**Decided (the author, 2026-12-10): the ~60 key Mech lines in three voices first.** Recommendation: key Mech lines in three voices first (small, the most heard, keeps text for
 the rest); all Mech lines later if the key set plays well; narration once the campaign has text;
 unit acknowledgements only with a design for them (the knight is the only speaking person on
 the field by the lore's rules?). Regenerating is cheap, so wording changes cost nothing but a run.
