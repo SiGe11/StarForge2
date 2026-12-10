@@ -208,6 +208,12 @@ The `blender-scripting` skill (`.claude/skills/blender-scripting/`, read by Clau
 
 Not third party, and not on the list above:
 
+- **Voiced Mech lines, proof of concept** (`Art/VoicePOC/mech_*.wav`, not used by the
+  game yet): made on 2026-12-10 by `Tools/make_voice_poc.py` with Kokoro-82M
+  (hexgrad, Apache 2.0, <https://huggingface.co/hexgrad/Kokoro-82M>) run through
+  kokoro-onnx (MIT); the model is a build tool fetched into the git-ignored
+  `Art/Source/voice/` and pinned by sha256, never committed. The lines are ours
+  (`AI/MechSpeech.cs`), and so is the treatment (pitch, comb, hall).
 - **Models** — every `SF_*.fbx` except the `SF_SCAN_*` rocks: built by
   `Tools/blender/build_models.py`, `build_models_ext.py`, `build_env.py` and
   `build_flora.py`, the tanks' roof machine gun (`Resources/SF_ROOFGUN.fbx`) by
