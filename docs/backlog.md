@@ -93,7 +93,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high · no |
 | 54 | Why one Mech configuration shows up more often than others | Mech / balance | open | Opus 5.5 · high · no |
-| 55 | Unit and Mech voices (57 and 58 merged in) | Mech / units / audio | open (voices A/B/C chosen, PoC a24ad8a; next: the ~60 key Mech lines) | Opus 5.5 · high · no |
+| 55 | Unit and Mech voices (57 and 58 merged in) | Mech / units / audio | open (all Mech lines + all units, 3+ voice sets each; voices A/B/C chosen, PoC a24ad8a; first step: the ~60 key Mech lines) | Opus 5.5 · high · no |
 | 56 | Ambient sound and effects (Stable Audio Open small) | Audio / Tools | open (2026-12-10; needs the author's Hugging Face token) | Opus 5.5 · medium · no |
 | 57 | How much to voice: a proposal | Audio / design | merged into 55 | - |
 | 58 | Voiced units, two or three voices each | Units / audio | merged into 55 | - |
@@ -277,8 +277,9 @@ Model: Opus 5.5 high (`World/Mech/MechParts.cs`, `MechArmoury`; read `World/Mech
 ### 55. Unit and Mech voices
 
 United 2026-12-10 (the author): the Mech's voices, how much to voice (was 57) and the units'
-voices (was 58). Order: the ~60 key Mech lines in three voices first, then all Mech lines, then
-the units. Units speak in the Vulgar on the field net, as the lore has it (section 4, "Two
+voices (was 58). **Scope (the author, 2026-12-10): every Mech line and every unit
+type voiced, each in at least three voice sets.** Build order: the ~60 key Mech lines first, then
+all Mech lines, then the units. Units speak in the Vulgar on the field net, as the lore has it (section 4, "Two
 tongues"); the knight still carries the core's words (section 7, "Two voices").
 
 **The Mech**
@@ -316,13 +317,13 @@ the field by the lore's rules?). Regenerating is cheap, so wording changes cost 
 
 **The units (was 58)**
 
-The author (2026-12-10): voice every unit, with 2-3 different voices per unit type so a squad does
+The author (2026-12-10): voice every unit, with at least three different voices per unit type so a squad does
 not sound like one man; crewed machines (the Mauler and the other tanks, Haulers, aircraft) speak
 over their own background (engine, tracks, cockpit), as from inside the hull. Today units have no
 spoken lines at all: write them first (select, move, attack, under fire, lost; lore rules, section
 13 of `docs/lore/starforge-lore.md`; units speak on the field net, see above).
-Size from the table above: ~20 types x ~12 lines x 2-3 voices is ~500-700 short lines, ~15-20 min of audio,
-~5-7 MB as Vorbis. Voices from Kokoro-82M (the generator above); the backgrounds from the registered engine and track sounds (`Tools/make_audio.py`), mixed
+Size from the table above: ~20 types x ~12 lines x 3+ voices is ~700+ short lines, ~20+ min of audio,
+~7+ MB as Vorbis. Voices from Kokoro-82M (the generator above); the backgrounds from the registered engine and track sounds (`Tools/make_audio.py`), mixed
 under the voice at build time. Playback in View only (presentation, never writes to the `Unit`),
 rate-limited so a selected army does not talk over itself, silent in agent runs.
 Model: Opus 5.5 high (design card first: which Mech gets which voice, the unit lines).
