@@ -47,6 +47,7 @@ from mathutils import Matrix, Vector
 
 import sf_model as S
 import build_models as B
+import build_models_ext as E
 from sf_model import Model, box, frustum, cyl, tube, sphere, ring_flat, inset, face_plate, xform
 
 MESH_BASE = 40
@@ -989,7 +990,8 @@ ROSTER_BUILDERS = [
 ROSTER_CHUNKED = {'ARMORY': 8, 'AIRFIELD': 10, 'BIOLAB': 9, 'FIELD_HOSPITAL': 9}
 
 
-ORIGINALS_BY_NAME = [B.build_worker, B.build_ore, B.build_trooper, B.build_mauler_hull, B.build_mauler_turret]
+ORIGINALS_BY_NAME = [B.build_worker, B.build_ore, B.build_trooper, B.build_mauler_hull, B.build_mauler_turret,
+                     E.build_skimmer]
 
 
 def main():

@@ -31,16 +31,16 @@ def build_skimmer():
     m = Model(MESH_SKIMMER, 'SKIMMER')
 
     hull = frustum((0, 0.74, -0.10), (0.40, 0.19, 1.00), top=(0.62, 0.84),
-                   shift=(0.0, -0.06), mat='armor', bevel_w=0.05)
+                   shift=(0.0, -0.06), mat='armor', bevel_w=0.08, bevel_seg=3)
     deck = face_plate(hull, 'y', 1)
     if deck:
         inset(hull, deck, 0.07, -0.02, 'armor_lit')
     m.add(hull)
     m.add(frustum((0, 0.70, 1.12), (0.28, 0.13, 0.24), top=(0.30, 0.45),
-                  shift=(0.0, 0.10), mat='armor_lit', bevel_w=0.03))
+                  shift=(0.0, 0.10), mat='armor_lit', bevel_w=0.04, bevel_seg=3))
     # Canopy and a team spine running back from it.
     m.add(frustum((0, 0.98, 0.22), (0.19, 0.09, 0.34), top=(0.55, 0.55),
-                  shift=(0.0, -0.06), mat='dark', bevel_w=0.03))
+                  shift=(0.0, -0.06), mat='dark', bevel_w=0.04, bevel_seg=3))
     m.add(box((0, 0.98, -0.42), (0.22, 0.04, 0.30), 'team', bevel_w=0.015))
 
     for side in (1, -1):
@@ -48,14 +48,14 @@ def build_skimmer():
         m.add(box((0.52 * side, 0.74, -0.30), (0.20, 0.05, 0.24), 'armor_dark',
                   bevel_w=0.02))
         # Engine pod: a tapered drum with an intake cone and a lit exhaust.
-        m.add(cyl((0.80 * side, 0.72, -1.08), 0.22, 0.26, 1.38, 10, 'armor_dark',
+        m.add(cyl((0.80 * side, 0.72, -1.08), 0.22, 0.26, 1.38, 16, 'armor_dark',
                   axis='z', bevel_w=0.03))
-        m.add(cyl((0.80 * side, 0.72, 0.30), 0.26, 0.10, 0.32, 10, 'armor',
+        m.add(cyl((0.80 * side, 0.72, 0.30), 0.26, 0.10, 0.32, 16, 'armor',
                   axis='z', bevel_w=0.02))
-        m.add(cyl((0.80 * side, 0.72, -1.15), 0.20, 0.20, 0.07, 10, 'glow_cyan',
+        m.add(cyl((0.80 * side, 0.72, -1.15), 0.20, 0.20, 0.07, 16, 'glow_cyan',
                   axis='z', bevel_w=0.0))
         band_r = S.cone_radius_at(0.22, 0.26, 1.38, 0.55) + 0.03
-        m.add(cyl((0.80 * side, 0.72, -0.53), band_r, band_r, 0.16, 10, 'team',
+        m.add(cyl((0.80 * side, 0.72, -0.53), band_r, band_r, 0.16, 16, 'team',
                   axis='z', bevel_w=0.0))
         # Hover pad under each pod.
         m.add(cyl((0.80 * side, 0.40, -0.40), 0.19, 0.15, 0.06, 10, 'glow_cyan',

@@ -174,9 +174,9 @@
     "lod1_triangles": 0
   },
   "SKIMMER": {
-    "radius": 1.518,
+    "radius": 1.524,
     "height": 1.505,
-    "triangles": 1200,
+    "triangles": 1712,
     "materials": [
       "palette"
     ],
