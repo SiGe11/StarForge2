@@ -278,8 +278,8 @@ Model: Opus 5.5 high (`World/Mech/MechParts.cs`, `MechArmoury`; read `World/Mech
 
 United 2026-12-10 (the author): the Mech's voices, how much to voice (was 57) and the units'
 voices (was 58). Order: the ~60 key Mech lines in three voices first, then all Mech lines, then
-the units. Units speak in the Vulgar on the field net, as the lore has it (section 2, "Two
-tongues"); the knight still carries the core's words (section 5, "Two voices").
+the units. Units speak in the Vulgar on the field net, as the lore has it (section 4, "Two
+tongues"); the knight still carries the core's words (section 7, "Two voices").
 
 **The Mech**
 
