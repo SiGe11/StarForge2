@@ -1,6 +1,6 @@
 ---
 name: measure-performance
-description: Benchmark the StarForge player, compare fps between builds, measure flicker/shimmer, take the gallery screenshot set, or run the AI evaluation. Use for any fps number, benchmark, gallery, burst or evaluation request.
+description: Benchmark the StarForge player, compare fps between builds, measure flicker/shimmer, take the gallery screenshot set, run the AI evaluation, or find where frame time or GC allocation goes (Unity CLI profiler). Use for any fps number, benchmark, gallery, burst, evaluation or allocation/profiling request.
 ---
 
 # Measuring StarForge (player benchmark, flicker, gallery, evaluation)
@@ -38,6 +38,16 @@ python3 Tools/analyse_burst.py /tmp/high.raw
 
 ## AI evaluation (Editor, play mode)
 **Submit it as a job** (`queue.py submit --label <what> -- "eval quick"`, or `eval quick-unpinned` for the step pin's A/B (`Scripts/Game/CLAUDE.md`), estimate raised to 10/40 min for you, then `queue.py await <id>` in the background; `submit` starts the runner if none is up, and the hook refuses a direct `eval` outside your own window). The job runs `Tools/editor.sh eval quick` (720 s cap, ~6 min) or `eval full` (900 s, 5 games per opponent, ~27-35 min): it starts the run, keeps the display awake, and when the run ends prints the report (`persistentDataPath/starforge_ai_eval.txt`; per match: both sides' Mech Bay/Mech, the AI Mech's time by intent), one line per game and the exception count; exit 1 if the run stops without a report. Do not poll it. The runner clears the trial statics (`Commander.Suspended`/`IgnoreSites`, ...) itself. The time scale (8x), caps, game counts and seeds are what every recorded result was measured at: do not change them to save time (the step is pinned: every frame is one 0.1 s world step at 8x, so a fast Editor already runs a Quick at 10-14x and a slow one only takes longer; another scale changes the step, and the baselines would no longer compare). Behind other apps it keeps its frame rate, and so its speed, only at Interaction Mode No Throttling (`call StarForge.EditorTools.EditorThrottle.State` as a step of the job; `.NoThrottling` sets it). If it still crawls, bring it frontmost: `open -a /Applications/Unity/Hub/Editor/6000.6.12f1/Unity.app`, unless the user is using the Mac (memory: no focus stealing). `AIEvalMenu.Replay` replays a game for behaviour only, not the result.
+
+## Where time and garbage go (Editor profiler through the Unity CLI)
+**Attribution only, never an fps number**: an Editor capture carries Editor overhead and vsync. Use it to find which StarForge code costs main-thread time or allocates each frame, and to check a "no new allocation" claim. Needs a **window** (`queue.py window --minutes 15`; job steps cannot run `unity command`); it records whatever is playing. Tested 2026-12-10 on pipeline 1.0.1:
+1. `Tools/editor.sh play`, then `Tools/editor.sh call StarForge.EditorTools.MenuTrials.DeployObserve` (an AI match) or a trial's `Run`; let it run ~10 s.
+2. `unity command diagnostics profiler_record -- --frames 300 --output-path Temp/sf_prof.data`; poll `diagnostics profiler_record_status` until `completed` (~6 s; 111 MB for 300 frames). The profiler is left disabled afterwards.
+3. `Tools/editor.sh stop`. `unity command diagnostics profiler_session -- --capture Temp/sf_prof.data --confirm true` (refused without `confirm`: it replaces the Profiler's history) gives the `sessionId`.
+4. `diagnostics profiler_summary -- --session <id>` (CPU/GPU/main-thread ms, `gcAllocBytes` per frame), `diagnostics profiler_markers -- --session <id> --sort gc --filter StarForge` (per-script self ms and bytes/frame), `profiler_frame`/`profiler_sample [--callstacks true]` to break one down. **Output is one JSON object per line**, not one document.
+5. Ignore Editor-only markers (`OnGUI`, `EditorLoop`, `IMGUIContainer`, `AgentInbox.Poll`, the recorder's own `OnUpdate`) and the budget fields: `cpuFrameMs` sits at the 16.7 ms vsync cap, so `framesOverBudget` means nothing here.
+6. Clean up: `diagnostics profiler_close`, then `unity command script eval 'UnityEditorInternal.ProfilerDriver.ClearAllFrames();'` (closing keeps the frames in memory; check `ProfilerDriver.lastFrameIndex` reads -1), `python3 Tools/queue.py release`, `rm Temp/sf_prof.data`. Never `profiler_connect`: the target it sets stays for the user.
+Project Auditor (`diagnostics run_audit`) is unavailable: it needs the `com.unity.project-auditor-rules` package, left out (more assemblies in every compile).
 
 ## Report
 State the number, the preset/flags, the build, `pmset -g batt`, lock check, and which earlier build it was paired with.
