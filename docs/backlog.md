@@ -94,6 +94,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high · no |
 | 54 | Why one Mech configuration shows up more often than others | Mech / balance | open | Opus 5.5 · high · no |
 | 55 | Voiced Mech lines and a narrator | Mech / audio | open (Kokoro trial 2026-12-10: three voices accepted) | Opus 5.5 · high · no |
+| 56 | Generated sound effects (Stable Audio Open small) | Audio / Tools | parked (author, 2026-12-10) | Opus 5.5 · medium · no |
+| 57 | How much to voice: a proposal | Audio / design | open (estimates 2026-12-10) | Opus 5.5 · high · no |
 
 ---
 
@@ -278,11 +280,42 @@ Apache 2.0, run offline through `kokoro-onnx`; its espeak-ng is GPL but only a b
 are ours) voiced line 436 three ways, and the author took all three: A `am_onyx` 2.5 semitones down,
 slight hall; B `bm_george`+`am_fenrir` blended, 3 down, a 4.5 ms comb (hollow iron), hall; C
 `bm_daniel` 4 down, 38 Hz throb, 3 ms comb, long hall. Speed 0.92; ~2x real time, 0.77 GB peak.
-To decide: which Mech gets which voice (wing, core or design seed), the narrator's role and voice
-(briefings, dispatches, victory/defeat), whether every line is voiced (~100 lore lines per voice,
-size budget) or subtitles stay. Build: a generator under `Tools/` (pinned model hashes, the three
+**Selected voices (the author, 2026-12-10): all three, A, B and C, one per Mech.** Proof of concept:
+`Tools/make_voice_poc.py` (see item 57 for how much to voice). To decide: which Mech gets which
+voice (wing, core or design seed), and whose voice it is: the lines are the core's, but the
+author notes the knight is the one aboard (lore: the core speaks through or beside its knight?
+a lore call, needs the author's OK). Build: a generator under `Tools/` (pinned model hashes, the three
 treatments) fetched and recorded per the licence rules, audio through the existing audio build;
 playback in View, presentation only, silent in agent runs.
+Model: Opus 5.5 high (design card first).
+
+### 56. Generated sound effects (Stable Audio Open small)
+
+Parked 2026-12-10 by the author. Stability AI Community License (read 2026-12-10): outputs are
+ours and not Derivative Works; commercial use needs the free registration at
+stability.ai/community-license and revenue under $1M a year; outputs may not train other models.
+Model `stabilityai/stable-audio-open-small` (1.68 GB, gated: the author accepts the terms and stores
+a Hugging Face read token himself). Runs with `stable-audio-tools` in a Python 3.11 venv (`uv`),
+PyTorch MPS. Trial plan: impacts, a walker's step, forge, moor wind, distant battle at seed 1000;
+judge by the audio notes' centroid and under-120 Hz share (`Tools/CLAUDE.md`), register each kept
+sound. Model: Opus 5.5 medium.
+
+### 57. How much to voice: a proposal
+
+Estimates from the Kokoro trial (2026-12-10): ~0.40 s of speech a word at speed 0.92 with the
+pitch-down treatment; generating takes ~0.45 s a second of audio on this Mac (0.77 GB peak);
+Vorbis mono 22 kHz ~48 kbps is ~6 KB a second.
+| Scope | Lines / words | Audio | Size | Build time |
+|---|---|---|---|---|
+| All Mech lines, one voice | 514 / 5,918 | ~40 min | ~14 MB | ~20 min |
+| All Mech lines, three voices (A, B, C) | 1,542 | ~2 h | ~43 MB | ~1 h |
+| Key Mech lines only (drop, victory, defeat, death, first sight; ~60), three voices | ~180 | ~15 min | ~5 MB | ~8 min |
+| Unit acknowledgements (none in the game now; ~20 types x 12 x 2 sides) | ~480 short | ~12 min | ~4 MB | ~6 min |
+| Campaign narration (none written yet; ~10 briefings x 150 words) | ~1,500 words | ~10 min | ~4 MB | ~5 min |
+Recommendation: key Mech lines in three voices first (small, the most heard, keeps text for
+the rest); all Mech lines later if the key set plays well; narration once the campaign has text;
+unit acknowledgements only with a design for them (the knight is the only speaking person on
+the field by the lore's rules?). Regenerating is cheap, so wording changes cost nothing but a run.
 Model: Opus 5.5 high (design card first).
 
 ## Combat and the battlefield
