@@ -226,7 +226,7 @@ def lerp(a, b, t):
 class Creature:
     def __init__(self, name, path):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        bpy.ops.import_scene.fbx(filepath=path)
+        assert bpy.ops.import_scene.fbx(filepath=path) == {'FINISHED'}
         self.name = name
         self.arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
         for o in [o for o in bpy.data.objects if o.type == 'MESH']:
@@ -294,7 +294,7 @@ class Creature:
         bpy.context.view_layer.objects.active = obj
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.mesh.select_all(action='SELECT')
-        bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.004)
+        assert bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.004) == {'FINISHED'}
         bpy.ops.object.mode_set(mode='OBJECT')
 
     def bake(self, samples):
@@ -356,7 +356,7 @@ class Creature:
             bpy.ops.object.select_all(action='DESELECT')
             obj.select_set(True)
             bpy.context.view_layer.objects.active = obj
-            bpy.ops.object.bake(type=kind, margin=8, use_clear=True)
+            assert bpy.ops.object.bake(type=kind, margin=8, use_clear=True) == {'FINISHED'}
             a = np.empty(TILE * TILE * 4, dtype=np.float32)
             img.pixels.foreach_get(a)
             out.append(a.reshape(TILE, TILE, 4)[:, :, 0].copy())
@@ -377,9 +377,19 @@ class Creature:
     def plain_materials(self):
         for slot in self.obj.material_slots:
             m = slot.material
-            m.use_nodes = False
             c = SKIN[self.name] if m.name == 'Skin' else LOOK[m.name][0]
             m.diffuse_color = (*c, 1.0)
+            # Blender 5.3 ignores `use_nodes = False`: the plain colour goes into the node tree
+            # itself and the bake's image nodes come out, so the FBX names no bake image.
+            nt = m.node_tree
+            for n in [n for n in nt.nodes if n.type == 'TEX_IMAGE']:
+                nt.nodes.remove(n)
+            for n in nt.nodes:
+                if n.type == 'BSDF_PRINCIPLED':
+                    base = n.inputs['Base Color']
+                    for link in list(base.links):
+                        nt.links.remove(link)
+                    base.default_value = (*c, 1.0)
 
     def to_quarter(self):
         qx, qy = QUARTER[self.name]
