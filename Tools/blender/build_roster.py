@@ -362,15 +362,15 @@ def build_kestrel():
     rocket pods under them, a sensor ball on the chin. Built with its belly at y=0:
     the game flies it."""
     m = Model(MESH_BASE + 9, 'KESTREL')
-    body = frustum((0, 0.55, 0.0), (0.46, 0.38, 1.35), top=(0.80, 0.85), shift=(0.0, -0.05), mat='armor', bevel_w=0.06)
+    body = frustum((0, 0.55, 0.0), (0.46, 0.38, 1.35), top=(0.80, 0.85), shift=(0.0, -0.05), mat='armor', bevel_w=0.12, bevel_seg=3)
     roof = face_plate(body, 'y', 1)
     if roof:
         inset(body, roof, 0.08, -0.02, 'armor_lit')
     m.add(body)
-    m.add(frustum((0, 0.72, 1.36), (0.34, 0.24, 0.32), top=(0.70, 0.55), shift=(0.0, -0.08), mat='armor_lit', bevel_w=0.04))
+    m.add(frustum((0, 0.72, 1.36), (0.34, 0.24, 0.32), top=(0.70, 0.55), shift=(0.0, -0.08), mat='armor_lit', bevel_w=0.07, bevel_seg=3))
     m.add(frustum((0, 0.95, 0.85), (0.24, 0.12, 0.40), top=(0.7, 0.6), mat='glow_cyan', bevel_w=0.02))
     # Tail boom and fin.
-    m.add(frustum((0, 0.62, -1.80), (0.16, 0.14, 0.70), top=(0.7, 1.0), mat='armor_dark', bevel_w=0.03))
+    m.add(frustum((0, 0.62, -1.80), (0.16, 0.14, 0.70), top=(0.7, 1.0), mat='armor_dark', bevel_w=0.045, bevel_seg=3))
     m.add(frustum((0, 1.00, -2.30), (0.04, 0.34, 0.24), top=(1.0, 0.6), shift=(0.0, -0.12), mat='team', bevel_w=0.01))
     m.add(sphere((0, 0.22, 1.30), 0.16, 10, 6, 'dark'))
     m.add(box((0, 0.22, 1.44), (0.06, 0.04, 0.03), 'glow_amber', bevel_w=0.0))
@@ -387,7 +387,7 @@ def build_kestrel():
             m.add(blade)
         m.group('')
         # Rocket pod under the wing root.
-        m.add(cyl((0.82 * side, 0.30, -0.35), 0.15, 0.15, 0.80, 8, 'armor_dark', axis='z', bevel_w=0.02))
+        m.add(cyl((0.82 * side, 0.30, -0.35), 0.15, 0.15, 0.80, 12, 'armor_dark', axis='z', bevel_w=0.02))
         m.add(cyl((0.82 * side, 0.30, 0.45), 0.13, 0.13, 0.02, 8, 'shadowed', axis='z', bevel_w=0.0))
     return m
 
@@ -396,8 +396,8 @@ def build_swift():
     """Swift: an interceptor -- a needle nose, a broad delta wing, twin canted fins and
     one hot engine. Belly at y=0: the game flies it."""
     m = Model(MESH_BASE + 10, 'SWIFT')
-    m.add(frustum((0, 0.42, 0.10), (0.32, 0.26, 1.40), top=(0.65, 0.95), mat='armor', bevel_w=0.05))
-    m.add(cyl((0, 0.45, 1.45), 0.26, 0.02, 0.95, 10, 'armor_lit', axis='z', bevel_w=0.0))
+    m.add(frustum((0, 0.42, 0.10), (0.32, 0.26, 1.40), top=(0.65, 0.95), mat='armor', bevel_w=0.08, bevel_seg=3))
+    m.add(cyl((0, 0.45, 1.45), 0.26, 0.02, 0.95, 16, 'armor_lit', axis='z', bevel_w=0.0))
     m.add(frustum((0, 0.70, 0.55), (0.18, 0.10, 0.45), top=(0.6, 0.7), mat='glow_cyan', bevel_w=0.02))
     # The delta: a thin slab tapered to the tips.
     for side in (1, -1):
