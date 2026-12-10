@@ -408,10 +408,11 @@ class Creature:
         self.obj.select_set(True)
         self.arm.select_set(True)
         bpy.context.view_layer.objects.active = self.arm
-        bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'},
-                                 add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True,
-                                 bake_anim_use_nla_strips=False, bake_anim_force_startend_keying=True,
-                                 path_mode='STRIP', use_armature_deform_only=False, mesh_smooth_type='OFF')
+        done = bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'},
+                                        add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True,
+                                        bake_anim_use_nla_strips=False, bake_anim_force_startend_keying=True,
+                                        path_mode='STRIP', use_armature_deform_only=False, mesh_smooth_type='OFF')
+        assert done == {'FINISHED'}, path
 
     def pose(self, clip, at):
         """Skinned and standing in `clip` (a part of its name), `at` 0..1 of the way through."""
@@ -501,7 +502,7 @@ class Creature:
             cam.rotation_mode = 'QUATERNION'
             cam.rotation_quaternion = (-view).to_track_quat('-Z', 'Y')
             scene.render.filepath = '%s.%d.png' % (path, k)
-            bpy.ops.render.render(write_still=True)
+            assert bpy.ops.render.render(write_still=True) == {'FINISHED'}
             shots.append(scene.render.filepath)
         px = np.zeros((res, res * len(shots), 4), dtype=np.float32)
         for k, s in enumerate(shots):

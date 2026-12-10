@@ -191,7 +191,7 @@ def load_sources():
     """Import the packs; keep one armature and every action. Returns (armature, actions)."""
     arm = None
     for pack in PACKS:
-        bpy.ops.import_scene.gltf(filepath=os.path.join(KAYKIT, 'Rig_Medium_%s.glb' % pack))
+        assert bpy.ops.import_scene.gltf(filepath=os.path.join(KAYKIT, 'Rig_Medium_%s.glb' % pack)) == {'FINISHED'}, pack
         for o in list(bpy.data.objects):
             if o.type == 'ARMATURE' and arm is None:
                 arm = o
@@ -948,7 +948,7 @@ def export(arm, soldier, retarget, clips, out_dir, kind='TROOPER'):
     soldier.select_set(True)
     bpy.context.view_layer.objects.active = arm
     path = os.path.join(out_dir, 'SF_%s_RIG.fbx' % kind)
-    bpy.ops.export_scene.fbx(
+    done = bpy.ops.export_scene.fbx(
         filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'},
         apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
         axis_forward='-Z', axis_up='Y', bake_space_transform=False,
@@ -957,6 +957,7 @@ def export(arm, soldier, retarget, clips, out_dir, kind='TROOPER'):
         bake_anim=bool(made), bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
         bake_anim_force_startend_keying=True, bake_anim_step=1.0, bake_anim_simplify_factor=1.0,
         path_mode='STRIP')
+    assert done == {'FINISHED'}, path
     print('EXPORTED %s  %.2f MB, %d clips' % (path, os.path.getsize(path) / 1e6, len(made)))
 
 
@@ -1037,7 +1038,7 @@ def preview(arm, soldier, poses, path, yaw_deg=25.0, columns=6):
     scene.render.resolution_x = 1800
     scene.render.resolution_y = int(1800 * (rows * ROW * math.sin(pitch) + 1.8) / (columns * 3.1 * 1.02))
     scene.render.filepath = path
-    bpy.ops.render.render(write_still=True)
+    assert bpy.ops.render.render(write_still=True) == {'FINISHED'}
 
 
 def stride(retarget, rest, clips):

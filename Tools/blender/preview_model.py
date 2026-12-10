@@ -129,7 +129,7 @@ def main():
             cam.rotation_quaternion = (-view).to_track_quat('-Z', 'Y')
             path = '%s.%s.%d.png' % (out, name, k)
             scene.render.filepath = path
-            bpy.ops.render.render(write_still=True)
+            assert bpy.ops.render.render(write_still=True) == {'FINISHED'}
             row.append(path)
         tiles.append(row)
         bpy.data.objects.remove(obj)
