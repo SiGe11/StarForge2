@@ -870,3 +870,23 @@ No own session: the last part of [45](#45-a-normal-game-not-an-experiment-with-t
 
 ### 47. Project-manager session and backlog workflow
 Done: no prompt.
+
+### 68. Faster evaluations, same results
+Opus 5.5 · high. Editor: yes (parity Full). Heavy run: one Editor Full + one or two player Fulls, only while the author is away.
+```
+Implement backlog item 68 (docs/backlog.md › "68. Faster evaluations, same results"): read it whole first,
+then CLAUDE.md, Tools/CLAUDE.md, and the editor-queue, measure-performance, verify-change and checkpoint
+skills. Set 68's index row to "in progress" when you start. Report START, then DONE or BLOCKED with SHAs,
+to the orchestrator session ("StarForge session orchestrator"), never to peers.
+Scope is the item's safe set only: (1) player Quicks become the default in the skills and Tools/CLAUDE.md;
+(2) a parity check of player Fulls against one Editor Full (wins per opponent, lengths in the spread),
+and Fulls move to the player only if it passes; (3) an automatic pre-flight before heavy runs (No Throttling,
+screen unlocked, keep-awake held, app in front) that refuses or fixes and prints itself.
+Caps, the pinned step, seeds and game counts stay; fps benchmarks are untouched.
+Other sessions share the Editor and Tools/queue.py: change queue.py so running and queued jobs keep
+working (selftest it), and drive the Editor only through the queue. The parity Fulls are heavy runs: hold
+them until the author is away (SESSION_TABLE.md's USER line) or he says yes by card; until then build and
+test everything else. Questions only by AskUserQuestion card. Commit with /checkpoint; no push.
+Close with the Definition of done (tested with numbers: Quick and Full wall time before/after, pre-flight
+refusing a throttled Editor; reviewed by `reviewer`; committed; questions answered; temp files cleaned).
+```
