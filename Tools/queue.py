@@ -40,7 +40,9 @@ memory pressure.
                                     clones it (BuildMac.BuildEvalSnapshot), then this process runs player_eval.py on
                                     the clone (one at a time, .git/sf_queue/player.lock) once memory pressure is at
                                     most --max-pressure, and removes the clone; the Editor lane runs other jobs
-                                    meanwhile. Exits with the run's code, the build job's, or 69 (pressure stayed high)
+                                    meanwhile. A pre-flight (Tools/preflight.py player) runs before the build.
+                                    Exits with the run's code, the build job's, 69 (pressure stayed high) or 68
+                                    (the pre-flight refused)
   queue.py selftest                 a fake Editor in a temp project: touches nothing real
 
 The session id is taken as Tools/session_commit.py takes it ($SF_SESSION from .claude/hooks/session_ledger.py,
@@ -768,6 +770,7 @@ def cmd_await(a):
 SNAPSHOT_CALL = "StarForge.EditorTools.BuildMac.BuildEvalSnapshot"
 PLAYER_LOCK = os.path.join(QDIR, "player.lock")     # flock: one player eval at a time
 NO_ROOM = 69        # player-eval: memory pressure stayed over its limit
+PREFLIGHT = 68      # player-eval: Tools/preflight.py refused (editor.sh eval and player_eval.py run give the same)
 
 
 def pressure_level():
@@ -800,6 +803,17 @@ def wait_pressure(a, t0):
         time.sleep(max(0.1, min(30.0, t0 + a.pressure_wait * 60 - now())))
 
 
+def preflight_player():
+    """(code, lines): Tools/preflight.py's player checks before the build, so a refusal costs no Editor time. The
+    keep-awake is checked where it is held: player_eval.py run does it again with its own."""
+    try:
+        sys.path.insert(0, TOOLS)
+        import preflight
+        return preflight.check("player")
+    except Exception as e:      # a broken pre-flight must not stop the lane: player_eval.py runs it again
+        return 0, [f"preflight: not run ({type(e).__name__}: {e})"]
+
+
 def cmd_player_eval(a):
     """Editor lane: one short job builds the eval player and clones it (BuildMac.BuildEvalSnapshot), so a later build
     cannot replace it. Player lane (this process; player.lock keeps it to one): waits for memory pressure, runs
@@ -823,6 +837,11 @@ def cmd_player_eval(a):
     t0 = now()
     if not wait_pressure(a, t0):    # before the build: no Editor time spent on a run that cannot start
         return NO_ROOM
+    pf, lines = preflight_player()
+    print("\n".join(lines), flush=True)
+    if pf:
+        print("player-eval: the pre-flight refused: no build, no run")
+        return PREFLIGHT
     ensure()
     jid = f"q{int(now() * 1000)}{os.getpid():06d}"
     queue_job({"id": jid, "label": a.label or f"player-eval {a.kind}: build + snapshot", "session": sid,
@@ -2700,6 +2719,11 @@ def cmd_selftest(a):
               and len(os.listdir(os.path.join(qd, "pending"))) == n0, "PE: memory pressure over the limit: 69 before any build, no run")
         c, out = player_eval("quick", SF_QUEUE_FAKE_PRESSURE="2")
         check(c == 7 and read("player_args.txt") is not None, "PE: the default starts at level 2 (warn)")
+        check(re.search(r"^preflight: (OK|FIXED) \(player", out, re.M) is not None, "PE: the pre-flight's line is printed")
+        n0 = len(os.listdir(os.path.join(qd, "pending")))
+        c, out = player_eval("quick", job=False, SF_PREFLIGHT_REFUSE="selftest")
+        check(c == 68 and "preflight refused: selftest" in out and read("player_args.txt") is None
+              and len(os.listdir(os.path.join(qd, "pending"))) == n0, f"PE: a pre-flight refusal: 68 before any build, no run (got {c})")
         c, out = player_eval("quick", "--max-pressure", "1", "--pressure-wait", "0.02", job=False, SF_QUEUE_FAKE_PRESSURE="2")
         check(c == 69, "PE: --max-pressure 1 refuses level 2")
         n0 = len(os.listdir(os.path.join(qd, "pending")))

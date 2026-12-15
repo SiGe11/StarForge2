@@ -14,7 +14,8 @@ PlayerPrefs writes (session counters, Screenmanager keys) land in that id's plis
 com.starforge.game.plist, and runs it with -batchmode -sfeval -sfevalout -logFile under caffeinate,
 /usr/bin/time -l and a watchdog. It prints the report's summary, exit code, wall time, peak RSS, exceptions in
 the log, and whether the user's prefs, the AI memory file and the Editor's default report stayed unchanged.
-Run it in the background. Exit: the player's code, or 124 for the watchdog, 3 for a
+Run it in the background. A pre-flight (Tools/preflight.py player) runs first; refused: exit 68, nothing launched.
+Exit: the player's code, or 124 for the watchdog, 3 for a
 check that failed (exceptions, isolation unproven, the user's prefs, AI memory or the Editor's report
 changed by no other writer, report missing or unparsed), 128+N when the player died of signal N.
 --nographics is not usable yet: View code that needs instancing or compute throws ~54,000 times a Quick.
@@ -282,6 +283,19 @@ def cmd_run(args):
     app = os.path.abspath(args.app)
     if not os.path.isdir(app):
         print(f"no player at {app}: editor.sh call StarForge.EditorTools.BuildMac.BuildEval"); return 2
+    # Pre-flight (backlog 68): a keep-awake for this script's whole life (the player's own follows below), then the
+    # checks; refused (68) before any clone is made. Its line goes into run.txt with the rest.
+    hold = subprocess.Popen(["caffeinate", "-dims", "-w", str(os.getpid())], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sys.path.insert(0, os.path.join(ROOT, "Tools"))
+    try:
+        import preflight
+        pf_code, pf_lines = preflight.check("player", hold=os.getpid(), fix=True)
+    except Exception as e:      # a broken check must not read as a refusal or a failed run: go on, and say so
+        pf_code, pf_lines = 0, [f"preflight: not run ({type(e).__name__}: {e})"]
+    if pf_code:                 # otherwise its lines print with the run's info below
+        print("\n".join(pf_lines), flush=True)
+        hold.terminate()
+        return pf_code
     stamp = time.strftime("%Y%m%d-%H%M%S")
     run_dir = os.path.abspath(os.path.join(args.runs, f"{stamp}-{kind}"))
     os.makedirs(run_dir)
@@ -296,7 +310,7 @@ def cmd_run(args):
     built = os.path.join(app, "Contents", "Resources", "Data", "Managed", "Assembly-CSharp.dll")
     if not os.path.exists(built):
         built = executable(app)
-    info = [f"run: {kind}, {' '.join(cmd[1:])}", f"tree: {tree_stamp()}", f"app: {app} built {time.ctime(os.path.getmtime(built))}"]
+    info = [f"run: {kind}, {' '.join(cmd[1:])}", f"tree: {tree_stamp()}", f"app: {app} built {time.ctime(os.path.getmtime(built))}"] + pf_lines
     batt = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout.strip().splitlines()
     info.append("battery: " + " | ".join(l.strip() for l in batt[1:]))
     print("\n".join(info), flush=True)

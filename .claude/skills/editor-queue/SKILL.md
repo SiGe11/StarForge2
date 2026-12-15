@@ -37,8 +37,9 @@ Non-StarForge `call`, `UnityEditor.PackageManager.Client.Resolve`, a script eval
 - End: `editor.sh stop` if you played, then `python3 Tools/queue.py release`. Never `lock.sh clear --force` (the user's override).
 
 ## Evaluations and heavy runs
-- Editor eval: `submit --label "<what>" -- "eval quick"` (~6 min) / `"eval full"` (27-35 min) / `"eval quick-unpinned"` (step-pin A/B only). Never change scale, caps or seeds.
-- Player eval lane (Quicks stand in for Editor Quicks): `python3 Tools/queue.py player-eval quick|full [--max-pressure 2] [--pressure-wait 30] [-- <player_eval.py run args>]` in the background. Short Editor job builds + snapshots the player, then runs it outside the Editor (one at a time). Memory guard default level 2 (warn); `--max-pressure 1` stricter; 4 always refused; stays high for `--pressure-wait` min -> **69**. Exits with the run's code (player_eval.py 2/3/124, 128+N), the build job's, 2 for no snapshot. No `--app`. Meanwhile submit no job that plays with AI memory on (it fails the player run's check, 3).
+- **A Quick goes to the player lane by default** (backlog 68): see the next line. The Editor Quick only for what only the Editor runs (`quick-unpinned`, a Quick after a trial that set Editor statics for it, `AIEvalMenu.Replay`).
+- Editor eval: `submit --label "<what>" -- "eval quick"` (~3-6 min) / `"eval full"` (27-35 min; Fulls stay in the Editor until backlog 68's parity check passes) / `"eval quick-unpinned"` (step-pin A/B only). Never change scale, caps or seeds.
+- Player eval lane (the default for Quicks): `python3 Tools/queue.py player-eval quick|full [--max-pressure 2] [--pressure-wait 30] [-- <player_eval.py run args>]` in the background. Short Editor job builds + snapshots the player, then runs it outside the Editor (one at a time). Memory guard default level 2 (warn); `--max-pressure 1` stricter; 4 always refused; stays high for `--pressure-wait` min -> **69**. Exits with the run's code (player_eval.py 2/3/68/124, 128+N), the build job's, 2 for no snapshot, 68 the pre-flight refused. No `--app`. Meanwhile submit no job that plays with AI memory on (it fails the player run's check, 3).
 - **Heavy runs need a GO**: Full eval (Editor or player), fps benchmarks/galleries: only on the orchestrator's GO when one runs, else the user's rules (user away; ask with AskUserQuestion). fps work: `measure-performance` skill (player is `Builds/Quenchstone.app`).
 
 ## Result codes (`await` exit)
@@ -50,6 +51,7 @@ Non-StarForge `call`, `UnityEditor.PackageManager.Client.Resolve`, a script eval
 | 130 | cancelled or runner stopped | 142 | over budget (2x estimate) |
 | 124 | await timed out (default 4 h): await again | 3 | unknown job id |
 | 2 | submit/cancel refused (bad args, not your job) | 69 | player-eval: memory pressure stayed high |
+| 68 | the pre-flight refused an evaluation (`eval` step or player-eval): its `preflight refused:` lines say why | | |
 
 ## Keeping the Mac awake
 The runner holds `caffeinate` while a job runs, and `player_eval.py` its own. A direct player run (benchmark, gallery, `-sfplay`) needs yours: `caffeinate -dims -t <s>` in the background, kill only that pid after.

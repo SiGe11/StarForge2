@@ -822,6 +822,17 @@ Seed 1000 Quicks (720 s cap, Commander, memory off), 2026-12-03 22:42-23:31, tre
 
 Every win the same in all 36 games; 18 of 20 player lengths inside the Editor's four (Rusher 372 against 376-421, Turtle 632 against 302-609), so the written test, "within the Editor's spread", fails by two games. A range of four runs holds a fifth run from the same spread only three times in five, so one spread would put about 6 of the 15 uncapped player games outside it; both show the same two humps, a quick win (Turtle 302-355, Harasser 342-372) or a long one (609-632, 448-550). The five player runs part from each other at 4.0-120.4 s (40 game pairs, median 83.7 s), at a few recurring steps (s40, 341, 837, 983-1000, 1111-1113, 1200-1204): one agent's crowd update going either way. The Editor waits for a late field 3,928-5,191 times a Quick (its natural delay is 2 frames and a think comes about every 1.7), the player 1-10 times; the Editor's 7.4-13.3x against 10.3-16.3x before the waits is not separated from other load. NavMesh rebuilds 100-115 a Quick in the Editor, all in their step (longest 93-152 ms). Step 0 is 0.0125 s in Editor and player alike (8x comes after the first frame), then 0.1 s. Player: exit 0, 116-141 s a Quick, peak RSS 300-419 MB (footprint 658-689 MB), 0 exceptions, the prefs and memory checks passed.
 
+**Quick wall time, Editor against player (backlog 68, 2026-12-16 00:11-00:42, tree 0832c12 plus peers' uncommitted AI edits, eval build 60a4a887 from 00:20, Unity 6000.7.0f1, AC 100% charged, screen unlocked, Editor at No Throttling, the user at the Mac, Safari in front; every run's pre-flight OK, 0 exceptions):**
+
+| run | where | won | Rusher | Macro | Turtle | Harasser | run (wall) | game-s per wall-s | beside it |
+|---|---|---|---|---|---|---|---|---|---|
+| E1 | Editor, own window | 3/4 | 393 | cap | 307 | 326 | 167 s (172 s with start) | 10.4x | nothing |
+| E2 | Editor, queue job | 4/4 | 384 | 478 | 309 | 331 | 109 s (115 s); waited 267 s in the queue | 13.9x | nothing |
+| P1 | player, `queue.py player-eval` | 4/4 | 364 | 333 | 294 | 336 | 151 s (166 s); its build job waited 321 s, ran 30 s | 8.8x | a peer's Editor evaluation |
+| P2 | player, Editor idle (a window held) | 3/4 | 386 | cap | 323 | 336 | 88 s (94 s) | 20.2x | nothing |
+
+So a player Quick alone runs about twice the Editor's game speed (P2 against E1/E2, as the 2026-12-04 runs: 13.7-24.0x against 7.4-16.3x), but beside an Editor evaluation the two share the CPU and the player fell below the Editor's own pace (P1). Its build still waits its turn in the Editor queue (P1: 5.4 min behind a peer's trial); what the player saves is holding the Editor for the run (other sessions' jobs go on), not the queue wait. Every win and length inside the 2026-12-04 spread. **Pre-flight refusal:** Editor at Interaction Mode Default (`EditorThrottle.Default`, in a window), `editor.sh eval quick` exited 68 after 1 s with nothing played; NoThrottling set again and read back.
+
 ### Shaders: Leaf-card fade and meadow
 
 *From the Shaders notes (A leaf card seen edge-on fades out (SF_Tree CardFacing, material vector _CardGraze 0.10..0…):*

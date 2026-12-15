@@ -22,7 +22,7 @@ The area notes name each check and its target; take the target from there, never
 
 | Change touches | Check | Target lives in |
 |---|---|---|
-| Commander, Perception, OpponentModel, StrategySelector | `Evaluate AI/Quick` (Full to gate), `AIReview.Perceive`/`PerceiveReport` | `Scripts/AI/CLAUDE.md`, docs/ai.md |
+| Commander, Perception, OpponentModel, StrategySelector | a player Quick (`python3 Tools/queue.py player-eval quick`, in the background; the default since backlog 68) (an Editor Full to gate), `AIReview.Perceive`/`PerceiveReport` | `Scripts/AI/CLAUDE.md`, docs/ai.md |
 | MechBrain, bay, Mech speech | `BayEdgeCases.Run` (+`Only`), `MechTrials.Watch`, `MechSpeech.Check`/`JournalReport`; Full eval | `Scripts/AI/CLAUDE.md` |
 | Mech rules, parts, balance, tracks | `MechDuel.Run*Fresh*`, `MechDesigns.ArmourySurvey`, `MechTrackRide.Run` | `Scripts/World/Mech/CLAUDE.md` |
 | Unit rules, targeting, harvest, commands, HUD cards | `BugTrials.*` (or a new `BugTrial`), `BugTrials.Cards`/`Quality` | `Scripts/World/CLAUDE.md` |

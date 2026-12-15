@@ -13,7 +13,8 @@
 #                                              done: until its result matches regex, or without one,
 #                                              until it stops reading staging/running/looking/...
 #   Tools/editor.sh eval quick|full            run the AI evaluation and print its report when it
-#                                              ends (5-6 / 27-35 min: run it in the background)
+#                                              ends (5-6 / 27-35 min: run it in the background);
+#                                              a pre-flight first (Tools/preflight.py): refused -> exit 68
 #   Tools/editor.sh menu "StarForge/Build All" | refresh | stop | state | ready
 #
 # Single commands wait up to $SF_EDITOR_TIMEOUT seconds (default 900) for the answer, a command
@@ -220,13 +221,18 @@ eval)
   reports=("$data/Quenchstone/starforge_ai_eval.txt" "$data/StarForge/starforge_ai_eval.txt")
   st=$(SF_EDITOR_TIMEOUT=60 send state) || { print -r -- "$st"; exit 1; }
   [[ $(result "$st") == *playing=True* ]] && { echo "already in play mode: stop first"; exit 1; }
-  # Behind another app at Interaction Mode Default a run goes ~25% slower (Scripts/Game/CLAUDE.md).
+  # The display sleeping stalls the Editor (root CLAUDE.md): hold it awake while this waits.
+  caffeinate -dims -w $$ &
+  # Pre-flight (backlog 68, Tools/preflight.py): refused (exit 68) on Interaction Mode not NoThrottling (behind
+  # another app a run goes ~25% slower: Scripts/Game/CLAUDE.md), no keep-awake, or a windowed player in front of the
+  # Editor; it wakes the display and starts a missing keep-awake itself, and only warns of a locked screen. Printed
+  # either way; a pre-flight that crashes (any other exit) does not stop the run.
   th=$(SF_EDITOR_TIMEOUT=60 send call StarForge.EditorTools.EditorThrottle.State | sed -n 2p)
-  [[ $th == *NoThrottling* ]] || echo "warning: $th, not NoThrottling: behind another app the run is slower (editor.sh call StarForge.EditorTools.EditorThrottle.NoThrottling)"
+  python3 "$root/Tools/preflight.py" editor --throttle "$th" --hold $$ --fix; pf=$?
+  (( pf == 68 )) && exit 68
+  (( pf == 0 )) || echo "preflight: not run (exit $pf): going on without it"
   before=($(mtime "${reports[1]}") $(mtime "${reports[2]}"))
   from=$(stat -f %z "$root/Logs/Editor.log" 2>/dev/null || echo 0)
-  # The display sleeping stalls the Editor (root CLAUDE.md): hold it awake while this waits.
-  caffeinate -d -i -w $$ &
   out=$(send call StarForge.EditorTools.AIEvalMenu.$menu) || { print -r -- "$out"; exit 1; }
   [[ $out == error* ]] && { print -r -- "$out"; exit 1; }
   echo "evaluation $2 started $(date +%H:%M:%S)"
