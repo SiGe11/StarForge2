@@ -34,6 +34,10 @@ there, and each one is recorded in `THIRD-PARTY.md` with the tool and the date.
 | 36 | Concept sheet: the Aegis | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/aegis_sheet.jpg` |
 | 37 | Concept sheet: the Swift | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/swift_sheet.jpg` |
 | 38 | Concept sheet: the Mech-Hunter | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/mechhunter_sheet.jpg` |
+| 39 | Concept sheet: the Mech | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/mech_sheet.jpg` |
+| 40 | Concept sheet: the Mech's three torsos | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/mech_frames_sheet.jpg` |
+| 41 | Concept sheet: the Mech's four undercarriages | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/mech_legs_sheet.jpg` |
+| 42 | Concept sheet: the Mech's eight weapons | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/mech_weapons_sheet.jpg` |
 
 The key art is the title screen's background. The four plates are for the Field Manual's Chronicle
 page. The intro clip plays once before the title and can be skipped.
@@ -769,7 +773,7 @@ horizon, no perspective, no objects, no text. The left edge matches the right an
 the bottom.
 ```
 
-## 24-38. Concept sheets for the models (made 2026-12-15, Google Gemini)
+## 24-42. Concept sheets for the models (made 2026-12-15, Google Gemini)
 
 Model reference sheets in the manner of the author's `Art/Source/llm/ConceptArt/iron-poc.jpeg`, for
 refining the Blender models on (the realism pass). Nothing is attached. Results are kept under
@@ -1153,6 +1157,110 @@ itself carries no letters, numerals or insignia.
 Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside a plain upright post marked 2 m.
 
 Bottom row, six framed callouts labelled exactly: "1. COIL RING AND TRUSS", "2. BREECH AND COUNTERWEIGHT", "3. GUN SHIELD", "4. WHEEL AND SUSPENSION ARM", "5. POWER CELLS AND CABLES", "6. POLE AND CROSSBAR".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 39. THE MECH // A KNIGHT'S FRAME (BLUE WING) (save as `mech_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE MECH // A KNIGHT'S FRAME (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a piloted two-legged war machine 8 m tall, forged by an old knightly order, plainly a machine and as plainly a knight in plate. A broad wedge-shaped chest leans forward over a round waist ring. Low in the chest's front sits a beaked cockpit prow like the visor of a jousting helm, with a narrow canopy of dark blue-grey glass on top; there is no head. Over each shoulder a large pauldron of three overlapping lames; short thick arms that end in guns instead of hands, an autocannon on the right and a six-barrelled rotary cannon on the left; a box missile pod on one shoulder. The legs are reverse-jointed: an armoured thigh running forward to a knee with a pointed knee-cop, a shin running back to the ankle with two hydraulic rams behind it, and a foot of three splayed toes and a heel spur. Hanging tasset plates cover the hips. On the back a finned reactor housing with two exhaust stacks, and a pole with a crossbar and a plain blank blue cloth hanging from it.
+
+Finish: well-kept dark weathered steel plate in two close greys, finer work than an army's: rolled
+edges, shallow fluting, overlapping lames like a suit of armour, neat rows of domed rivets; the outer lame of each pauldron, the thigh's side plates and the cloth painted
+blue, the steel showing where the paint has chipped; dark blued gunmetal for barrels, bright machined
+steel for pistons and pins, small amber and pale cyan lamps. The subject itself carries no letters,
+numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC REAR" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. PAULDRON LAMES", "2. COCKPIT PROW AND CANOPY", "3. HIP AND TASSETS", "4. KNEE-COP AND RAMS", "5. THREE-TOED FOOT", "6. REACTOR AND STACKS".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 40. THE MECH // THREE FRAMES (BLUE WING) (save as `mech_frames_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE MECH // THREE FRAMES (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: three torsos for one kind of piloted war machine, without legs and without guns, each standing on its round waist ring, all plainly from the same armourer. The light one: slim, a rounded bubble canopy over the prow, small pauldrons of two lames, two swept fins on the back. The medium one: a broad wedge chest, a beaked prow like a jousting helm's visor with a narrow glass canopy on top, pauldrons of three lames. The heavy one: very broad and deep, the same prow set lower between thick chest plates, a low armoured sensor dome behind it, a raised armoured spine, pauldrons of four lames, tall exhaust stacks. Each has short thick upper arms that end in a square gun mount, a ribbed flexible waist under hanging plates, and a finned reactor on the back. None has a head.
+
+Finish: well-kept dark weathered steel plate in two close greys, finer work than an army's: rolled
+edges, shallow fluting, overlapping lames like a suit of armour, neat rows of domed rivets; the outer lame of each pauldron and a strip down each flank painted
+blue, the steel showing where the paint has chipped; dark blued gunmetal for barrels, bright machined
+steel for pistons and pins, small amber and pale cyan lamps. The subject itself carries no letters,
+numerals or insignia.
+
+Top row, the three torsos from the front at the same scale, labelled "LIGHT", "MEDIUM" and "HEAVY". Middle row, the same three from behind at three quarters, unlabelled. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. CHEST PLATE LAYERS", "2. BUBBLE CANOPY", "3. BEAKED PROW", "4. SENSOR DOME AND SPINE", "5. SHOULDER JOINT AND ARM", "6. REACTOR FINS".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 41. THE MECH // FOUR UNDERCARRIAGES (BLUE WING) (save as `mech_legs_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE MECH // FOUR UNDERCARRIAGES (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: four different undercarriages for one kind of war machine 8 m tall, each shown alone with a bare round turntable ring on top where the torso would sit. First, a two-legged reverse-jointed walker: armoured thighs running forward, pointed knee-cops, slim shins with twin hydraulic rams behind, feet of three splayed toes and a heel spur. Second, a four-legged strider: a flat carapace with four tall arched legs, knees high, each lower leg a long tapering armoured spike on a round foot pad. Third, a tracked carriage: two broad track units with large road wheels under segmented armoured skirts, a heavy wedge ram across the bow, two exhausts at the stern. Fourth, a hovering skirt: a broad armoured disc of overlapping plates on four round ducted fans, its underside glowing pale cyan.
+
+Finish: well-kept dark weathered steel plate in two close greys, finer work than an army's: rolled
+edges, shallow fluting, overlapping lames like a suit of armour, neat rows of domed rivets; the thighs' side plates, the skirt plates and a thin ring under each turntable painted
+blue, the steel showing where the paint has chipped; dark blued gunmetal for barrels, bright machined
+steel for pistons and pins, small amber and pale cyan lamps. The subject itself carries no letters,
+numerals or insignia.
+
+Top row, the four undercarriages in a 3/4 view from above at the same scale, labelled "WALKER", "STRIDER", "TRACKS" and "GRAV SKIRT". Middle row, the same four from the side, unlabelled. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. HIP DRUM AND THIGH PLATES", "2. KNEE-COP AND RAMS", "3. STRIDER FOOT PAD", "4. SKIRT PLATES AND ROAD WHEELS", "5. BOW RAM", "6. DUCTED FAN".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 42. THE MECH // EIGHT WEAPONS (BLUE WING) (save as `mech_weapons_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE MECH // EIGHT WEAPONS (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: eight separate weapons for one war machine 8 m tall, each 1 to 4 m long, each shown alone with the square steel mounting block it hangs from. An autocannon: a boxy receiver, a drum magazine, a thick jacketed barrel with a slotted muzzle brake. A rotary cannon: six barrels held by two collars, a motor housing, an ammunition chute. A missile box: eight round launch cells in an armoured box with a hinged lid folded back. A siege mortar: a short fat tube on a ring base between two side plates, with two recoil cylinders. A beam cannon: a slim barrel through four rings, with cooling fins and thick cables. A flame projector: two fuel bottles strapped over a short nozzle with a pilot burner. A railgun: two very long parallel rails held by five clamps, with a row of round capacitors on the breech. A flame turret: twin short nozzles on a small armoured turret on a ring, two fuel bottles behind.
+
+Finish: well-kept dark weathered steel plate in two close greys, finer work than an army's: rolled
+edges, shallow fluting, overlapping lames like a suit of armour, neat rows of domed rivets; one side plate of each weapon painted
+blue, the steel showing where the paint has chipped; dark blued gunmetal for barrels, bright machined
+steel for pistons and pins, small amber and pale cyan lamps. The subject itself carries no letters,
+numerals or insignia.
+
+Arrange the eight weapons in two rows of four, each in a 3/4 view at the same scale, labelled exactly: "AUTOCANNON", "ROTARY CANNON", "MISSILES", "SIEGE MORTAR", "BEAM CANNON", "FLAMER", "RAILGUN", "FLAME TOWER". At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+No other callouts.
 
 Spell every label exactly as given. No other text, no logos, no watermark.
 ```
