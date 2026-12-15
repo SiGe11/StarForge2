@@ -106,7 +106,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
 | 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | open (2026-12-15; comes before 55 and 60-65) | Opus 5.5 · high · no |
-| 68 | Faster evaluations, same results | Process / Tools / Game | in progress (2026-12-16): player Quicks the default and the pre-flight done; the parity Fulls wait for an away window (the author's card) | Opus 5.5 · high · no |
+| 68 | Faster evaluations, same results | Process / Tools / Game | in progress: parts 1 and 3 done (f3713c2, 2026-12-16: player Quicks the default, the pre-flight; a locked screen only warns, the author's card); part 2, the parity Fulls, waits for an away window (the author's card) | Opus 5.5 · high · no |
 | 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | open, **priority** (the author, 2026-12-15; from the 6.7 upgrade; after the graphics session's 6.7 commit) | Sonnet 5.5 · high · no |
 | 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | open, **priority** (the author, 2026-12-15; after 69; the author's call on the look) | Opus 5.5 · high · no |
 | 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open, **priority** (the author, 2026-12-15; feasibility first) | Opus 5.5 · high · no |
