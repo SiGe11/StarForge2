@@ -1,8 +1,8 @@
 {
   "MECH_LEGS_BIPED": {
-    "radius": 2.053,
+    "radius": 2.021,
     "height": 5.05,
-    "triangles": 6040,
+    "triangles": 12276,
     "materials": [
       "palette"
     ],
@@ -78,9 +78,9 @@
     "chunks": 0
   },
   "MECH_LEGS_QUAD": {
-    "radius": 4.548,
-    "height": 4.49,
-    "triangles": 6264,
+    "radius": 4.569,
+    "height": 4.5,
+    "triangles": 13352,
     "materials": [
       "palette"
     ],
@@ -196,9 +196,9 @@
     "chunks": 0
   },
   "MECH_TRACKS": {
-    "radius": 3.055,
+    "radius": 3.056,
     "height": 2.75,
-    "triangles": 5276,
+    "triangles": 7750,
     "materials": [
       "palette"
     ],
@@ -223,9 +223,9 @@
     "chunks": 0
   },
   "MECH_HOVER": {
-    "radius": 2.93,
+    "radius": 2.958,
     "height": 2.7,
-    "triangles": 3268,
+    "triangles": 6748,
     "materials": [
       "palette"
     ],
@@ -281,9 +281,9 @@
     "chunks": 0
   },
   "MECH_FRAME_LIGHT": {
-    "radius": 1.923,
+    "radius": 1.92,
     "height": 3.122,
-    "triangles": 5228,
+    "triangles": 16144,
     "materials": [
       "palette"
     ],
@@ -389,9 +389,9 @@
     "chunks": 0
   },
   "MECH_FRAME_MEDIUM": {
-    "radius": 2.238,
+    "radius": 2.233,
     "height": 3.63,
-    "triangles": 4928,
+    "triangles": 15732,
     "materials": [
       "palette"
     ],
@@ -502,9 +502,9 @@
     "chunks": 0
   },
   "MECH_FRAME_HEAVY": {
-    "radius": 2.563,
+    "radius": 2.546,
     "height": 4.138,
-    "triangles": 5340,
+    "triangles": 17712,
     "materials": [
       "palette"
     ],
@@ -620,9 +620,9 @@
     "chunks": 0
   },
   "MECH_W_AUTOCANNON": {
-    "radius": 2.324,
-    "height": 0.36,
-    "triangles": 720,
+    "radius": 2.326,
+    "height": 0.41,
+    "triangles": 1800,
     "materials": [
       "palette"
     ],
@@ -643,9 +643,9 @@
     "chunks": 0
   },
   "MECH_W_GATLING": {
-    "radius": 2.048,
-    "height": 0.4,
-    "triangles": 776,
+    "radius": 2.058,
+    "height": 0.49,
+    "triangles": 2136,
     "materials": [
       "palette"
     ],
@@ -666,9 +666,9 @@
     "chunks": 0
   },
   "MECH_W_MISSILES": {
-    "radius": 0.741,
-    "height": 0.77,
-    "triangles": 824,
+    "radius": 0.742,
+    "height": 0.762,
+    "triangles": 1876,
     "materials": [
       "palette"
     ],
@@ -683,9 +683,9 @@
     "chunks": 0
   },
   "MECH_W_MORTAR": {
-    "radius": 1.055,
-    "height": 1.862,
-    "triangles": 572,
+    "radius": 1.063,
+    "height": 1.87,
+    "triangles": 1336,
     "materials": [
       "palette"
     ],
@@ -706,9 +706,9 @@
     "chunks": 0
   },
   "MECH_W_LASER": {
-    "radius": 2.722,
-    "height": 0.36,
-    "triangles": 744,
+    "radius": 2.727,
+    "height": 0.41,
+    "triangles": 2440,
     "materials": [
       "palette"
     ],
@@ -723,9 +723,9 @@
     "chunks": 0
   },
   "MECH_W_FLAMER": {
-    "radius": 1.883,
-    "height": 0.36,
-    "triangles": 760,
+    "radius": 1.885,
+    "height": 0.41,
+    "triangles": 2176,
     "materials": [
       "palette"
     ],
@@ -740,9 +740,9 @@
     "chunks": 0
   },
   "MECH_W_RAILGUN": {
-    "radius": 3.653,
-    "height": 0.36,
-    "triangles": 804,
+    "radius": 3.664,
+    "height": 0.41,
+    "triangles": 2204,
     "materials": [
       "palette"
     ],
@@ -763,9 +763,9 @@
     "chunks": 0
   },
   "MECH_W_FLAMETOWER": {
-    "radius": 1.064,
-    "height": 0.71,
-    "triangles": 1228,
+    "radius": 1.066,
+    "height": 0.694,
+    "triangles": 1968,
     "materials": [
       "palette"
     ],

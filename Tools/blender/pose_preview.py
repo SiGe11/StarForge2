@@ -1,7 +1,9 @@
 """pose_preview.py -- a walker model's legs posed at rest, mid-stride and deeply bent (ThighX > ShinX > FootX
 chained as the game chains them), to check the pins cover every joint before an export.
 
-    Blender -b --factory-startup --python Tools/blender/pose_preview.py -- <fbx> <out_prefix>
+    Blender -b --factory-startup --python Tools/blender/pose_preview.py -- <fbx> <out_prefix> [SIZE]
+
+SIZE is the picture's width in metres (3.6, the Ironclad's; 8 for SF_MECH_LEGS_BIPED).
 
 Writes <out_prefix>_{rest,stride,bend}_{side,quarter}.png (workbench, about 3 s). Read only."""
 import math
@@ -45,14 +47,15 @@ for i, (n, o) in enumerate(sorted(objs.items())):
 
 cam_data = bpy.data.cameras.new('cam')
 cam_data.type = 'ORTHO'
-cam_data.ortho_scale = 3.6
+SIZE = float(argv[2]) if len(argv) > 2 else 3.6
+cam_data.ortho_scale = SIZE
 cam = bpy.data.objects.new('cam', cam_data)
 scene.collection.objects.link(cam)
 scene.camera = cam
 
 
-def shoot(name, loc, look=Vector((0, 0, 1.15))):
-    cam.location = Vector(loc)
+def shoot(name, loc, look=Vector((0, 0, 1.15 * SIZE / 3.6))):
+    cam.location = Vector(loc) * (SIZE / 3.6)
     d = look - cam.location
     cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     scene.render.filepath = '%s_%s.png' % (out, name)

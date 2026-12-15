@@ -238,6 +238,7 @@ namespace StarForge.EditorTools
             yield return new UnityEngine.WaitForSecondsRealtime(2f);
             UnityEngine.ScreenCapture.CaptureScreenshot("Temp/mech_row_close.png");
             yield return new UnityEngine.WaitForSecondsRealtime(0.5f);
+            int shots = Portraits(mechs);
             // Walk them forward and turn.
             foreach (var m in mechs) world.CmdMechMove(m, m.pos + ahead * 24f + across * 6f);
             for (float t = 0f; t < 2.6f; t += UnityEngine.Time.unscaledDeltaTime) { rig.JumpTo(mechs[0].pos + across * 14f); yield return null; }
@@ -264,7 +265,55 @@ namespace StarForge.EditorTools
             var sb = new System.Text.StringBuilder();
             foreach (var m in mechs)
                 sb.AppendLine($"{m.mech.design.className}: pos {m.pos} hp {m.hp:0}/{m.MaxHp:0} speed {m.mech.Speed:0.0} order {m.order}");
+            sb.AppendLine($"Temp/mech_portraits.png: {shots} pictures, a column a Mech, front over back");
             report = "done\n" + sb;
+        }
+
+        /// <summary>Each Mech from the front quarter and from behind, 800 px a picture whatever the
+        /// Game view's size, through a copy of the game's camera (its lighting and grade).</summary>
+        static int Portraits(System.Collections.Generic.List<StarForge.World.Unit> mechs)
+        {
+            const int S = 800;
+            var main = UnityEngine.Camera.main;
+            if (main == null) return 0;
+            var rt = new UnityEngine.RenderTexture(S, S, 24);
+            var go = new UnityEngine.GameObject("PortraitCam");
+            var cam = go.AddComponent<UnityEngine.Camera>();
+            cam.CopyFrom(main);
+            cam.enabled = false;
+            cam.targetTexture = rt;
+            cam.fieldOfView = 30f;
+            cam.nearClipPlane = 0.3f;
+            UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+            var sheet = new UnityEngine.Texture2D(S * mechs.Count, S * 2, UnityEngine.TextureFormat.RGB24, false);
+            int n = 0;
+            foreach (var mv in UnityEngine.Object.FindObjectsByType<StarForge.View.MechView>())
+            {
+                int i = mechs.IndexOf(mv.Unit);
+                if (i < 0) continue;
+                var t = mv.transform;
+                var mid = t.position + UnityEngine.Vector3.up * 4.6f;
+                for (int side = 0; side < 2; side++)
+                {
+                    var dir = (t.forward * (side == 0 ? 1f : -1f) + t.right * 0.55f + UnityEngine.Vector3.up * 0.35f).normalized;
+                    cam.transform.position = mid + dir * 19f;
+                    cam.transform.LookAt(mid, UnityEngine.Vector3.up);
+                    cam.Render();
+                    var was = UnityEngine.RenderTexture.active;
+                    UnityEngine.RenderTexture.active = rt;
+                    sheet.ReadPixels(new UnityEngine.Rect(0, 0, S, S), i * S, side == 0 ? S : 0);
+                    UnityEngine.RenderTexture.active = was;
+                    n++;
+                }
+            }
+            sheet.Apply();
+            System.IO.File.WriteAllBytes("Temp/mech_portraits.png", UnityEngine.ImageConversion.EncodeToPNG(sheet));
+            cam.targetTexture = null;
+            UnityEngine.Object.Destroy(go);
+            rt.Release();
+            UnityEngine.Object.Destroy(rt);
+            UnityEngine.Object.Destroy(sheet);
+            return n;
         }
 
         static StarForge.World.MechDesign Make(StarForge.World.MechLocomotion l, StarForge.World.MechFrame f, StarForge.World.MechUtility u, params StarForge.World.MechWeapon[] w)

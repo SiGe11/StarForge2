@@ -34,7 +34,7 @@ MonoBehaviour:
     - {x: -1.24, y: 2.82, z: 0.95}
     - {x: -1.24, y: 0.74, z: -0.24}
     height: 5.05
-    radius: 2.053
+    radius: 2.021
   - model: MECH_LEGS_QUAD
     prefabs:
     - {fileID: 6511411115009032109, guid: f611dd992bef64e0f9d58e88bd842785, type: 3}
@@ -67,8 +67,8 @@ MonoBehaviour:
     - {x: -1, y: 3.12, z: -1}
     - {x: -2.0253, y: 4.07, z: -2.0253}
     - {x: -2.9799, y: 0, z: -2.9799}
-    height: 4.49
-    radius: 4.548
+    height: 4.5
+    radius: 4.569
   - model: MECH_TRACKS
     prefabs:
     - {fileID: 6380941160143399344, guid: 3576c9af7f4da4d1db5e8f11988f8678, type: 3}
@@ -82,7 +82,7 @@ MonoBehaviour:
     - {x: 0.7, y: 2.5, z: -1.86}
     - {x: -0.7, y: 2.5, z: -1.86}
     height: 2.75
-    radius: 3.055
+    radius: 3.056
   - model: MECH_HOVER
     prefabs:
     - {fileID: 4949595644780498214, guid: 630c3c7c1b43e4306a892243ff4247db, type: 3}
@@ -100,7 +100,7 @@ MonoBehaviour:
     - {x: 1.72, y: 0.5, z: -1.55}
     - {x: -1.72, y: 0.5, z: -1.55}
     height: 2.7
-    radius: 2.93
+    radius: 2.958
   - model: MECH_FRAME_LIGHT
     prefabs:
     - {fileID: 3698464932569911733, guid: 2d3f7e925ff5d4a92a05f3230d3e149c, type: 3}
@@ -128,7 +128,7 @@ MonoBehaviour:
     - {x: 0, y: 1.333, z: -1.247}
     - {x: -0.4586, y: 2.924, z: -1.1524}
     height: 3.122
-    radius: 1.923
+    radius: 1.92
   - model: MECH_FRAME_MEDIUM
     prefabs:
     - {fileID: 5709379476478539280, guid: ed5f468f757ec4cafb16b8231127e2b0, type: 3}
@@ -158,7 +158,7 @@ MonoBehaviour:
     - {x: 0, y: 1.55, z: -1.45}
     - {x: -0.62, y: 3.4, z: -1.34}
     height: 3.63
-    radius: 2.238
+    radius: 2.233
   - model: MECH_FRAME_HEAVY
     prefabs:
     - {fileID: 9049666327506081941, guid: b5fcc587378114d6aa11a8c3a2d9413c, type: 3}
@@ -190,7 +190,7 @@ MonoBehaviour:
     - {x: 0, y: 1.767, z: -1.653}
     - {x: -0.7916, y: 3.876, z: -1.5276}
     height: 4.138
-    radius: 2.563
+    radius: 2.546
   - model: MECH_W_AUTOCANNON
     prefabs:
     - {fileID: 4730089797604958399, guid: 4bb72907b8be64b778d1dbf55caa4512, type: 3}
@@ -199,8 +199,8 @@ MonoBehaviour:
     - Muzzle
     points:
     - {x: 0, y: 0, z: 2.34}
-    height: 0.36
-    radius: 2.324
+    height: 0.41
+    radius: 2.326
   - model: MECH_W_GATLING
     prefabs:
     - {fileID: 7411076847910398497, guid: 1c4e243d3ac584272a2668e9c916f607, type: 3}
@@ -209,8 +209,8 @@ MonoBehaviour:
     - Muzzle
     points:
     - {x: 0, y: 0, z: 2.06}
-    height: 0.4
-    radius: 2.048
+    height: 0.49
+    radius: 2.058
   - model: MECH_W_MISSILES
     prefabs:
     - {fileID: 95904249009628445, guid: 6350256387078449d9c240a37e4ba94f, type: 3}
@@ -219,8 +219,8 @@ MonoBehaviour:
     - Muzzle
     points:
     - {x: 0, y: 0.78, z: 0}
-    height: 0.77
-    radius: 0.741
+    height: 0.762
+    radius: 0.742
   - model: MECH_W_MORTAR
     prefabs:
     - {fileID: 6510493565636915525, guid: 880a64f34ad3c4d0590ce099575b53af, type: 3}
@@ -229,8 +229,8 @@ MonoBehaviour:
     - Muzzle
     points:
     - {x: 0, y: 1.7398, z: 0.8521}
-    height: 1.862
-    radius: 1.055
+    height: 1.87
+    radius: 1.063
   - model: MECH_W_LASER
     prefabs:
     - {fileID: 2486704108130102928, guid: 6e07d78c07e794a17bfa239dd61f5a39, type: 3}
@@ -239,8 +239,8 @@ MonoBehaviour:
     - Muzzle
     points:
     - {x: 0, y: 0, z: 2.74}
-    height: 0.36
-    radius: 2.722
+    height: 0.41
+    radius: 2.727
   - model: MECH_W_FLAMER
     prefabs:
     - {fileID: 2957105099833834146, guid: 41ddf80bb10324eb6b262a4f179395a8, type: 3}
@@ -249,8 +249,8 @@ MonoBehaviour:
     - Muzzle
     points:
     - {x: 0, y: -0.06, z: 1.92}
-    height: 0.36
-    radius: 1.883
+    height: 0.41
+    radius: 1.885
   - model: MECH_W_RAILGUN
     prefabs:
     - {fileID: 7802316481454044156, guid: 83fa55bfd49304df0970266d651a8cfb, type: 3}
@@ -259,8 +259,8 @@ MonoBehaviour:
     - Muzzle
     points:
     - {x: 0, y: 0.05, z: 3.72}
-    height: 0.36
-    radius: 3.653
+    height: 0.41
+    radius: 3.664
   - model: MECH_W_FLAMETOWER
     prefabs:
     - {fileID: 7816827332036696108, guid: 98a7dc7c42f704ad698e9318df4ef25f, type: 3}
@@ -269,5 +269,5 @@ MonoBehaviour:
     - Muzzle
     points:
     - {x: 0, y: 0.46, z: 1.08}
-    height: 0.71
-    radius: 1.064
+    height: 0.694
+    radius: 1.066
