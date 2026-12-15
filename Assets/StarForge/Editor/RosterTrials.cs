@@ -261,7 +261,7 @@ namespace StarForge.EditorTools
             foreach (var u in w.units)
                 if (Unit.Live(u)) { if (u.def.building && u.burnUntil > w.time) alight++; if (u.Type == UnitType.Scorcher) scorchers++; }
             int particles = 0, systems = 0;
-            foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
+            foreach (var ps in Object.FindObjectsByType<ParticleSystem>())
                 if (ps.particleCount > 0) { particles += ps.particleCount; systems++; }
             return $"t {w.time:0} burning plants {(v != null ? v.burning.Count : -1)} grass {(v != null ? v.burningGrass.Count : -1)} structures {alight} scorchers {scorchers} particles {particles} in {systems} systems";
         }

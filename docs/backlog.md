@@ -79,7 +79,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 38 | WASD panning sometimes stops (windowed) | Bug | done (d1863bd, ad7f2e1, 2026-12-09; real Cmd+Tab unproven) | Opus 5.5 · medium · no |
 | 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.5 · xhigh · no |
 | 40 | Windows build | Platform | open | Sonnet 5.5 · high (cross-build), Opus 5.5 · high (fixes) · no |
-| 41 | Engine and tool upgrades | Maintenance | done (engine 6000.6.12f1: 87b17d0, 01244c9, e4090eb, 2026-12-09; fps and Full baselines not re-taken, by the author's card; Unity 7 part parked) | Sonnet 5.5 · medium · no |
+| 41 | Engine and tool upgrades | Maintenance | done (engine 6000.6.12f1: 87b17d0, 01244c9, e4090eb, 2026-12-09; fps and Full baselines not re-taken, by the author's card; Unity 7 part parked; engine 6000.7.0f1: 1e1c012, 2026-12-15, follow-ups 69-72) | Sonnet 5.5 · medium · no |
 | 42 | Full project audit | Audit | open | Opus 5.5 · high · no (delta only) |
 | 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.5 · medium reads, Opus 5.5 · high synthesis · **yes** |
 | 44 | GDPR and EU cookie law check | Compliance | open | Sonnet 5.5 · high · no |
@@ -107,6 +107,10 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
 | 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | open (2026-12-15; comes before 55 and 60-65) | Opus 5.5 · high · no |
 | 68 | Faster evaluations, same results | Process / Tools / Game | open, **priority** (the author, 2026-12-15; the safe set only) | Opus 5.5 · high · no |
+| 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | open (from the 6.7 upgrade, 2026-12-15; after the graphics session's 6.7 commit) | Sonnet 5.5 · high · no |
+| 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | open (2026-12-15; after 69; the author's call on the look) | Opus 5.5 · high · no |
+| 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open (2026-12-15; feasibility first) | Opus 5.5 · high · no |
+| 72 | Unity 7 readiness: CoreCLR | Maintenance | open (2026-12-15; read-only scan first; 41's Unity 7 part) | Opus 5.5 · high · no |
 
 ---
 
@@ -534,6 +538,8 @@ Online play: 1 v 1, 2 v 2 (32), co-op against the AI, a Mech mode. Needs a deter
 server-authoritative simulation, lobbies, and the cheat off.
 Model: Fable max: a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
 First audit: [docs/multiplayer-audit-1.md](multiplayer-audit-1.md) (2026-12-09, before 32); redo after 32.
+Since 2026-12-15 the project is on 6000.7 (6.7 LTS), so the audit's "Netcode for GameObjects 3.x needs
+6000.7" no longer rules NGO 3.x out (its dependency on Netcode for Entities still stands): recheck at the second audit.
 
 ### 34. Research: a research house and research points
 From notes: "research house"; "researcher that makes research points, buy from those and money";
@@ -713,6 +719,10 @@ Model: Opus 5.5 xhigh (profiling and A/B diagnosis).
 From notes: "Windows support".
 Decided 2026-11-29: Windows ships too, Mono on both. Build, run and test a Windows player
 (needs a Windows machine to test on), fix what is Mac-only.
+Unity 6.7 (2026-12-15): Windows players link the MSVC runtime dynamically and copy
+`vcruntime140.dll`, `vcruntime140_1.dll` and `msvcp140.dll` beside the exe (`PlayerSettings.Windows.copyVCRuntime`,
+on by default): ship them in any zip or installer. 6.7 also fixed a Windows x64 Mono GC bug (UUM-153024).
+FSR 1 stays the upscaler there (FSR 3/4 are D3D12-only and temporal: 70).
 Model: Sonnet 5.5 high for the cross-build, Opus 5.5 high for fixes (audit 2026-12-09: two parts: build from this Mac, then test on a host).
 
 ### 41. Engine and tool upgrades
@@ -721,6 +731,10 @@ Finish the Unity 6000.6.12f1 follow-ups (version strings in docs and tools, base
 recompile and trial pass); evaluate Unity 7 when it is out (what breaks, what it gains); update
 Blender and re-run the headless model pipeline.
 Model: Sonnet 5.5 medium (audit 2026-12-09: ProjectVersion is 6000.6.12f1 and the doc strings are fixed; left: baselines and a trial pass).
+Unity 6.7 LTS (6000.7.0f1, 2026-12-15): upgrade committed (1e1c012), obsolete APIs and version
+strings fixed, compile, `MapSweepCover`, `SeasonTrials.SaveFile` and a player Quick run on it; the rest
+is 69 (variants, the player's look, baselines), 70 (new rendering options), 71 (bounce light) and 72
+(Unity 7 / CoreCLR, the parked part).
 
 ### 49. Editor queue: the orchestrator/PM comes first
 From the author (2026-12-09): "the queue always needs to respect the orchestrator/PM session;
@@ -810,6 +824,59 @@ presentation work in evaluations, a working `--nographics`.
 Check: the parity numbers above; a Quick and a Full timed before and after (wall time, `clock:` line);
 pre-flight refuses a run with throttling at Default. Model: Opus 5.5 high.
 
+### 69. Unity 6.7: shader variants, the player's look, baselines
+From the 6.7 upgrade (2026-12-15, 1e1c012). What the upgrade session could not close:
+- **Shader variants**: Build step 5 after a match on 6.7. URP 17.7 changed keyword sets (SSAO
+  keywords prefiltered as one set, `_ReceiveFog` on every Lit material, a light-falloff prefilter),
+  and `Settings/SF_ShaderVariants` was recorded on 6.6.
+- **The built player draws what the Editor draws**: SSAO now comes only from the volume stack (the
+  `ScreenSpaceAmbientOcclusionVolumeOverride` in `Assets/Settings/DefaultVolumeProfile.asset`; the
+  renderer feature's own settings are inert), and creature glands and `SF_glow_*` need `_EMISSION`
+  (6.7 sets it only for `RealtimeDirectEmission`; the generator fix is the graphics session's, same
+  day). Check on the player: a `-sfshot` at a creature and at the base with AO on and off in Settings
+  (the AO-off shot must differ), and the glow's warm pixels.
+- **Baselines on 6.7**: one `-sfbench 420 -sfplay` pair and one Full (heavy: only while the author
+  is away). **Read the adaptive-resolution miss share again** (`Scripts/Game/CLAUDE.md` asks for it
+  after any engine upgrade: a mode at 25 ms sits on the test; 44-44.5% at 0.60/0.35 on 6.6).
+Model: Sonnet 5.5 high (measurement, the `measure-performance` skill). After the graphics session's 6.7 commit.
+
+### 70. Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX
+New in 6.7, each an A/B against today's, each the author's call on the look (gallery at a held scale
+plus fps pairs; `measure-performance`):
+- **MetalFX Spatial upscaling on the Mac.** 6.7's upscaler priority list takes the first upscaler
+  the platform supports, so `MetalFX Spatial` first and FSR 1 second keeps Windows on FSR 1 with no
+  code. Needs the MetalFX built-in package; macOS 13+. **The temporal upscalers are out** (MetalFX
+  Temporal, FSR 2-4, DLSS, STP): they need motion vectors, and no shader here writes them (root rule).
+  Measure sharpness by the Game notes' Laplacian at scales 0.60-0.77, and fps at the same scale.
+- **GTAO** (6.7's default AO, the volume override's mode) against today's SSAO. GTAO reads normals,
+  so it adds a depth-normals prepass over the terrain: the project chose depth-only SSAO on purpose
+  (`Editor/RenderSetup.cs`); price that pass.
+- **AgX tonemapping** against ACES. The View notes say ACES turns pale hot colours to cream at high
+  gain (fire and explosion flipbooks); AgX may keep them hotter. Every grade and flipbook gain was
+  tuned under ACES, so this is a look round, not a switch.
+Model: Opus 5.5 high. After 69 (one baseline to compare against).
+
+### 71. Real-time bounce light (Surface Cache GI)
+6.7's Surface Cache GI gives real-time diffuse bounce in URP without baking: fires, burning buildings
+and base lights at night could light the ground and hulls round them. **Feasibility first**: it needs
+Default Mesh Buffer Target set to Raw (every mesh's buffers readable by compute: memory on an 8 GB
+Mac), no static batching, Enlighten off (already); its cost on the A18 Pro is unpublished. Try it on
+a copy of the renderer with a forced night (`NightRules.Force`), measure memory and fps pairs, show the
+author a night gallery against today's; drop it with the numbers if it does not pay. Windows too
+(D3D11/12, Vulkan): it must not be Mac-only.
+Model: Opus 5.5 high.
+
+### 72. Unity 7 readiness: CoreCLR
+Unity 7 (early 2027) moves to CoreCLR and a code-reload model; 6.7 ships the tools to prepare. Read
+only first: run Project Auditor's "Migrate to CoreCLR" analysis and list what it flags. Known risk
+areas here: statics that survive play sessions (domain reload is off: `RuntimeInitializeOnLoadMethod`
+resets, `ReloadHold`), reflection (`AgentInbox`'s `call`, trials invoking private members), and the
+Editor tooling's reliance on domain reload. Then an **experimental CoreCLR macOS player** of the eval
+build: player Quicks and one fps pair against Mono (the root rule keeps Mono on both platforms until a
+measured A/B says otherwise). Report, fix nothing that changes behaviour without the author's card.
+Feeds 41's parked Unity 7 part.
+Model: Opus 5.5 high (the scan part can be a `scout`).
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -840,6 +907,11 @@ anymore, but a normal game").
 Put it on a product footing: version numbers and a changelog, a release build without the `-sf`
 test flags, a downloadable build, a store page from `docs/store-draft.md`, and README / repo
 description wording that presents a game, not a tech demo.
+Unity 6.7 (2026-12-15): **engine diagnostics** (crash and error data sent to Unity for a project
+linked to Unity Cloud: this one is, `cloudProjectId` in `ProjectSettings.asset`, and
+`UnityConnectSettings` has it on) moved to each build profile in 6.7; decide with the author whether a
+release player sends it, and check what `BuildMac` (plain `BuildPipeline.BuildPlayer`, no profile)
+actually ships. 6.7 also adds a Steam build profile, if a Steam release is ever wanted.
 Model: Opus 5.5 high.
 
 ### 46. Guerrilla marketing plan
@@ -962,3 +1034,4 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 66 added 2026-12-15 from the checked [project audit](project-audit-gemini-1.md); its other true findings were already covered (32, 40, 45, 49) or decided.
 67 added 2026-12-15 (the author): a way for Claude to judge sounds; do it before 55's voice lines and items 60-65 where they judge new or changed sounds.
 68 added 2026-12-15 (the author's card): faster evaluations without changing them; touches `Tools/queue.py`, `Tools/editor.sh`, `Tools/player_eval.py` and the skills, free beside game-code items.
+69-72 added 2026-12-15 from the Unity 6.7 upgrade (the author asked for its changes done and the rest here): 69 first (after the graphics session's 6.7 commit), its baselines before 70's A/Bs; 70 and 71 both change the renderer (`Editor/RenderSetup.cs`, the volume profiles), so never at once; 72 is read-only until its player A/B and free beside the others.

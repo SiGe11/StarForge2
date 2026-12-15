@@ -115,7 +115,7 @@ namespace StarForge.EditorTools
             const int W = 256, H = 448;
             var views = new List<Transform>();
             // A Mech is drawn by its MechView, which is no child of a UnitView: find each by its unit.
-            var mechViews = FindObjectsByType<MechView>(FindObjectsSortMode.None);
+            var mechViews = FindObjectsByType<MechView>();
             foreach (var m in mechs)
             {
                 Transform t = null;

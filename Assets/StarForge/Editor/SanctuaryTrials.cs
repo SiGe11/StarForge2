@@ -39,7 +39,7 @@ namespace StarForge.EditorTools
         public static string SweepHouse()
         {
             if (!Application.isPlaying) return "error: play mode only";
-            foreach (var old in Object.FindObjectsByType<SanctuarySweep>(FindObjectsSortMode.None)) Object.Destroy(old.gameObject);
+            foreach (var old in Object.FindObjectsByType<SanctuarySweep>()) Object.Destroy(old.gameObject);
             new GameObject("SanctuarySweep").AddComponent<SanctuarySweep>();
             SanctuarySweep.Last = null;
             return "started";

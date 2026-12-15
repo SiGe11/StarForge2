@@ -98,7 +98,7 @@ namespace StarForge.EditorTools
                 yield return wait;
                 frames++;
                 int worn = 0, owned = 0;
-                var views = Object.FindObjectsByType<UnitView>(FindObjectsSortMode.None);
+                var views = Object.FindObjectsByType<UnitView>();
                 foreach (var v in views)
                 {
                     viewFrames++;
@@ -126,7 +126,7 @@ namespace StarForge.EditorTools
             yield return null;
             yield return wait;
             int endOwned = 0;
-            foreach (var v in Object.FindObjectsByType<UnitView>(FindObjectsSortMode.None)) endOwned += v.OwnCopies;
+            foreach (var v in Object.FindObjectsByType<UnitView>()) endOwned += v.OwnCopies;
             int endAlive = CopiesAlive();
             SurfaceTrials.last =
                 $"{world.time:0} s of play in {frames} frames, {viewFrames} unit-frames ({wornFrames} wearing own materials, {peakWorn} renderers at most): " +
@@ -214,7 +214,7 @@ namespace StarForge.EditorTools
                 UnitView.LegacyBlocks = legacy;
                 for (int i = 0; i < 4; i++) yield return null;
                 int withBlock = 0, renderers = 0, views = 0;
-                foreach (var v in Object.FindObjectsByType<UnitView>(FindObjectsSortMode.None))
+                foreach (var v in Object.FindObjectsByType<UnitView>())
                 {
                     var u = v.GetComponent<Unit>();
                     if (u == null || u.dying || u.Type == UnitType.Mech) continue;

@@ -30,7 +30,7 @@ namespace StarForge.EditorTools
         public static string Run()
         {
             if (!UnityEditor.EditorApplication.isPlaying) return "not playing";
-            foreach (var old in Object.FindObjectsByType<PetitionStage>(FindObjectsSortMode.None)) Object.Destroy(old.gameObject);
+            foreach (var old in Object.FindObjectsByType<PetitionStage>()) Object.Destroy(old.gameObject);
             new GameObject("PetitionStage").AddComponent<PetitionStage>();
             return "staging; wait StarForge.EditorTools.PetitionTrials.Report \"done|failed\"";
         }

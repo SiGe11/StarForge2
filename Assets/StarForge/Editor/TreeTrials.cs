@@ -91,7 +91,7 @@ namespace StarForge.EditorTools
             Time.timeScale = 1f;
             wasScripted = rig.scripted;
             rig.scripted = true;
-            foreach (var d in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
+            foreach (var d in Object.FindObjectsByType<UIDocument>())
                 if (d.rootVisualElement != null && d.rootVisualElement.style.display != DisplayStyle.None)
                 {
                     d.rootVisualElement.style.display = DisplayStyle.None;

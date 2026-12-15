@@ -85,7 +85,7 @@ namespace StarForge.EditorTools
         public static string Matches()
         {
             if (!EditorApplication.isPlaying) return "not playing";
-            foreach (var old in Object.FindObjectsByType<OreMatchesTrial>(FindObjectsSortMode.None)) Object.Destroy(old.gameObject);
+            foreach (var old in Object.FindObjectsByType<OreMatchesTrial>()) Object.Destroy(old.gameObject);
             OreMatchesTrial.Last = null;
             new GameObject("OreMatchesTrial").AddComponent<OreMatchesTrial>();
             return "running; call OreTrials.MatchesReport in about eight minutes";

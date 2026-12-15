@@ -29,7 +29,7 @@ nine engagements against one officer, or two AIs to watch. A campaign, a tutoria
 multiplayer and a Windows build are planned ([Scope, honestly](#scope-honestly)). **There is no download yet:** you build it from
 source in Unity (below).
 
-**Try it.** Open the folder in Unity **6000.6.12f1**, open
+**Try it.** Open the folder in Unity **6000.7.0f1**, open
 `Assets/StarForge/Scenes/Battlefield.unity`, press Play, choose **Skirmish** and
 **Deploy**. For a standalone app, **StarForge ▸ Build macOS Player (Apple silicon)**
 writes `Builds/Quenchstone.app` ([Quick start](#quick-start)).
@@ -98,7 +98,7 @@ that goes into a sharper picture).
 
 ## Quick start
 
-1. Open this folder with Unity **6000.6.12f1**.
+1. Open this folder with Unity **6000.7.0f1**.
 2. Open `Assets/StarForge/Scenes/Battlefield.unity` and press Play.
 3. Press any key at the title, choose **Skirmish**, pick an opponent in *Operation setup* and **Deploy**.
 

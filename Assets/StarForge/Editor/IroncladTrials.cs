@@ -342,13 +342,13 @@ namespace StarForge.EditorTools
                     world.CmdMove(new List<Unit> { u }, wb + wd * 15f, false);
                     yield return Wait(2f);
                     bool shownBefore = u.team == 0 || u.visibleToPlayer;
-                    var before = new HashSet<UnitWreck>(Object.FindObjectsByType<UnitWreck>(FindObjectsSortMode.None));
+                    var before = new HashSet<UnitWreck>(Object.FindObjectsByType<UnitWreck>());
                     Vector3 at = u.transform.position;
                     world.Damage(u, 1e6f, u.pos - wd * 6f, null);   // through Kill, as a real death: the hulk, the throw
                     yield return null; yield return null;
                     bool hulk = u.hulk != null;
                     UnitWreck w = null;
-                    foreach (var x in Object.FindObjectsByType<UnitWreck>(FindObjectsSortMode.None)) if (!before.Contains(x)) w = x;
+                    foreach (var x in Object.FindObjectsByType<UnitWreck>()) if (!before.Contains(x)) w = x;
                     if (w == null) { sb.AppendLine($"wreck ({(seen ? "seen" : "unseen")}): none made"); continue; }
                     var hull = w.GetComponentInChildren<Rigidbody>();
                     float y0 = hull.position.y, rise = 0f, tilt = 0f, moved = 0f;

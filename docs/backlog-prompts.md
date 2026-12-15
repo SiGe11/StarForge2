@@ -749,6 +749,58 @@ Commit only your files (checkpoint skill; docs/backlog.md with only your hunks),
 End by sending the orchestrator/PM "DONE 67: <shas>; check: hit rates <per method>; open: <items or none>" (or "BLOCKED 67: <why>"); if none is running, give the author that line in your closing message.
 ```
 
+### 69. Unity 6.7: shader variants, the player's look, baselines
+Sonnet 5.5 · high. Editor yes (Build step 5), player runs; the Full and fps pair only while the author is away.
+```text
+Backlog item 69 in /Users/sige/starforge: settle the project on Unity 6.7. Read CLAUDE.md, docs/backlog.md (item 69 whole, its index row, "How to use"), the measure-performance and verify-change skills, and the area notes of Scripts/Game, Shaders and Editor.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 69 Unity 6.7 settle-in: Sonnet high, Build step 5 + player runs, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+First step: confirm the graphics session's 6.7 fix is committed (RenderSetup writes the SSAO volume override, the emissive materials use RealtimeDirectEmission, Build step 2 re-run); if not, report BLOCKED. Then set 69's index status to in progress (<this session's title>, <date>).
+Play a match in the Editor, then Build step 5; build the player; -sfshot pairs on the player (creature close up, base with AO on and off from Settings): the AO-off shot must differ and the glands must glow. Then, only while the author is away: one -sfbench 420 -sfplay pair (seed 1000, pmset -g batt, caffeinate) and one Full; read the adaptive-resolution miss share against the Game notes' 44-44.5%.
+Checks: the shot differences in numbers, fps and render scale per run, the Full's per-opponent line; write the records into docs/measurements.md and the "engine is" line of Scripts/Game/CLAUDE.md.
+Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 69 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 69: <shas>; check: <shots, fps, Full>; open: <items or none>" (or "BLOCKED 69: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 70. Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX
+Opus 5.5 · high. Editor yes, player runs (fps pairs while the author is away). After 69; never beside 71.
+```text
+Backlog item 70 in /Users/sige/starforge: A/B three Unity 6.7 rendering options against today's. Read CLAUDE.md (the shader and Windows rules), docs/backlog.md (item 70 whole, its index row, "How to use"), the measure-performance skill, and the area notes of Editor, Shaders, View and Scripts/Game (Adaptive resolution, sharpness).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 70 Unity 6.7 rendering options: Opus high, RenderSetup + QualityController + volume profiles, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+First step: set 70's index status to in progress (<this session's title>, <date>).
+Each option behind a test flag first (no default changes): MetalFX Spatial first in the upscaler priority list with FSR 1 second (the MetalFX built-in package; Windows must still get FSR 1); GTAO as the AO volume override's mode (price its depth-normals prepass); AgX in place of ACES. No temporal upscaler (no motion vectors here). Per option: a gallery at a held scale against today's, the sharpness metric where it applies, an fps pair at the same scale.
+Checks: those numbers per option; put each look to the author on an AskUserQuestion card with the gallery paths; change a default only on his answer.
+Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 70 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 70: <shas>; check: <per option>; open: <items or none>" (or "BLOCKED 70: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 71. Real-time bounce light (Surface Cache GI)
+Opus 5.5 · high. Editor yes, player runs. Never beside 70.
+```text
+Backlog item 71 in /Users/sige/starforge: find out whether Unity 6.7's Surface Cache GI is worth it here. Read CLAUDE.md, docs/backlog.md (item 71 whole, its index row, "How to use"), the measure-performance skill, and the area notes of Editor, Shaders and View (night lights, fire).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 71 Surface Cache GI feasibility: Opus high, renderer copy + Graphics settings, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+First step: set 71's index status to in progress (<this session's title>, <date>).
+Read Unity's 6.7 pages on Surface Cache GI and write its requirements into item 71. Try it behind a test flag on a copy of the renderer (Default Mesh Buffer Target Raw, the renderer feature, the volume override, no static batching): a forced night with fires and base lights, memory (peak RSS) and an fps pair against today's, a night gallery for the author.
+Checks: memory and fps numbers, the galleries; the author's AskUserQuestion card decides keep or drop. Dropped: write why into item 71 with the numbers.
+Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 71 to done (<work sha>, <date>) or dropped (<reason>); no push.
+End by sending the orchestrator/PM "DONE 71: <shas>; check: <memory, fps>; open: <items or none>" (or "BLOCKED 71: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 72. Unity 7 readiness: CoreCLR
+Opus 5.5 · high. Read-only scan first (no Editor beyond Project Auditor); then one experimental player build.
+```text
+Backlog item 72 in /Users/sige/starforge: how ready is the project for Unity 7's CoreCLR. Read CLAUDE.md (the Windows/IL2CPP rule, statics), docs/backlog.md (items 72 and 41, their index rows, "How to use"), and the area notes of Editor (ReloadHold, AgentInbox) and Scripts/Game (the headless eval player).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 72 Unity 7 readiness: Opus high, read-only scan then an eval-player build, Editor for Project Auditor only" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+First step: set 72's index status to in progress (<this session's title>, <date>).
+Run Project Auditor's "Migrate to CoreCLR" analysis (6.7) and group what it flags by area; check the known risks (statics surviving play, reflection in AgentInbox and trials). Then build an experimental CoreCLR copy of the eval player (never the user's build, never the project's default backend) and run player Quicks and one fps pair against Mono.
+Checks: the auditor's counts by area, Quick results per opponent against Mono's, fps at the same scale. Fix nothing that changes behaviour without the author's card; write the plan for Unity 7 into item 72.
+Work by the project's rules (Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 72 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 72: <shas>; check: <auditor counts, Quick, fps>; open: <items or none>" (or "BLOCKED 72: <why>"); if none is running, give the author that line in your closing message.
+```
+
 ## Audits and research
 
 ### 42. Full project audit (delta)

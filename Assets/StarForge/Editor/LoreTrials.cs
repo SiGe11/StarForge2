@@ -213,7 +213,7 @@ namespace StarForge.EditorTools
         public static string StaffReadMenu()
         {
             if (!Application.isPlaying) return "play mode needed";
-            var mc = Object.FindFirstObjectByType<MenuController>();
+            var mc = Object.FindAnyObjectByType<MenuController>();
             if (mc == null) return "no menu";
             string path = StarForge.AI.AIMemory.FilePath, backup = path + ".trialbak";
             bool had = System.IO.File.Exists(path);
@@ -271,7 +271,7 @@ namespace StarForge.EditorTools
         public static string StaffReadDebrief()
         {
             if (!Application.isPlaying) return "play mode needed";
-            var mc = Object.FindFirstObjectByType<MenuController>();
+            var mc = Object.FindAnyObjectByType<MenuController>();
             if (mc == null) return "no menu";
             var root = mc.GetComponent<UIDocument>().rootVisualElement;
             var off = root.Q<Label>("endOppOfficer");
@@ -310,7 +310,7 @@ namespace StarForge.EditorTools
             {
                 ScrollView page = null;
                 VisualElement tabs = null;
-                foreach (var doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
+                foreach (var doc in Object.FindObjectsByType<UIDocument>())
                 {
                     if (doc.rootVisualElement == null) continue;
                     page = page ?? doc.rootVisualElement.Q<ScrollView>("ordersScroll");
@@ -347,7 +347,7 @@ namespace StarForge.EditorTools
         static string Stage(LoreStage.Kind kind, string report)
         {
             if (!UnityEditor.EditorApplication.isPlaying) return "not playing";
-            foreach (var old in Object.FindObjectsByType<LoreStage>(FindObjectsSortMode.None)) Object.Destroy(old.gameObject);
+            foreach (var old in Object.FindObjectsByType<LoreStage>()) Object.Destroy(old.gameObject);
             new GameObject("LoreStage").AddComponent<LoreStage>().kind = kind;
             return $"staging; wait StarForge.EditorTools.LoreTrials.{report} \"done|failed\" (under a minute)";
         }
@@ -355,7 +355,7 @@ namespace StarForge.EditorTools
         static string StageReport()
         {
             LoreStage newest = null;
-            foreach (var s in Object.FindObjectsByType<LoreStage>(FindObjectsSortMode.None)) if (newest == null || s.born > newest.born) newest = s;
+            foreach (var s in Object.FindObjectsByType<LoreStage>()) if (newest == null || s.born > newest.born) newest = s;
             return newest == null ? "no trial running" : newest.report;
         }
     }

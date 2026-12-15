@@ -268,7 +268,7 @@ namespace StarForge.EditorTools
         public static string Chosen()
         {
             if (!Application.isPlaying) return "play mode needed";
-            if (UnityEngine.Object.FindFirstObjectByType<MenuController>() == null) return "no menu";
+            if (UnityEngine.Object.FindAnyObjectByType<MenuController>() == null) return "no menu";
             MatchSettings.playerWing = Wings.Blue;
             MatchSettings.acrossWing = Wings.Red;
             Wings.TrialTakesChoice = true;   // an agent's deploy otherwise takes no choice
@@ -583,7 +583,7 @@ namespace StarForge.EditorTools
         public static string Line()
         {
             if (!Application.isPlaying) return "play mode needed";
-            var mc = UnityEngine.Object.FindFirstObjectByType<MenuController>();
+            var mc = UnityEngine.Object.FindAnyObjectByType<MenuController>();
             if (mc == null) return "no menu";
             var open = typeof(MenuController).GetMethod("OpenSetup", BindingFlags.Instance | BindingFlags.NonPublic);
             if (open == null) return "no OpenSetup";

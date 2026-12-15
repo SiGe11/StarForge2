@@ -18,7 +18,7 @@ namespace StarForge.EditorTools
         public static string Run()
         {
             if (!UnityEditor.EditorApplication.isPlaying) return "not playing";
-            foreach (var old in Object.FindObjectsByType<SayWhyStage>(FindObjectsSortMode.None)) Object.Destroy(old.gameObject);
+            foreach (var old in Object.FindObjectsByType<SayWhyStage>()) Object.Destroy(old.gameObject);
             new GameObject("SayWhyStage").AddComponent<SayWhyStage>();
             return "staging; wait StarForge.EditorTools.SayWhyTrials.Report \"done|failed\"";
         }

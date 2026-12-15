@@ -539,7 +539,7 @@ namespace StarForge.EditorTools
             int HulkWrecks(Hulk of)
             {
                 int n = 0;
-                foreach (var w in Object.FindObjectsByType<StarForge.View.UnitWreck>(FindObjectsSortMode.None)) if (w.Hulk == of) n++;
+                foreach (var w in Object.FindObjectsByType<StarForge.View.UnitWreck>()) if (w.Hulk == of) n++;
                 return n;
             }
             int fired = 0;

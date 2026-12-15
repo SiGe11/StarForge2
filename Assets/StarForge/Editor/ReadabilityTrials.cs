@@ -813,7 +813,7 @@ namespace StarForge.EditorTools
         {
             var sun = RenderSettings.sun;
             if (sun == null)
-                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                foreach (var l in FindObjectsByType<Light>())
                     if (l.type == LightType.Directional && (sun == null || l.intensity > sun.intensity)) sun = l;
             return sun != null ? sun.transform.forward : new Vector3(0.3f, -0.8f, 0.4f).normalized;
         }

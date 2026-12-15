@@ -482,7 +482,7 @@ namespace StarForge.EditorTools
         public static string Run()
         {
             if (!Application.isPlaying) return "play mode needed";
-            var m = Object.FindFirstObjectByType<MenuController>();
+            var m = Object.FindAnyObjectByType<MenuController>();
             var boot = GameBootstrap.Instance;
             if (step < 0)
             {
@@ -640,7 +640,7 @@ namespace StarForge.EditorTools
         {
             if (!keepVariant && cstep < 0) troopersOnly = false;
             if (!Application.isPlaying) return "play mode needed";
-            var m = Object.FindFirstObjectByType<MenuController>();
+            var m = Object.FindAnyObjectByType<MenuController>();
             var boot = GameBootstrap.Instance;
             if (cstep < 0)
             {

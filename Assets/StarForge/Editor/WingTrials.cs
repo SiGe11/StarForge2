@@ -106,7 +106,7 @@ namespace StarForge.EditorTools
         public static string Choose()
         {
             if (!Application.isPlaying) return "play mode needed";
-            var mc = Object.FindFirstObjectByType<MenuController>();
+            var mc = Object.FindAnyObjectByType<MenuController>();
             if (mc == null) return "no menu";
             spawnedAt = -1f;
             spawned.Clear();
@@ -151,7 +151,7 @@ namespace StarForge.EditorTools
                 }
                 for (int team = 0; team < 2; team++)
                     spawned.Add(world.TrialMech(team, StarForge.World.MechParts.Generate(777u + (uint)team), world.NearestWalkable(at + toMid * 20f + new Vector2(-toMid.y, toMid.x) * (team == 0 ? -12f : 12f), 6f), 0f, false));
-                Object.FindFirstObjectByType<RTSCamera>()?.JumpTo(at + toMid * 40f);
+                Object.FindAnyObjectByType<RTSCamera>()?.JumpTo(at + toMid * 40f);
                 spawnedAt = Time.realtimeSinceStartup;
                 return "staging: " + spawned.Count + " units";
             }

@@ -691,7 +691,7 @@ namespace StarForge.Game
             rig.JumpTo(at);
             rig.ZoomTo(dist);
             yield return new WaitForSecondsRealtime(settle);
-            Debug.Log($"[Gallery] {name}: render scale {CurrentScale:0.00}, asked {at}, focus {rig.Focus}, camera {rig.cam.transform.position}, rigs {FindObjectsByType<RTSCamera>(FindObjectsSortMode.None).Length}");
+            Debug.Log($"[Gallery] {name}: render scale {CurrentScale:0.00}, asked {at}, focus {rig.Focus}, camera {rig.cam.transform.position}, rigs {FindObjectsByType<RTSCamera>().Length}");
             ScreenCapture.CaptureScreenshot(Path.Combine(galleryDir, name + ".png"));
             yield return new WaitForSecondsRealtime(0.4f);
         }

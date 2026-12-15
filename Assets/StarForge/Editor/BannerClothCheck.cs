@@ -13,7 +13,7 @@ namespace StarForge.EditorTools
         {
             if (!UnityEditor.EditorApplication.isPlaying) return "not playing";
             var sb = new StringBuilder($"timeScale {Time.timeScale}");
-            foreach (var v in Object.FindObjectsByType<MechView>(FindObjectsSortMode.None))
+            foreach (var v in Object.FindObjectsByType<MechView>())
             {
                 var c = v.BannerCloth;
                 Transform rigid = null, root = null;
