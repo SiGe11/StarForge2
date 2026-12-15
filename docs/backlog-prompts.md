@@ -70,6 +70,7 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 | 64 | Missing cues and creature foley | Opus 5.5 · high | yes | none |
 | 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
 | 66 | CI compile check | Sonnet 5.5 · high | no | none |
+| 67 | A sound-judging skill | Opus 5.5 · high | no | none |
 
 ---
 
@@ -733,6 +734,19 @@ Checks: on a branch the author agrees to push, a deliberate compile error fails 
 Work by the project's rules (Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 66 to done (<work sha>, <date>) or dropped (<reason>); no push without his word.
 End by sending the orchestrator/PM "DONE 66: <shas>; check: <result>; open: <items or none>" (or "BLOCKED 66: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 67. Let Claude "listen": a sound-judging skill
+Opus 5.5 · high. No Editor. Before 55 and 60-65.
+```text
+Backlog item 67 in /Users/sige/starforge: find a way for Claude to judge sounds beyond loudness and centroid, and pack it into a project skill. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 67 whole, its index row, "How to use", items 55 and 60-65), docs/audio-audit-1.md, the gemini skill, the skill-creator skill and the Tools area notes (audio build, music measuring).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 67 Sound-judging skill: Opus high, Tools + .claude/skills, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+First step: set 67's index status to in progress (<this session's title>, <date>).
+Try each starting point in item 67 on about 20 of our own clips whose content is known (blind: the method does not see the file name), and score it. Check the licence and terms of every tool and model before installing it (ask the author by card before a large download or anything needing his account); run locally where possible; send nothing outside but our own sounds. Keep only what beats the current numbers, write a skill that says which method answers which question (is this the sound I meant, does this voice line say its text, is this loop seamless, does this track feel calm), and put its hit rates into item 67. Scripts go under Tools/, outputs outside Assets/.
+Checks: the blind hit rates per method; the skill's own example run on one sound from item 64 and one voice line from 55's PoC.
+Work by the project's rules (licences, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 67 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 67: <shas>; check: hit rates <per method>; open: <items or none>" (or "BLOCKED 67: <why>"); if none is running, give the author that line in your closing message.
 ```
 
 ## Audits and research

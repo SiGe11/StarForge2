@@ -105,6 +105,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
+| 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | open (2026-12-15; comes before 55 and 60-65) | Opus 5.5 · high · no |
 
 ---
 
@@ -765,6 +766,29 @@ repo; the author adds any secret himself. Check: a pushed commit with a delibera
 the job, a clean one passes (on a branch, not main, and only on the author's word to push).
 Model: Sonnet 5.5 high.
 
+### 67. Let Claude "listen": a sound-judging skill
+From the author (2026-12-15): is there a way or a skill for Claude Code to hear or understand sounds
+better? **A dependency of 55 (voices) and the audio audit's items 60-65**: today nothing can be
+listened to from the agent's side, so sound work is judged only by loudness, centroid and the
+under-120 Hz share (`Tools/CLAUDE.md`), which cannot tell a laser from an acid spit, a clear voice
+line from a garbled one, or a calm track from a creepy one.
+Find out what works here, try it on sounds we already have, and pack what works into a project skill
+(`.claude/skills/<name>/`) that 55 and 60-65 call. Starting points to check, none tried yet:
+- **Gemini's audio understanding** through the existing `gemini` skill: upload a clip, ask what it hears
+  (our own files only; the audits came from its low tier, so test a stronger tier and judge it on clips
+  whose content we know).
+- **Speech to text** (a local Whisper model, e.g. whisper.cpp on Apple silicon) to check that a voice line
+  says its text, for 55: word error rate against the script.
+- **Audio-text embeddings** (CLAP and similar) to score a clip against words like "acid hiss" or
+  "wing buzz", and to compare a candidate with a reference.
+- **Spectrograms as pictures** (Claude reads images): onsets, tails, loop seams, clipping.
+- **Richer numeric features** (onsets, loudness over time in LUFS, loop-seam check), beside
+  `measure_music.py`.
+Licences and terms for each tool and model (code and weights), run locally where possible, nothing
+sent outside but our own sounds. Check: a blind test of each method on about 20 known clips (the
+right label picked, a voice line's text recovered); write the hit rates into this item and keep only
+what beats the numbers we have. Model: Opus 5.5 high.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -913,3 +937,4 @@ verify before acting). One at a time on `View/AudioDirector.cs` (60, 61, 63, 64,
 and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks through 36; 64 and
 65 overlap 56; 63 comes before 55's voices reach the game.
 66 added 2026-12-15 from the checked [project audit](project-audit-gemini-1.md); its other true findings were already covered (32, 40, 45, 49) or decided.
+67 added 2026-12-15 (the author): a way for Claude to judge sounds; do it before 55's voice lines and items 60-65 where they judge new or changed sounds.
