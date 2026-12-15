@@ -1086,15 +1086,16 @@ def build_bunkhouse():
     for i in range(6):
         a = face_angle(i, 6)
         fr = cone_radius_at(1.76, 1.44, 0.92, 0.42)
-        fin = frustum((math.cos(a) * (fr + 0.42), 0.78, math.sin(a) * (fr + 0.42)),
-                      (0.58, 0.60, 0.10), top=(0.72, 0.72), shift=(-0.10, 0.0),
+        # Built on +Z and carried round (orient_radial's rule: built at their places and
+        # turned about the axis, the six fins stood in three pairs, two of them crossed).
+        fin = frustum((0.0, 0.78, fr + 0.42),
+                      (0.10, 0.60, 0.58), top=(0.72, 0.72), shift=(0.0, -0.10),
                       mat='armor_dark', bevel_w=0.035)
         orient_radial(fin, a)
         m.add(fin)
         # Fin ribs, cheap and they catch the light along the outer edge.
         for k in (-1, 0, 1):
-            rb = box((math.cos(a) * (fr + 0.58), 0.78 + k * 0.30,
-                      math.sin(a) * (fr + 0.58)), (0.42, 0.045, 0.055),
+            rb = box((0.0, 0.78 + k * 0.30, fr + 0.58), (0.055, 0.045, 0.42),
                      'shadowed', bevel_w=0.0)
             orient_radial(rb, a)
             m.add(rb)

@@ -88,8 +88,10 @@ def build_sentinel_base():
     for i in range(4):
         a = B.face_angle(i * 2, 8)
         r = 1.28
-        bt = frustum((math.cos(a) * r, 0.42, math.sin(a) * r), (0.40, 0.42, 0.26),
-                     top=(0.55, 0.70), shift=(-0.12, 0.0), mat='armor_dark',
+        # Built on +Z and carried round (orient_radial's rule: built at its place and turned
+        # about the axis, the four stood in pairs on two places, one of each facing inward).
+        bt = frustum((0.0, 0.42, r), (0.26, 0.42, 0.40),
+                     top=(0.70, 0.55), shift=(0.0, -0.12), mat='armor_dark',
                      bevel_w=0.035)
         B.orient_radial(bt, a)
         m.add(bt)

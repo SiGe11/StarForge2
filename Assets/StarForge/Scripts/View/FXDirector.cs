@@ -1338,11 +1338,11 @@ namespace StarForge.View
         static readonly float[] RoofFoundry = { 4.46f, 4.94f, 4.94f, 4.65f, 3.29f, 3.16f, 3.16f, 1.14f, 0.19f, 0f };
         static readonly float[] RoofGarrison = { 4.86f, 3.21f, 2.99f, 2.9f, 2.82f, 2.01f, 0.77f, 0f, 0f, 0f };
         static readonly float[] RoofWorkshop = { 5.57f, 3.4f, 3.25f, 2.96f, 2.57f, 0.94f, 0.94f, 0f, 0f, 0f };
-        static readonly float[] RoofBunkhouse = { 2.59f, 1.75f, 1.64f, 1.51f, 1.36f, 1.36f, 0.33f, 0f, 0f, 0f };
+        static readonly float[] RoofBunkhouse = { 2.61f, 1.75f, 1.64f, 1.51f, 1.36f, 1.36f, 0.31f, 0f, 0f, 0f };
         static readonly float[] RoofArmory = { 4.58f, 2.97f, 2.87f, 2.72f, 2.57f, 0.3f, 0.3f, 0f, 0f, 0f };
         static readonly float[] RoofAirfield = { 6.2f, 0.24f, 0.24f, 0.24f, 0.24f, 0.24f, 0.24f, 0f, 0f, 0f };
         static readonly float[] RoofBiolab = { 4.08f, 3.68f, 3.22f, 3.04f, 2.83f, 2.46f, 1.8f, 0.3f, 0.3f, 0f };
-        static readonly float[] RoofSentinel = { 1.73f, 1.4f, 1.4f, 1.4f, 1.4f, 0.78f, 0.86f, 0.38f, 0.25f, 0f };
+        static readonly float[] RoofSentinel = { 1.71f, 1.4f, 1.4f, 1.4f, 1.4f, 0.89f, 0.86f, 0.44f, 0.27f, 0f };
         static readonly float[] RoofMechBay = { 4.49f, 0.66f, 0.66f, 0.66f, 0.48f, 0.48f, 0.48f, 0.48f, 0f, 0f };
 
         static float[] RoofOf(UnitType t)

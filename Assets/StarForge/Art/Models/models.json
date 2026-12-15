@@ -134,7 +134,7 @@
     "lod1_triangles": 0
   },
   "BUNKHOUSE": {
-    "radius": 2.59,
+    "radius": 2.614,
     "height": 1.75,
     "triangles": 1780,
     "materials": [
@@ -185,7 +185,7 @@
     "lod1_triangles": 0
   },
   "SENTINEL_BASE": {
-    "radius": 1.734,
+    "radius": 1.707,
     "height": 1.4,
     "triangles": 1776,
     "materials": [
