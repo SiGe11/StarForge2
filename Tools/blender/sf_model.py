@@ -98,6 +98,9 @@ MATERIALS = {
     # the cyan of 'glow_cyan', the warm white of 'glow_warm') only by _SF_Night.
     'canopy':      (0.09, 0.12, 0.16, 0.16, 0.55, 0.0, 2.4, 1.0),
     'canopy_warm': (0.09, 0.11, 0.13, 0.16, 0.55, 0.0, 2.6, 1.0),
+    # A camp's outdoor lamp: glass in the wing's colour, lit at night (lore section 13's rules table). The
+    # Foundry's, the hall-lamps, are bare flame: 'glow_warm'. The night-only slots must stay one run.
+    'lamp_glass':  (0.20, 0.20, 0.20, 0.20, 0.10, 1.0, 1.1, 1.0),
 }
 MAT_NAMES = list(MATERIALS.keys())
 MAT_INDEX = {n: i for i, n in enumerate(MAT_NAMES)}

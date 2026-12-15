@@ -157,9 +157,10 @@ namespace StarForge.EditorTools
                 ti.alphaIsTransparency = true;
                 ti.maxTextureSize = 512;
             }
-            else if (file == "armor")
+            else if (file == "armor" || file == "iron")
             {
-                // Hull plating in RGB, where a struck plate shows its damage in alpha
+                // Plating (a hull's, the infantry's) in red and green, the chipped paint's field in
+                // blue (Tools/pack_surfaces.py), where a struck plate shows its damage in alpha
                 // (Tools/pack_marks.py): data SF_Unit reads with the panels, never
                 // transparency (which would bleed the colour into the unstruck plate).
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;

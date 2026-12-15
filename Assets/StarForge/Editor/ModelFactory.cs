@@ -16,6 +16,12 @@ namespace StarForge.EditorTools
         public static GameObject LoadSource(string model) =>
             AssetDatabase.LoadAssetAtPath<GameObject>($"{SFAssetPostprocessor.ModelDir}SF_{model}.fbx");
 
+        static readonly string[] Infantry = { "TROOPER", "MARKSMAN", "THUMPER", "SCORCHER", "ROCKETEER", "GUNNER" };
+
+        /// <summary>A man in the iron, standing model or rig: drawn with the infantry's plate, not a hull's.</summary>
+        public static bool IsInfantry(string model) =>
+            System.Array.IndexOf(Infantry, model.EndsWith("_RIG") ? model.Substring(0, model.Length - 4) : model) >= 0;
+
         /// <summary>A fresh, unlinked copy of a model with every Blender material slot
         /// remapped to its URP material (team slots resolved for <paramref name="team"/>).</summary>
         public static GameObject Create(string model, int team, Transform parent = null)
@@ -32,6 +38,7 @@ namespace StarForge.EditorTools
                     string slot = mats[i] != null ? mats[i].name : "armor";
                     int dot = slot.IndexOf('.');
                     if (dot > 0) slot = slot.Substring(0, dot);
+                    if (slot == SFMaterialLibrary.PaletteSlot && IsInfantry(model)) slot = SFMaterialLibrary.InfantryPaletteSlot;
                     mats[i] = SFMaterialLibrary.ForSlot(slot, team);
                 }
                 r.sharedMaterials = mats;

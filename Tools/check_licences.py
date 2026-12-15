@@ -289,6 +289,8 @@ OWN = [
     # Hull plating, crater soil and the HUD frame)
     *_own(T, 'cape_fabric.png', 'fog_unknown.png', 'ground_burnt.jpg', 'scorch.jpg', 'turf_dry.jpg', 'turf_lush.jpg'),
     *_own(T, 'armor.png', 'armor_n.png', 'ground_crater.jpg'),
+    # (THIRD-PARTY.md: The infantry's plate, chipped paint, creature hide and lake foam)
+    *_own(T, 'iron.png', 'iron_n.png', 'water_foam.jpg'),
     'Assets/StarForge/UI/Hud/hud_frame.png',
     # The command cards' emblems (THIRD-PARTY.md: The command cards' emblems; Tools/pack_emblems.py)
     *_own("Assets/StarForge/Resources/Emblems/", 'emblem_attack_move.png', 'emblem_back.png', 'emblem_cancel.png', 'emblem_creature_carapace.png', 'emblem_creature_venom.png', 'emblem_dismantle.png', 'emblem_fire_at.png', 'emblem_guild.png', 'emblem_hold.png', 'emblem_inf_armour.png', 'emblem_inf_weapons.png', 'emblem_mech_armour.png', 'emblem_mech_hardpoint.png', 'emblem_mech_hunter.png', 'emblem_mech_servos.png', 'emblem_mech_targeting.png', 'emblem_mech_weapons.png', 'emblem_stop.png', 'emblem_veh_plating.png', 'emblem_veh_weapons.png'),

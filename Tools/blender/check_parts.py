@@ -22,8 +22,8 @@ builder is missing. A larger part's `off` is mostly its own size, so its growth 
 (`farther`); a part whose own shape changed is not compared on it (its vertices are other points): the
 run says how many were. Rounding a mass moves what lies on it a little farther: read the list, do not
 expect it empty.
-`--plant D` is the control: a 6 cm needle D metres over the model's topmost vertex and a plate flush in a face of its
-first part must both be read back (the needle's gap as D, its `off` as D + its 6 cm height), and the run
+`--plant D` is the control: a 6 cm needle D metres over the model's topmost vertex and a plate flush in its widest
+level face must both be read back (the needle's gap as D, its `off` as D + its 6 cm height), and the run
 exits 1 saying so.
 Exit 1 too when a model has no parts (nothing examined is not a pass).
 """
@@ -82,7 +82,10 @@ def measure(S, model, plant=None):
     parts, groups = list(model.parts), list(model.part_groups)
     if plant is not None:
         top = max((v.co for p in parts for v in p.verts), key=lambda co: co.y)
-        face = max(parts[0].faces, key=lambda f: f.normal.y * f.calc_area())
+        # A level face of any part: a tyre's facets are tilted, and a level plate is flush with none of them.
+        for p in parts:
+            p.normal_update()
+        face = max((f for p in parts for f in p.faces if f.normal.y > 0.9999), key=lambda f: f.calc_area())
         c = face.calc_center_median()
         # A needle, not a cube: its top's nearest point is then the model's top vertex whatever lies round it.
         parts.append(S.box((top.x, top.y + plant + 0.03, top.z), (0.0005, 0.03, 0.0005), 'team', bevel_w=0.0))

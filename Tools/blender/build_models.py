@@ -298,6 +298,24 @@ def build_worker():
     rot(cab, math.radians(-7), 'Z', (-0.30, 1.16, 0.26))
     m.add(box((-0.30, 1.22, 0.54), (0.21, 0.13, 0.03), 'canopy_warm',
               bevel_w=0.018, bevel_seg=1))
+    # After the concept sheet (Art/Source/llm/ConceptArt/digger_sheet.jpg, 2026-12-15): the cab's
+    # side windows, sheared with its walls and canted with it; the guild's tool rack on the right
+    # deck; a stowage box on the left.
+    for (x0, dx) in ((-0.542, 0.030), (-0.029, -0.009)):
+        w = frustum((x0, 1.24, 0.26), (0.012, 0.085, 0.15), shift=(dx, 0.0), mat='canopy_warm', bevel_w=0.0)
+        rot(w, math.radians(-7), 'Z', (-0.30, 1.16, 0.26))
+        m.add(w)
+    for zc in (-0.31, 0.31):
+        m.add(box((0.74, 0.90, zc), (0.020, 0.14, 0.022), 'steel', bevel_w=0.0))
+    for yc in (0.85, 1.01):
+        m.add(box((0.74, yc, 0.0), (0.014, 0.016, 0.31), 'steel', bevel_w=0.0))
+    for k, zc in enumerate((-0.19, 0.0, 0.19)):
+        m.add(box((0.772, 0.97, zc), (0.018, 0.20, 0.018), 'rust', bevel_w=0.0))
+        half = ((0.012, 0.085, 0.060), (0.020, 0.020, 0.105), (0.030, 0.038, 0.065))[k]     # shovel, pick, sledge
+        m.add(box((0.772, 1.17 + half[1], zc), half, 'bare', bevel_w=0.0))
+    m.add(box((-0.74, 0.885, -0.28), (0.12, 0.12, 0.27), 'armor_dark', bevel_w=0.02))
+    for zc in (-0.44, -0.12):
+        m.add(box((-0.74, 0.885, zc), (0.127, 0.127, 0.020), 'steel', bevel_w=0.0))
     m.add(box((-0.30, 1.44, 0.22), (0.17, 0.035, 0.09), 'dark', bevel_w=0.015))
     m.add(box((-0.30, 1.48, 0.22), (0.13, 0.025, 0.07), 'glow_dim',
               bevel_w=0.01, bevel_seg=1))
@@ -596,9 +614,8 @@ def build_mauler_hull():
 
     The prow comes to a vertical centre edge and the hull widens toward the
     deck, so the shape has a front and a direction even in plan view. The
-    engine deck steps up at the rear with the stacks on it, which stops the
-    roofline being one flat rectangle -- the single biggest tell that a model
-    is a box.
+    engine deck steps up at the rear, which stops the roofline being one flat
+    rectangle -- the single biggest tell that a model is a box.
     """
     m = Model(MESH_MAULER_HULL, 'MAULER_HULL')
     track_unit(m, 1.30, 0.40, 5, 1.90, 0.50, 0.66)
@@ -640,18 +657,21 @@ def build_mauler_hull():
         m.add(box((0.72 * side, 0.70, 1.52), (0.09, 0.10, 0.14), 'steel',
                   bevel_w=0.022))
 
-    # Engine deck, stepped up at the rear.
-    eng = frustum((0, 1.50, -1.16), (0.86, 0.15, 0.60), top=(0.88, 0.84),
-                  mat='armor_dark', bevel_w=0.045)
+    # Engine deck, stepped up at the rear and under the bustle's foot (1.56): until 2026-12-15 it
+    # stood 9 cm inside the bustle, and the stacks stood inside the turret's shell. The exhausts
+    # are on the stern wall now, their mouths under the barrel's sweep (FXDirector's Mauler
+    # exhaust starts over them).
+    eng = frustum((0, 1.445, -1.16), (0.86, 0.095, 0.60), top=(0.92, 0.88),
+                  mat='armor_dark', bevel_w=0.035)
     m.add(eng)
     for i in range(5):
-        m.add(box((0, 1.66, -1.52 + i * 0.18), (0.66, 0.035, 0.05),
+        m.add(box((0, 1.535, -1.52 + i * 0.18), (0.66, 0.018, 0.05),
                   'shadowed', bevel_w=0.0))
     for side in (1, -1):
-        st = tube((0.62 * side, 1.58, -0.58), 0.130, 0.086, 0.26, 8, 'dark',
-                  axis='y')
-        rot(st, math.radians(-16), 'X', (0.62 * side, 1.62, -0.58))
-        m.add(st)
+        m.add(box((0.62 * side, 1.18, -1.74), (0.17, 0.045, 0.10), 'armor_dark', bevel_w=0.0))
+        m.add(cyl((0.62 * side, 0.98, -1.86), 0.145, 0.145, 0.36, 10, 'steel', bevel_w=0.025))
+        m.add(tube((0.62 * side, 1.32, -1.86), 0.090, 0.064, 0.24, 10, 'gunmetal'))
+        m.add(cyl((0.62 * side, 1.50, -1.86), 0.066, 0.066, 0.02, 10, 'shadowed', bevel_w=0.0))
 
     # Team skirts, angled with the shroud so the colour sits on the
     # silhouette edge rather than flat on a side panel.
@@ -949,6 +969,21 @@ def build_garrison():
         rot(rp, math.radians(-9 * side), 'Z', (0, 2.88, 0))
         m.add(rp)
     m.add(box((0, 3.10, -0.10), (0.34, 0.11, 3.02), 'team', bevel_w=0.04))
+    # After the concept sheet (Art/Source/llm/ConceptArt/garrison_sheet.jpg, 2026-12-15): the
+    # ridge's plates lie under straps; framed firing slits between the ribs (`canopy_warm`: dark
+    # glass by day, lamplight at night), sheared with the battered wall; a vent in the back wall;
+    # below, the tower's battlements, the muster door and its steps, the sandbags.
+    for zc in (-2.5, -1.3, -0.1, 1.1, 2.3):
+        m.add(box((0, 3.10, zc), (0.365, 0.128, 0.055), 'armor_dark', bevel_w=0.02))
+    for side in (1, -1):
+        for zc in (-1.60, -0.20, 1.18):
+            m.add(frustum((2.43 * side, 1.75, zc), (0.06, 0.17, 0.34), shift=(-0.086 * side, 0.0),
+                          mat='armor_dark', bevel_w=0.02))
+            m.add(frustum((2.456 * side, 1.75, zc), (0.016, 0.055, 0.24), shift=(-0.028 * side, 0.0),
+                          mat='canopy_warm', bevel_w=0.0))
+    m.add(frustum((0.90, 1.70, -3.26), (0.60, 0.30, 0.05), shift=(0.0, 0.123), mat='armor_dark', bevel_w=0.02))
+    for yc in (1.54, 1.70, 1.86):
+        m.add(box((0.90, yc, -3.24 + 0.2045 * (yc - 1.4) - 0.072), (0.50, 0.042, 0.014), 'shadowed', bevel_w=0.0))
 
     # Watchtower on one corner. This is the silhouette.
     tx, tz = -1.90, -2.42
@@ -962,6 +997,11 @@ def build_garrison():
               bevel_w=0.02))
     m.add(frustum((tx, 5.04, tz), (0.72, 0.13, 0.72), top=(0.55, 0.55),
                   mat='team', bevel_w=0.04))
+    for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        m.add(box((tx + 0.92 * sx, 5.045, tz + 0.92 * sz), (0.15, 0.115, 0.15), 'armor', bevel_w=0.025))
+    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        m.add(box((tx + 0.97 * sx, 5.045, tz + 0.97 * sz), (0.10 if sx else 0.20, 0.115, 0.20 if sx else 0.10),
+                  'armor', bevel_w=0.025))
     # Vertical team banner down the tower face, on the silhouette edge.
     m.add(box((tx + 0.96, 2.60, tz), (0.05, 1.30, 0.42), 'team', bevel_w=0.025))
 
@@ -972,7 +1012,26 @@ def build_garrison():
     if df:
         inset(frame, df, 0.16, -0.12, 'dark')
     m.add(frame)
-    m.add(box((0, 1.24, 3.22), (1.24, 0.90, 0.05), 'glow_amber', bevel_w=0.02))
+    # The muster door: two ribbed leaves under a lit transom (one amber panel until 2026-12-15).
+    for side in (1, -1):
+        m.add(box((0.62 * side, 1.16, 3.22), (0.595, 0.82, 0.05), 'steel', bevel_w=0.02))
+        for yc in (1.16, 1.48, 1.80):
+            m.add(box((0.62 * side, yc, 3.272), (0.54, 0.035, 0.018), 'armor_dark', bevel_w=0.0))
+        m.add(box((0.10 * side, 1.32, 3.285), (0.022, 0.13, 0.022), 'bare', bevel_w=0.0))
+        # A lamp on each post, behind glass in the wing's colour as a camp's are (lore section 13).
+        m.add(box((1.56 * side, 2.04, 3.365), (0.070, 0.12, 0.070), 'lamp_glass', bevel_w=0.012))
+        for yc in (1.90, 2.18):
+            m.add(box((1.56 * side, yc, 3.355), (0.092, 0.024, 0.092), 'dark', bevel_w=0.0))
+    m.add(box((0, 2.02, 3.23), (1.24, 0.035, 0.055), 'armor_dark', bevel_w=0.0))
+    m.add(box((0, 2.17, 3.22), (1.16, 0.10, 0.04), 'glow_amber', bevel_w=0.0))
+    # Steps from the plinth's top down to the ground: the door stood a metre up with none.
+    for k, (top, zf) in enumerate(((0.78, 3.74), (0.50, 3.94), (0.24, 4.14))):     # each wider than the one over it: no shared side plane
+        z0, y0 = 3.26 - 0.02 * k, -0.02 - 0.02 * k
+        m.add(box((0, (top + y0) * 0.5, (z0 + zf) * 0.5), (1.14 + 0.04 * k, (top - y0) * 0.5, (zf - z0) * 0.5),
+                  'armor_dark', bevel_w=0.025))
+    for side in (1, -1):
+        for (bx, by, bz) in ((1.42, 0.095, 3.86), (1.42, 0.095, 4.28), (1.42, 0.265, 3.98), (1.43, 0.435, 3.88)):
+            m.add(box((bx * side, by, bz), (0.15, 0.10, 0.22), 'canvas', bevel_w=0.06, bevel_seg=1))
     for side in (1, -1):
         m.add(frustum((1.58 * side, 1.34, 3.20), (0.13, 1.20, 0.13),
                       top=(0.7, 0.7), mat='steel', bevel_w=0.025))
@@ -1020,7 +1079,20 @@ def build_workshop():
     if mf:
         inset(mouth, mf, 0.22, -0.12, 'dark')
     m.add(mouth)
-    m.add(box((0, 1.00, 3.72), (1.82, 1.20, 0.05), 'glow_amber', bevel_w=0.02))
+    # After the concept sheet (Art/Source/llm/ConceptArt/workshop_sheet.jpg, 2026-12-15): the roller
+    # door half up over the lit floor (the whole mouth was one glowing plate).
+    m.add(box((0, 1.00, 3.69), (1.84, 1.20, 0.02), 'shadowed', bevel_w=0.0))
+    m.add(box((0, 1.16, 3.715), (1.70, 0.24, 0.02), 'glow_amber', bevel_w=0.0))
+    for k in range(6):
+        m.add(box((0, 1.515 + 0.135 * k, 3.725), (1.84, 0.060, 0.025), 'steel', bevel_w=0.015))
+    m.add(box((0, 1.435, 3.735), (1.86, 0.022, 0.040), 'dark', bevel_w=0.0))
+    m.add(box((0, 2.33, 3.745), (1.80, 0.090, 0.070), 'armor_dark', bevel_w=0.02))
+    for side in (1, -1):
+        # A floodlight on each post of the portal: electric, a works' light (lore section 3), not a camp's lamp.
+        m.add(box((2.20 * side, 2.52, 3.880), (0.105, 0.070, 0.085), 'dark', bevel_w=0.012))
+        m.add(box((2.20 * side, 2.515, 3.970), (0.080, 0.046, 0.012), 'glow_warm', bevel_w=0.0))
+    for yc in (1.18, 1.46, 1.74):
+        m.add(box((0, yc, -3.826), (0.98, 0.028, 0.018), 'steel', bevel_w=0.0))
     for side in (1, -1):
         m.add(frustum((2.20 * side, 1.20, 3.68), (0.20, 1.50, 0.20),
                       top=(0.6, 0.6), mat='steel', bevel_w=0.03))
@@ -1044,9 +1116,17 @@ def build_workshop():
     m.add(box((0, 4.06, gz), (3.16, 0.09, 0.34), 'team', bevel_w=0.03))
     # Trolley and hook hanging off the beam, deliberately off-centre.
     m.group('Trolley', (-1.15, 3.62, gz))   # travels along the beam
-    m.add(box((-1.15, 3.62, gz), (0.36, 0.16, 0.32), 'armor_dark', bevel_w=0.03))
-    m.add(cyl((-1.15, 2.90, gz), 0.035, 0.035, 0.72, 6, 'dark', bevel_w=0.0))
-    m.add(box((-1.15, 2.78, gz), (0.13, 0.13, 0.13), 'steel', bevel_w=0.02))
+    # It runs 3.4 m along the beam, over the ridge (3.52 at the rib under it): the carriage and the
+    # drawn-up hook stay above that. The hook hung to 2.65, 75 cm inside the roof.
+    m.add(box((-1.15, 3.650, gz), (0.34, 0.070, 0.30), 'armor_dark', bevel_w=0.015))
+    for side in (1, -1):
+        m.add(box((-1.15, 3.765, gz + 0.320 * side), (0.28, 0.175, 0.026), 'steel', bevel_w=0.010))
+        for xc in (-1.33, -0.97):
+            m.add(cyl((xc, 3.86, gz + (0.344 if side > 0 else -0.366)), 0.055, 0.055, 0.022, 8, 'bare', axis='z', bevel_w=0.0))
+    m.add(cyl((-1.39, 3.740, gz + 0.465), 0.100, 0.100, 0.46, 12, 'gunmetal', axis='x', bevel_w=0.0))
+    for xc in (-1.41, -0.95):
+        m.add(cyl((xc, 3.740, gz + 0.465), 0.125, 0.125, 0.04, 12, 'steel', axis='x', bevel_w=0.0))
+    m.add(box((-1.15, 3.608, gz + 0.465), (0.055, 0.045, 0.040), 'bare', bevel_w=0.010))
     m.group('')
     for side in (1, -1):
         m.add(box((3.16 * side, 4.02, gz), (0.11, 0.09, 0.11), 'glow_dim',
@@ -1060,10 +1140,53 @@ def build_workshop():
         m.add(st)
         m.add(tube((3.08 * side, 2.80, -2.80), 0.30, 0.21, 0.22, 10, 'dark',
                    axis='y'))
+        m.add(cyl((3.08 * side, 2.92, -2.80), 0.215, 0.215, 0.02, 10, 'shadowed', bevel_w=0.0))
+        for yc, xc, hw in ((1.50, 2.985, 0.320), (2.30, 3.043, 0.300)):
+            m.add(box((xc * side, yc, -2.80), (hw, 0.050, hw), 'armor_dark', bevel_w=0.015))
+        m.add(box((2.50 * side, 1.90, -2.80), (0.27, 0.050, 0.060), 'steel', bevel_w=0.0))
     # Apron markings.
     for side in (1, -1):
         m.add(box((1.50 * side, 0.54, 3.30), (0.16, 0.03, 0.70), 'glow_dim',
                   bevel_w=0.0))
+    # Roof ventilators between the ribs, under the beam's height.
+    for zc in (-1.53, 1.67, 2.97):
+        m.add(frustum((0, 3.46, zc), (0.22, 0.12, 0.25), top=(0.9, 0.9), mat='shadowed', bevel_w=0.0))
+        m.add(frustum((0, 3.605, zc), (0.30, 0.040, 0.33), top=(0.55, 0.75), mat='armor_dark', bevel_w=0.012))
+    # The crane's rails and the wheels it rolls on.
+    for side in (1, -1):
+        m.add(box((3.16 * side, 0.962, gz), (0.07, 0.030, 1.20), 'steel', bevel_w=0.0))
+        for dz in (0.53, -0.53):
+            m.add(cyl((3.16 * side - 0.05, 1.080, gz + dz), 0.092, 0.092, 0.10, 10, 'gunmetal', axis='x', bevel_w=0.0))
+    # East side: a lean-to off the vault over a work bench, gas bottles in a rack.
+    lean = box((2.75, 2.20, 1.60), (0.70, 0.025, 1.00), 'rust', bevel_w=0.0)
+    rot(lean, math.radians(-18.7), 'Z', (2.75, 2.20, 1.60))
+    m.add(lean)
+    for zc in (0.72, 1.60, 2.48):
+        rib = box((2.75, 2.240, zc), (0.70, 0.022, 0.035), 'armor_dark', bevel_w=0.0)
+        rot(rib, math.radians(-18.7), 'Z', (2.75, 2.20, zc))
+        m.add(rib)
+    for zc in (0.72, 2.48):
+        m.add(box((3.28, 1.462, zc), (0.040, 0.545, 0.040), 'steel', bevel_w=0.0))
+    m.add(box((2.93, 1.320, 1.60), (0.25, 0.030, 0.64), 'rust', bevel_w=0.010))
+    for zc in (1.08, 2.12):
+        m.add(box((2.93, 1.110, zc), (0.20, 0.190, 0.030), 'armor_dark', bevel_w=0.0))
+    m.add(box((2.92, 1.415, 1.32), (0.09, 0.075, 0.12), 'gunmetal', bevel_w=0.015))
+    m.add(box((2.96, 1.445, 1.86), (0.13, 0.105, 0.15), 'armor_dark', bevel_w=0.015))
+    for xc in (2.72, 2.93):
+        for zc in (-1.58, -1.80):
+            m.add(cyl((xc, 0.92, zc), 0.090, 0.090, 0.74, 10, 'steel' if xc < 2.8 else 'team_dark', bevel_w=0.020))
+            m.add(cyl((xc, 1.64, zc), 0.034, 0.034, 0.09, 6, 'bare', bevel_w=0.0))
+    for zc in (-1.500, -1.880):
+        m.add(box((2.825, 1.420, zc), (0.23, 0.025, 0.014), 'dark', bevel_w=0.0))
+    # West side: road wheels stacked flat and a run of spare track.
+    for zc, n in ((1.02, 3), (1.78, 2)):
+        for k in range(n):
+            m.add(cyl((-2.98, 0.93 + 0.198 * k, zc), 0.34, 0.34, 0.200, 14, 'rubber', bevel_w=0.030))
+        m.add(cyl((-2.98, 0.93 + 0.198 * n - 0.028, zc), 0.200, 0.180, 0.036, 10, 'steel', bevel_w=0.0))
+        m.add(cyl((-2.98, 0.93 + 0.198 * n, zc), 0.070, 0.070, 0.030, 8, 'bare', bevel_w=0.0))
+    for k in range(6):
+        m.add(box((-2.98, 0.975, 2.36 + 0.135 * k), (0.27, 0.045, 0.055), 'gunmetal', bevel_w=0.012))
+        m.add(box((-2.98, 1.040, 2.36 + 0.135 * k), (0.045, 0.034, 0.028), 'steel', bevel_w=0.0))
     return m
 
 

@@ -38,6 +38,7 @@ Shader "StarForge/Water"
         _DepthRange("Absorption depth", Float) = 2.2
         _FoamColor("Foam", Color) = (0.85, 0.9, 0.92, 1)
         _FoamWidth("Foam width", Float) = 0.6
+        [NoScaleOffset] _FoamTex("Foam net", 2D) = "black" {}
         _ShoreWaves("Shore waves", Range(0, 1)) = 0.6
         _CausticStrength("Caustics", Range(0, 2)) = 0.5
         _Smoothness("Smoothness", Range(0, 1)) = 0.93
@@ -70,6 +71,7 @@ Shader "StarForge/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
             TEXTURE2D(_NormalTex); SAMPLER(sampler_NormalTex);
+            TEXTURE2D(_FoamTex); SAMPLER(sampler_FoamTex);
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShallowColor;
@@ -94,7 +96,8 @@ Shader "StarForge/Water"
             // the reflection sees, z ripple size (a fraction more or less), w the glint.
             float4 _SF_WaterTune;
             // The same for the caustics: x added to their gain (0.5 = the old net at full
-            // strength), y to how fast they fade with depth (-1 = the old straight fade).
+            // strength), y to how fast they fade with depth (-1 = the old straight fade);
+            // z to the foam net's share (-1 = the foam from noise alone, as before the net).
             float4 _SF_WaterTuneB;
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -288,8 +291,28 @@ Shader "StarForge/Water"
                 // so it comes and goes along the shore instead of outlining every lake
                 // with an unbroken white stroke.
                 half near = saturate(1.0 - depth / max(reach, 0.01));
-                half edge = smoothstep(0.5, 0.85, near * (0.3 + 0.9 * lace));
-                half foam = saturate(max(waves, edge * lerp(0.4, 0.8, closeFade)));
+                half edge = smoothstep(0.5, 0.85, near * (0.3 + 0.9 * lace)) * lerp(0.4, 0.8, closeFade);
+                // What the foam is made of, where there is any: a net of bubbles (_FoamTex,
+                // Tools/pack_surfaces.py), two layers of it turned against each other and
+                // drifting apart, so it never tiles. The net runs a little further out than
+                // the solid lace, thin, and stays off the open shallows: a pale net over the
+                // whole shallow band is what the caustics were toned down for. Read only
+                // there, so the gradients are taken outside the branch.
+                half netGain = saturate(1.0 + _SF_WaterTuneB.z) * closeFade;
+                float2 fx = ddx(wp.xz), fy = ddy(wp.xz);
+                half trail = saturate(1.0 - depth / max(reach * 2.2, 0.01));
+                if (netGain > 0.0 && max(trail, waves) > 0.0)
+                {
+                    float2 fA = wp.xz * 0.24 + warp * 0.8 + float2(time * 0.010, -time * 0.006);
+                    float2 fB = Rotate(wp.xz, 2.4) * 0.37 - warp * 0.6 + float2(-time * 0.007, time * 0.009);
+                    half net = SAMPLE_TEXTURE2D_GRAD(_FoamTex, sampler_FoamTex, fA, fx * 0.24, fy * 0.24).r;
+                    net = max(net, 0.7 * SAMPLE_TEXTURE2D_GRAD(_FoamTex, sampler_FoamTex, fB,
+                                                               Rotate(fx, 2.4) * 0.37, Rotate(fy, 2.4) * 0.37).r);
+                    waves = lerp(waves, saturate(waves * (0.35 + 1.5 * net)), netGain);
+                    half laced = saturate(edge * (0.45 + 0.9 * net) + net * trail * trail * (0.25 + 0.75 * lace) * 0.7);
+                    edge = lerp(edge, laced, netGain);
+                }
+                half foam = saturate(max(waves, edge));
                 // Lit like a surface of albedo ~0.45, not an emitter: at the old gain the
                 // foam sat above the bloom threshold in sunlight and glowed.
                 half3 foamCol = _FoamColor.rgb * 0.5 * (L.color * saturate(L.direction.y) * lerp(0.35, 1.0, shadow) + ambient);

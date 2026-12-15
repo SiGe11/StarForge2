@@ -265,13 +265,17 @@ Shader "StarForge/Unit"
                 half4 detail4 = SAMPLE_TEXTURE2D(_DetailAlbedoMap, sampler_DetailAlbedoMap, tp.zy) * w.x
                               + SAMPLE_TEXTURE2D(_DetailAlbedoMap, sampler_DetailAlbedoMap, tp.xz) * w.y
                               + SAMPLE_TEXTURE2D(_DetailAlbedoMap, sampler_DetailAlbedoMap, tp.xy) * w.z;
-                half3 detail = detail4.rgb;
+                // With the palette the sheet is the plating in red, the chipped paint's field in blue
+                // (Tools/pack_surfaces.py); rock, crystal and ore glass bind coloured pictures.
+                bool sheet = _UsePalette > 0.5;
+                half3 detail = sheet ? detail4.rrr : detail4.rgb;
                 half detailLum = lerp(0.5, dot(detail, half3(0.299, 0.587, 0.114)), detailWeight);
                 // Normalise the detail multiply by the photograph's own average (its
                 // smallest mip), so it adds grain and panelling around the calibrated
                 // albedo instead of darkening it: the armour plate photograph averages
                 // far below mid-grey, and multiplying by it raw sank every hull.
                 half3 detailAvg = SAMPLE_TEXTURE2D_LOD(_DetailAlbedoMap, sampler_DetailAlbedoMap, float2(0.5, 0.5), 12).rgb;
+                if (sheet) detailAvg = detailAvg.rrr;
                 half3 albedo = baseColor * LerpWhiteTo(detail / max(detailAvg, 0.02), _DetailAlbedoMapScale * detailWeight);
 
                 half normalScale = _DetailNormalMapScale * detailWeight;
@@ -312,19 +316,19 @@ Shader "StarForge/Unit"
                 half wear = saturate((edge - 0.35 + (detailLum - 0.45) * 1.4) * 2.5) * wearAmount
                           * smoothstep(0.55, 0.85, i.color.r);
                 // Chipped paint (palette only): flakes gone to pale bare steel, most along the edges and in
-                // the plating's bright scratches, none in the cavities. Two octaves, the finer one 4 cm:
-                // smaller chips are sub-pixel at the RTS camera and would shimmer. Barely metallic,
+                // the plating's bright scratches, none in the cavities. Their shapes are the sheet's blue:
+                // a field that rises into each flake, so the threshold takes a flake's outline on a
+                // flat face and grows it near an edge, and its far mips lie under
+                // it (no flakes where they would be sub-pixel and shimmer). Barely metallic,
                 // unlike the polished edge wear: as mirror steel the flakes read as bullet holes.
                 half chips = 0.0;
                 // Only the wing-colour paint chips (the lore's plate: steel-grey iron, chipped colour on
                 // it); those slots are the ones with wear and a faint glow of their own. On the grey
                 // plate the flakes read as pinholes at the match's camera, whatever their colour.
-                // Tested before the noise: the grey plate is most of every hull and skips both octaves.
                 half painted = step(0.02, max(max(emissionColor.r, emissionColor.g), emissionColor.b));
-                if (_UsePalette > 0.5 && wearAmount > 0.0 && painted > 0.5)
+                if (sheet && wearAmount > 0.0 && painted > 0.5)
                 {
-                    half chipN = SFNoise3(rp * 9.0) * 0.6 + SFNoise3(rp * 23.0 + 3.1) * 0.4;
-                    chips = smoothstep(0.64, 0.71, chipN + edge * 0.35 + (detailLum - 0.45) * 0.5)
+                    chips = smoothstep(0.42, 0.60, detail4.b + edge * 0.30 + (detailLum - 0.5) * 0.5)
                           * wearAmount * smoothstep(0.5, 0.8, i.color.r) * saturate(1.0 + _SF_UnitTune.x);
                     // Paler than the grey paint and barely metallic: in the match, under the sky's dim
                     // reflection, darker or shinier flakes were black pinholes on every hull.

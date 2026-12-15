@@ -1337,10 +1337,10 @@ namespace StarForge.View
         // wall's flames stay on the drum's foot (6/8) and not out on the grass by the plinth.
         static readonly float[] RoofFoundry = { 4.46f, 4.94f, 4.94f, 4.65f, 3.29f, 3.16f, 3.16f, 1.14f, 0.19f, 0f };
         static readonly float[] RoofGarrison = { 4.86f, 3.21f, 2.99f, 2.9f, 2.82f, 2.01f, 0.77f, 0f, 0f, 0f };
-        static readonly float[] RoofWorkshop = { 5.57f, 3.4f, 3.25f, 2.96f, 2.57f, 0.94f, 0.94f, 0f, 0f, 0f };
+        static readonly float[] RoofWorkshop = { 5.57f, 3.4f, 3.3f, 3.03f, 2.59f, 0.94f, 0.94f, 0f, 0f, 0f };
         static readonly float[] RoofBunkhouse = { 2.61f, 1.75f, 1.64f, 1.51f, 1.36f, 1.36f, 0.31f, 0f, 0f, 0f };
-        static readonly float[] RoofArmory = { 4.58f, 2.97f, 2.87f, 2.72f, 2.57f, 0.3f, 0.3f, 0f, 0f, 0f };
-        static readonly float[] RoofAirfield = { 6.2f, 0.24f, 0.24f, 0.24f, 0.24f, 0.24f, 0.24f, 0f, 0f, 0f };
+        static readonly float[] RoofArmory = { 4.58f, 3.18f, 2.89f, 2.75f, 2.6f, 0.3f, 0.3f, 0f, 0f, 0f };
+        static readonly float[] RoofAirfield = { 6.2f, 0.64f, 0.24f, 0.24f, 0.32f, 0.24f, 0.24f, 0f, 0f, 0f };
         static readonly float[] RoofBiolab = { 4.08f, 3.68f, 3.22f, 3.04f, 2.83f, 2.46f, 1.8f, 0.3f, 0.3f, 0f };
         static readonly float[] RoofSentinel = { 1.71f, 1.4f, 1.4f, 1.4f, 1.4f, 0.89f, 0.86f, 0.44f, 0.27f, 0f };
         static readonly float[] RoofMechBay = { 4.49f, 0.66f, 0.66f, 0.66f, 0.48f, 0.48f, 0.48f, 0.48f, 0f, 0f };
@@ -2252,7 +2252,7 @@ namespace StarForge.View
         /// smoke budget between them, and none of it would be seen.
         ///
         /// Hull geometry is the model's (Tools/blender/build_models.py): the stacks
-        /// stand 0.62 m either side of the centre line on the engine deck, the track
+        /// stand 0.62 m either side of the centre line on the stern wall, mouths at 1.56 m, the track
         /// runs 1.30 m out, and the muzzle is where GameWorld.Fire puts it.</summary>
         /// <summary>A rifleman going down: sparks off his armour where the round struck and,
         /// as he lands, a puff of dust. Not a fireball -- that hid the fall, which is
@@ -2514,8 +2514,8 @@ namespace StarForge.View
                 // puff out where geometry sits just behind it (so smoke meets the ground
                 // softly), and against the tank's own engine deck that faded every puff
                 // to nothing -- the exhaust was there and could not be seen.
-                Vector3 stackL = at + right * 0.62f - fwd * 0.85f + Vector3.up * 2.35f;
-                Vector3 stackR = at - right * 0.62f - fwd * 0.85f + Vector3.up * 2.35f;
+                Vector3 stackL = at + right * 0.62f - fwd * 1.86f + Vector3.up * 2.10f;
+                Vector3 stackR = at - right * 0.62f - fwd * 1.86f + Vector3.up * 2.10f;
 
                 // A black belch as it pulls away from a standstill. The engine's smoke
                 // goes through the trail system, not the rising-smoke one: a base on

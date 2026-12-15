@@ -73,6 +73,9 @@ namespace StarForge.EditorTools
             // gives the glow its own colour; SF_Unit shows it by _SF_Night, _NightGlowSlots).
             { "canopy",      new Entry(0.09f, 0.12f, 0.16f, 0.16f, 0.55f, 0f, 2.4f) },
             { "canopy_warm", new Entry(0.09f, 0.11f, 0.13f, 0.16f, 0.55f, 0f, 2.6f) },
+            // A camp's outdoor lamp: glass in the wing's colour, its flame lit at night (lore section 13's rules
+            // table; a Foundry's, the hall-lamps, stay bare flame on glow_warm).
+            { "lamp_glass",  new Entry(0.20f, 0.20f, 0.20f, 0.20f, 0.10f, 1f, 1.1f) },
         };
 
         /// <summary>The slot a model names to draw every face with one material: its colour G
@@ -88,11 +91,15 @@ namespace StarForge.EditorTools
             "glow_warm", "glow_dim", "glow_cyan", "glow_amber", "crystal", "ore_glow", "rock",
             "bark", "leaf", "needle", "shadowed", "glow_bio",
             "linen", "veil", "skin", "gilt", "canvas", "skin_pale", "skin_dark", "hair", "hair_grey",
-            "gunmetal", "glass", "bare", "canopy", "canopy_warm",
+            "gunmetal", "glass", "bare", "canopy", "canopy_warm", "lamp_glass",
         };
 
+        /// <summary>The same palette on the infantry's plate (iron.png at one repeat a metre): the hulls'
+        /// sheet has four to six plates to its two metres, so a whole suit fell inside one of them.</summary>
+        public const string InfantryPaletteSlot = "palette_iron";
+
         public static bool IsTeamSlot(string slot) =>
-            slot == PaletteSlot || Palette.TryGetValue(slot, out var e) && e.team > 0f;
+            slot == PaletteSlot || slot == InfantryPaletteSlot || Palette.TryGetValue(slot, out var e) && e.team > 0f;
 
         public static string PathFor(string slot, int team) =>
             IsTeamSlot(slot) ? $"{MaterialDir}/SF_{slot}_T{team}.mat" : $"{MaterialDir}/SF_{slot}.mat";
@@ -103,7 +110,7 @@ namespace StarForge.EditorTools
         {
             if (slot.StartsWith("scan_"))
                 return AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/SF_{slot}.mat");
-            string p = PathFor(slot == PaletteSlot || Palette.ContainsKey(slot) ? slot : "armor", team);
+            string p = PathFor(slot == PaletteSlot || slot == InfantryPaletteSlot || Palette.ContainsKey(slot) ? slot : "armor", team);
             return AssetDatabase.LoadAssetAtPath<Material>(p);
         }
 
@@ -175,7 +182,8 @@ namespace StarForge.EditorTools
                     EditorUtility.SetDirty(m);
                 }
             }
-            BuildPalette(unitShader, armor, armorN);
+            BuildPalette(unitShader, armor, armorN, AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "iron.png"),
+                         AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "iron_n.png"));
             BuildScanMaterials();
             AssetDatabase.SaveAssets();
             Debug.Log($"[StarForge] materials built in {MaterialDir}");
@@ -241,6 +249,7 @@ namespace StarForge.EditorTools
                 // than the plain blue it was, and apart from the team colours.
                 emission = slot == "canopy" ? new Color(0.30f, 0.82f, 1.00f) * e.emis * 1.1f        // glow_cyan's light
                          : slot == "canopy_warm" ? new Color(1.00f, 0.82f, 0.45f) * e.emis * 1.1f   // glow_warm's
+                         : slot == "lamp_glass" ? Color.Lerp(TeamLinear[team], new Color(1.00f, 0.32f, 0.06f), 0.08f) * e.emis * 1.1f   // dim and deep: brighter, ACES bleached the glass to white
                          : slot == "crystal" ? new Color(0.02f, 0.62f, 0.5f) * 3.6f
                          : slot == "ore_glow" ? new Color(0.03f, 0.62f, 0.5f) * 8f
                          : e.albedo * e.emis * 1.1f;
@@ -254,15 +263,18 @@ namespace StarForge.EditorTools
             // Enough grime to ground the machine, not enough to swallow its value
             // range: with the baked occlusion on top, heavier settings turned every
             // hull into a silhouette.
-            grime = glow ? 0f : slot == "rock" ? 0.18f : slot == "rubber" || slot == "dark" || slot == "glass" || slot.StartsWith("canopy") ? 0.18f : 0.3f;
+            grime = glow ? 0f : slot == "rock" ? 0.18f : slot == "rubber" || slot == "dark" || slot == "glass" || slot.StartsWith("canopy") || slot == "lamp_glass" ? 0.18f : 0.3f;
             ao = glow ? 0.15f : 0.45f;
         }
 
         /// <summary>One material per team that draws a whole model in one call, a texel per slot:
         /// each slot's own material's numbers, in rows SF_Unit reads when _UsePalette is on (what the
         /// shader would receive from that material). Only panel detail is shared, on or off.</summary>
-        static void BuildPalette(Shader unitShader, Texture2D armor, Texture2D armorN)
+        static void BuildPalette(Shader unitShader, Texture2D armor, Texture2D armorN, Texture2D iron, Texture2D ironN)
         {
+            // Unbound, the shader's grey default reads as chips and damage everywhere.
+            if (armor == null || armorN == null || iron == null || ironN == null)
+                Debug.LogError("[StarForge] plating missing: armor.png, armor_n.png, iron.png or iron_n.png did not load");
             for (int t = 0; t < StarForge.World.Wings.Count; t++)
             {
                 string path = $"{MaterialDir}/SF_{PaletteSlot}_T{t}.asset";
@@ -291,16 +303,21 @@ namespace StarForge.EditorTools
                 tex.Apply(false, false);
                 EditorUtility.SetDirty(tex);
 
-                var m = SFEditorUtil.CreateOrLoadMaterial(PathFor(PaletteSlot, t), unitShader);
-                SetupUnit(m, "armor", Color.white, 0f, 0f, Color.black, armor, armorN, DetailScale, DetailNormalScale, 1f);
-                m.SetFloat("_Crystal", 0f);
-                m.SetFloat("_OreGlowMask", 0f);
-                m.SetFloat("_UsePalette", 1f);
-                m.SetTexture("_PaletteMap", tex);
-                // The canopies' glow shows only at night (SF_Unit): their slots, first and last.
-                m.SetVector("_NightGlowSlots", new Vector4(System.Array.IndexOf(PaletteOrder, "canopy"),
-                                                           System.Array.IndexOf(PaletteOrder, "canopy_warm"), 0f, 0f));
-                EditorUtility.SetDirty(m);
+                foreach (string set in new[] { PaletteSlot, InfantryPaletteSlot })
+                {
+                    bool foot = set == InfantryPaletteSlot;
+                    var m = SFEditorUtil.CreateOrLoadMaterial(PathFor(set, t), unitShader);
+                    SetupUnit(m, "armor", Color.white, 0f, 0f, Color.black, foot ? iron : armor, foot ? ironN : armorN,
+                              DetailScale, DetailNormalScale, foot ? 2f : 1f);
+                    m.SetFloat("_Crystal", 0f);
+                    m.SetFloat("_OreGlowMask", 0f);
+                    m.SetFloat("_UsePalette", 1f);
+                    m.SetTexture("_PaletteMap", tex);
+                    // The canopies' and lamps' glow shows only at night (SF_Unit): their slots, first and last.
+                    m.SetVector("_NightGlowSlots", new Vector4(System.Array.IndexOf(PaletteOrder, "canopy"),
+                                                               System.Array.IndexOf(PaletteOrder, "lamp_glass"), 0f, 0f));
+                    EditorUtility.SetDirty(m);
+                }
             }
         }
 

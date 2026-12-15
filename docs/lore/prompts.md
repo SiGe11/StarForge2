@@ -28,6 +28,12 @@ there, and each one is recorded in `THIRD-PARTY.md` with the tool and the date.
 | 30 | Concept sheet: the Ironclad | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/ironclad_sheet.jpg` |
 | 31 | Concept sheet: the Foundry | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/foundry_sheet.jpg` |
 | 32 | Concept sheet: the Garrison | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/garrison_sheet.jpg` |
+| 33 | Concept sheet: the Workshop | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/workshop_sheet.jpg` |
+| 34 | Concept sheet: the Armory | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/armory_sheet.jpg` |
+| 35 | Concept sheet: the Airfield | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/airfield_sheet.jpg` |
+| 36 | Concept sheet: the Aegis | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/aegis_sheet.jpg` |
+| 37 | Concept sheet: the Swift | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/swift_sheet.jpg` |
+| 38 | Concept sheet: the Mech-Hunter | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/mechhunter_sheet.jpg` |
 
 The key art is the title screen's background. The four plates are for the Field Manual's Chronicle
 page. The intro clip plays once before the title and can be skipped.
@@ -676,18 +682,17 @@ prompts say "no bolts"); nothing crosses the rim; no text; reads at 56 px.
 
 ---
 
-## 20-23. Textures asked for by the realism pass (needed, not yet made)
+## 20-23. Textures for the realism pass (made 2026-12-15, Google Gemini)
 
-Asked for on 2026-12-09 by the model and realism round, for the author to generate at the end of it
-(Gemini app, 1:1, 1024 px, as prompt 15). **None is wired into the game yet**: each entry says what
-it is for and what the packer or shader still has to do. All four are used for their light and dark
-only, so colour does not matter; each must tile.
+Made in the Gemini app, 1:1, each prompt below sent with "Generate an image, square 1:1." before it
+(2048 px). All four are in the game, used for their light and dark only. 21 and 22 were kept at their
+second version, made by the follow-up given under each.
 
 ### 20. Texture: the iron's field plate (infantry-scale plating)
 
 Save as `Art/Source/llm/iron_plate.jpg`. For the infantry: prompt 15's hull plates are a vehicle's
-(four to six plates a square), and on a man's breastplate one plate fills the whole suit. To do: a
-second detail sheet in `SF_Unit` for small models, packed as `pack_plating.py` packs prompt 15.
+(four to six plates a square), and on a man's breastplate one plate fills the whole suit. Packed by
+`Tools/pack_surfaces.py` into `iron.png` and `iron_n.png`, the infantry's own palette material.
 
 ```text
 Seamless tileable texture, square, viewed perfectly straight-on (orthographic, no perspective), flat
@@ -703,7 +708,7 @@ people, no objects. The left edge matches the right and the top matches the bott
 
 Save as `Art/Source/llm/paint_chips.jpg`. For every painted plate: the flakes `SF_Unit` now makes
 from two octaves of noise (2026-12-09) are round blobs; real paint comes off in ragged flakes and
-scratches. To do: pack it into a spare channel of `armor.png` and read it in place of the noise.
+scratches. Packed by `Tools/pack_surfaces.py` into the blue of `armor.png` and `iron.png`, read in place of the noise.
 
 ```text
 Seamless tileable texture, square, viewed perfectly straight-on, pure black and white mask with no
@@ -714,11 +719,21 @@ fifths) stays solid black, the marks unevenly spread with some empty areas. No t
 gradients, no border. The left edge matches the right and the top matches the bottom.
 ```
 
+Follow-up in the same chat (the version kept):
+
+```text
+Make a new version, square 1:1, same pure white on solid black and still seamless, with much larger
+and denser damage: about fifteen big ragged paint flakes of clearly different sizes, the largest a
+fifth of the square wide, with torn angular outlines and small black islands of paint left inside
+them, medium flakes clustered round them, and several long thin scratches crossing the square. About
+a quarter of the square is white. No grey, no text.
+```
+
 ### 22. Texture: creature hide
 
 Save as `Art/Source/llm/creature_hide.jpg`. For the four Biolab creatures: their detail sheet
-(`Art/Fauna/Creature_detail.png`) is baked occlusion and mottling only. To do: multiply it into the
-flesh islands in `build_creatures.py`'s bake.
+(`Art/Fauna/Creature_detail.png`) was baked occlusion and mottling only. Multiplied into the
+flesh in `build_creatures.py`'s bake.
 
 ```text
 Seamless tileable texture, square, viewed perfectly straight-on (orthographic), flat even shadowless
@@ -729,11 +744,21 @@ gentle light and dark, no strong shadows, no hair, no eyes, no text. The left ed
 and the top matches the bottom.
 ```
 
+Follow-up in the same chat (the version kept):
+
+```text
+Make a new version, square 1:1, greyscale, still seamless and evenly lit, that reads clearly as
+reptile-like hide: about thirty large rounded scales across the square, uneven in size and packed
+edge to edge, each gently domed and lighter in the middle with a thin dark crease around it, patches
+of much smaller pebbled scales between the groups, and three or four deep folds running across. Clean
+crisp shapes, no stone or concrete grain, no text.
+```
+
 ### 23. Texture: foam on water
 
 Save as `Art/Source/llm/water_foam.jpg`. For the lake's shoreline: `SF_Water`'s foam is a band cut
-from the ripple normals (`water_n.jpg` itself stays: the author rejected a replacement). To do: read
-it in the foam band of `SF_Water`, drifting.
+from the ripple normals (`water_n.jpg` itself stays: the author rejected a replacement). Read
+twice in the foam band of `SF_Water`, drifting.
 
 ```text
 Seamless tileable texture, square, viewed perfectly straight-on from above, greyscale on a solid
@@ -744,12 +769,11 @@ horizon, no perspective, no objects, no text. The left edge matches the right an
 the bottom.
 ```
 
-## 24-32. Concept sheets for the models (made 2026-12-15, Google Gemini)
+## 24-38. Concept sheets for the models (made 2026-12-15, Google Gemini)
 
 Model reference sheets in the manner of the author's `Art/Source/llm/ConceptArt/iron-poc.jpeg`, for
 refining the Blender models on (the realism pass). Nothing is attached. Results are kept under
-`Art/Source/llm/ConceptArt/` (git-ignored) and none goes into the game as a picture. The Lancer's
-sheet (27) was made but could not be saved from the app: send it again.
+`Art/Source/llm/ConceptArt/` (git-ignored) and none goes into the game as a picture.
 
 ### 24. THE IRON // IMPERIAL HOST INFANTRY PLATE (BLUE WING) (save as `iron_sheet.jpg`)
 
@@ -974,6 +998,161 @@ itself carries no letters, numerals or insignia.
 Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
 
 Bottom row, six framed callouts labelled exactly: "1. WATCH TOWER AND LAMP", "2. MUSTER DOOR", "3. FIRING SLIT", "4. MENDER'S LEAN-TO WITH EMPTY IRON", "5. ROOF RIDGE PLATE", "6. SANDBAG REVETMENT".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 33. THE WORKSHOP // HOST VEHICLE WORKS (BLUE WING) (save as `workshop_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE WORKSHOP // HOST VEHICLE WORKS (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a heavy vehicle works about 8 m long on a square concrete slab: a half-barrel hangar of ribbed steel plate, open at the front behind a heavy angled portal frame with a roller door half raised and warm furnace light inside. A tall gantry crane straddles the hangar on two braced legs running on rails, with a trolley and hook under its beam. Roof vents along the ridge, two canted exhaust stacks at the rear corners, a lean-to with a work bench, a stack of spare road wheels and track links by one leg, gas bottles in a rack, a floodlight on each side of the portal.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the crane's beam painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small warm lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside a plain upright post marked 2 m.
+
+Bottom row, six framed callouts labelled exactly: "1. ROLLER DOOR AND PORTAL", "2. GANTRY LEG AND RAIL", "3. TROLLEY AND HOOK", "4. ROOF VENTS", "5. SPARE WHEELS AND TRACK", "6. EXHAUST STACK".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 34. THE ARMORY // HOST FORGE AND PATTERN HOUSE (BLUE WING) (save as `armory_sheet.jpg`)
+
+The sheet was drawn before a check against the lore, so it gives shapes only: the Armory keeps the
+sealed pattern and the Workshop forges to it (section 13), and a camp's lamps burn behind glass in the
+wing's colour, not as bare lanterns. If it is drawn again, change the title's "forge", the lanterns and
+the "quench tank" label first.
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE ARMORY // HOST FORGE AND PATTERN HOUSE (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a forge hall about 7 m across on a square slab: thick battered walls with corner buttresses, a low pitched roof of overlapping steel plates with a ridge vent, a great double door in a heavy frame with a warm glow under it, and one tall round chimney with iron bands and a glowing throat at a rear corner. Along one wall a rack of finished gun barrels under a small awning, along the other a rack of curved armour plates; a quench tank, an anvil block and ammunition crates by the door; a crane jib over the door.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; a band on the chimney and the roof's ridge painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small warm lamps like lanterns. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside a plain upright post marked 2 m.
+
+Bottom row, six framed callouts labelled exactly: "1. BANDED CHIMNEY", "2. FORGE DOOR", "3. BARREL RACK AND AWNING", "4. ARMOUR PLATE RACK", "5. RIDGE VENT", "6. QUENCH TANK AND ANVIL".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 35. THE AIRFIELD // HOST LANDING GROUND (BLUE WING) (save as `airfield_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE AIRFIELD // HOST LANDING GROUND (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a landing ground about 10 m across on a square slab: two round landing pads side by side at the front, each a raised disc with a painted ring, a cross at its centre and small edge lamps; behind them a long half-barrel hangar with ribbed roof plates and folding doors; at one rear corner a round control tower with an eight-sided glazed cab, a rail round it, a ladder and a mast with a wind vane. Fuel drums and a fuel pump with a hose beside the pads, a row of rocket crates, a small tow tractor, a windsock on a pole.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the rings of the two pads and the hangar's roof ribs painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside a plain upright post marked 2 m.
+
+Bottom row, six framed callouts labelled exactly: "1. TOWER CAB AND RAIL", "2. LANDING PAD EDGE", "3. HANGAR FOLDING DOORS", "4. FUEL PUMP AND DRUMS", "5. WINDSOCK AND MAST", "6. ROOF RIB".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 36. THE AEGIS // HOST ANTI-AIRCRAFT CARRIAGE (BLUE WING) (save as `aegis_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE AEGIS // HOST ANTI-AIRCRAFT CARRIAGE (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a tall boxy armoured carriage about 4 m long on six big rubber-tyred wheels with steel hubs, three a side under a fender; a sloped nose with two headlamps and a driver's vision block, side doors with a step, a spare wheel on the rear, stowage bins and a jerrycan rack. On its roof a squat round turret with twin long flak cannons raised at the sky, flash hiders, a recoil cradle, two ammunition drums at the sides, a gunner's seat back and a round radar dish on a yoke behind the guns.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; a panel on each flank and a collar round the turret's base painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside a plain upright post marked 2 m.
+
+Bottom row, six framed callouts labelled exactly: "1. TWIN FLAK CANNONS", "2. AMMUNITION DRUM", "3. RADAR DISH AND YOKE", "4. WHEEL AND HUB", "5. SIDE DOOR AND STEP", "6. REAR STOWAGE".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 37. THE SWIFT // HOST INTERCEPTOR (BLUE WING) (save as `swift_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE SWIFT // HOST INTERCEPTOR (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a small single-seat interceptor aircraft about 5 m long, worn and workmanlike: a needle nose with a thin probe, a framed glass canopy behind a windscreen arch, a square air intake on each flank, a broad delta wing with separate flap panels at its trailing edge, two outward-canted tail fins with rudders, one large round engine nozzle made of overlapping petals with a warm glow, two cannon barrels in the wing roots, a slim missile on a rail under each wing, a belly keel.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the wing tips and the two fins painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside a plain upright post marked 2 m.
+
+Bottom row, six framed callouts labelled exactly: "1. CANOPY FRAME", "2. FLANK AIR INTAKE", "3. ENGINE NOZZLE PETALS", "4. WING ROOT CANNON", "5. FLAP PANELS", "6. MISSILE AND RAIL".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 38. THE MECH-HUNTER // LICENSED LANCE CARRIAGE (BLUE WING) (save as `mechhunter_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE MECH-HUNTER // LICENSED LANCE CARRIAGE (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a light open carriage about 3 m long on four big rubber-tyred wheels with coil-spring suspension arms and steel hubs, an open tube frame you can see through, a thin sloped nose plate, two small headlamps, a crew bench with a low back, power cells strapped along the deck with thick cables, and a tall pole at a rear corner with a crossbar and a plain blank cloth hanging from it. On a small round mount amidships, behind a riveted gun shield with a sighting notch, a very long thin coil lance more than 3 m long: a slim barrel through three evenly spaced rings wound with copper, held by a truss under the barrel, with a heavy breech and a counterweight.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the side panels and the box on the mount painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside a plain upright post marked 2 m.
+
+Bottom row, six framed callouts labelled exactly: "1. COIL RING AND TRUSS", "2. BREECH AND COUNTERWEIGHT", "3. GUN SHIELD", "4. WHEEL AND SUSPENSION ARM", "5. POWER CELLS AND CABLES", "6. POLE AND CROSSBAR".
 
 Spell every label exactly as given. No other text, no logos, no watermark.
 ```

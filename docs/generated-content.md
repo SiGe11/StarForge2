@@ -20,6 +20,9 @@ further. The prompts for the menu pictures and the 2026-12-03 textures are in
 | Chronicle plates (six) | Field manual, the Chronicle | `UI/Art/plate_quenching.jpg`, `plate_two_hands.jpg`, `plate_vespers.jpg`, `plate_gantry.jpg`, `plate_taking.jpg`, `plate_iron.jpg` | Gemini, prompts 2-5, 13, 14 and touch-ups, 2026-11-22/23 |
 | The eight orders' standards | The banner on a Mech; The Orders page | `Resources/MechStandards.png` | Gemini, prompt 10 and touch-up 11, cut by `Tools/pack_standards.py` |
 | Hull plating and its damage mask | The surface of every unit and structure; scorches and gouges on a struck hull | `Art/Textures/armor.png` (grey: prompt 15, 2026-12-03; alpha: 2026-11-20), `armor_n.png` | Gemini, `Tools/pack_plating.py`, `Tools/pack_marks.py` |
+| Field plate, chipped paint | The surface of every soldier's iron; the flakes out of the wing-colour paint on units and structures | `Art/Textures/iron.png`, `iron_n.png`; `armor.png`'s blue channel | Gemini, prompts 20 and 21, 2026-12-15, `Tools/pack_surfaces.py` |
+| Creature hide | The skin of the four Biolab creatures | `Art/Fauna/Creature_detail.png` (multiplied into its baked shading) | Gemini, prompt 22, 2026-12-15, `Tools/blender/build_creatures.py` |
+| Lake foam | The net of foam along the lake's shore | `Art/Textures/water_foam.jpg` | Gemini, prompt 23, 2026-12-15, `Tools/pack_surfaces.py` |
 | Crater soil | Inside a blast crater | `Art/Textures/ground_crater.jpg` | Gemini, prompt 16, 2026-12-03 |
 | HUD frame | The iron frame round the minimap, selection and command card | `UI/Hud/hud_frame.png` | Gemini, prompt 17, 2026-12-03, `Tools/pack_hud_frame.py` |
 | Ground detail | The meadow turf and burnt ground, close up | `Art/Textures/turf_lush.jpg`, `turf_dry.jpg`, `ground_burnt.jpg` | Gemini, 2026-11-20, `Tools/blender/pack_turf.py` |

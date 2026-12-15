@@ -1,7 +1,7 @@
 """check_sweep.py -- what a turret turns through: HULL parts against TURRET parts over a full turn.
 
     Blender --background --factory-startup --python-exit-code 1 --python Tools/blender/check_sweep.py -- \
-        HULL TURRET --mount Y [--step 3] [--against <a committed copy of this folder>] [--plant D]
+        HULL TURRET --mount Y [--step 1] [--against <a committed copy of this folder>] [--plant D]
 
 Builds both in memory (writes nothing), stands the turret at (0, Y, 0) on the hull as PrefabBuilder
 does (Mauler 1.40, Lancer 1.18: its `Turret` child's localPosition) and turns it about Y in
@@ -105,7 +105,7 @@ def run(src, hull, turret, mount, step, plant=None):
 
 def main():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    names, against, plant, mount, step = [], None, None, None, 3
+    names, against, plant, mount, step = [], None, None, None, 1
     it = iter(argv)
     for a in it:
         if a == '--against':

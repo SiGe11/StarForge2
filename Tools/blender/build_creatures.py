@@ -48,8 +48,16 @@ FARM = os.path.join(SRC, 'Farm_Animals_by_Quaternius', 'Farm Animals by @Quatern
 FAUNA = os.path.join(ROOT, 'Assets', 'StarForge', 'Art', 'Fauna')
 SHEET = 'Creature_detail.png'
 TILE = 512                       # a creature's quarter of the sheet (1024 x 1024 in all: they are small on screen)
-DETAIL_MEAN = 0.8               # the sheet's mean over a creature: PrefabBuilder.CreatureDetailGain is 1 / this
+DETAIL_MEAN = 0.62              # the sheet's mean over a creature: PrefabBuilder.CreatureDetailGain is 1 / this (at 0.8 the lit half clipped white and lost the hide)
 QUARTER = {'Creature_Skitter': (0, 0), 'Creature_Spitter': (1, 0), 'Creature_Razorwing': (0, 1), 'Creature_Gorehorn': (1, 1)}
+
+# The hide: prompt 22 of docs/lore/prompts.md (Google Gemini, 2026-12-15), multiplied into the soft parts.
+# One repeat spans HIDE_TILE of the creature's diagonal (16 of its large scales across); HIDE is how much of
+# its light and dark each slot takes, HIDE_MEAN the picture's own mean.
+HIDE_SRC = os.path.join(ROOT, 'Art', 'Source', 'llm', 'creature_hide.jpg')
+HIDE_TILE, HIDE_MEAN = 0.42, 0.495
+HIDE = {'Skin': 0.75, 'Belly': 0.5, 'Dark': 0.5, 'Snout': 0.4}
+NO_HIDE = '--no-hide' in sys.argv
 
 Z = Vector((0.0, 0.0, 1.0))
 
@@ -313,6 +321,12 @@ class Creature:
         # The ground it stands on, so bellies and soles are shaded (a flyer has none near).
         bpy.ops.mesh.primitive_plane_add(size=size * 6.0, location=((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, min(lo.z, 0.0) - 0.02))
         ground = bpy.context.active_object
+        hide = None
+        if os.path.exists(HIDE_SRC) and not NO_HIDE:
+            hide = bpy.data.images.load(HIDE_SRC, check_existing=True)
+            hide.colorspace_settings.name = 'Non-Color'
+        elif not NO_HIDE:
+            sys.exit('%s is missing (git-ignored, not fetchable again): --no-hide bakes without it' % HIDE_SRC)
         out = []
         for kind in ('AO', 'EMIT'):
             img = bpy.data.images.new('bake_' + kind, TILE, TILE, alpha=False, float_buffer=True)
@@ -350,7 +364,32 @@ class Creature:
                 mul.operation = 'MULTIPLY'
                 nt.links.new(ramp.outputs['Result'], mul.inputs[0])
                 nt.links.new(edge.outputs['Result'], mul.inputs[1])
-                nt.links.new(mul.outputs['Value'], emit.inputs['Color'])
+                value = mul.outputs['Value']
+                if hide is not None and HIDE.get(m.name):
+                    # The hide, box-projected in object space: no seam between islands, and a
+                    # scale is as large on the leg as on the flank.
+                    mapping = nt.nodes.new('ShaderNodeMapping')
+                    mapping.inputs['Scale'].default_value = (1.0 / (HIDE_TILE * size),) * 3
+                    nt.links.new(coord.outputs['Object'], mapping.inputs['Vector'])
+                    scales = nt.nodes.new('ShaderNodeTexImage')
+                    scales.image = hide
+                    scales.projection = 'BOX'
+                    scales.projection_blend = 0.25
+                    nt.links.new(mapping.outputs['Vector'], scales.inputs['Vector'])
+                    over = nt.nodes.new('ShaderNodeMapRange')       # 1 at its mean, its strength either side
+                    over.clamp = False
+                    k = HIDE[m.name]
+                    over.inputs['From Min'].default_value = 0.0
+                    over.inputs['From Max'].default_value = 1.0
+                    over.inputs['To Min'].default_value = 1.0 - k
+                    over.inputs['To Max'].default_value = 1.0 - k + k / HIDE_MEAN
+                    nt.links.new(scales.outputs['Color'], over.inputs['Value'])
+                    both = nt.nodes.new('ShaderNodeMath')
+                    both.operation = 'MULTIPLY'
+                    nt.links.new(value, both.inputs[0])
+                    nt.links.new(over.outputs['Result'], both.inputs[1])
+                    value = both.outputs['Value']
+                nt.links.new(value, emit.inputs['Color'])
                 nt.links.new(emit.outputs['Emission'], outn.inputs['Surface'])
                 nt.nodes.active = tex
             bpy.ops.object.select_all(action='DESELECT')
@@ -863,7 +902,7 @@ def main():
     usage = 'usage: -- preview <dir> [NAME ...] [--pose Clip:0.4]  |  -- export [<dir>] [NAME ...]   (NAME: %s)' % ', '.join(names)
     if not argv or argv[0] not in ('preview', 'export'):
         sys.exit(usage)
-    mode, rest = argv[0], argv[1:]
+    mode, rest = argv[0], [a for a in argv[1:] if a != '--no-hide']
     pose = None
     if '--pose' in rest:
         k = rest.index('--pose')

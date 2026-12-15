@@ -2,7 +2,7 @@
   "WORKER": {
     "radius": 1.369,
     "height": 2.019,
-    "triangles": 4556,
+    "triangles": 4768,
     "materials": [
       "palette",
       "ore_glow",
@@ -62,8 +62,8 @@
   },
   "MAULER_HULL": {
     "radius": 2.504,
-    "height": 1.867,
-    "triangles": 5104,
+    "height": 1.56,
+    "triangles": 5400,
     "materials": [
       "palette"
     ],
@@ -108,7 +108,7 @@
   "GARRISON": {
     "radius": 4.863,
     "height": 5.17,
-    "triangles": 3112,
+    "triangles": 5076,
     "materials": [
       "palette"
     ],
@@ -119,7 +119,7 @@
   "WORKSHOP": {
     "radius": 5.568,
     "height": 4.15,
-    "triangles": 2936,
+    "triangles": 5976,
     "materials": [
       "palette"
     ],
@@ -644,7 +644,7 @@
   "AEGIS_HULL": {
     "radius": 2.11,
     "height": 1.48,
-    "triangles": 1588,
+    "triangles": 2876,
     "materials": [
       "palette"
     ],
@@ -654,13 +654,18 @@
   },
   "AEGIS_TURRET": {
     "radius": 2.001,
-    "height": 1.219,
-    "triangles": 980,
+    "height": 1.221,
+    "triangles": 2296,
     "materials": [
       "palette"
     ],
     "groups": {
       "Barrels": [
+        0.0,
+        0.62,
+        0.3
+      ],
+      "Feed": [
         0.0,
         0.62,
         0.3
@@ -696,7 +701,7 @@
   "KESTREL": {
     "radius": 2.564,
     "height": 1.34,
-    "triangles": 1772,
+    "triangles": 3556,
     "materials": [
       "palette"
     ],
@@ -718,7 +723,7 @@
   "SWIFT": {
     "radius": 2.4,
     "height": 1.137,
-    "triangles": 748,
+    "triangles": 1984,
     "materials": [
       "palette"
     ],
@@ -729,7 +734,7 @@
   "ARMORY": {
     "radius": 4.58,
     "height": 4.7,
-    "triangles": 1528,
+    "triangles": 5136,
     "materials": [
       "palette"
     ],
@@ -740,7 +745,7 @@
   "AIRFIELD": {
     "radius": 6.195,
     "height": 5.96,
-    "triangles": 1716,
+    "triangles": 5584,
     "materials": [
       "palette"
     ],
@@ -831,7 +836,7 @@
   "IRONCLAD_TORSO": {
     "radius": 2.465,
     "height": 1.75,
-    "triangles": 1992,
+    "triangles": 3828,
     "materials": [
       "palette"
     ],
@@ -865,7 +870,7 @@
   "MECHHUNTER_HULL": {
     "radius": 1.66,
     "height": 3.22,
-    "triangles": 1152,
+    "triangles": 2984,
     "materials": [
       "palette"
     ],
@@ -880,9 +885,9 @@
     "lod1_triangles": 0
   },
   "MECHHUNTER_TURRET": {
-    "radius": 3.082,
+    "radius": 3.085,
     "height": 0.68,
-    "triangles": 948,
+    "triangles": 2836,
     "materials": [
       "palette"
     ],

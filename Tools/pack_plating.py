@@ -22,7 +22,8 @@ Assets/StarForge/Art/Textures/ (or --out, to stage them while a peer holds the E
 
 armor.png's alpha is the hulls' damage mask (without it every hurt hull chars all
 over): this script puts it back with Tools/pack_marks.py's own `armour_damage`, run
-on the file it has just written, so the mask stays that script's. A later run of
+on the file it has just written, so the mask stays that script's. Its blue is the chipped
+paint, put in last by Tools/pack_surfaces.py's `chips_into_armour`. A later run of
 make_panel_texture.py still needs pack_marks.py after it.
 
 Tiling: the source came back nearly seamless (its wrap step 2.9 levels against 1.3
@@ -134,6 +135,9 @@ def main():
     import pack_marks
     pack_marks.TEX = os.path.abspath(args.out)
     pack_marks.armour_damage(os.path.abspath(args.out))
+    # And the chipped paint into its blue (SF_Unit reads the plating from red).
+    import pack_surfaces
+    pack_surfaces.chips_into_armour(os.path.abspath(args.out))
 
 
 if __name__ == "__main__":

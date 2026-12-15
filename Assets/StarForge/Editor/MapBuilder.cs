@@ -202,10 +202,19 @@ namespace StarForge.EditorTools
             return new SceneryPiece { name = model, prefab = prefab, count = count, radius = radius, minScale = minScale, maxScale = maxScale };
         }
 
+        /// <summary>Map/SF_Water.mat alone, after a change to what is set below (no Build step 3: the kit refers to the asset).</summary>
+        public static string RefreshWaterMaterial()
+        {
+            var m = BuildWaterMaterial();
+            AssetDatabase.SaveAssets();
+            return $"water: ripples {m.GetTexture("_NormalTex") != null}, foam net {m.GetTexture("_FoamTex") != null}";
+        }
+
         static Material BuildWaterMaterial()
         {
             var mat = SFEditorUtil.CreateOrLoadMaterial(MapDir + "/SF_Water.mat", Shader.Find("StarForge/Water"));
             mat.SetTexture("_NormalTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SFAssetPostprocessor.TextureDir + "water_n.jpg"));
+            mat.SetTexture("_FoamTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SFAssetPostprocessor.TextureDir + "water_foam.jpg"));
             // The bed seen through the water is tinted and absorbed (red first), and
             // the water's own scattered light fills in: clear green shallows, dark
             // blue-green deeps.
@@ -767,7 +776,9 @@ namespace StarForge.EditorTools
                 AssetDatabase.CreateAsset(ls, path);
             }
             ls.bakedGI = false;
+#pragma warning disable 618   // obsolete in 6.7 (Enlighten goes), but a new asset still starts with it on
             ls.realtimeGI = false;
+#pragma warning restore 618
             Lightmapping.lightingSettings = ls;
             Lightmapping.Bake();
         }

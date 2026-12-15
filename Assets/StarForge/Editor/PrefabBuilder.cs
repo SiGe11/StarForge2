@@ -428,8 +428,8 @@ namespace StarForge.EditorTools
         /// <summary>The creatures' shared detail sheet (occlusion, mottling and edge wear, grey): each creature is
         /// unwrapped into its quarter, so every creature material carries it as its base map.</summary>
         const string CreatureDetailPath = SFAssetPostprocessor.FaunaDir + "Creature_detail.png";
-        /// <summary>1 / build_creatures.py's DETAIL_MEAN: the sheet's mean over a creature is 0.8, so a part keeps the brightness its colour says.</summary>
-        const float CreatureDetailGain = 1.25f;
+        /// <summary>1 / build_creatures.py's DETAIL_MEAN: the sheet's mean over a creature is 0.62, so a part keeps the brightness its colour says.</summary>
+        const float CreatureDetailGain = 1f / 0.62f;
 
         static Material CreatureMat(string name, Color c, float smooth, Color emission = default)
         {
@@ -437,7 +437,7 @@ namespace StarForge.EditorTools
             var detail = AssetDatabase.LoadAssetAtPath<Texture2D>(CreatureDetailPath);
             if (detail == null) Debug.LogWarning($"[StarForge] {CreatureDetailPath} missing: run Tools/blender/build_creatures.py -- export");
             m.SetTexture("_BaseMap", detail);
-            // In linear light: a Color here is sRGB, and 1.25 times that is 1.3 times too bright after the sheet's 0.8.
+            // In linear light: a Color here is sRGB, and the gain on that would come out too bright.
             if (detail != null) { c = (c.linear * CreatureDetailGain).gamma; c.a = 1f; }
             m.SetColor("_BaseColor", c);
             m.SetFloat("_Smoothness", smooth);
@@ -446,9 +446,9 @@ namespace StarForge.EditorTools
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", emission);
-                // An emissive GI flag, not None: URP re-derives _EMISSION from AnyEmissive whenever it
-                // revalidates the material (BaseShaderGUI.SetMaterialKeywords), and None switched it off.
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                // URP 17.7 re-derives _EMISSION from this one flag whenever it revalidates the material
+                // (BaseShaderGUI): RealtimeEmissive is only the bounce now, and the glands went dark.
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;
             }
             else
             {
