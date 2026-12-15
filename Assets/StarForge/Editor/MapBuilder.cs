@@ -29,6 +29,11 @@ namespace StarForge.EditorTools
         public const string ScenePath = "Assets/StarForge/Scenes/Battlefield.unity";
         public const string PrefabDir = "Assets/StarForge/Prefabs";
         public const string KitPath = MapDir + "/SF_MapKit.asset";
+        public const string SkyTexturePath = SFAssetPostprocessor.TextureDir + "sky_day.exr";
+        /// <summary>Skybox/Panoramic draws picture x tint x 4.595 x exposure, and reads both tint and exposure
+        /// as sRGB values ([Gamma]): the default tint is x0.9835, and this exposure, x1.0167 once converted,
+        /// makes up for it (measured by SkyTrials.Check: 1 reads 1.7% under the record, 1.0168 read 1.9% over).</summary>
+        public const float SkyExposure = 1.0073f;
         public const uint DefaultSeed = MapGenerator.DefaultSeed;
         /// <summary>Deeper than this, water stops units; shallower, they wade in.</summary>
         public const float WadeDepth = MapGenerator.WadeDepth;
@@ -508,24 +513,38 @@ namespace StarForge.EditorTools
                 sunData = sunGo.AddComponent<UniversalAdditionalLightData>();
             sunData.lightCookieSize = new Vector2(240f, 240f);
 
-            var sky = SFEditorUtil.CreateOrLoadMaterial(MapDir + "/SF_Sky.mat", Shader.Find("Skybox/Procedural"));
-            sky.SetFloat("_SunDisk", 2f);
-            sky.SetFloat("_SunSize", 0.035f);
-            sky.SetFloat("_SunSizeConvergence", 6f);
-            sky.SetFloat("_AtmosphereThickness", 0.9f);
-            sky.SetColor("_SkyTint", new Color(0.46f, 0.52f, 0.66f));
-            sky.SetColor("_GroundColor", new Color(0.30f, 0.27f, 0.27f));
-            sky.SetFloat("_Exposure", 1.15f);
+            // The day sky: a photographed sky packed for this sun (Tools/blender/pack_sky.py: its own sun
+            // rolled onto ours and clamped out, its own colours kept, scaled against the light the
+            // old three-colour ambient gave, a flat ground below the horizon). The game's camera looks
+            // down and hardly ever shows it (it is drawn where nothing covers the view): it is what steel and the lake reflect and what lights the shade, through the ambient
+            // probe and the reflection cubemap BakeEnvironment makes of it. The sun above is not derived
+            // from it: move the sun and the sky is packed again (SkyTrials.Check says so); its colour and strength
+            // matter to the pack only with --balance sun or --fill photo.
+            var skyTex = AssetDatabase.LoadAssetAtPath<Texture2D>(SkyTexturePath);
+            if (skyTex == null) throw new FileNotFoundException(SkyTexturePath + " is missing (Tools/blender/pack_sky.py)");
+            var sky = SFEditorUtil.CreateOrLoadMaterial(MapDir + "/SF_Sky.mat", Shader.Find("Skybox/Panoramic"));
+            // The asset is reused: start it from the shader's own values, or it keeps the last sky shader's
+            // properties and keywords (the procedural sky's stayed in the file).
+            var freshSky = new Material(Shader.Find("Skybox/Panoramic"));
+            EditorUtility.CopySerialized(freshSky, sky);
+            sky.name = "SF_Sky";
+            Object.DestroyImmediate(freshSky);
+            sky.SetTexture("_MainTex", skyTex);
+            sky.SetFloat("_Mapping", 1f);        // latitude-longitude (the shader's default path: no keyword)
+            sky.DisableKeyword("_MAPPING_6_FRAMES_LAYOUT");
+            sky.SetFloat("_ImageType", 0f);      // all round
+            sky.SetFloat("_MirrorOnBack", 0f);
+            sky.SetFloat("_Layout", 0f);
+            sky.SetFloat("_Rotation", 0f);
+            sky.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f, 0.5f));   // the shader's default: the picture as it is
+            sky.SetFloat("_Exposure", SkyExposure);
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
 
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            // Cool sky fill against the warm key: shadows go blue instead of black.
-            // Lifted a little now that SSAO darkens contact and crevices on top.
-            RenderSettings.ambientSkyColor = new Color(0.72f, 0.82f, 1.0f);
-            RenderSettings.ambientEquatorColor = new Color(0.60f, 0.58f, 0.60f);
-            RenderSettings.ambientGroundColor = new Color(0.27f, 0.24f, 0.21f);
+            RenderSettings.ambientMode = AmbientMode.Skybox;
+            RenderSettings.ambientIntensity = 1f;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+            RenderSettings.defaultReflectionResolution = 256;   // clouds in the lake: at 128 a texel is 0.7 degrees
             RenderSettings.reflectionIntensity = 0.85f;
 
             // Distance fog comes from Atmosphere's height fog in the full-screen

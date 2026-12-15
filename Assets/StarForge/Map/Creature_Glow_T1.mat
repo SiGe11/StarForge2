@@ -120,7 +120,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.44433334, g: 0.15899995, b: 0.060230754, a: 1}
-    - _Color: {r: 0.5, g: 0.17499995, b: 0.062499978, a: 1}
+    - _Color: {r: 0.4443333, g: 0.15899992, b: 0.060230732, a: 1}
     - _EmissionColor: {r: 2.4, g: 0.6, b: 0.28800002, a: 2.4}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

@@ -81,7 +81,7 @@ def _strip_group(m, name):
 
 
 def _infantry(mesh_id, name):
-    """A Trooper's frame without its rifle: legs, chest, pauldrons, pack, helmet."""
+    """A Trooper's frame without its rifle: legs, chest, pauldrons, pack, cowl."""
     m = B.build_trooper()
     _strip_group(m, 'Gun')
     m.mesh_id = mesh_id
@@ -121,7 +121,7 @@ def build_thumper():
 
 def build_scorcher():
     """Scorcher: two fat fuel tanks on the back, banded in team colour, and a short lance
-    with a pilot light at the nozzle. Heavier boots and a sealed visor."""
+    with a pilot light at the nozzle. Heavier boots and a sealed eye-slit."""
     m = _infantry(MESH_BASE + 1, 'SCORCHER')
     # Two fat tanks standing out behind the pack, so the back reads as a fuel rig, not a Trooper's.
     for side in (1, -1):
@@ -132,8 +132,8 @@ def build_scorcher():
     # Hose from the tanks over the right hip to the lance.
     hose = cyl((0.30, 1.02, -0.50), 0.035, 0.035, 0.68, 6, 'dark', axis='z', bevel_w=0.0)
     m.add(hose)
-    # Visor band: a hot amber slit instead of the Trooper's cyan.
-    m.add(box((0, 1.74, 0.17), (0.12, 0.03, 0.03), 'glow_amber', bevel_w=0.0))
+    # A hot amber shield sealed over the eye-slit, instead of the Trooper's cyan.
+    m.add(box((0, B.COWL_SLIT[1], B.COWL_SLIT[2] + 0.012), (0.118, 0.03, 0.014), 'glow_amber', bevel_w=0.0))
     m.group('Gun', (0.30, 1.10, 0.10))
     m.add(box((0.30, 1.08, 0.24), (0.07, 0.08, 0.20), 'armor_dark', bevel_w=0.02))
     m.add(cyl((0.30, 1.10, 0.40), 0.05, 0.065, 0.46, 8, 'steel', axis='z', bevel_w=0.012))
@@ -144,12 +144,13 @@ def build_scorcher():
 
 
 def build_marksman():
-    """Marksman: a long rifle with a scope and a bipod, a slim pack and a cowl over
-    the helmet; the barrel is half again his height."""
+    """Marksman: a long rifle with a scope and a bipod, a slim pack, a mantle round the
+    cowl and an optic over one eye; the barrel is half again his height."""
     m = _infantry(MESH_BASE + 2, 'MARKSMAN')
-    # Cowl draped over the helmet and shoulders.
-    m.add(frustum((0, 1.70, -0.06), (0.24, 0.10, 0.22), top=(0.70, 0.75), mat='armor_dark', bevel_w=0.04))
-    m.add(box((0, 1.76, 0.17), (0.04, 0.03, 0.03), 'glow_cyan', bevel_w=0.0))
+    # A mantle draped round the cowl's foot and over the shoulders, and an optic over his
+    # right eye, standing out of the slit's recess.
+    m.add(frustum((0, 1.665, -0.07), (0.25, 0.065, 0.22), top=(0.78, 0.80), mat='armor_dark', bevel_w=0.035))
+    m.add(box((0.062, B.COWL_SLIT[1], B.COWL_SLIT[2] + 0.018), (0.034, 0.03, 0.03), 'glow_cyan', bevel_w=0.0))
     m.group('Gun', (0.30, 1.22, 0.10))
     m.add(box((0.30, 1.20, 0.18), (0.055, 0.08, 0.26), 'dark', bevel_w=0.02))
     m.add(cyl((0.30, 1.24, 0.42), 0.03, 0.026, 1.20, 8, 'steel', axis='z', bevel_w=0.0))

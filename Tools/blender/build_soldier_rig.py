@@ -283,9 +283,8 @@ def part_bone(c, group):
     n = 'l' if c.x < 0 else 'r'
     if abs(c.x) >= 0.33 and c.y < 1.30:
         return ('upperarm.' if c.y >= 1.08 else 'lowerarm.') + n
-    # The head is narrow: a plate out over a shoulder at head height (a pauldron's keel) is the chest's.
-    if c.y >= 1.66 and c.z > -0.2 and abs(c.x) < 0.30:
-        return 'head'
+    # No part rides the head bone: the iron has no helm, and the cowl with its eye-slit is the
+    # breastplate's (2026-12-15; the helm's parts rode it until then). The bone stays, for the clips.
     return 'hips' if c.y < 1.08 else 'chest'
 
 

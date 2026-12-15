@@ -8,13 +8,23 @@ Builds each model in memory with the builders beside this file (nothing is writt
             to its own), when over 5 mm with no edge through another part and no vertex inside one:
             the part hangs in the air (a glow band stood off its drum on purpose reads here too);
   COPLANAR  how many of its faces lie within 1 mm of another part's face looking the same way: the two
-            z-fight wherever both are seen.
+            z-fight wherever both are seen;
+  off       how far it stands from the others over most of itself: the 90th percentile of its vertices'
+            distances to the nearest other part. GAP is the smallest distance, so a part still touching
+            at one corner while what it lies on has drawn back under the rest reads GAP 0 (a glow band
+            over a drum whose rim was rounded away under it).
 Most models carry flags that are meant or never seen, so a run alone only lists them. `--against DIR`
 (another copy of this folder: `git archive HEAD Tools/blender | tar -x -C <dir>` gives the committed
 one, DIR = <dir>/Tools/blender) builds the same models from there too and prints only what differs;
-exit 1 when a part is flagged that was not, a gap grew by over 5 mm, or a model's builder is missing.
-`--plant D` is the control: a cube D metres over the model's topmost vertex and a plate flush in a face of its
-first part must both be read back (the cube's gap as D), and the run exits 1 saying so.
+exit 1 when a part is flagged that was not, a gap grew by over 5 mm, a seated part of unchanged shape
+(same vertex count, `off` at most 10 cm before) stands off over 5 mm more than it did, or a model's
+builder is missing. A larger part's `off` is mostly its own size, so its growth is only listed
+(`farther`); a part whose own shape changed is not compared on it (its vertices are other points): the
+run says how many were. Rounding a mass moves what lies on it a little farther: read the list, do not
+expect it empty.
+`--plant D` is the control: a 6 cm needle D metres over the model's topmost vertex and a plate flush in a face of its
+first part must both be read back (the needle's gap as D, its `off` as D + its 6 cm height), and the run
+exits 1 saying so.
 Exit 1 too when a model has no parts (nothing examined is not a pass).
 """
 import os
@@ -26,6 +36,7 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULES = ('build_models', 'build_models_ext', 'build_roster', 'build_mechs')
 GAP, FLUSH = 0.005, 0.001
+SEATED = 0.10   # a part within this of the others over 90% of itself lies on something: `off` is then its standoff
 DIRS = [Vector(d).normalized() for d in ((1, .13, .07), (-.11, 1, .17), (.05, -.19, 1))]
 
 
@@ -73,7 +84,8 @@ def measure(S, model, plant=None):
         top = max((v.co for p in parts for v in p.verts), key=lambda co: co.y)
         face = max(parts[0].faces, key=lambda f: f.normal.y * f.calc_area())
         c = face.calc_center_median()
-        parts.append(S.box((top.x, top.y + plant + 0.03, top.z), (0.03, 0.03, 0.03), 'team', bevel_w=0.0))
+        # A needle, not a cube: its top's nearest point is then the model's top vertex whatever lies round it.
+        parts.append(S.box((top.x, top.y + plant + 0.03, top.z), (0.0005, 0.03, 0.0005), 'team', bevel_w=0.0))
         parts.append(S.box((c.x, c.y - 0.01, c.z), (0.02, 0.01, 0.02), 'team', bevel_w=0.0))
         groups += ['', '']
     for p in parts:
@@ -84,9 +96,12 @@ def measure(S, model, plant=None):
     out, faces = [], 0
     for i, p in enumerate(parts):
         others = [j for j in range(len(parts)) if j != i]
+        # Each of its vertices to the nearest other part.
+        own = sorted(min([hit[3] for j in others for hit in (bvhs[j].find_nearest(v.co),) if hit[0] is not None],
+                         default=0.0) for v in p.verts)
+        off = own[int(0.9 * (len(own) - 1))] if own else 0.0
         # Both ways: a wide face over a small part's corner is near it at none of its own vertices.
-        gap = min([hit[3] for v in p.verts for j in others
-                   for hit in (bvhs[j].find_nearest(v.co),) if hit[0] is not None]
+        gap = min(own[:1]
                   + [hit[3] for j in others for v in parts[j].verts
                      for hit in (bvhs[i].find_nearest(v.co),) if hit[0] is not None], default=0.0)
         if gap > GAP:
@@ -115,7 +130,8 @@ def measure(S, model, plant=None):
         lo = [min(v.co[k] for v in p.verts) for k in range(3)]
         hi = [max(v.co[k] for v in p.verts) for k in range(3)]
         out.append({'slot': S.MAT_NAMES[p.faces[0][layer(p)]] if p.faces else '-', 'group': groups[i] or '-',
-                    'at': [(lo[k] + hi[k]) * 0.5 for k in range(3)], 'gap': gap if gap > GAP else 0.0, 'flush': flush})
+                    'at': [(lo[k] + hi[k]) * 0.5 for k in range(3)], 'gap': gap if gap > GAP else 0.0, 'flush': flush,
+                    'off': off, 'verts': len(p.verts)})
     return out, faces
 
 
@@ -124,8 +140,8 @@ def flags(r):
 
 
 def line(i, r):
-    return 'part %3d %-11s %-9s at (%6.2f,%6.2f,%6.2f) gap %.4f coplanar %d  %s' % (
-        i, r['slot'], r['group'], *r['at'], r['gap'], r['flush'], flags(r))
+    return 'part %3d %-11s %-9s at (%6.2f,%6.2f,%6.2f) gap %.4f coplanar %d off %.4f  %s' % (
+        i, r['slot'], r['group'], *r['at'], r['gap'], r['flush'], r['off'], flags(r))
 
 
 def twin(r, before):
@@ -183,9 +199,9 @@ def main():
             name, len(recs), faces, sum(1 for _, r in flagged if r['gap']), sum(1 for _, r in flagged if r['flush'])))
         if plant is not None:
             cube, plate = recs[-2], recs[-1]
-            read = abs(cube['gap'] - plant) < 0.001 and plate['flush'] > 0
-            print('  planted: a cube %.4f m over the top reads gap %.4f, a flush plate reads %d coplanar face(s): %s' % (
-                plant, cube['gap'], plate['flush'], 'READ BACK' if read else 'MISSED'))
+            read = abs(cube['gap'] - plant) < 0.001 and plate['flush'] > 0 and abs(cube['off'] - plant - 0.06) < 0.001
+            print('  planted: a needle %.4f m over the top reads gap %.4f and off %.4f (want %.4f), a flush plate reads %d coplanar face(s): %s' % (
+                plant, cube['gap'], cube['off'], plant + 0.06, plate['flush'], 'READ BACK' if read else 'MISSED'))
             bad = True
             continue
         if not against:
@@ -209,6 +225,23 @@ def main():
                 print('  changed   ' + line(i, r) + '   (was gap %.4f coplanar %d)' % (b['gap'], b['flush']))
             else:
                 same += 1
+        # Standing off: every part, flagged or not, against its twin of the same shape.
+        compared = reshaped = unmatched = 0
+        for i, r in enumerate(recs):
+            b = twin(r, before)
+            if b is None:
+                unmatched += 1
+            elif b['verts'] != r['verts']:
+                reshaped += 1
+            else:
+                compared += 1
+                if r['off'] > b['off'] + GAP and b['off'] <= SEATED:
+                    print('  STANDS OFF ' + line(i, r) + '   (was off %.4f)' % b['off'])
+                    bad = True
+                elif r['off'] > b['off'] + GAP:
+                    print('  farther   ' + line(i, r) + '   (was off %.4f)' % b['off'])
+        print('  standing off: %d part(s) of unchanged shape compared, %d reshaped and %d without a twin not compared' % (
+            compared, reshaped, unmatched))
         gone = [(i, b) for i, b in enumerate(before) if flags(b) and not any(
             flags(r) and twin(r, [b]) is not None for r in recs)]
         for i, b in gone:

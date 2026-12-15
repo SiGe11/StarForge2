@@ -188,6 +188,17 @@ namespace StarForge.EditorTools
                 ti.wrapModeU = TextureWrapMode.Mirror;
                 ti.wrapModeV = TextureWrapMode.Repeat;
             }
+            else if (file == "sky_day")
+            {
+                // The day sky (Tools/blender/pack_sky.py): linear light in half floats, a latitude-longitude
+                // picture for Skybox/Panoramic. It joins up round the horizon and never pole to pole
+                // (wrapped in V, the zenith's row filtered into the ground's). BC6H in the player.
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.None;
+                ti.wrapModeU = TextureWrapMode.Repeat;
+                ti.wrapModeV = TextureWrapMode.Clamp;
+                ti.anisoLevel = 1;
+            }
         }
 
         public const string AudioDir = "Assets/StarForge/Audio/";

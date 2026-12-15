@@ -344,12 +344,42 @@ def _limb(base, rx, rz, h, top, mat, bevel_w):
     down = h < 0
     r0, r1 = (top, 1.0) if down else (1.0, top)
     y0 = base[1] + h if down else base[1]
-    # Bevelled while still round (unit radius, so the width is scaled up to it): squashed first, the
-    # seams at the narrow ends pass cyl's 35 degree limit and are bevelled into zigzags.
-    bm = cyl((0, 0, 0), r0, r1, abs(h), 12, mat, axis='y', bevel_w=bevel_w / max(rx, rz))
-    xform(bm, Matrix.Diagonal(Vector((rx, 1.0, rz, 1.0))))
+    # Bevelled while still round: squashed first, the seams at the narrow ends pass cyl's 35 degree
+    # limit and are bevelled into zigzags. Built 1/s its size in every direction, its height too, so
+    # the bevel reaches bevel_w up the wall: with only the radius at unit size it reached bevel_w / s
+    # (16-21 cm on a 32-40 cm plate), the two rims' steps met and the plate was a spindle.
+    s = max(rx, rz)
+    bm = cyl((0, 0, 0), r0, r1, abs(h) / s, 12, mat, axis='y', bevel_w=bevel_w / s)
+    xform(bm, Matrix.Diagonal(Vector((rx, s, rz, 1.0))))
+    wall = limb_wall(bm)
+    assert wall >= 0.5 * abs(h), '_limb: %.3f m of straight wall on a %.3f m plate (bevel %.3f too wide)' % (wall, abs(h), bevel_w)
     xform(bm, Matrix.Translation(Vector((base[0], y0, base[2]))))
     return bm
+
+
+def limb_wall(bm):
+    """The straight wall of an upright shell as _limb builds it: the distance between its two inner
+    rings (four ring heights: cap, wall foot, wall head, cap). 0 when the rims' bevels have met."""
+    ys = sorted({round(v.co.y, 4) for v in bm.verts})
+    return ys[2] - ys[1] if len(ys) == 4 else 0.0
+
+
+COWL_SLIT = (0.0, 1.765, 0.132)       # the eye-slit's centre: the types' own optics and shields sit by it
+
+
+def _lead(points, r, mat='dark', seg=6):
+    """A cable through `points`: one straight run a pair of points, each let half its radius
+    into its neighbours so no kink opens. A run is a part of its own: the rig binds each to
+    a bone by its centre."""
+    runs = []
+    for a, b in zip(points, points[1:]):
+        a, b = Vector(a), Vector(b)
+        u = (b - a).normalized()
+        run = cyl((0, 0, 0), r, r, (b - a).length + r, seg, mat, axis='y', bevel_w=0.0)
+        xform(run, Matrix.Translation(a - u * (0.5 * r))
+              @ Vector((0.0, 1.0, 0.0)).rotation_difference(u).to_matrix().to_4x4())
+        runs.append(run)
+    return runs
 
 
 def build_trooper():
@@ -357,16 +387,20 @@ def build_trooper():
 
     Read at distance comes from proportion, not detail. The shoulders are
     deliberately enormous and team-coloured, the waist is pinched, the boots
-    are heavy, and the head is small and sunk between the pauldrons so there
-    is no neck -- a caricature, because a realistically proportioned figure
+    are heavy -- a caricature, because a realistically proportioned figure
     twenty metres from the camera is a grey smudge.
 
+    The iron has no helm (the lore, section 6; the user's card 2026-12-15, after
+    the concept sheet Art/Source/llm/ConceptArt/iron_sheet.jpg; a small visored
+    head until then): the breastplate rises into a cowl round the wearer's head,
+    the eyes behind a slit in its front. Two leads run from the cowl's back to
+    the masts, and the breastplate hangs on a hinge at its foot under two latches.
+
     The second layer (2026-12-09: tassets, poleyns, a fauld and belt, lames
-    under the pauldrons, vambraces and fists, a helm with brow, cheeks and
-    chin) is for the close camera: lighter plate laid over darker, each part
-    standing 1.5 cm or more proud of what it lies on. build_soldier_rig.py
-    binds every part to a bone by where its centre is (`part_bone`): a new
-    part's centre decides what it moves with.
+    under the pauldrons, vambraces and fists) is for the close camera: lighter
+    plate laid over darker, each part standing 1.5 cm or more proud of what it
+    lies on. build_soldier_rig.py binds every part to a bone by where its centre
+    is (`part_bone`): a new part's centre decides what it moves with.
     """
     m = Model(MESH_TROOPER, 'TROOPER')
 
@@ -391,11 +425,12 @@ def build_trooper():
         xform(m.parts[-1], Matrix.Translation(Vector((-0.12, 0, 0))))
         shin = _limb((x, 0.04, 0.02), 0.145, 0.16, 0.34, 0.92, 'armor_dark', 0.028)
         m.add(shin)
-        # Shin plate, team, on the silhouette edge where it will be seen.
-        m.add(box((x, 0.24, 0.17), (0.115, 0.15, 0.04), 'team', bevel_w=0.02))
-        # Poleyn over the knee (it rides the shin).
+        # Shin plate, on the silhouette edge where it will be seen.
+        m.add(box((x, 0.24, 0.17), (0.115, 0.15, 0.04), 'armor_lit', bevel_w=0.02))
+        # Poleyn over the knee, in the wing's colour (it rides the shin; the shin plate
+        # had the colour and the poleyn the light plate until 2026-12-15).
         m.add(frustum((x, 0.385, 0.19), (0.105, 0.07, 0.04), top=(0.72, 0.8),
-                      mat='armor_lit', bevel_w=0.02))
+                      mat='team', bevel_w=0.02))
         boot = frustum((x, 0.07, 0.07), (0.175, 0.07, 0.25), top=(0.85, 0.88),
                        mat='dark', bevel_w=0.03)
         m.add(boot)
@@ -423,7 +458,12 @@ def build_trooper():
     m.add(chest)
     # The wing's badge on the right breast (the knife hangs on the left).
     m.add(box((0.15, 1.44, 0.20), (0.055, 0.05, 0.022), 'team', bevel_w=0.0))
-    # Collar the head sinks into.
+    # The breastplate is let down on a hinge at its foot (at vespers, when faces are seen),
+    # and held shut by a latch at each upper corner.
+    m.add(cyl((-0.13, 1.103, 0.182), 0.024, 0.024, 0.26, 8, 'steel', axis='x', bevel_w=0.006))
+    for side in (1, -1):
+        m.add(box((0.245 * side, 1.47, 0.2385), (0.03, 0.022, 0.012), 'steel', bevel_w=0.006))
+    # Collar the cowl stands in.
     m.add(frustum((0, 1.60, -0.02), (0.30, 0.08, 0.22), top=(0.80, 0.80),
                   mat='armor_dark', bevel_w=0.035))
 
@@ -504,20 +544,30 @@ def build_trooper():
     m.add(box((0, 1.20, -0.45), (0.15, 0.04, 0.03), 'glow_warm',
               bevel_w=0.012, bevel_seg=1))
 
-    # Head: small, low, and mostly visor, under a brow, between cheek plates
-    # and over a chin guard.
-    helm = frustum((0, 1.74, 0.02), (0.145, 0.115, 0.15), top=(0.80, 0.78),
-                   shift=(0.0, -0.01), mat='armor_dark', bevel_w=0.04)
-    m.add(helm)
-    m.add(box((0, 1.745, 0.16), (0.115, 0.045, 0.035), 'glow_cyan',
-              bevel_w=0.018, bevel_seg=1))
-    m.add(box((0, 1.812, 0.165), (0.128, 0.02, 0.05), 'armor', bevel_w=0.012))
-    m.add(box((0, 1.663, 0.155), (0.082, 0.034, 0.05), 'dark', bevel_w=0.014))
+    # No helm: the breastplate's cowl, closed by a lid plate on top, the eye-slit glowing in a
+    # recess of its front. Part of the breastplate, so it rides the chest (part_bone has no
+    # head rule since 2026-12-15); the rig's head bone stays and carries nothing.
+    cowl = frustum((0, 1.76, -0.005), (0.205, 0.10, 0.16), top=(0.84, 0.86),
+                   shift=(0.0, -0.008), mat='armor', bevel_w=0.035)
+    # Closed on top by a low lid plate (the user, 2026-12-15: no hole where a head would be;
+    # the first version had a dark well there, as the concept sheet drew it).
+    tf = face_plate(cowl, 'y', 1)
+    if tf:
+        inset(cowl, tf, 0.03, 0.014, 'armor_dark')
+    ff = face_plate(cowl, 'z', 1)
+    if ff:
+        inset(cowl, ff, 0.025, -0.012, 'dark')
+    m.add(cowl)
+    m.add(box((0, COWL_SLIT[1], COWL_SLIT[2]), (0.098, 0.017, 0.009), 'glow_cyan',
+              bevel_w=0.005, bevel_seg=1))
+    # The field net's leads, each as thick as a finger: from a socket in the cowl's back over
+    # to the foot of each mast. A deserter cuts them first.
     for side in (1, -1):
-        m.add(box((0.128 * side, 1.705, 0.085), (0.03, 0.062, 0.075), 'armor',
-                  bevel_w=0.014))
-    m.add(box((0, 1.88, -0.03), (0.10, 0.035, 0.12), 'team', bevel_w=0.02))
-    m.add(box((0, 1.925, -0.03), (0.028, 0.018, 0.125), 'team_dark', bevel_w=0.0))
+        m.add(cyl((0.09 * side, 1.72, -0.182), 0.024, 0.024, 0.03, 8, 'steel', axis='z',
+                  bevel_w=0.005))
+        for run in _lead(((0.09 * side, 1.72, -0.15), (0.09 * side, 1.775, -0.215),
+                          (0.135 * side, 1.775, -0.27), (0.15 * side, 1.69, -0.312)), 0.014):
+            m.add(run)
 
     # Gauss rifle: chunky, with a drum magazine and a heavy muzzle. It kicks
     # back from the grip when firing.
@@ -756,9 +806,15 @@ def build_foundry():
     # FXDirector.RoofOf's row is measured on it (rounded too, the roof at
     # r/R 3/8 read 0.28 m lower).
     tower = cyl((0, 3.16, 0), 1.86, 1.30, 1.34, 8, 'armor', bevel_w=0.0)
-    for y, w, seg in ((3.16, 0.06, 1), (4.50, 0.14, 3)):
-        bevel(tower, w, seg, geom=[e for e in tower.edges
-                                   if all(abs(v.co.y - y) < 1e-4 for v in e.verts)])
+    # The top rim rounded first, then the foot's rim and the eight seams up the wall chamfered as
+    # they always were (without the seams this was the one hard-edged mass among rounded ones).
+    # Seams first, the top ring had eight 11 cm edges and sf_model.bevel clamped its 14 cm to 5.
+    bevel(tower, 0.14, 3, geom=[e for e in tower.edges
+                                if all(abs(v.co.y - 4.50) < 1e-4 for v in e.verts)])
+    bevel(tower, 0.06, 1, geom=[e for e in tower.edges
+                                if all(abs(v.co.y - 3.16) < 1e-4 for v in e.verts)
+                                or (min(v.co.y for v in e.verts) < 3.16 + 1e-4
+                                    and max(v.co.y for v in e.verts) > 3.66)])
     m.add(tower)
     gl_r = cone_radius_at(1.86, 1.30, 1.34, 0.96) + 0.05
     m.add(cyl((0, 4.12, 0), gl_r, gl_r, 0.30, 8, 'glow_cyan', caps=False,
@@ -971,9 +1027,11 @@ def build_bunkhouse():
         m.add(cyl((math.cos(a) * (fr + 0.05), 0.40, math.sin(a) * (fr + 0.05)),
                   0.11, 0.09, 0.80, 6, 'steel', bevel_w=0.0))
 
-    # Lit collar and a stepped cap, so the top is not a flat lid.
-    slit_r = cone_radius_at(1.76, 1.44, 0.92, 0.84) + 0.03
-    m.add(cyl((0, 1.14, 0), slit_r, slit_r, 0.12, 6, 'glow_cyan', caps=False,
+    # Lit collar and a stepped cap, so the top is not a flat lid. The collar lies on the straight
+    # wall under the rounded shoulder (the top 16 cm): up at the rim the wall had drawn back under
+    # it and it stood 7-12 cm clear.
+    slit_r = cone_radius_at(1.76, 1.44, 0.92, 0.67) + 0.03
+    m.add(cyl((0, 0.97, 0), slit_r, slit_r, 0.12, 6, 'glow_cyan', caps=False,
               bevel_w=0.0))
     m.add(ring_flat((0, 1.26, 0), 0.96, 1.54, 18, 'team', thickness=0.10))
     m.add(cyl((0, 1.26, 0), 0.94, 0.78, 0.26, 6, 'armor_dark', bevel_w=0.06, bevel_seg=3))

@@ -95,6 +95,14 @@ SOURCES = [
       "https://polyhaven.com/a/cliff_side", ("polyhaven", "cliff_side"), [], ["cliff_side"],
       "fetched as a spare; nothing committed"),
 
+    # Poly Haven -- the day sky, packed by Tools/blender/pack_sky.py; Unity bakes the scene's
+    # reflection picture from it and nothing else (CC0, https://polyhaven.com/license)
+    S("Kloofendal 48d Partly Cloudy (Pure Sky)", "Greg Zaal, Jarod Guest", CC0,
+      "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      ("polyhaven", "kloofendal_48d_partly_cloudy_puresky"),
+      [T + "sky_day.exr", "Assets/StarForge/Scenes/Battlefield/ReflectionProbe-0.exr"],
+      ["kloofendal_48d_partly_cloudy_puresky"]),
+
     # Poly Haven -- scanned plants, baked into the game's trees by
     # Tools/blender/bake_scanned_flora.py (CC0, https://polyhaven.com/license)
     S("Island Tree 01", "Rob Tuytel, Rico Cilliers", CC0, "https://polyhaven.com/a/island_tree_01",
@@ -315,8 +323,6 @@ OWN = [
     *_own(A, 'Ambience/bird_0.wav', 'Ambience/bird_1.wav', 'Ambience/bird_2.wav', 'Ambience/bird_3.wav',
           'Ambience/bird_4.wav', 'Ambience/bird_5.wav', 'Ambience/fire.wav', 'Ambience/water.wav',
           'Ambience/wind.wav', 'Sfx/mech_flamer.wav', 'Sfx/mech_radio_0.wav', 'Sfx/mech_radio_1.wav'),
-    # Unity's bake of the Battlefield scene's reflection probe (THIRD-PARTY.md: Baked lighting)
-    *_own("Assets/StarForge/Scenes/Battlefield/", 'ReflectionProbe-0.exr'),
 ]
 # Unity's own project-template leftovers: redistributable (Unity Companion
 # License) but not ours and unused, so they were deleted. Listed so a project
@@ -504,7 +510,7 @@ def fetched_ids():
         return set(re.findall(pattern, m.group(1)))
 
     ids = block("TEXTURES", r'"([a-z0-9_]+)":') | block("MODELS", r'"([a-z0-9_]+)":')
-    ids |= block("FLORA", r'"([a-z0-9_]+)":')
+    ids |= block("FLORA", r'"([a-z0-9_]+)":') | block("HDRIS", r'"([a-z0-9_]+)":')
     ids |= block("KENNEY", r'"([a-z\-]+)":')
     ids |= block("QUATERNIUS", r'"([A-Za-z0-9_\.]+)":') | block("SFX", r':\s*"([^"]+)"')
     ids |= block("JANGAFX", r'"([A-Za-z0-9_]+)":') | block("ITCH_PACKS", r'"([A-Za-z0-9_]+)":')

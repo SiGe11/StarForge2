@@ -18,6 +18,11 @@ ShaderVariantCollection:
       variants:
       - keywords: _SUNDISK_HIGH_QUALITY
         passType: 0
+  - first: {fileID: 108, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
   - first: {fileID: 9000, guid: 0000000000000000f000000000000000, type: 0}
     second:
       variants:

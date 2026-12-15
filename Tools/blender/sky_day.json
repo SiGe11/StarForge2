@@ -1,0 +1,135 @@
+{
+ "ambient_e_over_pi": {
+  "+x": [
+   0.37772,
+   0.43347,
+   0.60697
+  ],
+  "+y": [
+   0.40135,
+   0.47197,
+   0.70045
+  ],
+  "+z": [
+   0.23631,
+   0.25459,
+   0.34486
+  ],
+  "-x": [
+   0.19771,
+   0.20816,
+   0.28208
+  ],
+  "-y": [
+   0.1697,
+   0.153,
+   0.15991
+  ],
+  "-z": [
+   0.30705,
+   0.33991,
+   0.46118
+  ]
+ },
+ "balance": "photo",
+ "brightest_azimuth_off_deg": -2.66,
+ "brightest_elevation_deg": 49.09,
+ "clamp_before_scale": 3.4992,
+ "exr_md5": "598263d9e968e7dbecdcc1bc2438230e",
+ "fill": "1",
+ "fill_over_old": 1.0,
+ "ground": [
+  0.16888,
+  0.15202,
+  0.15863
+ ],
+ "old_ambient_down": [
+  0.17754,
+  0.16019,
+  0.1644
+ ],
+ "old_ambient_up": [
+  0.40492,
+  0.48205,
+  0.68894
+ ],
+ "peak_radiance": 3.729,
+ "planted_roll_deg": 0.0,
+ "probe_lean_azimuth_deg": -20.75,
+ "probe_lean_elevation_deg": 53.01,
+ "probe_nx": [
+  0.19932,
+  0.20953,
+  0.28224
+ ],
+ "probe_ny": [
+  0.17754,
+  0.16019,
+  0.1644
+ ],
+ "probe_nz": [
+  0.30784,
+  0.34099,
+  0.46273
+ ],
+ "probe_px": [
+  0.37933,
+  0.43484,
+  0.60713
+ ],
+ "probe_py": [
+  0.4092,
+  0.47916,
+  0.70495
+ ],
+ "probe_pz": [
+  0.2371,
+  0.25567,
+  0.34641
+ ],
+ "readback_worst_relative": 0.00049,
+ "roll_texels_at_source": -63,
+ "scale": 1.0658,
+ "size": [
+  1024,
+  512
+ ],
+ "sky_mean_radiance": [
+  0.3879,
+  0.4588,
+  0.6767
+ ],
+ "source": "kloofendal_48d_partly_cloudy_puresky_2k.hdr",
+ "source_colourspace": "Linear Rec.709",
+ "source_md5": "2eba3a4d7eeb23cbfbeca364c97e7980",
+ "sun_e_over_pi_before": [
+  1.4579,
+  1.4665,
+  1.3381
+ ],
+ "sun_elevation_deg": 47.89,
+ "sun_game_azimuth_deg": -23.2,
+ "sun_game_e_over_pi": [
+  2.95,
+  2.4413,
+  1.8829
+ ],
+ "sun_game_elevation_deg": 45.68,
+ "sun_hue": [
+  0.9941,
+  1.0,
+  0.9125
+ ],
+ "sun_on_level_ground_e_over_pi": 1.7953,
+ "sun_photo_e_over_pi": [
+  1.5538,
+  1.5629,
+  1.4261
+ ],
+ "sun_photo_over_game": 0.618,
+ "white_balance": [
+  1.0,
+  1.0,
+  1.0
+ ]
+}

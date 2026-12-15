@@ -721,7 +721,7 @@ namespace StarForge.EditorTools
             var sb = new StringBuilder();
             Vector2 home = w.Map.StartPos(0);
             float[] luma = new float[4];
-            float probeDay = 0f, probeNight = 0f;
+            float probeDay = 0f, probeNight = 0f, probeBack = 0f;
             for (int pass = 0; pass < 2; pass++)
             {
                 if (pass == 1)
@@ -770,13 +770,21 @@ namespace StarForge.EditorTools
             }
             FXDirector.NightExposureNudge = 0f;
             var fx = FXDirector.Current;
-            float rBase = luma[2] / Mathf.Max(1e-4f, luma[0]), rOver = luma[3] / Mathf.Max(1e-4f, luma[1]);
-            bool pass2 = rBase >= 0.30f && rBase <= 0.45f && rOver >= 0.30f && rOver <= 0.45f;
-            sb.Append($"{(pass2 ? "PASS" : "LOOK")} NightLook: mean luma day base {luma[0]:0.000} overview {luma[1]:0.000}, night {luma[2]:0.000} / {luma[3]:0.000}; " +
-                      $"night/day {rBase:0.00} / {rOver:0.00} (want 0.30-0.45; exposure sweep {sweep}); level {(fx != null ? fx.NightLevel : -1f):0.00}, " +
-                      $"lamps set {(fx != null ? fx.LampsLit : -1)}, held by the system {(fx != null ? fx.LampParticles : -1)} (want equal) (structures {(fx != null ? fx.StructureLamps : -1)}, want > 0; soldiers showing mast lights {(fx != null ? fx.MastsLit : -1)}), " +
-                      $"celebrants shown {(fx != null ? fx.CelebrantsShown : -1)}; ambient probe L0 red day {probeDay:0.000} night {probeNight:0.000} (want lower at night: else URP did not take the Trilight change); Temp/night_*.png (judge units, team plates and the fog by eye)");
+            // What the night showed, read before it is cleared.
+            float levelWas = fx != null ? fx.NightLevel : -1f;
+            int litWas = fx != null ? fx.LampsLit : -1, heldWas = fx != null ? fx.LampParticles : -1, structWas = fx != null ? fx.StructureLamps : -1,
+                mastsWas = fx != null ? fx.MastsLit : -1, celebWas = fx != null ? fx.CelebrantsShown : -1;
+            // Day again: the scene's own ambient must be back (the night writes a probe of its own).
             w.SetNight(default); setNight = false;
+            for (int frame = 0; frame < 3; frame++) yield return null;
+            probeBack = RenderSettings.ambientProbe[0, 0];
+            bool back = Mathf.Abs(probeBack - probeDay) <= 0.002f * Mathf.Max(1f, Mathf.Abs(probeDay)) && probeNight < probeDay * 0.5f;
+            float rBase = luma[2] / Mathf.Max(1e-4f, luma[0]), rOver = luma[3] / Mathf.Max(1e-4f, luma[1]);
+            bool pass2 = rBase >= 0.30f && rBase <= 0.45f && rOver >= 0.30f && rOver <= 0.45f && back;
+            sb.Append($"{(pass2 ? "PASS" : "LOOK")} NightLook: mean luma day base {luma[0]:0.000} overview {luma[1]:0.000}, night {luma[2]:0.000} / {luma[3]:0.000}; " +
+                      $"night/day {rBase:0.00} / {rOver:0.00} (want 0.30-0.45; exposure sweep {sweep}); level {levelWas:0.00}, " +
+                      $"lamps set {litWas}, held by the system {heldWas} (want equal) (structures {structWas}, want > 0; soldiers showing mast lights {mastsWas}), " +
+                      $"celebrants shown {celebWas}; ambient probe L0 red day {probeDay:0.0000} night {probeNight:0.0000} day again {probeBack:0.0000} (want night under half of day and day again equal to day: else the night's probe was not taken or not put back{(back ? "" : ": FAULT")}); Temp/night_*.png (judge units, team plates and the fog by eye)");
             NightTrials.report = sb.ToString();
             Destroy(gameObject);
         }

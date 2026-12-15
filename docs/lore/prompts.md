@@ -19,6 +19,15 @@ there, and each one is recorded in `THIRD-PARTY.md` with the tool and the date.
 | 12 | Touch-up: seal the core, light the beacon (gantry plate) | **yes** (a core is never shown) | `plate_gantry.jpg` | `plate_gantry_v2.png` |
 | 13 | Plate: the Taking of the Light | new, wanted | `keyart_star.jpg` and `plate_two_hands.jpg` | `plate_taking.png` |
 | 14 | Plate: the iron | new, wanted | `keyart_star.jpg` and `ref_iron_trooper.png` | `plate_iron.png` |
+| 24 | Concept sheet: the iron | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/iron_sheet.jpg` |
+| 25 | Concept sheet: the iron's six trades | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/iron_trades_sheet.jpg` |
+| 26 | Concept sheet: the Mauler | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/mauler_sheet.jpg` |
+| 27 | Concept sheet: the Lancer | made 2026-12-15 (not saved: send again) | nothing | `Art/Source/llm/ConceptArt/lancer_sheet.jpg` |
+| 28 | Concept sheet: the Digger | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/digger_sheet.jpg` |
+| 29 | Concept sheet: the Kestrel | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/kestrel_sheet.jpg` |
+| 30 | Concept sheet: the Ironclad | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/ironclad_sheet.jpg` |
+| 31 | Concept sheet: the Foundry | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/foundry_sheet.jpg` |
+| 32 | Concept sheet: the Garrison | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/garrison_sheet.jpg` |
 
 The key art is the title screen's background. The four plates are for the Field Manual's Chronicle
 page. The intro clip plays once before the title and can be skipped.
@@ -733,6 +742,240 @@ irregular dark cells of different sizes, the lines breaking into strings of smal
 a few denser white patches; about two thirds of the square stays black. Soft edges, no waves, no
 horizon, no perspective, no objects, no text. The left edge matches the right and the top matches
 the bottom.
+```
+
+## 24-32. Concept sheets for the models (made 2026-12-15, Google Gemini)
+
+Model reference sheets in the manner of the author's `Art/Source/llm/ConceptArt/iron-poc.jpeg`, for
+refining the Blender models on (the realism pass). Nothing is attached. Results are kept under
+`Art/Source/llm/ConceptArt/` (git-ignored) and none goes into the game as a picture. The Lancer's
+sheet (27) was made but could not be saved from the app: send it again.
+
+### 24. THE IRON // IMPERIAL HOST INFANTRY PLATE (BLUE WING) (save as `iron_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE IRON // IMPERIAL HOST INFANTRY PLATE (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: one suit of heavy plate armour for a foot soldier, bulky and wide-shouldered, standing in a neutral pose. The suit has no helmet and no head: the top of the cuirass rises between the shoulders into a low armoured cowl, and the wearer looks out through one narrow horizontal eye-slit, lit pale cyan, set high in the breastplate. Very large shoulder guards. A breastplate made as one piece, hinged along its bottom edge, with two latches at its top corners. A fauld and hanging thigh plates at the hips, knee guards, greaves, heavy square boots, forearm guards, armoured fists. On the back a square pack with two short slim masts side by side, and two cables as thick as a finger running from the back plate to the foot of the masts. In the hero view the soldier holds a short carbine.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the two shoulder guards painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC REAR" and "3/4 HERO VIEW". A height bar at the left marked 2 m.
+
+Bottom row, six framed callouts labelled exactly: "1. EYE-SLIT IN THE BREASTPLATE (NO HELM)", "2. BREASTPLATE HINGE AND TWO LATCHES", "3. FIELD NET MASTS AND LEADS", "4. NAMES SCRATCHED INSIDE", "5. CARBINE AND SIDEARM", "6. MENDED AND MISMATCHED PLATE".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 25. THE IRON // SIX TRADES OF THE HOST (BLUE WING) (save as `iron_trades_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround. Title, top left, bold capitals: "THE IRON // SIX TRADES OF THE HOST (BLUE
+WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY FACETED FORMS, BEVELLED EDGES".
+Subject: six soldiers standing in a row, all in the same heavy headless plate armour: no helmet and
+no head, a low armoured cowl at the top of the cuirass with one narrow eye-slit lit pale cyan high
+in the breastplate, very large shoulder guards, two short slim masts on the back. They differ only
+in what they carry. First, a short carbine. Second, a dark cloth cowl draped over the shoulders and
+a rifle half again as long as the soldier is tall. Third, a short mortar tube carried across the
+shoulder and its round base plate slung on the back. Fourth, a flame projector with a hose to two
+fuel bottles on the back. Fifth, a long rocket tube on the right shoulder. Sixth, a heavy belt-fed
+machine gun held at the hip with an ammunition box. Finish: old weathered grey steel plate,
+scratched and chipped, with a few mismatched replacement plates and weld seams; the shoulder guards
+painted blue, the same grey showing where the paint has chipped; dull dark gunmetal for barrels and
+running gear, black rubber, small pale cyan lamps. The subject itself carries no letters, numerals
+or insignia. Top row, four views of the same subject at the same scale: "TROOPER", "MARKSMAN",
+"THUMPER" in the upper row and "SCORCHER", "ROCKETEER", "GUNNER" in the lower row, each soldier
+shown once from the front three-quarter (six figures in all, no further views). A height bar at the
+left marked 2 m. Bottom row, six framed callouts labelled exactly: "1. CARBINE", "2. LONG RIFLE",
+"3. MORTAR AND BASE PLATE", "4. FLAME PROJECTOR", "5. ROCKET TUBE", "6. BELT-FED GUN". Spell every
+label exactly as given. No other text, no logos, no watermark.
+```
+
+### 26. THE MAULER // HOST HEAVY TANK (BLUE WING) (save as `mauler_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE MAULER // HOST HEAVY TANK (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a low, wide heavy tank about 7 m long. Tracks with five large rubber-tyred road wheels a side, dished steel hubs, under a flat track guard. A hull with a sloped glacis, two headlamps, tow shackles, a wooden stowage chest on one front fender, and a flat engine deck at the rear with a louvred grille and two exhaust stubs. A broad turret set toward the rear, rounded like a single casting, with thick cheek plates, a heavy gun mantlet, a commander's cupola and a periscope; a long large-bore gun with a muzzle brake; and a stowage bustle at the turret's rear.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the top plate of the turret bustle and a narrow band along each track guard painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. CAST TURRET AND MANTLET", "2. MUZZLE BRAKE", "3. ROAD WHEEL AND TRACK LINK", "4. ENGINE DECK GRILLE", "5. WING-COLOUR BUSTLE PLATE", "6. FIELD REPAIR PLATE".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 27. THE LANCER // HOST TANK DESTROYER (BLUE WING) (save as `lancer_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE LANCER // HOST TANK DESTROYER (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a low, narrow tank destroyer about 6.5 m long, lighter than a heavy tank. Tracks with six small rubber-tyred road wheels a side behind a thin side skirt. A long flat hull with a shallow glacis, two headlamps and a rear engine grille. A small, flat, wedge-shaped turret set at mid-hull with a gunner's sight box, carrying a very long slim high-velocity gun with a fume extractor half way along and a slotted muzzle; the gun overhangs the bow by a third of the hull's length. Spare track links hung on the turret side.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the turret's rear plate and a strip along each side skirt painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. LONG GUN AND FUME EXTRACTOR", "2. WEDGE TURRET", "3. SIDE SKIRT", "4. REAR ENGINE GRILLE", "5. GUNNER'S SIGHT", "6. SPARE TRACK LINKS".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 28. THE DIGGER // FOUNDRY GUILD MINING ENGINE (save as `digger_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE DIGGER // FOUNDRY GUILD MINING ENGINE". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a squat tracked mining engine about 4 m long, a civilian working machine and no weapon. Narrow tracks with four rubber-tyred road wheels a side under a wide flat deck. A jointed arm reaching out in front that ends in a toothed steel cutter wheel. A big ore drum slung across the rear, banded with ribs, with small windows through which the ore inside glows teal. An open hopper on top heaped with raw teal crystal. A small driver's cab set off to one side with one lamp and a whip aerial. A rack of hand tools on the deck.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the driver's cab painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. CUTTER WHEEL AND ARM", "2. ORE DRUM WITH WINDOWS", "3. HOPPER OF RAW QUENCHSTONE", "4. OFFSET CAB", "5. NARROW TRACK UNIT", "6. GUILD TOOL RACK".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 29. THE KESTREL // HOST GUNSHIP (BLUE WING) (save as `kestrel_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE KESTREL // HOST GUNSHIP (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a compact twin-rotor gunship about 8 m long. A slab-sided armoured fuselage with a glazed nose and a chin lamp. A short stub wing on each side carrying a ducted rotor in a ring shroud at its tip and a rocket pod beneath it. A slim tail boom ending in one tall fin. Skid undercarriage.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the tail fin and the two rotor shrouds painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. DUCTED ROTOR AND SHROUD", "2. ROCKET POD", "3. GLAZED NOSE", "4. TAIL BOOM AND FIN", "5. SKID", "6. ARMOURED ENGINE HOUSING".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 30. THE IRONCLAD // HOUSE-WARS WALKER (BLUE WING) (save as `ironclad_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE IRONCLAD // HOUSE-WARS WALKER (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a two-legged armoured walker about 6 m tall, of a very old pattern: a round-shouldered boiler-like cab on tall stilt legs, in the rough shape of a knight but plainly a machine. Each leg has a thigh, a shin and a broad flat foot pad, joined by large drum-shaped pin joints. The cab has a rider's hatch at the back with a saddle inside, a rear equipment box, a heavy cannon in an armoured housing on each shoulder, and a box missile pod beside each cannon. Thick riveted plate, much older than the rest of the army's machines.
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the cab's front plate painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC REAR" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. SHOULDER CANNON", "2. MISSILE POD", "3. KNEE PIN JOINT", "4. RIDER'S HATCH AND SADDLE", "5. FOOT PAD", "6. OLD RIVETED PLATE".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 31. THE FOUNDRY // HOST PRINTWORKS AND COMMAND HALL (BLUE WING) (save as `foundry_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE FOUNDRY // HOST PRINTWORKS AND COMMAND HALL (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a fortified industrial hall about 14 m across, standing on an eight-sided ground slab. Thick walls with a buttress at each corner. A central furnace tower with a rounded top and a furnace mouth glowing teal. An ore intake on one side: a ramp up to a hopper. A flat roof deck with two short chimneys, a rail and a signal mast with two slim aerials. One heavy double door. Roof panels and a hanging standard in the wing's colour (a plain blue cloth with no device).
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the roof panels and the standard painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. FURNACE TOWER", "2. ORE INTAKE AND HOPPER", "3. CORNER BUTTRESS", "4. ROOF DECK AND CHIMNEYS", "5. SIGNAL MAST", "6. DOUBLE DOOR".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
+```
+
+### 32. THE GARRISON // HOST MUSTER HALL (BLUE WING) (save as `garrison_sheet.jpg`)
+
+```text
+Generate an image, widescreen 16:9. Draw a production reference sheet for a 3D modeller: pale
+blue-grey graph paper, clean dark outlines, flat cel shading with soft ambient shadow, every form
+built from simple faceted volumes (boxes, wedges, short cylinders) with bevelled edges, like a game
+studio's model turnaround.
+
+Title, top left, bold capitals: "THE GARRISON // HOST MUSTER HALL (BLUE WING)". Under it, small capitals: "MODEL REFERENCE // LOW-POLY
+FACETED FORMS, BEVELLED EDGES".
+
+Subject: a low fortified barracks about 12 m long. A long hall with thick sloped walls and a shallow ridged roof, a square watch tower at one end with a lamp, a wide muster door under a lintel, firing slits along the walls, an arms rack and a row of iron frames for empty suits of plate under a lean-to at the side, sandbag revetments at the door. Roof ridge plates and a hanging standard in the wing's colour (a plain blue cloth with no device).
+
+Finish: old weathered grey steel plate, scratched and chipped, with a few mismatched replacement
+plates and weld seams; the roof ridge plates and the standard painted blue, the same grey showing where the paint has chipped;
+dull dark gunmetal for barrels and running gear, black rubber, small pale cyan lamps. The subject
+itself carries no letters, numerals or insignia.
+
+Top row, four views of the same subject at the same scale: "ORTHOGRAPHIC FRONT", "ORTHOGRAPHIC SIDE", "ORTHOGRAPHIC TOP" and "3/4 HERO VIEW" seen from above, as a strategy game's camera sees it. At the left a scale bar beside the outline of a standing soldier 2 m tall.
+
+Bottom row, six framed callouts labelled exactly: "1. WATCH TOWER AND LAMP", "2. MUSTER DOOR", "3. FIRING SLIT", "4. MENDER'S LEAN-TO WITH EMPTY IRON", "5. ROOF RIDGE PLATE", "6. SANDBAG REVETMENT".
+
+Spell every label exactly as given. No other text, no logos, no watermark.
 ```
 
 ## What to check before keeping a result

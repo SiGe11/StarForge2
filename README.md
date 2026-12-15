@@ -145,7 +145,9 @@ out of it.
   Set 01*, *Rock Moss Set 02* and *Boulder 01*; and the plant scans *Island Tree
   01*, *Fir Tree 01*, *Jacaranda Tree* and *Fern 02* by Rob Tuytel and Rico
   Cilliers, *Tree Small 02* by Rico Cilliers, and *Searsia Burchellii* and
-  *Searsia Lucida* by James Ray Cock and Jenelle van Heerden.
+  *Searsia Lucida* by James Ray Cock and Jenelle van Heerden; and the day sky,
+  *Kloofendal 48d Partly Cloudy (Pure Sky)* by Greg Zaal with sky edits by
+  Jarod Guest, which the steel and the lake reflect.
   `Tools/fetch_assets.py` records each one's authors and real-world size in
   `Art/Source/polyhaven/manifest.json`.
 - **Kenney** (kenney.nl): *Sci-Fi Sounds*, *Impact Sounds* and *Interface Sounds* (the

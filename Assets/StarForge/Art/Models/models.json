@@ -36,7 +36,7 @@
   "TROOPER": {
     "radius": 1.06,
     "height": 2.003,
-    "triangles": 4032,
+    "triangles": 4300,
     "materials": [
       "palette"
     ],
@@ -91,7 +91,7 @@
   "FOUNDRY": {
     "radius": 4.538,
     "height": 5.05,
-    "triangles": 4428,
+    "triangles": 4476,
     "materials": [
       "palette"
     ],
@@ -511,7 +511,7 @@
   "THUMPER": {
     "radius": 1.07,
     "height": 2.003,
-    "triangles": 4216,
+    "triangles": 4484,
     "materials": [
       "palette"
     ],
@@ -538,7 +538,7 @@
   "SCORCHER": {
     "radius": 1.007,
     "height": 2.003,
-    "triangles": 4364,
+    "triangles": 4632,
     "materials": [
       "palette"
     ],
@@ -565,7 +565,7 @@
   "MARKSMAN": {
     "radius": 1.773,
     "height": 2.003,
-    "triangles": 3996,
+    "triangles": 4264,
     "materials": [
       "palette"
     ],
@@ -762,7 +762,7 @@
   "ROCKETEER": {
     "radius": 1.283,
     "height": 2.003,
-    "triangles": 4304,
+    "triangles": 4572,
     "materials": [
       "palette"
     ],
@@ -899,7 +899,7 @@
   "GUNNER": {
     "radius": 1.408,
     "height": 2.003,
-    "triangles": 4136,
+    "triangles": 4404,
     "materials": [
       "palette"
     ],

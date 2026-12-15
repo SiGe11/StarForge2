@@ -1,7 +1,8 @@
 // FXDirector.Night.cs -- how a night map looks (World/GameWorld.Night has which maps and when).
 // Presentation only: nothing here writes to the world or a Unit. Values it moves are saved when the
 // night begins and put back when the match or the director stops (ClearNight): the sun as a moon,
-// the ambient, a clone of the sky, the reflection, the Atmosphere's colours (the weather's own write
+// the ambient (the scene's own probe by day, baked from the day sky; a three-colour probe at full
+// night, blended between), a clone of the sky, the reflection, the Atmosphere's colours (the weather's own write
 // takes the night's gains: FXDirector.Weather), a runtime Volume blended by the night's level, the
 // fog of war's remembered ground (_SF_Night), the lamps at each structure and their lights, the
 // works' bright glows in the Quenching (_SF_LampsOut, SF_Unit), and the field celebrants. No new
@@ -31,7 +32,8 @@ namespace StarForge.View
         /// puts it back to 0 (so does the trial).</summary>
         public static float NightExposureNudge;
         static readonly Color NightFog = new Color(0.08f, 0.10f, 0.16f), MoonScatter = new Color(0.55f, 0.65f, 0.95f);
-        const float NightReflection = 0.25f, NightSkyExposure = 0.10f;
+        // The sky clone dims to this share of its own exposure (0.10 of the procedural sky's 1.15).
+        const float NightReflection = 0.25f, NightSkyDim = 0.087f;
         static readonly Color NightSkyTint = new Color(0.10f, 0.14f, 0.26f);
         /// <summary>Lamp lights: the nearest this many lit lamps to the camera's focus.</summary>
         const int LampLightCount = 6;
@@ -43,10 +45,13 @@ namespace StarForge.View
         bool nightReady;
         NightPlan nightPlan;
         Light nightSun;
-        Color sunColorBase, ambSkyBase, ambEqBase, ambGroundBase, scatterColorBase;
+        Color sunColorBase, scatterColorBase;
+        SphericalHarmonicsL2 ambDayProbe;
+        AmbientMode ambModeBase;
         float reflectionBase;
         Material skyBase, skyNight;
         float skyExposureBase;
+        bool skyTinted;
         Color skyTintBase;
         GameObject nightVolumeGo;
         Volume nightVolume;
@@ -92,15 +97,13 @@ namespace StarForge.View
             float k = nightK;
 
             if (nightSun != null) nightSun.color = Color.Lerp(sunColorBase, MoonColor, k);
-            float amb = Mathf.Lerp(1f, NightAmbientGain, k);
-            RenderSettings.ambientSkyColor = Color.Lerp(ambSkyBase, NightSky, k) * amb;
-            RenderSettings.ambientEquatorColor = Color.Lerp(ambEqBase, NightEquator, k) * amb;
-            RenderSettings.ambientGroundColor = Color.Lerp(ambGroundBase, NightGround, k) * amb;
+            RenderSettings.ambientProbe = AmbientAt(ambDayProbe, k);
             RenderSettings.reflectionIntensity = Mathf.Lerp(reflectionBase, NightReflection, k);
             if (skyNight != null)
             {
-                skyNight.SetFloat("_Exposure", Mathf.Lerp(skyExposureBase, NightSkyExposure, k));
-                skyNight.SetColor("_SkyTint", Color.Lerp(skyTintBase, NightSkyTint, k));
+                // Skybox/Panoramic reads _Exposure as an sRGB value: dim it in linear light.
+                skyNight.SetFloat("_Exposure", Mathf.LinearToGammaSpace(Mathf.GammaToLinearSpace(skyExposureBase) * Mathf.Lerp(1f, NightSkyDim, k)));
+                if (skyTinted) skyNight.SetColor("_SkyTint", Color.Lerp(skyTintBase, NightSkyTint, k));
             }
             var atmoNow = FindAtmosphere();
             if (atmoNow != null) atmoNow.sunScatter = Color.Lerp(scatterColorBase, MoonScatter, k);
@@ -121,6 +124,62 @@ namespace StarForge.View
             return nightAtmo;
         }
 
+        /// <summary>For checks: the night's three ambient colours at its gain, as RenderSettings took them (sRGB).</summary>
+        public static void NightAmbient(out Color sky, out Color equator, out Color ground)
+        {
+            sky = NightSky * NightAmbientGain; equator = NightEquator * NightAmbientGain; ground = NightGround * NightAmbientGain;
+        }
+
+        /// <summary>The night's ambient at full dark: what the engine's three-colour ambient gave with the
+        /// night's colours at its gain (the gain on the colours as written, sRGB, as it was on RenderSettings').</summary>
+        public static SphericalHarmonicsL2 NightProbe() => OldRamp(1f);
+
+        // The day's three ambient colours the dusk was tuned on (MapBuilder's until the sky's bake, 2026-12-15).
+        static readonly Color RampDaySky = new Color(0.72f, 0.82f, 1.0f), RampDayEquator = new Color(0.60f, 0.58f, 0.60f), RampDayGround = new Color(0.27f, 0.24f, 0.21f);
+
+        /// <summary>The three-colour ambient at night level k as it was before the sky's bake: the colours
+        /// blended as written (sRGB) with the gain easing in, then the engine's fit.</summary>
+        public static SphericalHarmonicsL2 OldRamp(float k)
+        {
+            float g = Mathf.Lerp(1f, NightAmbientGain, k);
+            return ThreeColourProbe((Color.Lerp(RampDaySky, NightSky, k) * g).linear, (Color.Lerp(RampDayEquator, NightEquator, k) * g).linear,
+                                    (Color.Lerp(RampDayGround, NightGround, k) * g).linear);
+        }
+
+        static float ProbeLuma(SphericalHarmonicsL2 p) => 0.2126f * p[0, 0] + 0.7152f * p[1, 0] + 0.0722f * p[2, 0];
+
+        /// <summary>The ambient at night level k: the old ramp (so dusk and dawn darken on the curve they were
+        /// tuned on, and full night is the old night exactly) plus what the day's bake has over the old day's
+        /// ambient, fading with the share of day left in the ramp. A straight blend of the day and night
+        /// probes was 2.3 times the old light at mid-dusk: the old colours were blended as sRGB.</summary>
+        public static SphericalHarmonicsL2 AmbientAt(SphericalHarmonicsL2 day, float k)
+        {
+            if (k <= 0f) return day;
+            SphericalHarmonicsL2 old0 = OldRamp(0f), oldK = OldRamp(k);
+            float l0 = ProbeLuma(old0), l1 = ProbeLuma(OldRamp(1f));
+            float left = Mathf.Clamp01((ProbeLuma(oldK) - l1) / Mathf.Max(1e-6f, l0 - l1));
+            return oldK + (day + old0 * -1f) * left;
+        }
+
+        // The engine's own fit of a three-colour ambient, read from it (Editor/SkyTrials.TrilightBasis prints
+        // these, SkyTrials.Check compares): a channel's coefficient is sky x TriSky + equator x TriEquator +
+        // ground x TriGround, the colours in linear light. A face looking up gets 0.543 of the sky colour and
+        // 0.458 of the equator's, not the sky colour itself.
+        static readonly float[] TriSky = { 0.166666657f, 0.272165477f, 0f, 0f, 0f, 0f, -0.02604167f, 0f, -0.07812499f };
+        static readonly float[] TriEquator = { 0.6666666f, 0f, 0f, 0f, 0f, 0f, 0.05208331f, 0f, 0.156249985f };
+        static readonly float[] TriGround = { 0.166666657f, -0.272165477f, 0f, 0f, 0f, 0f, -0.02604167f, 0f, -0.07812499f };
+
+        /// <summary>The probe AmbientMode.Trilight makes of three colours (linear light), without the mode:
+        /// the night writes it into a Custom ambient and blends it with the day's.</summary>
+        public static SphericalHarmonicsL2 ThreeColourProbe(Color sky, Color equator, Color ground)
+        {
+            var probe = new SphericalHarmonicsL2();
+            for (int ch = 0; ch < 3; ch++)
+                for (int c = 0; c < 9; c++)
+                    probe[ch, c] = sky[ch] * TriSky[c] + equator[ch] * TriEquator[c] + ground[ch] * TriGround[c];
+            return probe;
+        }
+
         void InitNight(NightPlan plan)
         {
             nightReady = true;
@@ -128,9 +187,11 @@ namespace StarForge.View
             var atmoNow = FindAtmosphere();
             nightSun = atmoNow != null && atmoNow.sun != null ? atmoNow.sun : RenderSettings.sun;
             if (nightSun != null) sunColorBase = nightSun.color;
-            ambSkyBase = RenderSettings.ambientSkyColor;
-            ambEqBase = RenderSettings.ambientEquatorColor;
-            ambGroundBase = RenderSettings.ambientGroundColor;
+            // The scene's ambient as the engine has it now, whatever its mode (the day sky's bake in the
+            // Battlefield); the night writes a probe of its own, which only the Custom mode is sure to take.
+            ambModeBase = RenderSettings.ambientMode;
+            ambDayProbe = RenderSettings.ambientProbe;
+            RenderSettings.ambientMode = AmbientMode.Custom;
             reflectionBase = RenderSettings.reflectionIntensity;
             if (atmoNow != null) scatterColorBase = atmoNow.sunScatter;
             // A clone of the sky: editing the scene's material in play would write the asset.
@@ -139,7 +200,8 @@ namespace StarForge.View
             {
                 skyNight = new Material(skyBase) { name = skyBase.name + " (night)" };
                 skyExposureBase = skyBase.GetFloat("_Exposure");
-                skyTintBase = skyBase.HasProperty("_SkyTint") ? skyBase.GetColor("_SkyTint") : Color.grey;
+                skyTinted = skyBase.HasProperty("_SkyTint");   // the procedural sky's; a photographed one only dims
+                skyTintBase = skyTinted ? skyBase.GetColor("_SkyTint") : Color.grey;
                 RenderSettings.skybox = skyNight;
             }
             // The grade on top of the scene's (its Volume's profile is an asset: this one is made here).
@@ -417,16 +479,16 @@ namespace StarForge.View
             if (!nightReady) return;
             nightReady = false;
             if (nightSun != null) nightSun.color = sunColorBase;
-            RenderSettings.ambientSkyColor = ambSkyBase;
-            RenderSettings.ambientEquatorColor = ambEqBase;
-            RenderSettings.ambientGroundColor = ambGroundBase;
-            RenderSettings.reflectionIntensity = reflectionBase;
+            // The day's sky back first: anything that re-derives a Skybox-mode ambient must find it, not the dimmed copy.
             if (skyNight != null)
             {
                 if (RenderSettings.skybox == skyNight) RenderSettings.skybox = skyBase;
                 Destroy(skyNight);
                 skyNight = null;
             }
+            RenderSettings.ambientProbe = ambDayProbe;
+            RenderSettings.ambientMode = ambModeBase;
+            RenderSettings.reflectionIntensity = reflectionBase;
             var atmoNow = FindAtmosphere();
             if (atmoNow != null) atmoNow.sunScatter = scatterColorBase;
             if (nightVolumeGo != null) Destroy(nightVolumeGo);

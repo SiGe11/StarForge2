@@ -66,6 +66,12 @@ FLORA = {
 }
 
 
+# Sky photographs (HDRI, CC0). The day sky is packed by blender/pack_sky.py into
+# Art/Textures/sky_day.exr: the scene's reflections and ambient light come from it.
+HDRIS = {
+    "kloofendal_48d_partly_cloudy_puresky": "day sky: reflections and ambient light",
+}
+
 # Kenney's CC0 sound packs (https://kenney.nl), unpacked into Art/Source/kenney/;
 # Tools/make_audio.py picks the effects it uses from them.
 KENNEY = {
@@ -430,7 +436,7 @@ def main():
     if "--jangafx" in sys.argv:
         fetch_jangafx(only)
         return
-    for aid, role in {**TEXTURES, **MODELS, **FLORA}.items():
+    for aid, role in {**TEXTURES, **MODELS, **FLORA, **HDRIS}.items():
         if only and aid not in only:
             continue
         info = get_json(f"{API}/info/{aid}")
@@ -438,7 +444,7 @@ def main():
         entry = {
             "name": info.get("name", aid),
             "role": role,
-            "type": "texture" if aid in TEXTURES else ("flora" if aid in FLORA else "model"),
+            "type": "texture" if aid in TEXTURES else ("flora" if aid in FLORA else ("hdri" if aid in HDRIS else "model")),
             "authors": sorted(info.get("authors", {}).keys()),
             "license": "CC0 1.0",
             "source": f"https://polyhaven.com/a/{aid}",
@@ -455,6 +461,13 @@ def main():
                 fetch(f["url"], os.path.join(OUT, aid, name), f["md5"], f["size"])
                 entry["files"][m] = name
                 total += f["size"]
+        elif aid in HDRIS:
+            f = files["hdri"]["2k"]["hdr"]      # 2k: packed down to 1024 x 512
+            name = os.path.basename(f["url"])
+            fetch(f["url"], os.path.join(OUT, aid, name), f["md5"], f["size"])
+            entry["files"]["hdri"] = name
+            entry["md5"] = f["md5"]
+            total += f["size"]
         else:
             fmt = "blend" if aid in FLORA else "gltf"
             g = files[fmt]["1k"][fmt]

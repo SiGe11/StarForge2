@@ -692,8 +692,17 @@ namespace StarForge.EditorTools
 
             var rt = new RenderTexture(Res, Res, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
+            // The stage's own ambient (the three colours every icon was lit by until the sky's bake), not the
+            // open scene's: lit by that, every icon changed with the sky and with whether Build step 3 had run.
+            var keepMode = RenderSettings.ambientMode;
+            var keepProbe = RenderSettings.ambientProbe;
+            Color keepSky = RenderSettings.ambientSkyColor, keepEq = RenderSettings.ambientEquatorColor, keepGround = RenderSettings.ambientGroundColor;
             try
             {
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = new Color(0.72f, 0.82f, 1.0f);
+                RenderSettings.ambientEquatorColor = new Color(0.60f, 0.58f, 0.60f);
+                RenderSettings.ambientGroundColor = new Color(0.27f, 0.24f, 0.21f);
                 foreach (var d in defs)
                 {
                     if (d.type == UnitType.Boulder) continue;
@@ -761,6 +770,11 @@ namespace StarForge.EditorTools
             }
             finally
             {
+                // As a night ends (FXDirector.ClearNight): the colours, then the scene's probe, then its mode.
+                RenderSettings.ambientSkyColor = keepSky; RenderSettings.ambientEquatorColor = keepEq; RenderSettings.ambientGroundColor = keepGround;
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Custom;
+                RenderSettings.ambientProbe = keepProbe;
+                RenderSettings.ambientMode = keepMode;
                 cam.targetTexture = null;
                 Object.DestroyImmediate(rt);
                 Object.DestroyImmediate(stage);

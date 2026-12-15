@@ -30,7 +30,8 @@ downloaded.
 ## Poly Haven — CC0 1.0 (<https://polyhaven.com/license>)
 
 Scanned ground and rock, packed by `Tools/blender/pack_textures.py` and
-`Tools/blender/build_rocks.py`. `Art/Source/polyhaven/manifest.json` records each
+`Tools/blender/build_rocks.py`, and one photographed sky, packed by
+`Tools/blender/pack_sky.py`. `Art/Source/polyhaven/manifest.json` records each
 asset's authors, licence and real-world size; `Art/Models/rocks.json` records
 which scan each rock came from.
 
@@ -44,6 +45,7 @@ which scan each rock came from.
 | [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | Kless Gyzen | `Art/Models/SF_SCAN_BOULDER_A–D.fbx` + `Art/Textures/Rocks/rock_moss_set_02_*.jpg` |
 | [Boulder 01](https://polyhaven.com/a/boulder_01) | Rico Cilliers | `Art/Models/SF_SCAN_CRAG_B.fbx` + `Art/Textures/Rocks/boulder_01_*.jpg` |
 | [Rocky Trail](https://polyhaven.com/a/rocky_trail), [Cliff Side](https://polyhaven.com/a/cliff_side) | Amal Kumar; Dario Barresi, James Ray Cock, Jenelle van Heerden | fetched as spares, nothing committed |
+| [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal; sky edits by Jarod Guest | `Art/Textures/sky_day.exr`, the day sky that steel and water reflect and that lights the shade. Changed by `Tools/blender/pack_sky.py`: the 2k picture turned so its sun stands where the game's does, the sun itself clamped out (the game's own sun is the light), its colours kept, scaled, the half below the horizon painted the ground's colour, reduced to 1024 x 512. `Scenes/Battlefield/ReflectionProbe-0.exr` is Unity's bake of it |
 
 ## Poly Haven plants — CC0 1.0 (<https://polyhaven.com/license>)
 
@@ -236,7 +238,9 @@ Not third party, and not on the list above:
   the embroidered band at the bottom): made for this project by the author with
   an image model on 2026-10-28. AI-generated, not a photograph.
 - **Baked lighting** — `Scenes/Battlefield/ReflectionProbe-0.exr`: Unity's bake
-  of the Battlefield scene's reflection probe, from the scene itself.
+  of the Battlefield scene's reflection picture, from the scene's sky alone,
+  which is Poly Haven's *Kloofendal 48d Partly Cloudy (Pure Sky)* as packed
+  (see the Poly Haven table above; CC0).
 - **Images made with an image model** — `Art/Textures/turf_lush.jpg`,
   `turf_dry.jpg` and `ground_burnt.jpg` (the meadow turf's and the burnt
   ground's detail): three top-down ground pictures the author made with Google
