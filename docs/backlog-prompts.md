@@ -69,6 +69,7 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 | 63 | Audio mixer, ducking, panning, zoom | Opus 5.5 · high | yes | burst capture |
 | 64 | Missing cues and creature foley | Opus 5.5 · high | yes | none |
 | 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
+| 66 | CI compile check | Sonnet 5.5 · high | no | none |
 
 ---
 
@@ -719,6 +720,19 @@ Checks: python3 Tools/queue.py selftest (240 checks before; all pass after, abou
 Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 49 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 49: <shas>; check: selftest <n>/<n>; open: <items or none>" (or "BLOCKED 49: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 66. CI: a compile check on every push
+Sonnet 5.5 · high. No Editor.
+```text
+Backlog item 66 in /Users/sige/starforge: a compile check in CI on every push. Read CLAUDE.md (the licence section and "Agents, skills and git"), docs/backlog.md (item 66 whole, its index row, "How to use"), docs/project-audit-gemini-1.md (finding 2.5), .github/workflows/licences.yml, Tools/offline_compile.py and the Tools area notes.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 66 CI compile check: Sonnet high, .github/workflows only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+First step: set 66's index status to in progress (<this session's title>, <date>).
+Feasibility first: read Unity's own pages on licences for CI (a Personal licence's terms) and GameCI's docs, and whether Unity's reference assemblies may be committed to a public repo; write what you found, with sources, into item 66. Put the choice to the author on an AskUserQuestion card (GameCI with his licence secret, another way, or drop). Build only on his answer; he adds any secret himself, and nothing secret goes into the repo.
+Checks: on a branch the author agrees to push, a deliberate compile error fails the job and the clean tree passes; never push main unasked.
+Work by the project's rules (Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 66 to done (<work sha>, <date>) or dropped (<reason>); no push without his word.
+End by sending the orchestrator/PM "DONE 66: <shas>; check: <result>; open: <items or none>" (or "BLOCKED 66: <why>"); if none is running, give the author that line in your closing message.
 ```
 
 ## Audits and research

@@ -104,6 +104,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
 | 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
+| 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
 
 ---
 
@@ -751,6 +752,19 @@ checked by a trial (hp lost per ring from the wall, a neighbouring structure unt
 drawn chunks land to the world's points) and Quicks per arm.
 Model: Opus 5.5 high (World rule; reviewer xhigh).
 
+### 66. CI: a compile check on every push
+From the [project audit of 2026-12-15](project-audit-gemini-1.md) (finding 2.5, checked: true). The only
+CI workflow is `.github/workflows/licences.yml`; nothing compiles the scripts on push, so a broken
+commit is found only when the next session opens the Editor (today `offline_compile.py --tree HEAD`
+before a push guards this by hand, and only on this Mac). **Feasibility first**, written into this item
+before building: a Unity compile in GitHub Actions needs a Unity licence in the repo's secrets
+(GameCI; the terms of a Personal licence for CI must be read on Unity's own pages) and minutes on a
+runner; a Roslyn-only compile would need Unity's reference assemblies, which may not be committed
+to a public repo. If neither is clean, say so and drop the item with the reason. Nothing secret in the
+repo; the author adds any secret himself. Check: a pushed commit with a deliberate compile error fails
+the job, a clean one passes (on a branch, not main, and only on the author's word to push).
+Model: Sonnet 5.5 high.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -759,6 +773,7 @@ A full read-only audit with Opus 5.5: code, AI invariants, rules against the REA
 notes against the code, licences, dead code. Findings become backlog items or fixes. (An
 audit ran 2026-12-08 in "Game audit and improvement proposals": start from its findings.)
 Model: Opus 5.5 high, only what changed since the 2026-12-08 audit (audit 2026-12-09: redo after 41).
+Also read [project-audit-gemini-1.md](project-audit-gemini-1.md) (2026-12-15, checked): its verdict table lists what holds; the layer leaks it found (World using View and Game, `GameBootstrap` reading `UI.MenuController`) were left for this audit.
 
 ### 43. Study ~50 RTS reviews, audit the game against them
 From notes: "look at about 50 RTS reviews and audit".
@@ -897,3 +912,4 @@ parallel" rule above holds for them too; 51 comes before 32 or with it.
 verify before acting). One at a time on `View/AudioDirector.cs` (60, 61, 63, 64, 65; 62 is assets
 and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks through 36; 64 and
 65 overlap 56; 63 comes before 55's voices reach the game.
+66 added 2026-12-15 from the checked [project audit](project-audit-gemini-1.md); its other true findings were already covered (32, 40, 45, 49) or decided.
