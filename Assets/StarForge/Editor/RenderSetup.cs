@@ -27,6 +27,33 @@ namespace StarForge.EditorTools
         public const string PipelinePath = SettingsDir + "/SF_URP_Neo.asset";
         public const string RendererPath = SettingsDir + "/SF_Renderer_Neo.asset";
 
+        static void SetAmbientOcclusion()
+        {
+            var profile = GraphicsSettings.GetRenderPipelineSettings<URPDefaultVolumeProfileSettings>()?.volumeProfile;
+            if (profile == null) { Debug.LogError("[StarForge] no default volume profile: ambient occlusion keeps URP's defaults"); return; }
+            if (!profile.TryGet(out ScreenSpaceAmbientOcclusionVolumeOverride ao))
+            {
+                ao = profile.Add<ScreenSpaceAmbientOcclusionVolumeOverride>(true);
+                if (EditorUtility.IsPersistent(profile)) AssetDatabase.AddObjectToAsset(ao, profile);
+            }
+            ao.SetAllOverridesTo(true);
+            ao.mode = ScreenSpaceAmbientOcclusionMode.SSAO;                     // GTAO needs a depth-normals pass over everything
+            ao.quality = ScreenSpaceAmbientOcclusionQuality.Custom;             // else the next five come from a preset
+            ao.sampleCount = ScreenSpaceAmbientOcclusionSampleCount.Medium;     // 8
+            ao.downsample = true;
+            ao.blurQuality = ScreenSpaceAmbientOcclusionBlurQuality.Medium;     // gaussian
+            ao.depthSource = ScreenSpaceAmbientOcclusionDepthSource.Depth;
+            ao.normalQuality = ScreenSpaceAmbientOcclusionNormalQuality.Medium;
+            ao.method = ScreenSpaceAmbientOcclusionNoiseMethod.InterleavedGradient;
+            ao.afterOpaque = true;
+            ao.intensity = 1.6f;
+            ao.directLightingStrength = 0.35f;
+            ao.radius = 0.9f;
+            ao.falloffDistance = 260f;
+            EditorUtility.SetDirty(ao);
+            EditorUtility.SetDirty(profile);
+        }
+
         [MenuItem("StarForge/Build/0 Render Pipeline (MacBook Neo)", priority = 0)]
         public static void Build()
         {
@@ -53,13 +80,15 @@ namespace StarForge.EditorTools
             rp.hdrColorBufferPrecision = HDRColorBufferPrecision._32Bits;
             rp.msaaSampleCount = 2;
             rp.renderScale = 1f;
-            // 6000.3 adds a named-upscaler field, but it is compiled out unless
-            // ENABLE_UPSCALER_FRAMEWORK is defined (it is not here), and then
-            // upscalerName reads back empty while the enum below is what the
-            // pipeline actually uses. Checked before trusting either.
-#pragma warning disable 618
-            rp.upscalingFilter = UpscalingFilterSelection.FSR;
-#pragma warning restore 618
+            // URP 17.7 reads only the priority list, once, when the pipeline is made (the old
+            // upscalingFilter is serialized and ignored); the list has no public setter.
+            var upSo = new SerializedObject(rp);
+            upSo.FindProperty("m_ScalingMode").intValue = 1;   // Upscaling
+            var ups = upSo.FindProperty("m_UpscalerPriority");
+            ups.arraySize = 1;
+            ups.GetArrayElementAtIndex(0).FindPropertyRelative("upscalerId").stringValue = StarForge.View.QualityController.FsrId;
+            ups.GetArrayElementAtIndex(0).FindPropertyRelative("upscalerName").stringValue = "FidelityFX Super Resolution 1.0";
+            upSo.ApplyModifiedPropertiesWithoutUndo();
             rp.supportsCameraDepthTexture = true;
             // The water refracts and absorbs the lake bed from the opaque colour copy.
             rp.supportsCameraOpaqueTexture = true;
@@ -105,20 +134,9 @@ namespace StarForge.EditorTools
             // leftover noise boiled on the grass, where every blade edge is a
             // depth step. Interleaved-gradient noise is fixed per pixel.
             var ssao = EnsureFeature<ScreenSpaceAmbientOcclusion>(rd, "SSAO");
-            var ssaoSo = new SerializedObject(ssao);
-            var st = ssaoSo.FindProperty("m_Settings");
-            st.FindPropertyRelative("AOMethod").enumValueIndex = 1;           // interleaved gradient
-            st.FindPropertyRelative("Downsample").boolValue = true;
-            st.FindPropertyRelative("AfterOpaque").boolValue = true;
-            st.FindPropertyRelative("Source").enumValueIndex = 0;             // depth
-            st.FindPropertyRelative("NormalSamples").enumValueIndex = 1;      // medium
-            st.FindPropertyRelative("Intensity").floatValue = 1.6f;
-            st.FindPropertyRelative("DirectLightingStrength").floatValue = 0.35f;
-            st.FindPropertyRelative("Radius").floatValue = 0.9f;
-            st.FindPropertyRelative("Samples").enumValueIndex = 1;            // 8 samples
-            st.FindPropertyRelative("BlurQuality").enumValueIndex = 1;        // gaussian
-            st.FindPropertyRelative("Falloff").floatValue = 260f;
-            ssaoSo.ApplyModifiedPropertiesWithoutUndo();
+            // URP 17.7: the feature only switches the effect on and off; its values are read from the volume
+            // stack alone (the feature's own m_Settings are inert), so they go into the default profile.
+            SetAmbientOcclusion();
             EditorUtility.SetDirty(ssao);
             EditorUtility.SetDirty(rd);
 

@@ -60,7 +60,7 @@ namespace StarForge.EditorTools
             camGo.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = false;
             // Only these two, and dim: clipped to white, a surface's colour cannot be compared.
             var sceneLights = new List<Light>();
-            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            foreach (var l in Object.FindObjectsByType<Light>())
                 if (l.enabled) { l.enabled = false; sceneLights.Add(l); }
             Light(stage, "Key", 1.0f, new Color(1f, 0.92f, 0.82f), Quaternion.Euler(40f, -35f, 0f));
             Light(stage, "Fill", 0.35f, new Color(0.55f, 0.7f, 1f), Quaternion.Euler(20f, 150f, 0f));

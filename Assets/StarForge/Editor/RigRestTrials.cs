@@ -452,7 +452,7 @@ namespace StarForge.EditorTools
             cam.allowMSAA = true;
             cam.backgroundColor = new Color(0.16f, 0.17f, 0.19f, 1f);
             var lights = new List<Light>();
-            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            foreach (var l in Object.FindObjectsByType<Light>())
                 if (l.enabled) { l.enabled = false; lights.Add(l); }
             AddLight(stage, 1.0f, new Color(1f, 0.92f, 0.82f), Quaternion.Euler(40f, -35f, 0f));
             AddLight(stage, 0.35f, new Color(0.55f, 0.7f, 1f), Quaternion.Euler(20f, 150f, 0f));
@@ -507,7 +507,7 @@ namespace StarForge.EditorTools
             cam.allowMSAA = true;
             cam.backgroundColor = new Color(0.16f, 0.17f, 0.19f, 1f);
             var lights = new List<Light>();
-            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            foreach (var l in Object.FindObjectsByType<Light>())
                 if (l.enabled) { l.enabled = false; lights.Add(l); }
             AddLight(stage, 1.0f, new Color(1f, 0.92f, 0.82f), Quaternion.Euler(40f, -35f, 0f));
             AddLight(stage, 0.35f, new Color(0.55f, 0.7f, 1f), Quaternion.Euler(20f, 150f, 0f));

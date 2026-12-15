@@ -152,10 +152,11 @@ namespace StarForge.EditorTools
                 if (urp != null)
                     foreach (var d in urp.rendererDataList)
                         if (d is UniversalRendererData rd) foreach (var f in rd.rendererFeatures) if (f is ScreenSpaceAmbientOcclusion s) highAo = s;
-#pragma warning disable 618
-                bool highFsr = urp != null && urp.upscalingFilter == UpscalingFilterSelection.FSR;
-#pragma warning restore 618
-                bool highOk = urp != null && Mathf.Approximately(urp.shadowDistance, 150f) && urp.msaaSampleCount == 2 &&
+                bool highFsr = ActiveUpscaler().StartsWith("FidelityFX");
+                // The feature only switches AO on; its numbers come from the volume stack (URP 17.7).
+                var highVol = VolumeManager.instance.stack?.GetComponent<ScreenSpaceAmbientOcclusionVolumeOverride>();
+                bool aoOk = highVol != null && Mathf.Approximately(highVol.intensity, 1.6f) && Mathf.Approximately(highVol.radius, 0.9f);
+                bool highOk = aoOk && urp != null && Mathf.Approximately(urp.shadowDistance, 150f) && urp.msaaSampleCount == 2 &&
                               urp.mainLightShadowmapResolution == 2048 && highFsr && highAo != null && highAo.isActive &&
                               QualitySettings.globalTextureMipmapLimit == 0 && QualitySettings.anisotropicFiltering != AnisotropicFiltering.Disable &&
                               ad != null && Mathf.Approximately(ad.minScale, 0.55f) && Mathf.Approximately(ad.maxScale, 1f) &&
@@ -279,6 +280,10 @@ namespace StarForge.EditorTools
             return sb.ToString();
         }
 
+        // What the pipeline draws with, not the asset's field (URP 17.7 ignores that one).
+        static string ActiveUpscaler() =>
+            RenderPipelineManager.currentPipeline is UniversalRenderPipeline p ? p.activeUpscalerName : "no pipeline";
+
         static string ReadBack()
         {
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
@@ -288,11 +293,9 @@ namespace StarForge.EditorTools
             if (urp != null)
                 foreach (var d in urp.rendererDataList)
                     if (d is UniversalRendererData rd) foreach (var f in rd.rendererFeatures) if (f is ScreenSpaceAmbientOcclusion s) ao = s;
-#pragma warning disable 618
-            string up = urp != null ? urp.upscalingFilter.ToString() : "?";
-#pragma warning restore 618
+            string up = ActiveUpscaler();
             return urp == null ? "no URP asset" :
-                $"shadows {urp.shadowDistance:0} m at {urp.mainLightShadowmapResolution}, MSAA {urp.msaaSampleCount}, {up}, AO {(ao != null ? ao.isActive.ToString() : "none")}, " +
+                $"shadows {urp.shadowDistance:0} m at {urp.mainLightShadowmapResolution}, MSAA {urp.msaaSampleCount}, {up}, AO {(ao != null ? ao.isActive.ToString() : "none")} (intensity {VolumeManager.instance.stack?.GetComponent<ScreenSpaceAmbientOcclusionVolumeOverride>()?.intensity:0.00}), " +
                 $"mip limit {QualitySettings.globalTextureMipmapLimit}, aniso {QualitySettings.anisotropicFiltering}, " +
                 $"scale {ad?.minScale:0.00}-{ad?.maxScale:0.00} (now {ad?.Scale:0.00}) aim {ad?.missHigh:0.00}/{ad?.missLow:0.00}, " +
                 $"grass {sc?.density:0.00} to {sc?.drawDistance:0} m";

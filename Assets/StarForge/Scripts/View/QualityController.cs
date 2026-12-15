@@ -30,7 +30,7 @@ namespace StarForge.View
         public float renderScale;      // the scale drawn at when the load allows, 0.5-1
         public float minScale;         // the lowest dynamic resolution may go; = renderScale holds it fixed
         public bool sharpAim;          // dynamic resolution spends the margin over 35 fps on pixels (High) or on frames
-        public bool fsr;               // FSR 1 upscaling below 100%, else bilinear
+        public bool fsr;               // FSR 1 (URP runs its sharpening at 100% too, on purpose), else bilinear
         public int msaa;               // 1, 2, 4
         public float shadowDistance;   // metres
         public int shadowResolution;   // 1024, 2048, 4096
@@ -202,7 +202,7 @@ namespace StarForge.View
         ScreenSpaceAmbientOcclusion ssao;
         float shadowDistance;
         int msaa, shadowResolution;
-        UpscalingFilterSelection upscaling;
+        RenderPipeline upscalerSetOn;   // the pipeline instance SetUpscaler last reached
         bool ssaoActive;
         AnisotropicFiltering aniso;
         int textureLimit;
@@ -217,9 +217,6 @@ namespace StarForge.View
                 shadowDistance = urp.shadowDistance;
                 msaa = urp.msaaSampleCount;
                 shadowResolution = urp.mainLightShadowmapResolution;
-#pragma warning disable 618
-                upscaling = urp.upscalingFilter;
-#pragma warning restore 618
                 foreach (var data in urp.rendererDataList)
                     if (data is UniversalRendererData rd)
                         foreach (var f in rd.rendererFeatures)
@@ -240,10 +237,9 @@ namespace StarForge.View
                 urp.shadowDistance = shadowDistance;
                 urp.msaaSampleCount = msaa;
                 urp.mainLightShadowmapResolution = shadowResolution;
-#pragma warning disable 618
-                urp.upscalingFilter = upscaling;
-#pragma warning restore 618
             }
+            // The project's own choice (RenderSetup lists FSR alone).
+            if (RenderPipelineManager.currentPipeline is UniversalRenderPipeline p) p.SetUpscaler(FsrId);
             if (ssao != null) ssao.SetActive(ssaoActive);
 #if UNITY_EDITOR
             // Set in play, these would be saved into the project's quality settings. The player keeps
@@ -254,8 +250,22 @@ namespace StarForge.View
             if (Instance == this) Instance = null;
         }
 
+        /// <summary>URP's ids for the two upscalers the game offers (internal there). Since URP 17.7 the
+        /// asset's upscalingFilter is read by nothing: the pipeline picks from the asset's priority list when
+        /// it is made, and only SetUpscaler changes it after that.</summary>
+        public const string FsrId = "amd.fsr1", BilinearId = "unity.bilinear";
+
+        void ApplyUpscaler(bool fsr)
+        {
+            upscalerSetOn = RenderPipelineManager.currentPipeline;   // null until the first frame is drawn
+            if (upscalerSetOn is UniversalRenderPipeline p && !p.SetUpscaler(fsr ? FsrId : BilinearId))
+                Debug.LogWarning($"URP has no upscaler '{(fsr ? FsrId : BilinearId)}': {string.Join(", ", p.availableUpscalerIds)}");
+        }
+
         void Update()
         {
+            // Not made yet in Awake, or made again (the editor does after an edit of the asset).
+            if (!ReferenceEquals(RenderPipelineManager.currentPipeline, upscalerSetOn)) ApplyUpscaler(Options.fsr);
             if (regrowAt > 0f && Time.unscaledTime >= regrowAt)
             {
                 regrowAt = -1f;
@@ -289,10 +299,8 @@ namespace StarForge.View
                 urp.shadowDistance = shadows;
                 urp.msaaSampleCount = o.msaa;
                 urp.mainLightShadowmapResolution = o.shadowResolution;
-#pragma warning disable 618
-                urp.upscalingFilter = o.fsr ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Linear;
-#pragma warning restore 618
             }
+            ApplyUpscaler(o.fsr);
             if (ssao != null && ssao.isActive != o.ambientOcclusion) ssao.SetActive(o.ambientOcclusion);
             var wantAniso = o.anisotropic ? aniso : AnisotropicFiltering.Disable;
             if (QualitySettings.anisotropicFiltering != wantAniso) QualitySettings.anisotropicFiltering = wantAniso;

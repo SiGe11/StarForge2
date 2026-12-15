@@ -831,9 +831,8 @@ From the 6.7 upgrade (2026-12-15, 1e1c012). What the upgrade session could not c
   and `Settings/SF_ShaderVariants` was recorded on 6.6.
 - **The built player draws what the Editor draws**: SSAO now comes only from the volume stack (the
   `ScreenSpaceAmbientOcclusionVolumeOverride` in `Assets/Settings/DefaultVolumeProfile.asset`; the
-  renderer feature's own settings are inert), and creature glands and `SF_glow_*` need `_EMISSION`
-  (6.7 sets it only for `RealtimeDirectEmission`; the generator fix is the graphics session's, same
-  day). Check on the player: a `-sfshot` at a creature and at the base with AO on and off in Settings
+  renderer feature's own settings are inert), and creature glands need `_EMISSION` (6.7 sets it only for
+  `RealtimeDirectEmission`; the generator does since the same day; `SF_glow_*` need nothing). Check on the player: a `-sfshot` at a creature and at the base with AO on and off in Settings
   (the AO-off shot must differ), and the glow's warm pixels.
 - **Baselines on 6.7**: one `-sfbench 420 -sfplay` pair and one Full (heavy: only while the author
   is away). **Read the adaptive-resolution miss share again** (`Scripts/Game/CLAUDE.md` asks for it
