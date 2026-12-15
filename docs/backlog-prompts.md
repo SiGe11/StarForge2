@@ -63,6 +63,12 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 | 49 | Editor queue priority line | Opus 5.5 · high | no (selftest) | none |
 | 51a / 51b | Wing doctrines: design card / build | Fable or Opus max / Opus 5.5 · xhigh | no / yes | 51b: Full eval, league |
 | 52 | The opposing staff petitions its knight | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
+| 60 | Audio code fixes (audit 1) | Opus 5.5 · high | yes | none |
+| 61 | UI sounds levelled, HUD clicks | Sonnet 5.5 · high | yes | none |
+| 62 | Music loops, levels, calm pool | Sonnet 5.5 · medium | short | none |
+| 63 | Audio mixer, ducking, panning, zoom | Opus 5.5 · high | yes | burst capture |
+| 64 | Missing cues and creature foley | Opus 5.5 · high | yes | none |
+| 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
 
 ---
 
@@ -563,6 +569,86 @@ Checks: a new trial for each doctrine's rule (the numbers the design names), Edi
 Work by the project's rules (lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 51 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 51: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 51: <why>"); if none is running, give the author that line in your closing message.
+```
+
+## Audio (audit 1)
+
+### 60. Audio code fixes from audit 1
+Opus 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
+```text
+Backlog item 60 in /Users/sige/starforge: Audio code fixes from audit 1. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 60 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 60 Audio code fixes from audit 1: Opus high, View/AudioDirector + one line of World/GameWorld.Roster, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 60's index status to in progress (<this session's title>, <date>).
+The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 60 which findings held, which did not and why. Fix what holds of (a)-(g) in the item, without new assets. Keep AudioDirector free of new per-frame allocations (measure-performance skill for a GC check).
+Checks: a numeric audio trial per fix (real voices in use with no hover, water or fire near; a playing cue's pitch after a hover; the drop roar's offset at 1x and 2x; no select cue on an empty selection; music state after the match ends); reviewer at default effort.
+Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 60 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 60: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 60: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 61. UI sounds levelled, HUD clicks heard
+Sonnet 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
+```text
+Backlog item 61 in /Users/sige/starforge: UI sounds levelled, HUD clicks heard. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 61 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 61 UI sounds levelled, HUD clicks heard: Sonnet high, Tools/make_audio.py + ui_* sounds + HUDController clicks, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 61's index status to in progress (<this session's title>, <date>).
+The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 61 which findings held, which did not and why. Level the ui_* cues and add quiet HUD clicks; write the spread target into the item before changing anything. After 60 if 60's InterfaceVolume fix is not in yet.
+Checks: RMS and peak of every ui_* cue before and after, within the target; MenuTrials/UXTrials still passing; python3 Tools/check_licences.py if a sound changed source.
+Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 61 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 61: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 61: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 62. Music loop seams, levels and the calm pool
+Sonnet 5.5 · medium. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
+```text
+Backlog item 62 in /Users/sige/starforge: Music loop seams, levels and the calm pool. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 62 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 62 Music loop seams, levels and the calm pool: Sonnet medium, Tools/make_audio.py + music assets, Editor short (Build step 4)" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 62's index status to in progress (<this session's title>, <date>).
+The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 62 which findings held, which did not and why. Re-measure every track first. Trim or re-encode the loop edges, level the quiet tracks, and propose replacements for the calm tracks that do not fit (new tracks through item 36, licence rules; ask the author by card before dropping a track). Menu music and night ducking only if 63 is not running.
+Checks: /usr/bin/python3 Tools/measure_music.py on every changed track (edge silence, rms, peak) before and after; the Battlefield's music guids and rms values equal music.json; python3 Tools/check_licences.py.
+Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 62 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 62: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 62: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 63. A mixer: buses, limiter, ducking, panning, zoom
+Opus 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
+```text
+Backlog item 63 in /Users/sige/starforge: A mixer: buses, limiter, ducking, panning, zoom. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 63 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 63 A mixer: buses, limiter, ducking, panning, zoom: Opus high, View/AudioDirector + an AudioMixer asset + settings menu, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 63's index status to in progress (<this session's title>, <date>).
+The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 63 which findings held, which did not and why. Read the unity:audio-setup-mixers and unity:optimize-audio skills as reference (the queue rules win). The mixer asset must come from a generator or be committed with its .meta; the settings sliders go through MenuData/GameSettings.
+Checks: peak at the listener in a large Mech fight under the limit (burst capture), a loop's pan with its source left and right, ducking depth under mechRadio and the bell, the audio CPU cost in the profiler before and after; reviewer at default effort.
+Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 63 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 63: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 63: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 64. Missing sound cues and creature foley
+Opus 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
+```text
+Backlog item 64 in /Users/sige/starforge: Missing sound cues and creature foley. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 64 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 64 Missing sound cues and creature foley: Opus high, View/AudioDirector + SceneAssembler SoundBank + new sounds + register, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 64's index status to in progress (<this session's title>, <date>).
+The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 64 which findings held, which did not and why. Third-party sounds first (CC0/CC-BY, registered in fetch_assets.py, THIRD-PARTY.md and the README in the same change); the lore skill before deciding what an event should sound like. The Pathfinder flare needs a GameWorld.Event (UnitView never writes the Unit).
+Checks: a trial that raises each event once and counts one cue per event; centroid and under-120 Hz share of every new sound (Tools area notes); python3 Tools/check_licences.py; reviewer at default effort.
+Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 64 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 64: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 64: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 65. Rain and night ambience
+Sonnet 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
+```text
+Backlog item 65 in /Users/sige/starforge: Rain and night ambience. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 65 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 65 Rain and night ambience: Sonnet high, View/AudioDirector + a rain bed + night birds, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 65's index status to in progress (<this session's title>, <date>).
+The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 65 which findings held, which did not and why. Third-party sounds first (licence rules). The synthesised birds, wind, water and fire are item 56's, not this one's.
+Checks: rain bed level against rain intensity in a trial, no day bird on a night map; python3 Tools/check_licences.py.
+Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 65 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 65: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 65: <why>"); if none is running, give the author that line in your closing message.
 ```
 
 ## Bugs, performance, platform, maintenance

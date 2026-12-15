@@ -98,6 +98,12 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 57 | How much to voice: a proposal | Audio / design | merged into 55 | - |
 | 58 | Voiced units, two or three voices each | Units / audio | merged into 55 | - |
 | 59 | Campaign voices and narration | Campaign / audio | open (waits for campaign text) | Opus 5.5 · high · no |
+| 60 | Audio code fixes from audit 1 | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
+| 61 | UI sounds levelled, HUD clicks heard | Audio / UI | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
+| 62 | Music loop seams, levels and the calm pool | Audio | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · medium · no |
+| 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
+| 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
+| 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
 
 ---
 
@@ -615,6 +621,77 @@ with it; never beside another `AI/Commander.cs` item, so after 52. The build's s
 are in the design's section 9; it may be split into 51b (the manner) and 51c (the companies, a
 roster session).
 
+## Audio (audit 1, 2026-12-15)
+
+Items 60-65 come from [audio-audit-1.md](audio-audit-1.md), a read-only audit by a low-tier Gemini
+model (the author, 2026-12-15). **Nothing in it was checked when the items were written**: the
+session that takes one up first verifies each finding it acts on (Grep the named code, re-measure
+with `Tools/measure_music.py` or the audio notes' tools) and drops or corrects what does not hold,
+saying so in the item. All of 60, 61, 63, 64 and 65 touch `View/AudioDirector.cs`: one at a time
+(order 60, 61, 63, then 64 and 65). Any new or replacing sound goes through the licence rules.
+
+### 60. Audio code fixes from audit 1
+No new assets. Audit sections 2A, 2C-2G and music suggestion 2. (a) `PlayUI` sets `ui.pitch` on
+one shared source, so a menu hover re-pitches a playing order cue or `mechRadio`: separate sources
+or a small UI voice pool. (b) The six loop beds (`waterSrc`, `fireSrc`, `hoverSrc`, `humSrc`,
+`coreSrc`, `flamerSrc`) are said to stay playing at volume 0 and hold real voices: pause them below
+the `Tanks()` threshold. (c) `lastPlayed` is keyed on the clip array, so a far unit's shot can mute a
+near one for up to `minGap` (Gatling 0.52 s): key it by unit or nearness. (d) `MechInbound` times the
+6.5 s drop roar in game time (off at 2x speed); pause does not hold one-shots or the bell; an empty
+selection (death pruning, clicking ground) plays `uiSelect`. (e) `GameSettings.InterfaceVolume`
+does not reach the in-match UI cues. (f) Music keeps combat/tension over the debrief after the
+match ends (`world.running` stays true): leave it at `winner >= 0`. (g) Minor: Mech-Hunter's Lance
+plays the Mech railgun at full volume (`e.scale` ignored); `WeaponKind.MachineGun` raises the rifle
+projectile kind in `FireRoster`; `SoundBank.shield` loaded but never played (use or drop); a stale
+"Three 48 s stems" comment in `SFAssetPostprocessor`.
+Check: a numeric audio trial per fix (voices in use with no hover/water near, pitch of a playing
+cue after a hover, the drop roar's offset at 1x and 2x, no select cue on an empty selection).
+Model: Opus 5.5 high (View plus one World line in `GameWorld.Roster.cs`).
+
+### 61. UI sounds levelled, HUD clicks heard
+Audit 2B and 4D (first part). The `ui_*.ogg` cues are said to spread ~32 dB in RMS (`ui_select`
+0.006, `ui_notice` 0.258), so hover and select are near silent: level them in `Tools/make_audio.py`
+(or the gains), and give the in-match HUD (command cards, idle-worker tab, report pings, minimap,
+pause) a quiet click, through `InterfaceVolume` once 60(e) is in. Check: RMS/peak of each cue
+re-measured, a spread target (say within 6 dB per cue class) written in the item.
+Model: Sonnet 5.5 high.
+
+### 62. Music loop seams, levels and the calm pool
+Audit section 3 (suggestions 1, 3, 4, 5, 6). `music_tension_0` is said to carry 1.28 s of silence
+at the loop and a 7.4 dynamic swell; the `.mp3` tracks are not edge-trimmed (`make_audio.py` trims
+`.wav` sources only); `calm_0` and `calm_2` sit under the loudness floor while four tracks peak at
+1.0; `calm_4` (synthwave) and `calm_2`'s 40 s minor opening fit the calm pool badly. Also: a menu
+distinct from base-building, and music ducked under the night chant and Vespers bell (or with 63).
+Replacement tracks go through item 36 and the licence rules. Check: `measure_music.py` before and
+after, edge silence 0 on every loop. Model: Sonnet 5.5 medium.
+
+### 63. A mixer: buses, limiter, ducking, panning, zoom
+Audit 4D (second part), 4B (spatialisation), 4C (panning, zoom). Route music, effects, ambience,
+UI and the coming voices (55) through a Unity `AudioMixer` with a gentle master limiter; duck music
+and ambience under `mechRadio`, the bell and the chant; optional Effects/Ambience/Interface sliders
+in the settings; pan the single hover, flamer, hum, water and fire loops toward their source the
+way `TankVoice` pans the Maulers; let camera height (`rig.distance`) soften far views. Read the
+`unity:audio-setup-mixers` and `unity:optimize-audio` skills as reference. Check: peak at the
+listener in a large Mech fight (burst capture) under the limit, pan of a loop with its source left
+and right, the audio CPU cost in the profiler. Model: Opus 5.5 high.
+
+### 64. Missing sound cues and creature foley
+Audit 4A and 4B. Cues for the unvoiced events (`UnitReady`, `Why`, `Wounded`, `Mended`,
+`CelebrantFell`, `Reckoning`, `PlantIgnited`); a sound for the Pathfinder's flare (it raises no
+event today, per the audit) and the Douser's shell; organic sounds for the Biolab creatures in place
+of the laser takes (Spitter, Razorwing) and the shared `stomp_0` (Skitter, Gorehorn, bites); a
+Marksman crack of its own; Aegis flak and Swift bursts apart from the Mech autocannon; more takes for
+the single-take hits; `build_0` (a 5 s computer noise) replaced by a placement thud. Third-party
+sounds first (CC0/CC-BY, licence rules); overlaps 56. Lore check for what each event should sound
+like (`lore` skill). Check: each cue fires once per event in a trial, `check_licences.py`.
+Model: Opus 5.5 high.
+
+### 65. Rain and night ambience
+Audit 4C. Rain is drawn (`FXDirector.Weather`) but silent: a rain bed driven by its intensity.
+Daytime birds sing on night maps: night birds or none. The synthesised birds, wind, water and fire
+are 56's. Third-party first, licence rules. Check: bed level against rain intensity in a trial, no
+day bird at night. Model: Sonnet 5.5 high.
+
 ## Bugs, performance, platform, maintenance
 
 ### 38. WASD panning sometimes stops (windowed)
@@ -815,3 +892,8 @@ feasibility note until 32 is done).
 **Added after the audit (2026-12-09):** 51 and 52 each need the author's card before a build
 (their open questions are in the items). Both are `AI/Commander.cs` items, so the "Never in
 parallel" rule above holds for them too; 51 comes before 32 or with it.
+
+**Added 2026-12-15:** 60-65 from [audio audit 1](audio-audit-1.md) (unverified Gemini findings:
+verify before acting). One at a time on `View/AudioDirector.cs` (60, 61, 63, 64, 65; 62 is assets
+and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks through 36; 64 and
+65 overlap 56; 63 comes before 55's voices reach the game.
