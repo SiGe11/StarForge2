@@ -70,7 +70,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | open | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | open | Opus 5.5 · high · no |
 | 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open | Opus 5.5 · xhigh (scout sweep first, max design) · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.5 · xhigh (scout sweep first, max design) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32 | Fable or Opus 5.5 · max, feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Sonnet 5.5 · high · no |
@@ -510,6 +510,14 @@ act.** The campaign asks whether this delivers general alliances (three-sided an
 or fixed pairs only, and needs base positions as a generator input (campaign design, R10, R17 and
 decision 7). **Decided 2026-12-09 (card): general alliances**, teams as a per-side setting, so three-sided and four-way fields work as well as 2 v 2.
 For multiplayer's sake (33): what 32's author should keep in mind is in [docs/multiplayer-audit-1.md, "Advice for 32"](multiplayer-audit-1.md#133-advice-for-32); what that audit assumed about 32 (A1 to A16) is in its section 12.
+**AI concept and technical draft (2026-12-15): [two-vs-two-ai.md](two-vs-two-ai.md).** The AI half only, written ahead of the
+sweep and design session, which checks it against its own sweep. One Commander a side, no team brain: allies coordinate
+through six public signals (attack, help, coming, cannot, fall back, taking) that a human ally sends and reads too. The AI's
+single-enemy picture becomes a view a foe with one focus foe, so a 1 v 1 plays as before. The allied Mechs are a pair with
+rules (never one against two, one mends at a time, an ally's bay) and say what they do. With it: the contract the AI needs
+from the world (its section 7), the AI's two-side assumptions by `file:line` (8), evaluation formats and named trials (15),
+build stages A0 to A7 (17) and **twelve choices for the author with the defaults it assumed (18), none answered yet**.
+Nothing in it is built or decided.
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
