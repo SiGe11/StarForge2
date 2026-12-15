@@ -23,6 +23,14 @@ namespace StarForge.EditorTools
         public static string SheetA() => Shoot("a");
         public static string SheetB() => Shoot("b");
         public static string SheetC() => Shoot("c");
+        /// <summary>The same shots with the night's level at 1 (_SF_Night; put back to 0): against sheet C
+        /// only what glows by night alone may differ, the canopies and cab windows.</summary>
+        public static string SheetNight()
+        {
+            Shader.SetGlobalFloat("_SF_Night", 1f);
+            try { return Shoot("n"); }
+            finally { Shader.SetGlobalFloat("_SF_Night", 0f); }
+        }
 
         static bool Wanted(string model)
         {

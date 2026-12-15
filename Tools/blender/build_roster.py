@@ -185,7 +185,7 @@ def build_prospector():
     if roof:
         inset(cab, roof, 0.08, -0.02, 'armor_lit')
     m.add(cab)
-    m.add(frustum((0, 1.27, 1.27), (0.52, 0.07, 0.05), top=(0.9, 1.0), mat='glow_cyan', bevel_w=0.0))
+    m.add(frustum((0, 1.27, 1.27), (0.52, 0.07, 0.05), top=(0.9, 1.0), mat='canopy', bevel_w=0.0))
     for side in (1, -1):
         m.add(box((0.665 * side, 1.08, 0.78), (0.03, 0.17, 0.38), 'team', bevel_w=0.012))
         m.add(box((0.48 * side, 0.82, 1.36), (0.09, 0.06, 0.04), 'glow_amber', bevel_w=0.0))
@@ -255,6 +255,24 @@ def build_lancer_hull():
         m.add(box((0, 1.29, -1.62 + i * 0.14), (0.56, 0.02, 0.04), 'shadowed', bevel_w=0.0))
     for side in (1, -1):
         m.add(cyl((0.62 * side, 1.00, 1.86), 0.08, 0.08, 0.05, 10, 'glow_dim', axis='z', bevel_w=0.0))
+    # After the concept sheet (Art/Source/llm/ConceptArt/lancer_sheet.jpg, 2026-12-15): the driver's
+    # hatch and periscope before the turret, a latched stowage bin and a tow cable on the fenders,
+    # and one mismatched replacement plate.
+    m.add(cyl((-0.36, 1.125, 0.84), 0.15, 0.14, 0.04, 10, 'armor_dark', bevel_w=0.012))
+    # All three end under 1.175: the turret's underside sweeps over them at 1.18.
+    m.add(box((-0.36, 1.162, 0.72), (0.05, 0.012, 0.012), 'bare', bevel_w=0.0))
+    m.add(box((-0.36, 1.145, 1.03), (0.075, 0.03, 0.032), 'dark', bevel_w=0.008))
+    m.add(box((-0.36, 1.150, 1.064), (0.055, 0.016, 0.006), 'glass', bevel_w=0.0))
+    m.add(box((1.20, 1.155, -1.05), (0.16, 0.055, 0.36), 'armor_dark', bevel_w=0.02))
+    for zc in (-1.25, -0.85):
+        m.add(box((1.20, 1.16, zc), (0.165, 0.058, 0.018), 'dark', bevel_w=0.0))
+    m.add(cyl((-1.20, 1.118, -1.05), 0.022, 0.022, 1.50, 6, 'steel', axis='z', bevel_w=0.0))
+    for zc in (-1.09, 0.45):
+        m.add(cyl((-1.20, 1.10, zc), 0.055, 0.055, 0.03, 8, 'dark', bevel_w=0.006))
+    m.add(box((1.20, 1.105, 0.92), (0.17, 0.012, 0.24), 'steel', bevel_w=0.005))
+    for dx in (-0.12, 0.12):
+        for dz in (-0.19, 0.19):
+            m.add(cyl((1.20 + dx, 1.113, 0.92 + dz), 0.02, 0.02, 0.011, 6, 'dark', bevel_w=0.0))
     return m
 
 
@@ -274,8 +292,17 @@ def build_lancer_turret():
     m.add(cyl((0, 0.22, 1.60), 0.13, 0.13, 0.20, 12, 'armor_dark', axis='z', bevel_w=0.02))
     m.add(cyl((0, 0.22, 3.05), 0.13, 0.13, 0.22, 12, 'dark', axis='z', bevel_w=0.02))
     m.group('')
-    m.add(cyl((-0.30, 0.42, -0.30), 0.16, 0.14, 0.12, 10, 'armor_dark', bevel_w=0.02))
+    m.add(cyl((-0.30, 0.37, -0.30), 0.16, 0.14, 0.17, 10, 'armor_dark', bevel_w=0.02))   # seated in the roof (it stood 2 cm over it)
     m.add(box((-0.30, 0.52, -0.18), (0.08, 0.025, 0.02), 'glow_cyan', bevel_w=0.0))
+    # After the concept sheet: the gunner's sight box with its lens and spare track links hung on
+    # both flanks (sheared with the wall, so they lie on it). No loader's hatch: the roof gun's
+    # ring stands where it would be (View/RoofGun.Seat) and hides it.
+    m.add(box((0.19, 0.425, 0.04), (0.07, 0.055, 0.08), 'armor_dark', bevel_w=0.015))
+    m.add(box((0.19, 0.432, 0.123), (0.048, 0.032, 0.006), 'glow_cyan', bevel_w=0.0))
+    for side in (1, -1):
+        for zc in (-0.44, -0.26, -0.08):
+            m.add(frustum((0.645 * side, 0.20, zc), (0.022, 0.09, 0.075), top=(1.0, 1.0),
+                          shift=(-0.12 * side, 0.0), mat='dark', bevel_w=0.012))
     return m
 
 
@@ -339,7 +366,7 @@ def build_hauler():
     # Cab.
     cab = frustum((0, 1.30, 1.25), (0.78, 0.40, 0.50), top=(0.85, 0.70), shift=(0.0, -0.08), mat='armor', bevel_w=0.10, bevel_seg=3)
     m.add(cab)
-    m.add(frustum((0, 1.42, 1.62), (0.62, 0.16, 0.06), top=(0.9, 1.0), mat='glow_cyan', bevel_w=0.0))
+    m.add(frustum((0, 1.42, 1.62), (0.62, 0.16, 0.06), top=(0.9, 1.0), mat='canopy', bevel_w=0.0))
     m.add(box((0, 1.74, 1.20), (0.60, 0.04, 0.30), 'team', bevel_w=0.015))
     # The hopper: wide, flared, armoured, with ore glass down each side.
     hop = frustum((0, 1.42, -0.55), (0.98, 0.50, 1.15), top=(1.12, 1.06), mat='armor_dark', bevel_w=0.09, bevel_seg=3)
@@ -369,7 +396,7 @@ def build_kestrel():
         inset(body, roof, 0.08, -0.02, 'armor_lit')
     m.add(body)
     m.add(frustum((0, 0.72, 1.36), (0.34, 0.24, 0.32), top=(0.70, 0.55), shift=(0.0, -0.08), mat='armor_lit', bevel_w=0.07, bevel_seg=3))
-    m.add(frustum((0, 0.95, 0.85), (0.24, 0.12, 0.40), top=(0.7, 0.6), mat='glow_cyan', bevel_w=0.02))
+    m.add(frustum((0, 0.95, 0.85), (0.24, 0.12, 0.40), top=(0.7, 0.6), mat='canopy', bevel_w=0.02))
     # Tail boom and fin.
     m.add(frustum((0, 0.62, -1.80), (0.16, 0.14, 0.70), top=(0.7, 1.0), mat='armor_dark', bevel_w=0.045, bevel_seg=3))
     m.add(frustum((0, 1.00, -2.30), (0.04, 0.34, 0.24), top=(1.0, 0.6), shift=(0.0, -0.12), mat='team', bevel_w=0.01))
@@ -399,7 +426,7 @@ def build_swift():
     m = Model(MESH_BASE + 10, 'SWIFT')
     m.add(frustum((0, 0.42, 0.10), (0.32, 0.26, 1.40), top=(0.65, 0.95), mat='armor', bevel_w=0.08, bevel_seg=3))
     m.add(cyl((0, 0.45, 1.45), 0.26, 0.02, 0.95, 16, 'armor_lit', axis='z', bevel_w=0.0))
-    m.add(frustum((0, 0.70, 0.55), (0.18, 0.10, 0.45), top=(0.6, 0.7), mat='glow_cyan', bevel_w=0.02))
+    m.add(frustum((0, 0.70, 0.55), (0.18, 0.10, 0.45), top=(0.6, 0.7), mat='canopy', bevel_w=0.02))
     # The delta: a thin slab tapered to the tips.
     for side in (1, -1):
         w = frustum((0.95 * side, 0.36, -0.45), (0.80, 0.04, 0.85), top=(1.0, 1.0), mat='armor_dark', bevel_w=0.015)

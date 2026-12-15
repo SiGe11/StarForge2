@@ -1333,7 +1333,9 @@ namespace StarForge.View
         // it is not round; Tools/blender/roof_profile.py measures them
         // from the FBXs, whose meshes the player cannot read). A changed model wants
         // its row measured again.
-        static readonly float[] RoofFoundry = { 4.54f, 4.94f, 4.94f, 4.63f, 3.22f, 3.16f, 3.16f, 1.14f, 0f, 0f };
+        // The 7/8 knot reads 0.28 (the plinth's batter): kept under HouseFlameFoot's 0.2 wall cut, so the
+        // wall's flames stay on the drum's foot (6/8) and not out on the grass by the plinth.
+        static readonly float[] RoofFoundry = { 4.46f, 4.94f, 4.94f, 4.65f, 3.29f, 3.16f, 3.16f, 1.14f, 0.19f, 0f };
         static readonly float[] RoofGarrison = { 4.86f, 3.21f, 2.99f, 2.9f, 2.82f, 2.01f, 0.77f, 0f, 0f, 0f };
         static readonly float[] RoofWorkshop = { 5.57f, 3.4f, 3.25f, 2.96f, 2.57f, 0.94f, 0.94f, 0f, 0f, 0f };
         static readonly float[] RoofBunkhouse = { 2.59f, 1.75f, 1.64f, 1.51f, 1.36f, 1.36f, 0.33f, 0f, 0f, 0f };

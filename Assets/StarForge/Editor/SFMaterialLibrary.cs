@@ -69,6 +69,10 @@ namespace StarForge.EditorTools
             { "gunmetal",   new Entry(0.13f, 0.135f, 0.15f, 0.34f, 0.90f, 0f, 0f) },
             { "glass",      new Entry(0.09f, 0.12f, 0.16f, 0.16f, 0.55f, 0f, 0f) },
             { "bare",       new Entry(0.46f, 0.46f, 0.48f, 0.30f, 1.00f, 0f, 0f) },
+            // Canopies and cab windows: the glass above by day, lit from inside at night (SurfaceColours
+            // gives the glow its own colour; SF_Unit shows it by _SF_Night, _NightGlowSlots).
+            { "canopy",      new Entry(0.09f, 0.12f, 0.16f, 0.16f, 0.55f, 0f, 2.4f) },
+            { "canopy_warm", new Entry(0.09f, 0.11f, 0.13f, 0.16f, 0.55f, 0f, 2.6f) },
         };
 
         /// <summary>The slot a model names to draw every face with one material: its colour G
@@ -84,7 +88,7 @@ namespace StarForge.EditorTools
             "glow_warm", "glow_dim", "glow_cyan", "glow_amber", "crystal", "ore_glow", "rock",
             "bark", "leaf", "needle", "shadowed", "glow_bio",
             "linen", "veil", "skin", "gilt", "canvas", "skin_pale", "skin_dark", "hair", "hair_grey",
-            "gunmetal", "glass", "bare",
+            "gunmetal", "glass", "bare", "canopy", "canopy_warm",
         };
 
         public static bool IsTeamSlot(string slot) =>
@@ -235,7 +239,9 @@ namespace StarForge.EditorTools
             if (e.emis > 0f)
                 // Ore is a spectral teal-green under a violet rim: eerie rather
                 // than the plain blue it was, and apart from the team colours.
-                emission = slot == "crystal" ? new Color(0.02f, 0.62f, 0.5f) * 3.6f
+                emission = slot == "canopy" ? new Color(0.30f, 0.82f, 1.00f) * e.emis * 1.1f        // glow_cyan's light
+                         : slot == "canopy_warm" ? new Color(1.00f, 0.82f, 0.45f) * e.emis * 1.1f   // glow_warm's
+                         : slot == "crystal" ? new Color(0.02f, 0.62f, 0.5f) * 3.6f
                          : slot == "ore_glow" ? new Color(0.03f, 0.62f, 0.5f) * 8f
                          : e.albedo * e.emis * 1.1f;
         }
@@ -248,7 +254,7 @@ namespace StarForge.EditorTools
             // Enough grime to ground the machine, not enough to swallow its value
             // range: with the baked occlusion on top, heavier settings turned every
             // hull into a silhouette.
-            grime = glow ? 0f : slot == "rock" ? 0.18f : slot == "rubber" || slot == "dark" || slot == "glass" ? 0.18f : 0.3f;
+            grime = glow ? 0f : slot == "rock" ? 0.18f : slot == "rubber" || slot == "dark" || slot == "glass" || slot.StartsWith("canopy") ? 0.18f : 0.3f;
             ao = glow ? 0.15f : 0.45f;
         }
 
@@ -291,6 +297,9 @@ namespace StarForge.EditorTools
                 m.SetFloat("_OreGlowMask", 0f);
                 m.SetFloat("_UsePalette", 1f);
                 m.SetTexture("_PaletteMap", tex);
+                // The canopies' glow shows only at night (SF_Unit): their slots, first and last.
+                m.SetVector("_NightGlowSlots", new Vector4(System.Array.IndexOf(PaletteOrder, "canopy"),
+                                                           System.Array.IndexOf(PaletteOrder, "canopy_warm"), 0f, 0f));
                 EditorUtility.SetDirty(m);
             }
         }

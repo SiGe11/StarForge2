@@ -63,7 +63,7 @@
   "MAULER_HULL": {
     "radius": 2.504,
     "height": 1.867,
-    "triangles": 4772,
+    "triangles": 5104,
     "materials": [
       "palette"
     ],
@@ -74,7 +74,7 @@
   "MAULER_TURRET": {
     "radius": 2.905,
     "height": 0.775,
-    "triangles": 1940,
+    "triangles": 2256,
     "materials": [
       "palette"
     ],
@@ -89,9 +89,9 @@
     "lod1_triangles": 0
   },
   "FOUNDRY": {
-    "radius": 4.538,
+    "radius": 4.462,
     "height": 5.05,
-    "triangles": 4476,
+    "triangles": 5488,
     "materials": [
       "palette"
     ],
@@ -616,7 +616,7 @@
   "LANCER_HULL": {
     "radius": 2.401,
     "height": 1.31,
-    "triangles": 4144,
+    "triangles": 4684,
     "materials": [
       "palette"
     ],
@@ -627,7 +627,7 @@
   "LANCER_TURRET": {
     "radius": 3.272,
     "height": 0.545,
-    "triangles": 860,
+    "triangles": 1180,
     "materials": [
       "palette"
     ],

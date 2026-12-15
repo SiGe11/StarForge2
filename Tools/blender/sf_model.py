@@ -93,6 +93,11 @@ MATERIALS = {
     'gunmetal':   (0.13, 0.135, 0.15, 0.34, 0.90, 0.0, 0.0, 1.0),
     'glass':      (0.09, 0.12, 0.16, 0.16, 0.55, 0.0, 0.0, 1.0),
     'bare':       (0.46, 0.46, 0.48, 0.30, 1.00, 0.0, 0.0, 1.0),
+    # Canopies and cab windows (the user's card, 2026-12-15): the glass above by day, lit from inside
+    # at night. The colour here is the glass; SF_Unit shows the glow (SFMaterialLibrary.SurfaceColours:
+    # the cyan of 'glow_cyan', the warm white of 'glow_warm') only by _SF_Night.
+    'canopy':      (0.09, 0.12, 0.16, 0.16, 0.55, 0.0, 2.4, 1.0),
+    'canopy_warm': (0.09, 0.11, 0.13, 0.16, 0.55, 0.0, 2.6, 1.0),
 }
 MAT_NAMES = list(MATERIALS.keys())
 MAT_INDEX = {n: i for i, n in enumerate(MAT_NAMES)}

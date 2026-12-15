@@ -315,7 +315,9 @@ def build_hover():
             m.group('Fan' + tag, (c.x, 1.00, c.z))
             for k in range(5):
                 a = 2 * math.pi * k / 5
-                bl = box((c.x + math.cos(a) * 0.24, 1.00, c.z + math.sin(a) * 0.24), (0.20, 0.02, 0.07), 'steel', bevel_w=0.0)
+                # Built on +X of the hub and carried round it (built at its place and turned
+                # about the hub it landed at 2a, a blade's length along a: four of five askew).
+                bl = box((c.x + 0.24, 1.00, c.z), (0.20, 0.02, 0.07), 'steel', bevel_w=0.0)
                 B.rot(bl, -a, 'Y', (c.x, 1.00, c.z))
                 m.add(bl)
             m.add(cyl((c.x, 0.96, c.z), 0.10, 0.10, 0.10, 10, 'dark', bevel_w=0.0))
@@ -387,14 +389,14 @@ def build_frame(kind):
     # The cockpit.
     if light:
         m.add(frustum(P(0, 1.28, 1.00), Hh(0.52, 0.36, 0.40), top=(0.72, 0.62), shift=(0, 0.10 * s), mat='armor_lit', bevel_w=0.05))
-        can = S.sphere(P(0, 1.62, 1.02), 0.42 * s, 14, 8, 'glow_cyan')
+        can = S.sphere(P(0, 1.62, 1.02), 0.42 * s, 14, 8, 'canopy')
         xform(can, Matrix.Translation(Vector((0, 0, 0))))
         m.add(can)
         m.add(ring_flat(P(0, 1.52, 1.02), 0.36 * s, 0.46 * s, 16, 'dark', thickness=0.05 * s))
     else:
         nose = frustum(P(0, 1.30, 1.04), Hh(0.58 * wide, 0.42, 0.40), top=(0.62, 0.55), shift=(0, 0.12 * s), mat='armor_lit', bevel_w=0.05)
         m.add(nose)
-        m.add(frustum(P(0, 1.76, 1.12), Hh(0.34 * wide, 0.05, 0.26), top=(0.72, 0.6), mat='glow_cyan', bevel_w=0.0))
+        m.add(frustum(P(0, 1.76, 1.12), Hh(0.34 * wide, 0.05, 0.26), top=(0.72, 0.6), mat='canopy', bevel_w=0.0))
         m.add(box(P(0, 1.08, 1.46), Hh(0.42, 0.03, 0.02), 'glow_amber', bevel_w=0.0))
         for side in (1, -1):
             m.add(box(P(0.44 * side * wide, 1.46, 1.40), Hh(0.05, 0.14, 0.05), 'dark', bevel_w=0.01))

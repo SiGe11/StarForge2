@@ -40,7 +40,7 @@ def build_skimmer():
                   shift=(0.0, 0.10), mat='armor_lit', bevel_w=0.04, bevel_seg=3))
     # Canopy and a team spine running back from it.
     m.add(frustum((0, 0.98, 0.22), (0.19, 0.09, 0.34), top=(0.55, 0.55),
-                  shift=(0.0, -0.06), mat='glass', bevel_w=0.04, bevel_seg=3))
+                  shift=(0.0, -0.06), mat='canopy', bevel_w=0.04, bevel_seg=3))
     m.add(box((0, 0.98, -0.42), (0.22, 0.04, 0.30), 'team', bevel_w=0.015))
 
     for side in (1, -1):

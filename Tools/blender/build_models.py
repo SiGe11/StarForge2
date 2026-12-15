@@ -67,7 +67,8 @@ def face_angle(i, seg):
     bmesh's create_cone puts its first vertex at angle 0, so the flat faces of
     the octagonal drums here are centred half a segment round from there.
     Placing a rib at i*2pi/seg straddles a corner instead of sitting on a
-    face, which is why the foundry's ribs floated off its edges.
+    face. The Foundry's buttresses and ribs stand on its corners on purpose
+    (i*2pi/seg, at the vertex radius); what goes on a face takes this.
     """
     return 2.0 * math.pi * i / seg + math.pi / seg
 
@@ -79,6 +80,11 @@ def orient_radial(bm, angle, pivot=(0, 0, 0)):
     pointing it at (cos a, 0, sin a) needs theta = pi/2 - a, not -a. Getting
     this wrong leaves ribs and louvres lying across their host wall rather
     than standing out of it, which is subtle enough to survive a glance.
+
+    Build the part on +Z, at (0, y, r), and let this carry it round the axis
+    (the Foundry's corners and faces). A part built at its place,
+    (cos a * r, y, sin a * r), is carried on to 2a - pi/2 by the same turn:
+    pass its own place as `pivot` then, or n parts land on n/2 places.
     """
     return rot(bm, math.pi * 0.5 - angle, 'Y', pivot)
 
@@ -290,7 +296,7 @@ def build_worker():
                   shift=(0.03, -0.02), mat='team', bevel_w=0.04)
     m.add(cab)
     rot(cab, math.radians(-7), 'Z', (-0.30, 1.16, 0.26))
-    m.add(box((-0.30, 1.22, 0.54), (0.21, 0.13, 0.03), 'glow_warm',
+    m.add(box((-0.30, 1.22, 0.54), (0.21, 0.13, 0.03), 'canopy_warm',
               bevel_w=0.018, bevel_seg=1))
     m.add(box((-0.30, 1.44, 0.22), (0.17, 0.035, 0.09), 'dark', bevel_w=0.015))
     m.add(box((-0.30, 1.48, 0.22), (0.13, 0.025, 0.07), 'glow_dim',
@@ -659,6 +665,22 @@ def build_mauler_hull():
     # Stowage and lights, asymmetric on purpose.
     m.add(box((1.34, 1.42, -1.30), (0.30, 0.13, 0.40), 'rust', bevel_w=0.035))
     m.add(box((-1.34, 1.40, 0.90), (0.26, 0.11, 0.32), 'armor_dark', bevel_w=0.03))
+    # After the concept sheet (Art/Source/llm/ConceptArt/mauler_sheet.jpg, 2026-12-15): a strapped
+    # crate and a rolled tarpaulin on the fenders, and a mismatched repair plate bolted to one.
+    # The crate keeps to the fender's outer half, past the turret shell's 1.36 m reach, and the
+    # roll lies low under the barrel's sleeve (the turret turns over both).
+    m.add(box((1.53, 1.415, 0.48), (0.11, 0.10, 0.27), 'rust', bevel_w=0.03))
+    for zc in (0.34, 0.62):
+        m.add(box((1.53, 1.43, zc), (0.118, 0.092, 0.022), 'dark', bevel_w=0.0))
+    m.add(cyl((-1.38, 1.405, -1.56), 0.095, 0.095, 0.84, 10, 'canvas', axis='z',
+              bevel_w=0.03))
+    for zc in (-1.34, -0.94):
+        m.add(box((-1.38, 1.405, zc), (0.102, 0.102, 0.022), 'dark', bevel_w=0.0))
+    m.add(box((1.42, 1.325, -0.42), (0.20, 0.014, 0.26), 'steel', bevel_w=0.006))
+    for dx in (-0.15, 0.15):
+        for dz in (-0.21, 0.21):
+            m.add(cyl((1.42 + dx, 1.335, -0.42 + dz), 0.022, 0.022, 0.012, 6, 'dark',
+                      bevel_w=0.0))
     for side in (1, -1):
         m.add(cyl((0.78 * side, 1.26, 1.30), 0.10, 0.10, 0.06, 10, 'dark',
                   axis='z', bevel_w=0.018))
@@ -704,7 +726,14 @@ def build_mauler_turret():
     for i in range(4):
         m.add(box((-0.48 + i * 0.32, 0.40, -1.34), (0.11, 0.16, 0.04),
                   'shadowed', bevel_w=0.0))
-    m.add(box((0, 0.66, -1.02), (0.60, 0.04, 0.26), 'team', bevel_w=0.022))
+    # The bustle's stowage lid in the wing's colour, strapped down, its hinge along the rear edge
+    # (the concept sheet's callout 5).
+    # Lid and straps end under 0.705: the roof gun's ring stands over the lid's front at 0.715
+    # (View/RoofGun.Seat: the turret's top less 0.06).
+    m.add(box((0, 0.650, -1.02), (0.62, 0.045, 0.27), 'team', bevel_w=0.03, bevel_seg=2))
+    for side in (1, -1):
+        m.add(box((0.30 * side, 0.693, -1.02), (0.035, 0.012, 0.285), 'dark', bevel_w=0.0))
+    m.add(cyl((-0.50, 0.68, -1.30), 0.022, 0.022, 1.00, 6, 'bare', axis='x', bevel_w=0.0))
 
     # Mantlet and barrel. The barrel is stepped and ends in a big slotted
     # brake, because a plain tapered tube reads as a stick.
@@ -735,6 +764,14 @@ def build_mauler_turret():
         m.add(box((0.34 + math.sin(a) * 0.20, 0.70, -0.30 + math.cos(a) * 0.20),
                   (0.04, 0.032, 0.025), 'glow_cyan', bevel_w=0.0))
     m.add(box((-0.40, 0.40, 0.74), (0.065, 0.065, 0.24), 'dark', bevel_w=0.02))
+    # Loader's hatch with its hinge and grab bar and a ventilator dome (the sheet's top view). No
+    # aerial: the model's height places the health bar (PrefabBuilder: visualHeight), and a whip
+    # raised it 0.66 m.
+    # The hatch keeps clear of the roof gun's ring (0.405 m round (0.244, -0.55), RoofGun.Seat).
+    m.add(cyl((-0.33, 0.565, -0.36), 0.19, 0.18, 0.04, 10, 'armor_dark', bevel_w=0.012))
+    m.add(box((-0.33, 0.59, -0.57), (0.07, 0.022, 0.03), 'dark', bevel_w=0.008))
+    m.add(box((-0.33, 0.615, -0.27), (0.06, 0.012, 0.012), 'bare', bevel_w=0.0))
+    m.add(cyl((0.0, 0.565, 0.10), 0.10, 0.065, 0.055, 10, 'armor_dark', bevel_w=0.018))
     # Smoke launcher banks on the cheeks.
     for side in (1, -1):
         m.add(box((0.62 * side, 0.54, 0.10), (0.075, 0.105, 0.24), 'dark',
@@ -758,27 +795,32 @@ def build_foundry():
     the outline is not rotationally symmetric.
     """
     m = Model(MESH_FOUNDRY, 'FOUNDRY')
+    # Buttresses, ribs and brackets stand on the octagon's eight corners, built out along +Z and
+    # turned about the building's axis (2026-12-15). Built at their place and turned about the
+    # axis, as they were until then, the eight landed in pairs on four corners, one of each pair
+    # facing inward and none radial: orient_radial's rotation moves a part that is not on +Z.
+    corner = lambda k: 2.0 * math.pi * k / 8
+    apothem = math.cos(math.pi / 8)          # a face's centre against the corner radius
+    wall = lambda y: cone_radius_at(3.40, 2.75, 1.80, y - 1.14) * apothem   # the drum's face at height y
 
     # Stage one: a low battered plinth with heavy angled buttresses.
     m.add(cyl((0, 0, 0), 4.30, 4.05, 0.80, 8, 'armor_dark', bevel_w=0.16, bevel_seg=3))
     for i in range(8):
-        a = face_angle(i, 8)
-        bt = frustum((math.cos(a) * 3.95, 0.62, math.sin(a) * 3.95),
+        bt = frustum((0.0, 0.62, 3.95),
                      (0.34, 0.62, 0.52), top=(0.55, 0.62), shift=(0.0, -0.20),
                      mat='armor_dark', bevel_w=0.055)
-        orient_radial(bt, a)
+        orient_radial(bt, corner(i))
         m.add(bt)
     m.add(cyl((0, 0.80, 0), 3.95, 3.80, 0.34, 8, 'dark', bevel_w=0.05))
 
     # Stage two: the main drum, tapering hard so the eye reads height.
     m.add(cyl((0, 1.14, 0), 3.40, 2.75, 1.80, 8, 'armor', bevel_w=0.20, bevel_seg=3))
     for i in range(8):
-        a = face_angle(i, 8)
         rr = cone_radius_at(3.40, 2.75, 1.80, 0.90) + 0.14
-        rb = frustum((math.cos(a) * rr, 2.04, math.sin(a) * rr),
+        rb = frustum((0.0, 2.04, rr),
                      (0.19, 0.90, 0.30), top=(0.70, 0.72),
                      mat='armor_dark', bevel_w=0.04)
-        orient_radial(rb, a)
+        orient_radial(rb, corner(i))
         m.add(rb)
     band_r = cone_radius_at(3.40, 2.75, 1.80, 0.34) + 0.05
     m.add(cyl((0, 1.48, 0), band_r, band_r, 0.40, 8, 'glow_warm', caps=False,
@@ -788,17 +830,49 @@ def build_foundry():
     # shape, which is what gives the tower its scale.
     m.add(ring_flat((0, 2.94, 0), 2.08, 3.02, 24, 'team', thickness=0.22))
     for i in range(8):
-        a = face_angle(i, 8)
-        br = frustum((math.cos(a) * 2.66, 2.70, math.sin(a) * 2.66),
+        br = frustum((0.0, 2.70, 2.66),
                      (0.16, 0.22, 0.52), top=(1.0, 0.45), shift=(0.0, 0.22),
                      mat='steel', bevel_w=0.03)
-        orient_radial(br, a)
+        orient_radial(br, corner(i))
         m.add(br)
     for i in range(4):
         a = face_angle(i * 2, 8)
         m.add(box((math.cos(a) * 2.80, 3.22, math.sin(a) * 2.80),
                   (0.12, 0.10, 0.12), 'glow_dim', bevel_w=0.02))
 
+    # After the concept sheet (Art/Source/llm/ConceptArt/foundry_sheet.jpg, 2026-12-15), each on a
+    # face between two ribs, built along +Z and turned to its face: the double door in its porch
+    # with a warm lamp each side (a hall's lamps are flame, lore section 10, never cyan glass),
+    # the ore hopper on its trestle feeding a chute through the wall, two chimneys on the landing
+    # ring over it, and a hanging panel in the wing's colour on the battered wall (painted plate:
+    # the Foundries carry no cloth banner).
+    def on_face(k, part):
+        orient_radial(part, face_angle(k, 8))
+        m.add(part)
+    r0 = wall(1.14)
+    front = r0 + 0.25
+    on_face(1, box((0.0, 1.76, r0 - 0.05), (0.72, 0.62, 0.30), 'armor_dark', bevel_w=0.05))
+    on_face(1, box((0.0, 1.66, front + 0.012), (0.56, 0.52, 0.02), 'dark', bevel_w=0.0))
+    for side in (1, -1):
+        on_face(1, box((0.265 * side, 1.64, front + 0.036), (0.235, 0.46, 0.02), 'steel', bevel_w=0.012))
+        on_face(1, box((0.04 * side, 1.66, front + 0.062), (0.012, 0.07, 0.012), 'bare', bevel_w=0.0))
+        on_face(1, box((0.64 * side, 2.05, front + 0.02), (0.045, 0.085, 0.03), 'glow_warm', bevel_w=0.0))
+    hop = frustum((0.0, 2.20, 3.30), (0.46, 0.26, 0.30), top=(1.30, 1.30), mat='armor_dark', bevel_w=0.03)
+    hop_top = face_plate(hop, 'y', 1)
+    if hop_top:
+        inset(hop, hop_top, 0.06, -0.20, 'shadowed')
+    on_face(3, hop)
+    on_face(3, box((0.0, 1.84, 3.06), (0.20, 0.11, 0.22), 'armor_dark', bevel_w=0.03))
+    for side in (1, -1):
+        on_face(3, box((0.38 * side, 1.555, 3.44), (0.05, 0.415, 0.05), 'steel', bevel_w=0.012))
+    on_face(3, box((0.0, 1.50, 3.44), (0.38, 0.035, 0.03), 'steel', bevel_w=0.0))
+    for side in (1, -1):
+        on_face(3, cyl((0.27 * side, 3.14, 2.62), 0.17, 0.15, 0.86, 10, 'armor_dark', bevel_w=0.03))
+        on_face(3, cyl((0.27 * side, 4.00, 2.62), 0.20, 0.20, 0.08, 10, 'dark', bevel_w=0.02))
+    lean = wall(1.86) - wall(2.78)
+    on_face(0, frustum((0.0, 2.32, wall(1.86) + 0.03), (0.27, 0.46, 0.012), top=(1.0, 1.0),
+                       shift=(0.0, -lean), mat='team', bevel_w=0.0))
+    on_face(0, cyl((-0.33, 2.80, wall(2.78) + 0.055), 0.026, 0.026, 0.66, 6, 'steel', axis='x', bevel_w=0.0))
     # Stage three: the control head, narrow and glazed. It turns slowly, with
     # the mast, like a traffic-control tower sweeping the pad.
     m.group('Head', (0.0, 3.16, 0.0))

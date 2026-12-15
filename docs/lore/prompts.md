@@ -22,7 +22,7 @@ there, and each one is recorded in `THIRD-PARTY.md` with the tool and the date.
 | 24 | Concept sheet: the iron | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/iron_sheet.jpg` |
 | 25 | Concept sheet: the iron's six trades | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/iron_trades_sheet.jpg` |
 | 26 | Concept sheet: the Mauler | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/mauler_sheet.jpg` |
-| 27 | Concept sheet: the Lancer | made 2026-12-15 (not saved: send again) | nothing | `Art/Source/llm/ConceptArt/lancer_sheet.jpg` |
+| 27 | Concept sheet: the Lancer | made 2026-12-15 (sent again; kept as a 1456 x 834 capture of the app's viewer, the original would not save) | nothing | `Art/Source/llm/ConceptArt/lancer_sheet.jpg` |
 | 28 | Concept sheet: the Digger | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/digger_sheet.jpg` |
 | 29 | Concept sheet: the Kestrel | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/kestrel_sheet.jpg` |
 | 30 | Concept sheet: the Ironclad | made 2026-12-15 | nothing | `Art/Source/llm/ConceptArt/ironclad_sheet.jpg` |

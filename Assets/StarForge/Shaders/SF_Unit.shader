@@ -64,6 +64,7 @@ Shader "StarForge/Unit"
         // and these rows hold what a slot's own material would (SFMaterialLibrary.BuildPalette).
         [Toggle] _UsePalette("Surface from the palette", Float) = 0
         [NoScaleOffset] _PaletteMap("Palette", 2D) = "black" {}
+        _NightGlowSlots("Palette slots that glow only at night (first, last)", Vector) = (1000, 0, 0, 0)
     }
 
     SubShader
@@ -99,7 +100,9 @@ Shader "StarForge/Unit"
             half _OreGlowMask;
             half _OreGlow;
             half _UsePalette;
+            half4 _NightGlowSlots;
         CBUFFER_END
+        float _SF_Night;   // a night map's level, 0..1 (FXDirector.Night); 0 by day
         float _SF_Rain;   // how wet a shower has left everything, 0..1 (FXDirector.Weather)
         float _SF_LampsOut;   // the Quenching's lamps out, 0..1 (FXDirector.Night); 0 by day
         // Zero unless -sftune: x added to the paint chips' strength (-1 none), y 1 anchors a skinned
@@ -246,6 +249,9 @@ Shader "StarForge/Unit"
                     emissionColor = row1.rgb;
                     // The Quenching: a lamp's bright glow (never a team plate's faint one) goes out with the camps' lamps.
                     emissionColor *= 1.0 - _SF_LampsOut * 0.92 * step(0.7, max(max(emissionColor.r, emissionColor.g), emissionColor.b));
+                    // A canopy is dark glass by day and lit from inside at night (the lamps' rule above
+                    // read its full glow first, so the Quenching puts it out with them).
+                    emissionColor *= lerp(1.0, saturate(_SF_Night), step(_NightGlowSlots.x, slot) * step(slot, _NightGlowSlots.y));
                     metallic = row1.a;
                     wearAmount = row2.r;
                     grimeAmount = row2.g;
