@@ -37,6 +37,7 @@ Run `take` again before each further image (it renews the 15-min hold; a hold ol
    cp "$C/fsCachedData/$F" Art/Source/llm/<topic>/<name>.jpg && sips -g pixelWidth -g pixelHeight Art/Source/llm/<topic>/<name>.jpg
    ```
    `=s0-d` is the original; the chat view caches only a 512 px copy (no suffix). Check the time stamp (`r.time_stamp`, UTC) is after your send, and look at the file once (Read) before naming it. The URL cannot be curled: it redirects to a signed-in host.
+   **Better, when it works (found 2026-12-15, the graphics session):** open the image in full view, click the "…" menu top right, Download; the Save window comes 5-15 s later (wait, do not click again), and the saved file is the **2048 px** original, larger than the cache's copy.
 5. Result: **JPEG, 1024×1024 at 1:1** (~85 KB). No transparency (ask for plain black or green ground, the packers key on it), no PNG. The Images page's own box adds "Aspect ratio" (five presets) and "Format" (Image or GIF) pickers; a ratio stated in the prompt worked.
 
 ## Recipe: a small search or question (~10 s)
