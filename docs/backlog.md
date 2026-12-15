@@ -106,6 +106,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
 | 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | open (2026-12-15; comes before 55 and 60-65) | Opus 5.5 · high · no |
+| 68 | Faster evaluations, same results | Process / Tools / Game | open (2026-12-15, the author's card: the safe set only) | Opus 5.5 · high · no |
 
 ---
 
@@ -789,6 +790,26 @@ sent outside but our own sounds. Check: a blind test of each method on about 20 
 right label picked, a voice line's text recovered); write the hit rates into this item and keep only
 what beats the numbers we have. Model: Opus 5.5 high.
 
+### 68. Faster evaluations, same results
+From the author (2026-12-15, card "safe set"): cut the wall time of AI evaluations without changing
+what they measure. Caps (720/900 s), the 8x pinned 0.1 s step, seeds and game counts stay as they
+are; fps benchmarks are untouched (they run in real time by design). Three parts:
+- **Player Quicks by default.** `queue.py player-eval quick` (78-120 s) in place of the Editor's Quick
+  (~6 min, plus queue waits): already allowed by the author's card of 2026-12-04. Make it the default
+  in the `measure-performance` and `verify-change` skills and `Tools/CLAUDE.md`; the Editor Quick stays
+  for what only the Editor can run (`quick-unpinned`, trials that need Editor statics).
+- **Player Fulls, after one parity check.** One build, one Editor Full against one or two player Fulls:
+  wins per opponent the same and lengths inside the spread (docs/measurements.md › Game: The eval step
+  pin and the headless player). Pass: Fulls go to the player (estimated ~8-12 min against 27-35);
+  fail: write what parted and keep the Editor Full. A Full is a heavy run (the author's rules for those).
+- **Automatic pre-flight before a heavy run** (queue or `editor.sh eval` / `player_eval.py`): Editor at
+  No Throttling, screen not locked, keep-awake held, the app under test in front where it must be;
+  refuse or fix before starting, and print the check in the report. Saves the voided and stalled runs.
+Not in this item (the author did not pick them; untested): two player evals at once, skipping
+presentation work in evaluations, a working `--nographics`.
+Check: the parity numbers above; a Quick and a Full timed before and after (wall time, `clock:` line);
+pre-flight refuses a run with throttling at Default. Model: Opus 5.5 high.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -938,3 +959,4 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 65 overlap 56; 63 comes before 55's voices reach the game.
 66 added 2026-12-15 from the checked [project audit](project-audit-gemini-1.md); its other true findings were already covered (32, 40, 45, 49) or decided.
 67 added 2026-12-15 (the author): a way for Claude to judge sounds; do it before 55's voice lines and items 60-65 where they judge new or changed sounds.
+68 added 2026-12-15 (the author's card): faster evaluations without changing them; touches `Tools/queue.py`, `Tools/editor.sh`, `Tools/player_eval.py` and the skills, free beside game-code items.
