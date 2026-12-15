@@ -890,3 +890,17 @@ test everything else. Questions only by AskUserQuestion card. Commit with /check
 Close with the Definition of done (tested with numbers: Quick and Full wall time before/after, pre-flight
 refusing a throttled Editor; reviewed by `reviewer`; committed; questions answered; temp files cleaned).
 ```
+
+### 73. Per-frame garbage in a Mech fight
+Sonnet 5.5 · high. Editor: yes (profiler in play). Heavy run: no.
+```
+Implement backlog item 73 (docs/backlog.md › "73. Per-frame garbage in a Mech fight"): read it, then CLAUDE.md,
+Scripts/World/CLAUDE.md, and the measure-performance, verify-change, editor-queue and checkpoint skills.
+Set 73's index row to "in progress" when you start. If an orchestrator/PM session is running (ListAgents:
+"StarForge session orchestrator"), report START, then DONE or BLOCKED with SHAs, to it, never to peers;
+if none runs, report to the author in your closing message.
+Measure first (GC.Alloc call stacks in a Mech fight), fix GameWorld.CrushBoulders and HUDController.UpdateMechStrip
+without changing behaviour, measure again. .cs changes go staged through the queue. Questions only by
+AskUserQuestion card. Commit with /checkpoint; no push. Close with the Definition of done (numbers before/after,
+MathChecks, a player Quick, reviewer at xhigh, committed, temp files cleaned).
+```
