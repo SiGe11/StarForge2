@@ -838,6 +838,10 @@ From the 6.7 upgrade (2026-12-15, 1e1c012). What the upgrade session could not c
 - **Baselines on 6.7**: one `-sfbench 420 -sfplay` pair and one Full (heavy: only while the author
   is away). **Read the adaptive-resolution miss share again** (`Scripts/Game/CLAUDE.md` asks for it
   after any engine upgrade: a mode at 25 ms sits on the test; 44-44.5% at 0.60/0.35 on 6.6).
+- **The release app on 6.7**: the upgrade's player Quick ran the eval build, which is signed plainly;
+  the hardened `Builds/Quenchstone.app` (`BuildMac.Harden`: `--options runtime` with
+  `Tools/entitlements.plist`) has not been built on 6.7. Build it, check `codesign --verify --deep
+  --strict` passes, and run a copy with `-sfbench 20 -sfmute -sfbenchout <abs>`: it must start, not hang.
 Model: Sonnet 5.5 high (measurement, the `measure-performance` skill). After the graphics session's 6.7 commit.
 
 ### 70. Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX
