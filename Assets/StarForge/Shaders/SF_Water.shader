@@ -93,6 +93,9 @@ Shader "StarForge/Water"
             // (View/ShaderTune.cs): x ripple blur in mips, y how much of a ripple's tilt
             // the reflection sees, z ripple size (a fraction more or less), w the glint.
             float4 _SF_WaterTune;
+            // The same for the caustics: x added to their gain (0.5 = the old net at full
+            // strength), y to how fast they fade with depth (-1 = the old straight fade).
+            float4 _SF_WaterTuneB;
 
             struct Attributes { float4 positionOS : POSITION; };
 
@@ -229,7 +232,12 @@ Shader "StarForge/Water"
                                                                  Rotate(bgx, 1.3) * 0.42, Rotate(bgy, 1.3) * 0.42)).x;
                     half caustic = saturate(1.0 - abs(cA - cB) * 2.0);
                     caustic *= caustic * caustic;
-                    bedColor += caustic * _CausticStrength * 0.6 * L.color * shadow * shallow * closeFade;
+                    // Half strength, and fading with the square of the shallowness: at full
+                    // strength down to 1.2 m the net lay pale over the whole shallow band
+                    // and read from the RTS camera as cracked mud, not light on a bed.
+                    half cGain = saturate(0.5 + _SF_WaterTuneB.x);
+                    half cFade = lerp(shallow, shallow * shallow, saturate(1.0 + _SF_WaterTuneB.y));
+                    bedColor += caustic * _CausticStrength * 0.6 * cGain * L.color * shadow * cFade * closeFade;
                 }
 
                 // Light through water: the bed absorbed channel by channel along the
