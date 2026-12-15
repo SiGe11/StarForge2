@@ -63,6 +63,12 @@ namespace StarForge.EditorTools
             { "skin_dark",  new Entry(0.20f, 0.13f, 0.09f, 0.60f, 0f, 0f, 0f) },
             { "hair",       new Entry(0.07f, 0.05f, 0.04f, 0.70f, 0f, 0f, 0f) },
             { "hair_grey",  new Entry(0.30f, 0.29f, 0.27f, 0.80f, 0f, 0f, 0f) },
+            // The realism pass's metals and glass (2026-12-15): what the sky's reflection shows on.
+            // Gun steel is darker and smoother than 'steel' (wheels, frames); glass is a dark half-mirror
+            // (a dielectric's 4% showed no sky at this camera); bare is machined steel: rods, pins, teeth, blades.
+            { "gunmetal",   new Entry(0.13f, 0.135f, 0.15f, 0.34f, 0.90f, 0f, 0f) },
+            { "glass",      new Entry(0.09f, 0.12f, 0.16f, 0.16f, 0.55f, 0f, 0f) },
+            { "bare",       new Entry(0.46f, 0.46f, 0.48f, 0.30f, 1.00f, 0f, 0f) },
         };
 
         /// <summary>The slot a model names to draw every face with one material: its colour G
@@ -78,6 +84,7 @@ namespace StarForge.EditorTools
             "glow_warm", "glow_dim", "glow_cyan", "glow_amber", "crystal", "ore_glow", "rock",
             "bark", "leaf", "needle", "shadowed", "glow_bio",
             "linen", "veil", "skin", "gilt", "canvas", "skin_pale", "skin_dark", "hair", "hair_grey",
+            "gunmetal", "glass", "bare",
         };
 
         public static bool IsTeamSlot(string slot) =>
@@ -210,7 +217,8 @@ namespace StarForge.EditorTools
         static bool TakesPanelDetail(string slot, Entry e) =>
             slot != "rock" && slot != "crystal" && e.emis < 0.5f && slot != "rubber" && slot != "dark" &&
             slot != "linen" && slot != "veil" && slot != "skin" && slot != "gilt" && slot != "canvas" &&
-            !slot.StartsWith("skin_") && !slot.StartsWith("hair");   // cloth, skin, a cord: no hull plating
+            !slot.StartsWith("skin_") && !slot.StartsWith("hair") &&   // cloth, skin, a cord: no hull plating
+            slot != "gunmetal" && slot != "glass" && slot != "bare";   // a barrel, a canopy, a piston rod: machined, not plated
 
         static void SurfaceColours(string slot, Entry e, int team, out Color albedo, out Color emission)
         {
@@ -236,11 +244,11 @@ namespace StarForge.EditorTools
         {
             bool painted = slot.StartsWith("armor") || slot.StartsWith("team");
             bool glow = slot.StartsWith("glow") || slot == "crystal" || slot == "ore_glow";
-            wear = painted ? 0.7f : slot == "steel" ? 0.4f : 0f;
+            wear = painted ? 0.7f : slot == "steel" || slot == "gunmetal" ? 0.4f : 0f;   // blued steel wears bright on its edges
             // Enough grime to ground the machine, not enough to swallow its value
             // range: with the baked occlusion on top, heavier settings turned every
             // hull into a silhouette.
-            grime = glow ? 0f : slot == "rock" ? 0.18f : slot == "rubber" || slot == "dark" ? 0.18f : 0.3f;
+            grime = glow ? 0f : slot == "rock" ? 0.18f : slot == "rubber" || slot == "dark" || slot == "glass" ? 0.18f : 0.3f;
             ao = glow ? 0.15f : 0.45f;
         }
 

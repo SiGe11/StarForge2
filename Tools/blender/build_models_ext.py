@@ -40,7 +40,7 @@ def build_skimmer():
                   shift=(0.0, 0.10), mat='armor_lit', bevel_w=0.04, bevel_seg=3))
     # Canopy and a team spine running back from it.
     m.add(frustum((0, 0.98, 0.22), (0.19, 0.09, 0.34), top=(0.55, 0.55),
-                  shift=(0.0, -0.06), mat='dark', bevel_w=0.04, bevel_seg=3))
+                  shift=(0.0, -0.06), mat='glass', bevel_w=0.04, bevel_seg=3))
     m.add(box((0, 0.98, -0.42), (0.22, 0.04, 0.30), 'team', bevel_w=0.015))
 
     for side in (1, -1):
@@ -61,7 +61,7 @@ def build_skimmer():
         m.add(cyl((0.80 * side, 0.40, -0.40), 0.19, 0.15, 0.06, 10, 'glow_cyan',
                   bevel_w=0.0))
         # Twin cannons under the nose.
-        m.add(cyl((0.20 * side, 0.56, 0.50), 0.045, 0.045, 0.86, 8, 'steel',
+        m.add(cyl((0.20 * side, 0.56, 0.50), 0.045, 0.045, 0.86, 8, 'gunmetal',
                   axis='z', bevel_w=0.0))
         m.add(box((0.20 * side, 0.56, 1.38), (0.06, 0.06, 0.04), 'dark', bevel_w=0.0))
         # Tail fin on each pod.
@@ -126,7 +126,7 @@ def build_sentinel_head():
     # The barrels recoil together.
     m.group('Barrels', (0.0, 0.38, 0.45))
     for side in (1, -1):
-        m.add(cyl((0.24 * side, 0.38, 0.50), 0.09, 0.075, 1.05, 10, 'steel',
+        m.add(cyl((0.24 * side, 0.38, 0.50), 0.09, 0.075, 1.05, 10, 'gunmetal',
                   axis='z', bevel_w=0.02))
         m.add(cyl((0.24 * side, 0.38, 1.50), 0.12, 0.12, 0.22, 10, 'dark',
                   axis='z', bevel_w=0.02))

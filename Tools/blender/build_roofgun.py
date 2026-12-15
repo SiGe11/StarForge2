@@ -45,13 +45,13 @@ def build_roofgun():
 
     # What kicks back each round: receiver, barrel jacket, barrel, flash hider, grips.
     m.group('Barrel', RECOIL_PIVOT)
-    m.add(box((0, BORE_Y, -0.04), (0.065, 0.075, 0.24), 'dark', bevel_w=0.015))
-    m.add(box((0, BORE_Y + 0.085, -0.10), (0.05, 0.012, 0.13), 'steel', bevel_w=0.005))   # feed cover
+    m.add(box((0, BORE_Y, -0.04), (0.065, 0.075, 0.24), 'gunmetal', bevel_w=0.015))
+    m.add(box((0, BORE_Y + 0.085, -0.10), (0.05, 0.012, 0.13), 'gunmetal', bevel_w=0.005))   # feed cover
     m.add(box((-0.08, BORE_Y + 0.01, -0.06), (0.018, 0.03, 0.05), 'steel', bevel_w=0.004))  # belt feed
-    m.add(cyl((0, BORE_Y, 0.20), 0.052, 0.052, 0.46, 10, 'steel', axis='z', bevel_w=0.0))    # jacket
+    m.add(cyl((0, BORE_Y, 0.20), 0.052, 0.052, 0.46, 10, 'gunmetal', axis='z', bevel_w=0.0))    # jacket
     for z in (0.26, 0.38, 0.50, 0.62):
         m.add(cyl((0, BORE_Y, z), 0.058, 0.058, 0.025, 10, 'dark', axis='z', bevel_w=0.0))   # cooling rings
-    m.add(cyl((0, BORE_Y, 0.66), 0.028, 0.026, 0.28, 8, 'dark', axis='z', bevel_w=0.0))      # barrel
+    m.add(cyl((0, BORE_Y, 0.66), 0.028, 0.026, 0.28, 8, 'gunmetal', axis='z', bevel_w=0.0))      # barrel
     m.add(cyl((0, BORE_Y, MUZZLE_Z - 0.08), 0.042, 0.046, 0.08, 8, 'dark', axis='z', bevel_w=0.0))  # flash hider
     for x in (-0.05, 0.05):
         m.add(cyl((x, BORE_Y - 0.01, -0.36), 0.018, 0.018, 0.10, 6, 'dark', axis='z', bevel_w=0.0))  # spade grips

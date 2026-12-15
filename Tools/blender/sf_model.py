@@ -86,6 +86,13 @@ MATERIALS = {
     'skin_dark':  (0.20, 0.13, 0.09, 0.60, 0.00, 0.0, 0.0, 1.0),
     'hair':       (0.07, 0.05, 0.04, 0.70, 0.00, 0.0, 0.0, 1.0),
     'hair_grey':  (0.30, 0.29, 0.27, 0.80, 0.00, 0.0, 0.0, 1.0),
+    # The realism pass's metals and glass (2026-12-15; SFMaterialLibrary.Palette holds the same numbers):
+    # gun steel for barrels, rails and receivers (darker and smoother than 'steel', which stays for wheels
+    # and frames), a dark half-mirror for canopies and lenses that do not glow, machined steel for rods,
+    # pins, teeth and blades. None takes hull plating. New slots go at the end: colour G is the index.
+    'gunmetal':   (0.13, 0.135, 0.15, 0.34, 0.90, 0.0, 0.0, 1.0),
+    'glass':      (0.09, 0.12, 0.16, 0.16, 0.55, 0.0, 0.0, 1.0),
+    'bare':       (0.46, 0.46, 0.48, 0.30, 1.00, 0.0, 0.0, 1.0),
 }
 MAT_NAMES = list(MATERIALS.keys())
 MAT_INDEX = {n: i for i, n in enumerate(MAT_NAMES)}

@@ -136,7 +136,7 @@ def build_scorcher():
     m.add(box((0, B.COWL_SLIT[1], B.COWL_SLIT[2] + 0.012), (0.118, 0.03, 0.014), 'glow_amber', bevel_w=0.0))
     m.group('Gun', (0.30, 1.10, 0.10))
     m.add(box((0.30, 1.08, 0.24), (0.07, 0.08, 0.20), 'armor_dark', bevel_w=0.02))
-    m.add(cyl((0.30, 1.10, 0.40), 0.05, 0.065, 0.46, 8, 'steel', axis='z', bevel_w=0.012))
+    m.add(cyl((0.30, 1.10, 0.40), 0.05, 0.065, 0.46, 8, 'gunmetal', axis='z', bevel_w=0.012))
     m.add(cyl((0.30, 1.10, 0.86), 0.075, 0.075, 0.08, 8, 'dark', axis='z', bevel_w=0.012))
     m.add(box((0.30, 1.02, 0.86), (0.025, 0.025, 0.03), 'glow_warm', bevel_w=0.0))
     m.group('')
@@ -152,8 +152,8 @@ def build_marksman():
     m.add(frustum((0, 1.665, -0.07), (0.25, 0.065, 0.22), top=(0.78, 0.80), mat='armor_dark', bevel_w=0.035))
     m.add(box((0.062, B.COWL_SLIT[1], B.COWL_SLIT[2] + 0.018), (0.034, 0.03, 0.03), 'glow_cyan', bevel_w=0.0))
     m.group('Gun', (0.30, 1.22, 0.10))
-    m.add(box((0.30, 1.20, 0.18), (0.055, 0.08, 0.26), 'dark', bevel_w=0.02))
-    m.add(cyl((0.30, 1.24, 0.42), 0.03, 0.026, 1.20, 8, 'steel', axis='z', bevel_w=0.0))
+    m.add(box((0.30, 1.20, 0.18), (0.055, 0.08, 0.26), 'gunmetal', bevel_w=0.02))
+    m.add(cyl((0.30, 1.24, 0.42), 0.03, 0.026, 1.20, 8, 'gunmetal', axis='z', bevel_w=0.0))
     m.add(cyl((0.30, 1.24, 1.60), 0.05, 0.05, 0.14, 8, 'dark', axis='z', bevel_w=0.01))
     # Scope.
     m.add(cyl((0.30, 1.36, 0.08), 0.045, 0.045, 0.36, 8, 'armor_dark', axis='z', bevel_w=0.01))
@@ -192,10 +192,10 @@ def build_prospector():
     # The drill under the nose: a toothed cone on its own axis (z), spun by UnitView.
     m.add(box((0, 0.56, 1.40), (0.30, 0.17, 0.12), 'armor_dark', bevel_w=0.03))
     m.group('Cutter', (0.0, 0.56, 1.60))
-    m.add(cyl((0, 0.56, 1.52), 0.22, 0.03, 0.55, 10, 'steel', axis='z', bevel_w=0.0))
+    m.add(cyl((0, 0.56, 1.52), 0.22, 0.03, 0.55, 10, 'bare', axis='z', bevel_w=0.0))
     for k in range(4):
         a = 2.0 * math.pi * k / 4
-        m.add(box((math.cos(a) * 0.15, 0.56 + math.sin(a) * 0.15, 1.66), (0.03, 0.03, 0.14), 'dark', bevel_w=0.0))
+        m.add(box((math.cos(a) * 0.15, 0.56 + math.sin(a) * 0.15, 1.66), (0.03, 0.03, 0.14), 'bare', bevel_w=0.0))
     m.group('')
     # The hopper: flared and armoured, ore glass down each side, the heap on top.
     m.add(frustum((0, 1.18, -0.62), (0.74, 0.40, 0.78), top=(1.10, 1.06), mat='armor_dark', bevel_w=0.08, bevel_seg=3))
@@ -218,8 +218,8 @@ def build_prospector_turret():
     m.add(cyl((0, 0.0, 0), 0.28, 0.24, 0.16, 10, 'armor', bevel_w=0.02))
     m.add(frustum((0, 0.30, 0.20), (0.24, 0.16, 0.04), top=(0.8, 1.0), mat='armor_dark', bevel_w=0.015))
     m.group('Barrel', (0.0, 0.26, 0.10))
-    m.add(box((0, 0.26, 0.02), (0.07, 0.07, 0.16), 'dark', bevel_w=0.01))
-    m.add(cyl((0, 0.26, 0.16), 0.035, 0.03, 0.70, 8, 'steel', axis='z', bevel_w=0.0))
+    m.add(box((0, 0.26, 0.02), (0.07, 0.07, 0.16), 'gunmetal', bevel_w=0.01))
+    m.add(cyl((0, 0.26, 0.16), 0.035, 0.03, 0.70, 8, 'gunmetal', axis='z', bevel_w=0.0))
     m.add(cyl((0, 0.26, 0.82), 0.05, 0.05, 0.08, 8, 'dark', axis='z', bevel_w=0.0))
     m.group('')
     m.add(box((0.16, 0.20, -0.12), (0.06, 0.08, 0.08), 'team', bevel_w=0.01))
@@ -270,7 +270,7 @@ def build_lancer_turret():
     m.add(box((0, 0.42, -0.86), (0.36, 0.025, 0.12), 'team', bevel_w=0.01))
     m.group('Barrel', (0.0, 0.22, 0.60))
     m.add(box((0, 0.22, 0.70), (0.24, 0.17, 0.14), 'armor_dark', bevel_w=0.04))
-    m.add(cyl((0, 0.22, 0.80), 0.10, 0.085, 2.30, 12, 'steel', axis='z', bevel_w=0.015))
+    m.add(cyl((0, 0.22, 0.80), 0.10, 0.085, 2.30, 12, 'gunmetal', axis='z', bevel_w=0.015))
     m.add(cyl((0, 0.22, 1.60), 0.13, 0.13, 0.20, 12, 'armor_dark', axis='z', bevel_w=0.02))
     m.add(cyl((0, 0.22, 3.05), 0.13, 0.13, 0.22, 12, 'dark', axis='z', bevel_w=0.02))
     m.group('')
@@ -312,7 +312,7 @@ def build_aegis_turret():
     m.group('Barrels', (0.0, 0.62, 0.30))
     m.add(box((0, 0.62, 0.36), (0.42, 0.20, 0.22), 'armor_dark', bevel_w=0.045, bevel_seg=3))
     for side in (1, -1):
-        b = cyl((0.26 * side, 0.62, 0.50), 0.065, 0.055, 1.50, 10, 'steel', axis='z', bevel_w=0.01)
+        b = cyl((0.26 * side, 0.62, 0.50), 0.065, 0.055, 1.50, 10, 'gunmetal', axis='z', bevel_w=0.01)
         turn(b, math.radians(-18), 'X', (0.26 * side, 0.62, 0.36))
         m.add(b)
         mz = cyl((0.26 * side, 0.62, 1.90), 0.09, 0.09, 0.14, 10, 'dark', axis='z', bevel_w=0.01)
@@ -373,7 +373,7 @@ def build_kestrel():
     # Tail boom and fin.
     m.add(frustum((0, 0.62, -1.80), (0.16, 0.14, 0.70), top=(0.7, 1.0), mat='armor_dark', bevel_w=0.045, bevel_seg=3))
     m.add(frustum((0, 1.00, -2.30), (0.04, 0.34, 0.24), top=(1.0, 0.6), shift=(0.0, -0.12), mat='team', bevel_w=0.01))
-    m.add(sphere((0, 0.22, 1.30), 0.16, 10, 6, 'dark'))
+    m.add(sphere((0, 0.22, 1.30), 0.16, 10, 6, 'glass'))
     m.add(box((0, 0.22, 1.44), (0.06, 0.04, 0.03), 'glow_amber', bevel_w=0.0))
     for side in (1, -1):
         m.add(box((0.85 * side, 0.62, 0.0), (0.45, 0.07, 0.30), 'armor_dark', bevel_w=0.025))
@@ -463,7 +463,7 @@ def build_mechhunter_turret():
     m.group('Barrel', (0.0, 0.40, 0.10))
     m.add(box((0, 0.40, -0.10), (0.16, 0.14, 0.34), 'dark', bevel_w=0.03, bevel_seg=3))
     m.add(box((0, 0.40, -0.30), (0.10, 0.08, 0.10), 'glow_cyan', bevel_w=0.0))
-    m.add(cyl((0, 0.40, 0.24), 0.08, 0.07, 2.70, 10, 'steel', axis='z', bevel_w=0.0))
+    m.add(cyl((0, 0.40, 0.24), 0.08, 0.07, 2.70, 10, 'gunmetal', axis='z', bevel_w=0.0))
     for k, zc in enumerate((0.70, 1.30, 1.90)):
         m.add(tube((0, 0.40, zc), 0.15, 0.09, 0.10, 10, 'glow_cyan', axis='z'))
     m.add(cyl((0, 0.40, 2.90), 0.12, 0.12, 0.18, 10, 'dark', axis='z', bevel_w=0.01))
@@ -497,7 +497,7 @@ def build_armory():
     m.add(ring_flat((-1.70, 2.80, -1.70), 0.56, 0.68, 16, 'team', thickness=0.10))
     # Weapon racks: barrels and armour plates outside the east wall.
     for k in range(4):
-        m.add(cyl((2.75, 0.30, -1.2 + k * 0.55), 0.10, 0.10, 1.30, 8, 'steel', bevel_w=0.0))
+        m.add(cyl((2.75, 0.30, -1.2 + k * 0.55), 0.10, 0.10, 1.30, 8, 'gunmetal', bevel_w=0.0))
     m.add(box((2.75, 1.70, -0.38), (0.10, 0.06, 1.05), 'armor_dark', bevel_w=0.02))
     for k in range(3):
         m.add(box((-2.78, 0.75, -0.9 + k * 0.85), (0.06, 0.55, 0.35), 'armor_lit', bevel_w=0.03))
@@ -860,7 +860,7 @@ def build_rocketeer():
     m.group('Gun', (0.36, 1.62, 0.0))
     m.add(cyl((0.38, 1.66, -0.95), 0.13, 0.13, 1.85, 12, 'armor_dark', axis='z', bevel_w=0.015))
     m.add(cyl((0.38, 1.66, -1.15), 0.20, 0.13, 0.24, 12, 'dark', axis='z', bevel_w=0.01))
-    m.add(cyl((0.38, 1.66, 0.85), 0.16, 0.16, 0.12, 12, 'steel', axis='z', bevel_w=0.01))
+    m.add(cyl((0.38, 1.66, 0.85), 0.16, 0.16, 0.12, 12, 'gunmetal', axis='z', bevel_w=0.01))
     m.add(cyl((0.38, 1.66, -0.10), 0.145, 0.145, 0.18, 12, 'team', axis='z', bevel_w=0.0))
     m.add(box((0.38, 1.86, 0.20), (0.04, 0.06, 0.12), 'armor_lit', bevel_w=0.01))
     m.add(box((0.38, 1.90, 0.24), (0.03, 0.03, 0.02), 'glow_cyan', bevel_w=0.0))
@@ -877,10 +877,10 @@ def build_gunner():
     m.add(box((0, 1.26, -0.63), (0.17, 0.12, 0.012), 'team', bevel_w=0.0))
     m.add(box((0.26, 1.20, -0.30), (0.03, 0.03, 0.16), 'dark', bevel_w=0.01))
     m.group('Gun', (0.30, 1.16, 0.10))
-    m.add(box((0.30, 1.17, 0.20), (0.075, 0.09, 0.26), 'dark', bevel_w=0.02))
+    m.add(box((0.30, 1.17, 0.20), (0.075, 0.09, 0.26), 'gunmetal', bevel_w=0.02))
     m.add(box((0.30, 1.03, 0.22), (0.07, 0.07, 0.10), 'armor_dark', bevel_w=0.015))
     m.add(box((0.30, 1.03, 0.22), (0.072, 0.02, 0.06), 'team', bevel_w=0.0))
-    m.add(cyl((0.30, 1.19, 0.44), 0.045, 0.045, 0.82, 10, 'steel', axis='z', bevel_w=0.0))
+    m.add(cyl((0.30, 1.19, 0.436), 0.045, 0.045, 0.824, 10, 'gunmetal', axis='z', bevel_w=0.0))   # its foot 4 mm behind the jacket's, inside the receiver: not in one plane
     m.add(cyl((0.30, 1.19, 0.44), 0.07, 0.07, 0.36, 10, 'armor_dark', axis='z', bevel_w=0.01))
     m.add(cyl((0.30, 1.19, 1.24), 0.06, 0.08, 0.12, 10, 'dark', axis='z', bevel_w=0.01))
     # The bipod, folded under the barrel.
@@ -903,7 +903,7 @@ def _pin(m, c, r, half_w, mat='steel'):
     m.add(cyl((c.x - half_w, c.y, c.z), r, r, half_w * 2.0, 12, mat, axis='x', bevel_w=0.02))
     for s in (-1, 1):
         base = c.x + s * half_w - (0.01 if s > 0 else 0.02)
-        m.add(cyl((base, c.y, c.z), r * 0.5, r * 0.5, 0.03, 10, 'dark', axis='x', bevel_w=0.0))
+        m.add(cyl((base, c.y, c.z), r * 0.5, r * 0.5, 0.03, 10, 'bare', axis='x', bevel_w=0.0))
 
 
 def build_ironclad_legs():
@@ -967,7 +967,7 @@ def build_ironclad_torso():
     m.group('Barrels', (0.0, 0.85, 0.40))
     for side in (1, -1):
         m.add(box((1.20 * side, 0.85, 0.15), (0.26, 0.26, 0.55), 'armor_dark', bevel_w=0.08, bevel_seg=3))
-        m.add(cyl((1.20 * side, 0.85, 0.65), 0.10, 0.09, 1.30, 10, 'steel', axis='z', bevel_w=0.01))
+        m.add(cyl((1.20 * side, 0.85, 0.65), 0.10, 0.09, 1.30, 10, 'gunmetal', axis='z', bevel_w=0.01))
         m.add(cyl((1.20 * side, 0.85, 1.90), 0.15, 0.15, 0.18, 10, 'dark', axis='z', bevel_w=0.02))
     m.group('')
     for side in (1, -1):

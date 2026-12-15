@@ -312,7 +312,7 @@ def build_worker():
     rot(fore, math.radians(38), 'X', (0.34, 0.66, 0.84))
     m.add(fore)
     # Hydraulic ram alongside the arm, a cheap read of "this thing moves".
-    m.add(cyl((0.50, 0.92, 0.48), 0.045, 0.045, 0.34, 6, 'steel', axis='z',
+    m.add(cyl((0.50, 0.92, 0.48), 0.045, 0.045, 0.34, 6, 'bare', axis='z',
               bevel_w=0.0))
 
     # Rotary cutter head.
@@ -325,7 +325,7 @@ def build_worker():
     for k in range(8):
         a = 2.0 * math.pi * k / 8
         t = box((0.34 + math.cos(a) * 0.255, 0.44 + math.sin(a) * 0.255, head_z),
-                (0.045, 0.045, 0.07), 'steel', bevel_w=0.0)
+                (0.045, 0.045, 0.07), 'bare', bevel_w=0.0)
         m.add(t)
 
     m.group('')
@@ -460,7 +460,7 @@ def build_trooper():
     m.add(box((0.15, 1.44, 0.20), (0.055, 0.05, 0.022), 'team', bevel_w=0.0))
     # The breastplate is let down on a hinge at its foot (at vespers, when faces are seen),
     # and held shut by a latch at each upper corner.
-    m.add(cyl((-0.13, 1.103, 0.182), 0.024, 0.024, 0.26, 8, 'steel', axis='x', bevel_w=0.006))
+    m.add(cyl((-0.13, 1.103, 0.182), 0.024, 0.024, 0.26, 8, 'bare', axis='x', bevel_w=0.006))
     for side in (1, -1):
         m.add(box((0.245 * side, 1.47, 0.2385), (0.03, 0.022, 0.012), 'steel', bevel_w=0.006))
     # Collar the cowl stands in.
@@ -572,11 +572,11 @@ def build_trooper():
     # Gauss rifle: chunky, with a drum magazine and a heavy muzzle. It kicks
     # back from the grip when firing.
     m.group('Gun', (0.30, 1.14, 0.10))
-    m.add(box((0.30, 1.14, 0.30), (0.075, 0.095, 0.30), 'dark', bevel_w=0.025))
+    m.add(box((0.30, 1.14, 0.30), (0.075, 0.095, 0.30), 'gunmetal', bevel_w=0.025))
     m.add(cyl((0.30, 1.06, 0.26), 0.115, 0.115, 0.12, 10, 'armor_dark',
               axis='x', bevel_w=0.022))
-    m.add(box((0.30, 1.28, 0.24), (0.05, 0.05, 0.18), 'steel', bevel_w=0.018))
-    m.add(cyl((0.30, 1.17, 0.60), 0.046, 0.040, 0.30, 8, 'steel', axis='z',
+    m.add(box((0.30, 1.28, 0.24), (0.05, 0.05, 0.18), 'gunmetal', bevel_w=0.018))
+    m.add(cyl((0.30, 1.17, 0.60), 0.046, 0.040, 0.30, 8, 'gunmetal', axis='z',
               bevel_w=0.014))
     m.add(cyl((0.30, 1.17, 0.90), 0.070, 0.070, 0.10, 8, 'dark', axis='z',
               bevel_w=0.016))
@@ -712,11 +712,11 @@ def build_mauler_turret():
     m.add(cyl((0, 0.30, 0.66), 0.31, 0.31, 0.24, 12, 'armor_dark', axis='z',
               bevel_w=0.05))
     m.add(box((0, 0.30, 0.76), (0.36, 0.25, 0.16), 'armor_dark', bevel_w=0.05))
-    m.add(cyl((0, 0.30, 0.86), 0.150, 0.128, 0.56, 12, 'steel', axis='z',
+    m.add(cyl((0, 0.30, 0.86), 0.150, 0.128, 0.56, 12, 'gunmetal', axis='z',
               bevel_w=0.02))
     m.add(cyl((0, 0.30, 1.42), 0.172, 0.172, 0.30, 12, 'armor_dark', axis='z',
               bevel_w=0.035))
-    m.add(cyl((0, 0.30, 1.72), 0.116, 0.099, 0.90, 12, 'steel', axis='z',
+    m.add(cyl((0, 0.30, 1.72), 0.116, 0.099, 0.90, 12, 'gunmetal', axis='z',
               bevel_w=0.02))
     m.add(cyl((0, 0.30, 2.62), 0.196, 0.196, 0.28, 12, 'dark', axis='z',
               bevel_w=0.03))

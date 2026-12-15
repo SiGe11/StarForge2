@@ -88,7 +88,7 @@ def piston(m, p0, p1, r=0.09):
     p0, p1 = Vector(p0), Vector(p1)
     mid = p0.lerp(p1, 0.62)
     m.add(rod(p0, mid, r, r, 10, 'armor_dark'))
-    m.add(rod(p0.lerp(p1, 0.55), p1, r * 0.55, r * 0.55, 8, 'steel', bevel_w=0.0))
+    m.add(rod(p0.lerp(p1, 0.55), p1, r * 0.55, r * 0.55, 8, 'bare', bevel_w=0.0))
     m.add(rod(p0 - (p1 - p0).normalized() * 0.05, p0 + (p1 - p0).normalized() * 0.12, r * 1.25, r * 1.25, 10, 'dark'))
 
 
@@ -97,8 +97,10 @@ def joint(m, c, r, w, mat='armor_dark', axis='x'):
     c = Vector(c)
     if axis == 'x':
         m.add(cyl((c.x - w * 0.5, c.y, c.z), r, r, w, 14, mat, axis='x', bevel_w=0.03))
+        # The caps stand 1.5 cm proud of the drum's ends: ending in their plane they lay flush in it
+        # (the same centre and normal as the drum's own end face) and z-fought, bright steel on dark.
         for s in (-1, 1):
-            m.add(cyl((c.x + s * w * 0.5 - (0.04 if s > 0 else 0.0), c.y, c.z), r * 0.55, r * 0.55, 0.04, 12, 'steel', axis='x', bevel_w=0.0))
+            m.add(cyl((c.x + s * (w * 0.5 + 0.015) - (0.04 if s > 0 else 0.0), c.y, c.z), r * 0.55, r * 0.55, 0.04, 12, 'bare', axis='x', bevel_w=0.0))
     else:
         m.add(cyl((c.x, c.y - w * 0.5, c.z), r, r, w, 14, mat, axis='y', bevel_w=0.03))
 
@@ -525,7 +527,7 @@ def build_w_autocannon():
     m.add(box((0.30, 0.14, 0.60), (0.05, 0.08, 0.20), 'dark', bevel_w=0.01))
     m.group('Barrel', (0, 0, 1.0))
     m.add(cyl((0, 0, 1.00), 0.19, 0.19, 0.34, 12, 'armor_dark', axis='z', bevel_w=0.03))
-    m.add(cyl((0, 0, 1.30), 0.12, 0.10, 0.80, 12, 'steel', axis='z', bevel_w=0.015))
+    m.add(cyl((0, 0, 1.30), 0.12, 0.10, 0.80, 12, 'gunmetal', axis='z', bevel_w=0.015))
     m.add(cyl((0, 0, 2.06), 0.17, 0.17, 0.26, 12, 'dark', axis='z', bevel_w=0.025))
     for side in (1, -1):
         m.add(box((0.15 * side, 0, 2.14), (0.04, 0.07, 0.035), 'shadowed', bevel_w=0.0))
@@ -544,7 +546,7 @@ def build_w_gatling():
     m.group('Spin', (0, 0, 0))
     for k in range(6):
         a = 2 * math.pi * k / 6
-        m.add(cyl((math.cos(a) * 0.13, math.sin(a) * 0.13, 0.92), 0.048, 0.048, 1.12, 8, 'steel', axis='z', bevel_w=0.0))
+        m.add(cyl((math.cos(a) * 0.13, math.sin(a) * 0.13, 0.92), 0.048, 0.048, 1.12, 8, 'gunmetal', axis='z', bevel_w=0.0))
     for z in (1.30, 1.92):
         m.add(cyl((0, 0, z), 0.215, 0.215, 0.08, 12, 'dark', axis='z', bevel_w=0.01))
     m.add(cyl((0, 0, 0.92), 0.07, 0.07, 1.10, 8, 'armor_dark', axis='z', bevel_w=0.0))
@@ -595,7 +597,7 @@ def build_w_laser():
     B.panel(body, 'y', 1, 0.06, -0.02, 'armor_lit')
     m.add(body)
     m.add(box((0.27, 0.0, 0.46), (0.02, 0.10, 0.30), 'team', bevel_w=0.01))
-    m.add(cyl((0, 0, 0.95), 0.12, 0.10, 1.62, 12, 'steel', axis='z', bevel_w=0.015))
+    m.add(cyl((0, 0, 0.95), 0.12, 0.10, 1.62, 12, 'gunmetal', axis='z', bevel_w=0.015))
     for k, z in enumerate((1.12, 1.38, 1.64, 1.90)):
         m.add(cyl((0, 0, z), 0.20 - k * 0.012, 0.20 - k * 0.012, 0.08, 12, 'glow_cyan', axis='z', bevel_w=0.0))
     for side in (1, -1):
@@ -615,7 +617,7 @@ def build_w_flamer():
         m.add(cyl((0.18 * side, 0.20, 0.58), 0.10, 0.06, 0.08, 10, 'steel', axis='z', bevel_w=0.0))
     m.add(box((0, -0.06, 0.72), (0.21, 0.20, 0.42), 'armor_dark', bevel_w=0.04))
     m.add(box((0.22, -0.06, 0.72), (0.02, 0.10, 0.26), 'team', bevel_w=0.01))
-    m.add(cyl((0, -0.06, 1.12), 0.14, 0.09, 0.66, 10, 'steel', axis='z', bevel_w=0.015))
+    m.add(cyl((0, -0.06, 1.12), 0.14, 0.09, 0.66, 10, 'gunmetal', axis='z', bevel_w=0.015))
     m.add(cyl((0, -0.06, 1.76), 0.11, 0.13, 0.12, 10, 'dark', axis='z', bevel_w=0.015))
     m.add(box((0, -0.20, 1.76), (0.03, 0.03, 0.05), 'glow_warm', bevel_w=0.0))
     point(m, 'Muzzle', (0, -0.06, 1.92))
@@ -635,7 +637,7 @@ def build_w_railgun():
     m.add(box((0, 0.33, 0.40), (0.14, 0.03, 0.40), 'team', bevel_w=0.01))
     m.group('Barrel', (0, 0.05, 0.95))
     for side in (1, -1):
-        m.add(box((0.12 * side, 0.05, 2.25), (0.05, 0.11, 1.40), 'steel', bevel_w=0.015))
+        m.add(box((0.12 * side, 0.05, 2.25), (0.05, 0.11, 1.40), 'gunmetal', bevel_w=0.015))
     for k in range(5):
         z = 1.05 + k * 0.62
         m.add(box((0, 0.05, z), (0.21, 0.15, 0.05), 'armor', bevel_w=0.015))
@@ -659,7 +661,7 @@ def build_w_flametower():
     for side in (1, -1):
         # Cheek plates, the nozzles with their pilot lights, and the gel tanks behind.
         m.add(box((0.37 * side, 0.40, 0.05), (0.03, 0.18, 0.30), 'armor_dark', bevel_w=0.015))
-        m.add(cyl((0.14 * side, 0.46, 0.30), 0.075, 0.06, 0.66, 10, 'steel', axis='z', bevel_w=0.01))
+        m.add(cyl((0.14 * side, 0.46, 0.30), 0.075, 0.06, 0.66, 10, 'gunmetal', axis='z', bevel_w=0.01))
         m.add(cyl((0.14 * side, 0.46, 0.94), 0.09, 0.10, 0.10, 10, 'dark', axis='z', bevel_w=0.01))
         m.add(box((0.14 * side, 0.36, 0.99), (0.025, 0.02, 0.03), 'glow_warm', bevel_w=0.0))
         m.add(cyl((0.21 * side, 0.40, -0.88), 0.13, 0.13, 0.52, 12, 'rust', axis='z', bevel_w=0.02))
@@ -724,7 +726,7 @@ def build_mech_bay():
         hand = Vector((2.0 * side, 4.2, 3.0))
         m.add(strut(base, elbow, 0.12, 0.14, 'armor', bevel_w=0.03))
         m.add(strut(elbow, hand, 0.09, 0.10, 'armor_dark', bevel_w=0.02))
-        m.add(cyl(tuple(hand - Vector((0, 0.25, 0))), 0.12, 0.05, 0.25, 8, 'steel', bevel_w=0.0))
+        m.add(cyl(tuple(hand - Vector((0, 0.25, 0))), 0.12, 0.05, 0.25, 8, 'bare', bevel_w=0.0))
         m.add(box(tuple(hand - Vector((0, 0.30, 0))), (0.05, 0.05, 0.05), 'glow_cyan', bevel_w=0.0))
         point(m, 'Arm' + ('R' if side > 0 else 'L'), tuple(hand - Vector((0, 0.32, 0))))
     # The radar on the right tower.
@@ -760,7 +762,7 @@ def build_mech_bay_gun():
     m.add(box((0, 0.46, 0.62), (0.30, 0.06, 0.02), 'glow_amber', bevel_w=0.0))
     m.group('Barrels', (0, 0.42, 0.55))
     for side in (1, -1):
-        m.add(cyl((0.24 * side, 0.42, 0.50), 0.10, 0.085, 1.30, 12, 'steel', axis='z', bevel_w=0.015))
+        m.add(cyl((0.24 * side, 0.42, 0.50), 0.10, 0.085, 1.30, 12, 'gunmetal', axis='z', bevel_w=0.015))
         m.add(cyl((0.24 * side, 0.42, 1.74), 0.13, 0.13, 0.22, 12, 'dark', axis='z', bevel_w=0.02))
     m.group('')
     return m

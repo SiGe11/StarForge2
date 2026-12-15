@@ -318,11 +318,11 @@ def add_side_arms(m):
     x, y, z = SIDE_ARMS['Pistol']
     m.group('Pistol', (x, y, z))
     m.add(box((x, y - 0.13, z + 0.02), (0.026, 0.15, 0.036), 'dark', bevel_w=0.008))
-    m.add(box((x, y - 0.12, z + 0.02), (0.018, 0.13, 0.042), 'steel', bevel_w=0.006))
+    m.add(box((x, y - 0.12, z + 0.02), (0.018, 0.13, 0.042), 'gunmetal', bevel_w=0.006))
     m.add(box((x, y + 0.01, z - 0.05), (0.022, 0.03, 0.05), 'dark', bevel_w=0.006))
     x, y, z = SIDE_ARMS['Knife']
     m.group('Knife', (x, y, z))
-    m.add(box((x, y - 0.20, z), (0.009, 0.17, 0.034), 'steel', bevel_w=0.003))
+    m.add(box((x, y - 0.20, z), (0.009, 0.17, 0.034), 'bare', bevel_w=0.003))
     m.add(box((x, y - 0.03, z), (0.016, 0.012, 0.05), 'armor_dark', bevel_w=0.003))
     m.add(box((x, y + 0.04, z), (0.018, 0.06, 0.022), 'dark', bevel_w=0.006))
     x, y, z = SIDE_ARMS['Grenade']
