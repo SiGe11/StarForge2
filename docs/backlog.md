@@ -106,7 +106,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
 | 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | open (2026-12-15; comes before 55 and 60-65) | Opus 5.5 · high · no |
-| 68 | Faster evaluations, same results | Process / Tools / Game | open (2026-12-15, the author's card: the safe set only) | Opus 5.5 · high · no |
+| 68 | Faster evaluations, same results | Process / Tools / Game | open, **priority** (the author, 2026-12-15; the safe set only) | Opus 5.5 · high · no |
 
 ---
 
@@ -908,6 +908,8 @@ note meant something more.
 
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
+
+**Priority (the author, 2026-12-15): 68 first**, ahead of the order below (it shortens every later evaluation).
 
 **Order of work (top 12, a guess at the author's taste for ranks 9-11):** 41 finish; 47; 38; 31
 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); 28 then 29/30 then the campaign slice;
