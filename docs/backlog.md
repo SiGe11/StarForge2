@@ -107,10 +107,10 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
 | 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | open (2026-12-15; comes before 55 and 60-65) | Opus 5.5 · high · no |
 | 68 | Faster evaluations, same results | Process / Tools / Game | open, **priority** (the author, 2026-12-15; the safe set only) | Opus 5.5 · high · no |
-| 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | open (from the 6.7 upgrade, 2026-12-15; after the graphics session's 6.7 commit) | Sonnet 5.5 · high · no |
-| 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | open (2026-12-15; after 69; the author's call on the look) | Opus 5.5 · high · no |
-| 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open (2026-12-15; feasibility first) | Opus 5.5 · high · no |
-| 72 | Unity 7 readiness: CoreCLR | Maintenance | open (2026-12-15; read-only scan first; 41's Unity 7 part) | Opus 5.5 · high · no |
+| 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | open, **priority** (the author, 2026-12-15; from the 6.7 upgrade; after the graphics session's 6.7 commit) | Sonnet 5.5 · high · no |
+| 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | open, **priority** (the author, 2026-12-15; after 69; the author's call on the look) | Opus 5.5 · high · no |
+| 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open, **priority** (the author, 2026-12-15; feasibility first) | Opus 5.5 · high · no |
+| 72 | Unity 7 readiness: CoreCLR | Maintenance | open, **priority** (the author, 2026-12-15; read-only scan first; 41's Unity 7 part) | Opus 5.5 · high · no |
 
 ---
 
@@ -986,6 +986,8 @@ Result of a read-only audit of this file (model and effort changes are applied a
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
 **Priority (the author, 2026-12-15): 68 first**, ahead of the order below (it shortens every later evaluation).
+**Then the Unity 6.7 items 69-72** (the author, same day): 69 once the graphics session's 6.7 commit
+is in; 70 after 69 and never beside 71 (same rendering files); 72 is a read-only scan and can run beside any of them.
 
 **Order of work (top 12, a guess at the author's taste for ranks 9-11):** 41 finish; 47; 38; 31
 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); 28 then 29/30 then the campaign slice;
