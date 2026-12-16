@@ -908,6 +908,32 @@ def cmd_player_eval(a):
         lockf.close()
 
 
+def lane_holder(label):
+    """The player lane's label, unless its pid is gone: then the flock is held by a process that wrote none (a
+    script taking the lock by hand) and the label is a past holder's; lsof names the real one. A dead holder never
+    blocks the lane: the kernel drops its flock."""
+    m = re.match(r"pid (\d+)", label)
+    if not m:
+        return label or "busy"
+    try:
+        os.kill(int(m.group(1)), 0)
+        return label
+    except ProcessLookupError:
+        pass
+    except OSError:
+        return label
+    if os.environ.get("SF_QUEUE_FAKE_LANE_HOLDERS") is not None:
+        held = os.environ["SF_QUEUE_FAKE_LANE_HOLDERS"].split()
+    else:
+        try:
+            held = [p for p in subprocess.run(["lsof", "-t", PLAYER_LOCK], capture_output=True, text=True,
+                                              timeout=10).stdout.split() if p != str(os.getpid())]   # status opened it too
+        except (OSError, subprocess.SubprocessError):
+            held = []
+    return (f"held by pid {', '.join(held) or '?'}, which wrote no label (the label is a past holder's, "
+            f"pid {m.group(1)}, gone: {label})")
+
+
 def cmd_status(a):
     hb = heartbeat()
     if runner_live():
@@ -952,7 +978,7 @@ def cmd_status(a):
             try:
                 fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
             except BlockingIOError:
-                print(f"player lane: {f.read().strip() or 'busy'}")
+                print(f"player lane: {lane_holder(f.read().strip())}")
     except OSError:
         pass
     if not r and not jobs:
@@ -2698,6 +2724,17 @@ def cmd_selftest(a):
         lk.write("test holder\n")
         lk.flush()
         check("player lane: test holder" in q("status")[1], "PE: status names the player lane's holder")
+        lk.seek(0)
+        lk.truncate()
+        lk.write("pid 999999 session sessX quick since 00:00:00\n")     # a past holder's label, its pid gone
+        lk.flush()
+        st = q("status", SF_QUEUE_FAKE_LANE_HOLDERS="4242")[1]
+        check("held by pid 4242, which wrote no label" in st and "pid 999999" in st,
+              "PE: a label whose pid is gone: status names the real holder")
+        lk.seek(0)
+        lk.truncate()
+        lk.write("test holder\n")
+        lk.flush()
         c, out = player_eval("quick", "--", "--keep", hold=lk)
         args = read("player_args.txt") or ""
         check(c == 7, f"PE: the run's exit code comes back (got {c})")
