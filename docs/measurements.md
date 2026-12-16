@@ -844,6 +844,16 @@ Every win the same in all 36 games; 18 of 20 player lengths inside the Editor's 
 
 So a player Quick alone runs 1.5-1.9x the Editor's game speed (P2 20.2x against E1 10.4x and E2 13.9x; the 2026-12-04 runs: 13.7-24.0x against 7.4-16.3x), but beside an Editor evaluation the two share the CPU and the player fell below the Editor's own pace (P1). Its build still waits its turn in the Editor queue (P1: 5.4 min behind a peer's trial); what the player saves is holding the Editor for the run (other sessions' jobs go on), not the queue wait. **A timing record only, not a parity point:** the tree carried a peer's uncommitted AI-audit edits (Commander, MechBrain, guild), and the games moved with them: Harasser 326-336 in all four runs against 342-550 before, Turtle 294 (P1) against 302 at least, Rusher 364 (P1) against 372, and Macro fell twice (E2, P1) where it had mostly gone to the cap. Editor and player moved alike. **Pre-flight refusal:** Editor at Interaction Mode Default (`EditorThrottle.Default`, in a window), `editor.sh eval quick` exited 68 after 1 s with nothing played; NoThrottling set again and read back.
 
+**Full parity, Editor against player (backlog 68 part 2, 2026-12-16 08:43-09:01, HEAD d5cddec, tree id d5cddec+580d2644 in all three jobs, eval build ed9c8a39, Unity 6000.7.0f1, AC 100% charged, screen unlocked, Editor at No Throttling, the user away; every pre-flight OK, 0 exceptions, the player's isolation checks clean; seed 1000, 900 s cap, 5 games an opponent):**
+
+| run | won | Rusher | Macro | Turtle | Harasser | run (end to end) | game-s per wall-s |
+|---|---|---|---|---|---|---|---|
+| Editor Full (queue job) | 19/20 | 377, 434, 439, 375, 422 | cap, 700, 637, 388, 745 | 307, 315, 321, 321, 349 | 347, 359, 358, 331, 377 | 460 s (468 s) | 19.1x |
+| player Full 1 | 20/20 | 393, 448, 386, 363, 528 | 514, 818, 793, 431, 383 | 308, 323, 308, 316, 334 | 329, 335, 362, 371, 349 | 275 s (300 s, build 8 s) | 30.5x |
+| player Full 2 | 20/20 | 383, 470, 401, 460, 391 | 707, 599, 456, 491, 758 | 302, 323, 363, 308, 366 | 319, 363, 438, 487, 379 | 285 s (307 s, build 9 s) | 30.8x |
+
+**The rule written before the runs fails** (`Builds/eval/parity68/criterion.txt`: wins per opponent the same, and 90% of player lengths inside the Editor Full's range): Macro 4/5 in the Editor (one game to the cap) against 5/5 twice, and 23 of 40 player lengths inside. **The same range test fails between the two player runs** (13 of 20 of run 2 inside run 1's range), and a rank test finds no opponent apart (Editor against the ten player games p 0.59-0.84; player against player 0.22-1.00); means per opponent Editor / player 1 / player 2: Rusher 409 / 424 / 421, Macro 674 (cap counted 900) / 588 / 602, Turtle 323 / 318 / 332, Harasser 354 / 349 / 397. Every game parts from its twin 40-120 s in (Unity's crowd, as before). So the rule measures the spread of five games rather than the player; by it Fulls stay in the Editor until the author decides. **Wall time:** an Editor Full now takes ~8 min at 19.1x (27-35 min was the unpinned 7-8x of before 2026-12-03), a player Full ~5 min at 30.5-30.8x, both on an idle Mac.
+
 ### Shaders: Leaf-card fade and meadow
 
 *From the Shaders notes (A leaf card seen edge-on fades out (SF_Tree CardFacing, material vector _CardGraze 0.10..0…):*
