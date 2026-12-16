@@ -152,3 +152,6 @@ __pycache__/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Local lore research reports (web quotes, licences unknown; the author keeps them off the public repo, 2026-12-16)
+docs/lore/auxiliary/

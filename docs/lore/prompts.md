@@ -1283,4 +1283,4 @@ Spell every label exactly as given. No other text, no logos, no watermark.
   back. Only some wear a cape (the second oath), never all of them.
 - No text of any kind in a picture or in the clip.
 
-The ten-minute script written first, with its narration, is kept in `intro-long-script.md`.
+The ten-minute script written first, with its narration, was dropped (2026-12-16, the author's card); git history keeps it (`intro-long-script.md`, last in 7ef26cc).
