@@ -854,3 +854,19 @@ So a player Quick alone runs 1.5-1.9x the Editor's game speed (P2 20.2x against 
 *Infantry's second armour layer and the Biolab creatures' own bodies (`Tools/blender/CLAUDE.md`):*
 
 : triangles, before to after: Trooper 2,604 to 3,780, Gunner 3,884, Marksman 3,744, Scorcher 4,112, Thumper 3,964, Rocketeer 4,052 (+1,176 each; the skinned Trooper 3,108 to 4,284); Skitter 3,742 to 4,660, Spitter 5,856 to 4,424, Razorwing 4,278 to 3,744, Gorehorn 3,816 to 5,846. The creatures' materials gained one shared 1024 px base map (0.75 MB) and no new material. Soldier clips: 86,270 keys of 30 actions, largest difference 0 against the old rig. Creature prefab scales unchanged (0.2412, 0.5894, 0.7833, 0.4015). `ModelSheet` A against C: only the six infantry models differ outside the half-built shots (worst shot mean 1.07-1.64 of 255). `RosterTrials.StrikeLook`: all four creatures struck, 0 errors. **fps not measured** (benchmark pairs were on hold that day): a pair on the built player is owed.
+
+### Game: CoreCLR eval player (2026-12-16, backlog 72)
+
+Seed 1000 player Quicks (720 s cap, Commander, memory off, pinned), Unity 6000.7.0f1, macOS arm64, `-batchmode`, eval bundle id, AC 100% charged, screen unlocked, the user away; each pair alternated, one build per row's tree; lengths in game seconds, "cap" a game run to the 720 s cap. Series A: tree 94632f2 + working tree (8204a7e0); series B: tree 9e52396 + working tree (7cf38a71, the AI audit's staged Commander in).
+
+| series | build | exceptions | won | Rusher | Macro | Turtle | Harasser | game-s per wall-s |
+|---|---|---|---|---|---|---|---|---|
+| A | CoreCLR, stripping Low | 4, 4, 4 | 4/4, 4/4, 4/4 | 456, 425, 421 | 390, 374, 476 | 332, 316, 318 | 335, 336, 356 | 33.1, 26.6, 24.2x |
+| A | Mono | 0, 0, 0 | 3/4, 3/4, 3/4 | 387, 369, 377 | cap, cap, cap | 304, 313, 321 | 320, 376, 351 | 17.2, 18.0, 19.4x |
+| B | CoreCLR, stripping Disabled | 0, 0, 0 | 3/4, 3/4, 4/4 | 437, 429, 451 | cap, cap, 433 | 366, 320, 334 | 343, 330, 316 | 40.4, 39.7, 39.3x |
+| B | Mono | 0, 0, 0 | 4/4, 4/4, 4/4 | 361, 366, 388 | 326, 507, 569 | 323, 291, 308 | 342, 336, 334 | 29.8, 29.2, 29.5x |
+
+- Exceptions at Low: `MissingMethodException` (URP `DebugDisplaySerializer` creating `DebugDisplayGPUResidentDrawer` through `Activator`, its constructor stripped) from `HUDController.CaptureMinimapBase` in game 1, then "UniversalCameraData has already been created" once a game. Stripping Disabled: none. Prefs and AI memory unchanged in every run.
+- `player_eval.py trace` Mono against CoreCLR: every game parts at step 0 (one unit spawned 1 mm off, 206.687,81.056 against 81.057; the influence field's hash). Mono against Mono parts at 34-93 s.
+- Series A's speed is not comparable across builds (the throwing HUD, the Macro games ending early); series B is (same tree, both clean): CoreCLR ~1.35x Mono's game-s per wall-s.
+- Project Auditor 6.7 with `com.unity.project-auditor-rules` 3.2.0 (added for the run, removed after): 4,731 items, MigrationToCoreCLR 371 = UAL0010 57 types + UAL0013 311 static members without `[AutoStaticsCleanup]`/`[NoAutoStaticsCleanup]` (AI 54, Game 89, Sim 15, View 108, World 77, UI 25; runtime assemblies only, the Editor assembly not analysed) and PAC2018 3 package DLLs (NUnit, two in `com.unity.pipeline`) targeting .NET Framework.

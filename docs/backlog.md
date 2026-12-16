@@ -881,40 +881,49 @@ build: player Quicks and one fps pair against Mono (the root rule keeps Mono on 
 measured A/B says otherwise). Report, fix nothing that changes behaviour without the author's card.
 Feeds 41's parked Unity 7 part.
 Model: Opus 5.5 high (the scan part can be a `scout`).
-**Progress 2026-12-16 (stopped at the author's shutdown; read-only part done, Editor part not started):**
-- **Installed** (the author's card): the Hub module `mac-coreclr` (Mac Build Support (CoreCLR) (Experimental), 269 MB,
-  `unity install-modules --editor-version 6000.7.0f1 -m mac-coreclr`; Hub's own CLI refuses `install-modules`). The open
-  Editor sees it only after a restart. Backend enum: `ScriptingImplementation.CoreCLR`. `BuildMac.Build` sets the backend
-  itself (Mono2x), so the CoreCLR copy is built by `BuildPipeline.BuildPlayer` with the backend set and put back.
-- **Project Auditor's CoreCLR rules (PAC1012-1031, 1043-1044, MigrationToCoreCLR area) and its Domain Reload analyzer are
-  only in `com.unity.project-auditor-rules` 3.2.0** (bundled with the Editor, offline); the built-in module has none.
-  The author's card: add it temporarily, restore `Packages/manifest.json` and the lock byte for byte in the same slot.
-- **Pre-scan (grep against the rules' own API lists, not the auditor's counts):** 0 hits in our scripts but
-  `AgentInbox.cs:291` `AppDomain.CurrentDomain.GetAssemblies` (PAC1004; CoreCLR's replacement
-  `UnityEngine.Assemblies.CurrentAssemblies`, in 6.7). No BinaryFormatter, Assembly.Location, Thread.Abort, Remoting,
-  GetEncoding, IntPtr.ToInt32. `string.GetHashCode` (randomised per process on .NET): none.
-- **Statics (scout, per class across partials):** runtime code is ready for "statics survive" (domain reload has been off
-  since the start): ~190 mutable statics reset by ~30 `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` resetters,
-  `InitializeOnEnterPlayMode` (`AIEvalRunner`/`BugTrials.ClearOnPlay`), `AgentInbox.ResetAiSwitches`, per-match setters.
-  Never reset: diagnostic counters (`GameWorld.NavRebuilds*`, `FXDirector.PocksLaid`/`DentsLaid`/`MissesCarried`,
-  `HUDController.LostContactLines`), trial-set `FXDirector.ForceRain`/`ForceShower` (a trial that dies mid-run forces the
-  next Play's weather) and `QualityController.*Override` (Editor only). Unity internals reached by reflection:
-  `ResolutionTrials` (GameView sizes), `ShaderWarmup` (ShaderUtil), `EditorThrottle` (InteractionMode) and, at run time,
-  `GameWorld.cs:933` (`NavMeshSurface` internals, guarded). Domain-reload assumptions: six `[InitializeOnLoad]` static
-  constructors (`AgentInbox`, `ReloadHold`, `AgentAudio`, `UxmlLint`, `AuditTrials`, `FloatTrace`) adding
-  `EditorApplication.update`/`playModeStateChanged` handlers, and `ReloadHold` itself.
-- **Unity's own guide** (6000.7 manual, CoreCLR page; forum "Path to CoreCLR, 2026: Upgrade Guide"): the 6.7 Editor still
-  runs Mono; Fast Enter Play Mode becomes the only mode; CoreCLR's code reload does not reset statics (use
-  `[AutoStaticsCleanup]` or an `[OnCodeUnloading]` method: the `Unity.Scripting.LifecycleManagement` API is in 6.7);
-  floats are IEEE-strict, so a Mono vs CoreCLR eval parts early: compare per opponent, never game for game.
-  Sorts with tied keys (`GameWorld.cs:414,424,1142`, `GameWorld.Mech.cs:384`, `ByDistance`, `Commander.ReconFire.cs:60`)
-  may order differently across the runtimes.
-- **Left (needs the orchestrator's restart slot, a queue window):** Editor restart, then NoThrottling; add the rules
-  package, run the audit (script in `Art/Source/staged/clr72/audit.cs`: Code, DomainReload, settings, packages,
-  MigrateToCoreCLRSummary), restore the manifest; build Mono and CoreCLR copies of one tree to `Builds/clr72/{mono,coreclr}`
-  (`build.cs`), give each the eval bundle id (`plutil` + ad hoc `codesign`), `git diff --quiet ProjectSettings/`; then
-  alternating player Quicks (`player_eval.py run quick --app ...`, 3 each) and, in the author's away slot, one fps pair.
-  Then the Unity 7 plan here.
+**Result 2026-12-16** (records: docs/measurements.md › Game: CoreCLR eval player; the scan's working files in
+`Art/Source/staged/clr72/`, git-ignored):
+- **Project Auditor "Migrate to CoreCLR"** (6.7; its rules come only in `com.unity.project-auditor-rules` 3.2.0, bundled
+  with the Editor: added for the run, removed after, by the author's card): 371 items. **UAL0010/UAL0013, 57 types with 311
+  static members** that carry neither `[AutoStaticsCleanup]` nor `[NoAutoStaticsCleanup]` (AI 54, Game 89, Sim 15, View
+  108, World 77, UI 25); **PAC2018, 3 package DLLs** built for .NET Framework (NUnit, two in `com.unity.pipeline`: Unity's).
+  No BinaryFormatter, Assembly.Location, Thread.Abort, Remoting, GetEncoding or IntPtr.ToInt32 anywhere. The auditor
+  read the runtime assemblies only; the Editor assembly comes from the scout's inventory below.
+- **Statics** (scout): runtime state is already reset for domain reload off (~30 `SubsystemRegistration` resetters,
+  `InitializeOnEnterPlayMode`, `AgentInbox.ResetAiSwitches`, per-match setters). Never reset: diagnostic counters
+  (`GameWorld.NavRebuilds*`, `FXDirector.PocksLaid`/`DentsLaid`/`MissesCarried`, `HUDController.LostContactLines`),
+  `FXDirector.ForceRain`/`ForceShower` (a trial that dies mid-run forces the next Play's weather) and
+  `QualityController.*Override` (Editor). Editor: six `[InitializeOnLoad]` static constructors (`AgentInbox`,
+  `ReloadHold`, `AgentAudio`, `UxmlLint`, `AuditTrials`, `FloatTrace`) add `EditorApplication` handlers and expect a
+  domain reload; `AgentInbox.cs:291` uses `AppDomain.GetAssemblies` (6.7 has `UnityEngine.Assemblies.CurrentAssemblies`);
+  reflection into Unity internals: `ResolutionTrials`, `ShaderWarmup`, `EditorThrottle`, and at run time `GameWorld.cs:933`
+  (`NavMeshSurface`, guarded). No `string.GetHashCode`; collections iterate by insertion, not hash.
+- **The experimental CoreCLR player** (Hub module `mac-coreclr` installed by the author's card; `ScriptingImplementation.CoreCLR`):
+  builds in ~30 s; **needs managed stripping Disabled** (at `Low` URP's debug settings lose a constructor and every game
+  throws in `HUDController.CaptureMinimapBase`); **prints numbers in the Mac's locale** (decimal commas in the eval report,
+  where Mono printed dots; saves are `JsonUtility`, safe). Same tree, 3+3 alternating Quicks, stripping off: 0 exceptions,
+  **~1.35x Mono's game speed** (39-40x against 29-30x), but **the games part at step 0** (floats: a unit spawned 1 mm off) and
+  **the results differ**: Rusher 429-451 s against 361-388 s (no overlap), Macro 1 of 3 won (2 caps) against 3 of 3.
+  **So by the author's card (switch the eval builds only if faster and the same results) the eval builds stay Mono.**
+- **fps pair** (CoreCLR no-strip against Mono, `-sfbench 420 -sfplay`, full-screen): waits for the orchestrator's slot.
+
+**Plan for Unity 7** (Mono gone, the Editor on CoreCLR; Unity's notes disagree whether 6.8 or 7.0 first ships that Editor):
+1. **Statics:** mark the 57 types: `[NoAutoStaticsCleanup]` on caches and on what is reset by hand today,
+   `[AutoStaticsCleanup]` (type and containing types `partial`) where the hand reset can go; reset the never-reset ones
+   above. The API is in 6.7, so this can land before Unity 7 and run on Mono. Check: the auditor's UAL count 0,
+   `BugTrials.Statics` clean after a trial, a Quick unchanged.
+2. **Editor tooling:** move the six `[InitializeOnLoad]` registrations to the lifecycle hooks (`OnCodeLoaded` /
+   `OnCodeUnloading`, unsubscribing what they add), `GetAssemblies` to `CurrentAssemblies`, and recheck `ReloadHold`'s pref
+   and the Unity-internal reflection on the first Unity 7 Editor.
+3. **Locale:** decide one invariant culture at start (`CultureInfo.DefaultThreadCurrentCulture`), or make every report and
+   bench parser take a comma (the author's card); without one, CoreCLR reports read differently on a non-English Mac.
+4. **Stripping:** a `link.xml` keeping URP's debug display types, or stripping Disabled for CoreCLR; re-test at Low.
+5. **Baselines:** every evaluation and fps record is Mono's; on the switch re-take Quick/Full ranges and fps pairs
+   on CoreCLR and compare only within one runtime. The Rusher/Macro difference above is worth a look first (floats,
+   or a tie in a sort with equal keys: `GameWorld.cs:414,424,1142`, `GameWorld.Mech.cs:384`, `ByDistance`,
+   `Commander.ReconFire.cs:60`).
+6. **Builds:** `BuildMac.Build` hardcodes Mono/IL2CPP: give it the CoreCLR backend and stripping when Unity 7 arrives;
+   check `Harden`'s entitlements (`allow-jit`) on a CoreCLR release app. Windows the same (CoreCLR module per platform).
 
 ### 73. Per-frame garbage in a Mech fight
 Seen by the AI audit (2026-12-16, Editor profiler, GC.Alloc call stacks) in a Mech fight, outside its
