@@ -110,7 +110,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | open, **priority** (the author, 2026-12-15; from the 6.7 upgrade; after the graphics session's 6.7 commit) | Sonnet 5.5 · high · no |
 | 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | open, **priority** (the author, 2026-12-15; after 69; the author's call on the look) | Opus 5.5 · high · no |
 | 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open, **priority** (the author, 2026-12-15; feasibility first) | Opus 5.5 · high · no |
-| 72 | Unity 7 readiness: CoreCLR | Maintenance | in progress (Unity 7 CoreCLR readiness assessment, 2026-12-16) | Opus 5.5 · high · no |
+| 72 | Unity 7 readiness: CoreCLR | Maintenance | done (f97b036, fps pair recorded after it, 2026-12-16; eval builds stay Mono by the author's card) | Opus 5.5 · high · no |
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | open (2026-12-16, the author's card; seen by the AI audit) | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
 
@@ -906,7 +906,8 @@ Model: Opus 5.5 high (the scan part can be a `scout`).
   **~1.35x Mono's game speed** (39-40x against 29-30x), but **the games part at step 0** (floats: a unit spawned 1 mm off) and
   **the results differ**: Rusher 429-451 s against 361-388 s (no overlap), Macro 1 of 3 won (2 caps) against 3 of 3.
   **So by the author's card (switch the eval builds only if faster and the same results) the eval builds stay Mono.**
-- **fps pair** (CoreCLR no-strip against Mono, `-sfbench 420 -sfplay`, full-screen): waits for the orchestrator's slot.
+- **fps pair** (same builds, `-sfbench 420 -sfplay`, one alternating pair, 2026-12-16): CoreCLR 42.4 fps at scale 0.93,
+  Mono 42.1 at 0.92, worst 5 s 36.6 / 36.0: level; the simulation's p99 4.3 against 6.3 ms.
 
 **Plan for Unity 7** (Mono gone, the Editor on CoreCLR; Unity's notes disagree whether 6.8 or 7.0 first ships that Editor):
 1. **Statics:** mark the 57 types: `[NoAutoStaticsCleanup]` on caches and on what is reset by hand today,
