@@ -206,6 +206,20 @@ The `blender-scripting` skill (`.claude/skills/blender-scripting/`, read by Clau
 | [blender-skills](https://github.com/EL4CTEO/blender-skills), commit `6a3a46f`: `skills/blender-core/references/api-changes-5x.md` | EL4CTEO | MIT ([LICENSE-EL4CTEO.txt](.claude/skills/blender-scripting/references/LICENSE-EL4CTEO.txt)) | `.claude/skills/blender-scripting/references/api-changes-5x.md`: a note on its source and a section of rows measured on Blender 5.3.0 here added; the table as written |
 | [scripting-blender-scenes](https://github.com/aaddrick/scripting-blender-scenes), commit `9c057dc`: `skills/scripting-blender-scenes/bpy-pitfalls.md`, `trusting-checks.md` | aaddrick | MIT ([LICENSE-aaddrick.txt](.claude/skills/blender-scripting/references/LICENSE-aaddrick.txt)) | `.claude/skills/blender-scripting/references/bpy-pitfalls.md`, `.claude/skills/blender-scripting/references/trusting-checks.md`: a note on the source and on what was checked here added at the top; the text as written |
 
+## Agent tools fetched, never committed
+
+The `sound-judge` skill (`.claude/skills/sound-judge/`, backlog 67) runs local models that
+`Tools/sound_judge.py setup` fetches into the git-ignored `Art/Source/soundjudge/` and the user's
+Hugging Face cache; nothing of them is in the repository or the game, and only our own sounds go
+through them. Licences checked at the source on 2026-12-16:
+
+| Tool or model | Licence | Pinned as |
+|---|---|---|
+| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (Homebrew `whisper-cpp`) | MIT | — |
+| Whisper small.en, OpenAI ([weights](https://github.com/openai/whisper)), ggml copy [ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp) | MIT | `ggml-small.en.bin` sha256 `c6138d6d…41e5d` |
+| [laion/larger_clap_general](https://huggingface.co/laion/larger_clap_general) (LAION; code [LAION-AI/CLAP](https://github.com/LAION-AI/CLAP), CC0) | Apache 2.0 | revision `ada0c23a` |
+| [transformers](https://github.com/huggingface/transformers), huggingface_hub, [torch](https://github.com/pytorch/pytorch), numpy (venv) | Apache 2.0, Apache 2.0, 3-clause BSD text, 3-clause BSD | — |
+
 ## Everything else is made for this project
 
 Not third party, and not on the list above:
