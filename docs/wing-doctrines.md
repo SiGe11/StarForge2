@@ -141,8 +141,9 @@ wounds, morale, capes). Costs and caps are starting numbers for 51b's trials, no
   raised at the second stripe (two ranks of veterancy, about +30% damage and +20% health; such
   soldiers never run), four at most, a half. Until the knight lands they take orders like any soldier. From his landing to
   his fall they are his: no order of the commander's reaches them (the field net says why,
-  once), they keep within about 14 m of him behind his lanes of fire, shoot what he shoots and
-  first whatever kills knights, and stand by the gantry while he is mended. They never fire on
+  once), they keep within about 14 m of him on his flanks, clear of his lanes of fire and he of
+  theirs, run when he leaves them behind, shoot what he shoots and first whatever kills knights,
+  and stand by the gantry while he is mended. They never fire on
   their own side's deserters (only his guns do). If he falls they come back under orders. A
   petition moves him, and so them. *Answers:* splash and flame on a bunched escort, and the
   knight himself: where he will not go, they do not go.

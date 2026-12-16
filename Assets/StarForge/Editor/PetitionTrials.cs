@@ -64,7 +64,7 @@ namespace StarForge.EditorTools
         {
             MechBrain.ForcePetitionOrder = null;
             MechBrain.ForcePetitionTemper = MechBrain.ForcePetitionPride = float.NaN;
-            MechBrain.PetitionNoRest = false;
+            MechBrain.PetitionNoRest = MechBrain.ForcePetitionDuel = false;
             Commander.LegacyPetition = false;
             if (!saved) return;
             Commander.Suspended = suspendedWas;
@@ -369,8 +369,67 @@ namespace StarForge.EditorTools
             Check(Cls(s1.brain.LastPetition) == ai.LastHeard, "heard = the knight's own answer");
             ai.TrialWaveOff();
 
+            // A refused Home (his only one: a duel, forced here) is asked again after its own 30 s, not a granted Home's 60:
+            // the same raid held 50 s, its Mech kept away. (The caller's stamp overwrote the refusal's retry until 2026-12-15:
+            // the second ask came at 60 s.)
+            yield return Settle(w, s1, away);
+            MechBrain.ForcePetitionDuel = true;
+            before = ai.KnightAsks[(int)MechPetition.Home];
+            float refusedAt = -1f, againAt = -1f;
+            var firstHeard = PetitionHeard.Granted;
+            spawnT = w.time;
+            while (w.time - spawnT < 50f && againAt < 0f)
+            {
+                ai.Budget.tokens = ai.Budget.cap;
+                int live = 0;
+                foreach (var u in spawned) if (Unit.Live(u) && u.team == 0 && u.Type == UnitType.Mauler) live++;
+                for (int i = live; i < 4; i++) Spawn(w, UnitType.Mauler, 0, s1.home - s1.dir * 24f + perp1 * (i * 3f - 4.5f));
+                if ((s1.m.pos - away).magnitude > 6f) Warp(s1.m, away);
+                KeepBase(w, s1);
+                int n = ai.KnightAsks[(int)MechPetition.Home] - before;
+                if (n >= 1 && refusedAt < 0f) { refusedAt = w.time; firstHeard = ai.LastHeard; }
+                if (n >= 2) againAt = w.time;
+                yield return null;
+            }
+            MechBrain.ForcePetitionDuel = false;
+            Check(refusedAt >= 0f && firstHeard == PetitionHeard.Refused,
+                  refusedAt >= 0f ? $"a Home in his duel heard {firstHeard} (target Refused; the knight: {s1.brain.LastPetition})" : $"no Home asked in 50 s ({ai.TrialPetitionState()})");
+            if (refusedAt >= 0f)
+                Check(againAt >= 0f && againAt - refusedAt >= 29f && againAt - refusedAt <= 36f,
+                      againAt >= 0f ? $"a refused Home asked again {againAt - refusedAt:0.0} s later (target 30-36: its own retry, then a tactics pass)"
+                                    : $"a refused Home not asked again in {w.time - refusedAt:0.0} s (target 30-36; {ai.TrialPetitionState()})");
+
+            // A hold that runs its 60 s out is ended aloud (the player's knight; until 2026-12-15 the line was never reached).
             Commander.Suspended = true;
             park = null;
+            Fresh(w, sides[0]); Fresh(w, s1);
+            MechBrain.ForcePetitionOrder = Orders[0];
+            MechBrain.ForcePetitionTemper = 0.8f;
+            MechBrain.ForcePetitionPride = 0.1f;
+            Time.timeScale = 3f;
+            yield return Frames(3);
+            var s0 = sides[0];
+            Warp(s0.m, s0.post);
+            Warp(s1.m, s1.post);   // their Mech near the place gates a hold
+            yield return Frames(3);
+            string lastSaid = "nothing";
+            float saidAt = -1f;
+            void Hear(GameEvent e) { if (e.kind == GameEventKind.MechAdvice && e.team == 0) { lastSaid = e.text; saidAt = w.time; } }
+            string heldAns = Ask(w, s0, w.NearestWalkable(s0.m.pos + new Vector2(s0.dir.y, -s0.dir.x) * 25f), null);
+            w.Event += Hear;
+            float heldFrom = w.time;
+            while (w.time - heldFrom < 70f && s0.brain.PetitionActive)
+            {
+                if ((s1.m.pos - s1.post).magnitude > 6f) Warp(s1.m, s1.post);
+                foreach (var u in w.units) if (Unit.Live(u) && u.team == 1 && !u.def.building && u != s1.m && (u.pos - s0.m.pos).magnitude < 60f) w.Damage(u, 1e7f, u.pos, null);
+                yield return null;
+            }
+            yield return Frames(2);
+            w.Event -= Hear;
+            Check(Granted(heldAns) && lastSaid.StartsWith("That is long enough there") && w.time - heldFrom >= 59f,
+                  $"a hold ({heldAns}) ended after {w.time - heldFrom:0.0} s (target about 60), his last word {(saidAt < 0f ? "none" : $"\"{lastSaid}\"")}");
+            MechBrain.ForcePetitionOrder = null;
+            MechBrain.ForcePetitionTemper = MechBrain.ForcePetitionPride = float.NaN;
             Time.timeScale = 0.2f;
             Fresh(w, sides[0]); Fresh(w, s1);
             failed += mFailed;

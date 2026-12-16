@@ -275,21 +275,24 @@ namespace StarForge.World
         // net says why, once), only the knight's, through these two (MechBrain.Escort), the mouse's own paths.
         static bool knightSpeaks;
 
-        public void KnightMove(IReadOnlyList<Unit> sel, Vector2 at)
+        public void KnightMove(IReadOnlyList<Unit> sel, Vector2 at, bool hurry = false)
         {
             knightSpeaks = true;
-            try { CmdMove(sel, at, false); } finally { knightSpeaks = false; }
+            try { CmdMove(sel, at, false, hurry); } finally { knightSpeaks = false; }
         }
 
         /// <summary>Shoot what he shoots: a Yeoman free to fire takes the knight's mark when it is in his reach and his side
-        /// sees it, never a deserter (only the knight's guns go after those), and stays where he is (no chase).</summary>
-        public void KnightMark(Unit y, Unit mark)
+        /// sees it, never a deserter (only the knight's guns go after those), and stays where he is (no chase). True when
+        /// he is on it now (MechBrain.Escort falls back to another mark for a man who is not).</summary>
+        public bool KnightMark(Unit y, Unit mark)
         {
             if (!Unit.Live(y) || !y.KnightsMan || !Unit.Live(mark) || mark.deserted || mark.team == y.team || mark.team > 1 ||
-                mark.Untargetable || !CanHit(y, mark) || !Sees(y.team, mark)) return;
-            if ((mark.pos - y.pos).magnitude - mark.def.radius > y.def.range || y.target == mark) return;
+                mark.Untargetable || !CanHit(y, mark) || !Sees(y.team, mark)) return false;
+            if ((mark.pos - y.pos).magnitude - mark.def.radius > y.def.range) return false;
+            if (y.target == mark) return true;
             y.target = mark;
             y.targetOrdered = false;
+            return true;
         }
 
         void TellKnightsMen(IReadOnlyList<Unit> sel)

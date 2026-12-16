@@ -456,7 +456,8 @@ namespace StarForge.World
                     if (WayNearsMech(team, u.pos, n.pos)) continue;   // at every pick, or a walk it turns comes straight back
                     int load = LoadOf(n, team) - (u.harvestNode == n ? 1 : 0);
                     float score = (homeward ? (n.pos - home).magnitude : dU) + (pass == 0 ? toDp : 0f) + 6f * load + 25f * Mathf.Max(0, load - 2);
-                    if (n == keep) keepScore = score;
+                    // Kept only if still reachable: a seam pocketed since (a structure, a NavMesh rebuild) was kept for good.
+                    if (n == keep && Reaches(u, n.pos)) keepScore = score;
                     if (score >= bestScore) continue;
                     if (!Reaches(u, n.pos)) continue;
                     bestScore = score;

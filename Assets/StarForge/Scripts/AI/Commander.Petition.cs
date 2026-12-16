@@ -127,7 +127,9 @@ namespace StarForge.AI
             {
                 TrialHomeBy = men ? (struck ? "men and struck" : "men") : "struck";
                 var foundry = NearestOwnFoundry(start);
-                if (Ask(MechPetition.Home, foundry != null ? foundry.pos : start, foundry)) homeAskedAt = t;
+                // A refusal has booked its own, shorter wait inside the call (HearPetition, HomeRetry): stamped over, it waited the whole GoalSpan.
+                int a = AskRaw(MechPetition.Home, foundry != null ? foundry.pos : start, foundry);
+                if (a == -1 || a == (int)PetitionHeard.Granted) homeAskedAt = t;
                 return;
             }
             // Strike and Hold: only with its base quiet (an episode not yet over is still its base attacked), its Mech fit and free,

@@ -552,6 +552,43 @@ namespace StarForge.EditorTools
             return "staging; call CreedTrials.YeomenReport";
         }
 
+        /// <summary>The walk from a knight to his Yeomen's places over the whole map (play, a match up; seconds): old (8 m
+        /// behind him), the flank as it lies, and EscortPlace. Target: EscortPlace never over 20 m.</summary>
+        public static string EscortGround()
+        {
+            var w = GameWorld.Instance;
+            if (w == null || w.Map == null) return "failed: no world (play first)";
+            Vector2 home = w.Map.StartPos(0), foe = w.Map.StartPos(1);
+            var rng = new System.Random(1000);
+            int n = 0;
+            var far = new int[3]; var worst = new float[3];
+            var watch = new System.Diagnostics.Stopwatch();
+            for (int t = 0; t < 400; t++)
+            {
+                Vector2 at = w.NearestReachable(home, Vector2.LerpUnclamped(home, foe, -0.15f + 1.3f * (float)rng.NextDouble()) +
+                                                      new Vector2(-(foe - home).y, (foe - home).x) * (0.9f * ((float)rng.NextDouble() - 0.5f)));
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f;
+                Vector2 face = new Vector2(Mathf.Sin(a), Mathf.Cos(a)), side = new Vector2(-face.y, face.x);
+                for (int i = 0; i < 4; i++)
+                {
+                    n++;
+                    float flank = (i % 2 == 0 ? -1f : 1f) * (5.5f + (i / 2) * 3f);
+                    watch.Start();
+                    Vector2 now = StarForge.AI.MechBrain.EscortPlace(w, at, at, face, i, 1f);
+                    watch.Stop();
+                    var goals = new[] { w.NearestReachable(at, at - face * 8f + side * ((i - 1.5f) * 3f)), w.NearestReachable(at, at - face * 3f + side * flank), now };
+                    for (int g = 0; g < 3; g++)
+                    {
+                        float walk = StarForge.AI.MechBrain.EscortWalk(w, at, goals[g]);
+                        if (walk > 20f) far[g]++;
+                        worst[g] = Mathf.Max(worst[g], walk);
+                    }
+                }
+            }
+            return $"EscortGround: {(far[2] == 0 ? 0 : 1)} failed; {n} places, over a 20 m walk: behind him {far[0]} (worst {worst[0]:0} m), the flank as it lies {far[1]} (worst {worst[1]:0} m), " +
+                   $"EscortPlace {far[2]} (worst {worst[2]:0} m; target 0); {watch.Elapsed.TotalMilliseconds / n * 1000.0:0} us a place";
+        }
+
         public static string YeomenReport()
         {
             var r = UnityEngine.Object.FindAnyObjectByType<YeomenEscortTrial>();
@@ -1368,6 +1405,9 @@ namespace StarForge.EditorTools
             foreach (var m in men) lastFired[m] = m.firedAt;
             bool foesSent = false;
             var foes = new List<Unit>();
+            var away = new Dictionary<string, float>();   // where a man beyond 16 m was held, seconds by cause
+            Vector2 kLast = knight.pos;
+            float kTop = 0f, kRan = 0f;
             while (world.time < fightFrom + 180f && Unit.Live(knight))
             {
                 if (!foesSent && world.time >= foesAt)
@@ -1379,11 +1419,21 @@ namespace StarForge.EditorTools
                     world.CmdAttack(foes, knight);
                 }
                 float dt = Time.deltaTime * Time.timeScale;
+                float kv = dt > 0f ? (knight.pos - kLast).magnitude / dt : 0f;
+                kLast = knight.pos;
+                if (kv < 20f) kTop = Mathf.Max(kTop, kv);
+                if (kv > 6f) kRan += dt;
                 foreach (var m in men)
                 {
                     if (!Unit.Live(m) || m.wounded) continue;
                     float d = (m.pos - knight.pos).magnitude;
                     all += dt;
+                    if (d >= 16f)
+                    {
+                        string why = $"{m.mode}{(m.hurry ? " hurried" : "")}{(m.Moving ? " moving" : "")} {(m.order == Order.Move && StarForge.AI.MechBrain.EscortWalk(world, m.pos, m.orderPos) > d * 2f ? "the long way " : "")}{m.order}{(m.aiding != null ? " aiding" : "")}{(m.Braced ? " braced" : "")} his order {(m.order == Order.Move ? ((m.orderPos - knight.pos).magnitude < 16f ? "to him" : "elsewhere") : "none")}, knight {(kv > 6f ? "faster than a man" : kv > 1f ? "walking" : "still")}";
+                        away.TryGetValue(why, out float had);
+                        away[why] = had + dt;
+                    }
                     if (d < 16f) near += dt;
                     worst = Mathf.Max(worst, d);
                     if (m.firedAt != lastFired[m]) { if (m.target != null && m.target.deserted) deserterShots++; if (m.target != null && m.target.team == 1) marked++; lastFired[m] = m.firedAt; }
@@ -1394,9 +1444,69 @@ namespace StarForge.EditorTools
             float share = all > 0f ? near / all : 0f;
             int friendHits = world.MechFriendHits - friendHitsFrom;
             C(share >= 0.9f, $"within 16 m of him {share:P0} of the time (target 90%; furthest {worst:0} m; {world.time - fightFrom:0} s, the knight {(Unit.Live(knight) ? "standing" : "fallen")}, its intent {knight.mech.intent})");
+            var held = new List<KeyValuePair<string, float>>(away);
+            held.Sort((a, b) => b.Value.CompareTo(a.Value));
+            sb.AppendLine($"     beyond 16 m, man-seconds: {string.Join("; ", held.ConvertAll(h => $"{h.Key} {h.Value:0}"))}; his speed {knight.mech.Speed:0.0} (top seen {kTop:0.0}, over a man's 6 for {kRan:0} s)");
             C(friendHits == 0, $"hits on his own men from his guns: {friendHits} (target 0; shots over friends {world.MechShotsOverFriends})");
             C(deserterShots == 0, $"shots at the deserter: {deserterShots} (target 0); their shots at side 1: {marked}");
             sb.AppendLine($"     foes left {foes.FindAll(f => Unit.Live(f) && !f.wounded).Count} of {foes.Count}; yeomen standing {men.FindAll(m => Unit.Live(m) && !m.wounded).Count} of 4");
+
+            // The shooting (2026-12-15): four Maulers put down inside the men's reach, so the fight lasts past the walk-up.
+            // Their shots at side 1, those at what his guns are on, and the looks that held a round for a friend (straight
+            // behind him he stood in every lane to his mark: 0 shots).
+            report = "running: the shooting";
+            foreach (var f in foes) if (Unit.Live(f)) Remove(f);
+            foes.Clear();
+            yield return Wait(2f);
+            int shots = 0, onMark = 0, heldFrom = world.RoundsHeldForFriends, hisHeldFrom = knight.mech.heldForFriends;
+            if (Unit.Live(knight))
+            {
+                Vector2 sAt = world.NearestReachable(knight.pos, knight.pos + dir * 26f);
+                for (int i = 0; i < 4; i++) foes.Add(Put(UnitType.Mauler, 1, world.NearestReachable(sAt, sAt + side * ((i - 1.5f) * 5f)), true));
+                yield return null;
+                world.CmdAttack(foes, knight);
+                foreach (var m in men) lastFired[m] = m.firedAt;
+            }
+            float shootFrom = world.time, manTime = 0f, clearTime = 0f;
+            var doing = new Dictionary<string, float>();   // what each standing man was at, man-seconds
+            while (world.time < shootFrom + 25f && Unit.Live(knight) && foes.Exists(f => Unit.Live(f)))
+            {
+                Unit his = Unit.Live(knight.mech.focus) ? knight.mech.focus : null;
+                if (his == null) foreach (var g in knight.mech.guns) if (Unit.Live(g.target)) { his = g.target; break; }
+                foreach (var m in men)
+                {
+                    if (!Unit.Live(m) || m.wounded) continue;
+                    float mdt = Time.deltaTime * Time.timeScale;
+                    manTime += mdt;
+                    bool far0 = Unit.Live(m.target) && m.Dist(m.target) - m.target.def.radius > m.def.range;
+                    if (Unit.Live(m.target) && !far0 && !m.fireBlocked && !m.Moving) clearTime += mdt;
+                    string at0 = $"{m.mode}{(m.hurry ? " hurried" : "")} {m.order}{(m.Moving ? " moving" : "")}{(m.aiding != null ? " aiding" : "")}{(m.target == null ? " no target" : far0 ? " out of range" : m.fireBlocked ? " blocked" : "")}";
+                    doing.TryGetValue(at0, out float had0);
+                    doing[at0] = had0 + mdt;
+                }
+                foreach (var m in men)
+                {
+                    if (!Unit.Live(m) || m.wounded || m.firedAt == lastFired[m]) continue;
+                    lastFired[m] = m.firedAt;
+                    if (m.target == null || m.target.team != 1) continue;
+                    shots++;
+                    if (m.target == his) onMark++;
+                }
+                report = $"running: the shooting, {world.time - shootFrom:0} s";
+                yield return null;
+            }
+            // Judged by the time a man stood with a clear shot in reach: cover in the way or a foe past a rifle's reach silences
+            // any soldier standing by his post. The rate catches men with a clear shot who do not fire; the count tells the
+            // places apart (8 m behind him 2-23 shots, his flanks 15-44), so it is asked too.
+            float rate = clearTime > 0f ? shots / clearTime * 10f : 0f;
+            bool fell = !Unit.Live(knight);   // the Maulers had him first: nothing to judge
+            C(fell || (shots >= 12 && clearTime >= 5f && rate >= 2.5f && onMark * 2 >= shots), $"the shooting{(fell ? " NOT JUDGED (the knight fell)" : "")}: {rate:0.0} shots per 10 man-seconds halted with a clear shot (target 2.5+; {clearTime:0} such man-seconds, target 5+); their shots at side 1 {shots} (target 12+) in {world.time - shootFrom:0} s , {onMark} at what his guns were on (target half); looks holding a round for a friend, anyone's " +
+                           $"{world.RoundsHeldForFriends - heldFrom}, his own guns' {(Unit.Live(knight) ? knight.mech.heldForFriends - hisHeldFrom : -1)}; yeomen standing {men.FindAll(m => Unit.Live(m) && !m.wounded).Count} of 4, foes left {foes.FindAll(f => Unit.Live(f)).Count} of 4, " +
+                           $"hits on his men from his guns {world.MechFriendHits - friendHitsFrom}");
+
+            var did = new List<KeyValuePair<string, float>>(doing);
+            did.Sort((a, b) => b.Value.CompareTo(a.Value));
+            sb.AppendLine($"     {(manTime > 0f ? shots / manTime * 10f : 0f):0.0} shots per 10 man-seconds standing; at: {string.Join("; ", did.ConvertAll(h => $"{h.Key} {h.Value:0.0}"))}");
 
             // His fall: back under orders within a second.
             report = "running: the knight's fall";

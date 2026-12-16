@@ -96,8 +96,10 @@ namespace StarForge.AI
         /// (the asks still count, so too many still close his ears). Cleared at play entry.</summary>
         public static float ForcePetitionTemper = float.NaN, ForcePetitionPride = float.NaN;
         public static bool PetitionNoRest;
+        /// <summary>For trials: every petition judged as in a duel (refused; his only refusal of Home). Cleared at play entry.</summary>
+        public static bool ForcePetitionDuel;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetPetition() { ForcePetitionOrder = null; ForcePetitionTemper = ForcePetitionPride = float.NaN; PetitionNoRest = false; }
+        static void ResetPetition() { ForcePetitionOrder = null; ForcePetitionTemper = ForcePetitionPride = float.NaN; PetitionNoRest = ForcePetitionDuel = false; }
         float PTemper => float.IsNaN(ForcePetitionTemper) ? speech.Temper : ForcePetitionTemper;
         float PPride => float.IsNaN(ForcePetitionPride) ? speech.Pride : ForcePetitionPride;
 
@@ -223,7 +225,7 @@ namespace StarForge.AI
             var core = m.mech;
             float hp = m.hp / Mathf.Max(1f, m.MaxHp);
             bool home = kind == MechPetition.Home;
-            if (mode == MechIntent.Duelling) return "duel";
+            if (mode == MechIntent.Duelling || ForcePetitionDuel) return "duel";
             // Hurt: the gantry first; with no bay left he fights on, so only the odds speak (Think does the same).
             // The bay as Think judges it (unsafe or shunned is none: BaySafe); `repairing` read as Think's own test reads it.
             var bayNow = w.BayOf(team);
@@ -282,10 +284,13 @@ namespace StarForge.AI
                 // Copied first: Ratio reads UnitsNear's shared list, which would change under this loop.
                 petCands.Clear();
                 petCands.AddRange(w.UnitsNear(at, 35f));
+                bool reachesAir = false;
+                foreach (var g in m.mech.guns) if (g.part.HitsAir) { reachesAir = true; break; }
                 foreach (var e in petCands)
                 {
                     if (e == target || e.team == team || e.team > 1 || e.dying || e.Untargetable || e.deserted || e.Type == UnitType.Ore) continue;
                     if (!e.def.Armed && !e.def.building && !e.def.harvester) continue;
+                    if (e.def.flying && !reachesAir) continue;   // as FindPrey: no mark his guns cannot reach
                     float r = Ratio(e.pos, 30f, m, out _, out _);
                     if (r > bestR) { bestR = r; best = e; }
                 }
@@ -337,7 +342,6 @@ namespace StarForge.AI
         bool Petitioned(Unit m, MechCore core, float caution)
         {
             if (!petActive) return false;
-            if (w.time > petUntil) { EndPetition(m, petKind == MechPetition.Hold ? "That is long enough there, Commander. Back to my post." : null); return false; }
             petServedAt = w.time;
             switch (petKind)
             {
@@ -368,8 +372,14 @@ namespace StarForge.AI
         void PetitionLapse(Unit m)
         {
             if (!petActive || m == null) return;
-            if (w.time > petUntil) { EndPetition(m, null); return; }
-            if (w.time - petServedAt < 1.5f) return;
+            float unserved = w.time - petServedAt;
+            // Its time is up. Said only of a hold he was still at a moment ago, never as he is called away.
+            if (w.time > petUntil && unserved < 1.5f)
+            {
+                EndPetition(m, petKind == MechPetition.Hold && unserved < 0.5f ? "That is long enough there, Commander. Back to my post." : null);
+                return;
+            }
+            if (unserved < 1.5f) return;
             string why = repairing ? "The gantry first." : mode == MechIntent.Duelling ? "Their knight has come for me."
                        : mode == MechIntent.Defending ? "The base needs me." : "I am needed elsewhere.";
             EndPetition(m, "I must leave what you asked, Commander. " + why);
