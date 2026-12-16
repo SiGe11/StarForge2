@@ -3,6 +3,7 @@
 
   python3 Tools/player_eval.py run quick|full [--app Builds/eval/StarForge.app] [--runs DIR]
                                 [--timeout S] [--nographics] [--keep] [--loose field,nav,islands] [--detail STEP]
+                                [--resume RUN_DIR]
   python3 Tools/player_eval.py diff REPORT_A REPORT_B
   python3 Tools/player_eval.py trace REPORT_A REPORT_B
   python3 Tools/player_eval.py summary REPORT
@@ -14,7 +15,10 @@ PlayerPrefs writes (session counters, Screenmanager keys) land in that id's plis
 com.starforge.game.plist, and runs it with -batchmode -sfeval -sfevalout -logFile under caffeinate,
 /usr/bin/time -l and a watchdog. It prints the report's summary, exit code, wall time, peak RSS, exceptions in
 the log, and whether the user's prefs, the AI memory file and the Editor's default report stayed unchanged.
-Run it in the background. A pre-flight (Tools/preflight.py player) runs first; refused: exit 68, nothing launched.
+A run stopped part-way (SIGTERM, the watchdog, a crash) keeps its clone and the player's per-game journal
+(report.journal/) and prints how to go on: `run KIND --resume RUN_DIR` launches the same clone with the same flags
+and -sfevalresume, the journal's games count as played, the interrupted game is played again from its start, and the
+player refuses (exit 5) a journal of other code or settings. Run it in the background. A pre-flight (Tools/preflight.py player) runs first; refused: exit 68, nothing launched.
 Exit: the player's code, or 124 for the watchdog, 3 for a
 check that failed (exceptions, isolation unproven, the user's prefs, AI memory or the Editor's report
 changed by no other writer, report missing or unparsed), 128+N when the player died of signal N.
@@ -28,7 +32,7 @@ wall clock round it, and which units differ there when it lies in both traces' p
 `run` moves that window to the step, in every game). --loose leaves those inputs on the wall clock (the eval pins
 them to the step: GameWorld.Repeatable), to show which of them breaks repeatability.
 """
-import argparse, hashlib, os, plistlib, re, shlex, shutil, signal, subprocess, sys, time
+import argparse, glob, hashlib, json, os, plistlib, re, shlex, shutil, signal, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVAL_ID = "com.starforge.eval"
@@ -278,9 +282,44 @@ def cmd_trace(a, b):
     return 0
 
 
+def journal_games(run_dir):
+    """Games in a run's journal (report.journal/, AIEvalRunner.Journal.cs), or None with no journal."""
+    j = os.path.join(run_dir, "report.journal")
+    if not os.path.exists(os.path.join(j, "head.json")):
+        return None
+    return sum(1 for f in os.listdir(j) if f.startswith("game_") and f.endswith(".json"))
+
+
+def resumable(run_dir, kind):
+    """A stopped run keeps its clone (the same build is what a resume needs) and says how to go on."""
+    n = journal_games(run_dir)
+    if not n or not os.path.isdir(os.path.join(run_dir, "StarForge.app")):    # no game finished: nothing worth a ~260 MB clone
+        return False
+    print(f"resumable: {n} of {4 if kind == 'quick' else 20} games in {run_dir}/report.journal; go on with "
+          f"`python3 Tools/queue.py player-eval {kind} -- --resume {run_dir}` (the interrupted game is played again from "
+          f"its start; delete the folder to drop it)", flush=True)
+    return True
+
+
 def cmd_run(args):
     kind = args.kind
-    app = os.path.abspath(args.app)
+    resume = os.path.abspath(args.resume) if args.resume else None
+    if resume and (args.loose or args.detail is not None or args.engine or args.nographics):
+        print("--resume launches the run's own flags (launch.json): --loose, --detail, --engine and --nographics are not taken"); return 2
+    if resume:
+        # The run's own clone and command line: a resume never mixes two builds (the player checks the journal too).
+        try:
+            with open(os.path.join(resume, "launch.json")) as f:
+                launch = json.load(f)
+        except (OSError, ValueError):
+            print(f"nothing to resume in {resume}: no launch.json (a run from before resume support?)"); return 2
+        if launch.get("kind") != kind:
+            print(f"{resume} is a {launch.get('kind')} run, not {kind}"); return 2
+        if journal_games(resume) is None or not os.path.isdir(os.path.join(resume, "StarForge.app")):
+            print(f"nothing to resume in {resume}: its journal or its app clone is gone"); return 2
+        app = os.path.join(resume, "StarForge.app")
+    else:
+        app = os.path.abspath(args.app)
     if not os.path.isdir(app):
         print(f"no player at {app}: editor.sh call StarForge.EditorTools.BuildMac.BuildEval"); return 2
     # Pre-flight (backlog 68): a keep-awake for this script's whole life (the player's own follows below), then the
@@ -296,21 +335,49 @@ def cmd_run(args):
         print("\n".join(pf_lines), flush=True)
         hold.terminate()
         return pf_code
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    run_dir = os.path.abspath(os.path.join(args.runs, f"{stamp}-{kind}"))
-    os.makedirs(run_dir)
-    exe = prepare(app, os.path.join(run_dir, "StarForge.app"))
-    report, log = os.path.join(run_dir, "report.txt"), os.path.join(run_dir, "player.log")
+    # Clones a stopped run kept for its resume, past three days: the run folder (report, logs, journal) stays.
+    for old in glob.glob(os.path.join(os.path.abspath(args.runs), "*", "StarForge.app")):
+        try:
+            if os.path.dirname(old) != resume and time.time() - os.path.getmtime(os.path.dirname(old)) > 3 * 86400:
+                shutil.rmtree(old, ignore_errors=True)
+        except OSError:
+            pass
+    if resume:
+        run_dir = resume
+        exe = executable(app)
+        report, log = os.path.join(run_dir, "report.txt"), os.path.join(run_dir, "player.log")
+        if os.path.exists(log):     # each segment's log kept: exceptions are counted over all of them
+            seg = 1
+            while os.path.exists(os.path.join(run_dir, f"player.seg{seg}.log")):
+                seg += 1
+            os.replace(log, os.path.join(run_dir, f"player.seg{seg}.log"))
+        # The saved flags, with the exe, report and log of this folder (it may have been moved since).
+        cmd = list(launch["cmd"])
+        cmd[0] = exe
+        for flag, path in (("-sfevalout", report), ("-logFile", log)):
+            if flag in cmd and cmd.index(flag) + 1 < len(cmd):
+                cmd[cmd.index(flag) + 1] = path
+        cmd.append("-sfevalresume")
+    else:
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        run_dir = os.path.abspath(os.path.join(args.runs, f"{stamp}-{kind}"))
+        os.makedirs(run_dir)
+        exe = prepare(app, os.path.join(run_dir, "StarForge.app"))
+        report, log = os.path.join(run_dir, "report.txt"), os.path.join(run_dir, "player.log")
+        cmd = [exe, "-batchmode"] + (["-nographics"] if args.nographics else []) + \
+              ["-sfeval", kind, "-sfevalout", report, "-logFile", log] + \
+              (["-sfevalloose", args.loose] if args.loose else []) + (["-sfevaldetail", str(args.detail)] if args.detail is not None else []) + shlex.split(args.engine)
+        with open(os.path.join(run_dir, "launch.json"), "w") as f:     # what --resume launches again
+            json.dump({"kind": kind, "cmd": cmd}, f)
     before_prefs, before_files, before_sessions = user_prefs(), {p: digest(p) for p in WATCHED}, eval_sessions()
     others = other_games(run_dir)
-    cmd = [exe, "-batchmode"] + (["-nographics"] if args.nographics else []) + \
-          ["-sfeval", kind, "-sfevalout", report, "-logFile", log] + \
-          (["-sfevalloose", args.loose] if args.loose else []) + (["-sfevaldetail", str(args.detail)] if args.detail is not None else []) + shlex.split(args.engine)
     # The scripts' assembly dates the build: a cached rebuild leaves Info.plist as it was.
     built = os.path.join(app, "Contents", "Resources", "Data", "Managed", "Assembly-CSharp.dll")
     if not os.path.exists(built):
         built = executable(app)
     info = [f"run: {kind}, {' '.join(cmd[1:])}", f"tree: {tree_stamp()}", f"app: {app} built {time.ctime(os.path.getmtime(built))}"] + pf_lines
+    if resume:
+        info.append(f"resume: {journal_games(run_dir)} games in the journal; the player goes on at the first one missing")
     batt = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout.strip().splitlines()
     info.append("battery: " + " | ".join(l.strip() for l in batt[1:]))
     print("\n".join(info), flush=True)
@@ -335,7 +402,7 @@ def cmd_run(args):
             os.killpg(p.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-        if not args.keep:
+        if not resumable(run_dir, kind) and not args.keep:
             shutil.rmtree(os.path.join(run_dir, "StarForge.app"), ignore_errors=True)
         raise
     finally:
@@ -347,9 +414,10 @@ def cmd_run(args):
     rss = re.search(r"(\d+)\s+maximum resident set size", out or "")
     peak = re.search(r"(\d+)\s+peak memory footprint", out or "")
     exc = 0
-    if os.path.exists(log):
-        with open(log, errors="replace") as f:
-            exc = sum(1 for l in f if EXC.match(l))
+    for lg in [log] + sorted(glob.glob(os.path.join(run_dir, "player.seg*.log"))):    # a resumed run's earlier segments too
+        if os.path.exists(lg):
+            with open(lg, errors="replace") as f:
+                exc += sum(1 for l in f if EXC.match(l))
     info.append(f"exit {code}, wall {wall:.0f} s, peak RSS {int(rss.group(1)) / 2**20:.0f} MB" if rss else f"exit {code}, wall {wall:.0f} s, no RSS read")
     if peak: info[-1] += f", peak footprint {int(peak.group(1)) / 2**20:.0f} MB"
     info.append(f"exceptions in the log: {exc}")
@@ -398,7 +466,10 @@ def cmd_run(args):
         f.write(text + "\n--- time -l\n" + (out or ""))
     print(text)
     print(f"run folder: {run_dir}")
-    if not args.keep:
+    if code == 5:
+        print("the player refused the resume (other code or settings than the journal's: its log says which)")
+    kept = not os.path.exists(report) and resumable(run_dir, kind)
+    if not args.keep and not kept:
         shutil.rmtree(os.path.join(run_dir, "StarForge.app"), ignore_errors=True)   # the clone; report and log stay
     if code != 0:
         return code
@@ -417,6 +488,7 @@ def main():
     r.add_argument("--keep", action="store_true", help="keep the run's app clone")
     r.add_argument("--loose", help="inputs left on the wall clock: field, nav, islands (comma list)")
     r.add_argument("--detail", type=int, default=None, help="the trace's per-unit window starts at this step, with each agent's path state and a NavMesh print (costly); without it the window is steps 0-149, unit sums only")
+    r.add_argument("--resume", metavar="RUN_DIR", help="go on with a run stopped part-way (its own clone, flags and journal; the interrupted game is played again from its start)")
     r.add_argument("--engine", default="", help="engine arguments passed through, e.g. \"-job-worker-count 0\"")
     d = sub.add_parser("diff")
     d.add_argument("a"); d.add_argument("b")

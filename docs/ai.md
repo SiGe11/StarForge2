@@ -188,6 +188,10 @@ frame takes, so a slow machine only takes longer. It can also run without the Ed
 player (`-sfeval quick|full -sfevalout <file>`, driven by `Tools/player_eval.py`), muted and
 windowless, in about two minutes a Quick; its Quicks stand in for the Editor's since the parity
 check of 2026-12-04 (Measurement records, "Game: The eval step pin and the headless player").
+A run stopped part-way (**Evaluate AI ▸ Resume a stopped run**, `editor.sh eval resume`, or
+`player_eval.py run --resume`) goes on at its first unplayed game: each finished game is kept in a
+journal beside the report, the interrupted game is played again from its start, and a resume is
+refused once the code has changed, so one report never mixes two builds.
 Two runs of one seed still differ after a minute or two of play: Unity's crowd steering lands an
 update a frame apart now and then, so compare results per opponent over several runs.
 

@@ -11,7 +11,7 @@ memory pressure.
 
   queue.py submit --label TEXT [--minutes N] [--stage Assets/X.cs=SRC ...] [--delete Assets/Y.cs ...] -- STEP ...
         STEP = one editor.sh command line: compile | play [here] | stop | state | refresh |
-               call StarForge.X.Y | wait StarForge.X.Y [regex] [s] | menu "StarForge/..." | eval quick|full|quick-unpinned [s]
+               call StarForge.X.Y | wait StarForge.X.Y [regex] [s] | menu "StarForge/..." | eval quick|full|quick-unpinned|resume [s]
         e.g. queue.py submit --label "pause speed" --minutes 3 -- play \
                "call StarForge.EditorTools.BugTrials.PauseSpeed" stop
         --stage copies SRC (a .cs written outside Assets/) into the job at once and remembers the sha of the
@@ -41,6 +41,8 @@ memory pressure.
                                     the clone (one at a time, .git/sf_queue/player.lock) once memory pressure is at
                                     most --max-pressure, and removes the clone; the Editor lane runs other jobs
                                     meanwhile. A pre-flight (Tools/preflight.py player) runs before the build.
+                                    `-- --resume RUN_DIR` goes on with a run stopped part-way in its own clone (no
+                                    build; player_eval.py printed the line when it stopped).
                                     Exits with the run's code, the build job's, 69 (pressure stayed high) or 68
                                     (the pre-flight refused)
   queue.py selftest                 a fake Editor in a temp project: touches nothing real
@@ -84,7 +86,7 @@ HB_FRESH = 10.0     # the hook's threshold too
 RECENT = 120.0      # a dead runner's job this fresh still owns the play mode it left on
 TAIL = 60           # log lines `await` prints
 KEEP = 86400        # results older than this are cleaned at runner start
-MIN_MINUTES = {"full": 40.0, "quick": 10.0, "quick-unpinned": 10.0}   # eval runs 27-35 / 5-6 min; the budget is twice the estimate
+MIN_MINUTES = {"full": 40.0, "quick": 10.0, "quick-unpinned": 10.0, "resume": 40.0}   # eval runs 27-35 / 5-6 min (resume: up to a whole Full left); the budget is twice the estimate
 MINUTES = (0.5, 600.0)  # an estimate outside is refused (inf crashed the runner: communicate(timeout=inf))
 REFUSED, DIRTY, STALE, BROKEN, CRASH, DIED, STOPPED, OVER = 64, 65, 66, 67, 70, 75, 130, 142   # result codes the runner writes
 GIT = ["git", "-c", "filter.lfs.process=", "-c", "filter.lfs.clean=cat", "-c", "filter.lfs.required=false",
@@ -211,7 +213,7 @@ def runner_live():
 METHOD = re.compile(r"StarForge(\.[A-Za-z_]\w*)+")
 NUM = re.compile(r"\d+(\.\d+)?")
 STEP_HELP = ("compile, play [here], stop, state, refresh, call/wait StarForge.*, "
-             "menu \"StarForge/...\", eval quick|full|quick-unpinned [s]")
+             "menu \"StarForge/...\", eval quick|full|quick-unpinned|resume [s]")
 
 
 def check_step(step):
@@ -239,7 +241,7 @@ def check_step(step):
         return None, f"step {step!r}: wrong arguments ({STEP_HELP})"
     if (c == "menu" and rest[0].startswith("StarForge/Evaluate AI")) or (c == "call" and ".AIEvalMenu." in rest[0]):
         # the menu returns at once and the run goes on in play mode: the runner would stop it at the job's end
-        return None, f"step {step!r}: an evaluation is the step `eval quick|full|quick-unpinned` (it waits for the report)"
+        return None, f"step {step!r}: an evaluation is the step `eval quick|full|quick-unpinned|resume` (it waits for the report)"
     return a, None
 
 
@@ -843,6 +845,10 @@ def cmd_player_eval(a):
         print("player-eval: the pre-flight refused: no build, no run")
         return PREFLIGHT
     ensure()
+    root = os.path.realpath(os.path.join(PROJ, "Builds", "eval", "snap"))
+    # `-- --resume RUN_DIR`: a run stopped part-way goes on in its own clone (player_eval.py): no build, no snapshot.
+    if any(x == "--resume" or x.startswith("--resume=") for x in a.extra):
+        return run_player_lane(a, sid, None, root)
     jid = f"q{int(now() * 1000)}{os.getpid():06d}"
     queue_job({"id": jid, "label": a.label or f"player-eval {a.kind}: build + snapshot", "session": sid,
                "minutes": a.minutes, "steps": [step], "submitted": now()})
@@ -862,12 +868,16 @@ def cmd_player_eval(a):
     # only the call's own answer: after its `$ editor.sh call` line, before the inbox's console part
     part = text.split(f"$ editor.sh {step}", 1)
     part = part[1].split("\n--- console", 1)[0] if len(part) == 2 else ""
-    root = os.path.realpath(os.path.join(PROJ, "Builds", "eval", "snap"))
     found = re.findall(r"^snapshot: (/.*/StarForge\.app)[ \t]*$", part, re.M)
     snap = os.path.realpath(found[0]) if len(found) == 1 else ""
     if not snap or os.path.dirname(os.path.dirname(snap)) != root or not os.path.isdir(snap):
         print(f"player-eval: build job {jid} gave no snapshot under {root} (log: {os.path.join(RESULTS, jid + '.log')})")
         return 2
+    return run_player_lane(a, sid, snap, root)
+
+
+def run_player_lane(a, sid, snap, root):
+    """The player lane: one run at a time under player.lock; snap None for a resume (its run folder has the clone)."""
     child, lockf = None, open(PLAYER_LOCK, "a+")
     try:
         try:
@@ -882,7 +892,7 @@ def cmd_player_eval(a):
         lockf.flush()
         for d in glob.glob(os.path.join(root, "*")):    # snapshots of runs stopped before their turn
             try:
-                if d != os.path.dirname(snap) and now() - os.path.getmtime(d) > KEEP:
+                if (not snap or d != os.path.dirname(snap)) and now() - os.path.getmtime(d) > KEEP:
                     shutil.rmtree(d, ignore_errors=True)
             except OSError:
                 pass
@@ -890,7 +900,7 @@ def cmd_player_eval(a):
             return NO_ROOM
         # the snapshot last: player_eval.py's parser takes the last --app
         cmd = (shlex.split(os.environ["SF_QUEUE_PLAYER_EVAL"]) if os.environ.get("SF_QUEUE_PLAYER_EVAL")
-               else [sys.executable, os.path.join(TOOLS, "player_eval.py")]) + ["run", a.kind] + a.extra + ["--app", snap]
+               else [sys.executable, os.path.join(TOOLS, "player_eval.py")]) + ["run", a.kind] + a.extra + (["--app", snap] if snap else [])
         print(f"player-eval: {' '.join(shlex.quote(c) for c in cmd)}", flush=True)
         child = subprocess.Popen(cmd, cwd=REPO)
         code = child.wait()
@@ -904,7 +914,8 @@ def cmd_player_eval(a):
                 child.wait(30)
             except subprocess.TimeoutExpired:
                 child.kill()
-        shutil.rmtree(os.path.dirname(snap), ignore_errors=True)
+        if snap:
+            shutil.rmtree(os.path.dirname(snap), ignore_errors=True)
         lockf.close()
 
 
@@ -2680,7 +2691,7 @@ def cmd_selftest(a):
         check(not [r for r in ledger_recs("sessA") if r.get("via") == f"queue {jk}"], "K: nothing claimed")
         procs[-1].wait(timeout=30)
         # 19. player-eval: a build job in the Editor lane, then the run on its snapshot outside it (plan E5)
-        fp = write("fake_player.py", "import os, sys\nd = os.environ['FAKE_DIR']\na = sys.argv[1:]\napp = a[a.index('--app') + 1]\n"
+        fp = write("fake_player.py", "import os, sys\nd = os.environ['FAKE_DIR']\na = sys.argv[1:]\napp = a[a.index('--app') + 1] if '--app' in a else ''\n"
                    "open(os.path.join(d, 'player_args.txt'), 'w').write(' '.join(a) + ' exists=' + str(os.path.isdir(app)))\n"
                    "if os.path.exists(os.path.join(d, 'player_kill')): os.kill(os.getpid(), 9)\n"
                    "if os.path.exists(os.path.join(d, 'player_sleep')):\n"
@@ -2742,6 +2753,10 @@ def cmd_selftest(a):
               f"PE: player_eval runs the snapshot with the args after -- ({args!r})")
         check("waiting for the player lane (test holder)" in out, "PE: waits while the player lane is held")
         check(os.listdir(snaps) == [], "PE: the snapshot and a day-old one removed after the run")
+        c, out = player_eval("quick", "--", "--resume", "/nowhere/run", job=False)
+        args = read("player_args.txt") or ""
+        check(c == 7 and args.startswith("run quick --resume /nowhere/run") and "--app" not in args and os.listdir(snaps) == [],
+              f"PE: --resume runs at once in its own folder: no build job, no snapshot, no --app ({args!r})")
         write("buildfail", "")
         c, out = player_eval("quick")
         check(c == 2 and "gave no snapshot" in out and read("player_args.txt") is None, "PE: a failed build (no snapshot line): 2, no run")

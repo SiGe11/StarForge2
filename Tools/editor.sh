@@ -12,7 +12,7 @@
 #                                              call a staged trial's report every 2 s until it is
 #                                              done: until its result matches regex, or without one,
 #                                              until it stops reading staging/running/looking/...
-#   Tools/editor.sh eval quick|full            run the AI evaluation and print its report when it
+#   Tools/editor.sh eval quick|full|resume     run the AI evaluation (resume: a run stopped part-way) and print its report when it
 #                                              ends (5-6 / 27-35 min: run it in the background);
 #                                              a pre-flight first (Tools/preflight.py): refused -> exit 68
 #   Tools/editor.sh menu "StarForge/Build All" | refresh | stop | state | ready
@@ -102,6 +102,16 @@ exceptions_since() {
   local log="$root/Logs/Editor.log" from=$1
   (( $(stat -f %z "$log" 2>/dev/null || echo 0) < from )) && from=0
   tail -c +$(( from + 1 )) "$log" | grep -aE '^([A-Za-z.+]*Exception|Unhandled Exception)(:| )' | grep -v SuperProxy
+}
+# An evaluation stopped part-way: how many games its journal holds and how to go on (AIEvalRunner.Journal.cs).
+journal_status() {
+  local j n
+  for j in "$HOME/Library/Application Support/StarForge/"{Quenchstone,StarForge}"/starforge_ai_eval.journal"; do
+    [[ -f $j/head.json ]] || continue
+    n=$(ls "$j" | grep -c '^game_.*\.json$')
+    echo "resumable: $n games in the journal ($j); go on with the queue step \"eval resume\" (the interrupted game is played again from its start; a fresh eval empties the journal)"
+    return
+  done
 }
 
 case "$1" in
@@ -213,7 +223,8 @@ eval)
     quick) menu=Quick; limit=${3:-2400};;
     quick-unpinned) menu=QuickUnpinned; limit=${3:-2400};;   # the step pin's A/B (AIEvalRunner.HoldUnpinned)
     full) menu=Full; limit=${3:-7200};;
-    *) echo "usage: editor.sh eval quick|full|quick-unpinned [seconds]"; exit 2;;
+    resume) menu=Resume; limit=${3:-7200};;   # a run stopped part-way, on at its first unplayed game (AIEvalRunner.Journal.cs)
+    *) echo "usage: editor.sh eval quick|full|quick-unpinned|resume [seconds]"; exit 2;;
   esac
   # productName names the save folder: Quenchstone since 2026-12-04, StarForge before (the Editor switches at once).
   # ProjectSettings from before the rename (an older checkout) still write under StarForge/StarForge: watch both.
@@ -251,14 +262,21 @@ eval)
         tail -c +$(( from + 1 )) "$log" | grep -a '^\[AIEval\] vs' | cut -c1-120
       fi
       echo "exceptions: $(exceptions_since $from | wc -l | tr -d ' ')"
+      tail -c +$(( from + 1 )) "$root/Logs/Editor.log" | grep -a '^\[AIEval\] dropped a resumable journal' | head -1
       echo "waited $(elapsed $t0) s"
       exit 0
     fi
     # A run stopped part-way writes no report: two looks a minute apart outside play end the wait.
     if (( n % 6 == 0 )); then
-      [[ $(SF_EDITOR_TIMEOUT=60 send state | sed -n 2p) == *playing=False* ]] && (( ++stopped >= 2 )) && { echo "the evaluation stopped without a report"; exit 1; }
+      if [[ $(SF_EDITOR_TIMEOUT=60 send state | sed -n 2p) == *playing=False* ]] && (( ++stopped >= 2 )); then
+        echo "the evaluation stopped without a report"
+        tail -c +$(( from + 1 )) "$root/Logs/Editor.log" | grep -a '^\[AIEval\] resume refused' | head -1
+        echo "exceptions: $(exceptions_since $from | wc -l | tr -d ' ')"
+        journal_status
+        exit 1
+      fi
     fi
-    (( EPOCHREALTIME - t0 > limit )) && { echo "eval: no report within ${limit}s"; exit 1; }
+    (( EPOCHREALTIME - t0 > limit )) && { echo "eval: no report within ${limit}s"; journal_status; exit 1; }
   done
   ;;
 *)

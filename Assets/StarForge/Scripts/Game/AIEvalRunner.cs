@@ -106,6 +106,7 @@ namespace StarForge.Game
             if (d >= 0 && (d + 1 >= args.Length || !int.TryParse(args[d + 1], out argDetail) || argDetail < 0))
                 argError = "-sfevaldetail wants a step number";
             argProbe = d >= 0;
+            argResume = System.Array.IndexOf(args, "-sfevalresume") >= 0;   // AIEvalRunner.Journal.cs
         }
 
         /// <summary>A run asked for through the prefs within the last three minutes (no side effect).</summary>
@@ -131,7 +132,7 @@ namespace StarForge.Game
         {
             if (Application.isEditor)   // a player's prefs are the user's game's: never written by the runner
             {
-                foreach (var k in new[] { PrefGames, PrefGamesAt, PrefOnly, PrefFirst, PrefLegacy, PrefLegacyAt })
+                foreach (var k in new[] { PrefGames, PrefGamesAt, PrefOnly, PrefFirst, PrefLegacy, PrefLegacyAt, PrefResume, PrefJournal })
                     PlayerPrefs.DeleteKey(k);
                 PlayerPrefs.Save();
             }
@@ -272,6 +273,7 @@ namespace StarForge.Game
                 userFixedSeed = MatchSettings.fixedSeed;
                 userDifficulty = MatchSettings.difficulty;
                 userSeed = MatchSettings.seed;
+                bool resume, journalled;
                 if (FromArgs)
                 {
                     argTaken = true;   // no PlayerPrefs on this path (see argGames)
@@ -280,9 +282,15 @@ namespace StarForge.Game
                     onlyKind = -1;
                     firstGame = 0;
                     auditMask = 0;
+                    resume = argResume;
+                    journalled = true;   // player_eval.py's run folder is the run's own
                 }
                 else
                 {
+                    resume = PlayerPrefs.GetInt(PrefResume, 0) == 1;
+                    journalled = PlayerPrefs.GetInt(PrefJournal, 0) == 1;   // a plain Quick/Full/QuickUnpinned/Resume, never a trial's run
+                    PlayerPrefs.DeleteKey(PrefResume);
+                    PlayerPrefs.DeleteKey(PrefJournal);
                     gamesPerKind = PlayerPrefs.GetInt(PrefGames);
                     maxSeconds = PlayerPrefs.GetFloat(PrefSeconds, 600f);
                     onlyKind = PlayerPrefs.GetInt(PrefOnly, -1);
@@ -315,6 +323,25 @@ namespace StarForge.Game
                              "wall-clock work as it landed (c=: the match time's and the step's float bits; nav: a NavMesh rebuild started, now: done in " +
                              "its step; isl: islands built; fw: field waited for; fl: field landed; fh=: every influence field built so far, chained)" +
                              $"{StepName(HoldUnpinned)}, {(Application.isEditor ? "Editor" : "player build " + Application.buildGUID)}\n");
+                // Every finished game goes into a journal beside the report; a resume request takes the run up at the
+                // first game the journal lacks (AIEvalRunner.Journal.cs).
+                // A league game is one game, and a trial's run (AIEvalMenu.Run from a trial) sets statics no journal can carry:
+                // neither keeps a journal nor touches the one a stopped plain run left.
+                string refused = league || !journalled ? NoJournal() : resume ? ResumeJournal() : FreshJournal();
+                if (refused != null)
+                {
+                    Debug.LogError("[AIEval] resume refused: " + refused);
+                    active = false;
+                    RestoreUserSettings();
+                    enabled = false;
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.isPlaying = false;
+#else
+                    Application.Quit(ResumeRefusedExit);
+#endif
+                    return;
+                }
+                if (resumedGames > 0) Debug.Log($"[AIEval] resumed: {resumedGames} games from the journal, on at {(ScriptedOpponent.Kind)kind} game {game + 1}");
                 Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}{HoldNames(HoldFogLegacy, HoldGuildLegacy)}{StepName(HoldUnpinned)}");
                 if (HoldPetitionLegacy) Debug.Log("[AIEval] held for this run: the staff never petitions its knight (HoldPetitionLegacy)");
             }
@@ -366,6 +393,7 @@ namespace StarForge.Game
 
         void Start()
         {
+            if (resumeDone) { resumeDone = false; Report(); return; }   // every game was in the journal: only the report was missing
             world = FindAnyObjectByType<GameWorld>();
             boot = FindAnyObjectByType<GameBootstrap>();
             Application.targetFrameRate = -1;   // GameBootstrap.Awake capped it at 60
@@ -705,21 +733,16 @@ namespace StarForge.Game
             world.Ticked -= OnTick;
             world.Event -= OnWorldEvent;
             var ai = boot.AI;
-            var s = stats[kind];
-            s.games++;
-            if (world.winner == 1) s.wins++;
-            s.length += world.time;
-            s.beliefAcc += samples > 0 ? (float)correct / samples : 0f;
-            s.flow += samples > 0 ? flowSum / samples : 0f;
-            s.flowPeak += flowPeak;
-            if (firstCorrect >= 0f) { s.firstIdent += firstCorrect; s.identN++; }
-            s.apm += apmN > 0 ? apmSum / apmN : 0f;
-            s.peakApm = Mathf.Max(s.peakApm, peakApm);
-            s.switches += ai.Dbg.switches;
-            s.actions += ai.Dbg.actions;
-            s.denied += ai.Dbg.denied;
-            for (int i = 0; i < stratUse.Length; i++) s.stratUse[i] += stratUse[i];
-            for (int i = 0; i < labelUse.Length; i++) s.labelUse[i] += labelUse[i];
+            // What the run's table adds up, as one record: journalled, so a resumed run adds it up the same way.
+            var rec = new GameRecord
+            {
+                kind = kind, game = game, won = world.winner == 1, length = world.time,
+                beliefAcc = samples > 0 ? (float)correct / samples : 0f,
+                flow = samples > 0 ? flowSum / samples : 0f, flowPeak = flowPeak, firstCorrect = firstCorrect,
+                apm = apmN > 0 ? apmSum / apmN : 0f, peakApm = peakApm, switches = ai.Dbg.switches,
+                actions = ai.Dbg.actions, denied = ai.Dbg.denied,
+                stratUse = (float[])stratUse.Clone(), labelUse = (float[])labelUse.Clone(),
+            };
 
             string line = ($"[AIEval] vs {(ScriptedOpponent.Kind)kind} game {game + 1}: " +
                       $"{(world.winner == 1 ? "AI won" : world.winner == 0 ? "AI lost" : world.winner == 2 ? "draw" : "time cap")} at {world.time:0}s, " +
@@ -748,15 +771,16 @@ namespace StarForge.Game
                       $"comrades' drags {world.DragsDone} of {world.AidsBegun}, celebrants tended {world.CelebrantTends} (enemy {world.CelebrantTendsEnemy}) brought in {world.CelebrantDragsDone} fell {world.CelebrantsFell}, hospitals standing {world.Hospitals.Count}; " +
                       $"morale: {MoraleLine()}");
             Debug.Log(line);
-            gameLines.Add(line);   // the report file carries them: editor.sh shows 120 chars of the log's
-            sumLines.Add($"vs {(ScriptedOpponent.Kind)kind} game {game + 1}:{sums}");
-            gameSeconds += world.time;
+            rec.line = line;   // the report file carries them: editor.sh shows 120 chars of the log's
+            rec.sums = $"vs {(ScriptedOpponent.Kind)kind} game {game + 1}:{sums}";
             var m0 = world.morale[0];
             var m1 = world.morale[1];
-            if (m0.deserted + m1.deserted > 0) moraleGames++;
-            desertedAI += m1.deserted; desertedOpp += m0.deserted;
-            crisesAI += m1.crises; crisesOpp += m0.crises;
-            executed += m0.executed + m1.executed;
+            rec.deserted = m0.deserted + m1.deserted > 0;
+            rec.desertedAI = m1.deserted; rec.desertedOpp = m0.deserted;
+            rec.crisesAI = m1.crises; rec.crisesOpp = m0.crises;
+            rec.executed = m0.executed + m1.executed;
+            Accumulate(rec);
+            SaveGame(rec);
 
             game++;
             if (game >= firstGame + gamesPerKind) { game = firstGame; kind++; }
@@ -930,6 +954,7 @@ namespace StarForge.Game
         static void ClearOnPlay()
         {
             Unpin(true);   // nothing else in the project sets captureDeltaTime
+            resumeDone = false;
             if (active)
             {
                 active = false;
@@ -1003,7 +1028,7 @@ namespace StarForge.Game
             reportMask = auditMask;
             RestoreUserSettings();
             Time.timeScale = 1f;
-            float wall = Time.realtimeSinceStartup - wallStart;   // real time: the pin does not touch it
+            float wall = priorWall + Time.realtimeSinceStartup - wallStart;   // real time: the pin does not touch it; a resumed run adds its earlier segments'
             var sb = new StringBuilder();
             sb.AppendLine($"Adaptive AI evaluation — {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(reportMask != 0 ? $", audit switches held on: {AuditSwitchNames(reportMask)}" : "")}{holds}");
             sb.AppendLine("opponent    wins   avg len  belief acc  1st ident  APM avg/peak  switches  top plans / read as");
@@ -1045,6 +1070,9 @@ namespace StarForge.Game
                               : $"; readbacks landed {landedN} ({landed} frames from dispatch, none waited for: the wall clock's own)"));
             sb.AppendLine($"navigation: NavMesh rebuilds {GameWorld.NavRebuildsStarted}, {GameWorld.NavRebuildsNow} done in their step " +
                           $"(longest {GameWorld.NavRebuildNowMsMax:0.0} ms), the rest asynchronous; islands built {islandBuilds}");
+            if (resumedGames > 0)
+                sb.AppendLine($"resumed: {resumedGames} of {totalGames} games from the journal of an earlier segment (same code and settings; " +
+                              $"the interrupted game was played again from its start; wall time sums the segments); exceptions logged in all finished games: {runExceptions}");
             sb.AppendLine($"overall: {totalWins}/{totalGames} wins ({100f * totalWins / Mathf.Max(1, totalGames):0}%)  " +
                           $"wall time {wall:0}s");
             string text = sb.ToString();
@@ -1061,10 +1089,13 @@ namespace StarForge.Game
                 written = true;
             }
             catch (System.Exception e) { Debug.LogError($"[AIEval] the report could not be written to {path}: {e.Message}"); }
-            // The per-step trace beside it (report.txt -> report.trace.txt); a failure here fails nothing.
-            try { File.WriteAllText(Path.ChangeExtension(path, null) + ".trace.txt", trace.ToString()); }
+            // The per-step trace beside it (report.txt -> report.trace.txt), joined from the journal's parts; a failure
+            // here fails nothing.
+            try { JoinTrace(Path.ChangeExtension(path, null) + ".trace.txt"); }
             catch (System.Exception e) { Debug.LogWarning($"[AIEval] the trace could not be written beside {path}: {e.Message}"); }
             trace = new StringBuilder();
+            if (written && journalOn) DropJournal();   // kept when the report failed: the games are not lost
+            journalOn = false;
 #if UNITY_EDITOR
             _ = written;
             UnityEditor.EditorApplication.isPlaying = false;

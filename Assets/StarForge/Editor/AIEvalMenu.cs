@@ -13,10 +13,19 @@ namespace StarForge.EditorTools
         // match undecided. Since 2026-11-04 a Mech lands about nine minutes in (seven after
         // its bay stands), so the 720 and 900 s caps leave it 3 and 6 minutes.
         [MenuItem("StarForge/Evaluate AI/Quick (1 game per opponent, 720 s)", priority = 50)]
-        public static void Quick() { ClearReplay(); Started(Run(AIEvalRunner.QuickGames, AIEvalRunner.QuickCap)); }
+        public static void Quick() { ClearReplay(); Started(Journalled(AIEvalRunner.QuickGames, AIEvalRunner.QuickCap)); }
 
         [MenuItem("StarForge/Evaluate AI/Full (5 games per opponent, 900 s)", priority = 51)]
-        public static void Full() { ClearReplay(); Started(Run(AIEvalRunner.FullGames, AIEvalRunner.FullCap)); }
+        public static void Full() { ClearReplay(); Started(Journalled(AIEvalRunner.FullGames, AIEvalRunner.FullCap)); }
+
+        // Only these runs keep a journal (AIEvalRunner.Journal.cs): a trial's own Run sets statics a journal cannot carry.
+        static bool journalAsk, resumeAsk;
+        static string Journalled(int games, float cap, bool resume = false)
+        {
+            journalAsk = true; resumeAsk = resume;
+            try { return Run(games, cap); }
+            finally { journalAsk = resumeAsk = false; }
+        }
 
         /// <summary>The step pin's A/B (2026-12-03): a Quick on the frame clock, as every run before the pin
         /// (`editor.sh eval quick-unpinned`).</summary>
@@ -24,9 +33,23 @@ namespace StarForge.EditorTools
         {
             ClearReplay();
             AIEvalRunner.HoldUnpinned = true;
-            string refused = Run(AIEvalRunner.QuickGames, AIEvalRunner.QuickCap);
+            string refused = Journalled(AIEvalRunner.QuickGames, AIEvalRunner.QuickCap);
             if (refused != null) AIEvalRunner.HoldUnpinned = false;
             Started(refused);
+        }
+
+        /// <summary>Takes up a run stopped part-way (`editor.sh eval resume`): its journal's games count as played and
+        /// the run goes on at the first one missing, from that game's start, with the run's own settings and holds
+        /// (AIEvalRunner.Journal.cs). Refused (an error answer) with no journal; the runner refuses other code.</summary>
+        [MenuItem("StarForge/Evaluate AI/Resume a stopped run", priority = 52)]
+        public static void Resume()
+        {
+            if (!AIEvalRunner.JournalRun(out int games, out float cap, out int only, out int first, out int done, out int total))
+                throw new System.InvalidOperationException($"nothing to resume: no journal at {AIEvalRunner.JournalDir}");
+            PlayerPrefs.SetInt(AIEvalRunner.PrefOnly, only);
+            PlayerPrefs.SetInt(AIEvalRunner.PrefFirst, first);
+            Debug.Log($"[AIEval] resuming: {done} of {total} games in the journal ({games} per opponent, {cap:0} s cap)");
+            Started(Journalled(games, cap, resume: true));
         }
 
         // A replay's opponent and first game: a plain Quick or Full plays them all (left over, a Full
@@ -82,6 +105,9 @@ namespace StarForge.EditorTools
             PlayerPrefs.SetInt(AIEvalRunner.PrefGames, gamesPerOpponent);
             PlayerPrefs.SetFloat(AIEvalRunner.PrefSeconds, secondsCap);
             PlayerPrefs.SetString(AIEvalRunner.PrefGamesAt, System.DateTime.UtcNow.Ticks.ToString());   // expires in 3 min
+            // Set or cleared on every request: a key left by a resume whose play never started must not turn the next run into one.
+            if (journalAsk) PlayerPrefs.SetInt(AIEvalRunner.PrefJournal, 1); else PlayerPrefs.DeleteKey(AIEvalRunner.PrefJournal);
+            if (resumeAsk) PlayerPrefs.SetInt(AIEvalRunner.PrefResume, 1); else PlayerPrefs.DeleteKey(AIEvalRunner.PrefResume);
             PlayerPrefs.Save();
             EditorApplication.isPlaying = true;
             return null;

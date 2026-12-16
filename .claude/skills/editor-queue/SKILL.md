@@ -17,7 +17,7 @@ python3 Tools/queue.py await <id>        # run_in_background: true; ONE await, n
 ```
 - First word printed is the job id. `submit` starts the runner if none is up (no orchestrator, no Terminal tab).
 - `--minutes`: estimate 0.5-600 (default 10); budget = 2x estimate, at least 5 min; over it: 142. `eval quick|quick-unpinned` raise it to 10, `eval full` to 40.
-- Steps (whitelist; each step is ONE shell word, split again with shlex, so nest quotes around anything with spaces): `compile` | `play` | `"play here"` | `stop` | `state` | `refresh` | `"call StarForge.X.Y"` | `"wait StarForge.X.YReport [regex] [s]"` | `'menu "StarForge/Build All"'` | `"eval quick|full|quick-unpinned [s]"`. Nothing else: no non-StarForge call, no `menu StarForge/Evaluate AI...`, no `AIEvalMenu` call (use `eval`). Bad step or estimate: `submit` exits 2 at once.
+- Steps (whitelist; each step is ONE shell word, split again with shlex, so nest quotes around anything with spaces): `compile` | `play` | `"play here"` | `stop` | `state` | `refresh` | `"call StarForge.X.Y"` | `"wait StarForge.X.YReport [regex] [s]"` | `'menu "StarForge/Build All"'` | `"eval quick|full|quick-unpinned|resume [s]"`. Nothing else: no non-StarForge call, no `menu StarForge/Evaluate AI...`, no `AIEvalMenu` call (use `eval`). Bad step or estimate: `submit` exits 2 at once.
 - `wait` gives up after 540 s unless its third argument says more; seconds without a regex need an empty one: `"wait StarForge.EditorTools.X.YReport '' 900"`; a regex with spaces: `'wait StarForge.EditorTools.AgentPlay.FireTrialReport "fires. Plants"'`. The job budget must cover every wait.
 - One job per verification target: `play "call ...Run" "wait ...Report" stop` (after a compile: staged files compile before the steps). A run started without its `wait` is cut short: the runner stops any play left on at the job's end.
 - Play the runner starts is an agent's play (muted, match settings restored at the stop) because steps are `editor.sh` commands.
@@ -40,6 +40,7 @@ Non-StarForge `call`, `UnityEditor.PackageManager.Client.Resolve`, a script eval
 - **A Quick goes to the player lane by default** (backlog 68): see the next line. The Editor Quick only for what only the Editor runs (`quick-unpinned`, a Quick after a trial that set Editor statics for it, `AIEvalMenu.Replay`).
 - Editor eval: `submit --label "<what>" -- "eval quick"` (~3-6 min) / `"eval full"` (~8 min pinned on an idle Mac, 2026-12-16; Fulls stay in the Editor: the author's card of 2026-12-16 after backlog 68's parity runs) / `"eval quick-unpinned"` (step-pin A/B only). Never change scale, caps or seeds.
 - Player eval lane (the default for Quicks): `python3 Tools/queue.py player-eval quick|full [--max-pressure 2] [--pressure-wait 30] [-- <player_eval.py run args>]` in the background. Short Editor job builds + snapshots the player, then runs it outside the Editor (one at a time). Memory guard default level 2 (warn); `--max-pressure 1` stricter; 4 always refused; stays high for `--pressure-wait` min -> **69**. Exits with the run's code (player_eval.py 2/3/68/124, 128+N), the build job's, 2 for no snapshot, 68 the pre-flight refused. No `--app`. Meanwhile submit no job that plays with AI memory on (it fails the player run's check, 3).
+- **A stopped evaluation resumes at its next whole game** (130/142/75, a stop, the Editor or Mac going down): submit `-- "eval resume"` (Editor run) or `queue.py player-eval quick|full -- --resume RUN_DIR` (the player run's `resumable:` line names the folder). The interrupted game is played again from its start, never mid-match. Refused when the code changed since (a fresh run then); a fresh `eval quick|full` drops the old journal. Benchmarks, galleries and trials restart.
 - **Heavy runs need a GO**: Full eval (Editor or player), fps benchmarks/galleries: only on the orchestrator's GO when one runs, else the user's rules (user away; ask with AskUserQuestion). fps work: `measure-performance` skill (player is `Builds/Quenchstone.app`).
 
 ## Result codes (`await` exit)
@@ -51,7 +52,7 @@ Non-StarForge `call`, `UnityEditor.PackageManager.Client.Resolve`, a script eval
 | 130 | cancelled or runner stopped | 142 | over budget (2x estimate) |
 | 124 | await timed out (default 4 h): await again | 3 | unknown job id |
 | 2 | submit/cancel refused (bad args, not your job) | 69 | player-eval: memory pressure stayed high |
-| 68 | the pre-flight refused an evaluation (`eval` step or player-eval): its `preflight refused:` lines say why | | |
+| 68 | the pre-flight refused an evaluation (`eval` step or player-eval): its `preflight refused:` lines say why | 5 | player-eval `--resume`: the player refused the journal (other code or settings): run it fresh |
 
 ## Keeping the Mac awake
 The runner holds `caffeinate` while a job runs, and `player_eval.py` its own. A direct player run (benchmark, gallery, `-sfplay`) needs yours: `caffeinate -dims -t <s>` in the background, kill only that pid after.
