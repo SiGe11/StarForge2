@@ -85,7 +85,11 @@ author chose (section 4).
   bends the choice and bars no plan: the staff still reads the player and picks against him. It
   is not learned either. The remembered weights stay one set for all four wings (what the staff
   knows of the player is shared: the author's card of 2026-12-08), and no `DoctrineVersion` bump
-  is needed, because no default number changes.
+  is needed, because no default number changes. **The Keepers' wall leans at half (0.10)**: at the
+  full lean the first wing league (2026-12-09, 360 games) put them 84-98 Elo behind the Kindlers
+  and the Bearers, beyond two standard errors, walled up 57% of their plan time (section 8's answer).
+  The gate after it is the whole league again on the tree that has the companies (51c changed every
+  wing's staff), with the league's own build taken after the change is in.
 - **A habit** is an offset on a number the staff already has, put on after its personality is
   drawn (as the league's override is), so no draw moves.
 - **The Returners' staff is the one that changes with the match:** it waits behind its wall for
@@ -171,7 +175,7 @@ orders who fight 25% harder near the knight.
 | | Light | **Plain (chosen)** | Heavy |
 |---|---|---|---|
 | The company | cap 2 (Wain 1, Yeomen 2) | cap 3 (Wain 2, Yeomen 4) | no cap |
-| The staff's lean | 0.10, fading with the match's taste | 0.20, standing all match | 0.35, and the plan leaned from is barred |
+| The staff's lean | 0.10, fading with the match's taste | 0.20, standing all match (the Keepers' wall 0.10 since the first league, section 8) | 0.35, and the plan leaned from is barred |
 | The knight | petitions 0.03 either way, nothing else | section 2's table: petitions 0.05 by kind, own way 0.06, one more ask, the men 0.06-0.08, deserters 0.08 | twice the plain numbers, and his guard and hunting reach moved inside the opponent's band (reach 135-165 m, guard 20-24 m) |
 | It shows | over a season | within a match | every few minutes |
 | What it risks | reading as paint | the league must show the wings level (section 8) | it changes how a Mech fights, against the standing "one judgement" rule: it needs the author's word of its own |
@@ -268,7 +272,7 @@ extended); each has its number.
 | 4 | The smoke shell | shells against a pinned squad; a staged 8 v 8 over open ground with and without Dousers | 80% of shells within 6 m of the line between the men and the guns; never more than 12 clouds; fire under a cloud out within 3 s; the 8 v 8 ends within 25% of its time without them |
 | 5 | Litters | a rifle fight 150 m from both bases, with and without a Wain | of the men struck down within its reach at least half stand again within 2 minutes (under a tenth without); the Wain destroyed: its men set down wounded, none dies with it; no order reaches a man on a litter |
 | 6 | The knight's company | a 3-minute walk and fight; orders at them; the knight's fall | within 16 m of him 90% of the time; 0 hits on them from his guns; every order refused, one say-why line; under orders again within 1 s of his fall; 0 shots at deserters |
-| 7 | The staff's lean | 20 games a wing on fixed seeds, with the lean and without | the two plans leaned to gain 10-30 points of plan time; the plan leaned from still chosen in 1 game in 10; Returners: the wall's share at least 15 points higher before the landing than after |
+| 7 | The staff's lean | 20 games a wing on fixed seeds, with the lean and without | the two plans leaned to gain 10-30 points of plan time (the Keepers' half wall lean: read, not judged, its gain may fall under 10); the plan leaned from still chosen in 1 game in 10; Returners: the wall's share at least 15 points higher before the landing than after |
 | 8 | The knight's lean | `PetitionTrials` over 4 wings x 8 orders x 3 tempers; `NightTrials.PunishOrders` and `FriendFire.SpendTable` under each wing | sensible asks granted 75% and reckless at most 10% in every cell (if a lean breaks one, the lean shrinks, not the target); the kind leaned to granted 4-15 points more than the other on borderline asks; Sable Oath 85% and Emberguard 18% as today, the six other orders within 20-66%; the eight orders keep their order on the men |
 | 9 | The Season | `SeasonTrials`: carried veterans across two wings | the other side is never dealt a type its wing cannot train (a Trooper of that rank instead); Yeomen are carried only from the third stripe |
 | 10 | The setup page | `MenuTrials`: the wing rows | each wing shows its doctrine line; changing the wing changes it; a season keeps it |

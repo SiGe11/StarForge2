@@ -73,6 +73,11 @@ namespace StarForge.AI
         /// learned and never saved, so the remembered weights stay one set for every wing and DoctrineVersion stands.</summary>
         public const float CreedLean = 0.20f;
 
+        /// <summary>The Keepers' lean to the wall, half the plain lean: at the full lean the wing league (2026-12-09, 360 games)
+        /// put them 84-98 Elo behind the Kindlers and the Bearers, beyond two standard errors, on 57% of their plan time
+        /// walled up; the design's answer to a failing wing is its lean shrunk (docs/wing-doctrines.md section 8).</summary>
+        public const float KeepersWallLean = 0.10f;
+
         /// <summary>Sets this think's wing lean (the Commander, each think while its side reads a creed; the Returners' turns on
         /// whether their own knight stands). Draws nothing. wing &lt; 0 clears it.</summary>
         public void SetCreed(int wing, bool knightStands)
@@ -83,7 +88,7 @@ namespace StarForge.AI
                 case StarForge.World.Wings.Blue:     // the Kindlers: find it and relight it
                     creed[(int)Strategy.Harass] = CreedLean; creed[(int)Strategy.TimingPush] = CreedLean; creed[(int)Strategy.TurtleTech] = -CreedLean; break;
                 case StarForge.World.Wings.Red:      // the Keepers: find it and seal it cold
-                    creed[(int)Strategy.TurtleTech] = CreedLean; creed[(int)Strategy.CounterAttack] = CreedLean; creed[(int)Strategy.Harass] = -CreedLean; break;
+                    creed[(int)Strategy.TurtleTech] = KeepersWallLean; creed[(int)Strategy.CounterAttack] = CreedLean; creed[(int)Strategy.Harass] = -CreedLean; break;
                 case StarForge.World.Wings.Green:    // the Bearers: carry it whole to Matins
                     creed[(int)Strategy.Expand] = CreedLean; creed[(int)Strategy.Eco] = CreedLean; creed[(int)Strategy.TrooperRush] = -CreedLean; break;
                 case StarForge.World.Wings.Yellow:   // the Returners: wait for the knight, march with him, back behind the wall if he falls

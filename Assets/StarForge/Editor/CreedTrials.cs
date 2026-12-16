@@ -7,7 +7,7 @@
 //     4-15 points more than with no doctrine, the kind leaned from fewer; Sable Oath >= 85% and Emberguard <= 18% under
 //     every wing (and equal to no doctrine: the wing adds nothing there), the six others 20-66%; the eight orders keep
 //     their order on the men; the Returners bear one more ask. Good: "0 failed".
-//   Staff (edit mode, check 7's rule): each wing's lean on the selector's plans (+0.20 two, -0.20 one; the Returners'
+//   Staff (edit mode, check 7's rule): each wing's lean on the selector's plans (+0.20 two, -0.20 one; the Keepers' wall +0.10; the Returners'
 //     turning on their knight), none without a creed. Good: "0 failed".
 //   State (any time): Active, Reads (doctrine reads this play session: 0 after a default-wing run), the saved wing choice.
 //   Chosen (play, at the menu, after LoreTrials.MemoryAside): Blue against Red chosen on setup and deployed (an agent's
@@ -242,7 +242,7 @@ namespace StarForge.EditorTools
             sel.SetCreed(Wings.Blue, false);
             C(Is((Strategy.Harass, L), (Strategy.TimingPush, L), (Strategy.TurtleTech, -L)), $"the Kindlers: {Leans()}");
             sel.SetCreed(Wings.Red, false);
-            C(Is((Strategy.TurtleTech, L), (Strategy.CounterAttack, L), (Strategy.Harass, -L)), $"the Keepers: {Leans()}");
+            C(Is((Strategy.TurtleTech, StrategySelector.KeepersWallLean), (Strategy.CounterAttack, L), (Strategy.Harass, -L)), $"the Keepers (the wall at half): {Leans()}");
             sel.SetCreed(Wings.Green, true);
             C(Is((Strategy.Expand, L), (Strategy.Eco, L), (Strategy.TrooperRush, -L)), $"the Bearers: {Leans()}");
             sel.SetCreed(Wings.Yellow, false);
@@ -290,7 +290,7 @@ namespace StarForge.EditorTools
             var c0 = WingCreed.Of(0); var c1 = WingCreed.Of(1);
             C(c0 != null && c0.wing == Wings.Blue && c1 != null && c1.wing == Wings.Red, $"creeds: {c0?.host} and {c1?.host}; reads {WingCreed.Reads}");
             var sel = boot.AI.Selector;
-            C(sel.CreedOf(Strategy.TurtleTech) == StrategySelector.CreedLean && sel.CreedOf(Strategy.Harass) == -StrategySelector.CreedLean,
+            C(sel.CreedOf(Strategy.TurtleTech) == StrategySelector.KeepersWallLean && sel.CreedOf(Strategy.Harass) == -StrategySelector.CreedLean,
               $"the opposing staff leans the Keepers': TurtleTech {sel.CreedOf(Strategy.TurtleTech):+0.00;-0.00}, CounterAttack {sel.CreedOf(Strategy.CounterAttack):+0.00;-0.00}, Harass {sel.CreedOf(Strategy.Harass):+0.00;-0.00}");
             C(boot.AI.Dbg.personality.Contains("the Keepers"), $"its personality: {boot.AI.Dbg.personality}");
             sb.Insert(0, $"{failed} failed\n");
