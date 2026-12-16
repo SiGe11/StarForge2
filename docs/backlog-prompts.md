@@ -904,3 +904,15 @@ without changing behaviour, measure again. .cs changes go staged through the que
 AskUserQuestion card. Commit with /checkpoint; no push. Close with the Definition of done (numbers before/after,
 MathChecks, a player Quick, reviewer at xhigh, committed, temp files cleaned).
 ```
+
+### 76. Audio re-check with the sound-judge skill
+Sonnet 5.5 · high. No Editor.
+```text
+Backlog item 76 in /Users/sige/starforge: re-check all our audio with the sound-judge skill. Read CLAUDE.md, docs/backlog.md (item 76 whole, items 60-65 and 67), docs/audio-audit-1.md, the sound-judge skill and the Tools area notes (audio build, music measuring).
+Report START to the orchestrator if one runs (ListAgents: "StarForge session orchestrator"), then DONE or BLOCKED with SHAs; if none runs, report to the author in your closing message.
+First step: set 76's index status to in progress (<this session's title>, <date>).
+Judge every clip in Assets/StarForge/Audio by the skill's methods (is it the sound its name and use say, loop seams, calm pool, UI cues heard); then re-mark each finding of items 60-65 confirmed, changed or wrong, in those items. Report only: change no sound and no code.
+Mind RAM (8 GB, other sessions): one model at a time. Questions: by card if this session has Remote Control on, else through the orchestrator.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 76 to done (<work sha>, <date>); no push.
+End by sending the orchestrator "DONE 76: <shas>; check: <clips judged, findings re-marked>; open: <items or none>".
+```

@@ -113,6 +113,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 72 | Unity 7 readiness: CoreCLR | Maintenance | done (f97b036, fps pair recorded after it, 2026-12-16; eval builds stay Mono by the author's card) | Opus 5.5 · high · no |
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | open (2026-12-16, the author's card; seen by the AI audit) | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
+| 76 | Audio re-check with the sound-judge skill | Audio / Process | open (2026-12-16, the author; after 67) | Sonnet 5.5 · high · no |
 
 ---
 
@@ -975,6 +976,17 @@ Evaluate AI ▸ Resume goes on at the first unplayed game (refused once the code
 and `doctrine_search.py` already resumed; benchmarks, galleries, bursts and trials are one match and
 restart. Details: `Scripts/Game/CLAUDE.md`, Evaluation runner.
 
+### 76. Audio re-check with the sound-judge skill
+The author (2026-12-16): go back over the audio with the new `sound-judge` skill (backlog 67, a82df9b),
+broader than audit 1 judged it (loudness, centroid, the under-120 Hz share). Every effect, foley, loop
+and music track in `Assets/StarForge/Audio`: is it the sound its name and use say (CLAP + pictures +
+features), is every loop seamless, does the calm pool feel calm, is each UI cue heard. Then check each
+unverified finding of [audio audit 1](audio-audit-1.md) (items 60-65) with it and mark it confirmed,
+changed or wrong in those items. Already found by 67: `music_tension_1` is not seamless (~20 dB step at
+the wrap; item 62), `engine_hover`'s beat slips ~16 ms at the wrap. Report only: fixes go to 60-65.
+Check: a table per clip (verdict, method, confidence); the audit findings re-marked. No Editor.
+Model: Sonnet 5.5 high.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -1137,3 +1149,4 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 69-72 added 2026-12-15 from the Unity 6.7 upgrade (the author asked for its changes done and the rest here): 69 first (after the graphics session's 6.7 commit), its baselines before 70's A/Bs; 70 and 71 both change the renderer (`Editor/RenderSetup.cs`, the volume profiles), so never at once; 72 is read-only until its player A/B and free beside the others.
 73 added 2026-12-16 (the author's card): two per-frame allocations the AI audit saw in a Mech fight.
 74 added 2026-12-16 (the author's request): evaluations that stop and resume at a whole game.
+76 added 2026-12-16 (the author): a broader audio re-check with the sound-judge skill; feeds 60-65.
