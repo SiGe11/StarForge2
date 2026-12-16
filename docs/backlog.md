@@ -105,7 +105,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
-| 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | open (2026-12-15; comes before 55 and 60-65) | Opus 5.5 · high · no |
+| 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | done (a82df9b, 2026-12-16): the `sound-judge` skill; blind top-1: which sound 17/21 (5/21 by numbers), voice line 12/12 (whisper.cpp), loop seam 16/17 and 13/16 held out, calm 11/13 (no gain); Gemini untested | Opus 5.5 · high · no |
 | 68 | Faster evaluations, same results | Process / Tools / Game | done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16): player Quicks the default, the pre-flight (a locked screen warns: the author's card), the player lane's real holder in `status`; parity Fulls run, rule failed on five games' spread, Fulls stay in the Editor (the author's card) | Opus 5.5 · high · no |
 | 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | open, **priority** (the author, 2026-12-15; from the 6.7 upgrade; after the graphics session's 6.7 commit) | Sonnet 5.5 · high · no |
 | 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | open, **priority** (the author, 2026-12-15; after 69; the author's call on the look) | Opus 5.5 · high · no |
@@ -805,6 +805,36 @@ Licences and terms for each tool and model (code and weights), run locally where
 sent outside but our own sounds. Check: a blind test of each method on about 20 known clips (the
 right label picked, a voice line's text recovered); write the hit rates into this item and keep only
 what beats the numbers we have. Model: Opus 5.5 high.
+
+**Done (2026-12-16): the `sound-judge` skill** (`.claude/skills/sound-judge/`), tools
+`Tools/sound_judge.py` (numbers, features, spectrogram pictures, loop seams, whisper `say`, `setup`),
+`Tools/sound_judge_clap.py` (CLAP labels/compare/mood), `Tools/sound_judge_eval.py` (blind sets, scoring).
+Blind test on our own clips (the method saw `cNN.wav`, never a name; pictures and numbers were read by
+fresh read-only subagents; key kept apart). Hit rates, top-1 (top-3):
+- *Is this the sound I meant* (21 clips, 27 labels with 6 distractors): today's numbers read by Claude
+  5/21 (10/21), centroid rule 4/21; richer features 12/21 (15/21); spectrogram pictures + features
+  12/21 (17/21); CLAP (`laion/larger_clap_general`) alone 10/21 (16/21); **CLAP top 5 + pictures +
+  features read by a blind subagent 17/21 (18/21): kept**. New take like the old (27 kinds): numbers
+  13/27, **CLAP `compare` 20/27 (27/27 top-3): kept**. No held-out identity set (the combined reading
+  was chosen after seeing these 21): expect less on new sounds.
+- *Does a voice line say its text* (9 PoC lines + 3 reversed): **whisper.cpp small.en 12/12**, WER 0.00
+  on all three treatments; reversed copies WER >= 1.0, refused. Today: no method. **Kept.**
+- *Is this loop seamless*: built set (9 loops, 8 broken by silence/cut/fade) edge silence alone 13/17,
+  `seam` numbers 15/17, wrap picture 15/17, **either 16/17: kept**; held out (8 other loops + 8 cut
+  inside them) edge 7/16, numbers 11/16, picture 12/16, either 13/16 (missed: cuts inside the water and
+  flamer noise beds, maybe inaudible). Two keys corrected on evidence, kept in the script
+  (`KNOWN_SEAMS`): `music_tension_1` ends loud and starts sparse, a ~20 dB step at its wrap (audio
+  audit 1 called it seamless: for item 62); `engine_hover` is 21.93 of its 0.228 s pulses, the beat
+  slips ~16 ms at the wrap.
+- *Does this track feel calm* (13 tracks, the pool as label, weak): `measure_music.py` 11/13, CLAP `mood`
+  11/13, no gain alone; where the two agree 9/9 right (mostly the easy not-calm tracks; 4 left to the
+  author's ear). Kept as a second opinion only.
+- Gemini's audio understanding: not tested (the author's card, 2026-12-16: full-screen control to
+  attach a file declined for now).
+The skill's example: `pulse_0` (what the Spitter's acid plays, `AudioDirector.cs:351`; item 64) ranks
+"laser gun shot" 0.36 against "acid spit" 0.09, with a gliding harmonic stack in its picture: audit
+4B's "laser" holds; `mech_C_436` (55) says its line, WER 0.00 (1.07 and 1.0 against the other two
+lines). Setup ~1.4 GB, git-ignored; peaks 0.8-1.1 GB RAM, one model at a time.
 
 ### 68. Faster evaluations, same results
 From the author (2026-12-15, card "safe set"): cut the wall time of AI evaluations without changing
