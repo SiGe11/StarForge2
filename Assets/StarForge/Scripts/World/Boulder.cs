@@ -18,6 +18,7 @@ namespace StarForge.World
         public float radius = 1.15f;
 
         [System.NonSerialized] public bool smashed;
+        static readonly System.Collections.Generic.List<NavMeshModifierVolume> volumes = new System.Collections.Generic.List<NavMeshModifierVolume>(2);
 
         public Vector2 Pos => new Vector2(transform.position.x, transform.position.z);
         public float Radius => radius * transform.lossyScale.x;
@@ -27,7 +28,9 @@ namespace StarForge.World
         {
             if (smashed) return;
             smashed = true;
-            foreach (var v in GetComponents<NavMeshModifierVolume>()) v.enabled = false;
+            GetComponents(volumes);   // kept list: the array form allocates per crushed rock
+            foreach (var v in volumes) v.enabled = false;
+            volumes.Clear();
             gameObject.SetActive(false);
         }
 
@@ -37,7 +40,9 @@ namespace StarForge.World
             if (!smashed) return;
             smashed = false;
             gameObject.SetActive(true);
-            foreach (var v in GetComponents<NavMeshModifierVolume>()) v.enabled = true;
+            GetComponents(volumes);
+            foreach (var v in volumes) v.enabled = true;
+            volumes.Clear();
         }
     }
 }

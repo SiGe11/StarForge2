@@ -987,6 +987,12 @@ namespace StarForge.UI
             if (advicePings.Count > 4) advicePings.RemoveAt(0);
         }
 
+        // UpdateMechStrip's strings, rebuilt only when what they show changes (building them each frame was garbage).
+        MechDesign stripDesign;
+        bool stripChosen;
+        string stripCallsign, stripClass, stripName, stripHullText = "", stripBayText = "", stripCountText = "", stripDropText = "", stripPilot;
+        int stripHullPct = -1, stripBayPct = -1, stripCountKey = -1;
+
         void UpdateMechStrip()
         {
             int me = player != null ? player.team : 0;
@@ -1005,8 +1011,13 @@ namespace StarForge.UI
                 mechStripDevice.EnableInClassList("mech-strip-device--shown", device != null);
             }
             var m = world.MechOf(me);
-            string name = d == null ? "MECH" : F.designChosen ? $"{d.callsign} · {d.className.Replace("-class", "")}".ToUpperInvariant() : $"{d.callsign} · loadout picked at the drop".ToUpperInvariant();
-            mechStripTitle.text = name;
+            // The title is rebuilt only when its inputs change (Replace/ToUpperInvariant/interpolation are per-frame garbage).
+            if (stripName == null || !ReferenceEquals(d, stripDesign) || F.designChosen != stripChosen || !string.Equals(d?.callsign, stripCallsign) || !string.Equals(d?.className, stripClass))
+            {
+                stripName = d == null ? "MECH" : F.designChosen ? $"{d.callsign} · {d.className.Replace("-class", "")}".ToUpperInvariant() : $"{d.callsign} · loadout picked at the drop".ToUpperInvariant();
+                stripDesign = d; stripChosen = F.designChosen; stripCallsign = d?.callsign; stripClass = d?.className;   // after the build: a throw is retried, as before
+            }
+            mechStripTitle.text = stripName;
             if (m != null && m.mech.Landed)
             {
                 var core = m.mech;
@@ -1017,7 +1028,9 @@ namespace StarForge.UI
                 mechShield.style.display = core.HasShield ? DisplayStyle.Flex : DisplayStyle.None;
                 mechShield.Value = core.ShieldMax > 0f ? core.shield / core.ShieldMax : 0f;
                 mechShield.FillColor = new Color(0.45f, 0.8f, 1f);
-                mechStripState.text = $"{f * 100f:0}% hull";
+                int pct = Mathf.FloorToInt(f * 100f + 0.5f);   // the shown percent (half up); a mending or nanite-repaired hull moves every frame
+                if (pct != stripHullPct) { stripHullPct = pct; stripHullText = pct + "% hull"; }
+                mechStripState.text = stripHullText;
                 mechStripText.text = core.intentText;
                 return;
             }
@@ -1030,8 +1043,20 @@ namespace StarForge.UI
                 mechStripText.text = F.mechDropped ? "Your Mech has fallen. It cannot be replaced. <i>Lighttheinto gangen</i> — gone into the light." : "The Mech Bay fell before the Mech could land.";
             }
             else if (m != null) { mechStripState.text = "inbound"; mechStripText.text = "Coming down beside the Mech Bay"; }
-            else if (bay != null && !bay.Complete) { mechStripState.text = "bay " + Mathf.RoundToInt(bay.buildProgress * 100f) + "%"; mechStripText.text = "Raising the Mech Bay"; }
-            else if (F.mechDropAt >= 0f) { mechStripState.text = Clock(F.mechDropAt - world.time); mechStripText.text = $"{(d != null ? d.pilot : "The Mech")} drops when the count reaches zero"; }
+            else if (bay != null && !bay.Complete)
+            {
+                int bp = Mathf.RoundToInt(bay.buildProgress * 100f);
+                if (bp != stripBayPct) { stripBayPct = bp; stripBayText = "bay " + bp + "%"; }
+                mechStripState.text = stripBayText; mechStripText.text = "Raising the Mech Bay";
+            }
+            else if (F.mechDropAt >= 0f)
+            {
+                int ct = Mathf.Max(0, Mathf.CeilToInt(F.mechDropAt - world.time));
+                if (ct != stripCountKey) { stripCountKey = ct; stripCountText = Clock(F.mechDropAt - world.time); }
+                string pilot = d != null ? d.pilot : "The Mech";
+                if (!string.Equals(pilot, stripPilot)) { stripPilot = pilot; stripDropText = $"{pilot} drops when the count reaches zero"; }
+                mechStripState.text = stripCountText; mechStripText.text = stripDropText;
+            }
             else { mechStripState.text = ""; mechStripText.text = ""; }
         }
 

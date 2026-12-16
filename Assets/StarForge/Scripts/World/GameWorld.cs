@@ -853,6 +853,8 @@ namespace StarForge.World
             Debug.Log($"[StarForge] cover: {CoverPlaced}");
         }
 
+        readonly List<Unity.AI.Navigation.NavMeshModifierVolume> wallVolumes = new List<Unity.AI.Navigation.NavMeshModifierVolume>(8);
+
         /// <summary>A Mauler or a Mech drives through a wall: the piece goes down, its ground is free.</summary>
         void CrushWalls(Unit u)
         {
@@ -875,7 +877,9 @@ namespace StarForge.World
                     }
                 if (piece != null)
                 {
-                    foreach (var vol in piece.GetComponentsInChildren<Unity.AI.Navigation.NavMeshModifierVolume>()) vol.enabled = false;
+                    piece.GetComponentsInChildren(wallVolumes);   // kept list: the array form allocates per crushed piece
+                    foreach (var vol in wallVolumes) vol.enabled = false;
+                    wallVolumes.Clear();
                     piece.SetActive(false);
                 }
                 RequestNavRebuild();
@@ -912,6 +916,14 @@ namespace StarForge.World
                     }
                 }
 
+            TickNavRebuild(dt);
+        }
+
+        /// <summary>The batched NavMesh rebuild a crush (or a felled tree) asked for. Its garbage is Unity's own: the
+        /// navigation package's CollectSources builds a new source list of every modifier volume (~140 KB a rebuild,
+        /// at most one every 1.5 s of game time); a profiler used to blame it on CrushBoulders (backlog 73).</summary>
+        void TickNavRebuild(float dt)
+        {
             if (navRebuildIn >= 0f && (navRebuild == null || navRebuild.isDone))
             {
                 navRebuildIn -= dt;

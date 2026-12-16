@@ -111,8 +111,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | open, **priority** (the author, 2026-12-15; after 69; the author's call on the look) | Opus 5.5 · high · no |
 | 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open, **priority** (the author, 2026-12-15; feasibility first) | Opus 5.5 · high · no |
 | 72 | Unity 7 readiness: CoreCLR | Maintenance | done (f97b036, fps pair recorded after it, 2026-12-16; eval builds stay Mono by the author's card) | Opus 5.5 · high · no |
-| 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | open (2026-12-16, the author's card; seen by the AI audit) | Sonnet 5.5 · high · no |
+| 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | done (2026-12-16): the Mech strip 296 -> 0 B/frame, the crush loop itself was already 0; the ~140 KB per NavMesh rebuild is Unity's package garbage, left, written up as 75 | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
+| 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | open (2026-12-16, found by 73's profiler capture) | Sonnet 5.5 · high · no |
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | open (2026-12-16, the author; after 67) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
 
@@ -977,6 +978,19 @@ Evaluate AI ▸ Resume goes on at the first unplayed game (refused once the code
 and `doctrine_search.py` already resumed; benchmarks, galleries, bursts and trials are one match and
 restart. Details: `Scripts/Game/CLAUDE.md`, Evaluation runner.
 
+### 75. Garbage that 73's capture found (larger than 73's two)
+From 73's GC.Alloc capture of an AI-vs-AI Mech fight (Editor, 1x, both Mechs landed, 2026-12-16), none of it fixed there:
+`NavIslands.Build` about **2.9 KB/frame** (a rebuild every ~1-2 s: `NavMesh.CalculateTriangulation`'s arrays plus its own
+lists and a `Stopwatch.StartNew`; keep scratch lists, and the triangulation arrays are Unity's);
+the **NavMesh rebuild's source list** about 140 KB a rebuild (`NavMeshSurface.CollectSources`, package code: the
+modifier volumes' list grows by doubling), at most one rebuild per 1.5 s while a Mech fells trees or rocks, 1.5-2 KB/frame
+averaged: a fix is an own source collector into kept lists, **checked element by element against
+`SurfaceSources.Invoke`** (shape, transform, size, area, component) at several moments after crushes and fells, 0 mismatches,
+and the same triangulation after a rebuild (the evaluations need the same mesh); `MechBannerCloth.Tick`'s once-a-second
+`Cloth.vertices` read, 320-790 B/frame (documented in `View/CLAUDE.md`; a reused buffer needs an API that takes one);
+`InfluenceComputeBackend.get_Name` allocates a string on every `Commander.Think`. Method as 73's (`measure-performance`,
+profiler section); World rules: no managed garbage in per-frame paths. Review with `reviewer` at xhigh (World, AI).
+
 ### 76. Audio re-check with the sound-judge skill
 The author (2026-12-16): go back over the audio with the new `sound-judge` skill (backlog 67, a82df9b),
 broader than audit 1 judged it (loudness, centroid, the under-120 Hz share). Every effect, foley, loop
@@ -1163,5 +1177,6 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 69-72 added 2026-12-15 from the Unity 6.7 upgrade (the author asked for its changes done and the rest here): 69 first (after the graphics session's 6.7 commit), its baselines before 70's A/Bs; 70 and 71 both change the renderer (`Editor/RenderSetup.cs`, the volume profiles), so never at once; 72 is read-only until its player A/B and free beside the others.
 73 added 2026-12-16 (the author's card): two per-frame allocations the AI audit saw in a Mech fight.
 74 added 2026-12-16 (the author's request): evaluations that stop and resume at a whole game.
+75 added 2026-12-16 from 73's capture: the larger garbage 73 left (NavIslands.Build, the NavMesh rebuild's source list, the banner cloth, one Commander string); free beside others, World/AI files, so not beside another World/AI editor.
 76 added 2026-12-16 (the author): a broader audio re-check with the sound-judge skill; feeds 60-65.
 77 added 2026-12-16 (the author's card after 72): step 1 of the Unity 7 plan, the statics' cleanup marks, on 6.7.
