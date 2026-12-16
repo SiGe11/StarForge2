@@ -110,7 +110,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | open, **priority** (the author, 2026-12-15; from the 6.7 upgrade; after the graphics session's 6.7 commit) | Sonnet 5.5 · high · no |
 | 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | open, **priority** (the author, 2026-12-15; after 69; the author's call on the look) | Opus 5.5 · high · no |
 | 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open, **priority** (the author, 2026-12-15; feasibility first) | Opus 5.5 · high · no |
-| 72 | Unity 7 readiness: CoreCLR | Maintenance | open, **priority** (the author, 2026-12-15; read-only scan first; 41's Unity 7 part) | Opus 5.5 · high · no |
+| 72 | Unity 7 readiness: CoreCLR | Maintenance | in progress (Unity 7 CoreCLR readiness assessment, 2026-12-16) | Opus 5.5 · high · no |
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | open (2026-12-16, the author's card; seen by the AI audit) | Sonnet 5.5 · high · no |
 
 ---
@@ -881,6 +881,40 @@ build: player Quicks and one fps pair against Mono (the root rule keeps Mono on 
 measured A/B says otherwise). Report, fix nothing that changes behaviour without the author's card.
 Feeds 41's parked Unity 7 part.
 Model: Opus 5.5 high (the scan part can be a `scout`).
+**Progress 2026-12-16 (stopped at the author's shutdown; read-only part done, Editor part not started):**
+- **Installed** (the author's card): the Hub module `mac-coreclr` (Mac Build Support (CoreCLR) (Experimental), 269 MB,
+  `unity install-modules --editor-version 6000.7.0f1 -m mac-coreclr`; Hub's own CLI refuses `install-modules`). The open
+  Editor sees it only after a restart. Backend enum: `ScriptingImplementation.CoreCLR`. `BuildMac.Build` sets the backend
+  itself (Mono2x), so the CoreCLR copy is built by `BuildPipeline.BuildPlayer` with the backend set and put back.
+- **Project Auditor's CoreCLR rules (PAC1012-1031, 1043-1044, MigrationToCoreCLR area) and its Domain Reload analyzer are
+  only in `com.unity.project-auditor-rules` 3.2.0** (bundled with the Editor, offline); the built-in module has none.
+  The author's card: add it temporarily, restore `Packages/manifest.json` and the lock byte for byte in the same slot.
+- **Pre-scan (grep against the rules' own API lists, not the auditor's counts):** 0 hits in our scripts but
+  `AgentInbox.cs:291` `AppDomain.CurrentDomain.GetAssemblies` (PAC1004; CoreCLR's replacement
+  `UnityEngine.Assemblies.CurrentAssemblies`, in 6.7). No BinaryFormatter, Assembly.Location, Thread.Abort, Remoting,
+  GetEncoding, IntPtr.ToInt32. `string.GetHashCode` (randomised per process on .NET): none.
+- **Statics (scout, per class across partials):** runtime code is ready for "statics survive" (domain reload has been off
+  since the start): ~190 mutable statics reset by ~30 `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` resetters,
+  `InitializeOnEnterPlayMode` (`AIEvalRunner`/`BugTrials.ClearOnPlay`), `AgentInbox.ResetAiSwitches`, per-match setters.
+  Never reset: diagnostic counters (`GameWorld.NavRebuilds*`, `FXDirector.PocksLaid`/`DentsLaid`/`MissesCarried`,
+  `HUDController.LostContactLines`), trial-set `FXDirector.ForceRain`/`ForceShower` (a trial that dies mid-run forces the
+  next Play's weather) and `QualityController.*Override` (Editor only). Unity internals reached by reflection:
+  `ResolutionTrials` (GameView sizes), `ShaderWarmup` (ShaderUtil), `EditorThrottle` (InteractionMode) and, at run time,
+  `GameWorld.cs:933` (`NavMeshSurface` internals, guarded). Domain-reload assumptions: six `[InitializeOnLoad]` static
+  constructors (`AgentInbox`, `ReloadHold`, `AgentAudio`, `UxmlLint`, `AuditTrials`, `FloatTrace`) adding
+  `EditorApplication.update`/`playModeStateChanged` handlers, and `ReloadHold` itself.
+- **Unity's own guide** (6000.7 manual, CoreCLR page; forum "Path to CoreCLR, 2026: Upgrade Guide"): the 6.7 Editor still
+  runs Mono; Fast Enter Play Mode becomes the only mode; CoreCLR's code reload does not reset statics (use
+  `[AutoStaticsCleanup]` or an `[OnCodeUnloading]` method: the `Unity.Scripting.LifecycleManagement` API is in 6.7);
+  floats are IEEE-strict, so a Mono vs CoreCLR eval parts early: compare per opponent, never game for game.
+  Sorts with tied keys (`GameWorld.cs:414,424,1142`, `GameWorld.Mech.cs:384`, `ByDistance`, `Commander.ReconFire.cs:60`)
+  may order differently across the runtimes.
+- **Left (needs the orchestrator's restart slot, a queue window):** Editor restart, then NoThrottling; add the rules
+  package, run the audit (script in `Art/Source/staged/clr72/audit.cs`: Code, DomainReload, settings, packages,
+  MigrateToCoreCLRSummary), restore the manifest; build Mono and CoreCLR copies of one tree to `Builds/clr72/{mono,coreclr}`
+  (`build.cs`), give each the eval bundle id (`plutil` + ad hoc `codesign`), `git diff --quiet ProjectSettings/`; then
+  alternating player Quicks (`player_eval.py run quick --app ...`, 3 each) and, in the author's away slot, one fps pair.
+  Then the Unity 7 plan here.
 
 ### 73. Per-frame garbage in a Mech fight
 Seen by the AI audit (2026-12-16, Editor profiler, GC.Alloc call stacks) in a Mech fight, outside its
