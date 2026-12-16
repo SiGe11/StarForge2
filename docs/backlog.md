@@ -114,6 +114,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | open (2026-12-16, the author's card; seen by the AI audit) | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | open (2026-12-16, the author; after 67) | Sonnet 5.5 · high · no |
+| 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
 
 ---
 
@@ -987,6 +988,19 @@ the wrap; item 62), `engine_hover`'s beat slips ~16 ms at the wrap. Report only:
 Check: a table per clip (verdict, method, confidence); the audit findings re-marked. No Editor.
 Model: Sonnet 5.5 high.
 
+### 77. Statics marked for CoreCLR (Unity 7 step 1)
+The author's card (2026-12-16, after 72): step 1 of [72's Unity 7 plan](#72-unity-7-readiness-coreclr) as its own item, done on 6.7 (the
+Lifecycle API already ships, and works on Mono). Project Auditor's UAL0010/UAL0013 list 57 types with 311 static members
+carrying neither `[AutoStaticsCleanup]` nor `[NoAutoStaticsCleanup]` (AI 54, Game 89, Sim 15, View 108, World 77, UI 25;
+72's records in docs/measurements.md › Game: CoreCLR eval player). Per type: `[NoAutoStaticsCleanup]` on caches and on what
+a `SubsystemRegistration` resetter already clears, `[AutoStaticsCleanup]` (type and containing types `partial`) where the hand
+reset can go; also reset the never-reset ones 72 names (`FXDirector.ForceRain`/`ForceShower` first: a dead trial forces the
+next Play's weather). Behaviour must not change: the `MatchSettings` statics that survive by design stay. About 50 files in
+every area: one session, no peer writing code in the same files. Rerunning the auditor needs `com.unity.project-auditor-rules`
+added for the run and the manifest restored (72's way, `Art/Source/staged/clr72/audit.cs`).
+Check: the auditor's UAL count 0; `BugTrials.Statics` clean after a trial; player Quicks within the spread of Mono's.
+Model: Opus 5.5 high.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -1150,3 +1164,4 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 73 added 2026-12-16 (the author's card): two per-frame allocations the AI audit saw in a Mech fight.
 74 added 2026-12-16 (the author's request): evaluations that stop and resume at a whole game.
 76 added 2026-12-16 (the author): a broader audio re-check with the sound-judge skill; feeds 60-65.
+77 added 2026-12-16 (the author's card after 72): step 1 of the Unity 7 plan, the statics' cleanup marks, on 6.7.
