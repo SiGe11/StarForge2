@@ -224,6 +224,7 @@ namespace StarForge.EditorTools
             for (int i = 0; i < 4; i++) Spawn(w, UnitType.Mauler, 0, s1.home - s1.dir * 24f + perp1 * (i * 3f - 4.5f));
             while (w.time - spawnT < 6f)
             {
+                if ((s1.m.pos - away).magnitude > 2f) Warp(s1.m, away);   // he walks home to a raid himself: under 60 m in a second, no longer away
                 ai.Budget.tokens = ai.Budget.cap;
                 if (ai.KnightAsks[(int)MechPetition.Home] > before) { askedAt = w.time; break; }
                 yield return null;
@@ -384,7 +385,10 @@ namespace StarForge.EditorTools
                 int live = 0;
                 foreach (var u in spawned) if (Unit.Live(u) && u.team == 0 && u.Type == UnitType.Mauler) live++;
                 for (int i = live; i < 4; i++) Spawn(w, UnitType.Mauler, 0, s1.home - s1.dir * 24f + perp1 * (i * 3f - 4.5f));
-                if ((s1.m.pos - away).magnitude > 6f) Warp(s1.m, away);
+                if ((s1.m.pos - away).magnitude > 2f) Warp(s1.m, away);
+                // The raiders too: driving at him they came within 60 m, and he was not away from the raid.
+                foreach (var u in spawned)
+                    if (Unit.Live(u) && u.team == 0 && u.Type == UnitType.Mauler && (u.pos - s1.home).magnitude > 34f) Warp(u, s1.home - s1.dir * 24f);
                 KeepBase(w, s1);
                 int n = ai.KnightAsks[(int)MechPetition.Home] - before;
                 if (n >= 1 && refusedAt < 0f) { refusedAt = w.time; firstHeard = ai.LastHeard; }

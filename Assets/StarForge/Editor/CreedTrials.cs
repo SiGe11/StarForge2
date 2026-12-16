@@ -1393,6 +1393,34 @@ namespace StarForge.EditorTools
             C(taken == 0 && whys >= 1 && whys <= 2, $"orders while he stands: {taken} of {asked} taken (target 0); say-why lines {whys} (target one; a second only past the 6 s gap)");
             Remove(foe0);
 
+            // A wave at half its peak that loses two of his men to his landing is still at half its peak.
+            {
+                var ai = GameBootstrap.Instance.AI;
+                var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var T = typeof(StarForge.AI.Commander);
+                var mainL = (List<Unit>)T.GetField("main", bf).GetValue(ai);
+                var prongL = (List<Unit>)T.GetField("prong", bf).GetValue(ai);
+                var highF = T.GetField("waveHigh", bf);
+                var force = T.GetMethod("WaveForce", bf);
+                var leave = T.GetMethod("KnightTakesHisMen", bf);
+                var keptM = new List<Unit>(mainL); var keptP = new List<Unit>(prongL); float keptH = (float)highF.GetValue(ai);
+                var others = new List<Unit>();
+                for (int k = 0; k < 4; k++) others.Add(Put(UnitType.Trooper, 0, world.NearestReachable(kAt, kAt - dir * 14f + side * (k * 2f - 3f)), true));
+                mainL.Clear(); prongL.Clear();
+                mainL.AddRange(others); mainL.Add(men[0]); prongL.Add(men[1]);
+                float f0 = (float)force.Invoke(ai, null), his = Defs.ArmyValue(men[0].Type) + Defs.ArmyValue(men[1].Type);
+                highF.SetValue(ai, f0 * 2f);
+                leave.Invoke(ai, null);
+                mainL.Remove(men[0]); prongL.Remove(men[1]);
+                float f1 = (float)force.Invoke(ai, null), h1 = (float)highF.GetValue(ai);
+                leave.Invoke(ai, null);
+                float h2 = (float)highF.GetValue(ai);
+                C(Mathf.Abs(f1 / h1 - 0.5f) < 1e-3f && Mathf.Abs(h2 - h1) < 1e-3f,
+                  $"a wave at half its peak with two of his men in it: {f1 / h1:0.000} of it once they are his (target 0.500; their worth taken off the peak {f1 / (f0 * 2f - his):0.000}, left on it {f1 / (f0 * 2f):0.000}); asked again, peak {h1:0} -> {h2:0}");
+                mainL.Clear(); mainL.AddRange(keptM); prongL.Clear(); prongL.AddRange(keptP); highF.SetValue(ai, keptH);
+                foreach (var o in others) Remove(o);
+            }
+
             // The walk and fight: one of ours deserts beside them, then six of side 1 come at the knight.
             report = "running: the walk and fight";
             var deserter = Put(UnitType.Trooper, 0, world.NearestReachable(kAt, kAt - dir * 4f + side * 9f), true);

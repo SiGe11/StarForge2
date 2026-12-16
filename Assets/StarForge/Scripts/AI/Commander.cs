@@ -259,7 +259,7 @@ namespace StarForge.AI
             // League only: a variant's handicap slows the APM budget's refill (the burst depth stays, so every order still fits).
             if (league != null && !league.scripted && league.doctrine != null) Budget.regen *= league.doctrine.apmScale;
 
-            main.Clear(); harass.Clear(); scouts.Clear(); prong.Clear(); reserve.Clear(); trooperRoll.Clear(); waveHigh = 0f; reissueWave = false; idleOrderAt = -1e9f; fallingBack = false; massedWave = false;
+            main.Clear(); harass.Clear(); scouts.Clear(); prong.Clear(); reserve.Clear(); trooperRoll.Clear(); waveHigh = 0f; reissueWave = false; idleOrderAt = prongIdleAt = -1e9f; fallingBack = false; massedWave = false;
             barredSites.Clear(); fieldsTried.Clear(); explorer = null; missSince = -1f; clearedAt.Clear(); stuckUntil.Clear(); movedForMech.Clear(); mechGunAt = -1e9f; minedOut = false; minedOutCheckAt = 0f;
             rally = Perception.Home;
             committed = false;
@@ -466,13 +466,28 @@ namespace StarForge.AI
         /// the second ore line never went up).</summary>
         int Need(UnitType what) => Defs.Get(what).cost + DiggerReserve(what);
 
+        /// <summary>Train orders it paid for that the world then refused, and ones it did not ask for want of supply
+        /// (the evaluation line, after the budget's sites).</summary>
+        public int TrainsRefused, TrainsNoRoom;
+
         bool Train(Unit building, UnitType what)
         {
             if (what != UnitType.None && what < UnitType.Count && w.factions[team].ore - Defs.Get(what).cost < DiggerReserve(what)) return false;
+            // What the world would refuse is not asked: at the supply cap every idle building asked again each pass, and
+            // the paid refusals drained the budget the tactics live on.
+            if (what > UnitType.None && what < UnitType.Count)
+            {
+                var D = Defs.Get(what);
+                var F = w.factions[team];
+                if (F.ore < D.cost) return false;
+                if (F.supplyUsed + D.supplyCost > w.SupplyCap(team)) { TrainsNoRoom++; return false; }
+            }
             if (!Pay(2, "Train")) return false;            // select structure + hotkey
             Budget.Note(w.time);
             lastSelHash = -1f;
-            return w.CmdTrain(building, what);
+            bool ok = w.CmdTrain(building, what);
+            if (!ok) TrainsRefused++;
+            return ok;
         }
 
         bool Build(Unit worker, UnitType what, Vector2 where)
@@ -514,7 +529,7 @@ namespace StarForge.AI
                 for (int i = 0; i < l.Count && i < 5; i++) parts.Add($"{siteNames[l[i].Key]} {l[i].Value}");
                 return parts.Count > 0 ? string.Join(", ", parts) : "none";
             }
-            return $"refused {Top(refusedBy)}; spent {Top(spentBy)}";
+            return $"refused {Top(refusedBy)}; spent {Top(spentBy)}; trains paid for and refused {TrainsRefused}, not asked for want of supply {TrainsNoRoom}";
         }
 
         bool Reserved(Unit u) => scouts.Contains(u) || harass.Contains(u) || main.Contains(u) || prong.Contains(u) || reserve.Contains(u) ||
@@ -556,7 +571,7 @@ namespace StarForge.AI
         float waveHigh;
         bool reissueWave;
         /// <summary>When a squad was last re-ordered only because one of it stood idle.</summary>
-        float idleOrderAt = -1e9f;
+        float idleOrderAt = -1e9f, prongIdleAt = -1e9f;
         /// <summary>The army is running home from a beaten wave: the guard post's order waits until most
         /// of it is there, or this time (given the next pass, 0.4 s on, an attack-move ended the run and
         /// the men turned to fight where they stood).</summary>
@@ -577,6 +592,17 @@ namespace StarForge.AI
         /// <summary>Seconds between re-orders of a squad for an idle straggler (2,008 actions refused at the
         /// wave's re-order in those 48 games, the top refused step in 24: every pass, 0.42 s).</summary>
         const float IdleReorder = 2f;
+
+        /// <summary>Men the knight's landing takes off a wave (the Yeomen) are no loss: its peak shrinks by the share they are
+        /// of it now, so what it has left of its peak reads the same before and after (their worth taken off it read nearer to
+        /// beaten). Right before they leave the lists. Check: CreedTrials.Yeomen's wave line.</summary>
+        void KnightTakesHisMen()
+        {
+            float all = 0f, his = 0f;
+            foreach (var u in main) if (Unit.Live(u)) { float v = Defs.ArmyValue(u.Type); all += v; if (u.KnightsMan) his += v; }
+            foreach (var u in prong) if (Unit.Live(u)) { float v = Defs.ArmyValue(u.Type); all += v; if (u.KnightsMan) his += v; }
+            if (his > 0f && all > 0f) waveHigh *= (all - his) / all;
+        }
 
         float WaveForce()
         {
@@ -752,7 +778,7 @@ namespace StarForge.AI
             foreach (var r in Perception.Enemies)
                 if (r.type == UnitType.Mech && w.time - r.lastSeen < 4f && Perception.Reactable(r, reactionDelay))
                 { guns.Add(new Vector3(r.pos.x, r.pos.y, MechReach)); mechGunAt = w.time; }
-            if (guns.Count > 0)
+            if (guns.Count > 0 && !guild)   // read only by the old rule's steps (5b, 5c, 6)
             {
                 gunFoundries = OwnOf(UnitType.Foundry);
                 gunWorkers = OwnHarvesters();
@@ -966,13 +992,15 @@ namespace StarForge.AI
                     // grown base often has no room for it (an air-path AI never raised one), so further out.
                     // ...and only where its builder can walk (the outer ring can be a plateau top or a
                     // clearing no ground unit reaches: a site there stood pending and blocked the rest).
-                    if (b != null && ((PlaceNear(want, home, 12f, 30f, out var spot) && Walks(b, spot)) ||
-                                      (PlaceNear(want, home, 30f, 46f, out spot) && Walks(b, spot))) && Raise(b, want, spot))
+                    Vector2 spot = default;
+                    bool found = b != null && ((PlaceNear(want, home, 12f, 30f, out spot) && Walks(b, spot)) ||
+                                               (PlaceNear(want, home, 30f, 46f, out spot) && Walks(b, spot)));
+                    if (found && Raise(b, want, spot))
                     {
                         issued++;
                         if (want == UnitType.Airfield) Dbg.airfieldRaised++;
                     }
-                    else if (want == UnitType.Airfield) Dbg.airfieldNoSpot++;
+                    else if (want == UnitType.Airfield && b != null && !found) Dbg.airfieldNoSpot++;   // not: no builder, or Build refused
                 }
             }
 
@@ -1050,7 +1078,8 @@ namespace StarForge.AI
             // list, it found the ore spent by the Garrisons and Workshops before it, pass after pass, and
             // on a thin economy a Biolab stood a whole match without breeding anything.
             for (int pass = 0; pass < 2; pass++)
-            for (int i = 0; i < w.units.Count && issued < MaxPerPass && !saving && Budget.Can(2); i++)
+            // Nor at the supply cap: each pass then drew a pick a building (mixRng, and rng for the trooper share) only for Train to turn it down.
+            for (int i = 0; i < w.units.Count && issued < MaxPerPass && !saving && Budget.Can(2) && F.supplyUsed < w.SupplyCap(team); i++)
             {
                 var e = w.units[i];
                 if (e == null || e.dying || e.team != team || !e.Complete || e.queue.Count >= 2) continue;
@@ -1745,6 +1774,7 @@ namespace StarForge.AI
                 else if (d.upgradeClass == UnitClass.Vehicle) veh += v;
                 else if (d.upgradeClass == UnitClass.Creature) bio += v;
             }
+            if (Mathf.Max(inf, Mathf.Max(veh, bio)) < 300f) return false;
             var classes = new List<(float v, ArmyUpgrade weapons, ArmyUpgrade armour)>
             {
                 (inf, ArmyUpgrade.InfantryWeapons, ArmyUpgrade.InfantryArmour),
@@ -1832,7 +1862,7 @@ namespace StarForge.AI
             if (e.index == (int)SquadReportKind.FallBack && !waveOn && !committed)
             {
                 var men = new List<Unit>();
-                foreach (var u in e.men) if (Unit.Live(u) && u.team == team && !u.deserted) men.Add(u);
+                foreach (var u in e.men) if (Unit.Live(u) && u.team == team && u.TakesOrders) men.Add(u);
                 Vector2 home = Perception.Home;
                 // Defending its own base it stays: home defence's orders decide there, and a hurried move took them out of cover.
                 if ((at - home).magnitude < 55f) return;
@@ -2008,11 +2038,12 @@ namespace StarForge.AI
             if (s.eFoundries > 0) sawFoundry = true;
 
             // Nor a man struck down, nor one fetching him (GameWorld.Wounds): waves and their strength count neither.
-            main.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
-            harass.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
-            scouts.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
-            prong.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
-            reserve.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null);
+            if (waveOn) KnightTakesHisMen();
+            main.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null || u.KnightsMan);
+            harass.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null || u.KnightsMan);
+            scouts.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null || u.KnightsMan);
+            prong.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null || u.KnightsMan);
+            reserve.RemoveAll(u => !Unit.Live(u) || u.deserted || u.wounded || u.aiding != null || u.KnightsMan);
             // The Night of the Quenching (Commander.Truce): no wave, no sortie until lauds; the army holds at home.
             if (w.Truce) { KeepTruce(s); return; }
 
@@ -2428,9 +2459,15 @@ namespace StarForge.AI
                     // first, its prong back with the rest (left on, the prong was never ordered again).
                     bool prongBack = prong.Count > 0;
                     if (waveOn) EndWave(true);
+                    // Stragglers only, every IdleReorder, as staging: each pass it sent men back to where they stood and ended their brace.
                     bool idle = false;
-                    foreach (var h in main) if (h.order == Order.Idle) { idle = true; break; }
-                    if ((idle || prongBack || WorthReissuing(attackAt, rally, 12f)) && Issue(main, 1, attackAt, null)) rally = attackAt;
+                    foreach (var h in main) if (h.order == Order.Idle && (LegacyReorder || (!h.Braced && h.Dist(attackAt) > (h.def.fixedWing ? 30f : 13f)))) { idle = true; break; }
+                    bool due = idle && (LegacyReorder || w.time - idleOrderAt >= IdleReorder);
+                    if ((due || prongBack || WorthReissuing(attackAt, rally, 12f)) && Issue(main, 1, attackAt, null))
+                    {
+                        rally = attackAt;
+                        if (idle) idleOrderAt = w.time;
+                    }
                     return;
                 }
                 if (!waveOn)
@@ -2628,7 +2665,7 @@ namespace StarForge.AI
                 if (bestD > 1e29f) waveAt = w.Visible(team, s.enemyBase) ? Sweep(mainCentre) : s.enemyBase;
             }
             bool anyIdle = false;
-            foreach (var h in main) if (h.order == Order.Idle) { anyIdle = true; break; }
+            foreach (var h in main) if (h.order == Order.Idle && (LegacyReorder || !h.def.fixedWing || h.Dist(waveAt) > 30f)) { anyIdle = true; break; }   // a plane circles there
             // For an idle straggler alone the army is ordered again every `IdleReorder` seconds, not
             // every pass; a new target, or a group that has just joined, at once.
             bool idleDue = anyIdle && (LegacyReorder || w.time - idleOrderAt >= IdleReorder);
@@ -2642,9 +2679,13 @@ namespace StarForge.AI
             if (prongOn && prong.Count > 0)
             {
                 bool idle = false;
-                foreach (var h in prong) if (h.order == Order.Idle) { idle = true; break; }
-                if (idle || WorthReissuing(prongAt, prongTarget, 12f))
-                    if (Issue(prong, 1, prongAt, null)) prongTarget = prongAt;
+                foreach (var h in prong) if (h.order == Order.Idle && (LegacyReorder || (!h.Braced && h.Dist(prongAt) > (h.def.fixedWing ? 30f : 13f)))) { idle = true; break; }
+                bool due = idle && (LegacyReorder || w.time - prongIdleAt >= IdleReorder);   // as the main body: not every pass
+                if ((due || WorthReissuing(prongAt, prongTarget, 12f)) && Issue(prong, 1, prongAt, null))
+                {
+                    prongTarget = prongAt;
+                    if (idle) prongIdleAt = w.time;
+                }
             }
         }
 
@@ -2858,7 +2899,7 @@ namespace StarForge.AI
             foreach (var e in w.units)
             {
                 if (best != null && bestScore < -1e29f) break;
-                if (e == null || e.dying || e.team == team || e.team == 2 || e.def.building || e.inGrounds || e.wounded) continue;   // the kept twin house; a man struck down
+                if (e == null || e.dying || e.team == team || e.team == 2 || e.def.building || e.Untargetable) continue;   // the kept twin house; a man struck down, a Mech still dropping
                 if (!w.Sees(team, e) || (e == letGo && w.time < letGoUntil)) continue;
                 float d = (e.pos - c).magnitude;
                 if (d > 28f || (!LegacyReflex && !Perception.Reactable(e, reactionDelay))) continue;
