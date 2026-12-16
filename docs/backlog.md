@@ -114,7 +114,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | done (32ea4ae, 2026-12-16): the Mech strip 296 -> 0 B/frame, the crush loop itself was already 0; the ~140 KB per NavMesh rebuild is Unity's package garbage, left, written up as 75 | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
 | 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | open (2026-12-16, found by 73's profiler capture) | Sonnet 5.5 · high · no |
-| 76 | Audio re-check with the sound-judge skill | Audio / Process | open (2026-12-16, the author; after 67) | Sonnet 5.5 · high · no |
+| 76 | Audio re-check with the sound-judge skill | Audio / Process | in progress (audio re-check session, 2026-12-16) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
 
 ---
@@ -661,6 +661,7 @@ projectile kind in `FireRoster`; `SoundBank.shield` loaded but never played (use
 Check: a numeric audio trial per fix (voices in use with no hover/water near, pitch of a playing
 cue after a hover, the drop roar's offset at 1x and 2x, no select cue on an empty selection).
 Model: Opus 5.5 high (View plus one World line in `GameWorld.Roster.cs`).
+Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): every finding a-g **confirmed** by code read (PlayUI shared source, six beds never paused, `lastPlayed` per clip array, `MechInbound` in game time, empty-selection select cue, `InterfaceVolume` unused in match, music over the debrief at `:837`, Lance ignores `e.scale`, MachineGun kind 0, `shield` unused, stale comment now at `SFAssetPostprocessor.cs:215`); not measured: the real voice count and the pause/one-shot behaviour.
 
 ### 61. UI sounds levelled, HUD clicks heard
 Audit 2B and 4D (first part). The `ui_*.ogg` cues are said to spread ~32 dB in RMS (`ui_select`
@@ -669,6 +670,7 @@ Audit 2B and 4D (first part). The `ui_*.ogg` cues are said to spread ~32 dB in R
 pause) a quiet click, through `InterfaceVolume` once 60(e) is in. Check: RMS/peak of each cue
 re-measured, a spread target (say within 6 dB per cue class) written in the item.
 Model: Sonnet 5.5 high.
+Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): the 32 dB RMS spread is **wrong** for today's files (`ui_select` rms 0.19, not 0.006; file spread ~10 dB); with the in-game gains the effective spread is ~19 dB, and only the hover click (12 ms, gain 0.07) is faint (~13 dB under the music), select is not; CLAP hears `ui_click`/`ui_select` as clicks. Silent HUD clicks: not re-checked.
 
 ### 62. Music loop seams, levels and the calm pool
 Audit section 3 (suggestions 1, 3, 4, 5, 6). `music_tension_0` is said to carry 1.28 s of silence
@@ -678,6 +680,7 @@ at the loop and a 7.4 dynamic swell; the `.mp3` tracks are not edge-trimmed (`ma
 distinct from base-building, and music ducked under the night chant and Vespers bell (or with 63).
 Replacement tracks go through item 36 and the licence rules. Check: `measure_music.py` before and
 after, edge silence 0 on every loop. Model: Sonnet 5.5 medium.
+Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): `tension_0` silence is 1.55 s (**changed** from 1.28; swell 7.4 confirmed); `.mp3` untrimmed **confirmed** (`calm_4` 0.66/1.92 s, `combat_0` 0.19/0.39 s plus a ~0.6 s dark gap, `calm_2` 0.1 s). Loops: only tension and combat tracks loop (calm plays through). **`tension_1` (20 dB), `tension_2` (28 dB) and `combat_3` (37 dB) are NOT seamless** (decay, then restart at full level), `combat_0` has a gap, `combat_1` a soft seam, `combat_2` is seamless: the audit's "seamless" is **wrong** for three. Levels: only `calm_2` is under 0.05; the peaks are scaled down by the gain: **changed**/harmless. Calm pool: `calm_1` and `calm_5` calm by both tools; `calm_2` unsettled (0-40 s minor 0.96/0.63, CLAP tense); `calm_3` (audit's cleanest) reads tense to CLAP, numbers pass: disputed; `calm_4` passes the numbers, CLAP weak calm, issue is palette and 2.6 s silence. Menu music and ducking: not re-checked.
 
 ### 63. A mixer: buses, limiter, ducking, panning, zoom
 Audit 4D (second part), 4B (spatialisation), 4C (panning, zoom). Route music, effects, ambience,
@@ -688,6 +691,7 @@ way `TankVoice` pans the Maulers; let camera height (`rig.distance`) soften far 
 `unity:audio-setup-mixers` and `unity:optimize-audio` skills as reference. Check: peak at the
 listener in a large Mech fight (burst capture) under the limit, pan of a loop with its source left
 and right, the audio CPU cost in the profiler. Model: Opus 5.5 high.
+Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): code facts hold (no mixer; hover/flamer/hum single unpanned sources; `waterSrc` zoom-attenuated, others not); peak, CPU and ducking need an Editor/player run: **not re-checked**.
 
 ### 64. Missing sound cues and creature foley
 Audit 4A and 4B. Cues for the unvoiced events (`UnitReady`, `Why`, `Wounded`, `Mended`,
@@ -699,12 +703,14 @@ the single-take hits; `build_0` (a 5 s computer noise) replaced by a placement t
 sounds first (CC0/CC-BY, licence rules); overlaps 56. Lore check for what each event should sound
 like (`lore` skill). Check: each cue fires once per event in a trial, `check_licences.py`.
 Model: Opus 5.5 high.
+Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): unvoiced events **confirmed** (none handled); `build_0` **confirmed** a 5 s steady computer tone (CLAP alarm/chime/computer, pitch 800 Hz, rms 0.41, the loudest effect); single takes confirmed; Spitter/Razorwing's clips are laser shots (`bolt`/`pulse`: CLAP laser 0.26-0.35) and `stomp_0` is a thud (92% under 120 Hz: thin on laptop speakers; so are `bigboom_0`, `rumble_0`, `thud_0`, `mine_0/2`), unit-to-clip mapping and the Pathfinder flare event not re-read. New: `mech_servo` reads as a beep, `treefall`, `knife`, `hitmetal` doubtful as named.
 
 ### 65. Rain and night ambience
 Audit 4C. Rain is drawn (`FXDirector.Weather`) but silent: a rain bed driven by its intensity.
 Daytime birds sing on night maps: night birds or none. The synthesised birds, wind, water and fire
 are 56's. Third-party first, licence rules. Check: bed level against rain intensity in a trial, no
 day bird at night. Model: Sonnet 5.5 high.
+Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): silent rain and day birds at night **confirmed** (`Birds()` has no night test); **new:** `bell_vespers.wav` carries bird chirps from ~7 s, so the night bell brings day birds itself; birds are pure FM chirps (CLAP puts radio/alarm beside bird); `fire` and `water` beds do not read as fire/water (low confidence).
 
 ## Bugs, performance, platform, maintenance
 
