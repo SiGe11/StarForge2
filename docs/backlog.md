@@ -112,6 +112,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open, **priority** (the author, 2026-12-15; feasibility first) | Opus 5.5 · high · no |
 | 72 | Unity 7 readiness: CoreCLR | Maintenance | in progress (Unity 7 CoreCLR readiness assessment, 2026-12-16) | Opus 5.5 · high · no |
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | open (2026-12-16, the author's card; seen by the AI audit) | Sonnet 5.5 · high · no |
+| 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
 
 ---
 
@@ -935,6 +936,14 @@ collections kept, no capturing lambdas, no per-frame strings), and measure again
 Check: both at 0 B/frame (or the remainder named with its reason); `MathChecks.Run` 0 mismatches;
 a player Quick unchanged. Review with `reviewer` at xhigh (World). Model: Sonnet 5.5 high.
 
+### 74. Interruptible evaluations that resume
+The author (2026-12-16): every evaluation or test we use should be interruptible and resume when we
+go on, "maybe not mid game". Done at the game boundary: the AI evaluation (Editor and player) keeps a
+per-game journal beside its report and `eval resume` / `player-eval KIND -- --resume RUN_DIR` /
+Evaluate AI ▸ Resume goes on at the first unplayed game (refused once the code changed); `league.py`
+and `doctrine_search.py` already resumed; benchmarks, galleries, bursts and trials are one match and
+restart. Details: `Scripts/Game/CLAUDE.md`, Evaluation runner.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -1096,3 +1105,4 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 68 added 2026-12-15 (the author's card): faster evaluations without changing them; touches `Tools/queue.py`, `Tools/editor.sh`, `Tools/player_eval.py` and the skills, free beside game-code items.
 69-72 added 2026-12-15 from the Unity 6.7 upgrade (the author asked for its changes done and the rest here): 69 first (after the graphics session's 6.7 commit), its baselines before 70's A/Bs; 70 and 71 both change the renderer (`Editor/RenderSetup.cs`, the volume profiles), so never at once; 72 is read-only until its player A/B and free beside the others.
 73 added 2026-12-16 (the author's card): two per-frame allocations the AI audit saw in a Mech fight.
+74 added 2026-12-16 (the author's request): evaluations that stop and resume at a whole game.
