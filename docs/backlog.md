@@ -523,6 +523,7 @@ Then a card to the author: (a) walking cutscene only, (b) cutscene with shooting
 the cost of each. Build only what he picks, in the main tree. Licence: the study game's own code is the author's; it
 comes in under StarForge's MIT with a source line in the file; anything third-party in it passes StarForge's licence
 rules (`check_licences.py`) or stays out. 28's call stands unless he changes it on the card (camera only, no control).
+**Note (the author, 2026-12-17): ordinary third-person shooting fits badly with StarForge's hit system** (hits are decided by the rules' odds, cover and range in `GameWorld`, not by where a ray lands), so free aiming would either ignore the rules or feel wrong. Any shooting option must work through the rules (e.g. pick a target and fire by the same odds as the unit's own shot), and its cost goes on the card.
 Check: per pick, a named trial or AgentPlay look, the fog and AI invariants untouched, an fps pair in that view.
 Model: Opus 5.5 high.
 
