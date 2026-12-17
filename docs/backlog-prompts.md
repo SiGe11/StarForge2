@@ -916,3 +916,14 @@ Mind RAM (8 GB, other sessions): one model at a time. Questions: by card if this
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 76 to done (<work sha>, <date>); no push.
 End by sending the orchestrator "DONE 76: <shas>; check: <clips judged, findings re-marked>; open: <items or none>".
 ```
+
+### 78. No Mech that looks like it has a human head
+Opus 5.5 · high. Editor yes (Build step 2, a look check), Blender headless.
+```text
+Backlog item 78 in /Users/sige/starforge: no Mech model may read as having a human head. Read CLAUDE.md, docs/backlog.md (item 78 whole, its index row, "How to use"), the blender-scripting and lore skills, and the area notes of Tools/blender, World/Mech and View.
+Report START to the orchestrator if one runs (ListAgents: "Starforge orchestrator session"), then DONE or BLOCKED with SHAs; if none runs, report to the author.
+First step: set 78's index status to in progress (<this session's title>, <date>).
+Render the Mech kit (all frames with their crown mounts and modules) from several sides and at play zoom, and ask the author by AskUserQuestion card, with the picture paths, which part reads as a head. Reshape only that, keep mounts and the order's look; check_parts against HEAD's builders, export only what changed, Build step 2, then the new pictures on a card for his yes.
+Work by the project's rules (verify-change, Definition of done). Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 78 to done (<work sha>, <date>); no push.
+End by sending the orchestrator "DONE 78: <shas>; check: <author's card, trials, triangles>; open: <items or none>".
+```

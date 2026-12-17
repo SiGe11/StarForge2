@@ -116,6 +116,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | done (7427917, 2026-12-17): NavIslands.Build 856 -> 373 KB a build; the rebuild's source list kept (own collector, 0 mismatches in 49 rebuilds; residual per rebuild unmeasured, the reviewer's few KB to 30 KB); counters reset per match (3ddcc02b8a, 2026-12-17); banner cloth ~397 B/frame left (no buffer API in Cloth); Name cached. Open: the rebuild residual, the cloth | Sonnet 5.5 · high · no |
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md); audit 1 re-marked in 60-65 (UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a bird-laden bell_vespers) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
+| 78 | No Mech that looks like it has a human head | Mech / look | open (2026-12-17, the author) | Opus 5.5 · high · no |
 
 ---
 
@@ -373,6 +374,18 @@ and officers' lines in it). Waits for the campaign's text. Same generator and li
 a narrator voice of its own (not A, B or C), chosen by the author from samples. Size from item 55's table:
 ~1,500 words per 10 briefings is ~10 min, ~4 MB; scale by the written text.
 Model: Opus 5.5 high (after the campaign is written).
+
+### 78. No Mech that looks like it has a human head
+The author (2026-12-17): "I don't like that Mech model that has a head like a human head."
+`Tools/blender/build_mechs.py` says no frame has a head ("the beak is a prow, never a face"), yet one model reads
+as a head to the author. First find which: render the Mech kit (`SF_MECH_*`, all three frames with their
+crown-mounted weapons, sensor dome and upgrade modules, front, three-quarter and side) and the game's view at
+play zoom, and ask the author on an AskUserQuestion card with the pictures which part he means. Then reshape it
+so nothing above the shoulders reads as a head or face (lore: the iron has no helm; keep the order's look and
+`FRAME_MOUNTS` unchanged), through the Blender pipeline (`Tools/blender/CLAUDE.md`: check_parts, preview,
+export only what changed, Build step 2). Check: the author's card on the new pictures; `MechTrials` and the
+banner check unchanged; triangle count within 5% of today's.
+Model: Opus 5.5 high.
 
 ## Combat and the battlefield
 
