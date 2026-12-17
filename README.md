@@ -41,6 +41,31 @@ wrong along the way: [docs/making-of.md](docs/making-of.md). Some pictures playe
 textures) were made with an image model; the full list is in
 [docs/generated-content.md](docs/generated-content.md) and [THIRD-PARTY.md](THIRD-PARTY.md).
 
+**The development system.** The game is built by several Claude Code sessions working at
+once, one feature each, in one working tree with one open Unity Editor. The usual way to
+run agents in parallel, a separate copy of the code for each, does not work for a Unity
+project, so the author designed a setup that does:
+
+- **A job queue in front of the Editor** (`Tools/queue.py`). Sessions submit their steps
+  (compile, play, run a trial), and the queue runs them one at a time. A script change is
+  compiled offline when it is submitted, applied when its turn comes, and rolled back if
+  it breaks the Editor's compile.
+- **Knowledge that arrives when it is needed.** Each code area keeps its own rules and
+  measured targets in a `CLAUDE.md`, and a hook injects them the first time an agent
+  touches that area. Procedures such as verifying a change, benchmarking or committing
+  live in skills that load on demand.
+- **"Done" means proven.** Every change is checked against a target named before the
+  edit: a play-mode trial, a measured benchmark on the built game, or an AI evaluation.
+  Larger changes then go to a read-only reviewer agent.
+- **Each session commits only its own work.** A hook records every edit, and the commit
+  tool builds the commit in a private git index, even inside a file another session also
+  changed.
+- **Rules enforced by tools, not by prompts.** The licence check runs in CI, and the
+  permission settings block or question the git commands that could undo a peer's work.
+
+How it fits together and why: [docs/making-of.md](docs/making-of.md) and
+[.claude/README.md](.claude/README.md).
+
 **Read on:** [Playing](docs/gameplay.md) (world, menus, controls, units, combat) ·
 [Mechs](docs/mechs.md) · [The opponent AI](docs/ai.md) · [How it is built](docs/building.md) ·
 [MacBook Neo tuning](docs/performance.md) · [Measurement records](docs/measurements.md) ·
