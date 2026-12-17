@@ -785,7 +785,8 @@ namespace StarForge.Game
             sb.AppendLine($"options: {QualityController.Describe()}");
             // What URP really runs: since 17.7 neither the asset's filter nor the SSAO feature's settings say it.
             var drawnAo = VolumeManager.instance.stack?.GetComponent<ScreenSpaceAmbientOcclusionVolumeOverride>();
-            sb.AppendLine($"drawn with: {(RenderPipelineManager.currentPipeline is UniversalRenderPipeline drawn ? drawn.activeUpscalerName : "no URP")}, AO intensity {(drawnAo != null ? drawnAo.intensity : 0f):0.00} radius {(drawnAo != null ? drawnAo.radius : 0f):0.00}");
+            sb.AppendLine($"drawn with: {(RenderPipelineManager.currentPipeline is UniversalRenderPipeline drawn ? drawn.activeUpscalerName : "no URP")}, AO {(drawnAo == null || !QualityController.Options.ambientOcclusion ? "off" : drawnAo.mode == ScreenSpaceAmbientOcclusionMode.GTAO ? "GTAO (depth-normals)" : "SSAO from " + drawnAo.depthSource)} intensity {(drawnAo != null ? drawnAo.intensity : 0f):0.00} radius {(drawnAo != null ? drawnAo.radius : 0f):0.00}, " +
+                          $"tonemapper {(VolumeManager.instance.stack?.GetComponent<Tonemapping>() is Tonemapping tm ? tm.mode.value.ToString() : "none")}");
             sb.AppendLine($"run: {RunFlags()} · match seed {MatchSettings.seed}, map {MapRuntime.LastSeed} · build {(string.IsNullOrEmpty(Application.buildGUID) ? "editor" : Application.buildGUID)}");
             sb.AppendLine($"avg {avg:0.00} ms ({1000f / Mathf.Max(0.01f, avg):0.0} fps) · p50 {P(0.5f):0.00} · p95 {P(0.95f):0.00} · p99 {P(0.99f):0.00} · worst {P(1f):0.00} ms");
             // Screenshots and burst readbacks are timed with the frames: such a run's fps is not a benchmark's.

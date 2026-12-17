@@ -1,6 +1,6 @@
 // GradeTune.cs — try a colour grade for one run of the player.
 //
-//   -sfgrade neutral            the tonemapper alone (neutral | aces | none)
+//   -sfgrade neutral            the tonemapper alone (neutral | aces | agx | none)
 //   -sfgrade neutral,0.45,20,8  and post exposure (EV), contrast, saturation
 //
 // A grade is judged by pictures from the built player (the gallery), and the scene's own
@@ -30,14 +30,15 @@ namespace StarForge.View
             {
                 case "neutral": mode = TonemappingMode.Neutral; break;
                 case "aces": mode = TonemappingMode.ACES; break;
+                case "agx": mode = TonemappingMode.AgX; break;      // backlog 70: URP 17.7's AgX at its own contrast and mid-grey
                 case "none": mode = TonemappingMode.None; break;
-                default: Debug.LogWarning($"[StarForge] -sfgrade {args[at + 1]}: want neutral|aces|none[,exposure,contrast,saturation]"); return;
+                default: Debug.LogWarning($"[StarForge] -sfgrade {args[at + 1]}: want neutral|aces|agx|none[,exposure,contrast,saturation]"); return;
             }
             var v = new float[3];
             bool numbers = parts.Length == 4;
             for (int k = 0; numbers && k < 3; k++)
                 numbers = float.TryParse(parts[k + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out v[k]);
-            if (parts.Length != 1 && !numbers) { Debug.LogWarning($"[StarForge] -sfgrade {args[at + 1]}: want neutral|aces|none[,exposure,contrast,saturation]"); return; }
+            if (parts.Length != 1 && !numbers) { Debug.LogWarning($"[StarForge] -sfgrade {args[at + 1]}: want neutral|aces|agx|none[,exposure,contrast,saturation]"); return; }
 
             var go = new GameObject("GradeTune Volume");
             UnityEngine.Object.DontDestroyOnLoad(go);

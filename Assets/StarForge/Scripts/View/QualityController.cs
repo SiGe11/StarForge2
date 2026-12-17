@@ -63,6 +63,12 @@ namespace StarForge.View
         /// <summary>Benchmark experiments only (-sfmisshigh, -sfmisslow): replace the preset's
         /// frame-rate aim for this run (AdaptiveResolution.SyncedUpdate).</summary>
         public static float MissHighOverride = -1f, MissLowOverride = -1f;
+        /// <summary>Test runs only (-sfupscaler, View/RenderTune): an upscaler id drawn in FSR 1's place for
+        /// this run, e.g. MetalFX Spatial (backlog 70); bilinear stays bilinear. Null in every other run.</summary>
+        public static string UpscalerOverride;
+        /// <summary>Test runs only (-sfmsaa, View/RenderTune): MSAA samples for this run in place of the preset's
+        /// (URP 17.7's MetalFX Spatial draws a black checkerboard over a 2x MSAA target). -1 in every other run.</summary>
+        public static int MsaaOverride = -1;
 
         /// <summary>In the order Settings shows them, lightest first.</summary>
         public static readonly SFQuality[] Order = { SFQuality.Battery, SFQuality.Balanced, SFQuality.High, SFQuality.Ultra, SFQuality.Custom };
@@ -183,9 +189,10 @@ namespace StarForge.View
             float minScale = MinScaleOverride > 0f ? MinScaleOverride : Mathf.Min(o.minScale, o.renderScale);
             float missHigh = MissHighOverride > 0f ? MissHighOverride : o.sharpAim ? 0.60f : 0.15f;
             float missLow = MissLowOverride > 0f ? MissLowOverride : o.sharpAim ? 0.35f : 0.04f;
-            bool flags = ShadowOverride > 0f || DensityOverride > 0f || MinScaleOverride > 0f || MissHighOverride > 0f || MissLowOverride > 0f;
-            return $"scale {minScale:0.00}-{Mathf.Max(minScale, o.renderScale):0.00} aim {missHigh:0.00}/{missLow:0.00}, {(o.fsr ? "FSR" : "bilinear")}, " +
-                   $"MSAA {o.msaa}x, shadows {shadows:0} m at {o.shadowResolution}, AO {(o.ambientOcclusion ? "on" : "off")}, " +
+            bool flags = ShadowOverride > 0f || DensityOverride > 0f || MinScaleOverride > 0f || MissHighOverride > 0f || MissLowOverride > 0f ||
+                         MsaaOverride > 0 || UpscalerOverride != null;
+            return $"scale {minScale:0.00}-{Mathf.Max(minScale, o.renderScale):0.00} aim {missHigh:0.00}/{missLow:0.00}, {(o.fsr ? UpscalerOverride ?? "FSR" : "bilinear")}, " +
+                   $"MSAA {(MsaaOverride > 0 ? MsaaOverride : o.msaa)}x, shadows {shadows:0} m at {o.shadowResolution}, AO {(o.ambientOcclusion ? "on" : "off")}, " +
                    $"textures 1/{1 << o.textureLimit}, aniso {(o.anisotropic ? "on" : "off")}, grass {density:0.00} to {o.grassDistance:0} m" +
                    (flags ? " (command-line overrides in)" : "");
         }
@@ -258,8 +265,12 @@ namespace StarForge.View
         void ApplyUpscaler(bool fsr)
         {
             upscalerSetOn = RenderPipelineManager.currentPipeline;   // null until the first frame is drawn
-            if (upscalerSetOn is UniversalRenderPipeline p && !p.SetUpscaler(fsr ? FsrId : BilinearId))
-                Debug.LogWarning($"URP has no upscaler '{(fsr ? FsrId : BilinearId)}': {string.Join(", ", p.availableUpscalerIds)}");
+            string id = fsr ? UpscalerOverride ?? FsrId : BilinearId;
+            if (upscalerSetOn is UniversalRenderPipeline p && !p.SetUpscaler(id))
+            {
+                Debug.LogWarning($"URP has no upscaler '{id}': {string.Join(", ", p.availableUpscalerIds)}");
+                if (id != FsrId && fsr) p.SetUpscaler(FsrId);   // a run asking for one this build lacks draws today's
+            }
         }
 
         void Update()
@@ -297,10 +308,12 @@ namespace StarForge.View
             if (urp != null)
             {
                 urp.shadowDistance = shadows;
-                urp.msaaSampleCount = o.msaa;
+                urp.msaaSampleCount = MsaaOverride > 0 ? MsaaOverride : o.msaa;
                 urp.mainLightShadowmapResolution = o.shadowResolution;
             }
             ApplyUpscaler(o.fsr);
+            if (o.fsr && UpscalerOverride == RenderTune.MetalFXSpatialId && urp != null && urp.msaaSampleCount > 1)
+                Debug.LogWarning($"[StarForge] MetalFX Spatial over MSAA {urp.msaaSampleCount}x draws a black checkerboard (URP 17.7): add -sfmsaa 1");
             if (ssao != null && ssao.isActive != o.ambientOcclusion) ssao.SetActive(o.ambientOcclusion);
             var wantAniso = o.anisotropic ? aniso : AnisotropicFiltering.Disable;
             if (QualitySettings.anisotropicFiltering != wantAniso) QualitySettings.anisotropicFiltering = wantAniso;
