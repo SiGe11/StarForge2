@@ -117,7 +117,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md); audit 1 re-marked in 60-65 (UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a bird-laden bell_vespers) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | open (2026-12-17, the author) | Opus 5.5 · high · no |
-| 79 | Reuse the defence study game's third-person parts: walking cutscene, maybe shooting, maybe a TPS mode | Modes / research | open (2026-12-17, the author) | Opus 5.5 · high · no |
+| 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (2026-12-17, the author) | Opus 5.5 · high · no |
 
 ---
 
@@ -519,8 +519,9 @@ later rounds) found it first-person only with a 99-line CharacterController walk
 Step 1, read-only: list what is reusable (controller, camera, aiming, input, animation hookup, hit and ragdoll glue,
 anything it improved over StarForge's own copies), with file paths, what each does, and what it would take here
 (StarForge's rules: `GameWorld.Cmd*` for orders, `UnitView` presentation only, the AI invariants, statics cleared).
-Then a card to the author: (a) walking cutscene only, (b) cutscene with shooting, (c) a beta third-person mode, with
-the cost of each. Build only what he picks, in the main tree. Licence: the study game's own code is the author's; it
+**The author's call (2026-12-17): it stays as decided.** Only 28's beta third-person view (camera, no control) and 29's walking
+cutscene; shooting only where it makes sense inside the cutscene (e.g. from the Mauler); an enemy in it is not certain.
+No third-person game mode. Build that in the main tree; ask by card only if the harvest changes the cost a lot. Licence: the study game's own code is the author's; it
 comes in under StarForge's MIT with a source line in the file; anything third-party in it passes StarForge's licence
 rules (`check_licences.py`) or stays out. 28's call stands unless he changes it on the card (camera only, no control).
 **Note (the author, 2026-12-17): ordinary third-person shooting fits badly with StarForge's hit system** (hits are decided by the rules' odds, cover and range in `GameWorld`, not by where a ray lands), so free aiming would either ignore the rules or feel wrong. Any shooting option must work through the rules (e.g. pick a target and fire by the same odds as the unit's own shot), and its cost goes on the card.
