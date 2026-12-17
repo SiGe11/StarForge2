@@ -317,6 +317,7 @@ namespace StarForge.World
             // asset itself would carry a match's craters back into the project.
             navSurface = map != null ? map.GetComponent<NavMeshSurface>() : null;
             navLinksRead = false;   // read again from this match's surface
+            NavSourceChecks = NavSourceMismatches = NavSourceFallbacks = 0;   // counters are per match
             if (navSurface != null && navSurface.navMeshData != null)
             {
                 var copy = Instantiate(navSurface.navMeshData);
