@@ -521,7 +521,8 @@ anything it improved over StarForge's own copies), with file paths, what each do
 (StarForge's rules: `GameWorld.Cmd*` for orders, `UnitView` presentation only, the AI invariants, statics cleared).
 **The author's call (2026-12-17): it stays as decided.** Only 28's beta third-person view (camera, no control) and 29's walking
 cutscene; shooting only where it makes sense inside the cutscene (e.g. from the Mauler); an enemy in it is not certain.
-No third-person game mode. Build that in the main tree; ask by card only if the harvest changes the cost a lot. Licence: the study game's own code is the author's; it
+No third-person game mode. Build that in the main tree; ask by card only if the harvest changes the cost a lot.
+**Later the same day (the author): if the study game's third-person/first-person shooting turns out good**, then also (a) a cutscene with an enemy in it, and (b) a beta third-person game mode that is started separately (its own menu entry or launch flag, never part of a normal match). Judge "good" in step 1 by playing it in vedes-jatek and say on a card whether it is; the hit-system note above still applies (shots through the rules' odds, not free aim). Until then the base scope stands. Licence: the study game's own code is the author's; it
 comes in under StarForge's MIT with a source line in the file; anything third-party in it passes StarForge's licence
 rules (`check_licences.py`) or stays out. 28's call stands unless he changes it on the card (camera only, no control).
 **Note (the author, 2026-12-17): ordinary third-person shooting fits badly with StarForge's hit system** (hits are decided by the rules' odds, cover and range in `GameWorld`, not by where a ray lands), so free aiming would either ignore the rules or feel wrong. Any shooting option must work through the rules (e.g. pick a target and fire by the same odds as the unit's own shot), and its cost goes on the card.
