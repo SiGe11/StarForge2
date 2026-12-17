@@ -8,6 +8,13 @@
 
 **Evaluation records before backlog 52 (2026-12-09) are pre-52 and do not compare with later ones:** from then the opposing staff petitions its own knight (Home, Strike, Hold; `Commander.Petition.cs`, "AI: The staff petitions its knight" below), so its Mech's goals, and with them its games, differ from every evaluation, Full and Quick tally recorded before it. `Commander.LegacyPetition` (held for one run by `PetitionTrials.EvalOld`) plays the pre-52 games.
 
+### Game: readability markers and fire/debris effects, fps (2026-12-17)
+
+Player build on 6.7 HEAD 3ddcc02 (build 4b12e1c6), `-sfbench 420 -sfplay -sfmute`, seed 1000, AC power 100 %, screen unlocked, alternating order on/off/off/on and new/old/old/new. No Mech in a 420 s run; the tactical view and a far-zoom camera are not covered (no flag).
+- Far-zoom markers on 41.4 / 42.0 fps (render scale avg 0.93 / 0.89), `-sfnomarkers` 42.4 / 41.2 (0.94 / 0.90): no visible cost, the spread inside a pair is larger than on vs off. Earlier 6.7 build 37972d1a: on 42.4, off 43.1 / 41.6.
+- Fire/debris: new effects 41.5 / 41.5 fps (scale avg 0.94 / 0.92), `-sfoldfx` 41.7 / 40.6 (0.93 / 0.95): no cost of the new effects. GPU-bound frames (45 ms) behave the same in both.
+- Runs 1, 3, 7 each had one 8-37 s startup stall (worst frame), so their 5 s floors (8-34 fps) are not comparable; compare averages.
+
 ### Engine upgrade 6000.6.12f1 (2026-12-09)
 Editor and player on 6000.6.12f1 (tree 96fa588 + dirty files, AC 100% charged, 0 exceptions). `SeasonTrials.Run` 0 failed. `MenuTrials.Walk` (queue job, 30 s): 0 outside and 0 labels too wide on every page, tab step 1 2 3 4 0 4 3 2 1 0, Deploy, pause, surrender and battlefield view as specified. Player-lane Quick (`queue.py player-eval quick`): 4/4 won (Rusher 407 s, Macro 368, Turtle 338, Harasser 382), 18.4x, 88 s wall, peak RSS 402 MB, 0 exceptions, isolation checks clean: inside the 2026-12-04 range (17.6-18.3x, 78-120 s). Release player rebuilt (Mono, 241.5 MB): hardened runtime ok, `codesign --verify --deep --strict` ok, flags `adhoc,runtime`, entitlements allow-jit and disable-library-validation only; a copy ran `-sfbench 20 -sfmute` to the end (exit 0, 1110 frames, avg 55.4 fps; a smoke test, not a baseline: not taken in an alternating pair). fps and Full-eval baselines not re-taken (the author's card).
 
