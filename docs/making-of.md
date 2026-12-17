@@ -6,7 +6,7 @@ of the documentation; the author
 decides what the game is, plays it, and signs off. This page describes that process as the
 repository records it. Every rule quoted here lives in a file you can open; the paths are given.
 
-The repository has 146 commits since 2026-09-16. The game itself is a Unity 6 rebuild of the
+The repository has over 360 commits since 2026-09-16 (counted 2026-12-17). The game itself is a Unity 6 rebuild of the
 author's earlier C++/Metal StarForge, whose rules and adaptive AI were ported faithfully.
 
 ## Who decides what
