@@ -117,6 +117,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md); audit 1 re-marked in 60-65 (UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a bird-laden bell_vespers) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | open (2026-12-17, the author) | Opus 5.5 · high · no |
+| 79 | Reuse the defence study game's third-person parts: walking cutscene, maybe shooting, maybe a TPS mode | Modes / research | open (2026-12-17, the author) | Opus 5.5 · high · no |
 
 ---
 
@@ -507,6 +508,23 @@ From notes: "one cutscene where you can walk with a Trooper and drive a Mauler (
 A short playable (or scripted) scene in third person. 28 is a camera only, so walking and driving
 here need their own controls (or a scripted scene on 28's camera): settle which when it starts.
 Model: Opus 5.5 high (audit 2026-12-09: folded into campaign phase 2 (puppet walk): no own session).
+
+### 79. Reuse the defence study game's third-person parts
+The author (2026-12-17): take from the defence study game (`/Users/sige/vedes-jatek`, the author's diploma-defence
+Unity project, built in December 2026 partly from StarForge's own models and code) whatever serves a third-person
+view: first for the walking cutscene (29, on 28's camera), perhaps with shooting, perhaps later a third-person game mode.
+That project has a walker on foot with weapons behind a wall, a firing step with rifle, flamer and mortar, ragdoll deaths,
+StarForge's wound rules, lampwardens and a field hospital, a night camp; the walk-notes check of 2026-12-17 (before its
+later rounds) found it first-person only with a 99-line CharacterController walker, so read it again as it is now.
+Step 1, read-only: list what is reusable (controller, camera, aiming, input, animation hookup, hit and ragdoll glue,
+anything it improved over StarForge's own copies), with file paths, what each does, and what it would take here
+(StarForge's rules: `GameWorld.Cmd*` for orders, `UnitView` presentation only, the AI invariants, statics cleared).
+Then a card to the author: (a) walking cutscene only, (b) cutscene with shooting, (c) a beta third-person mode, with
+the cost of each. Build only what he picks, in the main tree. Licence: the study game's own code is the author's; it
+comes in under StarForge's MIT with a source line in the file; anything third-party in it passes StarForge's licence
+rules (`check_licences.py`) or stays out. 28's call stands unless he changes it on the card (camera only, no control).
+Check: per pick, a named trial or AgentPlay look, the fog and AI invariants untouched, an fps pair in that view.
+Model: Opus 5.5 high.
 
 ### 30. Tutorial as the first mission
 From notes: "tutorial is the first mission, and the game should tell you it would be good to do it".

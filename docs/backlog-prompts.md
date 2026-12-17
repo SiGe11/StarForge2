@@ -927,3 +927,15 @@ Render the Mech kit (all frames with their crown mounts and modules) from severa
 Work by the project's rules (verify-change, Definition of done). Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 78 to done (<work sha>, <date>); no push.
 End by sending the orchestrator "DONE 78: <shas>; check: <author's card, trials, triangles>; open: <items or none>".
 ```
+
+### 79. Reuse the defence study game's third-person parts
+Opus 5.5 · high. Step 1 read-only (no Editor); build after the author's card.
+```text
+Backlog item 79 in /Users/sige/starforge: harvest the defence study game (/Users/sige/vedes-jatek) for a third-person view. Read CLAUDE.md, docs/backlog.md (items 79, 28, 29, 31 phase 2, their index rows, "How to use"), the lore skill, and the area notes of View, World and AI.
+Report START to the orchestrator if one runs (ListAgents: "Starforge orchestrator session"), then DONE or BLOCKED with SHAs; if none runs, report to the author.
+First step: set 79's index status to in progress (<this session's title>, <date>).
+Step 1, read-only, change nothing in vedes-jatek: list every reusable part (controller, camera, aiming, input, animation hookup, hits/ragdoll glue) with paths, what it does and what it needs here under StarForge's rules. Then ask the author by AskUserQuestion card: walking cutscene only / with shooting / beta TPS mode, with costs; build only his pick, the study game's own code under MIT with a source line, third-party only if check_licences passes.
+Work by the project's rules (verify-change, Definition of done). Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 79's status; no push.
+End by sending the orchestrator "DONE 79: <shas>; check: <...>; open: <items or none>".
+```
+
