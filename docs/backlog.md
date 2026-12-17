@@ -378,7 +378,7 @@ Model: Opus 5.5 high (after the campaign is written).
 ### 78. No Mech that looks like it has a human head
 The author (2026-12-17): "I don't like that Mech model that has a head like a human head."
 `Tools/blender/build_mechs.py` says no frame has a head ("the beak is a prow, never a face"), yet one model reads
-as a head to the author. First find which: render the Mech kit (`SF_MECH_*`, all three frames with their
+as a head to the author. **Found (the author's card, 2026-12-17, on `Art/Source/staged/mech78/mech_types.png`): the HEAVY frame** (rows 3 and 5: its raised spine and sensor dome over the chest, the crown mount, with or without the mortar); the light and medium frames are fine. So the step below is only a closer look at the heavy frame's crown, not a search: render the Mech kit (`SF_MECH_*`, all three frames with their
 crown-mounted weapons, sensor dome and upgrade modules, front, three-quarter and side) and the game's view at
 play zoom, and ask the author on an AskUserQuestion card with the pictures which part he means. Then reshape it
 so nothing above the shoulders reads as a head or face (lore: the iron has no helm; keep the order's look and
