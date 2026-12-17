@@ -316,6 +316,7 @@ namespace StarForge.World
             // the baked data, before any agent is placed on it: rebuilding the
             // asset itself would carry a match's craters back into the project.
             navSurface = map != null ? map.GetComponent<NavMeshSurface>() : null;
+            navLinksRead = false;   // read again from this match's surface
             if (navSurface != null && navSurface.navMeshData != null)
             {
                 var copy = Instantiate(navSurface.navMeshData);
@@ -919,9 +920,9 @@ namespace StarForge.World
             TickNavRebuild(dt);
         }
 
-        /// <summary>The batched NavMesh rebuild a crush (or a felled tree) asked for. Its garbage is Unity's own: the
-        /// navigation package's CollectSources builds a new source list of every modifier volume (~140 KB a rebuild,
-        /// at most one every 1.5 s of game time); a profiler used to blame it on CrushBoulders (backlog 73).</summary>
+        /// <summary>The batched NavMesh rebuild a crush (or a felled tree) asked for. The package's CollectSources built
+        /// a new ~140 KB source list a rebuild (at most one every 1.5 s of game time; a profiler blamed it on
+        /// CrushBoulders, backlog 73): CollectNavSources keeps the lists (backlog 75).</summary>
         void TickNavRebuild(float dt)
         {
             if (navRebuildIn >= 0f && (navRebuild == null || navRebuild.isDone))
@@ -933,12 +934,130 @@ namespace StarForge.World
                 if (navRebuildIn < 0f && time < navRebuildNotBefore) navRebuildIn = 0f;
                 else if (navRebuildIn < 0f && navSurface != null && navSurface.navMeshData != null)
                 {
-                    navRebuild = (Repeatable & RepeatNav) != 0 && RebuildNavNow() ? null : navSurface.UpdateNavMesh(navSurface.navMeshData);
+                    navRebuild = (Repeatable & RepeatNav) != 0 && RebuildNavNow() ? null : UpdateNavAsync();
                     NavRebuildsStarted++;
                     navRebuildNotBefore = time + 1.5f;
                     Islands.Invalidate();
                 }
             }
+        }
+
+        // ---- The rebuild's source list in kept lists (backlog 75). NavMeshSurface.UpdateNavMesh/CollectSources builds a new
+        // ~140 KB list (and its markups) every rebuild; this is its Children-mode CollectSources into lists kept here, the
+        // package's own private steps called by reflection so they stay the package's. Any difference from the package
+        // (another collect mode, a method gone after a package update) falls back to the package's path.
+        // NavSourcesOwn is the A/B; NavSourcesVerify compares every collection with SurfaceSources and counts (trials).
+        public static bool NavSourcesOwn = true, NavSourcesVerify;
+        public static int NavSourceChecks, NavSourceMismatches, NavSourceFallbacks;
+        static readonly List<NavMeshBuildSource> navSources = new List<NavMeshBuildSource>(4096);
+        static readonly List<NavMeshBuildMarkup> navMarkups = new List<NavMeshBuildMarkup>(256);
+        static readonly List<NavMeshModifier> navModifiers = new List<NavMeshModifier>(256);
+        static readonly Dictionary<GameObject, bool> navHas = new Dictionary<GameObject, bool>(64);
+        static readonly object[] navArg1 = new object[1], navArgBounds = new object[1];
+        static readonly System.Reflection.BindingFlags NonPublicInst = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        static readonly System.Reflection.MethodInfo SurfaceVolumes = typeof(NavMeshSurface).GetMethod("AppendModifierVolumes", NonPublicInst, null, new[] { typeof(List<NavMeshBuildSource>).MakeByRefType() }, null);
+        static readonly System.Reflection.MethodInfo SurfaceTrees = typeof(NavMeshSurface).GetMethod("AppendTerrainTrees", NonPublicInst, null, new[] { typeof(List<NavMeshBuildSource>) }, null);
+
+        /// <summary>Own CollectSources into the kept list (valid until the next call), or null where the package's own must run.</summary>
+        List<NavMeshBuildSource> CollectNavSources()
+        {
+            var s = navSurface;
+            if (!NavSourcesOwn || s == null || s.collectObjects != CollectObjects.Children || SurfaceVolumes == null) return null;
+            var src = navSources; src.Clear();
+            var markups = navMarkups; markups.Clear();
+            var mods = navModifiers;
+            s.GetComponentsInChildren(mods);   // active ones only, as the package's; it clears the list first
+            for (int i = 0; i < mods.Count; i++)
+            {
+                var m = mods[i];
+                if (!m.isActiveAndEnabled) continue;
+                if ((s.layerMask & (1 << m.gameObject.layer)) == 0) continue;
+                if (!m.AffectsAgentType(s.agentTypeID)) continue;
+                var markup = new NavMeshBuildMarkup();
+                markup.root = m.transform;
+                markup.overrideArea = m.overrideArea;
+                markup.area = m.area;
+                markup.ignoreFromBuild = m.ignoreFromBuild;
+                markup.applyToChildren = m.applyToChildren;
+                markup.overrideGenerateLinks = m.overrideGenerateLinks;
+                markup.generateLinks = m.generateLinks;
+                markups.Add(markup);
+            }
+            mods.Clear();
+            NavMeshBuilder.CollectSources(s.transform, s.layerMask, s.useGeometry, s.defaultArea, NavSurfaceLinks(s), markups, false, src);
+            if (SurfaceTrees != null) { navArg1[0] = src; SurfaceTrees.Invoke(s, navArg1); }   // null where the package compiled it out
+            if (s.ignoreNavMeshAgent) RemoveNavSourcesWith<NavMeshAgent>(src);
+            if (s.ignoreNavMeshObstacle) RemoveNavSourcesWith<NavMeshObstacle>(src);
+            navHas.Clear();
+            navArg1[0] = src;
+            SurfaceVolumes.Invoke(s, navArg1);   // its `ref List`: the same list comes back
+            var res = (List<NavMeshBuildSource>)navArg1[0];
+            navArg1[0] = null;
+            return res;
+        }
+
+        // The surface's generateLinks (a private field here), read once.
+        static bool navLinksRead, navLinks;
+        static bool NavSurfaceLinks(NavMeshSurface s)
+        {
+            if (!navLinksRead)
+            {
+                var f = typeof(NavMeshSurface).GetField("m_GenerateLinks", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                navLinks = f != null && (bool)f.GetValue(s);
+                navLinksRead = true;
+            }
+            return navLinks;
+        }
+
+        /// <summary>The package's RemoveSourcesOfObjectsWith, with a kept dictionary and no closure (a source of an object holding a T is dropped).</summary>
+        static void RemoveNavSourcesWith<T>(List<NavMeshBuildSource> list) where T : Component
+        {
+            navHas.Clear();
+            int w = 0;
+            for (int r = 0; r < list.Count; r++)
+            {
+                var x = list[r];
+                bool drop = false;
+                if (x.component != null)
+                {
+                    var go = x.component.gameObject;
+                    if (!navHas.TryGetValue(go, out drop)) { drop = go.TryGetComponent<T>(out _); navHas.Add(go, drop); }
+                }
+                if (!drop) list[w++] = x;
+            }
+            list.RemoveRange(w, list.Count - w);
+        }
+
+        Bounds NavBoundsFor(List<NavMeshBuildSource> sources)
+        {
+            if (navSurface.collectObjects == CollectObjects.Volume)
+                return new Bounds(navSurface.center, new Vector3(Mathf.Abs(navSurface.size.x), Mathf.Abs(navSurface.size.y), Mathf.Abs(navSurface.size.z)));
+            navArgBounds[0] = sources;
+            return (Bounds)SurfaceBounds.Invoke(navSurface, navArgBounds);
+        }
+
+        /// <summary>UpdateNavMesh's asynchronous rebuild over the kept source list (the package's own path when it cannot).</summary>
+        AsyncOperation UpdateNavAsync()
+        {
+            var own = SurfaceBounds != null ? CollectNavSources() : null;
+            if (own == null) { NavSourceFallbacks++; return navSurface.UpdateNavMesh(navSurface.navMeshData); }
+            if (NavSourcesVerify) VerifyNavSources(own);
+            return NavMeshBuilder.UpdateNavMeshDataAsync(navSurface.navMeshData, navSurface.GetBuildSettings(), own, NavBoundsFor(own));
+        }
+
+        /// <summary>Compares a collected list with the package's, element by element (shape, transform, size, area, component, source object, links).</summary>
+        void VerifyNavSources(List<NavMeshBuildSource> own)
+        {
+            var pkg = (List<NavMeshBuildSource>)SurfaceSources.Invoke(navSurface, null);
+            NavSourceChecks++;
+            int bad = pkg.Count != own.Count ? 1 : 0;
+            for (int i = 0; i < own.Count && i < pkg.Count; i++)
+            {
+                var a = own[i]; var b = pkg[i];
+                if (a.shape != b.shape || !a.transform.Equals(b.transform) || !a.size.Equals(b.size) || a.area != b.area ||
+                    a.component != b.component || a.sourceObject != b.sourceObject || a.generateLinks != b.generateLinks) bad++;
+            }
+            if (bad > 0) { NavSourceMismatches++; Debug.LogWarning($"[GameWorld] NavMesh sources differ from the package's at {time:0.0}s: {own.Count} own, {pkg.Count} package, {bad} bad"); }
         }
 
         // The surface's own source list and bounds (internal in com.unity.ai.navigation; UpdateNavMesh's first half).
@@ -960,9 +1079,10 @@ namespace StarForge.World
                 return false;
             }
             var sw = System.Diagnostics.Stopwatch.StartNew();   // its cost, for the report (decides nothing)
-            var sources = (List<NavMeshBuildSource>)SurfaceSources.Invoke(navSurface, null);
-            var bounds = new Bounds(navSurface.center, new Vector3(Mathf.Abs(navSurface.size.x), Mathf.Abs(navSurface.size.y), Mathf.Abs(navSurface.size.z)));
-            if (navSurface.collectObjects != CollectObjects.Volume) bounds = (Bounds)SurfaceBounds.Invoke(navSurface, new object[] { sources });
+            var sources = CollectNavSources();
+            if (sources == null) { NavSourceFallbacks++; sources = (List<NavMeshBuildSource>)SurfaceSources.Invoke(navSurface, null); }
+            else if (NavSourcesVerify) VerifyNavSources(sources);
+            var bounds = NavBoundsFor(sources);
             if (!NavMeshBuilder.UpdateNavMeshData(navSurface.navMeshData, navSurface.GetBuildSettings(), sources, bounds))
                 Debug.LogWarning($"[GameWorld] synchronous NavMesh rebuild at {time:0.0}s failed");
             NavRebuildsNow++;

@@ -113,7 +113,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 72 | Unity 7 readiness: CoreCLR | Maintenance | done (f97b036, fps pair recorded after it, 2026-12-16; eval builds stay Mono by the author's card) | Opus 5.5 · high · no |
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | done (32ea4ae, 2026-12-16): the Mech strip 296 -> 0 B/frame, the crush loop itself was already 0; the ~140 KB per NavMesh rebuild is Unity's package garbage, left, written up as 75 | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
-| 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | open (2026-12-16, found by 73's profiler capture) | Sonnet 5.5 · high · no |
+| 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | in progress (item-75 session, 2026-12-16; found by 73's profiler capture; commit pending) | Sonnet 5.5 · high · no |
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md); audit 1 re-marked in 60-65 (UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a bird-laden bell_vespers) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
 

@@ -81,6 +81,7 @@ namespace StarForge.EditorTools
             StarForge.AI.Commander.LegacyReconFire = false;
             GameWorld.LegacyGuild = false;   // the guild round's A/B (2026-12-03)
             GameWorld.LegacyGuildMech = false;   // the guild's answer to their Mech, A/B (2026-12-09)
+            GameWorld.NavSourcesOwn = true; GameWorld.NavSourcesVerify = false;   // nav source list A/B (backlog 75)
             GameWorld.LegacyRubble = false;   // falling building chunks hurt, A/B (backlog 50, 2026-12-09)
             StarForge.View.FXDirector.LegacyFireDebris = false;   // fire, debris and miss marks, A/B (backlog 19/20/16)
             StarForge.Game.AIEvalRunner.HoldRubbleLegacy = false;

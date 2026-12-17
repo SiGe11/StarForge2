@@ -43,7 +43,9 @@ namespace StarForge.AI
             Landings = Waits = 0;
         }
 
-        public string Name => "GPU compute (" + SystemInfo.graphicsDeviceType + ")";
+        // Built once: Commander.Think reads it every pass (a new concatenated string each time).
+        string name;
+        public string Name => name ??= "GPU compute (" + SystemInfo.graphicsDeviceType + ")";
         public float LastMs { get; private set; }
 
         InfluenceComputeBackend(ComputeShader cs)

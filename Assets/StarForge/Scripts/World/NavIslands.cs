@@ -41,8 +41,10 @@ namespace StarForge.World
         const float OnMeshNear = 0.6f;   // an agent's radius: a point this near a triangle stands on it
         const int MaxVerts = 32, MaxNeighbours = 64;
 
-        Vector2[] corner;                          // three per triangle, on the ground plane
-        float[] height;                            // mean height per triangle
+        // The arrays below only grow (a build every ~2 s made them ~garbage each time): read them only up to
+        // Triangles (corner 3x, height, island) and cols x rows (cellStart + 1), never by Length.
+        Vector2[] corner = new Vector2[0];         // three per triangle, on the ground plane
+        float[] height = new float[0];             // mean height per triangle
         readonly int[][] island = new int[2][];    // per mask and triangle; -1 where the mask leaves it out
         readonly float[][] area = new float[2][];  // per mask and island, m² on the ground plane
         readonly int[] main = new int[2];          // the largest island per mask
@@ -208,6 +210,8 @@ namespace StarForge.World
             return true;
         }
 
+        static double MsSince(long t0) => (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
+
         public void Build()
         {
             built = true;
@@ -217,10 +221,10 @@ namespace StarForge.World
             if (Time.frameCount >= settleFrame) carvedSince.Clear();
             nextBuild = Clock + 2f;
             Builds++;
-            var sw = Stopwatch.StartNew();
+            long t0 = Stopwatch.GetTimestamp();   // not a Stopwatch object: a build is no place for garbage
             var tri = NavMesh.CalculateTriangulation();
-            TriangulateMs = (float)sw.Elapsed.TotalMilliseconds;
-            sw.Restart();
+            TriangulateMs = (float)MsSince(t0);
+            t0 = Stopwatch.GetTimestamp();
 
             // Walk Detour's own polygon graph, from a polygon under every triangle of the
             // triangulation so no stretch is missed. Polygons get their indices in the
@@ -283,14 +287,14 @@ namespace StarForge.World
             ebuf.Dispose();
             int np = nodes.Count;
             Polygons = np;
-            WalkMs = (float)sw.Elapsed.TotalMilliseconds;
+            WalkMs = (float)MsSince(t0);
 
             // The polygons as fans of triangles, on the ground plane.
             int nt = 0;
             for (int i = 0; i < np; i++) nt += Mathf.Max(0, vertStart[i + 1] - vertStart[i] - 2);
             Triangles = nt;
-            corner = new Vector2[nt * 3];
-            height = new float[nt];
+            if (corner.Length < nt * 3) corner = new Vector2[nt * 3 + nt / 2];
+            if (height.Length < nt) height = new float[nt + nt / 2];
             var triPoly = AtLeast(ref bTriPoly, nt);
             for (int i = 0, t = 0; i < np; i++)
             {
@@ -335,14 +339,14 @@ namespace StarForge.World
                     }
                     count++;
                 }
-                var lab = new int[nt];
-                var areas = new float[count];
+                if (island[m] == null || island[m].Length < nt) island[m] = new int[nt + nt / 2];
+                var lab = island[m];
+                var areas = new float[count];   // exact: IslandCount reads its Length
                 for (int t = 0; t < nt; t++)
                 {
                     lab[t] = label[triPoly[t]];
                     if (lab[t] >= 0) areas[lab[t]] += TriangleArea(t);
                 }
-                island[m] = lab;
                 area[m] = areas;
                 main[m] = 0;
                 for (int i = 1; i < count; i++) if (areas[i] > areas[main[m]]) main[m] = i;
@@ -350,12 +354,13 @@ namespace StarForge.World
 
             // Lookup grid: the triangles overlapping each cell.
             Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = -lo;
-            foreach (var c in corner) { lo = Vector2.Min(lo, c); hi = Vector2.Max(hi, c); }
+            for (int i = 0; i < nt * 3; i++) { lo = Vector2.Min(lo, corner[i]); hi = Vector2.Max(hi, corner[i]); }
             if (nt == 0) lo = hi = Vector2.zero;
             origin = lo;
             cols = Mathf.Max(1, Mathf.CeilToInt((hi.x - lo.x) / Cell));
             rows = Mathf.Max(1, Mathf.CeilToInt((hi.y - lo.y) / Cell));
-            cellStart = new int[cols * rows + 1];
+            if (cellStart == null || cellStart.Length < cols * rows + 1) cellStart = new int[cols * rows + 1];
+            else System.Array.Clear(cellStart, 0, cols * rows + 1);
             var fill = AtLeast(ref bFill, cols * rows);
             System.Array.Clear(fill, 0, cols * rows);
             for (int pass = 0; pass < 2; pass++)
@@ -363,7 +368,7 @@ namespace StarForge.World
                 if (pass == 1)
                 {
                     for (int i = 1; i <= cols * rows; i++) cellStart[i] += cellStart[i - 1];
-                    cellTris = new int[cellStart[cols * rows]];
+                    if (cellTris == null || cellTris.Length < cellStart[cols * rows]) cellTris = new int[cellStart[cols * rows] + cellStart[cols * rows] / 4];
                 }
                 for (int t = 0; t < nt; t++)
                 {
@@ -379,7 +384,7 @@ namespace StarForge.World
                         }
                 }
             }
-            LabelMs = (float)sw.Elapsed.TotalMilliseconds;
+            LabelMs = (float)MsSince(t0);
         }
 
         // ------------------------------------------------------------ geometry
