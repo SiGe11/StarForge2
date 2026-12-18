@@ -728,6 +728,7 @@ way `TankVoice` pans the Maulers; let camera height (`rig.distance`) soften far 
 listener in a large Mech fight (burst capture) under the limit, pan of a loop with its source left
 and right, the audio CPU cost in the profiler. Model: Opus 5.5 high.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): code facts hold (no mixer; hover/flamer/hum single unpanned sources; `waterSrc` zoom-attenuated, others not); peak, CPU and ducking need an Editor/player run: **not re-checked**.
+For the far-view softening: [gun-sound-from-study-game.md](gun-sound-from-study-game.md) keeps the study game's layered gunshot with distance low-pass, delay and echo (2026-12-18; unheard in StarForge; its sub breaks our 45 Hz rule).
 
 ### 64. Missing sound cues and creature foley
 Audit 4A and 4B. Cues for the unvoiced events (`UnitReady`, `Why`, `Wounded`, `Mended`,
