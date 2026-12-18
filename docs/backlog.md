@@ -937,6 +937,14 @@ plus fps pairs; `measure-performance`):
   gain (fire and explosion flipbooks); AgX may keep them hotter. Every grade and flipbook gain was
   tuned under ACES, so this is a look round, not a switch.
 Model: Opus 5.5 high. After 69 (one baseline to compare against).
+**Done (2026-12-18): all three tried, none taken** (the author's cards; numbers in docs/measurements.md ›
+Game: Unity 6.7 rendering options). They stay test flags (`View/RenderTune.cs`): `-sfupscaler <id>`,
+`-sfmsaa 1|2|4`, `-sfao gtao[,minpx] | ssaonormals`, `-sfgrade agx`. MetalFX Spatial: 14-32% sharper at
+one scale, no fps cost, but URP 17.7 draws it as a black checkerboard over 2x MSAA, so only with MSAA off;
+FSR 1 kept. The priority list alone changes nothing here (`QualityController.ApplyUpscaler` sets its own
+id). GTAO: a shade softer than SSAO; SSAO kept. AgX: brighter and flatter under today's grade; ACES kept
+(a regrade under AgX would be its own look round). Not run: GTAO's prepass price and AgX's fps (both
+declined on their looks first); the Windows build with the MetalFX module (C# is compiled out there).
 
 ### 71. Real-time bounce light (Surface Cache GI)
 6.7's Surface Cache GI gives real-time diffuse bounce in URP without baking: fires, burning buildings
