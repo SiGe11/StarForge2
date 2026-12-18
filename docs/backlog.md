@@ -117,7 +117,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md); audit 1 re-marked in 60-65 (UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a bird-laden bell_vespers) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | open (2026-12-17, the author) | Opus 5.5 · high · no |
-| 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (2026-12-17, the author) | Opus 5.5 · high · no |
+| 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (later: prerequisite of 31 campaign mode, the author 2026-12-18) | Opus 5.5 · high · no |
 
 ---
 
@@ -529,6 +529,7 @@ comes in under StarForge's MIT with a source line in the file; anything third-pa
 rules (`check_licences.py`) or stays out. 28's call stands unless he changes it on the card (camera only, no control).
 **Note (the author, 2026-12-17): ordinary third-person shooting fits badly with StarForge's hit system** (hits are decided by the rules' odds, cover and range in `GameWorld`, not by where a ray lands), so free aiming would either ignore the rules or feel wrong. Any shooting option must work through the rules (e.g. pick a target and fire by the same odds as the unit's own shot), and its cost goes on the card.
 Check: per pick, a named trial or AgentPlay look, the fog and AI invariants untouched, an fps pair in that view.
+**Shelved (the author, 2026-12-18): open, done later as a prerequisite of 31 campaign mode.**
 Model: Opus 5.5 high.
 
 ### 30. Tutorial as the first mission
@@ -545,6 +546,7 @@ twenty main levels, two bonus levels and four that exclude each other (four fina
 plays one). Story from the lore (canon; section 11's questions stay unanswered). Needs saves of
 campaign progress and a cheat gate (no cheat in it). Uses Mech mode (9) and 2 v 2 (32), which
 are built first, and the walks of 28 and 29; the tutorial is 30.
+**79 (the third-person view and the walking cutscene, 28 and 29) comes before it** (the author, 2026-12-18).
 **Design (proposal, 2026-12-08): [campaign/campaign-design.md](campaign/campaign-design.md)**
 (structure, rules, technology, production, the author's decisions), with the story bible, the 27
 mission sheets, sample scripts and the research record beside it. Its fourteen decisions were
