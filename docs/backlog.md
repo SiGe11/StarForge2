@@ -115,7 +115,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
 | 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | done (7427917, 2026-12-17): NavIslands.Build 856 -> 373 KB a build; the rebuild's source list kept (own collector, 0 mismatches in 49 rebuilds; residual per rebuild unmeasured, the reviewer's few KB to 30 KB); counters reset per match (3ddcc02b8a, 2026-12-17); banner cloth ~397 B/frame left (no buffer API in Cloth); Name cached. Open: the rebuild residual, the cloth | Sonnet 5.5 · high · no |
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md); audit 1 re-marked in 60-65 (UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a bird-laden bell_vespers) | Sonnet 5.5 · high · no |
-| 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72) | Opus 5.5 · high · no |
+| 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72; warnings hidden by `Assets/csc.rsp` since 2026-12-18, see the item) | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | open (2026-12-17, the author) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (later: prerequisite of 31 campaign mode, the author 2026-12-18) | Opus 5.5 · high · no |
 
@@ -1068,6 +1068,9 @@ next Play's weather). Behaviour must not change: the `MatchSettings` statics tha
 every area: one session, no peer writing code in the same files. Rerunning the auditor needs `com.unity.project-auditor-rules`
 added for the run and the manifest restored (72's way, `Art/Source/staged/clr72/audit.cs`).
 Check: the auditor's UAL count 0; `BugTrials.Statics` clean after a trial; player Quicks within the spread of Mono's.
+Since 2026-12-18 `Assets/csc.rsp` (`-nowarn:UAL0010;UAL0013`) hides these two codes in the Editor's own compile (the author's card:
+the 6.7 Editor raised them on 121 types / 519 members, Editor scripts included, and they buried every real warning). Take that
+line out at the start of this item (the compile lists the sites again), and delete the file once nothing is left in it.
 Model: Opus 5.5 high.
 
 ## Audits and research
