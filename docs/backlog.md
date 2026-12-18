@@ -944,7 +944,9 @@ one scale, no fps cost, but URP 17.7 draws it as a black checkerboard over 2x MS
 FSR 1 kept. The priority list alone changes nothing here (`QualityController.ApplyUpscaler` sets its own
 id). GTAO: a shade softer than SSAO; SSAO kept. AgX: brighter and flatter under today's grade; ACES kept
 (a regrade under AgX would be its own look round). Not run: GTAO's prepass price and AgX's fps (both
-declined on their looks first); the Windows build with the MetalFX module (C# is compiled out there).
+declined on their looks first); the mirror's closing FSR run (voided: the Mac was used), so the MetalFX
+fps pair rests on three runs plus the day before's FSR control (55.8); the Windows build with the MetalFX
+module (C# is compiled out there).
 
 ### 71. Real-time bounce light (Surface Cache GI)
 6.7's Surface Cache GI gives real-time diffuse bounce in URP without baking: fires, burning buildings
