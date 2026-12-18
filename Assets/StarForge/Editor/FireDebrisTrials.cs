@@ -2,15 +2,15 @@
 //
 //   call StarForge.EditorTools.FireDebrisTrials.Run, then wait ...FireDebrisTrials.Report
 //
-// 1. Fire: a Garrison and a Bunkhouse set alight in the open; Temp/firedebris_{tag}_fire_<t>.png at 2-14 s
+// 1. Fire: a Garrison and a Bunkhouse set alight in the open; Temp/firedebris_{runTag}_fire_<t>.png at 2-14 s
 //    (close) and one wide; per shot the particle counts and the warm share of the picture; the smoke
 //    system's peak and its share per burning building (budget: 900 shared).
 // 2. Misses: three Troopers and a Gunner firing at two held-alive Troopers 36 m off; Impact events by
 //    gun and how many came down in the ground; ground marks laid (FXDirector.PocksLaid if it exists);
-//    Temp/firedebris_{tag}_miss_<n>.png (a burst of six, then one 2 s after the guns stop).
+//    Temp/firedebris_{runTag}_miss_<n>.png (a burst of six, then one 2 s after the guns stop).
 // 3. Debris: a Bunkhouse destroyed, slowed to 0.4: each chunk's peak, bounces, time to rest and
 //    landing speed; then a shell's burst with the debris particles tracked (time to first touch,
-//    bounces, still turning while lying). Temp/firedebris_{tag}_debris_<t>.png.
+//    bounces, still turning while lying). Temp/firedebris_{runTag}_debris_<t>.png.
 // 4. Rubble (backlog 50, new look only): Troopers of its own side (nobody shoots) in rings round a Bunkhouse and a Garrison
 //    beside it; the Bunkhouse destroyed under LegacyRubble (control), then a second under the rule: hp lost
 //    per ring, deaths, dives, the Garrison's hp, and how near the drawn chunks land to the world's points.
@@ -67,7 +67,7 @@ namespace StarForge.EditorTools
     {
         public string report = "running";
         public bool legacy;
-        string tag => legacy ? "old" : "new";
+        string runTag => legacy ? "old" : "new";
         bool wasSpectate, wasMemory, wasFixed, wasLegacy, wasSuspended, restored = true;
         float wasScale = 1f;
         RTSCamera rig;
@@ -165,7 +165,7 @@ namespace StarForge.EditorTools
 
         IEnumerator Shot(string name, StringBuilder sb, Dictionary<string, ParticleSystem> sys, int superSize = 1)
         {
-            string path = $"Temp/firedebris_{tag}_{name}.png";
+            string path = $"Temp/firedebris_{runTag}_{name}.png";
             ScreenCapture.CaptureScreenshot(path, superSize);
             string counts = Counts(sys, "Flames", "Fire", "Smoke", "Glow", "Embers", "Sparks", "Trail", "Debris");
             yield return null;
@@ -273,7 +273,7 @@ namespace StarForge.EditorTools
                 foreach (var u in targets) if (Unit.Live(u)) u.hp = u.MaxHp;
                 if (Time.time - m0 > 4f && burst < 6)
                 {
-                    ScreenCapture.CaptureScreenshot($"Temp/firedebris_{tag}_miss_{burst}.png");
+                    ScreenCapture.CaptureScreenshot($"Temp/firedebris_{runTag}_miss_{burst}.png");
                     burst++;
                     yield return new WaitForSecondsRealtime(0.12f);
                     continue;
@@ -350,7 +350,7 @@ namespace StarForge.EditorTools
                     }
                     if (si < shotsAt.Length && tt >= shotsAt[si])
                     {
-                        ScreenCapture.CaptureScreenshot($"Temp/firedebris_{tag}_debris_{shotsAt[si]:0.0}.png");
+                        ScreenCapture.CaptureScreenshot($"Temp/firedebris_{runTag}_debris_{shotsAt[si]:0.0}.png");
                         si++;
                     }
                     yield return new WaitForFixedUpdate();
@@ -414,7 +414,7 @@ namespace StarForge.EditorTools
                     }
                     if (pshot < 4 && tt >= new[] { 0.25f, 0.8f, 1.6f, 2.8f }[pshot])
                     {
-                        ScreenCapture.CaptureScreenshot($"Temp/firedebris_{tag}_shell_{pshot}.png");
+                        ScreenCapture.CaptureScreenshot($"Temp/firedebris_{runTag}_shell_{pshot}.png");
                         pshot++;
                     }
                     yield return null;

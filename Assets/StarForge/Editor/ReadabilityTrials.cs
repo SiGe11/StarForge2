@@ -154,7 +154,6 @@ namespace StarForge.EditorTools
         RenderTexture rt;
         Texture2D tex;
         Material magenta;
-        string progress = "staging";
         int done, total;
 
         sealed class Mask { public bool[] on; public int w, h; public float cx, cy; public int n; }

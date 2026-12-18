@@ -347,7 +347,7 @@ namespace StarForge.EditorTools
 
             bool emissive = linearEmission.maxColorComponent > 1e-4f;
             m.SetColor("_EmissionColor", emissive ? linearEmission.gamma : Color.black);
-            m.globalIlluminationFlags = emissive ? MaterialGlobalIlluminationFlags.RealtimeEmissive
+            m.globalIlluminationFlags = emissive ? MaterialGlobalIlluminationFlags.RealtimeIndirectEmission
                                                  : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
         }
     }

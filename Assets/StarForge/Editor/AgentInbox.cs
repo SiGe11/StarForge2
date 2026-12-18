@@ -1243,7 +1243,6 @@ namespace StarForge.EditorTools
             while (seeds.Count < 40) seeds.Add((uint)rng.Next(1, int.MaxValue));
             var sb = new StringBuilder();
             int withDrops = 0, cut = 0, totalDrops = 0, minBlock = int.MaxValue, maxBlock = 0, sumBlock = 0, gridWrong = 0, fewExp = 0, carved = 0;
-            MapGenerator.Result prev = null;
             foreach (var seed in seeds)
             {
                 var r = MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false);
@@ -2337,7 +2336,6 @@ namespace StarForge.EditorTools
             while (veg != null && veg.GrassSide <= 0) yield return null;
             if (veg == null || map == null || rig == null) { report = "no vegetation/map/camera"; yield break; }
             int side = veg.GrassSide;
-            float cellSize = StarForge.World.Vegetation.GrassCell;
             var rng = new System.Random(77);
             var used = new System.Collections.Generic.List<Vector2>();
             var lost = new System.Collections.Generic.List<float>();
