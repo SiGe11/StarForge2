@@ -8,7 +8,7 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 - **Cut per session, not per number** (the author's card, 2026-12-09): items the audit merges
   share one prompt (8+13, 19+20+16, 7+12+22, 9+10, 31 phase 1 + 11, 31 phase 2 + 29 + 30, 45+46);
   a merged item's entry points to its host. Staged items have one prompt per stage (a, b, c).
-  Parked items (33, 34, 37) have a prompt marked parked. Done items (1, 18, 41, 47) have none.
+  Parked items (33, 34, 37) have a prompt marked parked. Done items have no prompt, or an old one left in place (the index decides).
 - **Every prompt uses the project skills** (the author's word, 2026-12-10): `blender-scripting` for any bpy
   code (Blender runs take `--python-exit-code 1` before `--python`), `measure-performance` for fps,
   bursts, evaluations and GC allocation (a "no new allocation" claim is measured), `verify-change`,
@@ -71,6 +71,12 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 | 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
 | 66 | CI compile check | Sonnet 5.5 · high | no | none |
 | 67 | A sound-judging skill | Opus 5.5 · high | no | none |
+| 53 | AI building rings, home defence reach | Opus 5.5 · high, reviewer xhigh | yes | Macro x5, Quick |
+| 54 | Why one Mech configuration repeats | Opus 5.5 · high | yes | none |
+| 55 | Mech voices (units later) | Opus 5.5 · high | yes | none |
+| 56 | Ambient sound (Stable Audio Open small) | Opus 5.5 · medium | no | none |
+| 59 | Campaign voices (waits for text) | Opus 5.5 · high | yes | none |
+| 77 | Statics marked for CoreCLR | Opus 5.5 · high | yes | player Quicks |
 
 ---
 
@@ -240,6 +246,45 @@ Checks: PetitionTrials.Run/Report with the Commander's asks added (granted and r
 Work by the project's rules (lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 52 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 52: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 52: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 53. The AI's other building rings and home defence's reach
+Opus 5.5 · high, reviewer xhigh. Never beside another `AI/Commander.cs` item (8+13, 9b, 11, 12, 14, 32, 51b, 52).
+```text
+Backlog item 53 in /Users/sige/starforge: the AI's placing steps that still try one ring each, and home defence's reach. Read CLAUDE.md, docs/backlog.md (item 53 whole, its index row, "How to use", the ore-float lines in the AI notes) and the area notes for AI (Commander, the ore float) and World/MapGen.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 53 AI building rings: Opus high, AI/Commander.cs + Editor/FloatTrace.cs, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 53's index status to in progress (<this session's title>, <date>).
+Trace first: extend FloatTrace.Ring to the Bunkhouse, the field hospital and the Sentinel and read supply used/cap and each step's held reasons to 900 s against Macro; fix only what is held. Then home defence's reach (threatHome 55 m): count production buildings lost beyond 40 m on the Rusher and Harasser lines, or stage Troopers onto an outer Garrison and count the home-defence orders. Last, BugTrials.DryExpandLate (step 3, docs/measurements.md > AI: The ore float).
+Checks: the FloatTrace probe; Macro x5 against HEAD's Commander.cs staged as the control; a Quick; MapChecks connectivity at 450 s; RosterTrials.AIvsAIAir; reviewer at effort xhigh.
+Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 53 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 53: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 53: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 54. Why one Mech configuration shows up more often than others
+Opus 5.5 · high. Read-only until the author has seen the cause. Never beside another roster item (10, 9c).
+```text
+Backlog item 54 in /Users/sige/starforge: why one Mech configuration appears more often than others. Read CLAUDE.md, docs/backlog.md (item 54 whole, its index row, "How to use") and the area notes for World/Mech (read it first) and AI.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 54 Mech configuration spread: Opus high, World/Mech/MechParts + MechArmoury, Editor yes (offline draws)" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 54's index status to in progress (<this session's title>, <date>).
+Find out first and change nothing: draw a few thousand seeds of MechParts.Generate offline and count designs by frame, locomotion and gun mix; compare with MechArmoury.Score's picks (MechDesigns.ArmourySurvey), the AI's upgrade order and the fixed seed 1000; compare with what real menu matches field. Write the cause into item 54 with numbers, then put widen the draw, flatten the scores or leave it to the author on an AskUserQuestion card.
+Checks: the seed-draw counts and the survey shares in the item; nothing changed before the author's answer; if he picks a change, MechDuel.Run*Fresh* and a Quick.
+Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 54 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 54: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 54: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 55. Unit and Mech voices
+Opus 5.5 · high. After 67 (done); 63's mixer comes before the voices reach the game. First step is the ~60 key Mech lines in three voices.
+```text
+Backlog item 55 in /Users/sige/starforge: the Mech's voices, key lines first. Read CLAUDE.md, docs/backlog.md (item 55 whole, its index row, "How to use", items 59, 63 and 67) and the area notes for View (audio playback), Tools and the lore skill (the Mech speaks the core's words).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 55 Mech voices: Opus high, Tools/ generator + audio build + View playback, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 55's index status to in progress (<this session's title>, <date>).
+Design card first (which Mech gets which voice A/B/C, the unit lines), then build: a generator under Tools/ (pinned model hashes, the three Kokoro treatments from Tools/make_voice_poc.py) fetched and recorded per the licence rules, the ~60 key Mech lines first, playback in View only, silent in agent runs. Judge every clip with the sound-judge skill (voice line says its text). Later steps (all Mech lines, then the units) are separate rounds.
+Checks: each clip's whisper transcript matches its text; python3 Tools/check_licences.py; audio memory and size against the item's table; the three voices told apart.
+Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 55 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 55: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 55: <why>"); if none is running, give the author that line in your closing message.
 ```
 
 ## Combat and the battlefield
@@ -573,6 +618,19 @@ Commit only your files (checkpoint skill; docs/backlog.md with only your hunks),
 End by sending the orchestrator/PM "DONE 51: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 51: <why>"); if none is running, give the author that line in your closing message.
 ```
 
+### 59. Campaign voices and narration (parked until the campaign has text)
+Opus 5.5 · high. Waits for the campaign's written text and for 55's generator.
+```text
+Backlog item 59 in /Users/sige/starforge: voice the whole campaign. Read CLAUDE.md, docs/backlog.md (item 59 whole, its index row, "How to use", item 55 and docs/campaign/) and the area notes for View and Tools.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 59 Campaign voices: Opus high, Tools/ generator + View playback, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 59's index status to in progress (<this session's title>, <date>).
+First check that the campaign text exists (docs/campaign/) and 55's generator is built; if not, report BLOCKED. Then a narrator voice of its own (not A, B or C) chosen by the author from samples on an AskUserQuestion card, and the briefings, narration, dispatches and the Mech's and officers' lines voiced by 55's path.
+Checks: each clip's transcript matches its text (sound-judge), total size against item 55's table, python3 Tools/check_licences.py.
+Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 59 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 59: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 59: <why>"); if none is running, give the author that line in your closing message.
+```
+
 ## Audio (audit 1)
 
 ### 60. Audio code fixes from audit 1
@@ -651,6 +709,19 @@ Checks: rain bed level against rain intensity in a trial, no day bird on a night
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 65 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 65: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 65: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 56. Ambient sound and effects (Stable Audio Open small)
+Opus 5.5 · medium. Needs the author's Hugging Face token (he stores it himself). Overlaps 64 and 65: after them or settle who makes which sound.
+```text
+Backlog item 56 in /Users/sige/starforge: ambient beds and effects from Stable Audio Open small. Read CLAUDE.md, docs/backlog.md (item 56 whole, its index row, "How to use", items 64, 65 and 67) and the area notes for Tools (audio build, music measuring).
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 56 Ambient beds: Opus medium, Tools/ audio generator, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 56's index status to in progress (<this session's title>, <date>).
+Ask the author by card first whether his token and the licence registration are in place; if not, report BLOCKED. Then the trial plan in the item: impacts, a walker's step, forge, moor wind, distant battle at seed 1000; judge by the audio notes' centroid and under-120 Hz share and the sound-judge skill; register each kept sound.
+Checks: the kept sounds' numbers and the sound-judge verdicts, python3 Tools/check_licences.py (Stability AI Community License recorded in THIRD-PARTY.md), no output used to train another model.
+Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 56 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 56: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 56: <why>"); if none is running, give the author that line in your closing message.
 ```
 
 ## Bugs, performance, platform, maintenance
@@ -799,6 +870,19 @@ Checks: the auditor's counts by area, Quick results per opponent against Mono's,
 Work by the project's rules (Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 72 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 72: <shas>; check: <auditor counts, Quick, fps>; open: <items or none>" (or "BLOCKED 72: <why>"); if none is running, give the author that line in your closing message.
+```
+
+### 77. Statics marked for CoreCLR (Unity 7 step 1)
+Opus 5.5 · high. About 50 files in every area: one session, no peer writing code in the same files.
+```text
+Backlog item 77 in /Users/sige/starforge: mark the 311 static members Project Auditor flags (UAL0010/UAL0013). Read CLAUDE.md, docs/backlog.md (item 77 whole, its index row, "How to use", item 72 and docs/measurements.md > Game: CoreCLR eval player) and the area notes of every area you touch, and Editor.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 77 Statics marks: Opus high, [AutoStaticsCleanup] marks in all areas, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
+First step: set 77's index status to in progress (<this session's title>, <date>).
+Take the nowarn line out of Assets/csc.rsp (staged .cs and the file as the queue allows), then per type mark caches [NoAutoStaticsCleanup] and hand-reset statics [AutoStaticsCleanup] (type and containers partial); reset the never-reset ones 72 names (FXDirector.ForceRain/ForceShower first). Behaviour must not change; the MatchSettings statics that survive by design stay. Delete csc.rsp when nothing is left in it.
+Checks: the auditor's UAL count 0 (rerun as 72 did, manifest restored); BugTrials.Statics clean after a trial; player Quicks within the spread of Mono's.
+Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 77 to done (<work sha>, <date>); no push.
+End by sending the orchestrator/PM "DONE 77: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 77: <why>"); if none is running, give the author that line in your closing message.
 ```
 
 ## Audits and research

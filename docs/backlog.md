@@ -51,7 +51,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 10 | Many more Mech parts | Mech | open | Opus 5.5 · high · no |
 | 11 | Matches without Mechs | Mech | open | Opus 5.5 · xhigh · no |
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.5 · high · reviewer xhigh |
-| 13 | Mech and opponent weigh enemy Mech-Hunters | AI | open (check first) | Opus 5.5 · xhigh · no |
+| 13 | Mech and opponent weigh enemy Mech-Hunters | AI | merged into 8 (the author's card, 2026-12-19) | - |
 | 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.5 · high · no |
 | 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.5 · high · no |
 | 16 | Missed rounds mark the ground | Look | done (258751c, 2026-12-09; fps pair not run) | Sonnet 5.5 · medium · no |
@@ -68,7 +68,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 27 | Better-looking trees | Look | open | Opus 5.5 · high · no |
 | 28 | Third-person cinematic view (beta) | Modes | open | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | open | Opus 5.5 · high · no |
-| 30 | Tutorial as the first mission | Modes | open | Opus 5.5 · high · no |
+| 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
 | 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.5 · xhigh (scout sweep first, max design) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32 | Fable or Opus 5.5 · max, feasibility study only · no |
@@ -98,12 +98,12 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 57 | How much to voice: a proposal | Audio / design | merged into 55 | - |
 | 58 | Voiced units, two or three voices each | Units / audio | merged into 55 | - |
 | 59 | Campaign voices and narration | Campaign / audio | open (waits for campaign text) | Opus 5.5 · high · no |
-| 60 | Audio code fixes from audit 1 | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
-| 61 | UI sounds levelled, HUD clicks heard | Audio / UI | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
-| 62 | Music loop seams, levels and the calm pool | Audio | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · medium · no |
-| 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
-| 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Opus 5.5 · high · no |
-| 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), unverified: check each finding first) | Sonnet 5.5 · high · no |
+| 60 | Audio code fixes from audit 1 | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.5 · high · no |
+| 61 | UI sounds levelled, HUD clicks heard | Audio / UI | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.5 · high · no |
+| 62 | Music loop seams, levels and the calm pool | Audio | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.5 · medium · no |
+| 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.5 · high · no |
+| 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.5 · high · no |
+| 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.5 · high · no |
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
 | 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | done (a82df9b, 2026-12-16): the `sound-judge` skill; blind top-1: which sound 17/21 (5/21 by numbers), voice line 12/12 (whisper.cpp), loop seam 16/17 and 13/16 held out, calm 11/13 (no gain); Gemini untested | Opus 5.5 · high · no |
 | 68 | Faster evaluations, same results | Process / Tools / Game | done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16): player Quicks the default, the pre-flight (a locked screen warns: the author's card), the player lane's real holder in `status`; parity Fulls run, rule failed on five games' spread, Fulls stay in the Editor (the author's card) | Opus 5.5 · high · no |
@@ -181,7 +181,7 @@ Today it needs an Armory (and the programme researched there). The author's call
 it needs **both** the side's own Mech Bay and an Armory (the order licenses the hunters). Decide
 what happens to the programme when the bay falls (the bay is never rebuilt): the safe default is
 that research already done stays. Update the field manual, the AI's tech wants,
-the unit asset and the README.
+the unit asset and the README. **Includes 13** (merged 2026-12-19): the AI's answer to enemy Mech-Hunters, after the gate.
 Model: Sonnet 5.5 high (audit 2026-12-09: a fallen bay changes the AI's answer to Ironclads: one evaluation).
 
 ## Mech
@@ -199,6 +199,7 @@ men crew it" is a lore change (needs the author's OK). Still to design: what the
 (who you play against, whether you command the Mech in it, how a match is won).
 Model: Fable max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
 with the Mech duels).
+**10 comes after 9's fitting screen** (new parts are picked there).
 
 **The author's word (2026-12-08): built before the campaign (31); the player controls the Mech and
 picks the order and the parts.** The campaign also needs the Mech steered by the player inside an
@@ -209,12 +210,14 @@ ordinary field with a staff beside him, and nothing in the saddle that makes the
 From notes: "much more Mech parts".
 More weapons, utilities, locomotion and frames for the draw (and for 9). Each part needs its
 model or mount, its rules, the order weights and a duel check.
+**Needs 9's fitting screen first** (the author's order of work: 9 before 10; one roster session, never beside another roster item).
 Model: Opus 5.5 high.
 
 ### 11. Matches without Mechs
 From notes: "Mech switch-off".
 A setting on Operation setup (and for Observe) that plays a match with no Mech Bay and no Mech.
 The AI's bay, upgrade and "their Mech" logic must stand down cleanly.
+**Built in 31's phase 1** as a `MatchRules` switch (31 comes first or with it); what counters Ironclads without a bay waits for 8.
 Model: Opus 5.5 xhigh, built as a MatchRules switch (audit 2026-12-09: no switch exists, 14 files reference MechBay; fold into campaign phase 1 (MatchRules)).
 
 ### 12. Deserters answer the Mech
@@ -224,10 +227,12 @@ some fight back, some break and run again (a new spot, out of its reach).
 Model: Opus 5.5 high, reviewer xhigh (audit 2026-12-09: touches GameWorld.Morale.cs and MechBrain.Night).
 
 ### 13. Mech and opponent weigh enemy Mech-Hunters
+**Merged into 8 (the author's card, 2026-12-19):** built in 8's session, after 8's gate; the text below stays as 8's second part.
 From notes: "Mech-Hunter: AI take account".
 **Check first** whether this is done: the Commander trains Mech-Hunters, but whether the
 Mech's AI keeps away from enemy hunters and the Commander answers them (screens its Mech,
 targets the hunters) was not found. Close the gap if there is one.
+Read first (2026-12-19): `MechBrain.Escort.cs:129` already counts Mech-Hunters, Rocketeers and Lancers as what kills knights, so part of the Mech's side may exist; whether the Commander screens its Mech is still unchecked.
 Model: Opus 5.5 xhigh (AI invariants, MechBrain).
 
 ### 52. The opposing staff petitions its own knight
@@ -334,6 +339,7 @@ Vorbis mono 22 kHz ~48 kbps is ~6 KB a second.
 the rest); all Mech lines later if the key set plays well; narration once the campaign has text;
 unit acknowledgements only with a design for them (the knight is the only speaking person on
 the field by the lore's rules?). Regenerating is cheap, so wording changes cost nothing but a run.
+**Order:** 67 (done) judges the clips; **63's mixer comes before the voices reach the game**; the campaign narrator is 59's, after the campaign's text.
 
 **The units (was 58)**
 
@@ -358,7 +364,7 @@ Model `stabilityai/stable-audio-open-small` (1.68 GB, gated: the author accepts 
 a Hugging Face read token himself). Runs with `stable-audio-tools` in a Python 3.11 venv (`uv`),
 PyTorch MPS. Trial plan: impacts, a walker's step, forge, moor wind, distant battle at seed 1000;
 judge by the audio notes' centroid and under-120 Hz share (`Tools/CLAUDE.md`), register each kept
-sound. Model: Opus 5.5 medium.
+sound. **Overlaps 64 and 65** (impacts, steps, wind and fire beds): take those two first or settle in the item who makes which sound. Model: Opus 5.5 medium.
 
 ### 57. How much to voice: a proposal
 
@@ -502,12 +508,13 @@ the RTS view at any time and when the unit dies. Note: an empty, stale worktree
 `.claude/worktrees/player-unit-switching-tps-fps-322d51` (at 855e7c2, no changes, no session found)
 was made for the older control idea; the project's rule is no worktrees, so start in the main tree.
 See also [third-person-from-study-game.md](third-person-from-study-game.md) (backlog 79).
+**Comes before 29** (29 runs on this camera); never beside 38.
 Model: Opus 5.5 high (camera, fog and input; no AI change).
 
 ### 29. Cutscene: walk a Trooper, drive a Mauler
 From notes: "one cutscene where you can walk with a Trooper and drive a Mauler (TPS), or a cutscene type".
 A short playable (or scripted) scene in third person. 28 is a camera only, so walking and driving
-here need their own controls (or a scripted scene on 28's camera): settle which when it starts.
+here need their own controls (or a scripted scene on 28's camera): settle which when it starts. **Needs 28 first** (and 79's step 1 for the walking and camera parts).
 See also [third-person-from-study-game.md](third-person-from-study-game.md) (backlog 79).
 Model: Opus 5.5 high (audit 2026-12-09: folded into campaign phase 2 (puppet walk): no own session).
 
@@ -533,10 +540,11 @@ Check: per pick, a named trial or AgentPlay look, the fog and AI invariants unto
 Model: Opus 5.5 high.
 
 ### 30. Tutorial as the first mission
+**Merged into 31 (the author's card, 2026-12-19):** it is campaign mission T, built in phase 2; the text below stays as its brief.
 From notes: "tutorial is the first mission, and the game should tell you it would be good to do it".
 A guided first mission teaching the controls and the world, with a prompt on first start
 (dismissable). Hints stay brief tooltips at the control (the author's rule); the tutorial
-teaches by doing. Also the campaign's first level (31).
+teaches by doing. Also the campaign's first level (31). The hint system is 48.
 Model: Opus 5.5 high (audit 2026-12-09: = campaign mission T, built in campaign phase 2: no own session).
 
 ### 31. Campaign (27 levels)
@@ -545,7 +553,7 @@ exclusive), so 26 levels total". **The author's call (2026-12-08): at least 27**
 twenty main levels, two bonus levels and four that exclude each other (four finales: the player
 plays one). Story from the lore (canon; section 11's questions stay unanswered). Needs saves of
 campaign progress and a cheat gate (no cheat in it). Uses Mech mode (9) and 2 v 2 (32), which
-are built first, and the walks of 28 and 29; the tutorial is 30.
+are built first, and the walks of 28 and 29; the tutorial (30, merged in 2026-12-19) is mission T of phase 2, after phase 1.
 **79 (the third-person view and the walking cutscene, 28 and 29) comes before it** (the author, 2026-12-18).
 **Design (proposal, 2026-12-08): [campaign/campaign-design.md](campaign/campaign-design.md)**
 (structure, rules, technology, production, the author's decisions), with the story bible, the 27
@@ -596,6 +604,7 @@ Model: Fable/Opus max for a design card, then Opus 5.5 xhigh (audit 2026-12-09: 
 From notes: "the books should be readable in the game".
 The Three Books of the Readings (`docs/lore/the-three-books.md`) and other canon texts readable
 in the Field manual next to the Chronicle, Old Language with its Vulgar reading.
+Shares UI files with 48 and 45 (never at once); 48's hints may point to it.
 Model: Sonnet 5.5 high (UI page, text from canon).
 
 ### 36. More music (third-party)
@@ -728,7 +737,7 @@ in the settings; pan the single hover, flamer, hum, water and fire loops toward 
 way `TankVoice` pans the Maulers; let camera height (`rig.distance`) soften far views. Read the
 `unity:audio-setup-mixers` and `unity:optimize-audio` skills as reference. Check: peak at the
 listener in a large Mech fight (burst capture) under the limit, pan of a loop with its source left
-and right, the audio CPU cost in the profiler. Model: Opus 5.5 high.
+and right, the audio CPU cost in the profiler. **Comes before 55's voices reach the game.** Model: Opus 5.5 high.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): code facts hold (no mixer; hover/flamer/hum single unpanned sources; `waterSrc` zoom-attenuated, others not); peak, CPU and ducking need an Editor/player run: **not re-checked**.
 For the far-view softening: [gun-sound-from-study-game.md](gun-sound-from-study-game.md) keeps the study game's layered gunshot with distance low-pass, delay and echo (2026-12-18; unheard in StarForge; its sub breaks our 45 Hz rule).
 
@@ -1108,6 +1117,7 @@ linked to Unity Cloud: this one is, `cloudProjectId` in `ProjectSettings.asset`,
 `UnityConnectSettings` has it on) moved to each build profile in 6.7; decide with the author whether a
 release player sends it, and check what `BuildMac` (plain `BuildPipeline.BuildPlayer`, no profile)
 actually ships. 6.7 also adds a Steam build profile, if a Steam release is ever wanted.
+**46 comes after this item.**
 Model: Opus 5.5 high.
 
 ### 46. Guerrilla marketing plan
