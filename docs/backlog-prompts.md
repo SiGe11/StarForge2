@@ -9,7 +9,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 - **Cut per session, not per number** (the author's card, 2026-12-09): items the audit merges
   share one prompt (8+13, 19+20+16, 7+12+22, 9+10, 31 phase 1 + 11, 31 phase 2 + 29 + 30, 45+46);
   a merged item's entry points to its host. Staged items have one prompt per stage (a, b, c).
-  Parked items (34, 37) have a prompt marked parked. A done item keeps its heading over `Done (<sha>): no prompt.` (the index decides).
+  Parked items (33, 34, 37) have a prompt marked parked. A done item keeps its heading over `Done (<sha>): no prompt.` (the index decides).
 - **Every prompt uses the project skills** (the author's word, 2026-12-10): `blender-scripting` for any bpy
   code (Blender runs take `--python-exit-code 1` before `--python`), `measure-performance` for fps,
   bursts, evaluations and GC allocation (a "no new allocation" claim is measured), `verify-change`,
@@ -47,7 +47,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 28 | Third-person cinematic camera | Opus 5.5 · high | yes | none |
 | 31a / 31b / 31c | Campaign: foundations + 11 / slice + 29 + 30 / levels | Opus 5.5 · xhigh / high / high | yes | 31a: Full eval |
 | 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.5 · max / Opus 5.5 · xhigh | no / yes | 32b: Full eval, baselines after |
-| 33 | Multiplayer second audit (after 32) | Opus 5.5 · max | no | none |
+| 33 | Multiplayer feasibility note (parked) | Opus 5.5 · max | no | none |
 | 34 | Research design card (parked) | Opus 5.5 · max | no | none |
 | 35 | Books readable in the game | Sonnet 5.5 · high | yes | none |
 | 36 | More music | Sonnet 5.5 · medium | short | none |
