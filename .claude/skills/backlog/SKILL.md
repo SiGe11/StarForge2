@@ -12,7 +12,7 @@ description: Read, add to and maintain Quenchstone's feature backlog (docs/backl
 | `show N [--no-prompt]` | index row, item text, its clauses in "Priorities, dependencies and merges", relations, blockers, session-map row, prompt(s) |
 | `find WORDS...` | items, and "Not listed: already in the game" rows, holding every word |
 | `next` | the next free number |
-| `deps [-v]` | in progress (finish first), ready in the order of work, blocked and by what |
+| `deps [-v] [--idle-days N]` | in progress (finish first), ready in the order of work, blocked and by what, long idle (open, outside the order of work, unedited for 30 days by git blame) |
 | `parallel N M ...` | per pair: CONFLICT / CAUTION / ok, with the reason, and shared runs |
 | `lint [-q]` | drift a garden pass fixes (ERROR, WARN, INFO); exit 1 on errors only |
 
@@ -90,7 +90,7 @@ Run `lint`, fix what is mechanical, and put every decision on **one** card (the 
 - Finished numbers come out of "Order of work" and the "Never in parallel" lists. Session-map rows go in numeric order and match the index. Resolved dependencies are marked `(done)`.
 - The four model places agree with the index (the index wins unless it is the stale one: then card).
 
-**The author's card, never defaulted** (he decides even while away; it waits): dropping an item (`dropped (<reason>)`, its text kept), merging or splitting, re-scoping, re-ordering priorities, parking or unparking, changing a model row, deleting any block outright or moving done items to an archive file. An `in progress` row with no recent activity: ask its session (through the PM) or him. Long-idle open items: offer keep, park or drop for a few at a time. They are his ideas: never drop one unasked.
+**The author's card, never defaulted** (he decides even while away; it waits): dropping an item (`dropped (<reason>)`, its text kept), merging or splitting, re-scoping, re-ordering priorities, parking or unparking, changing a model row, deleting any block outright or moving done items to an archive file. An `in progress` row with no recent activity: ask its session (through the PM) or him. Long-idle open items (`deps` lists them): offer keep, park or drop for a few at a time. They are his ideas: never drop one unasked.
 
 ## 8. Committing
 `python3 Tools/session_commit.py status`, then `commit` (the `checkpoint` skill); or `git commit --only docs/backlog.md docs/backlog-prompts.md` after `git diff` shows only your hunks. Messages: `Backlog N: ...` for one item, `Backlog garden: ...` for a maintenance pass. Pushes are batched and on the author's word.
