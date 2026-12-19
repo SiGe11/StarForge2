@@ -699,9 +699,11 @@ def build_frame(kind):
     All three share a plan -- a keeled chest whose beak juts over the waist with the cockpit's panes set
     into its top, lamed pauldrons over the shoulders, arms hanging from drums to the gun mounts, a louvred
     reactor on the back -- and differ in bulk and in what they wear: the light frame a ribbed bubble and
-    swept fins, the heavy deeper chest plates, a sensor dome, a raised spine for a crown mount and tall
-    shrouded stacks. No head on any of them: the beak is a prow, never a face. The groups at the end are
-    the upgrades and utility modules, hidden until the Mech has them.
+    swept fins, the heavy deeper chest plates, a flat sensor hatch, an open braced truss for a crown mount and tall
+    shrouded stacks. No head on any of them: the beak is a prow, never a face, nothing lit looks forward from the
+    centreline above the shoulders, and the crown mount stands on an open truss, not a solid neck (backlog 78:
+    the heavy frame's dome with its forward slit, on a spine under the mount, read as a head). The groups at the
+    end are the upgrades and utility modules, hidden until the Mech has them.
 
     Built at scale 1 and scaled whole at the end (bevels with it); the mounts are FRAME_MOUNTS'."""
     s = FRAME_SCALE[kind]
@@ -782,16 +784,20 @@ def build_frame(kind):
 
     # ---- the deck behind it
     if heavy:
+        # No head: the sensor is a flat dark hatch in the deck, lit nowhere, and the crown mount stands on an open braced truss.
         m.add(cyl((0, 2.00, 0.30), 0.40, 0.36, 0.14, 16, 'armor_dark', bevel_w=0.03))
-        dome = S.sphere((0, 2.12, 0.30), 0.31, 16, 10, 'armor')
-        m.add(dome)
-        m.add(box((0, 2.24, 0.57), (0.17, 0.045, 0.06), 'glow_cyan', bevel_w=0.0))
-        m.add(box((0, 2.305, 0.54), (0.20, 0.02, 0.10), 'armor_dark', bevel_w=0.0))
-        S_ = [hull_half(*v) for v in ((1.96, 0.16, 0.20, 0.10, 0.36, -0.06, -0.40, 0.26, -0.52), (2.50, 0.14, 0.18, 0.08, 0.32, -0.06, -0.38, 0.22, -0.49), (2.92, 0.10, 0.18, 0.06, 0.28, -0.02, -0.36, 0.20, -0.46))]
-        m.add(loft([whole_ring(r) for r in S_], 'armor_dark', 0.02))
-        for i in (0, 1):
-            both(m, skin(facet(S_, i, 2), 0.035, 0.035, 'armor', (0, 2.4, -0.3)))
-            both(m, skin(facet(S_, i, 1), 0.03, 0.03, 'armor_lit', (0, 2.4, -0.3)))
+        m.add(cyl((0, 2.12, 0.30), 0.26, 0.24, 0.05, 16, 'dark', bevel_w=0.0))
+        for k in range(6):
+            a = math.radians(60 * k)
+            stud(m, (math.cos(a) * 0.31, 2.14, 0.30 + math.sin(a) * 0.31), (0, 1, 0), 0.025, 'steel')
+        m.add(box((0, 2.85, -0.15), (0.30, 0.05, 0.27), 'armor_dark', bevel_w=0.015))     # the truss's cross-head under the drum
+        for side in (1, -1):                                                    # four legs, braced on the flanks only (a back gun's barrel runs between)
+            feet, tops = ((0.33, 0.12), (0.33, -0.42)), ((0.22, 0.04), (0.22, -0.34))
+            for (fx, fz), (tx, tz) in zip(feet, tops):
+                m.add(strut((fx * side, 1.98, fz), (tx * side, 2.84, tz), 0.055, 0.055, 'armor', bevel_w=0.015))
+                m.add(box((fx * side, 2.06, fz), (0.075, 0.04, 0.08), 'armor_dark', bevel_w=0.012))
+            m.add(rod((0.32 * side, 2.12, 0.11), (0.23 * side, 2.78, -0.33), 0.025, 0.025, 6, 'steel', bevel_w=0.0))
+            m.add(rod((0.32 * side, 2.12, -0.41), (0.23 * side, 2.78, 0.03), 0.025, 0.025, 6, 'steel', bevel_w=0.0))
         mount_plate(m, (0, 3.05, -0.15), 0.31, 0.17)
         for side in (1, -1):                                                    # intakes on the shoulders' inner deck
             m.add(frustum((0.66 * side * w, 2.12, -0.34), (0.17, 0.15, 0.26), top=(0.9, 0.8), shift=(0, -0.03), mat='armor_dark', bevel_w=0.025))

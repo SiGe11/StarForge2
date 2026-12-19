@@ -504,7 +504,7 @@
   "MECH_FRAME_HEAVY": {
     "radius": 2.546,
     "height": 4.138,
-    "triangles": 17712,
+    "triangles": 17820,
     "materials": [
       "palette"
     ],
