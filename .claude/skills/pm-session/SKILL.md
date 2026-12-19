@@ -14,7 +14,7 @@ One PM session coordinates backlog work (backlog item 47). While an orchestrator
 - Skip `parked`, `done` and `dropped`, and items marked "needs the author's card" until he has answered (ask him by `AskUserQuestion` card; he allows cards even while away).
 
 ## 2. Hand out
-- **Model and effort: the index's "Model · effort · ultracode" column**, unchanged (choosing or changing one: the `backlog` skill, section 4). A "design first" item gets its design session first (Opus 5.5 max), and that session ends in a card to the author, not code.
+- **Model and effort: the index's "Model · effort · ultracode" column**, unchanged (choosing or changing one: the `backlog` skill, section 4). A "design first" item gets its design session first (Opus 5.5 max, was Fable), and that session ends in a card to the author, not code.
 - **Never start the session yourself** (`start_session` or a subagent), not even when nothing else can run: a session the PM starts gets at most the PM's own effort (2026-12-19: every "high" item started from a medium orchestrator ran at medium). The author starts it with the model and effort from the row; at START, the PM checks them with `get_session` and says so if they differ from the row.
 - **The PM never starts work sessions or subagents for backlog work** (the author's rule, 2026-12-09: he starts them himself). No `start_session`, no session cards, no `Agent` calls for the item's work.
 - **It gives the author, per item, in its reply:** the title `Backlog N: <feature>`, model and effort from the column, and the section 4 prompt filled in, in a `text` code block ready to paste. He starts it (section 5).

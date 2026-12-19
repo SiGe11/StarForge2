@@ -97,6 +97,7 @@ def model_sets(text):
     any 'ultracode' column are not the session's."""
     t = re.sub(r'reviewer(?: at effort)?\s+\w+', ' ', text)
     t = re.sub(r'\bultracode\b', ' ', t)
+    t = re.sub(r'\bwas\s+(?:' + '|'.join(MODELS) + r')\b[\w.]*', ' ', t)  # "(was Fable)": history, not the row
     return ({m for m in MODELS if re.search(r'\b' + m + r'\b', t)}, set(EFFORT_RE.findall(t)))
 
 

@@ -26,7 +26,10 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   Opus 5.5 high for cross-file gameplay, xhigh for AI/Perception/NavMesh/balance, max only for
   novel design. **Ultracode** (`/effort ultracode`: xhigh plus automatic parallel subagents,
   very costly) only for read-only sweeps that split into independent parts, never for edits
-  (one Editor, one working tree). Choosing a row: the `backlog` skill, section 4.
+  (one Editor, one working tree). The column's last part marks it: **yes** = the whole session;
+  `yes (the sweep)` = only that read-only pass, then the stage's own effort (the session stops and
+  asks the author to switch `/effort`); `no` = never. `(was Fable)` marks a row that named Fable
+  before 2026-12-19: it goes back to Fable, by the author's card, once he has access. Choosing a row: the `backlog` skill, section 4.
 - **Reading, adding, prompts, dependencies, gardening:** the `backlog` skill
   (`.claude/skills/backlog/`). This file and backlog-prompts.md are past a plain Read:
   `python3 Tools/backlog.py show N | find WORDS | next | deps | parallel N M | lint` prints what a
@@ -48,11 +51,11 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 2 | Heavy bomber | Units | open | Opus 5.5 · xhigh · no |
 | 3 | Light tank | Units | open | Opus 5.5 · high · no |
 | 4 | Engineer: repairs vehicles and structures | Units | open | Opus 5.5 · xhigh · no |
-| 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.5 · xhigh (after an Opus 5.5 max design) · no |
+| 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.5 · xhigh (after an Opus 5.5 max design, was Fable) · no |
 | 6 | Hover units cross deep water | Units / World | open | Opus 5.5 · xhigh · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.5 · high · no |
 | 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | open | Opus 5.5 · xhigh (8 alone: Sonnet 5.5 · high) · no |
-| 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.5 max (design), Opus 5.5 xhigh (build) · no |
+| 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.5 max (design, was Fable), Opus 5.5 xhigh (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.5 · high · no |
 | 11 | Matches without Mechs | Mech | open | Opus 5.5 · xhigh · no |
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.5 · high · reviewer xhigh |
@@ -66,7 +69,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 20 | Explosion debris falls with weight | Look | done (258751c, 2026-12-09; fps pair not run) | Sonnet 5.5 · high · no |
 | 21 | Field hospital does not block paths | World | open | Opus 5.5 · high · no |
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.5 · high · no |
-| 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh (after an Opus 5.5 max layout design) · no |
+| 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh (after an Opus 5.5 max layout design, was Fable) · no |
 | 24 | More natural cover and ruins on the map | Map | open | Opus 5.5 · xhigh · no |
 | 25 | Better death animations | Look | open | Opus 5.5 · high · no |
 | 26 | Layered soldier animation (aim over legs) | Look | open | Opus 5.5 · high · no |
@@ -75,8 +78,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | open | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
 | 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.5 · xhigh (scout sweep first, max design) · no |
-| 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32 | Opus 5.5 · max, feasibility study only · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.5 · xhigh (scout sweep first, max design) · yes (the sweep) |
+| 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32 | Opus 5.5 · max (was Fable), feasibility study only · yes (the re-check) |
 | 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Sonnet 5.5 · high · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.5 · medium · no |
@@ -85,7 +88,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.5 · xhigh · no |
 | 40 | Windows build | Platform | open | Sonnet 5.5 · high (cross-build), Opus 5.5 · high (fixes) · no |
 | 41 | Engine and tool upgrades | Maintenance | done (1e1c012, 2026-12-15): on 6000.7.0f1; follow-ups 69-72 | Sonnet 5.5 · medium · no |
-| 42 | Full project audit | Audit | open | Opus 5.5 · high · no (delta only) |
+| 42 | Full project audit | Audit | open | Opus 5.5 · ultracode · **yes** (delta only) |
 | 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.5 · medium reads, Opus 5.5 · high synthesis · **yes** |
 | 44 | GDPR and EU cookie law check | Compliance | open | Sonnet 5.5 · high · no |
 | 45 | A normal game, not an experiment | Release | open | Opus 5.5 · high · no |
@@ -166,7 +169,7 @@ From notes: "Engineering team. Build bridges, ramps, covers etc. Dig trenches".
 The engineers of 4 change the ground: a bridge over deep water, a ramp up a terrace, sandbag
 cover, trenches soldiers fight from. Each changes the NavMesh, sight and the cover rules.
 Depends on 4. Area notes: World (navigation: never read "no path" as arrival), MapGen.
-Model: Opus 5.5 max for the design, then Opus 5.5 xhigh per work type (audit 2026-12-09: four features in one (bridge, ramp, sandbag, trench) over NavMesh, SightMap and cover; split after the design).
+Model: Opus 5.5 max (was Fable) for the design, then Opus 5.5 xhigh per work type (audit 2026-12-09: four features in one (bridge, ramp, sandbag, trench) over NavMesh, SightMap and cover; split after the design).
 
 ### 6. Hover units cross deep water
 From notes: "hover stuff can go over water".
@@ -203,7 +206,7 @@ utility within the 100-point budget, the battlefield hidden behind it.
 parts at the drop against what the enemy fields; the lore has one knight a Mech, so "how many
 men crew it" is a lore change (needs the author's OK). Still to design: what the Mech mode is
 (who you play against, whether you command the Mech in it, how a match is won).
-Model: Opus 5.5 max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
+Model: Opus 5.5 max (was Fable) for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
 **10 comes after 9's fitting screen** (new parts are picked there).
 
 **The author's word (2026-12-08): built before the campaign (31); the player controls the Mech and
@@ -519,7 +522,7 @@ From notes: "AI should build in good places, thought through, wall".
 A wall structure (player and AI), and an AI base layout that is planned: towers covering the
 approaches, production behind, walls across chokepoints. Note the open AI trace (Garrison and
 Workshop "no spot" at team 1's inner ring) in the AI area notes.
-Model: Opus 5.5 max for the layout design, then Opus 5.5 xhigh (audit 2026-12-09: walls carve the NavMesh; a planned base layout is new Commander design).
+Model: Opus 5.5 max (was Fable) for the layout design, then Opus 5.5 xhigh (audit 2026-12-09: walls carve the NavMesh; a planned base layout is new Commander design).
 
 ### 24. More natural cover and ruins on the map
 From notes: "natural cover, ruins, not random walls".
@@ -621,7 +624,7 @@ one notch weaker, so the player still matters"; "not only blue and red, because 
 Four sides on a bigger map, two allied pairs. Allied Mechs coordinate, may be mended at an
 ally's bay, and each is a little weaker so the player stays the deciding force. The four wing
 colours exist. Was set aside as "not to be started unasked": start only on the author's word.
-Model: Scout sweep first, Opus 5.5 max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
+Model: Scout sweep first (ultracode), Opus 5.5 max (was Fable) for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
 
 **The author's word (2026-12-08): built before the campaign (31), which uses it from its third
 act.** The campaign asks whether this delivers general alliances (three-sided and four-way fields)
@@ -641,7 +644,7 @@ Nothing in it is built or decided.
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
 Online play: 1 v 1, 2 v 2 (32), co-op against the AI, a Mech mode. Needs a deterministic or
 server-authoritative simulation, lobbies, and the cheat off.
-Model: Opus 5.5 max: a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
+Model: Opus 5.5 max (was Fable; the re-check of 13.1 and A1-A16 at ultracode): a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
 First audit: [docs/multiplayer-audit-1.md](multiplayer-audit-1.md) (2026-12-09, before 32); redo after 32.
 Since 2026-12-15 the project is on 6000.7 (6.7 LTS), so the audit's "Netcode for GameObjects 3.x needs
 6000.7" no longer rules NGO 3.x out (its dependency on Netcode for Entities still stands): recheck at the second audit.
@@ -652,7 +655,7 @@ From notes: "research house"; "researcher that makes research points, buy from t
 A research building where researchers produce research points; technology costs points plus
 ore. Settle how it sits with the Armory's upgrades (replace, extend, or a separate tree) and
 teach the AI to use it.
-Model: Opus 5.5 max for a design card, then Opus 5.5 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
+Model: Opus 5.5 max (was Fable) for a design card, then Opus 5.5 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
 
 ### 35. The books readable in the game
 From notes: "the books should be readable in the game".
@@ -1178,7 +1181,7 @@ From notes: "full audit 5.5".
 A full read-only audit with Opus 5.5: code, AI invariants, rules against the README, area
 notes against the code, licences, dead code. Findings become backlog items or fixes. (An
 audit ran 2026-12-08 in "Game audit and improvement proposals": start from its findings.)
-Model: Opus 5.5 high, only what changed since the 2026-12-08 audit (audit 2026-12-09: redo after 41).
+Model: Opus 5.5 ultracode (read-only, its parts in parallel), only what changed since the 2026-12-08 audit (audit 2026-12-09: redo after 41).
 Also read [project-audit-gemini-1.md](project-audit-gemini-1.md) (2026-12-15, checked): its verdict table lists what holds; the layer leaks it found (World using View and Game, `GameBootstrap` reading `UI.MenuController`) were left for this audit.
 
 ### 43. Study ~50 RTS reviews, audit the game against them
@@ -1226,7 +1229,7 @@ backlog (the note names Fable). This file is its first piece.
 Delivered 2026-12-09: the `pm-session` skill (pick, hand out, status, START/DONE reports, the
 prompt the author pastes). Work in progress is 3 sessions, not 2 (the author's prompt of
 2026-12-09); the orchestrator, while it runs, is the PM. The design backlog is the "design first"
-items in the Model column (an Opus 5.5 max session ending in a card), not a separate file.
+items in the Model column (an Opus 5.5 max session, was Fable, ending in a card), not a separate file.
 Model: Opus 5.5 high.
 
 ---

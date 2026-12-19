@@ -31,30 +31,30 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 2 | Heavy bomber | Opus 5.5 · xhigh | yes | Full eval |
 | 3 | Light tank | Opus 5.5 · high | yes | Full eval |
 | 4 | Engineer | Opus 5.5 · xhigh | yes | Full eval |
-| 5a / 5b | Field works: design / build | Opus 5.5 · max / Opus 5.5 · xhigh | no / yes | 5b: Full eval |
+| 5a / 5b | Field works: design / build | Opus 5.5 · max (was Fable) / Opus 5.5 · xhigh | no / yes | 5b: Full eval |
 | 6 | Hover units over deep water | Opus 5.5 · xhigh | yes | Full eval |
 | 7 | Morale round: 7 + 12 + 22 | Opus 5.5 · high, reviewer xhigh | yes | Full eval |
 | 8 | Mech-Hunters: 8 + 13 | Opus 5.5 · xhigh (8 alone: Sonnet 5.5 · high) | yes | Full eval |
-| 9a / 9b / 9c | Mech mode: design / build / parts (10) | Opus 5.5 · max / Opus 5.5 · xhigh / Opus 5.5 · high | no / yes / yes | 9b: Full eval |
+| 9a / 9b / 9c | Mech mode: design / build / parts (10) | Opus 5.5 · max (was Fable) / Opus 5.5 · xhigh / Opus 5.5 · high | no / yes / yes | 9b: Full eval |
 | 14 | Mech spots through smoke (part b) | Opus 5.5 · high | yes | Quick eval |
 | 15 | Visible damage | Opus 5.5 · high | yes | fps pair |
 | 17 | Air dogfights | Opus 5.5 · high, reviewer xhigh | yes | Full eval |
 | 21 | Field hospital off the paths | Opus 5.5 · high | yes | Quick eval |
-| 23a / 23b | Walls and AI base layout: design / build | Opus 5.5 · max / Opus 5.5 · xhigh | no / yes | 23b: Full eval |
+| 23a / 23b | Walls and AI base layout: design / build | Opus 5.5 · max (was Fable) / Opus 5.5 · xhigh | no / yes | 23b: Full eval |
 | 24 | Natural cover and ruins | Opus 5.5 · xhigh | yes | baselines after |
 | 25 | Animation round: 25 + 26 | Opus 5.5 · high | yes | fps pair |
 | 27 | Trees | Opus 5.5 · high | yes | fps pair, baselines after |
 | 28 | Third-person cinematic camera | Opus 5.5 · high | yes | none |
 | 31a / 31b / 31c | Campaign: foundations + 11 / slice + 29 + 30 / levels | Opus 5.5 · xhigh / high / high | yes | 31a: Full eval |
-| 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.5 · max / Opus 5.5 · xhigh | no / yes | 32b: Full eval, baselines after |
-| 33 | Multiplayer feasibility note (parked) | Opus 5.5 · max | no | none |
-| 34 | Research design card (parked) | Opus 5.5 · max | no | none |
+| 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.5 · ultracode sweep, then max (was Fable) / Opus 5.5 · xhigh | no / yes | 32b: Full eval, baselines after |
+| 33 | Multiplayer feasibility note (parked) | Opus 5.5 · ultracode re-check, then max (was Fable) | no | none |
+| 34 | Research design card (parked) | Opus 5.5 · max (was Fable) | no | none |
 | 35 | Books readable in the game | Sonnet 5.5 · high | yes | none |
 | 36 | More music | Sonnet 5.5 · medium | short | none |
 | 37 | Own music experiment (parked) | Opus 5.5 · medium | no | none |
 | 39 | More fps | Opus 5.5 · xhigh | yes | benchmarks |
 | 40a / 40b | Windows: cross-build / fixes | Sonnet 5.5 · high / Opus 5.5 · high | yes | player build |
-| 42 | Delta audit | Opus 5.5 · high | no | none |
+| 42 | Delta audit | Opus 5.5 · ultracode | no | none |
 | 43a / 43b | RTS reviews: reads / synthesis | Sonnet 5.5 · medium, ultracode / Opus 5.5 · high | no | none |
 | 44 | GDPR and cookie law check | Sonnet 5.5 · high | no | none |
 | 45 | Product footing + marketing plan (46) | Opus 5.5 · high | yes | release build |
@@ -124,7 +124,7 @@ End by sending the orchestrator/PM "DONE 4: <shas>; check: <named check + number
 ```
 
 ### 5a. Field works: design
-Opus 5.5 · max. No Editor, no code. After 4.
+Opus 5.5 · max (was Fable). No Editor, no code. After 4.
 ```text
 Backlog item 5 in /Users/sige/starforge, design stage only: Field works (sandbag cover, trenches, bridges, ramps) built by the Engineer of item 4. Read CLAUDE.md, docs/backlog.md (item 5 whole, its index row, "How to use", 5's lines in "Priorities, dependencies and merges") and the area notes for World (navigation, sight, cover), World/MapGen and AI.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 5 Field works design: Opus max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
@@ -189,7 +189,7 @@ End by sending the orchestrator/PM "DONE 8+13: <shas>; check: <named check + num
 ## Mech
 
 ### 9a. Mech mode: design
-Opus 5.5 · max. No Editor, no code.
+Opus 5.5 · max (was Fable). No Editor, no code.
 ```text
 Backlog item 9 in /Users/sige/starforge, design stage only: Mech mode, the player fits and steers his own Mech. Read CLAUDE.md, docs/backlog.md (items 9 and 10 whole, 9's index row, "How to use", 9's lines in "Priorities, dependencies and merges"), docs/mechs.md, docs/campaign/campaign-design.md (R5, R25) and the area notes for AI (MechBrain), World/Mech and View.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 9 Mech mode design: Opus max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
@@ -346,7 +346,7 @@ End by sending the orchestrator/PM "DONE 21: <shas>; check: <named check + numbe
 No own session: in the [morale round (7)](#7-morale-round-scorcher-fuel-bursts-7-deserters-answer-the-mech-12-celebrants-and-wounded-scorchers-22).
 
 ### 23a. Walls and a planned AI base: layout design
-Opus 5.5 · max. No Editor, no code.
+Opus 5.5 · max (was Fable). No Editor, no code.
 ```text
 Backlog item 23 in /Users/sige/starforge, design stage only: walls, and an AI that builds its base in thought-through places. Read CLAUDE.md, docs/backlog.md (item 23 whole, its index row, "How to use", 23's lines in "Priorities, dependencies and merges" including the author's card answer), docs/ai.md and the area notes for AI (placement, the open "no spot" trace at team 1's inner ring), World (navigation) and World/MapGen.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 23 Walls and base layout design: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
@@ -474,12 +474,12 @@ End by sending the orchestrator/PM "DONE 31 missions <numbers>: <shas>; check: <
 ```
 
 ### 32a. General alliances and 2 v 2: scout sweep and design
-Opus 5.5 · max. No Editor, no code. The author's word to start was given 2026-12-08 (built before the campaign).
+Opus 5.5: the sweep at `/effort ultracode`, then the design at `/effort max` (was Fable). No Editor, no code. The author's word to start was given 2026-12-08 (built before the campaign).
 ```text
 Backlog item 32 in /Users/sige/starforge, sweep and design stage only: general alliances (2 v 2, three-sided and four-way fields), four-player maps, allied Mechs. Read CLAUDE.md, docs/backlog.md (item 32 whole, its index row, "How to use", 32's lines in "Priorities, dependencies and merges"), docs/campaign/campaign-design.md (R10, R17, decision 7), docs/ai.md, docs/mechs.md, docs/two-vs-two-ai.md (the AI concept and technical draft of 2026-12-15: check it against your sweep, and put its section 18 choices on your cards), the lore on the four wings, and the area notes for World, World/MapGen, AI, Game and View.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 32 Alliances sweep and design: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
 First step: set 32's index status to in progress (<this session's title>, <date>).
-Decided by the author: general alliances, teams as a per-side setting; allied Mechs coordinate, may be mended at an ally's bay, and each is a little weaker so the player stays the deciding force; base positions are a generator input. Write no code. First a scout sweep listing every two-team assumption (rules such as u.team < 2, sight and Sees per team, the mirrored map and ore twins, the evaluation and benchmark, the HUD, AI memory, Mech speech line variants, palettes). Then a short design under docs/ (teams and shared sight, the four-base map with the ore still mirrored through the centre, allied Mech rules and talk, what the Commander knows of an ally by the AI invariants, the evaluation for four sides, the checks, the split into build sessions) and the open choices to the author on AskUserQuestion cards. Write his answers into item 32's text.
+Decided by the author: general alliances, teams as a per-side setting; allied Mechs coordinate, may be mended at an ally's bay, and each is a little weaker so the player stays the deciding force; base positions are a generator input. Write no code. First a sweep (the author starts this session at `/effort ultracode`: fan its parts out to parallel read-only subagents) listing every two-team assumption (rules such as u.team < 2, sight and Sees per team, the mirrored map and ore twins, the evaluation and benchmark, the HUD, AI memory, Mech speech line variants, palettes); write it under docs/, then stop and ask the author to switch to `/effort max`. Then a short design under docs/ (teams and shared sight, the four-base map with the ore still mirrored through the centre, allied Mech rules and talk, what the Commander knows of an ally by the AI invariants, the evaluation for four sides, the checks, the split into build sessions) and the open choices to the author on AskUserQuestion cards. Write his answers into item 32's text.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
 End by sending the orchestrator/PM "DONE 32 design: <shas>; check: sweep covers <n> touch points; open: <cards unanswered or none>" (or "BLOCKED 32: <why>"); if none is running, give the author that line in your closing message.
 ```
@@ -498,12 +498,12 @@ End by sending the orchestrator/PM "DONE 32: <shas>; check: <named check + numbe
 ```
 
 ### 33. Multiplayer: second audit (after 32)
-Opus 5.5 · max. **Waits until 32 is built.** The first audit is done: `docs/multiplayer-audit-1.md` (2026-12-09, before 32). This session redoes it against the built 32; a note only, no build.
+Opus 5.5: the re-check at `/effort ultracode`, the verdict at `/effort max` (was Fable). **Waits until 32 is built.** The first audit is done: `docs/multiplayer-audit-1.md` (2026-12-09, before 32). This session redoes it against the built 32; a note only, no build.
 ```text
 Backlog item 33 in /Users/sige/starforge, SECOND AUDIT (after 32 is built): Multiplayer. Read CLAUDE.md, docs/backlog.md (items 33 and 32 whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges"), docs/multiplayer-audit-1.md whole (the first audit: this session starts from it), the design note the 32a session wrote, and the area notes for World, AI and Game.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 33 Multiplayer second audit: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
 First step: confirm 32's index status reads done (if it does not, stop and report BLOCKED 33); set 33's index status to in progress (second audit, <this session's title>, <date>).
-Write no code. Work through the first audit's section 13. Re-check every file:line and count (13.1). Mark each assumption A1 to A16 held or not against the built 32 and say what that changes in the verdict and in the cost table. Answer what only a built 32 can answer (13.2): use the scout agent, a four-side benchmark report and the headless evaluation's trace; a run that needs the Editor or a player goes through queue.py, a heavy one waits for the orchestrator's GO. Read the package versions, the prices, the relay's free-traffic rule and the licences left unverified again.
+Write no code. Work through the first audit's section 13. Re-check every file:line and count (13.1) and mark each assumption A1 to A16 held or not against the built 32 (the author starts this session at `/effort ultracode`: fan these out to parallel read-only subagents), then stop and ask the author to switch to `/effort max`, and say what the re-check changes in the verdict and in the cost table. Answer what only a built 32 can answer (13.2): use the scout agent, a four-side benchmark report and the headless evaluation's trace; a run that needs the Editor or a player goes through queue.py, a heavy one waits for the orchestrator's GO. Read the package versions, the prices, the relay's free-traffic rule and the licences left unverified again.
 Write docs/multiplayer-audit-2.md: what changed since the first audit, the verdict, the cost in sessions redone, the recommendation, what is still unmeasured. Link it from item 33.
 Then ask the author on a card: plan it now (a design session and the spike next), keep it parked, or drop it.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); set the status to what his card says; no push.
@@ -511,7 +511,7 @@ End by sending the orchestrator/PM "DONE 33 second audit: <shas>; check: A1 to A
 ```
 
 ### 34. Research: design card (parked)
-Opus 5.5 · max. **Parked** by the author; hand out only on his word. The build prompt is written after the design.
+Opus 5.5 · max (was Fable). **Parked** by the author; hand out only on his word. The build prompt is written after the design.
 ```text
 Backlog item 34 in /Users/sige/starforge, design stage only: Research, a research house and research points. Read CLAUDE.md, docs/backlog.md (item 34 whole, its index row, "How to use", 34's lines in "Priorities, dependencies and merges"), docs/gameplay.md (the Armory's upgrades), docs/campaign/campaign-design.md (the tech gate, R6), docs/ai.md and the area notes for World and AI.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 34 Research design: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
@@ -799,12 +799,12 @@ End by sending the orchestrator/PM "DONE 77: <shas>; check: <named check + numbe
 ## Audits and research
 
 ### 42. Full project audit (delta)
-Opus 5.5 · high. Read-only; no Editor.
+Opus 5.5 · ultracode (`/effort ultracode`: its parts in parallel read-only subagents). Read-only; no Editor.
 ```text
 Backlog item 42 in /Users/sige/starforge: a read-only audit of what changed since the 2026-12-08 audit. Read CLAUDE.md, docs/backlog.md (item 42 whole, its index row, "How to use", 42's lines in "Priorities, dependencies and merges") and the findings of the 2026-12-08 audit (session "Game audit and improvement proposals": ask the PM or the author where its report is).
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 42 Delta audit: Opus high, read-only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 42 Delta audit: Opus ultracode, read-only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
 First step: set 42's index status to in progress (<this session's title>, <date>).
-Edit no code. Take the commits since 2026-12-08 (git log) and audit that delta: the AI invariants, UnitView never writing to the Unit, rules against docs/gameplay.md and the README, area notes against the code they describe, licences (python3 Tools/check_licences.py --offline, then the full run), dead code, statics a trial could leave, platform-neutral runtime code. Use the scout agent for areas with 1k+ line files. Each finding gets file:line, a severity and a proposed owner; say which earlier findings are still open.
+Edit no code. Take the commits since 2026-12-08 (git log) and audit that delta: the AI invariants, UnitView never writing to the Unit, rules against docs/gameplay.md and the README, area notes against the code they describe, licences (python3 Tools/check_licences.py --offline, then the full run), dead code, statics a trial could leave, platform-neutral runtime code. Fan the parts out to parallel read-only subagents (ultracode); the scout agent for areas with 1k+ line files. Each finding gets file:line, a severity and a proposed owner; say which earlier findings are still open.
 Output: a short report under docs/ or as the closing message (ask the author by card which), and each finding that is real work added at the end of docs/backlog.md with the next free number, an index row, a model column and a prompt in docs/backlog-prompts.md.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 42 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 42: <shas>; check: <n> commits audited, <n> findings, check_licences <result>; open: <new item numbers>" (or "BLOCKED 42: <why>"); if none is running, give the author that line in your closing message.

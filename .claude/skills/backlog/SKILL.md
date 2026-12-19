@@ -58,13 +58,14 @@ First question when a session did badly: did it not know enough (a stronger mode
 | Scoped single-area work with a named check | Sonnet 5.5 · high |
 | Cross-file gameplay, View, tools, docs needing judgement | Opus 5.5 · high |
 | AI, Perception, NavMesh, balance, World rules; Full-eval gates | Opus 5.5 · xhigh, reviewer xhigh |
-| Novel design that ends in a card, not code | Opus 5.5 · max |
+| Novel design that ends in a card, not code | Opus 5.5 · max (was Fable 5.2) |
+| A read-only sweep that splits into independent parts (audit, re-check, reviews) | ultracode (see below) |
 
-- **No Fable** (2026-12-19: the author has no Fable access yet): never put Fable 5.2 in a row or prompt. If he says he has it, ask by card whether design stages move to it.
+- **No Fable** (2026-12-19: the author has no Fable access yet): never put Fable 5.2 in a row or prompt. Every place that named it says `(was Fable)` (`grep -n "was Fable" docs/backlog*.md .claude/skills/pm-session/SKILL.md`): when he says he has access, put those to him on one card (back to Fable, or stay).
 - Split an item with open design questions into a design stage (ends in cards) and a build stage, each with its own row: the design gets the most effort, the build steady effort with a reviewer.
 - What the docs say (Anthropic, Dec 2026): Opus 5.5 defaults to medium, and its medium about equals Opus 5's high, so "Opus 5.5 · high" is already a step up. max is slower and dearer than xhigh, often for only a small gain; xhigh is for long unattended runs (Fable 5.2 gets most of its gain at high). The author keeps max for novel design: keep it unless he changes it.
 - Haiku 5.5: not for backlog sessions (in long agent prompts at low effort it skips checks).
-- **Ultracode** is a session setting, not a level: it starts at xhigh and fans work out to parallel subagents. Only for read-only sweeps that split into independent parts (item 43's reads), never for edits (one Editor, one tree).
+- **Ultracode** (`/effort ultracode`) is a session setting, not a level: xhigh plus automatic parallel subagents, very costly. Only for read-only sweeps that split into independent parts, never for edits (one Editor, one tree). Mark it in the column's last part: `**yes**` for the whole session (an audit, review reads); `yes (the sweep)` when only a read-only pass of a stage gets it, then the prompt says to stop after that pass and ask the author to switch `/effort`; `no` otherwise. A design or build session that only needs some reading uses `scout` subagents at its own effort instead.
 - A session started by another session runs at most at its starter's effort (2026-12-19: every "high" item an orchestrator started ran at medium), so the author starts them himself (pm-session).
 - Cell format: `Opus 5.5 · high · no`, `Opus 5.5 max (design), Opus 5.5 xhigh (build) · no`, `Opus 5.5 · high · reviewer xhigh`. Changing an existing row is the author's card.
 
