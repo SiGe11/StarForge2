@@ -237,7 +237,7 @@ class Backlog:
             end = next((h for h in heads if h > i), len(self.plines))
             body = self.plines[i + 1:end]
             header = next((b.strip() for b in body if b.strip()), '')
-            has_text = any(b.startswith('```text') for b in body)
+            has_text = any(b.startswith('```') for b in body)  # older prompts use a bare fence
             rec = (i, l[4:].strip(), header, has_text, i, end)
             self.pheads.append((nums, rec))
             for n in dict.fromkeys(nums):

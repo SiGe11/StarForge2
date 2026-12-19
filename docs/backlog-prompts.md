@@ -9,7 +9,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 - **Cut per session, not per number** (the author's card, 2026-12-09): items the audit merges
   share one prompt (8+13, 19+20+16, 7+12+22, 9+10, 31 phase 1 + 11, 31 phase 2 + 29 + 30, 45+46);
   a merged item's entry points to its host. Staged items have one prompt per stage (a, b, c).
-  Parked items (33, 34, 37) have a prompt marked parked. Done items have no prompt, or an old one left in place (the index decides).
+  Parked items (34, 37) have a prompt marked parked. A done item keeps its heading over `Done (<sha>): no prompt.` (the index decides).
 - **Every prompt uses the project skills** (the author's word, 2026-12-10): `blender-scripting` for any bpy
   code (Blender runs take `--python-exit-code 1` before `--python`), `measure-performance` for fps,
   bursts, evaluations and GC allocation (a "no new allocation" claim is measured), `verify-change`,
@@ -31,29 +31,27 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 2 | Heavy bomber | Opus 5.5 · xhigh | yes | Full eval |
 | 3 | Light tank | Opus 5.5 · high | yes | Full eval |
 | 4 | Engineer | Opus 5.5 · xhigh | yes | Full eval |
-| 5a / 5b | Field works: design / build | Fable max / Opus 5.5 · xhigh | no / yes | 5b: Full eval |
+| 5a / 5b | Field works: design / build | Opus 5.5 · max / Opus 5.5 · xhigh | no / yes | 5b: Full eval |
 | 6 | Hover units over deep water | Opus 5.5 · xhigh | yes | Full eval |
 | 7 | Morale round: 7 + 12 + 22 | Opus 5.5 · high, reviewer xhigh | yes | Full eval |
 | 8 | Mech-Hunters: 8 + 13 | Opus 5.5 · xhigh (8 alone: Sonnet 5.5 · high) | yes | Full eval |
-| 9a / 9b / 9c | Mech mode: design / build / parts (10) | Fable max / Opus 5.5 · xhigh / Opus 5.5 · high | no / yes / yes | 9b: Full eval |
+| 9a / 9b / 9c | Mech mode: design / build / parts (10) | Opus 5.5 · max / Opus 5.5 · xhigh / Opus 5.5 · high | no / yes / yes | 9b: Full eval |
 | 14 | Mech spots through smoke (part b) | Opus 5.5 · high | yes | Quick eval |
 | 15 | Visible damage | Opus 5.5 · high | yes | fps pair |
 | 17 | Air dogfights | Opus 5.5 · high, reviewer xhigh | yes | Full eval |
-| 19 | Fire and debris round: 19 + 20 + 16 | Opus 5.5 · high | yes | fps pair |
 | 21 | Field hospital off the paths | Opus 5.5 · high | yes | Quick eval |
-| 23a / 23b | Walls and AI base layout: design / build | Fable or Opus max / Opus 5.5 · xhigh | no / yes | 23b: Full eval |
+| 23a / 23b | Walls and AI base layout: design / build | Opus 5.5 · max / Opus 5.5 · xhigh | no / yes | 23b: Full eval |
 | 24 | Natural cover and ruins | Opus 5.5 · xhigh | yes | baselines after |
 | 25 | Animation round: 25 + 26 | Opus 5.5 · high | yes | fps pair |
 | 27 | Trees | Opus 5.5 · high | yes | fps pair, baselines after |
 | 28 | Third-person cinematic camera | Opus 5.5 · high | yes | none |
 | 31a / 31b / 31c | Campaign: foundations + 11 / slice + 29 + 30 / levels | Opus 5.5 · xhigh / high / high | yes | 31a: Full eval |
-| 32a / 32b | General alliances, 2 v 2: sweep and design / build | Fable or Opus max / Opus 5.5 · xhigh | no / yes | 32b: Full eval, baselines after |
-| 33 | Multiplayer feasibility note (parked) | Fable max | no | none |
-| 34 | Research design card (parked) | Fable or Opus max | no | none |
+| 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.5 · max / Opus 5.5 · xhigh | no / yes | 32b: Full eval, baselines after |
+| 33 | Multiplayer second audit (after 32) | Opus 5.5 · max | no | none |
+| 34 | Research design card (parked) | Opus 5.5 · max | no | none |
 | 35 | Books readable in the game | Sonnet 5.5 · high | yes | none |
 | 36 | More music | Sonnet 5.5 · medium | short | none |
 | 37 | Own music experiment (parked) | Opus 5.5 · medium | no | none |
-| 38 | WASD panning stops | Opus 5.5 · medium | yes | one windowed player check |
 | 39 | More fps | Opus 5.5 · xhigh | yes | benchmarks |
 | 40a / 40b | Windows: cross-build / fixes | Sonnet 5.5 · high / Opus 5.5 · high | yes | player build |
 | 42 | Delta audit | Opus 5.5 · high | no | none |
@@ -62,8 +60,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 45 | Product footing + marketing plan (46) | Opus 5.5 · high | yes | release build |
 | 48 | Tooltips and learn-to-play hints | Opus 5.5 · high | yes | none |
 | 49 | Editor queue priority line | Opus 5.5 · high | no (selftest) | none |
-| 51a / 51b | Wing doctrines: design card / build | Fable or Opus max / Opus 5.5 · xhigh | no / yes | 51b: Full eval, league |
-| 52 | The opposing staff petitions its knight | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
 | 53 | AI building rings, home defence reach | Opus 5.5 · high, reviewer xhigh | yes | Macro x5, Quick |
 | 54 | Why one Mech configuration repeats | Opus 5.5 · high | yes | none |
 | 55 | Mech voices (units later) | Opus 5.5 · high | yes | none |
@@ -76,8 +72,10 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 64 | Missing cues and creature foley | Opus 5.5 · high | yes | none |
 | 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
 | 66 | CI compile check | Sonnet 5.5 · high | no | none |
-| 67 | A sound-judging skill | Opus 5.5 · high | no | none |
+| 71 | Real-time bounce light (Surface Cache GI) | Opus 5.5 · high | yes | player runs |
 | 77 | Statics marked for CoreCLR | Opus 5.5 · high | yes | player Quicks |
+| 79 | Defence study parts: step 1 read-only, build after a card | Opus 5.5 · high | no / yes | none |
+| 80 | AI invariants check | Opus 5.5 · high | no (offline compile) | none |
 
 ---
 
@@ -126,10 +124,10 @@ End by sending the orchestrator/PM "DONE 4: <shas>; check: <named check + number
 ```
 
 ### 5a. Field works: design
-Fable max. No Editor, no code. After 4.
+Opus 5.5 · max. No Editor, no code. After 4.
 ```text
 Backlog item 5 in /Users/sige/starforge, design stage only: Field works (sandbag cover, trenches, bridges, ramps) built by the Engineer of item 4. Read CLAUDE.md, docs/backlog.md (item 5 whole, its index row, "How to use", 5's lines in "Priorities, dependencies and merges") and the area notes for World (navigation, sight, cover), World/MapGen and AI.
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 5 Field works design: Fable max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 5 Field works design: Opus max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
 First step: set 5's index status to in progress (<this session's title>, <date>).
 Decided by the author (2026-12-09): cover first (sandbags, trenches), bridges and ramps after. Write no code. Use the scout agent to read how the NavMesh, the SightMap and the cover rules would take each work type, then write a short design under docs/ (rules, costs, build time, what the AI does with each, what each changes in navigation and sight, the checks each needs, the split into build sessions) and put the open choices to the author on AskUserQuestion cards. Write his answers into item 5's text.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
@@ -191,10 +189,10 @@ End by sending the orchestrator/PM "DONE 8+13: <shas>; check: <named check + num
 ## Mech
 
 ### 9a. Mech mode: design
-Fable max. No Editor, no code.
+Opus 5.5 · max. No Editor, no code.
 ```text
 Backlog item 9 in /Users/sige/starforge, design stage only: Mech mode, the player fits and steers his own Mech. Read CLAUDE.md, docs/backlog.md (items 9 and 10 whole, 9's index row, "How to use", 9's lines in "Priorities, dependencies and merges"), docs/mechs.md, docs/campaign/campaign-design.md (R5, R25) and the area notes for AI (MechBrain), World/Mech and View.
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 9 Mech mode design: Fable max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
+Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 9 Mech mode design: Opus max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
 First step: set 9's index status to in progress (<this session's title>, <date>).
 Already decided by the author: a separate Mech mode, skirmish unchanged; the player's Mech inside a full match won by the normal rule; the Mech can also be steered inside an ordinary field, entered and left mid-match with the staff commanding the rest; one knight to one Mech and core, as the lore has it; in the campaign the order is fixed (the Iron Lantern); nothing in the saddle may make the core's lines an "inner voice". Write no code. Use the scout agent for the hand-over from MechBrain to the player and back, then write a short design under docs/ (the fitting screen within the 100-point budget, controls with WASD kept for the camera rule, what MechBrain does while the player steers, what the AI memory learns or does not, the checks, the split into build sessions, which new parts of item 10 it needs) and put the open choices to the author on AskUserQuestion cards. Write his answers into item 9's text.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
@@ -237,17 +235,7 @@ No own session: in the [morale round (7)](#7-morale-round-scorcher-fuel-bursts-7
 No own session: with [8](#8-mech-hunters-programme-needs-a-mech-bay-and-an-armory-8-mech-and-opponent-weigh-enemy-hunters-13).
 
 ### 52. The opposing staff petitions its own knight
-Opus 5.5 · xhigh, reviewer xhigh. Never beside another `AI/Commander.cs` or `AI/MechBrain.cs` item (8, 9b, 7's round, 14, 31a, 32b, 51b).
-```text
-Backlog item 52 in /Users/sige/starforge: the opponent's Commander petitions its own knight (Hold, Strike, Home), as the player can. Read CLAUDE.md, docs/backlog.md (item 52 whole, its index row, "How to use", the "Added after the audit" lines), docs/mechs.md (the petition) and the area notes for AI (the petition and "say why" paragraphs, the Commander's invariants) and World/Mech.
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 52 Commander petitions: Opus xhigh, AI/Commander.cs + MechBrain.Petition.cs + PetitionTrials, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
-First step: put the item's open question to the author on an AskUserQuestion card (at which grades the opponent asks, and how often), write his answer into the item, then set 52's index status to in progress (<this session's title>, <date>).
-Build: the Commander asks through GameWorld.CmdMechPetition, the call the mouse uses, paid from ActionBudget and from what its side sees only; its knight judges the ask exactly as he judges the player's (a request, never an order). The Commander learns about the Mech only through its advice: no petition may read MechBrain's state. An A/B switch (cleared at play stop and per evaluation game); "say why" stays team 0's.
-Checks: PetitionTrials.Run/Report with the Commander's asks added (granted and refused by the player's numbers, 0 failed), BayEdgeCases.Run, two Quick evaluations per arm of the switch, then a Full as the gate (heavy run: on the orchestrator's GO, or while the author is away); reviewer at effort xhigh. Old evaluation records stop comparing once it asks: say so in docs/measurements.md.
-Work by the project's rules (lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 52 to done (<work sha>, <date>); no push.
-End by sending the orchestrator/PM "DONE 52: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 52: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (dd29211): no prompt.
 
 ### 53. The AI's other building rings and home defence's reach
 Opus 5.5 · high, reviewer xhigh. Never beside another `AI/Commander.cs` item (8, 7's round, 9b, 14, 23b, 31a, 32b); `Commander.Wounds.cs` too.
@@ -336,17 +324,7 @@ End by sending the orchestrator/PM "DONE 17: <shas>; check: <named check + numbe
 Done: no prompt.
 
 ### 19. Fire and debris round: burning buildings (19), debris with weight (20), missed rounds (16)
-Opus 5.5 · high (19's row). One `FXDirector` round against the 900 smoke budget: never beside 15, 17.
-```text
-Backlog items 19, 20 and 16 in /Users/sige/starforge, one View round: burning buildings look better (19), explosion debris falls with weight (20), missed rounds mark the ground (16). Read CLAUDE.md, docs/backlog.md (the three items whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges") and the area notes for View, Shaders and Tools.
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 19+20+16 Fire and debris round: Opus high, View/FXDirector + flipbooks, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
-First step: set the three index statuses to in progress (<this session's title>, <date>).
-19: better flames, smoke column and glow on a burning structure, within the shared smoke budget (900). 20: debris flies and lands as heavy pieces do (mass, less float, hard landings with dust). 16: check first with one burst capture whether a missed rifle or machine-gun round already shows a puff and a mark; add it only where it is missing, cheap and pooled. Presentation only. Third-party flipbooks or sounds (licence checked and recorded) before home-made.
-Checks: AgentPlay.BuildingFireTrial, FxLook.Run and the AgentPlay *Look captures read as PNGs, AgentPlay.FXCounts against the budget, AgentPlay.RifleCheck for 16, then the measure-performance skill for a player fps pair before and after (heavy run: on the orchestrator's GO, or while the author is away; the bar is 35 fps); reviewer at default effort.
-Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting each delivered item to done (<work sha>, <date>); no push.
-End by sending the orchestrator/PM "DONE 19+20+16: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (258751c): no prompt.
 
 ### 20. Explosion debris falls with weight
 No own session: in the [fire and debris round (19)](#19-fire-and-debris-round-burning-buildings-19-debris-with-weight-20-missed-rounds-16).
@@ -368,7 +346,7 @@ End by sending the orchestrator/PM "DONE 21: <shas>; check: <named check + numbe
 No own session: in the [morale round (7)](#7-morale-round-scorcher-fuel-bursts-7-deserters-answer-the-mech-12-celebrants-and-wounded-scorchers-22).
 
 ### 23a. Walls and a planned AI base: layout design
-Fable or Opus 5.5 · max. No Editor, no code.
+Opus 5.5 · max. No Editor, no code.
 ```text
 Backlog item 23 in /Users/sige/starforge, design stage only: walls, and an AI that builds its base in thought-through places. Read CLAUDE.md, docs/backlog.md (item 23 whole, its index row, "How to use", 23's lines in "Priorities, dependencies and merges" including the author's card answer), docs/ai.md and the area notes for AI (placement, the open "no spot" trace at team 1's inner ring), World (navigation) and World/MapGen.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 23 Walls and base layout design: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
@@ -496,7 +474,7 @@ End by sending the orchestrator/PM "DONE 31 missions <numbers>: <shas>; check: <
 ```
 
 ### 32a. General alliances and 2 v 2: scout sweep and design
-Fable or Opus 5.5 · max. No Editor, no code. The author's word to start was given 2026-12-08 (built before the campaign).
+Opus 5.5 · max. No Editor, no code. The author's word to start was given 2026-12-08 (built before the campaign).
 ```text
 Backlog item 32 in /Users/sige/starforge, sweep and design stage only: general alliances (2 v 2, three-sided and four-way fields), four-player maps, allied Mechs. Read CLAUDE.md, docs/backlog.md (item 32 whole, its index row, "How to use", 32's lines in "Priorities, dependencies and merges"), docs/campaign/campaign-design.md (R10, R17, decision 7), docs/ai.md, docs/mechs.md, docs/two-vs-two-ai.md (the AI concept and technical draft of 2026-12-15: check it against your sweep, and put its section 18 choices on your cards), the lore on the four wings, and the area notes for World, World/MapGen, AI, Game and View.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 32 Alliances sweep and design: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
@@ -520,7 +498,7 @@ End by sending the orchestrator/PM "DONE 32: <shas>; check: <named check + numbe
 ```
 
 ### 33. Multiplayer: second audit (after 32)
-Fable or Opus 5.5 · max. **Waits until 32 is built.** The first audit is done: `docs/multiplayer-audit-1.md` (2026-12-09, before 32). This session redoes it against the built 32; a note only, no build.
+Opus 5.5 · max. **Waits until 32 is built.** The first audit is done: `docs/multiplayer-audit-1.md` (2026-12-09, before 32). This session redoes it against the built 32; a note only, no build.
 ```text
 Backlog item 33 in /Users/sige/starforge, SECOND AUDIT (after 32 is built): Multiplayer. Read CLAUDE.md, docs/backlog.md (items 33 and 32 whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges"), docs/multiplayer-audit-1.md whole (the first audit: this session starts from it), the design note the 32a session wrote, and the area notes for World, AI and Game.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 33 Multiplayer second audit: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
@@ -533,7 +511,7 @@ End by sending the orchestrator/PM "DONE 33 second audit: <shas>; check: A1 to A
 ```
 
 ### 34. Research: design card (parked)
-Fable or Opus 5.5 · max. **Parked** by the author; hand out only on his word. The build prompt is written after the design.
+Opus 5.5 · max. **Parked** by the author; hand out only on his word. The build prompt is written after the design.
 ```text
 Backlog item 34 in /Users/sige/starforge, design stage only: Research, a research house and research points. Read CLAUDE.md, docs/backlog.md (item 34 whole, its index row, "How to use", 34's lines in "Priorities, dependencies and merges"), docs/gameplay.md (the Armory's upgrades), docs/campaign/campaign-design.md (the tech gate, R6), docs/ai.md and the area notes for World and AI.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 34 Research design: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
@@ -596,28 +574,10 @@ End by sending the orchestrator/PM "DONE 48: <shas>; check: <named check + numbe
 ```
 
 ### 51a. A doctrine for each wing: design card
-Fable or Opus max. No Editor, no code.
-```text
-Backlog item 51 in /Users/sige/starforge, design stage only: a doctrine for each of the four wings (today the wing choice is paint only). Read CLAUDE.md, docs/backlog.md (item 51 whole, its index row, "How to use", the "Added after the audit" lines, item 32), docs/lore/starforge-lore.md (the four wings and section 13), docs/gameplay.md, docs/ai.md and the area notes for AI and World.
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 51 Wing doctrines design: max, docs only, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
-First step: set 51's index status to in progress (<this session's title>, <date>).
-Write no code. Use the scout agent for what a doctrine would touch (World/Wings.cs, TacticalRules, the unit defs, StrategySelector's plan weights, the knight's temper, the Season's wing across). Draft two or three doctrine sets, each a trade and never plain strength (the lore keeps the wings equal), each drawn from what the wing wants with the Starforge, and put the item's open choices to the author on AskUserQuestion cards: what a doctrine may change, how large it is, whether Skirmish offers "no doctrine", and the lore wording (a lore change needs his OK; propose the rows, do not write them into the lore unasked). Write his answers into the item and a short design under docs/ (the rules, what the opponent does with its own doctrine and against the player's, the checks, the balance gate).
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
-End by sending the orchestrator/PM "DONE 51 design: <shas>; check: design read against the lore and docs/ai.md; open: <cards unanswered or none>" (or "BLOCKED 51: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (e821c10, 7ce9696): no prompt.
 
 ### 51b. A doctrine for each wing: build
-Opus 5.5 · xhigh, reviewer xhigh. After 51a's cards. Never beside another `AI/Commander.cs` item (2, 3, 4, 8, 23b, 31a, 32b, 52) or a roster item.
-```text
-Backlog item 51 in /Users/sige/starforge, build stage: a doctrine for each wing. Read CLAUDE.md, docs/backlog.md (item 51 whole with the author's answers, its index row, "How to use"), the design the 51a session wrote, docs/lore/starforge-lore.md (the four wings) and the area notes for AI, World and Editor.
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 51 Wing doctrines build: Opus xhigh, World rules + AI/Commander.cs + StrategySelector + menu, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
-First step: confirm 51's index status reads in progress and add this session's title.
-Build to the design. A doctrine rides on the wing choice: a match that takes no choice (evaluation, benchmark, trials: Wings.TakesChoice) stays Blue against Red with no doctrine, so the baselines still compare. The opponent plays its own wing's doctrine and reads the player's, by the AI invariants (only what its side sees). The setup screen names each doctrine in the lore's words; the lore rows only as the author approved them.
-Checks: a new trial for each doctrine's rule (the numbers the design names), Editor/MenuTrials.cs for the setup screen, python3 Tools/league.py taught the wing pairings, the four wings against each other (no wing ahead beyond the runs' spread), a Quick evaluation with the default wings (unchanged from before), then a Full as the gate (heavy run: on the orchestrator's GO, or while the author is away); reviewer at effort xhigh.
-Work by the project's rules (lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 51 to done (<work sha>, <date>); no push.
-End by sending the orchestrator/PM "DONE 51: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 51: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (70beadb, then 8452999 + 1f55d27): no prompt.
 
 ### 59. Campaign voices and narration (waits for the campaign's final text)
 Opus 5.5 · high. Waits for the campaign's written text and for 55's generator.
@@ -728,17 +688,7 @@ End by sending the orchestrator/PM "DONE 56: <shas>; check: <named check + numbe
 ## Bugs, performance, platform, maintenance
 
 ### 38. WASD panning sometimes stops (windowed)
-Opus 5.5 · medium. Never beside 28 or 9b. **A session was already on this on 2026-12-09** (uncommitted `View/RTSCamera.cs`, untracked `Editor/CameraKeyTrials.cs`): the PM checks its state before handing this out.
-```text
-Backlog item 38 in /Users/sige/starforge: WASD camera panning sometimes stops in a window. Read CLAUDE.md, docs/backlog.md (item 38 whole, its index row, "How to use", 38's lines in "Priorities, dependencies and merges") and the area notes for View (camera, input).
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 38 WASD panning bug: Opus medium, View/RTSCamera.cs, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
-First step: set 38's index status to in progress (<this session's title>, <date>). If git status shows a peer's uncommitted RTSCamera.cs or Editor/CameraKeyTrials.cs, those are theirs: ask the PM who holds them before touching either.
-Bug-fix shape: reproduce first, then fix, then the same check shows it gone. The lead, a guess not yet reproduced: RTSCamera.cs blocks WASD while Ctrl, Cmd or Alt reads as pressed, and a modifier may stay stuck after Cmd+Tab out of a windowed player. Check the focus-loss path (key state reset when the application loses and regains focus) on macOS and keep the fix platform-neutral for Windows.
-Checks: a trial that feeds the stuck-modifier sequence and asserts panning answers again after focus returns (Editor/CameraKeyTrials.cs if it is in the tree by then), then one windowed, unraised, muted player check; report REPRODUCED / NOT REPRODUCED and FIXED AND VERIFIED / NOT VERIFIED; reviewer at default effort.
-Work by the project's rules (verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 38 to done (<work sha>, <date>); no push.
-End by sending the orchestrator/PM "DONE 38: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 38: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (d1863bd, ad7f2e1): no prompt.
 
 ### 39. More fps without losing quality
 Opus 5.5 · xhigh. Ongoing: one round a session. The one long-run holder while it runs.
@@ -809,43 +759,13 @@ End by sending the orchestrator/PM "DONE 66: <shas>; check: <result>; open: <ite
 ```
 
 ### 67. Let Claude "listen": a sound-judging skill
-Opus 5.5 · high. No Editor. Before 55 and 60-65.
-```text
-Backlog item 67 in /Users/sige/starforge: find a way for Claude to judge sounds beyond loudness and centroid, and pack it into a project skill. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 67 whole, its index row, "How to use", items 55 and 60-65), docs/audio-audit-1.md, the gemini skill, the skill-creator skill and the Tools area notes (audio build, music measuring).
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 67 Sound-judging skill: Opus high, Tools + .claude/skills, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
-First step: set 67's index status to in progress (<this session's title>, <date>).
-Try each starting point in item 67 on about 20 of our own clips whose content is known (blind: the method does not see the file name), and score it. Check the licence and terms of every tool and model before installing it (ask the author by card before a large download or anything needing his account); run locally where possible; send nothing outside but our own sounds. Keep only what beats the current numbers, write a skill that says which method answers which question (is this the sound I meant, does this voice line say its text, is this loop seamless, does this track feel calm), and put its hit rates into item 67. Scripts go under Tools/, outputs outside Assets/.
-Checks: the blind hit rates per method; the skill's own example run on one sound from item 64 and one voice line from 55's PoC.
-Work by the project's rules (licences, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 67 to done (<work sha>, <date>); no push.
-End by sending the orchestrator/PM "DONE 67: <shas>; check: hit rates <per method>; open: <items or none>" (or "BLOCKED 67: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (a82df9b): no prompt.
 
 ### 69. Unity 6.7: shader variants, the player's look, baselines
-Sonnet 5.5 · high. Editor yes (Build step 5), player runs; the Full and fps pair only while the author is away.
-```text
-Backlog item 69 in /Users/sige/starforge: settle the project on Unity 6.7. Read CLAUDE.md, docs/backlog.md (item 69 whole, its index row, "How to use"), the measure-performance and verify-change skills, and the area notes of Scripts/Game, Shaders and Editor.
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 69 Unity 6.7 settle-in: Sonnet high, Build step 5 + player runs, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
-First step: confirm the graphics session's 6.7 fix is committed (RenderSetup writes the SSAO volume override, the emissive materials use RealtimeDirectEmission, Build step 2 re-run); if not, report BLOCKED. Then set 69's index status to in progress (<this session's title>, <date>).
-Play a match in the Editor, then Build step 5; build the release player (StarForge/Build macOS Player: hardened runtime) and check codesign --verify --deep --strict and a -sfbench 20 -sfmute start on a copy; -sfshot pairs on the player (creature close up, base with AO on and off from Settings): the AO-off shot must differ and the glands must glow. Then, only while the author is away: one -sfbench 420 -sfplay pair (seed 1000, pmset -g batt, caffeinate) and one Full; read the adaptive-resolution miss share against the Game notes' 44-44.5%.
-Checks: the shot differences in numbers, fps and render scale per run, the Full's per-opponent line; write the records into docs/measurements.md and the "engine is" line of Scripts/Game/CLAUDE.md.
-Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 69 to done (<work sha>, <date>); no push.
-End by sending the orchestrator/PM "DONE 69: <shas>; check: <shots, fps, Full>; open: <items or none>" (or "BLOCKED 69: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (3b05780): no prompt.
 
 ### 70. Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX
-Opus 5.5 · high. Editor yes, player runs (fps pairs while the author is away). After 69; never beside 71.
-```text
-Backlog item 70 in /Users/sige/starforge: A/B three Unity 6.7 rendering options against today's. Read CLAUDE.md (the shader and Windows rules), docs/backlog.md (item 70 whole, its index row, "How to use"), the measure-performance skill, and the area notes of Editor, Shaders, View and Scripts/Game (Adaptive resolution, sharpness).
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 70 Unity 6.7 rendering options: Opus high, RenderSetup + QualityController + volume profiles, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
-First step: set 70's index status to in progress (<this session's title>, <date>).
-Each option behind a test flag first (no default changes): MetalFX Spatial first in the upscaler priority list with FSR 1 second (the MetalFX built-in package; Windows must still get FSR 1); GTAO as the AO volume override's mode (price its depth-normals prepass); AgX in place of ACES. No temporal upscaler (no motion vectors here). Per option: a gallery at a held scale against today's, the sharpness metric where it applies, an fps pair at the same scale.
-Checks: those numbers per option; put each look to the author on an AskUserQuestion card with the gallery paths; change a default only on his answer.
-Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 70 to done (<work sha>, <date>); no push.
-End by sending the orchestrator/PM "DONE 70: <shas>; check: <per option>; open: <items or none>" (or "BLOCKED 70: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (852ee11 + 5ec66ff): no prompt.
 
 ### 71. Real-time bounce light (Surface Cache GI)
 Opus 5.5 · high. Editor yes, player runs. Never beside 70.
@@ -861,17 +781,7 @@ End by sending the orchestrator/PM "DONE 71: <shas>; check: <memory, fps>; open:
 ```
 
 ### 72. Unity 7 readiness: CoreCLR
-Opus 5.5 · high. Read-only scan first (no Editor beyond Project Auditor); then one experimental player build.
-```text
-Backlog item 72 in /Users/sige/starforge: how ready is the project for Unity 7's CoreCLR. Read CLAUDE.md (the Windows/IL2CPP rule, statics), docs/backlog.md (items 72 and 41, their index rows, "How to use"), and the area notes of Editor (ReloadHold, AgentInbox) and Scripts/Game (the headless eval player).
-Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 72 Unity 7 readiness: Opus high, read-only scan then an eval-player build, Editor for Project Auditor only" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md yourself, then go on.
-First step: set 72's index status to in progress (<this session's title>, <date>).
-Run Project Auditor's "Migrate to CoreCLR" analysis (6.7) and group what it flags by area; check the known risks (statics surviving play, reflection in AgentInbox and trials). Then build an experimental CoreCLR copy of the eval player (never the user's build, never the project's default backend) and run player Quicks and one fps pair against Mono.
-Checks: the auditor's counts by area, Quick results per opponent against Mono's, fps at the same scale. Fix nothing that changes behaviour without the author's card; write the plan for Unity 7 into item 72.
-Work by the project's rules (Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 72 to done (<work sha>, <date>); no push.
-End by sending the orchestrator/PM "DONE 72: <shas>; check: <auditor counts, Quick, fps>; open: <items or none>" (or "BLOCKED 72: <why>"); if none is running, give the author that line in your closing message.
-```
+Done (f97b036): no prompt.
 
 ### 77. Statics marked for CoreCLR (Unity 7 step 1)
 Opus 5.5 · high. About 50 files in every area: one session, no peer writing code in the same files.
@@ -957,61 +867,16 @@ No own session: the last part of [45](#45-a-normal-game-not-an-experiment-with-t
 Done: no prompt.
 
 ### 68. Faster evaluations, same results
-Opus 5.5 · high. Editor: yes (parity Full). Heavy run: one Editor Full + one or two player Fulls, only while the author is away.
-```
-Implement backlog item 68 (docs/backlog.md › "68. Faster evaluations, same results"): read it whole first,
-then CLAUDE.md, Tools/CLAUDE.md, and the editor-queue, measure-performance, verify-change and checkpoint
-skills. Set 68's index row to "in progress" when you start. Report START, then DONE or BLOCKED with SHAs,
-to the orchestrator session ("StarForge session orchestrator"), never to peers.
-Scope is the item's safe set only: (1) player Quicks become the default in the skills and Tools/CLAUDE.md;
-(2) a parity check of player Fulls against one Editor Full (wins per opponent, lengths in the spread),
-and Fulls move to the player only if it passes; (3) an automatic pre-flight before heavy runs (No Throttling,
-screen unlocked, keep-awake held, app in front) that refuses or fixes and prints itself.
-Caps, the pinned step, seeds and game counts stay; fps benchmarks are untouched.
-Other sessions share the Editor and Tools/queue.py: change queue.py so running and queued jobs keep
-working (selftest it), and drive the Editor only through the queue. The parity Fulls are heavy runs: hold
-them until the author is away (SESSION_TABLE.md's USER line) or he says yes by card; until then build and
-test everything else. Questions only by AskUserQuestion card. Commit with /checkpoint; no push.
-Close with the Definition of done (tested with numbers: Quick and Full wall time before/after, pre-flight
-refusing a throttled Editor; reviewed by `reviewer`; committed; questions answered; temp files cleaned).
-```
+Done (f3713c2, fd39a33, 9e52396, f8699ba): no prompt.
 
 ### 73. Per-frame garbage in a Mech fight
-Sonnet 5.5 · high. Editor: yes (profiler in play). Heavy run: no.
-```
-Implement backlog item 73 (docs/backlog.md › "73. Per-frame garbage in a Mech fight"): read it, then CLAUDE.md,
-Scripts/World/CLAUDE.md, and the measure-performance, verify-change, editor-queue and checkpoint skills.
-Set 73's index row to "in progress" when you start. If an orchestrator/PM session is running (ListAgents:
-"StarForge session orchestrator"), report START, then DONE or BLOCKED with SHAs, to it, never to peers;
-if none runs, report to the author in your closing message.
-Measure first (GC.Alloc call stacks in a Mech fight), fix GameWorld.CrushBoulders and HUDController.UpdateMechStrip
-without changing behaviour, measure again. .cs changes go staged through the queue. Questions only by
-AskUserQuestion card. Commit with /checkpoint; no push. Close with the Definition of done (numbers before/after,
-MathChecks, a player Quick, reviewer at xhigh, committed, temp files cleaned).
-```
+Done (32ea4ae): no prompt.
 
 ### 76. Audio re-check with the sound-judge skill
-Sonnet 5.5 · high. No Editor.
-```text
-Backlog item 76 in /Users/sige/starforge: re-check all our audio with the sound-judge skill. Read CLAUDE.md, docs/backlog.md (item 76 whole, items 60-65 and 67), docs/audio-audit-1.md, the sound-judge skill and the Tools area notes (audio build, music measuring).
-Report START to the orchestrator if one runs (ListAgents: "StarForge session orchestrator"), then DONE or BLOCKED with SHAs; if none runs, report to the author in your closing message.
-First step: set 76's index status to in progress (<this session's title>, <date>).
-Judge every clip in Assets/StarForge/Audio by the skill's methods (is it the sound its name and use say, loop seams, calm pool, UI cues heard); then re-mark each finding of items 60-65 confirmed, changed or wrong, in those items. Report only: change no sound and no code.
-Mind RAM (8 GB, other sessions): one model at a time. Questions: by card if this session has Remote Control on, else through the orchestrator.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 76 to done (<work sha>, <date>); no push.
-End by sending the orchestrator "DONE 76: <shas>; check: <clips judged, findings re-marked>; open: <items or none>".
-```
+Done (6c448b9920): no prompt.
 
 ### 78. No Mech that looks like it has a human head
-Opus 5.5 · high. Editor yes (Build step 2, a look check), Blender headless.
-```text
-Backlog item 78 in /Users/sige/starforge: no Mech model may read as having a human head. Read CLAUDE.md, docs/backlog.md (item 78 whole, its index row, "How to use"), the blender-scripting and lore skills, and the area notes of Tools/blender, World/Mech and View.
-Report START to the orchestrator if one runs (ListAgents: "Starforge orchestrator session"), then DONE or BLOCKED with SHAs; if none runs, report to the author.
-First step: set 78's index status to in progress (<this session's title>, <date>).
-Render the Mech kit (all frames with their crown mounts and modules) from several sides and at play zoom, and ask the author by AskUserQuestion card, with the picture paths, which part reads as a head. Reshape only that, keep mounts and the order's look; check_parts against HEAD's builders, export only what changed, Build step 2, then the new pictures on a card for his yes.
-Work by the project's rules (verify-change, Definition of done). Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 78 to done (<work sha>, <date>); no push.
-End by sending the orchestrator "DONE 78: <shas>; check: <author's card, trials, triangles>; open: <items or none>".
-```
+Done (1f9dec3): no prompt.
 
 ### 79. Reuse the defence study game's third-person parts
 Opus 5.5 · high. Step 1 read-only (no Editor); build after the author's card.

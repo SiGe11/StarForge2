@@ -48,11 +48,11 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 2 | Heavy bomber | Units | open | Opus 5.5 · xhigh · no |
 | 3 | Light tank | Units | open | Opus 5.5 · high · no |
 | 4 | Engineer: repairs vehicles and structures | Units | open | Opus 5.5 · xhigh · no |
-| 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.5 · xhigh (after a Fable max design) · no |
+| 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.5 · xhigh (after an Opus 5.5 max design) · no |
 | 6 | Hover units cross deep water | Units / World | open | Opus 5.5 · xhigh · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.5 · high · no |
 | 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | open | Opus 5.5 · xhigh (8 alone: Sonnet 5.5 · high) · no |
-| 9 | Mech mode: fit your own Mech | Modes | open | Fable max (design), Opus 5.5 xhigh (build) · no |
+| 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.5 max (design), Opus 5.5 xhigh (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.5 · high · no |
 | 11 | Matches without Mechs | Mech | open | Opus 5.5 · xhigh · no |
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.5 · high · reviewer xhigh |
@@ -66,7 +66,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 20 | Explosion debris falls with weight | Look | done (258751c, 2026-12-09; fps pair not run) | Sonnet 5.5 · high · no |
 | 21 | Field hospital does not block paths | World | open | Opus 5.5 · high · no |
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.5 · high · no |
-| 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh (after a Fable max layout design) · no |
+| 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh (after an Opus 5.5 max layout design) · no |
 | 24 | More natural cover and ruins on the map | Map | open | Opus 5.5 · xhigh · no |
 | 25 | Better death animations | Look | open | Opus 5.5 · high · no |
 | 26 | Layered soldier animation (aim over legs) | Look | open | Opus 5.5 · high · no |
@@ -76,7 +76,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
 | 31 | Campaign (27 levels) | Modes | in progress (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.5 · xhigh (scout sweep first, max design) · no |
-| 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32 | Fable or Opus 5.5 · max, feasibility study only · no |
+| 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32 | Opus 5.5 · max, feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Sonnet 5.5 · high · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.5 · medium · no |
@@ -84,7 +84,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 38 | WASD panning sometimes stops (windowed) | Bug | done (d1863bd, ad7f2e1, 2026-12-09; real Cmd+Tab unproven) | Opus 5.5 · medium · no |
 | 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.5 · xhigh · no |
 | 40 | Windows build | Platform | open | Sonnet 5.5 · high (cross-build), Opus 5.5 · high (fixes) · no |
-| 41 | Engine and tool upgrades | Maintenance | done (engine 6000.6.12f1: 87b17d0, 01244c9, e4090eb, 2026-12-09; fps and Full baselines not re-taken, by the author's card; Unity 7 part parked; engine 6000.7.0f1: 1e1c012, 2026-12-15, follow-ups 69-72) | Sonnet 5.5 · medium · no |
+| 41 | Engine and tool upgrades | Maintenance | done (1e1c012, 2026-12-15): on 6000.7.0f1; follow-ups 69-72 | Sonnet 5.5 · medium · no |
 | 42 | Full project audit | Audit | open | Opus 5.5 · high · no (delta only) |
 | 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.5 · medium reads, Opus 5.5 · high synthesis · **yes** |
 | 44 | GDPR and EU cookie law check | Compliance | open | Sonnet 5.5 · high · no |
@@ -94,8 +94,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 95a4f2e, 2026-12-09; fps pair not run) | Opus 5.5 · high · reviewer xhigh |
-| 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16; Wing doctrines build (item 51), 2026-12-09; 51c the companies: starforge-39, 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); wing league 2026-12-09: Red (Keepers) 84-98 Elo behind Blue and Green, beyond two SE, the design's fix is its lean shrunk; 51c the four companies raised (af59046, 4751c78, 970ddc0, 745d25b, 2026-12-09), the Yeomen's fix round done (94632f2, 2026-12-16: on the knight's flanks, measured in docs/measurements.md › AI: The second audit); the Keepers' wall lean halved (`KeepersWallLean` 0.10, 8452999, 2026-12-16); the second wing league (360 games on 8452999's tree, 1f55d27) passes: no pair beyond two SE, Blue 0, Green -34, Yellow -55, Red -60 +-64 Elo, in docs/measurements.md) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
-| 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
+| 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16): manner, companies, second wing league passes | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
+| 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high, reviewer xhigh · no |
 | 54 | Why one Mech configuration shows up more often than others | Mech / balance | in progress (Mech configuration spread analysis, 2026-12-19: cause found; the author chose to flatten the score; change staged, checks after the restart) | Opus 5.5 · high · no |
 | 55 | Unit and Mech voices (57 and 58 merged in) | Mech / units / audio | open (all Mech lines + all units, 3+ voice sets each; voices A/B/C chosen, PoC a24ad8a; first step: the ~60 key Mech lines) | Opus 5.5 · high · no |
@@ -110,16 +110,16 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.5 · high · no |
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.5 · high · no |
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.5 · high · no |
-| 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | done (a82df9b, 2026-12-16): the `sound-judge` skill; blind top-1: which sound 17/21 (5/21 by numbers), voice line 12/12 (whisper.cpp), loop seam 16/17 and 13/16 held out, calm 11/13 (no gain); Gemini untested | Opus 5.5 · high · no |
-| 68 | Faster evaluations, same results | Process / Tools / Game | done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16): player Quicks the default, the pre-flight (a locked screen warns: the author's card), the player lane's real holder in `status`; parity Fulls run, rule failed on five games' spread, Fulls stay in the Editor (the author's card) | Opus 5.5 · high · no |
+| 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | done (a82df9b, 2026-12-16): the `sound-judge` skill; Gemini untested | Opus 5.5 · high · no |
+| 68 | Faster evaluations, same results | Process / Tools / Game | done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16): player Quicks, pre-flight; Fulls stay in the Editor | Opus 5.5 · high · no |
 | 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | done (3b05780, 2026-12-16; creature glow on the player not shot: no probe stands a creature on screen) | Sonnet 5.5 · high · no |
 | 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | done (852ee11 + 5ec66ff, 2026-12-18): none taken, test flags kept | Opus 5.5 · high · no |
 | 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open, **priority** (the author, 2026-12-15; feasibility first) | Opus 5.5 · high · no |
 | 72 | Unity 7 readiness: CoreCLR | Maintenance | done (f97b036, fps pair recorded after it, 2026-12-16; eval builds stay Mono by the author's card) | Opus 5.5 · high · no |
-| 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | done (32ea4ae, 2026-12-16): the Mech strip 296 -> 0 B/frame, the crush loop itself was already 0; the ~140 KB per NavMesh rebuild is Unity's package garbage, left, written up as 75 | Sonnet 5.5 · high · no |
+| 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | done (32ea4ae, 2026-12-16): the Mech strip 296 -> 0 B/frame; the rest is 75 | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
-| 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | done (7427917, 2026-12-17): NavIslands.Build 856 -> 373 KB a build; the rebuild's source list kept (own collector, 0 mismatches in 49 rebuilds; residual per rebuild unmeasured, the reviewer's few KB to 30 KB); counters reset per match (3ddcc02b8a, 2026-12-17); banner cloth ~397 B/frame left (no buffer API in Cloth); Name cached. Open: the rebuild residual, the cloth | Sonnet 5.5 · high · no |
-| 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md); audit 1 re-marked in 60-65 (UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a bird-laden bell_vespers) | Sonnet 5.5 · high · no |
+| 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | done (7427917 + 3ddcc02b8a, 2026-12-17; open: the rebuild residual, the cloth) | Sonnet 5.5 · high · no |
+| 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72; warnings hidden by `Assets/csc.rsp` since 2026-12-18, see the item) | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (later: prerequisite of 31 campaign mode, the author 2026-12-18) | Opus 5.5 · high · no |
@@ -166,7 +166,7 @@ From notes: "Engineering team. Build bridges, ramps, covers etc. Dig trenches".
 The engineers of 4 change the ground: a bridge over deep water, a ramp up a terrace, sandbag
 cover, trenches soldiers fight from. Each changes the NavMesh, sight and the cover rules.
 Depends on 4. Area notes: World (navigation: never read "no path" as arrival), MapGen.
-Model: Fable max for the design, then Opus 5.5 xhigh per work type (audit 2026-12-09: four features in one (bridge, ramp, sandbag, trench) over NavMesh, SightMap and cover; split after the design).
+Model: Opus 5.5 max for the design, then Opus 5.5 xhigh per work type (audit 2026-12-09: four features in one (bridge, ramp, sandbag, trench) over NavMesh, SightMap and cover; split after the design).
 
 ### 6. Hover units cross deep water
 From notes: "hover stuff can go over water".
@@ -203,7 +203,7 @@ utility within the 100-point budget, the battlefield hidden behind it.
 parts at the drop against what the enemy fields; the lore has one knight a Mech, so "how many
 men crew it" is a lore change (needs the author's OK). Still to design: what the Mech mode is
 (who you play against, whether you command the Mech in it, how a match is won).
-Model: Fable max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
+Model: Opus 5.5 max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
 **10 comes after 9's fitting screen** (new parts are picked there).
 
 **The author's word (2026-12-08): built before the campaign (31); the player controls the Mech and
@@ -265,6 +265,8 @@ Check: `PetitionTrials` with the Commander's asks added (granted and refused by 
 numbers as the player's), `BayEdgeCases`, two Quicks per arm, then a Full as the gate.
 Model: Opus 5.5 xhigh, reviewer xhigh (`AI/Commander.cs`, `AI/MechBrain.Petition.cs`). Never
 beside another `AI/Commander.cs` or `AI/MechBrain.cs` item (8+13, 9, 11, 12, 14, 32, 51).
+**Done (dd29211, 2026-12-09):** Home on men or kept-up fire at its base with him away, Strike at
+its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run.
 
 ### 53. The AI's other building rings and home defence's reach
 From the ore-float fix (`c3871a3`, 2026-12-09) and its review. When its inner ring finds no spot,
@@ -517,7 +519,7 @@ From notes: "AI should build in good places, thought through, wall".
 A wall structure (player and AI), and an AI base layout that is planned: towers covering the
 approaches, production behind, walls across chokepoints. Note the open AI trace (Garrison and
 Workshop "no spot" at team 1's inner ring) in the AI area notes.
-Model: Fable/Opus max for the layout design, then Opus 5.5 xhigh (audit 2026-12-09: walls carve the NavMesh; a planned base layout is new Commander design).
+Model: Opus 5.5 max for the layout design, then Opus 5.5 xhigh (audit 2026-12-09: walls carve the NavMesh; a planned base layout is new Commander design).
 
 ### 24. More natural cover and ruins on the map
 From notes: "natural cover, ruins, not random walls".
@@ -619,7 +621,7 @@ one notch weaker, so the player still matters"; "not only blue and red, because 
 Four sides on a bigger map, two allied pairs. Allied Mechs coordinate, may be mended at an
 ally's bay, and each is a little weaker so the player stays the deciding force. The four wing
 colours exist. Was set aside as "not to be started unasked": start only on the author's word.
-Model: Scout sweep first, Fable/Opus max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
+Model: Scout sweep first, Opus 5.5 max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
 
 **The author's word (2026-12-08): built before the campaign (31), which uses it from its third
 act.** The campaign asks whether this delivers general alliances (three-sided and four-way fields)
@@ -639,7 +641,7 @@ Nothing in it is built or decided.
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
 Online play: 1 v 1, 2 v 2 (32), co-op against the AI, a Mech mode. Needs a deterministic or
 server-authoritative simulation, lobbies, and the cheat off.
-Model: Fable max: a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
+Model: Opus 5.5 max: a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
 First audit: [docs/multiplayer-audit-1.md](multiplayer-audit-1.md) (2026-12-09, before 32); redo after 32.
 Since 2026-12-15 the project is on 6000.7 (6.7 LTS), so the audit's "Netcode for GameObjects 3.x needs
 6000.7" no longer rules NGO 3.x out (its dependency on Netcode for Entities still stands): recheck at the second audit.
@@ -650,7 +652,7 @@ From notes: "research house"; "researcher that makes research points, buy from t
 A research building where researchers produce research points; technology costs points plus
 ore. Settle how it sits with the Armory's upgrades (replace, extend, or a separate tree) and
 teach the AI to use it.
-Model: Fable/Opus max for a design card, then Opus 5.5 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
+Model: Opus 5.5 max for a design card, then Opus 5.5 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
 
 ### 35. The books readable in the game
 From notes: "the books should be readable in the game".
@@ -733,6 +735,14 @@ Model: Fable or Opus max for the design card, Opus 5.5 xhigh for the build, revi
 with it; never beside another `AI/Commander.cs` item, so after 52. The build's stages and files
 are in the design's section 9; it may be split into 51b (the manner) and 51c (the companies, a
 roster session).
+**Done (70beadb, af59046, 4751c78, 970ddc0, 745d25b, 2026-12-09; 94632f2, 8452999, 1f55d27,
+2026-12-16).** 51b the manner (70beadb: staff lean, habits, the knight's lean, setup line, league
+wings; Full on the default wings 19/20, 0 lost). The first wing league (2026-12-09): Red (Keepers)
+84-98 Elo behind Blue and Green, beyond two SE; the design's fix is its lean shrunk. 51c the four
+companies raised (af59046, 4751c78, 970ddc0, 745d25b). The Yeomen's fix round (94632f2: on the
+knight's flanks; docs/measurements.md › AI: The second audit). The Keepers' wall lean halved
+(`KeepersWallLean` 0.10, 8452999). The second wing league (360 games on 8452999's tree, 1f55d27)
+passes: no pair beyond two SE (Blue 0, Green -34, Yellow -55, Red -60 +-64 Elo; docs/measurements.md).
 
 ## Audio (audit 1, 2026-12-15)
 
@@ -846,6 +856,8 @@ Unity 6.7 LTS (6000.7.0f1, 2026-12-15): upgrade committed (1e1c012), obsolete AP
 strings fixed, compile, `MapSweepCover`, `SeasonTrials.SaveFile` and a player Quick run on it; the rest
 is 69 (variants, the player's look, baselines), 70 (new rendering options), 71 (bounce light) and 72
 (Unity 7 / CoreCLR, the parked part).
+**Done (87b17d0, 01244c9, e4090eb, 2026-12-09):** engine 6000.6.12f1; the fps and Full baselines
+not re-taken (the author's card); the Unity 7 part parked.
 
 ### 49. Editor queue: the orchestrator/PM comes first
 From the author (2026-12-09): "the queue always needs to respect the orchestrator/PM session;
@@ -964,6 +976,10 @@ Not in this item (the author did not pick them; untested): two player evals at o
 presentation work in evaluations, a working `--nographics`.
 Check: the parity numbers above; a Quick and a Full timed before and after (wall time, `clock:` line);
 pre-flight refuses a run with throttling at Default. Model: Opus 5.5 high.
+**Done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16):** player Quicks the default; the
+pre-flight (a locked screen only warns: the author's card); the player lane's real holder in
+`queue.py status`; parity Fulls run, the rule failed on five games' spread, so Fulls stay in the
+Editor (the author's card).
 
 ### 69. Unity 6.7: shader variants, the player's look, baselines
 From the 6.7 upgrade (2026-12-15, 1e1c012). What the upgrade session could not close:
@@ -1085,6 +1101,8 @@ site (`measure-performance`'s profiler section), remove it without changing beha
 collections kept, no capturing lambdas, no per-frame strings), and measure again in the same Mech fight.
 Check: both at 0 B/frame (or the remainder named with its reason); `MathChecks.Run` 0 mismatches;
 a player Quick unchanged. Review with `reviewer` at xhigh (World). Model: Sonnet 5.5 high.
+**Done (32ea4ae, 2026-12-16):** the Mech strip 296 -> 0 B/frame; the crush loop itself was
+already 0; the ~140 KB per NavMesh rebuild is Unity's package garbage, left, written up as 75.
 
 ### 74. Interruptible evaluations that resume
 The author (2026-12-16): every evaluation or test we use should be interruptible and resume when we
@@ -1106,6 +1124,10 @@ and the same triangulation after a rebuild (the evaluations need the same mesh);
 `Cloth.vertices` read, 320-790 B/frame (documented in `View/CLAUDE.md`; a reused buffer needs an API that takes one);
 `InfluenceComputeBackend.get_Name` allocates a string on every `Commander.Think`. Method as 73's (`measure-performance`,
 profiler section); World rules: no managed garbage in per-frame paths. Review with `reviewer` at xhigh (World, AI).
+**Done (7427917, 2026-12-17):** `NavIslands.Build` 856 -> 373 KB a build; the rebuild's source
+list kept (own collector, 0 mismatches in 49 rebuilds; the residual per rebuild unmeasured, the
+reviewer's few KB to 30 KB); counters reset per match (3ddcc02b8a, 2026-12-17); the banner cloth
+~397 B/frame left (no buffer API in `Cloth`); the Name cached. Open: the rebuild residual, the cloth.
 
 ### 76. Audio re-check with the sound-judge skill
 The author (2026-12-16): go back over the audio with the new `sound-judge` skill (backlog 67, a82df9b),
@@ -1117,6 +1139,9 @@ changed or wrong in those items. Already found by 67: `music_tension_1` is not s
 the wrap; item 62), `engine_hover`'s beat slips ~16 ms at the wrap. Report only: fixes go to 60-65.
 Check: a table per clip (verdict, method, confidence); the audit findings re-marked. No Editor.
 Model: Sonnet 5.5 high.
+**Done (6c448b9920, 2026-12-16):** 122 clips judged, [report](audio-recheck-76.md); audit 1
+re-marked in 60-65 (the UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a
+bird-laden bell_vespers).
 
 ### 77. Statics marked for CoreCLR (Unity 7 step 1)
 The author's card (2026-12-16, after 72): step 1 of [72's Unity 7 plan](#72-unity-7-readiness-coreclr) as its own item, done on 6.7 (the
@@ -1201,7 +1226,7 @@ backlog (the note names Fable). This file is its first piece.
 Delivered 2026-12-09: the `pm-session` skill (pick, hand out, status, START/DONE reports, the
 prompt the author pastes). Work in progress is 3 sessions, not 2 (the author's prompt of
 2026-12-09); the orchestrator, while it runs, is the PM. The design backlog is the "design first"
-items in the Model column (Fable/Opus max session ending in a card), not a separate file.
+items in the Model column (an Opus 5.5 max session ending in a card), not a separate file.
 Model: Opus 5.5 high.
 
 ---
@@ -1261,9 +1286,9 @@ is in; 70 after 69 and never beside 71 (same rendering files); 72 is a read-only
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 8 before 13; 41 before 39, 42
 and every baseline; 45 before 46.
 
-**Never in parallel (same files):** two items on `AI/Commander.cs` (2, 3, 4, 8, 11, 13, 23, 34, 32);
+**Never in parallel (same files):** two items on `AI/Commander.cs` (2, 3, 4, 8, 11, 23, 34, 32);
 two roster items (2, 3, 4, 8, 10, 34: one roster session, one Build 2-4); 24 with 32; 25 with 26
-unless one session; 28 with 38; the `FXDirector` set (14c, 15, 16, 17, 19, 20) one at a time.
+unless one session; the `FXDirector` set (14c, 15, 17) one at a time.
 A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take
 them once after all three.
 
@@ -1310,3 +1335,4 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 76 added 2026-12-16 (the author): a broader audio re-check with the sound-judge skill; feeds 60-65.
 77 added 2026-12-16 (the author's card after 72): step 1 of the Unity 7 plan, the statics' cleanup marks, on 6.7.
 80 added 2026-12-19 (the author's card): a mechanical check of the AI invariants; Tools only, reads `Scripts/AI`, free beside game-code items.
+Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".

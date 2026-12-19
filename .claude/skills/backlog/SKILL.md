@@ -58,14 +58,15 @@ First question when a session did badly: did it not know enough (a stronger mode
 | Scoped single-area work with a named check | Sonnet 5.5 · high |
 | Cross-file gameplay, View, tools, docs needing judgement | Opus 5.5 · high |
 | AI, Perception, NavMesh, balance, World rules; Full-eval gates | Opus 5.5 · xhigh, reviewer xhigh |
-| Novel design that ends in a card, not code | Fable 5.2 (or Opus 5.5) · max |
+| Novel design that ends in a card, not code | Opus 5.5 · max |
 
-- Split an item with open design questions into a design stage (ends in cards) and a build stage, each with its own row: the design wants the stronger model, the build the steadier one.
-- What the docs say (Anthropic, Dec 2026): Opus 5.5 defaults to medium, and its medium about equals Opus 5's high, so "Opus 5.5 · high" is already a step up. Fable 5.2 gets most of its gain at high; max is slower and dearer than xhigh, often for only a small gain; xhigh is for long unattended runs. The author keeps max for novel design: keep it unless he changes it.
+- **No Fable** (2026-12-19: the author has no Fable access yet): never put Fable 5.2 in a row or prompt. If he says he has it, ask by card whether design stages move to it.
+- Split an item with open design questions into a design stage (ends in cards) and a build stage, each with its own row: the design gets the most effort, the build steady effort with a reviewer.
+- What the docs say (Anthropic, Dec 2026): Opus 5.5 defaults to medium, and its medium about equals Opus 5's high, so "Opus 5.5 · high" is already a step up. max is slower and dearer than xhigh, often for only a small gain; xhigh is for long unattended runs (Fable 5.2 gets most of its gain at high). The author keeps max for novel design: keep it unless he changes it.
 - Haiku 5.5: not for backlog sessions (in long agent prompts at low effort it skips checks).
 - **Ultracode** is a session setting, not a level: it starts at xhigh and fans work out to parallel subagents. Only for read-only sweeps that split into independent parts (item 43's reads), never for edits (one Editor, one tree).
 - A session started by another session runs at most at its starter's effort (2026-12-19: every "high" item an orchestrator started ran at medium), so the author starts them himself (pm-session).
-- Cell format: `Opus 5.5 · high · no`, `Fable max (design), Opus 5.5 xhigh (build) · no`, `Opus 5.5 · high · reviewer xhigh`. Changing an existing row is the author's card.
+- Cell format: `Opus 5.5 · high · no`, `Opus 5.5 max (design), Opus 5.5 xhigh (build) · no`, `Opus 5.5 · high · reviewer xhigh`. Changing an existing row is the author's card.
 
 ## 5. Dependencies and blockers
 Kinds: **needs** (the item builds on another's code); **order** (a baseline first, one map change before the re-take); **card** (his answer); **external** (his token, his time, a Windows PC, campaign text); **parked** (his word). `deps` sorts the live items:
