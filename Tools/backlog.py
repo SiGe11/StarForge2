@@ -9,7 +9,8 @@ file. Stdlib only. Procedure around it: the `backlog` skill (.claude/skills/back
                         session-map row and prompt(s)
   find WORDS...         items and "already in the game" rows holding every word
   next                  the next free item number
-  deps                  in progress (finish first), blocked (by what), ready
+  deps [--idle-days N]  in progress (finish first), ready, blocked (by what),
+                        long idle (no edit for N days, default 30: keep, park or drop?)
   parallel N M ...      conflicts and shared runs between items
   lint                  drift a garden pass fixes; exit 1 on errors only
   --backlog F --prompts F   read copies instead (try a change before it goes in)
@@ -35,6 +36,9 @@ PROMPTS = ROOT / 'docs' / 'backlog-prompts.md'
 STATUS_MAX = 150
 # An `in progress` row whose newest date is older than this is asked about.
 STALE_DAYS = 7
+# An open item nobody has edited (row or text, by git blame) for this long, and
+# outside the author's order of work, is worth one keep/park/drop question.
+IDLE_DAYS = 30
 STATUS_WORDS = ('open', 'in progress', 'done', 'dropped', 'merged into', 'partly done', 'parked')
 MODELS = ('Fable', 'Opus', 'Sonnet', 'Haiku')
 EFFORT_RE = re.compile(r'\b(xhigh|high|medium|low|max)\b')
@@ -563,6 +567,28 @@ def cmd_deps(bl, args):
     p('\n== Blocked or not ready')
     for it, bk in sorted(blocked, key=key):
         p(f'{it.num:>3} {it.title}: ' + '; '.join(bk))
+    times = blame_times(BACKLOG)
+    p(f'\n== Long idle: open, outside the order of work, row and text unedited for {args.idle_days}+ days '
+      '(offer keep, park or drop on one card; never drop unasked)')
+    if times is None:
+        p('   (git blame unavailable for this file: a copy outside the repository?)')
+    else:
+        today = datetime.date.today()
+        idle = []
+        for it in live:
+            if it.state != 'open' or it.num in rank or bl.blockers(it.num)[:1] == ['parked or later (the author)']:
+                continue
+            idx = [it.index_line] + (list(range(*it.sec)) if it.sec else [])
+            newest = max((times[i] for i in idx if i < len(times) and times[i]), default=None)
+            if newest is None:
+                continue
+            age = (today - datetime.date.fromtimestamp(newest)).days
+            if age >= args.idle_days:
+                idle.append((age, it))
+        for age, it in sorted(idle, key=lambda x: -x[0]):
+            p(f'{it.num:>3} {it.title}: {age} days')
+        if not idle:
+            p('   none')
     if args.verbose:
         p('\n== Every "needs" edge found (a needs b: source)')
         for a, b, src in sorted(bl.needs):
@@ -618,6 +644,22 @@ def cmd_parallel(bl, args):
                 p(f'   synergy: {s}')
             if nv and sh:
                 p('   -> side by side they collide; done as one session or round they share the gate run')
+
+
+def blame_times(path):
+    """Author time (unix seconds) of each line of path by git blame; an uncommitted
+    line reads as now. None when blame fails (a copy outside the repository)."""
+    r = subprocess.run(['git', '-C', str(ROOT), 'blame', '--line-porcelain', '--', str(path)],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return None
+    times, cur = [], None
+    for l in r.stdout.splitlines():
+        if l.startswith('author-time '):
+            cur = int(l.split()[1])
+        elif l.startswith('\t'):
+            times.append(cur)
+    return times
 
 
 def git_missing(shas):
@@ -809,6 +851,7 @@ def main():
     s = sub.add_parser('find'); s.add_argument('words', nargs='+')
     sub.add_parser('next')
     s = sub.add_parser('deps'); s.add_argument('-v', '--verbose', action='store_true')
+    s.add_argument('--idle-days', type=int, default=IDLE_DAYS)
     s = sub.add_parser('parallel'); s.add_argument('nums', type=int, nargs='+')
     s = sub.add_parser('lint'); s.add_argument('-q', '--quiet', action='store_true', help='leave out notes')
     args = ap.parse_args()
