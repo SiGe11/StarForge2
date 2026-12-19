@@ -46,7 +46,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.5 · xhigh (after a Fable max design) · no |
 | 6 | Hover units cross deep water | Units / World | open | Opus 5.5 · xhigh · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.5 · high · no |
-| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory | Units | open | Sonnet 5.5 · high · no |
+| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | open | Opus 5.5 · xhigh (8 alone: Sonnet 5.5 · high) · no |
 | 9 | Mech mode: fit your own Mech | Modes | open | Fable max (design), Opus 5.5 xhigh (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.5 · high · no |
 | 11 | Matches without Mechs | Mech | open | Opus 5.5 · xhigh · no |
@@ -181,7 +181,7 @@ Today it needs an Armory (and the programme researched there). The author's call
 it needs **both** the side's own Mech Bay and an Armory (the order licenses the hunters). Decide
 what happens to the programme when the bay falls (the bay is never rebuilt): the safe default is
 that research already done stays. Update the field manual, the AI's tech wants,
-the unit asset and the README. **Includes 13** (merged 2026-12-19): the AI's answer to enemy Mech-Hunters, after the gate.
+the unit asset and the README. **Includes 13** (merged 2026-12-19): the AI's answer to enemy Mech-Hunters, after the bay + Armory requirement.
 Model: Sonnet 5.5 high (audit 2026-12-09: a fallen bay changes the AI's answer to Ironclads: one evaluation).
 
 ## Mech
@@ -210,14 +210,14 @@ ordinary field with a staff beside him, and nothing in the saddle that makes the
 From notes: "much more Mech parts".
 More weapons, utilities, locomotion and frames for the draw (and for 9). Each part needs its
 model or mount, its rules, the order weights and a duel check.
-**Needs 9's fitting screen first** (the author's order of work: 9 before 10; one roster session, never beside another roster item).
+**Needs 9's fitting screen first** (the audit's order: 9 before 10; one roster session, never beside another roster item).
 Model: Opus 5.5 high.
 
 ### 11. Matches without Mechs
 From notes: "Mech switch-off".
 A setting on Operation setup (and for Observe) that plays a match with no Mech Bay and no Mech.
 The AI's bay, upgrade and "their Mech" logic must stand down cleanly.
-**Built in 31's phase 1** as a `MatchRules` switch (31 comes first or with it); what counters Ironclads without a bay waits for 8.
+**Built in 31's phase 1** as a `MatchRules` switch (31 comes first or with it); what counters Ironclads without a bay is decided later, with 8 and the campaign setup screen (the author's card).
 Model: Opus 5.5 xhigh, built as a MatchRules switch (audit 2026-12-09: no switch exists, 14 files reference MechBay; fold into campaign phase 1 (MatchRules)).
 
 ### 12. Deserters answer the Mech
@@ -232,7 +232,7 @@ From notes: "Mech-Hunter: AI take account".
 **Check first** whether this is done: the Commander trains Mech-Hunters, but whether the
 Mech's AI keeps away from enemy hunters and the Commander answers them (screens its Mech,
 targets the hunters) was not found. Close the gap if there is one.
-Read first (2026-12-19): `MechBrain.Escort.cs:129` already counts Mech-Hunters, Rocketeers and Lancers as what kills knights, so part of the Mech's side may exist; whether the Commander screens its Mech is still unchecked.
+Read first (2026-12-19): `MechBrain.Escort.cs:129` already counts Mech-Hunters, Rocketeers and Lancers as what kills knights, so part of the escort's target pick exists (not the Mech keeping away); whether the Commander screens its Mech is still unchecked.
 Model: Opus 5.5 xhigh (AI invariants, MechBrain).
 
 ### 52. The opposing staff petitions its own knight

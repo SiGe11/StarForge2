@@ -179,11 +179,11 @@ Opus 5.5 · xhigh, reviewer xhigh (13's row: the session edits MechBrain and the
 ```text
 Backlog items 8 and 13 in /Users/sige/starforge, one session: the Mech-Hunter Programme needs the side's own Mech Bay and an Armory (8); the Mech and the opponent weigh enemy Mech-Hunters (13). Read CLAUDE.md, docs/backlog.md (both items whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges") and the area notes for AI, World and World/Mech.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 8+13 Mech-Hunters: Opus xhigh, GameWorld.Roster + AI/Commander + AI/MechBrain, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
-First step: set both index statuses to in progress (<this session's title>, <date>).
+First step: set 8's index status to in progress (13 stays "merged into 8") (<this session's title>, <date>).
 8: the programme needs both buildings (the author's call); when the bay falls, research already done stays (the safe default; say so in the report). Update the rule, the AI's tech wants, the unit asset, the field manual and the README. 13: check first what exists (the audit found the Mech's target pick already prefers a Mech-killer); the gap it named is that MechBrain does not keep away from enemy hunters and the Commander neither screens its Mech nor targets the hunters. Close what is really missing, by the AI invariants (the Commander only through Sees and the public orders; MechBrain is exempt). What counters Ironclads for a side without a bay is decided later with item 11: do not settle it here.
 Checks: Editor/AuditTrials.cs (hunter odds), RosterTrials.cs, IroncladTrials.cs, BayEdgeCases.Run, a Quick evaluation, then a Full as the gate (heavy run: on the orchestrator's GO, or while the author is away); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 8 and 13 to done (<work sha>, <date>); no push.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 8 to done (13 stays merged) (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 8+13: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>"); if none is running, give the author that line in your closing message.
 ```
 
@@ -249,14 +249,14 @@ End by sending the orchestrator/PM "DONE 52: <shas>; check: <named check + numbe
 ```
 
 ### 53. The AI's other building rings and home defence's reach
-Opus 5.5 · high, reviewer xhigh. Never beside another `AI/Commander.cs` item (8+13, 9b, 11, 12, 14, 32, 51b, 52).
+Opus 5.5 · high, reviewer xhigh. Never beside another `AI/Commander.cs` item (8, 7's round, 9b, 14, 23b, 31a, 32b); `Commander.Wounds.cs` too.
 ```text
 Backlog item 53 in /Users/sige/starforge: the AI's placing steps that still try one ring each, and home defence's reach. Read CLAUDE.md, docs/backlog.md (item 53 whole, its index row, "How to use", the ore-float lines in the AI notes) and the area notes for AI (Commander, the ore float) and World/MapGen.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 53 AI building rings: Opus high, AI/Commander.cs + Editor/FloatTrace.cs, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
 First step: set 53's index status to in progress (<this session's title>, <date>).
-Trace first: extend FloatTrace.Ring to the Bunkhouse, the field hospital and the Sentinel and read supply used/cap and each step's held reasons to 900 s against Macro; fix only what is held. Then home defence's reach (threatHome 55 m): count production buildings lost beyond 40 m on the Rusher and Harasser lines, or stage Troopers onto an outer Garrison and count the home-defence orders. Last, BugTrials.DryExpandLate (step 3, docs/measurements.md > AI: The ore float).
+Trace first: extend FloatTrace.Ring to the Bunkhouse, the field hospital and the Sentinel and read supply used/cap and each step's held reasons to 900 s against Macro; fix only what is held. Then home defence's reach (threatHome 55 m): count production buildings lost beyond 40 m on the Rusher and Harasser lines, or stage Troopers onto an outer Garrison and count the home-defence orders. Last, BugTrials.DryExpandLate (needs the old rule: FloatTrace.DryExpandLateLegacy; step 3, docs/measurements.md > AI: The ore float).
 Checks: the FloatTrace probe; Macro x5 against HEAD's Commander.cs staged as the control; a Quick; MapChecks connectivity at 450 s; RosterTrials.AIvsAIAir; reviewer at effort xhigh.
-Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Work by the project's rules (AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 53 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 53: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 53: <why>"); if none is running, give the author that line in your closing message.
 ```
@@ -269,7 +269,7 @@ Report yourself first: ListAgents; if an orchestrator/PM session is listed, send
 First step: set 54's index status to in progress (<this session's title>, <date>).
 Find out first and change nothing: draw a few thousand seeds of MechParts.Generate offline and count designs by frame, locomotion and gun mix; compare with MechArmoury.Score's picks (MechDesigns.ArmourySurvey), the AI's upgrade order and the fixed seed 1000; compare with what real menu matches field. Write the cause into item 54 with numbers, then put widen the draw, flatten the scores or leave it to the author on an AskUserQuestion card.
 Checks: the seed-draw counts and the survey shares in the item; nothing changed before the author's answer; if he picks a change, MechDuel.Run*Fresh* and a Quick.
-Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Work by the project's rules (lore, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 54 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 54: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 54: <why>"); if none is running, give the author that line in your closing message.
 ```
@@ -282,7 +282,7 @@ Report yourself first: ListAgents; if an orchestrator/PM session is listed, send
 First step: set 55's index status to in progress (<this session's title>, <date>).
 Design card first (which Mech gets which voice A/B/C, the unit lines), then build: a generator under Tools/ (pinned model hashes, the three Kokoro treatments from Tools/make_voice_poc.py) fetched and recorded per the licence rules, the ~60 key Mech lines first, playback in View only, silent in agent runs. Judge every clip with the sound-judge skill (voice line says its text). Later steps (all Mech lines, then the units) are separate rounds.
 Checks: each clip's whisper transcript matches its text; python3 Tools/check_licences.py; audio memory and size against the item's table; the three voices told apart.
-Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); confirm 63's mixer is committed before any playback goes in (else report BLOCKED for that part); reviewer for View changes; Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 55 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 55: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 55: <why>"); if none is running, give the author that line in your closing message.
 ```
@@ -473,11 +473,11 @@ Opus 5.5 · high. After 31a and 28. Ends with the author playing the slice.
 ```text
 Backlog item 31 in /Users/sige/starforge, phase 2 (the slice), with items 29 (the walk) and 30 (the tutorial) built in it. Read CLAUDE.md, docs/backlog.md (items 31, 29, 30 and 48 whole, their index rows, "How to use"), docs/campaign/where-it-stands.md, campaign-design.md, the mission sheets for T and 1-4 in campaign-missions.md, the matching scenes in campaign-scripts.md, the lore's writing rules (section 13), and the area notes for Game, View, AI and Editor.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 31 phase 2 + 29 + 30 Campaign slice: Opus high, missions T and 1-4 + walk 1, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
-First step: add this session's title to 31's status and set 29 and 30 to in progress.
+First step: add this session's title to 31's status and set 29 to in progress (30 stays "merged into 31").
 Build the tutorial (mission T, with the dismissable first-start prompt that says it is worth doing) and missions 1-4 with walk 1 on the camera of item 28 (a puppet walk: settle scripted or steered as the design says). Hints stay brief tooltips at the control; the tutorial teaches by doing. All text follows the lore; the script file's small inventions are samples, each decided by the author when its scene's real text is written: collect them on cards. No cheat in the campaign.
 Checks: Editor/CampaignTrials.cs extended per mission (each objective reachable, each ending fires, progress saved and reloaded), Editor/LoreTrials.cs for the text, a muted agent play-through of each mission where a script can drive it; reviewer at default effort (xhigh for any AI or World change).
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress; a follow-up commit sets 29 and 30 to done (<work sha>, <date>); update docs/campaign/where-it-stands.md; no push. The gate is the author playing the slice: end with a card asking him to play it and say whether to go on.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress; a follow-up commit sets 29 to done (30 stays merged) (<work sha>, <date>); update docs/campaign/where-it-stands.md; no push. The gate is the author playing the slice: end with a card asking him to play it and say whether to go on.
 End by sending the orchestrator/PM "DONE 31 phase 2 + 29 + 30: <shas>; check: <named check + number>; open: the author plays the slice" (or "BLOCKED 31: <why>"); if none is running, give the author that line in your closing message.
 ```
 
@@ -618,15 +618,15 @@ Commit only your files (checkpoint skill; docs/backlog.md with only your hunks),
 End by sending the orchestrator/PM "DONE 51: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 51: <why>"); if none is running, give the author that line in your closing message.
 ```
 
-### 59. Campaign voices and narration (parked until the campaign has text)
+### 59. Campaign voices and narration (waits for the campaign's final text)
 Opus 5.5 · high. Waits for the campaign's written text and for 55's generator.
 ```text
 Backlog item 59 in /Users/sige/starforge: voice the whole campaign. Read CLAUDE.md, docs/backlog.md (item 59 whole, its index row, "How to use", item 55 and docs/campaign/) and the area notes for View and Tools.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 59 Campaign voices: Opus high, Tools/ generator + View playback, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
 First step: set 59's index status to in progress (<this session's title>, <date>).
-First check that the campaign text exists (docs/campaign/) and 55's generator is built; if not, report BLOCKED. Then a narrator voice of its own (not A, B or C) chosen by the author from samples on an AskUserQuestion card, and the briefings, narration, dispatches and the Mech's and officers' lines voiced by 55's path.
+First check that the final written text of the missions to voice exists (docs/campaign/campaign-scripts.md is samples, not final) and 55's generator is built; if not, report BLOCKED. Then a narrator voice of its own (not A, B or C) chosen by the author from samples on an AskUserQuestion card, and the briefings, narration, dispatches and the Mech's and officers' lines voiced by 55's path.
 Checks: each clip's transcript matches its text (sound-judge), total size against item 55's table, python3 Tools/check_licences.py.
-Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Work by the project's rules (licences, lore, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 59 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 59: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 59: <why>"); if none is running, give the author that line in your closing message.
 ```
@@ -718,8 +718,8 @@ Backlog item 56 in /Users/sige/starforge: ambient beds and effects from Stable A
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 56 Ambient beds: Opus medium, Tools/ audio generator, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
 First step: set 56's index status to in progress (<this session's title>, <date>).
 Ask the author by card first whether his token and the licence registration are in place; if not, report BLOCKED. Then the trial plan in the item: impacts, a walker's step, forge, moor wind, distant battle at seed 1000; judge by the audio notes' centroid and under-120 Hz share and the sound-judge skill; register each kept sound.
-Checks: the kept sounds' numbers and the sound-judge verdicts, python3 Tools/check_licences.py (Stability AI Community License recorded in THIRD-PARTY.md), no output used to train another model.
-Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Checks: the kept sounds' numbers and the sound-judge verdicts, python3 Tools/check_licences.py (the licence recorded in THIRD-PARTY.md, the sounds listed as our own in check_licences.py's OWN), no output used to train another model.
+Work by the project's rules (licences (the Stability AI Community License is outside the CC0/CC-BY rule: the author's explicit word first), verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 56 to done (<work sha>, <date>); no push.
 End by sending the orchestrator/PM "DONE 56: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 56: <why>"); if none is running, give the author that line in your closing message.
 ```
@@ -878,7 +878,7 @@ Opus 5.5 · high. About 50 files in every area: one session, no peer writing cod
 Backlog item 77 in /Users/sige/starforge: mark the 311 static members Project Auditor flags (UAL0010/UAL0013). Read CLAUDE.md, docs/backlog.md (item 77 whole, its index row, "How to use", item 72 and docs/measurements.md > Game: CoreCLR eval player) and the area notes of every area you touch, and Editor.
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 77 Statics marks: Opus high, [AutoStaticsCleanup] marks in all areas, Editor yes" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
 First step: set 77's index status to in progress (<this session's title>, <date>).
-Take the nowarn line out of Assets/csc.rsp (staged .cs and the file as the queue allows), then per type mark caches [NoAutoStaticsCleanup] and hand-reset statics [AutoStaticsCleanup] (type and containers partial); reset the never-reset ones 72 names (FXDirector.ForceRain/ForceShower first). Behaviour must not change; the MatchSettings statics that survive by design stay. Delete csc.rsp when nothing is left in it.
+Take the nowarn line out of Assets/csc.rsp (staged .cs and the file as the queue allows), then per type mark [NoAutoStaticsCleanup] on caches and on what a SubsystemRegistration resetter already clears, and [AutoStaticsCleanup] only where the hand reset can then go (type and containers partial); removing the csc.rsp line makes the compile list ~121 types / 519 members, Editor scripts included. A change in AI or World files gets the reviewer at effort xhigh; reset the never-reset ones 72 names (FXDirector.ForceRain/ForceShower first). Behaviour must not change; the MatchSettings statics that survive by design stay. Delete csc.rsp when nothing is left in it.
 Checks: the auditor's UAL count 0 (rerun as 72 did, manifest restored); BugTrials.Statics clean after a trial; player Quicks within the spread of Mono's.
 Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 77 to done (<work sha>, <date>); no push.
