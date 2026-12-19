@@ -116,7 +116,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | done (7427917, 2026-12-17): NavIslands.Build 856 -> 373 KB a build; the rebuild's source list kept (own collector, 0 mismatches in 49 rebuilds; residual per rebuild unmeasured, the reviewer's few KB to 30 KB); counters reset per match (3ddcc02b8a, 2026-12-17); banner cloth ~397 B/frame left (no buffer API in Cloth); Name cached. Open: the rebuild residual, the cloth | Sonnet 5.5 · high · no |
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md); audit 1 re-marked in 60-65 (UI spread claim wrong; tension_1/2 and combat_3 not seamless; build_0 and a bird-laden bell_vespers) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72; warnings hidden by `Assets/csc.rsp` since 2026-12-18, see the item) | Opus 5.5 · high · no |
-| 78 | No Mech that looks like it has a human head | Mech / look | open (2026-12-17, the author) | Opus 5.5 · high · no |
+| 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (later: prerequisite of 31 campaign mode, the author 2026-12-18) | Opus 5.5 · high · no |
 
 ---
