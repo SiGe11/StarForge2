@@ -92,7 +92,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16; Wing doctrines build (item 51), 2026-12-09; 51c the companies: starforge-39, 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); wing league 2026-12-09: Red (Keepers) 84-98 Elo behind Blue and Green, beyond two SE, the design's fix is its lean shrunk; 51c the four companies raised (af59046, 4751c78, 970ddc0, 745d25b, 2026-12-09), the Yeomen's fix round done (94632f2, 2026-12-16: on the knight's flanks, measured in docs/measurements.md › AI: The second audit); the Keepers' wall lean halved (`KeepersWallLean` 0.10, 8452999, 2026-12-16); the second wing league (360 games on 8452999's tree, 1f55d27) passes: no pair beyond two SE, Blue 0, Green -34, Yellow -55, Red -60 +-64 Elo, in docs/measurements.md) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high, reviewer xhigh · no |
-| 54 | Why one Mech configuration shows up more often than others | Mech / balance | in progress (Mech configuration spread analysis, 2026-12-19: cause found, the author's card next) | Opus 5.5 · high · no |
+| 54 | Why one Mech configuration shows up more often than others | Mech / balance | in progress (Mech configuration spread analysis, 2026-12-19: cause found; the author chose to flatten the score; change staged, checks after the restart) | Opus 5.5 · high · no |
 | 55 | Unit and Mech voices (57 and 58 merged in) | Mech / units / audio | open (all Mech lines + all units, 3+ voice sets each; voices A/B/C chosen, PoC a24ad8a; first step: the ~60 key Mech lines) | Opus 5.5 · high · no |
 | 56 | Ambient sound and effects (Stable Audio Open small) | Audio / Tools | open (2026-12-10; needs the author's Hugging Face token) | Opus 5.5 · medium · no |
 | 57 | How much to voice: a proposal | Audio / design | merged into 55 | - |
@@ -337,6 +337,13 @@ that gives `ArmourySurvey`'s 375 / 379 / 385 / 384 loadouts to the unit; the Edi
   fights fixed designs, not picks). Flatten, `Sharpness` 2: 34 / 25%; 1: 30 / 30% (flame vs infantry down to 57%).
   Widen, frames drawn 1.3 / 1.0 / 0.7 (Light 44% drawn): 36 / 26%, and every fixed design and the duel's twelve move
   (the 7.4-Mauler target and `MechArmyValue` re-measured).
+
+**The author's card (2026-12-19): flatten the score.** `MechArmoury.Score` weighs offense per the square root of the
+frame's gun slots (`offense / sqrt(hardpoints / 4)`), staged as `Art/Source/staged/mech54/MechArmoury.cs` (offline
+compile ok) and not yet applied: the Mac went off first. Left: apply it through the queue, `MechDesigns.ArmourySurvey`
+(port's forecast: Heavy about 29%, Light about 30%, 381-387 loadouts, flame vs infantry about 61%, laser or railgun vs
+armour about 86%), `MechDuel.RunBaseFreshAllMaulers` (should not move: duels fight fixed designs), a player Quick, the
+reviewer at xhigh, then the survey targets in `World/Mech/CLAUDE.md` rewritten.
 
 ### 55. Unit and Mech voices
 
