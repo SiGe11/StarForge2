@@ -92,7 +92,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16; Wing doctrines build (item 51), 2026-12-09; 51c the companies: starforge-39, 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); wing league 2026-12-09: Red (Keepers) 84-98 Elo behind Blue and Green, beyond two SE, the design's fix is its lean shrunk; 51c the four companies raised (af59046, 4751c78, 970ddc0, 745d25b, 2026-12-09), the Yeomen's fix round done (94632f2, 2026-12-16: on the knight's flanks, measured in docs/measurements.md › AI: The second audit); the Keepers' wall lean halved (`KeepersWallLean` 0.10, 8452999, 2026-12-16); the second wing league (360 games on 8452999's tree, 1f55d27) passes: no pair beyond two SE, Blue 0, Green -34, Yellow -55, Red -60 +-64 Elo, in docs/measurements.md) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high, reviewer xhigh · no |
-| 54 | Why one Mech configuration shows up more often than others | Mech / balance | open | Opus 5.5 · high · no |
+| 54 | Why one Mech configuration shows up more often than others | Mech / balance | in progress (Mech configuration spread analysis, 2026-12-19: cause found, the author's card next) | Opus 5.5 · high · no |
 | 55 | Unit and Mech voices (57 and 58 merged in) | Mech / units / audio | open (all Mech lines + all units, 3+ voice sets each; voices A/B/C chosen, PoC a24ad8a; first step: the ~60 key Mech lines) | Opus 5.5 · high · no |
 | 56 | Ambient sound and effects (Stable Audio Open small) | Audio / Tools | open (2026-12-10; needs the author's Hugging Face token) | Opus 5.5 · medium · no |
 | 57 | How much to voice: a proposal | Audio / design | merged into 55 | - |
@@ -297,6 +297,46 @@ upgrade order, and the fixed seed 1000 that benchmarks and evaluations reuse. Me
 seeds offline and count designs by frame, locomotion and gun mix; compare with what real menu matches
 field. Then propose (by card) whether to widen the draw, flatten the armoury's scores, or leave it.
 Model: Opus 5.5 high (`World/Mech/MechParts.cs`, `MechArmoury`; read `World/Mech/CLAUDE.md` first).
+
+**Cause (2026-12-19, measured; nothing changed yet).** Counted offline by a port of `Generate`, `Compose` and `Score`
+that gives `ArmourySurvey`'s 375 / 379 / 385 / 384 loadouts to the unit; the Editor's own `MechDesigns.Survey` and
+`ArmourySurvey` on the same tree agree (frames picked Light 15-19%, Heavy 38-44%).
+- **The draw is wide, so it is not the cause.** 5,000 seeds of `Generate`: all 12 bodies (frame x locomotion; effective
+  number 11.4 of 12, Medium/Biped most at 11.8%, Heavy/Quad least at 4.0%), frames Light 32 / Medium 41 / Heavy 27%,
+  269 gun sets (effective 96, none over 2.7%), 2,052 different loadouts, a missile rack or mortar on a top mount 84%.
+- **The armoury leans on heavy, tracked bodies.** Picked for both sides of 2,000 seeds against each of the survey's four
+  mixes: Heavy 38-43% (drawn 27%), Light 16-21% (32%), Tracks 30-31% (25%), Hover 17% (22%); Heavy/Tracks is the commonest
+  body at 13-15% (drawn 8%), then Heavy/Biped 12-14%; an autocannon on 66-70% of Mechs (55%). Why: `Score` sums every
+  gun's damage and multiplies by toughness^0.5, so the five-mount Colossus scores 1.16 of the mean and Heavy/Tracks 1.26
+  against the balanced mix, the Vanguard 0.81 and Light/Hover 0.76; `Sharpness` 3.5 makes 1.26 against 0.76 about 6x the
+  weight. Points a light frame leaves unspent buy 1.8% hull each, far less than the two guns it lacks. The duel agrees the
+  heavy frames are stronger (the last six designs 24.5 bare Maulers against the first six's 16.8, `Mech/CLAUDE.md`): the
+  armoury reads a real gap in the 100-point budget, it does not invent one.
+- **No single loadout wins:** the commonest gun set picked is 2.5-4.5% (Autocannon, Beam Cannon, Missile Rack, Siege Mortar
+  against armour); bodies effective 9.7-10.4 of 12. What repeats is the silhouette: a launcher on the back or shoulder on
+  82-84% (the generator's 2.4x weight for launchers on top mounts, drawn and picked alike) and an autocannon or rotary
+  cannon on an arm on 75-79%.
+- **A seed always shows its own Mech.** The 12 candidates and the pick's roll both come from the identity seed, so the
+  threat only reweighs a fixed dozen: one seed gives the same Mech against all four mixes in 46% of seeds. **Seed 1000**
+  (benchmark, gallery, evaluation game 1) fields for team 0 a Colossus-class Juggernaut (Autocannon, Rotary Cannon, Missile
+  Rack, Siege Mortar; Reactive Armour) in 87-90% of 2,000 random threat mixes and for team 1 a Citadel-class Arachnid
+  (Autocannon, Rotary Cannon, Siege Mortar, Railgun) in 100%; the evaluation's other seeds (1037, 1074, 1111, 1148) have
+  near-fixed pairs of their own. In the engine: the 2026-12-16 Full named the scripted side's Mech "Colossus-class
+  Juggernaut" at seed 1000 and "Colossus-class Strider" at 1148, the port's picks. The trials' fixed designs add to the
+  picture: 777 (Colossus-class Strider) and 4711 (Colossus-class Juggernaut), both Autocannon, Rotary Cannon, Missile Rack
+  and two Flame Towers, stand in a dozen trials and captures. So most Mechs seen in our own runs and pictures are one
+  heavy autocannon-rotary-missile type.
+- **Menu matches draw a fresh seed every match** (`MatchSettings.MatchSeed`; only the benchmark, the evaluation and the
+  league fix it, and an agent's play puts the user's settings back), so they field the armoury's shares above, not seed
+  1000's pair.
+- **The AI's upgrade order plays no part:** all 5,000 draws hold two reserve weapons, so an Extra Hardpoint bought before
+  the drop (`minReserve`) never filters a candidate.
+- **What-ifs** (port, balanced mix, 3,000 Mechs; heavy / light, then flame vs infantry / armour and laser or railgun vs
+  infantry / armour): now 40 / 18%, 68 / 48%, 70 / 85%. Flatten, offense / sqrt(hardpoints / 4) in `Score`: 29 / 30%,
+  63 / 43%, 70 / 84% (adaptation kept, 381-387 loadouts, seed 1000's pair unchanged; duels untouched, since `MechDuel`
+  fights fixed designs, not picks). Flatten, `Sharpness` 2: 34 / 25%; 1: 30 / 30% (flame vs infantry down to 57%).
+  Widen, frames drawn 1.3 / 1.0 / 0.7 (Light 44% drawn): 36 / 26%, and every fixed design and the duel's twelve move
+  (the 7.4-Mauler target and `MechArmyValue` re-measured).
 
 ### 55. Unit and Mech voices
 
