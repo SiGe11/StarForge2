@@ -118,6 +118,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | open (2026-12-16, the author's card after 72; warnings hidden by `Assets/csc.rsp` since 2026-12-18, see the item) | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (later: prerequisite of 31 campaign mode, the author 2026-12-18) | Opus 5.5 · high · no |
+| 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | open (2026-12-19, the author's card) | Opus 5.5 · high · no |
 
 ---
 
@@ -1128,6 +1129,18 @@ the 6.7 Editor raised them on 121 types / 519 members, Editor scripts included, 
 line out at the start of this item (the compile lists the sites again), and delete the file once nothing is left in it.
 Model: Opus 5.5 high.
 
+### 80. A mechanical check of the AI invariants
+The author's card (2026-12-19, after a language-server re-check found nothing checks them): the AI invariants of `CLAUDE.md`
+are kept today only by the `reviewer`. The rules (details: `Scripts/AI/CLAUDE.md`): outside `MechBrain` (exempt by design) the
+AI sees enemy units only through `GameWorld.Sees` and ground only through `Visible`/`VisibleCell`, and gives every order through
+the public `GameWorld.Cmd*` the mouse uses, paid from `ActionBudget`. Build a check that fails on a new break. Likely routes: a
+Roslyn analyzer built with the Editor's bundled .NET SDK and passed by `Tools/offline_compile.py` (then every staged queue submit
+and `--tree HEAD` runs it), or a syntax-level script if that catches the same; the session picks by what each finds on the
+current tree. First list what the current tree already does that the check would flag: each is a real leak (its own fix or
+item, on the author's card) or an allowed case written into the check with its reason. Controls: a planted break in a staged
+copy fails; the current tree passes once its cases are listed. Game code does not change in this item.
+Model: Opus 5.5 high.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -1291,3 +1304,4 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 75 added 2026-12-16 from 73's capture: the larger garbage 73 left (NavIslands.Build, the NavMesh rebuild's source list, the banner cloth, one Commander string); free beside others, World/AI files, so not beside another World/AI editor.
 76 added 2026-12-16 (the author): a broader audio re-check with the sound-judge skill; feeds 60-65.
 77 added 2026-12-16 (the author's card after 72): step 1 of the Unity 7 plan, the statics' cleanup marks, on 6.7.
+80 added 2026-12-19 (the author's card): a mechanical check of the AI invariants; Tools only, reads `Scripts/AI`, free beside game-code items.

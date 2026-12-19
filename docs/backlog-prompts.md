@@ -1023,3 +1023,14 @@ Work by the project's rules (verify-change, Definition of done). Commit only you
 End by sending the orchestrator "DONE 79: <shas>; check: <...>; open: <items or none>".
 ```
 
+### 80. A mechanical check of the AI invariants
+Opus 5.5 · high. Editor no (offline compile only).
+```text
+Backlog item 80 in /Users/sige/starforge: a check that fails when code breaks the AI invariants (enemy units only through GameWorld.Sees, ground only through Visible/VisibleCell, every order through the public GameWorld.Cmd* paid from ActionBudget; MechBrain exempt). Read CLAUDE.md, docs/backlog.md (item 80 whole, its index row, "How to use"), and the area notes of AI, World and Tools.
+Report START to the orchestrator if one runs (ListAgents: "Starforge orchestrator session"), then DONE or BLOCKED with SHAs; if none runs, report to the author.
+First step: set 80's index status to in progress (<this session's title>, <date>).
+List what the current tree does that the check would flag (scout for the reading), sort each into a real leak or an allowed case with its reason, and put any you cannot sort, and every real leak, to the author by AskUserQuestion card. Build the check the way item 80 weighs (an analyzer passed by Tools/offline_compile.py, or a script); its control is a planted break in a staged copy, which must fail. Game code unchanged. If Tools/offline_compile.py or queue.py changes, run python3 Tools/queue.py selftest.
+Work by the project's rules (verify-change, Definition of done). Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 80 to done (<work sha>, <date>); no push.
+End by sending the orchestrator "DONE 80: <shas>; check: <flagged on the tree, control result, selftest>; open: <items or none>".
+```
+
