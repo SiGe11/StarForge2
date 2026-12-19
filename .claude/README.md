@@ -18,6 +18,8 @@ Tools/**/CLAUDE.md                   time a tool call touches the area (hooks/ar
   skills/measure-performance/      player benchmark, burst, gallery, AI evaluation
   skills/checkpoint/               any commit the user asks for: this session's files only
   skills/blender-scripting/        bpy for Tools/blender: 5.3 API table, headless pitfalls, trusting a check
+  skills/backlog/                  docs/backlog.md: read an item, add one, its prompt, model and effort,
+                                     dependencies, side by side, garden; Tools/backlog.py reads both files
                                      (references/ are MIT text from outside: THIRD-PARTY.md)
 .github/workflows/licences.yml     CI: offline licence check on every push to main and every PR
 ```

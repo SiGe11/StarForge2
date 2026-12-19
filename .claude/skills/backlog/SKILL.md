@@ -1,0 +1,96 @@
+---
+name: backlog
+description: Read, add to and maintain Quenchstone's feature backlog (docs/backlog.md, docs/backlog-prompts.md) with Tools/backlog.py instead of reading 270 KB - show one item with its card answers, relations and prompt; check whether an idea is already listed or already in the game; add a new item the right way; write or refresh an item's session prompt; choose its model and effort; check dependencies and blockers; find what may run side by side and what can share a gate run; garden the list (shrink done items and bloated rows, fix drift between the index, item text, session map and prompts, ask the author about dropping or merging). Use whenever a task reads or edits either backlog file or asks "is X on the backlog", "add this idea", "write the prompt for N", "which model for N", "what blocks N", "what can run beside N", "what next", or asks to clean up, prune or audit the backlog. Handing items to live sessions, START/DONE reports and the session cap belong to the pm-session skill.
+---
+
+# Backlog: read, add, prompt, garden
+
+`docs/backlog.md` (~115 KB) and `docs/backlog-prompts.md` (~155 KB) are far past a plain Read and cost ~70k tokens together. **Never read either whole: run `python3 Tools/backlog.py`** (read-only, stdlib):
+
+| Command | Gives |
+|---|---|
+| `show N [--no-prompt]` | index row, item text, its clauses in "Priorities, dependencies and merges", relations, blockers, session-map row, prompt(s) |
+| `find WORDS...` | items, and "Not listed: already in the game" rows, holding every word |
+| `next` | the next free number |
+| `deps [-v]` | in progress (finish first), ready in the order of work, blocked and by what |
+| `parallel N M ...` | per pair: CONFLICT / CAUTION / ok, with the reason, and shared runs |
+| `lint [-q]` | drift a garden pass fixes (ERROR, WARN, INFO); exit 1 on errors only |
+
+It reads relations from the prose by keyword, so its findings are places to look, not verdicts: check one against the text before you act on it. Read a range of a file only for what the tool does not print.
+
+**Where each fact lives (once):** status: the index only. Model · effort: the index column (the item's `Model:` line, the session-map row and the prompt header repeat it and must agree). Dependencies, merges, never-in-parallel, the author's card answers: "Priorities, dependencies and merges" plus one line in **each** item concerned. Prompts: `backlog-prompts.md`, one per session (a merged item shares its host's; a staged item has one per stage). Who runs what now: `Art/Source/staged/SESSION_TABLE.md` and the pm-session skill.
+
+Both files are shared: peers change status rows while you work. Edit with exact-match Edit right after reading the lines, never by rewriting the file from an old read; commit only your hunks (section 8).
+
+## 1. Reading an item ("implement N", "what is N")
+`show N`, then the area notes it names. Its card answers are decisions: build to them, never ask them again ("do not ask again" lines included). Partial delivery: say which part in the item's text and keep `in progress`.
+
+## 2. Adding an item
+1. **Search first:** `find` with the idea's words, synonyms, and the author's own words (he writes Hungarian and English). Already an item: add the note to it (`From notes (<date>): "..."`) rather than a new number. Already in the game: a row in "Not listed: already in the game", no item.
+2. **Number:** `next`. Numbers are permanent: never reuse or renumber; one dropped stays `dropped (<reason>)` with its text.
+3. **Index row:** `| N | Feature | Area | open | Model · effort · ultracode |` (section 4).
+4. **Section** under the `##` area heading it belongs to: `### N. Title`; `From notes:` with the author's words quoted and dated; what it is, in the game's terms; what is decided (by whom, when) and what is still open; the area notes to read; the check that will prove it, with a target; `Model: ... (why)`.
+5. **Relations on both items**, in the words the tool reads: `needs N` / `after N`, `comes before N` / `prerequisite for N`, `never beside N` (and why: the shared file), `may share one ... with N`, `merged into N`. Add one `N added <date> (<who>): ...` line under "Priorities, dependencies and merges".
+6. **Prompt:** an entry in `backlog-prompts.md` (section 3) and its session-map row (numeric order), in the same change.
+7. `lint`, then commit (section 8): `Backlog N: <title> (added)`.
+
+**Ready to hand out** only when: scope says what is in and out; every design question is answered by card or the item is staged as "design first"; the check and its target are named; the needs are done; the model is set; the prompt is current. `deps` lists the rest as blocked, with why.
+
+## 3. The session prompt
+The shape in `backlog-prompts.md` is the canonical one (pm-session uses it). Above the block, one line: model · effort (reviewer effort), the never-beside set, what must come first. Inside the ```text block, in this order:
+1. `Backlog item N in /Users/sige/starforge: <outcome in one line>. Read CLAUDE.md, docs/backlog.md (item N whole, its index row, "How to use", N's lines in "Priorities, dependencies and merges") and the area notes for <areas>.`
+2. Report: `ListAgents; if an orchestrator/PM session is listed, send it "START N <title>: <model effort>, <files/area>, Editor yes|no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.`
+3. First step: `set N's index status to in progress (<this session's title>, <date>)`, or the first card when the item opens on a question.
+4. Scope: the outcome, what the author decided (dated, so it is not asked again), what is out of scope, the traps the item names. Describe the result, not the steps.
+5. `Checks:` the named trials or measurements with their targets, the evaluation and its gate rule (a Full or an fps run is heavy: on the orchestrator's GO or while the author is away), the reviewer and its effort.
+6. Rules that apply, by name: licences (anything from outside), lore (player-facing text, names), AI invariants (AI, World), the skills it needs (`blender-scripting`, `measure-performance`, `sound-judge`, `lore`, `verify-change`, `editor-queue`); "nothing can be heard or watched: measure" for audio and look; Editor only through queue.py; cards for the author's word.
+7. Commit: `checkpoint` skill, `docs/backlog.md` with only its hunks, then a follow-up commit setting N to `done (<work sha>, <date>)`; no push. A merged item stays `merged into H`; a staged item is done only with its last stage.
+8. `End by sending the orchestrator/PM "DONE N: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED N: <why>"); if none is running, give the author that line in your closing message.`
+
+Good prompts are short (the item holds the detail), name the completion condition and the stops wanted (a card for his word, BLOCKED for a missing prerequisite), and never widen the item with "maybe also" (non multa, sed multum). **Refresh before every hand-out:** the index row, new card answers, what runs now, `git status` in the item's files.
+
+## 4. Model and effort
+First question when a session did badly: did it not know enough (a stronger model) or not try hard enough (more effort)? The author's mapping, from the backlog's "How to use":
+
+| Work | Model · effort |
+|---|---|
+| Mechanical, fully specified edits; docs-only bookkeeping | Sonnet 5.5 · medium |
+| Scoped single-area work with a named check | Sonnet 5.5 · high |
+| Cross-file gameplay, View, tools, docs needing judgement | Opus 5.5 · high |
+| AI, Perception, NavMesh, balance, World rules; Full-eval gates | Opus 5.5 · xhigh, reviewer xhigh |
+| Novel design that ends in a card, not code | Fable 5.2 (or Opus 5.5) · max |
+
+- Split an item with open design questions into a design stage (ends in cards) and a build stage, each with its own row: the design wants the stronger model, the build the steadier one.
+- What the docs say (Anthropic, Dec 2026): Opus 5.5 defaults to medium, and its medium about equals Opus 5's high, so "Opus 5.5 · high" is already a step up. Fable 5.2 gets most of its gain at high; max is slower and dearer than xhigh, often for only a small gain; xhigh is for long unattended runs. The author keeps max for novel design: keep it unless he changes it.
+- Haiku 5.5: not for backlog sessions (in long agent prompts at low effort it skips checks).
+- **Ultracode** is a session setting, not a level: it starts at xhigh and fans work out to parallel subagents. Only for read-only sweeps that split into independent parts (item 43's reads), never for edits (one Editor, one tree).
+- A session started by another session runs at most at its starter's effort (2026-12-19: every "high" item an orchestrator started ran at medium), so the author starts them himself (pm-session).
+- Cell format: `Opus 5.5 · high · no`, `Fable max (design), Opus 5.5 xhigh (build) · no`, `Opus 5.5 · high · reviewer xhigh`. Changing an existing row is the author's card.
+
+## 5. Dependencies and blockers
+Kinds: **needs** (the item builds on another's code); **order** (a baseline first, one map change before the re-take); **card** (his answer); **external** (his token, his time, a Windows PC, campaign text); **parked** (his word). `deps` sorts the live items:
+- In progress first: start finishing, stop starting. The exception is unfinished work that cannot run now (an fps pair while he is at the Mac).
+- A dependency on a done item is resolved: mark it `(done)` or drop the sentence in a garden pass. On a dropped item: the item needs a rethink (a card).
+- A cycle, or a relation written on one item only: read both texts. Write it on both sides, or ask.
+- Never offer a blocked, parked or card-waiting item as ready.
+
+## 6. What can run side by side
+`parallel N M ...`, then judge:
+- **Conflicts:** the same files (the "Never in parallel" groups and each prompt's never-beside line; `both name:` lists file overlaps), an order between them, a peer's uncommitted files in the area. **Caution:** two heavy runs (Full eval, fps pairs: one at a time, only while he is away); two Editor-heavy sessions (the queue serialises them: slower, not wrong); a seed-1000 map change beside anything that measures.
+- **Synergies:** one Build 2-4 and one Full eval serving several roster items (2, 3, 4 as one roster round); one baseline re-take after all map changes (24, 27, 32); items on the same files done as one session rather than side by side (a merge: the author's card); an Editor-heavy session beside an Editor-free one (design cards, audits, research, docs).
+- The cap on sessions at once is pm-session's.
+
+## 7. Gardening (maintenance)
+Run `lint`, fix what is mechanical, and put every decision on **one** card (the author's rule: cards, 2-4 options, recommended first).
+
+**Safe without asking**, once you have checked that every fact you cut is recorded elsewhere (the commit message, `docs/measurements.md`, a doc the item links):
+- A status cell over 150 characters: keep `done (<sha>, <date>)` and a few words, and move the rest into the item's text.
+- A done item's text: keep the heading, the `From notes` line and a short `Done (<sha>, <date>):` paragraph (what shipped, where its numbers are, what it left open). What it left open becomes a new item or stays named.
+- A finished session's prompt block becomes `Done (<sha>): no prompt.`; a merged item's becomes `No own session: with H.`
+- Finished numbers come out of "Order of work" and the "Never in parallel" lists. Session-map rows go in numeric order and match the index. Resolved dependencies are marked `(done)`.
+- The four model places agree with the index (the index wins unless it is the stale one: then card).
+
+**The author's card, never defaulted** (he decides even while away; it waits): dropping an item (`dropped (<reason>)`, its text kept), merging or splitting, re-scoping, re-ordering priorities, parking or unparking, changing a model row, deleting any block outright or moving done items to an archive file. An `in progress` row with no recent activity: ask its session (through the PM) or him. Long-idle open items: offer keep, park or drop for a few at a time. They are his ideas: never drop one unasked.
+
+## 8. Committing
+`python3 Tools/session_commit.py status`, then `commit` (the `checkpoint` skill); or `git commit --only docs/backlog.md docs/backlog-prompts.md` after `git diff` shows only your hunks. Messages: `Backlog N: ...` for one item, `Backlog garden: ...` for a maintenance pass. Pushes are batched and on the author's word.

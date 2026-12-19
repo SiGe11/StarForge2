@@ -3,7 +3,8 @@
 One sample prompt per **session** of [backlog.md](backlog.md), written 2026-12-09. They are
 samples: the PM (the `pm-session` skill; the orchestrator while one runs) brings a prompt up to
 date when it hands the item out, and the author pastes it into a new Code session in
-`/Users/sige/starforge` with the model and effort named above it.
+`/Users/sige/starforge` with the model and effort named above it. The shape and what makes a good
+prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints an item's entry.
 
 - **Cut per session, not per number** (the author's card, 2026-12-09): items the audit merges
   share one prompt (8+13, 19+20+16, 7+12+22, 9+10, 31 phase 1 + 11, 31 phase 2 + 29 + 30, 45+46);

@@ -26,8 +26,13 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   Opus 5.5 high for cross-file gameplay, xhigh for AI/Perception/NavMesh/balance, max only for
   novel design. **Ultracode** (`/effort ultracode`: xhigh plus automatic parallel subagents,
   very costly) only for read-only sweeps that split into independent parts, never for edits
-  (one Editor, one working tree).
-- **Handing items to sessions** (who picks, max 3 at once, one per file area, the session
+  (one Editor, one working tree). Choosing a row: the `backlog` skill, section 4.
+- **Reading, adding, prompts, dependencies, gardening:** the `backlog` skill
+  (`.claude/skills/backlog/`). This file and backlog-prompts.md are past a plain Read:
+  `python3 Tools/backlog.py show N | find WORDS | next | deps | parallel N M | lint` prints what a
+  task needs. Write relations on both items with the words it reads (needs N, comes before N,
+  never beside N, may share one ... with N, merged into N).
+- **Handing items to sessions** (who picks, the session cap, one per file area, the session
   prompt, START/DONE messages with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
   A sample prompt for each session is in [backlog-prompts.md](backlog-prompts.md); the PM brings
   it up to date at hand-out, and a new item gets its prompt there in the same change.
