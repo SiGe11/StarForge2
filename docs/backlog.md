@@ -1237,10 +1237,7 @@ report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, no
 **Then the Unity 6.7 items 69-72** (the author, same day): 69 once the graphics session's 6.7 commit
 is in; 70 after 69 and never beside 71 (same rendering files); 72 is a read-only scan and can run beside any of them.
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 41 finish; 47; 38; 31
-phase 1 with 11; 32 (scout sweep first); 9 (card, then build); 28 then 29/30 then the campaign slice;
-8 with 13; 25 with 26; 27; 19 with 20 and 16; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6;
-7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); 28 then 29 then the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 28 before 29 before campaign walks; 31 phase 1 before 30 and the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 8 before 13; 41 before 39, 42
