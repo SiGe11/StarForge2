@@ -91,7 +91,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 95a4f2e, 2026-12-09; fps pair not run) | Opus 5.5 · high · reviewer xhigh |
 | 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16; Wing doctrines build (item 51), 2026-12-09; 51c the companies: starforge-39, 2026-12-09: design done in docs/wing-doctrines.md, the author's cards answered; 51b the manner done (70beadb, 2026-12-09: staff lean, habits, the knight's lean, setup line, league wings; Full on the default wings 19/20, 0 lost); wing league 2026-12-09: Red (Keepers) 84-98 Elo behind Blue and Green, beyond two SE, the design's fix is its lean shrunk; 51c the four companies raised (af59046, 4751c78, 970ddc0, 745d25b, 2026-12-09), the Yeomen's fix round done (94632f2, 2026-12-16: on the knight's flanks, measured in docs/measurements.md › AI: The second audit); the Keepers' wall lean halved (`KeepersWallLean` 0.10, 8452999, 2026-12-16); the second wing league (360 games on 8452999's tree, 1f55d27) passes: no pair beyond two SE, Blue 0, Green -34, Yellow -55, Red -60 +-64 Elo, in docs/measurements.md) | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09: Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
-| 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high · no |
+| 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high, reviewer xhigh · no |
 | 54 | Why one Mech configuration shows up more often than others | Mech / balance | open | Opus 5.5 · high · no |
 | 55 | Unit and Mech voices (57 and 58 merged in) | Mech / units / audio | open (all Mech lines + all units, 3+ voice sets each; voices A/B/C chosen, PoC a24ad8a; first step: the ~60 key Mech lines) | Opus 5.5 · high · no |
 | 56 | Ambient sound and effects (Stable Audio Open small) | Audio / Tools | open (2026-12-10; needs the author's Hugging Face token) | Opus 5.5 · medium · no |
@@ -198,7 +198,6 @@ parts at the drop against what the enemy fields; the lore has one knight a Mech,
 men crew it" is a lore change (needs the author's OK). Still to design: what the Mech mode is
 (who you play against, whether you command the Mech in it, how a match is won).
 Model: Fable max for the design, Opus 5.5 xhigh for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
-with the Mech duels).
 **10 comes after 9's fitting screen** (new parts are picked there).
 
 **The author's word (2026-12-08): built before the campaign (31); the player controls the Mech and
@@ -364,7 +363,7 @@ Model `stabilityai/stable-audio-open-small` (1.68 GB, gated: the author accepts 
 a Hugging Face read token himself). Runs with `stable-audio-tools` in a Python 3.11 venv (`uv`),
 PyTorch MPS. Trial plan: impacts, a walker's step, forge, moor wind, distant battle at seed 1000;
 judge by the audio notes' centroid and under-120 Hz share (`Tools/CLAUDE.md`), register each kept
-sound. **Overlaps 64 and 65** (impacts, steps, wind and fire beds): take those two first or settle in the item who makes which sound. Model: Opus 5.5 medium.
+sound. **Overlaps 64 and 65:** 65 already leaves the synthesised birds, wind, water and fire beds to this item; impacts and steps overlap 64 (take 64 first or settle in the item who makes which sound). Model: Opus 5.5 medium.
 
 ### 57. How much to voice: a proposal
 
@@ -1208,7 +1207,7 @@ them once after all three.
 
 **Merges and drops:** 29 and 30 fold into campaign phase 2; 11 into 31 phase 1 as a `MatchRules`
 switch (still shown on the setup screen); 13 into 8; 16 into 20; 10 into 9's round; 46 into 45;
-14 is cut to part (b); 42 is a delta audit after 41; 33, 34 and 37 are parked (33 as a
+14 is cut to part (b); 42 is a delta audit after 41; **the garden card of 2026-12-19 merged 13 into 8 and 30 into 31 and kept 11 and 46 separate (do not ask again)**; 33, 34 and 37 are parked (33 as a
 feasibility note until 32 is done).
 
 **Author's answers by card, 2026-12-09** (the design cards are settled; build the item to these):

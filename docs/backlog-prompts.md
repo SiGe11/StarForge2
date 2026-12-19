@@ -63,6 +63,11 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 | 49 | Editor queue priority line | Opus 5.5 · high | no (selftest) | none |
 | 51a / 51b | Wing doctrines: design card / build | Fable or Opus max / Opus 5.5 · xhigh | no / yes | 51b: Full eval, league |
 | 52 | The opposing staff petitions its knight | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
+| 53 | AI building rings, home defence reach | Opus 5.5 · high, reviewer xhigh | yes | Macro x5, Quick |
+| 54 | Why one Mech configuration repeats | Opus 5.5 · high | yes | none |
+| 55 | Mech voices (units later) | Opus 5.5 · high | yes | none |
+| 56 | Ambient sound (Stable Audio Open small) | Opus 5.5 · medium | no | none |
+| 59 | Campaign voices (waits for text) | Opus 5.5 · high | yes | none |
 | 60 | Audio code fixes (audit 1) | Opus 5.5 · high | yes | none |
 | 61 | UI sounds levelled, HUD clicks | Sonnet 5.5 · high | yes | none |
 | 62 | Music loops, levels, calm pool | Sonnet 5.5 · medium | short | none |
@@ -71,11 +76,6 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 | 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
 | 66 | CI compile check | Sonnet 5.5 · high | no | none |
 | 67 | A sound-judging skill | Opus 5.5 · high | no | none |
-| 53 | AI building rings, home defence reach | Opus 5.5 · high, reviewer xhigh | yes | Macro x5, Quick |
-| 54 | Why one Mech configuration repeats | Opus 5.5 · high | yes | none |
-| 55 | Mech voices (units later) | Opus 5.5 · high | yes | none |
-| 56 | Ambient sound (Stable Audio Open small) | Opus 5.5 · medium | no | none |
-| 59 | Campaign voices (waits for text) | Opus 5.5 · high | yes | none |
 | 77 | Statics marked for CoreCLR | Opus 5.5 · high | yes | player Quicks |
 
 ---
@@ -712,7 +712,7 @@ End by sending the orchestrator/PM "DONE 65: <shas>; check: <named check + numbe
 ```
 
 ### 56. Ambient sound and effects (Stable Audio Open small)
-Opus 5.5 · medium. Needs the author's Hugging Face token (he stores it himself). Overlaps 64 and 65: after them or settle who makes which sound.
+Opus 5.5 · medium. Needs the author's Hugging Face token (he stores it himself). 65 already leaves the synthesised birds, wind, water and fire beds to this item; impacts and steps overlap 64: take 64 first or settle who makes which sound.
 ```text
 Backlog item 56 in /Users/sige/starforge: ambient beds and effects from Stable Audio Open small. Read CLAUDE.md, docs/backlog.md (item 56 whole, its index row, "How to use", items 64, 65 and 67) and the area notes for Tools (audio build, music measuring).
 Report yourself first: ListAgents; if an orchestrator/PM session is listed, send it "START 56 Ambient beds: Opus medium, Tools/ audio generator, Editor no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.
