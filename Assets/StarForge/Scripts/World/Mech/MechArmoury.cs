@@ -122,7 +122,8 @@ namespace StarForge.World
         }
 
         /// <summary>What a design is worth against a threat of these shares: its guns
-        /// against that mix (splash and cones count for more against a crowd), times how
+        /// against that mix (splash and cones count for more against a crowd), weighted by its frame
+        /// (1/sqrt(gun slots/4)), times how
         /// long it lasts, less if it has no answer at all to part of it, and less again if it
         /// is the other side's Mech over again.</summary>
         public static float Score(MechDesign d, float l, float h, float st, MechDesign other)
@@ -149,7 +150,11 @@ namespace StarForge.World
             if (d.utility == MechUtility.Shield) hp += MechParts.ShieldCapacity / MechParts.HullScale * 1.5f;
             else if (d.utility == MechUtility.Nanites) hp += 300f;
             else if (d.utility == MechUtility.Reactive) hp += 250f;
-            float score = offense * Mathf.Pow(hp / 2000f, 0.5f);
+            // A per-frame weight (Vanguard x1.155, Citadel x1, Colossus x0.894), not a per-gun division: most Colossi carry
+            // four guns (a top mount's cheapest gun is over Generate's reserve), so it offsets the heavy frame's hull and slot
+            // edge. Without it the Colossus was 38-44% of picks against 27% drawn, the Vanguard 15-19% against 32%; dividing
+            // by guns carried still left Heavy ~36% (backlog 54; the author's card).
+            float score = offense / Mathf.Sqrt(frame.hardpoints / 4f) * Mathf.Pow(hp / 2000f, 0.5f);
 
             if (other != null)
             {

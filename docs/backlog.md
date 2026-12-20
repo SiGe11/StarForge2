@@ -349,12 +349,18 @@ that gives `ArmourySurvey`'s 375 / 379 / 385 / 384 loadouts to the unit; the Edi
   Widen, frames drawn 1.3 / 1.0 / 0.7 (Light 44% drawn): 36 / 26%, and every fixed design and the duel's twelve move
   (the 7.4-Mauler target and `MechArmyValue` re-measured).
 
-**The author's card (2026-12-19): flatten the score.** `MechArmoury.Score` weighs offense per the square root of the
-frame's gun slots (`offense / sqrt(hardpoints / 4)`), staged as `Art/Source/staged/mech54/MechArmoury.cs` (offline
-compile ok) and not yet applied: the Mac went off first. Left: apply it through the queue, `MechDesigns.ArmourySurvey`
-(port's forecast: Heavy about 29%, Light about 30%, 381-387 loadouts, flame vs infantry about 61%, laser or railgun vs
-armour about 86%), `MechDuel.RunBaseFreshAllMaulers` (should not move: duels fight fixed designs), a player Quick, the
-reviewer at xhigh, then the survey targets in `World/Mech/CLAUDE.md` rewritten.
+**The author's card (2026-12-19): flatten the score. Done 2026-12-20.** `MechArmoury.Score` multiplies offense by a
+frame weight 1/sqrt(gun slots/4) (Vanguard x1.155, Citadel x1, Colossus x0.894; not a per-gun division: most Colossi
+carry four guns, and dividing by guns carried still left Heavy ~36%). Checks: `MechDesigns.ArmourySurvey` vs infantry /
+armour / balanced / enemy Mech 381/387/386/386 loadouts, frames Light 24-27% / Medium 43-46% / Heavy 29-31% (was
+Light 15-19%, Heavy 38-44%), flame 61/44/49/46%, laser or railgun 71/86/81/85%, same body 3/2/1/0%: as forecast.
+`MechDuel.RunBaseFreshAllMaulers` 8.1 Maulers (it fights `Generate` designs, so the change cannot move it; by frame
+Light 7.0, Medium 8.3, Heavy 8.5, so the fielded bare Mech is ~2% lighter by pick shares, inside noise:
+`MechArmyValue` not re-derived). Player Quick: Rusher 370 s, Turtle 314 s, Harasser 311 s won, Macro at the 720 s cap
+(as in 3 of the 5 Quicks before it), 0 exceptions; the one game with Mechs (Macro, seed 1037) fielded a Colossus-class Juggernaut against a
+Citadel-class Arachnid. Reviewer (xhigh): approve with notes, all answered (comment and notes say frame weight;
+targets rewritten in `World/Mech/CLAUDE.md`; records in docs/measurements.md › World: Mech armoury). A fixed seed
+still shows one Mech: by design.
 
 ### 55. Unit and Mech voices
 
