@@ -31,5 +31,9 @@ One PM session coordinates backlog work (backlog item 47). While an orchestrator
 ## 4. The session prompt (fill N, title, model)
 `python3 Tools/backlog.py show N` prints the item's sample prompt from `docs/backlog-prompts.md` (one per session as the audit groups them, staged items one per stage). Bring it up to date before you hand it out: the index row, new card answers, what runs now, the tree. An item with no sample gets one in the canonical shape (the `backlog` skill, section 3), and the sample goes into the prompts file in the same change.
 
-## 5. The author starting a session himself
+## 5. Keeping the PM cheap
+- **Start the PM/orchestrator fresh each day** instead of letting it compact: at the day's end it writes a handoff note (running sessions, open cards, next items; under 40 lines) to SESSION_TABLE.md, and the next day's session reads that. Its context is re-read on every call (audit 2026-12-20: the orchestrator had compacted 3+ times).
+- `list_sessions` with `linked: true` or a small `limit`, not the full list; relay a DONE to the author in one line, not the session's report.
+
+## 6. The author starting a session himself
 New Code session in `/Users/sige/starforge`, pick the model and effort from item N's index row, paste the section 4 prompt with N filled in. If no PM or orchestrator is running, the session skips the START/DONE messages, checks SESSION_TABLE.md and the "Never in parallel" list itself, and reports DONE to the author in its closing message.

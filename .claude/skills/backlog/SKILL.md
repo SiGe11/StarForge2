@@ -38,7 +38,7 @@ Both files are shared: peers change status rows while you work. Edit with exact-
 
 ## 3. The session prompt
 The shape in `backlog-prompts.md` is the canonical one (pm-session uses it). Above the block, one line: model · effort (reviewer effort), the never-beside set, what must come first. Inside the ```text block, in this order:
-1. `Backlog item N in /Users/sige/starforge: <outcome in one line>. Read CLAUDE.md, docs/backlog.md (item N whole, its index row, "How to use", N's lines in "Priorities, dependencies and merges") and the area notes for <areas>.`
+1. `Backlog item N in /Users/sige/starforge: <outcome in one line>. Read item N with python3 Tools/backlog.py show N (index row, card answers, dependencies).` (CLAUDE.md is loaded already and area notes come by the hook: never tell a session to read them.)
 2. Report: `ListAgents; if an orchestrator/PM session is listed, send it "START N <title>: <model effort>, <files/area>, Editor yes|no" (pm-session skill) and start only after it says go. If none is listed, check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, then go on.`
 3. First step: `set N's index status to in progress (<this session's title>, <date>)`, or the first card when the item opens on a question.
 4. Scope: the outcome, what the author decided (dated, so it is not asked again), what is out of scope, the traps the item names. Describe the result, not the steps.
@@ -47,7 +47,7 @@ The shape in `backlog-prompts.md` is the canonical one (pm-session uses it). Abo
 7. Commit: `checkpoint` skill, `docs/backlog.md` with only its hunks, then a follow-up commit setting N to `done (<work sha>, <date>)`; no push. A merged item stays `merged into H`; a staged item is done only with its last stage.
 8. `End by sending the orchestrator/PM "DONE N: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED N: <why>"); if none is running, give the author that line in your closing message.`
 
-Good prompts are short (the item holds the detail), name the completion condition and the stops wanted (a card for his word, BLOCKED for a missing prerequisite), and never widen the item with "maybe also" (non multa, sed multum). **Refresh before every hand-out:** the index row, new card answers, what runs now, `git status` in the item's files.
+Good prompts are short, about 150 words (the item holds the detail; a rule CLAUDE.md or a skill already holds is named, never restated: every prompt word is re-read on every call of the session), name the completion condition and the stops wanted (a card for his word, BLOCKED for a missing prerequisite), and never widen the item with "maybe also" (non multa, sed multum). **Refresh before every hand-out:** the index row, new card answers, what runs now, `git status` in the item's files.
 
 ## 4. Model and effort
 First question when a session did badly: did it not know enough (a stronger model) or not try hard enough (more effort)? The author's mapping, from the backlog's "How to use":

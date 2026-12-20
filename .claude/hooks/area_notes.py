@@ -6,6 +6,8 @@ session, so this makes it deterministic: on Read/Edit/Write/Grep calls on a file
 area, Bash commands that read, run or edit something there (`unity command` included), and Unity MCP calls, the
 area's notes are added to the context, once per session and once per subagent (again
 after a compaction or /clear; not after a resume, whose transcript still holds them).
+A subagent gets only the area's preamble and section index (INDEX_FOR_SUBAGENTS), and running
+or naming a workflow script (INFRA: queue.py, backlog.py, ...) brings no Tools notes.
 Each additionalContext is capped at 10,000 chars, so long files go out in chunks, one
 chunk per hook call (Pre and Post both run, so two per tool call). Never blocks: any
 error = no output.
@@ -46,7 +48,16 @@ KEYWORDS = [
     (r"make_audio|fetch_assets|check_licences|measure_music", ["Tools"]),
 ]
 PATH_IN_TEXT = re.compile(r"(?:Assets/StarForge|Tools)/[\w./\-]+")
+# Workflow scripts a skill documents: running or naming one in Bash is no reason for the Tools notes
+# (~6.5k tokens; the queue alone brought them into every session, audit 2026-12-20). Edit/Read of
+# the file itself still does.
+INFRA = re.compile(r"Tools/(queue|backlog|session_commit|preflight|offline_compile|player_eval|fps_batch|league|"
+                   r"diff_shots|plan_\w+|sound_judge\w*|doctrine_search|analyse_burst)\.py$|Tools/(editor|lock)\.sh$")
 RUNS = re.compile(r"editor\.sh|\bunity\s+command\b|StarForge\.app|Quenchstone\.app|Tools/[\w/]+\.py")
+# Subagents (reviewer, scout) get each area's section index, not the whole notes: a reviewer took
+# 6-40 chunks (~55k tokens median) and re-read them on every call, 29% of a week's spend (audit
+# 2026-12-20). The headings name their files, so it Reads only the sections the diff touches.
+INDEX_FOR_SUBAGENTS = True
 # Commands that only list, count or record files: the paths they name were not read or written.
 # (cp, mv, rm and a redirect write into an area, so they still bring its notes: copying a staged
 # file into Assets/ is how a change lands.)
@@ -82,6 +93,23 @@ def bash_text(cmd):
                 continue
         keep.append(seg)
     return "\n".join(keep)
+
+
+def index(a, text):
+    """A subagent's view of an area file: its preamble and a line-numbered section list."""
+    lines = text.split("\n")
+    heads = [i for i, l in enumerate(lines) if l.startswith("## ")]
+    pre = "\n".join(lines[:heads[0]] if heads else lines).strip()
+    if len(pre) > 1500:
+        pre = pre[:1500].rsplit("\n", 1)[0] + "\n..."
+    rows = []
+    for k, i in enumerate(heads):
+        end = heads[k + 1] if k + 1 < len(heads) else len(lines)
+        rows.append(f"- line {i + 1} ({end - i} lines): {lines[i][3:]}")
+    return (f"[StarForge area notes: {a}/CLAUDE.md, section index; injected by .claude/hooks/area_notes.py because "
+            f"this call touches that area. Subagents get the index, not the whole file: Read {a}/CLAUDE.md with "
+            f"offset/limit for every section whose files or subject your task touches, before judging; they hold "
+            f"rules and measured targets the change must keep.]\n{pre}\n\nSections:\n" + "\n".join(rows))
 
 
 def full_read(ti, path):
@@ -126,7 +154,7 @@ def main():
     elif tool == "Bash":
         cmd = bash_text(str(ti.get("command", "")))
         texts.append(cmd)
-        if RUNS.search(cmd):
+        if RUNS.search(cmd):  # a run's keywords (trial names) still pick their areas; INFRA only drops the path
             keyword_text = cmd
     elif tool.startswith("mcp__unity"):
         texts.append(json.dumps(ti))
@@ -135,7 +163,7 @@ def main():
         return
     for t in texts:
         rels += [m for m in PATH_IN_TEXT.findall(t)
-                 if not m.endswith(("editor.sh", "analyse_burst.py", "CLAUDE.md"))]
+                 if not m.endswith("CLAUDE.md") and not INFRA.search(m)]
 
     areas = []
 
@@ -195,6 +223,13 @@ def main():
 
         for a in areas:
             text = open(os.path.join(root, a, "CLAUDE.md"), encoding="utf-8").read().strip()
+            if aid and INDEX_FOR_SUBAGENTS:
+                if state.get(a, 0) >= 1:
+                    continue
+                state[a] = 1
+                save()
+                print(json.dumps({"hookSpecificOutput": {"hookEventName": ev, "additionalContext": index(a, text)}}))
+                return
             parts, cur = [], ""
             for sec in re.split(r"\n(?=## )", text):
                 if len(sec) > CAP and cur:  # send what came before first, or a huge section's slices jump it
