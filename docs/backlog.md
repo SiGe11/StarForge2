@@ -117,7 +117,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 68 | Faster evaluations, same results | Process / Tools / Game | done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16): player Quicks, pre-flight; Fulls stay in the Editor | Opus 5.5 · high · no |
 | 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | done (3b05780, 2026-12-16; creature glow on the player not shot: no probe stands a creature on screen) | Sonnet 5.5 · high · no |
 | 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | done (852ee11 + 5ec66ff, 2026-12-18): none taken, test flags kept | Opus 5.5 · high · no |
-| 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | open, **priority** (the author, 2026-12-15; feasibility first) | Opus 5.5 · high · no |
+| 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | in progress (Surface Cache GI evaluation, local_6b30dda1, 2026-12-20: measured; the author: keep working, Meta passes + fire lights, bar 33) | Opus 5.5 · high · no |
 | 72 | Unity 7 readiness: CoreCLR | Maintenance | done (f97b036, fps pair recorded after it, 2026-12-16; eval builds stay Mono by the author's card) | Opus 5.5 · high · no |
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | done (32ea4ae, 2026-12-16): the Mech strip 296 -> 0 B/frame; the rest is 75 | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
@@ -1045,6 +1045,57 @@ a copy of the renderer with a forced night (`NightRules.Force`), measure memory 
 author a night gallery against today's; drop it with the numbers if it does not pay. Windows too
 (D3D11/12, Vulkan): it must not be Mac-only.
 Model: Opus 5.5 high.
+
+**What 6.7 asks of it** (2026-12-20, from the 6000.7 manual's Surface Cache GI pages (`urp/surface-cache-gi*.html`,
+`surface-cache-gi-introduction.html`) and URP 17.7's source; the volume override's reference page 404s):
+- *Settings, build-wide*: URP; Default Mesh Buffer Target **Raw** (Graphics > Mesh Settings; cannot change in play);
+  static batching **off** (we mark the saved scene's scenery `BatchingStatic` in `MapBuilder`, though the map is
+  regenerated at every start); a device with compute shaders. Hardware ray tracing where the device has it, else
+  a compute-shader tracer (slower). The renderer feature has no settings; a **volume override** holds them (State,
+  Intensity 0-4, a Low/Medium/High/Ultra preset over sample counts, filtering, cache resolution 16-64, cascades 4,
+  size 128 m). It keeps "its own copy of mesh and surface color data" in video memory.
+- *Platforms*: runs only where the engine defines `SURFACE_CACHE_SUPPORTED` for the target (the macOS target
+  has it; a project without it gets a build error while the feature is listed). **Windows (D3D11/12, Vulkan)
+  unverified here**: the Windows build module is not installed; check that define in the StandaloneWindows64
+  `Unity.RenderPipelines.Universal.Runtime.rsp` once it is.
+- *What enters the cache*: **MeshRenderers and Terrain only**: our instanced trees, the GPU-buffer grass and every
+  particle (fire flipbooks, lamps, smoke) neither bounce nor block. Skinned meshes receive but do not bounce.
+  Light sources are `Light` components (sun, moon, the pooled fire, house, flash and lamp lights) and emissive
+  surfaces. A material's albedo and emission come from its **Meta pass**; none of the SF shaders has one, so
+  everything bounces as the fallback, grey 0.5 and no glow (ground bounce does not carry the ground's colour).
+  A changed TerrainData is removed and re-added to the cache (at once in a player): `GroundDeformer` edits the
+  terrain's heights at every crater. Alpha clip is ignored; transparents get the ambient probe; no specular.
+- *What reads it*: only a shader that samples `_ScreenSpaceIrradiance` (URP's `_SCREEN_SPACE_IRRADIANCE` keyword
+  in `InitializeBakedGI`/`SAMPLE_GI`). **Every SF shader takes its ambient from `SampleSH` directly**, so with
+  the feature on nothing of ours changes until a shader opts in. URP's own path *replaces* the ambient with the
+  irradiance, and the cache's sky comes from `RenderSettings.ambientMode`: the day's Skybox mode works, but the
+  night's `Custom` probe (`FXDirector.Night`) reads as a **black** sky there, so at night the irradiance is the
+  bounce alone and a shader must add it to the tuned night probe, not replace it (replaced, the night would fall
+  far under `NightTrials.Look`'s 0.30-0.45 of day). URP strips the keyword's variants and the feature's
+  resources from any build whose renderers lack the feature.
+
+**Measured** (2026-12-20, built player, `-sfbench 420 -sfplay -sfnight -sfmute`, seed 1000, AC charged, screen
+unlocked, mirrored order A B0 B1 B1 B0 A; peak RSS / footprint from `/usr/bin/time -l`). A = today's build;
+B0 = Raw buffers + no static batching, renderer copy listed but unused; B1 = B0 + `-sfscgi` (Medium, intensity 1,
+the copy with the feature as camera renderer). The device reports **no hardware ray tracing**: the compute tracer ran.
+
+| arm | fps | scale | worst 5 s / 30 s | frames >40 ms | GCs | RSS / footprint |
+|---|---|---|---|---|---|---|
+| A | 42.5, 41.7 | 0.87-0.89 | 36.2 / 37.8-38.6 | 39, 33 | 7, 8 | 562-595 MB / 1.56-1.85 GB |
+| B0 | 41.5, 41.1 | ~0.88 | 36.2-36.8 / 38.7-38.8 | 31, 21 | 7 | 610-637 MB / 1.62-1.63 GB |
+| B1 | 41.1, 40.7 | 0.74-0.745 | **34.4** / 37.4 | **349, 351** | **1154, 1187** | 758-761 MB / **2.08-2.09 GB** |
+
+- The settings alone (B0) cost nothing measurable (+0.05 GB). The GI itself costs ~0.13 render scale (~1.38x
+  the pixels; 8-24% of the run at 0.60), puts the worst 5 s under the 35 fps bar, makes ~10x the long frames
+  (p99 66.7 ms, worst 551 ms) and ~2.8 garbage collections a second from Unity's own code, and ~+0.45 GB footprint.
+- **Night gallery** (`-sfgalleryquick`, A against B1, the second build with `SF_Unit`/`SF_Terrain` adding the
+  irradiance to the night probe, gated by a `_SF_SCGI` global): mean brightness within -6%..+3% on every shot
+  with the same framing (base, ore, shore, grove fire, burning house); the differences are match state (fire
+  stage, units, render scale), no visible glow on ground or hulls round fires. Reasons: fires and lamps are
+  particles (not in the cache), our materials bounce as grey without a Meta pass, and the night sky is black to it.
+- Pairs and galleries: `Builds/scgi/` (git-ignored; `gallery/pairs/*.jpg`, A left, B1 right).
+- **The author's card (2026-12-20): keep working on it**: add Meta passes and fire lights; the fps bar drops to 33
+  (so B1's worst 5 s 34.4 passes; its long frames and GCs still need a cause). Trial flag and build helper kept.
 
 ### 72. Unity 7 readiness: CoreCLR
 Unity 7 (early 2027) moves to CoreCLR and a code-reload model; 6.7 ships the tools to prepare. Read
