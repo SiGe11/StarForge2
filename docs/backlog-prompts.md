@@ -733,17 +733,8 @@ End by setting the item\'s index row (done, or what is left), updating your SESS
 Done: no prompt (the Unity 7 part is parked; the baselines are taken in 39's first round).
 
 ### 49. Editor queue: the orchestrator/PM comes first
-Opus 5.5 · high. Not while any session holds an Editor window or has jobs running.
-```text
-Backlog item 49 in /Users/sige/starforge: a priority line in the Editor queue for the orchestrator/PM session. Read CLAUDE.md, docs/backlog.md (item 49 whole, its index row, "How to use"), the editor-queue skill and the area notes for Tools (the queue and lock sections).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
-First step: set 49's index status to in progress (<this session's title>, <date>).
-By the author's card: a priority line at the front of the queue, never preempting (a running job always finishes; an orchestrator/PM job is the next one run); it is identified by a recorded session id, so only that session may submit with --prio and a peer's --prio is refused (the runner re-checks it, as it does every job file); the orchestrator can also cancel or hold a peer's job in an emergency. A bug here stalls every session: small steps, and the old behaviour for jobs without --prio stays byte for byte. If this session is refused an edit under .claude/ (side sessions have been), stop and tell the author; do not route it through another session.
-Checks: python3 Tools/queue.py selftest (240 checks before; all pass after, about 3 min) plus new checks for priority order, refusal for a peer, no preemption, the emergency cancel and hold, and the lock hook still refusing direct editor.sh; reviewer at default effort. Update the editor-queue skill and the Tools notes in the same change.
-Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 49 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 49: <shas>; check: selftest <n>/<n>; open: <items or none>" (or "BLOCKED 49: <why>").
-```
+
+Dropped (2026-12-20, the orchestrator is retired): no prompt.
 
 ### 66. CI: a compile check on every push
 Sonnet 5.5 · high. No Editor.
