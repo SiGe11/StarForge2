@@ -197,8 +197,8 @@ namespace StarForge.EditorTools
             yield return Wait(1f);
             yield return Settle(at - dir * 25f);
             var s3 = rig.Capture(); var p3 = rig.transform.position; var r3 = rig.transform.rotation;
-            var route = new[] { at + dir * 10f, at + dir * 20f, at + dir * 30f };
-            var wc = WalkCutscene.Play(pc, walker, Unit.Live(mauler) ? mauler : null, route, 1, at + dir * 50f + right * 4f);
+            var route = new[] { at + dir * 8f, at + dir * 16f, at + dir * 24f };  // inside FindField's walkable span (-34..25)
+            var wc = WalkCutscene.Play(pc, walker, Unit.Live(mauler) ? mauler : null, route, 1, at + dir * 34f + right * 4f);  // ~18 m from leg 2's point: rifle reach
             if (wc == null) { sb.AppendLine("F cutscene: Play refused: FAIL"); pass = false; }
             else
             {
@@ -215,6 +215,36 @@ namespace StarForge.EditorTools
                 Check($"F cutscene: '{wr}' in {Time.realtimeSinceStartup - w0:0} s real, completed {wc.Completed}, shots {wc.Shots}", okF, s3, p3, r3, sc0, "cutscene");
             }
 
+            // G: a cutscene that cannot finish (its point lies in deep water: the walker stops at the shore) gives up and
+            // hands the view back.
+            report = "running: cutscene that gives up";
+            Vector2 wet = default; bool found = false;
+            for (int i = 0; i < 4000 && !found; i++)
+            {
+                var b = at + new Vector2(Mathf.Cos(i * 0.61f), Mathf.Sin(i * 0.61f)) * (20f + i * 0.05f);
+                if (map.InBounds(b, 10f) && map.WaterDepth(b) > 1.5f) { wet = b; found = true; }
+            }
+            if (!found) sb.AppendLine("G give-up: no deep water within 220 m: skipped");
+            else
+            {
+                var walker2 = Put(UnitType.Trooper, team, at);
+                yield return Wait(1f);
+                yield return Settle(at - dir * 25f);
+                var s4 = rig.Capture(); var p4 = rig.transform.position; var r4 = rig.transform.rotation;
+                var wc2 = WalkCutscene.Play(pc, walker2, null, new[] { wet });
+                if (wc2 == null) { sb.AppendLine("G give-up: Play refused: FAIL"); pass = false; }
+                else
+                {
+                    float w0 = Time.realtimeSinceStartup;
+                    while (!wc2.Finished && Time.realtimeSinceStartup - w0 < 150f) yield return null;
+                    string wr = wc2.report;
+                    yield return Real(2f);
+                    bool okG = wc2.Finished && !wc2.Completed && wr.StartsWith("ended");
+                    Check($"G give-up: '{wr}' in {Time.realtimeSinceStartup - w0:0} s real ({(wet - at).magnitude:0} m off)", okG, s4, p4, r4, sc0, "cutscene");
+                }
+            }
+
+            sb.AppendLine($"key presses lost to the real keyboard and pressed again: {lostPresses}");
             report = (pass ? "PASS" : "FAIL") + "\n" + sb;
             Cleanup();
         }
@@ -264,15 +294,24 @@ namespace StarForge.EditorTools
             yield return Real(2f);
         }
 
+        /// <summary>Presses k on the virtual keyboard. Every press here changes the view's state; one that did not was
+        /// lost to the real keyboard (someone typing makes it current again) and is pressed again, at most 5 times.</summary>
         IEnumerator Press(Key k)
         {
-            Current(); InputSystem.QueueStateEvent(vk, new KeyboardState(k));
-            yield return null; Current();
-            yield return null; Current();
-            InputSystem.QueueStateEvent(vk, new KeyboardState());
-            yield return null; Current();
-            yield return null;
+            var before = follow.State;
+            for (int tries = 0; tries < 6; tries++)
+            {
+                if (tries > 0) lostPresses++;
+                Current(); InputSystem.QueueStateEvent(vk, new KeyboardState(k));
+                yield return null; Current();
+                yield return null; Current();
+                InputSystem.QueueStateEvent(vk, new KeyboardState());
+                yield return null; Current();
+                yield return null;
+                if (follow.State != before) yield break;
+            }
         }
+        int lostPresses;
 
         IEnumerator Real(float s)
         {

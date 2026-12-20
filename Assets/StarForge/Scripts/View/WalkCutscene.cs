@@ -67,7 +67,8 @@ namespace StarForge.View
                 var side = Side(from, p);
                 Order(walker, p);
                 if (Unit.Live(escort)) Order(escort, p + side * 5f);
-                float start = world.time, lastGain = world.time, best = (walker.pos - p).magnitude;
+                float start = world.time, lastGain = world.time;
+                var mark = walker.pos;
                 while (true)
                 {
                     if (!Unit.Live(walker)) { End($"ended: the walker fell on leg {leg + 1}"); yield break; }
@@ -75,11 +76,12 @@ namespace StarForge.View
                     { End($"ended: the view was left on leg {leg + 1} ({follow.LastEnd})"); yield break; }
                     float d = (walker.pos - p).magnitude;
                     if (d < Reached) break;
-                    if (d < best - 0.5f) { best = d; lastGain = world.time; }
-                    // No ground gained: give the order again (a rebuilt NavMesh can take a path away; never read that as arrival).
+                    // Progress is ground walked, not distance to the point: a path round water or a ravine leads away first.
+                    if ((walker.pos - mark).sqrMagnitude > 0.25f) { mark = walker.pos; lastGain = world.time; }
+                    // Standing still: give the order again (a rebuilt NavMesh can take a path away; never read that as arrival).
                     if (world.time - lastGain > StuckAfter)
                     {
-                        if (++Reissued > 6) { End($"ended: stuck {d:0.0} m short on leg {leg + 1}"); yield break; }
+                        if (++Reissued > 6) { End($"ended: standing {d:0.0} m short on leg {leg + 1}"); yield break; }
                         Order(walker, p);
                         lastGain = world.time;
                     }
@@ -108,7 +110,6 @@ namespace StarForge.View
             }
             Completed = true;
             End($"done: {route.Length} legs, {Shots} shots by {(Shooter != null ? Shooter.def.type.ToString() : "nobody")}, {Reissued} orders given again");
-            follow.End("cutscene");
         }
 
         void Order(Unit u, Vector2 p)
@@ -123,9 +124,13 @@ namespace StarForge.View
             return d.sqrMagnitude < 1e-4f ? Vector2.right : new Vector2(d.y, -d.x).normalized;
         }
 
+        /// <summary>Ends the cutscene; the view goes back to the map only while it still follows the walker (a fallen
+        /// walker's hold runs on; a view the player left stays left).</summary>
         void End(string text)
         {
             report = text;
+            var follow = pc != null ? pc.Follow : null;
+            if (follow != null && follow.State == FollowCamera.Phase.Follow && ReferenceEquals(follow.Target, walker)) follow.End("cutscene");
             Finished = true;
             Destroy(gameObject, 0.1f);
         }
