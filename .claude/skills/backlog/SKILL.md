@@ -39,7 +39,7 @@ Both files are shared: peers change status rows while you work. Edit with exact-
 ## 3. The session prompt
 The shape in `backlog-prompts.md` is the canonical one (pm-session uses it). Above the block, one line: model · effort (reviewer effort), the never-beside set, what must come first. Inside the ```text block, in this order:
 1. `Backlog item N in /Users/sige/starforge: <outcome in one line>. Read item N with python3 Tools/backlog.py show N (index row, card answers, dependencies).` (CLAUDE.md is loaded already and area notes come by the hook: never tell a session to read them.)
-2. Before starting: `Check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list (python3 Tools/backlog.py parallel <running> N), then go on.` (No orchestrator since 2026-12-20: no START/GO messages.)
+2. Before starting: `Check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list (python3 Tools/backlog.py parallel <running> N), add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.` (No orchestrator since 2026-12-20: no START/GO messages.)
 3. First step: `set N's index status to in progress (<this session's title>, <date>)`, or the first card when the item opens on a question.
 4. Scope: the outcome, what the author decided (dated, so it is not asked again), what is out of scope, the traps the item names. Describe the result, not the steps.
 5. `Checks:` the named trials or measurements with their targets, the evaluation and its gate rule (a Full or an fps run is heavy: only while the author says he is away, or when he starts it), the reviewer and its effort.

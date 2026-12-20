@@ -18,7 +18,7 @@ description: Hand out Quenchstone's backlog - pick the next docs/backlog.md item
 - **Never start the session yourself** (`start_session` or a subagent), not even when nothing else can run: a session the PM starts gets at most the PM's own effort (2026-12-19: every "high" item started from a medium orchestrator ran at medium). The author starts it with the model and effort from the row; at START, the PM checks them with `get_session` and says so if they differ from the row.
 - **The PM never starts work sessions or subagents for backlog work** (the author's rule, 2026-12-09: he starts them himself). No `start_session`, no session cards, no `Agent` calls for the item's work.
 - **It gives the author, per item, in its reply:** the title `Backlog N: <feature>`, model and effort from the column, and the section 4 prompt filled in, in a `text` code block ready to paste. He starts it (section 5).
-- The session itself sets index status `in progress (<session title>, <date>)` in its first step and adds its line to SESSION_TABLE.md.
+- The session itself sets index status `in progress (<session title>, <date>)` in its first step and adds its line to SESSION_TABLE.md with `touches: <files/areas>` (an overlap with a RUNNING line: one message to that session, CLAUDE.md "Parallel sessions").
 
 ## 3. Status and reports
 - **Status lives only in the index table** (`open` / `in progress (...)` / `done (<sha>, <date>)` / `dropped (<reason>)`). Partial delivery: say which part in the item's text, keep `in progress`.
