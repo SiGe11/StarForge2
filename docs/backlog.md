@@ -125,7 +125,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | done (3d12a7f, 2026-12-20): every type marked, 7 to [AutoStaticsCleanup]; csc.rsp gone; UAL 0 | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
-| 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (later: prerequisite of 31 campaign mode, the author 2026-12-18) | Opus 5.5 · high · no |
+| 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | in progress (79 TPS view + walking cutscene session, 2026-12-20; prerequisite of 31) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | open (2026-12-19, the author's card) | Opus 5.5 · high · no |
 
 ---
@@ -1096,6 +1096,17 @@ the copy with the feature as camera renderer). The device reports **no hardware 
 - Pairs and galleries: `Builds/scgi/` (git-ignored; `gallery/pairs/*.jpg`, A left, B1 right).
 - **The author's card (2026-12-20): keep working on it**: add Meta passes and fire lights; the fps bar drops to 33
   (so B1's worst 5 s 34.4 passes; its long frames and GCs still need a cause). Trial flag and build helper kept.
+- **Round 2 (built, runs wait for the author to be away):** Meta passes on staged copies of `SF_Unit` (base colour, or
+  the mean of a palette's painted slots: the pass draws a quad, so per-face colours are out of reach), `SF_Rock` (its
+  scan) and a new `Hidden/StarForge/TerrainBase` (SF_Terrain's base-map shader, never drawn at `basemapDistance` 4000;
+  one mean ground albedo, since the splat control map is bound per terrain at draw time). The player log confirms the
+  terrain takes it. Applied only for `BuildArms`, then put back. `-sfscgi` gained `bounce=` (fire, house, lamp lights'
+  `bounceIntensity`), `units=none|static|all`, `terrain=0|1`, `ground=`, `pair` (same frozen frame with and without the
+  bounce after each gallery shot). Why the switches: **every unit draws with its own material copy, written on each hit,
+  build step and ore load, and with a Meta pass the cache re-bakes that copy (a 256 x 256 texture) at every write**, so
+  moving units stay out (they still receive the bounce); **a player rebuilds the terrain's whole cache instance at once
+  on each TerrainData change** (`SurfaceCacheWorldAdapter.TerrainSet.RebuildConsumers`), and `GroundDeformer` changes
+  it at every crater: the suspect for B1's long frames. Runner: `Art/Source/staged/scgi71/run_arms.py pairs2|gallery2`.
 
 ### 72. Unity 7 readiness: CoreCLR
 Unity 7 (early 2027) moves to CoreCLR and a code-reload model; 6.7 ships the tools to prepare. Read
