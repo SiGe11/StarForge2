@@ -36,6 +36,7 @@ using System.Collections.Generic;
 using Unity.AI.Navigation;
 using UnityEngine;
 using StarForge.Sim;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.World
@@ -96,6 +97,7 @@ namespace StarForge.World
         public bool HasCrown => crownRadii.sqrMagnitude > 0.01f;
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class Vegetation : MonoBehaviour
     {
         public PlantKind[] kinds = Array.Empty<PlantKind>();

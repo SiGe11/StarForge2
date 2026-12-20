@@ -12,9 +12,11 @@ using StarForge.AI;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class FriendFire
     {
         static string Stage<T>(string name) where T : BugTrial
@@ -604,6 +606,7 @@ namespace StarForge.EditorTools
     }
 
     /// <summary>An AI-against-AI match on seed 1000 at 8x, 300 s: what the line-of-fire tests cost a frame.</summary>
+    [NoAutoStaticsCleanup]
     public sealed class FriendCostTrial : MonoBehaviour
     {
         public static bool Old;

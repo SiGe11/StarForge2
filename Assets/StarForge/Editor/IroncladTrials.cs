@@ -9,6 +9,7 @@ using UnityEngine;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -36,6 +37,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class IroncladWalkTrial : BugTrial
     {
         // Foot-local points (the foot's pivot is the ankle, 0.34 m over the sole's middle).

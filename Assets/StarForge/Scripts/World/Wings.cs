@@ -5,9 +5,11 @@
 // the benchmark, the evaluation and trials) draws byte for byte as before.
 // Only a match deployed from Operation setup takes the player's choice (GameBootstrap.StartMatch).
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public static class Wings
     {
         public const int Blue = 0, Red = 1, Green = 2, Yellow = 3, Count = 4;

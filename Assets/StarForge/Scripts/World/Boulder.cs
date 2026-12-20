@@ -8,10 +8,12 @@
 // tiles it covered so the ground is open to everyone.
 using Unity.AI.Navigation;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
     [DisallowMultipleComponent]
+    [NoAutoStaticsCleanup]
     public sealed class Boulder : MonoBehaviour
     {
         [Tooltip("Footprint radius at scale 1, metres.")]

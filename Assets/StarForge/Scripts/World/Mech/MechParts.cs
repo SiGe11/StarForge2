@@ -15,6 +15,7 @@
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.World
@@ -175,6 +176,7 @@ namespace StarForge.World
         public override string ToString() => $"{className} \"{callsign}\" ({Loadout()}, {spare} spare)";
     }
 
+    [NoAutoStaticsCleanup]
     public static class MechParts
     {
         public const int Budget = 100;

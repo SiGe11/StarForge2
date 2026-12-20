@@ -8,12 +8,15 @@
 // and a foot that would still be out of reach lifts early, even while the other is up: a clamped
 // solve moves the drawn foot off its plant, which is the slide this replaces. Presentation only:
 // reads the unit's transform and the ground, writes nothing but the leg transforms.
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using StarForge.World;
 
 namespace StarForge.View
 {
-    public sealed class IroncladLegs
+    // Statics reset at every play entry and exit (domain reload off).
+    [AutoStaticsCleanup]
+    public sealed partial class IroncladLegs
     {
         public sealed class Leg
         {
@@ -86,8 +89,6 @@ namespace StarForge.View
         /// legs standing at rest and the body on the NavMesh, as other units ride it.</summary>
         static readonly bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfnoironcladik") >= 0;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Profile = false; CostMs = 0.0; CostCalls = 0; }
         /// <summary>The last frame's crouch (metres), for checks.</summary>
         public float Crouch => crouch;
 

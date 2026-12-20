@@ -12,9 +12,11 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class SFMaterialLibrary
     {
         public const string MaterialDir = "Assets/StarForge/Art/Materials";

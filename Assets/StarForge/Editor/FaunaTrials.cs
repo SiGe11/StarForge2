@@ -14,9 +14,11 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class FaunaTrials
     {
         /// <summary>The last run's report (kept here: the watcher removes itself when done).</summary>

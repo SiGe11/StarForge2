@@ -32,9 +32,11 @@ using StarForge.Sim;
 using StarForge.Game;
 using StarForge.UI;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class SeasonTrials
     {
         static string Aside => Season.FilePath + ".trial-aside";

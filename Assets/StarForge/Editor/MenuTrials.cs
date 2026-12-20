@@ -17,9 +17,11 @@ using StarForge.Sim;
 using StarForge.UI;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class MenuTrials
     {
         /// <summary>Stage the walk at the menu (a fresh Play). About 40 s.</summary>

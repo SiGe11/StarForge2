@@ -7,9 +7,11 @@
 // if nothing else was said since); MinGap and the ten-minute cap hold and count it.
 using System.Text;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.AI
 {
+    [NoAutoStaticsCleanup]
     public sealed partial class MechSpeech
     {
         /// <summary>Lines 520-527, after the 519 of <see cref="Lines"/>: the core's, in its voice

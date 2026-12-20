@@ -12,10 +12,12 @@
 // way to something else. None of this overrides a clear read: a rush is still
 // answered, a player caught out of position is still counter-attacked.
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.AI
 {
+    [NoAutoStaticsCleanup]
     public sealed class StrategySelector
     {
         public const int NFEAT = 20;

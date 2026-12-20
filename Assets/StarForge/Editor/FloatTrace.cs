@@ -10,10 +10,12 @@ using StarForge.AI;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
     [InitializeOnLoad]
+    [NoAutoStaticsCleanup]
     public static class FloatTrace
     {
         const string Out = "Temp/float_trace.txt";

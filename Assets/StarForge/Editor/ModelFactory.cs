@@ -4,9 +4,11 @@ using System.IO;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class ModelFactory
     {
         public struct ModelMeta { public float radius, height; public int triangles; }

@@ -12,9 +12,11 @@ using StarForge.Game;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class NightTrials
     {
         static readonly string[] Orders = { "the Ashen Covenant", "the Order of the Iron Lantern", "the Ninth Vigil", "the Sable Oath",
@@ -222,6 +224,7 @@ namespace StarForge.EditorTools
     }
 
     /// <summary>The play trials' runner (not named after its file: an Editor-folder MonoBehaviour).</summary>
+    [NoAutoStaticsCleanup]
     public sealed class NightTrialRun : MonoBehaviour
     {
         GameWorld w;

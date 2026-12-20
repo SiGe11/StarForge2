@@ -2,6 +2,7 @@
 // continuously updated behaviour profile. Both are cheap and interpretable,
 // which is what ai-research.md recommends over an opaque end-to-end model.
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.AI
@@ -17,6 +18,7 @@ namespace StarForge.AI
         public float volatility = 0.3f;    // how often they switch behaviour
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class OpponentModel
     {
         const int K = (int)PlayerStrat.Count;

@@ -10,6 +10,7 @@ using StarForge.AI;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -480,6 +481,7 @@ namespace StarForge.EditorTools
     }
 
     /// <summary>An AI-against-AI match (RosterAIvsAI's staging): what the round's rules do in play.</summary>
+    [NoAutoStaticsCleanup]
     public sealed class DefenceMatchTrial : MonoBehaviour
     {
         public string report = "staging";

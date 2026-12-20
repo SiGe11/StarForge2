@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 using StarForge.AI;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.Game
@@ -15,6 +16,7 @@ namespace StarForge.Game
     public enum MatchState { Menu, Playing, Paused, Ended }
 
     /// <summary>Choices that survive a scene reload (restart keeps them).</summary>
+    [NoAutoStaticsCleanup]
     public static class MatchSettings
     {
         public static AIDifficulty difficulty = AIDifficulty.Veteran;
@@ -54,6 +56,7 @@ namespace StarForge.Game
     }
 
     [DefaultExecutionOrder(-40)]
+    [NoAutoStaticsCleanup]
     public sealed class GameBootstrap : MonoBehaviour
     {
         public GameWorld world;

@@ -14,6 +14,7 @@ using StarForge.AI;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -435,6 +436,7 @@ namespace StarForge.EditorTools
     /// shoots) against N Maulers or N Troopers that attack-move onto it on open ground,
     /// fought to the end. For each design it looks for the smallest N that beats the
     /// Mech (a bisection), for both unit types. Aim: a bare Mech falls to 6-7 Maulers.</summary>
+    [NoAutoStaticsCleanup]
     public sealed class MechDuel : UnityEngine.MonoBehaviour
     {
         public readonly System.Text.StringBuilder log = new System.Text.StringBuilder();
@@ -1377,6 +1379,7 @@ namespace StarForge.EditorTools
     /// `GameWorld.LegacyGuild`; only the bare `Run()` keeps what is set). Under the guild every case
     /// strikes side 0's own bay plan, and cases 6-7 walk their Digger in by hand (a harness step: guild workers take no
     /// orders) and raise the pegged plan through `RaisePlan` on arrival.</summary>
+    [NoAutoStaticsCleanup]
     public sealed class BayEdgeCases : UnityEngine.MonoBehaviour
     {
         public static readonly string[] Cases = { "in the enemy base", "just outside the enemy base", "in a map corner", "on a lake shore", "in a wood", "far out on a flank",

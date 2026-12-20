@@ -20,9 +20,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public sealed class UnitWreck : MonoBehaviour
     {
         /// <summary>Wrecks on the field, oldest first (FXDirector burns and smokes them).</summary>

@@ -8,10 +8,12 @@
 // so a Mech still fights when the kit has not been built.
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
     [CreateAssetMenu(menuName = "StarForge/Mech Kit", fileName = "MechKit")]
+    [NoAutoStaticsCleanup]
     public sealed class MechKit : ScriptableObject
     {
         [Serializable]

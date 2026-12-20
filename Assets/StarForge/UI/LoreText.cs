@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 // LoreText.cs — the world as the player is told it: the Field Manual's Chronicle page, the
 // main menu's lore tips and the orders' mottos. Canon and voice: docs/lore/starforge-lore.md
 // (section 13); Old Language text: docs/lore/old-language.md. Nothing here may answer what the
@@ -5,6 +6,7 @@
 // against the rule it names when that rule changes.
 namespace StarForge.UI
 {
+    [NoAutoStaticsCleanup]
     public static class LoreText
     {
         /// <summary>Paragraphs split by a blank line; each one's first sentence is its

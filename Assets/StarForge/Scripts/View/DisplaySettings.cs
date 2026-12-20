@@ -14,11 +14,14 @@
 // cap or interface size picked in Settings must never reach a measurement.
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace StarForge.View
 {
-    public static class DisplaySettings
+    // Statics reset at every play entry and exit (domain reload off).
+    [AutoStaticsCleanup]
+    public static partial class DisplaySettings
     {
         const string CapKey = "sf_fps_cap", VsyncKey = "sf_vsync", UiKey = "sf_ui_size",
                      FsWKey = "sf_fs_w", FsHKey = "sf_fs_h", WinWKey = "sf_win_w", WinHKey = "sf_win_h",
@@ -30,7 +33,7 @@ namespace StarForge.View
         public static readonly string[] UiSizeNames = { "80%", "90%", "100%" };
 
         static readonly string[] TestFlags = { "-sfbench", "-sfgallery", "-sfgalleryquick", "-sfburst", "-sfshot", "-sfscreentest", "-sfeval", "-sfleague" };
-        static int testRun = -1;
+        [NoAutoStaticsCleanup] static int testRun = -1;
 
         /// <summary>A built player's test run: saved display choices are ignored (defaults instead).</summary>
         public static bool TestRun
@@ -96,8 +99,6 @@ namespace StarForge.View
         /// controller a 144 or 75 Hz panel's frames. Cleared by the trial and at every play entry.</summary>
         public static double TestRefreshHz;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetSessionStatics() => TestRefreshHz = 0;
 
         public static string CapName(FrameCap c) => c switch
         {

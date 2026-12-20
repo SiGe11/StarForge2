@@ -29,9 +29,11 @@ using UnityEngine.UIElements;
 using StarForge.Game;
 using StarForge.UI;
 using StarForge.View;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class ResolutionTrials
     {
         /// <summary>Screens the game should meet: laptops and desktops, Mac and PC, every common shape.</summary>

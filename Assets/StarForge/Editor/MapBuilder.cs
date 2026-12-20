@@ -19,10 +19,12 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class MapBuilder
     {
         public const string MapDir = "Assets/StarForge/Map";

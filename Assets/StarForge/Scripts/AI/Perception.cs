@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.AI
 {
+    [NoAutoStaticsCleanup]
     public sealed class Perception
     {
         GameWorld w;

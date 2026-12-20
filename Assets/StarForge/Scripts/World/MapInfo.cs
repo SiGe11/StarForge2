@@ -1,8 +1,10 @@
 // MapInfo.cs — what the game needs to know about the authored map scene.
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public sealed class MapInfo : MonoBehaviour
     {
         public Terrain terrain;

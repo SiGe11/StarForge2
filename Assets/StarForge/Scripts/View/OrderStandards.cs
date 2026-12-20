@@ -3,9 +3,11 @@
 // the author's (docs/lore/prompts.md, prompt 10), packed by Tools/pack_standards.py. Presentation only:
 // nothing in the simulation reads it, and with the atlas missing the banner keeps its old sigil.
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public static class OrderStandards
     {
         public const int Count = 8;

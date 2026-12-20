@@ -8,9 +8,11 @@
 // The staff's plan leans live with the selector (AI/StrategySelector.CreedLeans): World does not name AI types.
 using UnityEngine;
 using StarForge.Sim;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public sealed class WingCreed
     {
         public readonly int wing;

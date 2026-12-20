@@ -5,13 +5,16 @@
 // start at the model. One model for all four tanks (Tools/blender/build_roofgun.py, Resources/SF_ROOFGUN.fbx), put
 // on each turret's roof (the Ironclad's torso) at Bind, before the fog's renderer list is taken, so it hides with
 // the tank, takes the tank's surface (flash, damage, burn) and goes to the wreck with the turret.
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.World;
 
 namespace StarForge.View
 {
-    public sealed class RoofGun
+    // Statics reset at every play entry and exit (domain reload off).
+    [AutoStaticsCleanup]
+    public sealed partial class RoofGun
     {
         /// <summary>build_roofgun.py's numbers: the bore over the ring's foot and the muzzle ahead of the yaw axis.</summary>
         const float BoreY = 0.40f, MuzzleZ = 1.02f;
@@ -44,8 +47,6 @@ namespace StarForge.View
             barrelRest = barrel != null ? barrel.localPosition : Vector3.zero;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { prefab = null; looked = false; }
 
         /// <summary>The gun on this tank's turret roof, or null (not a tank, no turret, no model).</summary>
         public static RoofGun Attach(Unit u, Transform turret)

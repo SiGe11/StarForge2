@@ -33,6 +33,7 @@
 // where the one coming at you is, or that it has just started to move.
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using StarForge.Game;
 using StarForge.Sim;
@@ -67,7 +68,9 @@ namespace StarForge.View
         public AudioClip bellVespers, bellHand, chant;
     }
 
-    public sealed class AudioDirector : MonoBehaviour
+    // Statics reset at every play entry and exit (domain reload off).
+    [AutoStaticsCleanup]
+    public sealed partial class AudioDirector : MonoBehaviour
     {
         public GameWorld world;
         public PlayerController player;
@@ -118,7 +121,7 @@ namespace StarForge.View
         const int TankVoices = 3;
         readonly TankVoice[] tanks = new TankVoice[TankVoices];
         readonly List<(float score, Unit unit)> tankPick = new List<(float, Unit)>(16);
-        static readonly Comparison<(float score, Unit unit)> LoudestFirst = (a, b) => b.score.CompareTo(a.score);
+        [NoAutoStaticsCleanup] static readonly Comparison<(float score, Unit unit)> LoudestFirst = (a, b) => b.score.CompareTo(a.score);
         float nextTankScan;
         // Music: two sources crossfading; the mood playing and the one asked for.
         readonly AudioSource[] music = new AudioSource[2];
@@ -144,8 +147,6 @@ namespace StarForge.View
         /// <summary>For trials (MechDeathLook): queued sounds played so far, and the reactor scream's pitch now (0 silent).</summary>
         public static int LaterPlayed;
         public static float CoreWhinePitch { get; private set; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetDeathCounts() { LaterPlayed = 0; CoreWhinePitch = 0f; }
 
         void Awake()
         {

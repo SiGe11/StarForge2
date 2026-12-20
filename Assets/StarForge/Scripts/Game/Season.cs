@@ -16,6 +16,7 @@ using StarForge.AI;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.Game
 {
@@ -50,6 +51,7 @@ namespace StarForge.Game
         public string lastSummary = "";
     }
 
+    [NoAutoStaticsCleanup]
     public static class Season
     {
         public const int Engagements = 9, BreakingDefeats = 3, Areas = 2, MaxVeterans = 4;

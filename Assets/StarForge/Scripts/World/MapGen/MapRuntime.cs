@@ -11,11 +11,13 @@
 using System;
 using UnityEngine;
 using StarForge.Game;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
     [DefaultExecutionOrder(-1000)]
     [RequireComponent(typeof(MapInfo))]
+    [NoAutoStaticsCleanup]
     public sealed class MapRuntime : MonoBehaviour
     {
         public MapKit kit;

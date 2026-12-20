@@ -9,9 +9,11 @@
 using System;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.Game
 {
+    [NoAutoStaticsCleanup]
     public static class SaveFolder
     {
         /// <summary>The product name the save folder had before the rename: a sibling of today's folder.</summary>

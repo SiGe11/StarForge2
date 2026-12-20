@@ -5,6 +5,7 @@
 // truce: from the darkening to lauds no gun fires (Truce: read by Unit.UpdateCombat, TryThrow, the
 // deserters' alarm, Hostile and the squads' reports). Everything else is the view's (FXDirector.Night).
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
@@ -57,6 +58,7 @@ namespace StarForge.World
     }
 
     /// <summary>Which matches are night (the gate) and the checks' way to force one.</summary>
+    [NoAutoStaticsCleanup]
     public static class NightRules
     {
         /// <summary>Salts chosen so that every measurement and trial seed hashes to day as well

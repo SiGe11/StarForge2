@@ -5,18 +5,19 @@
 // built (UnitView.Bind, SoldierRigView, MechView). Blue against Red swaps nothing: the old path exactly.
 // Presentation only: never touches the Unit.
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using StarForge.World;
 
 namespace StarForge.View
 {
-    public static class WingPaint
+    // Statics reset at every play entry and exit (domain reload off): a table rebuilt between plays is read again.
+    [AutoStaticsCleanup]
+    public static partial class WingPaint
     {
         static Dictionary<Material, Material[]> sets;   // any wing's material -> its set, index = wing
-        static readonly List<Material> scratch = new List<Material>(8);
+        [NoAutoStaticsCleanup] static readonly List<Material> scratch = new List<Material>(8);
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => sets = null;   // a table rebuilt between plays is read again
 
         static bool Load()
         {

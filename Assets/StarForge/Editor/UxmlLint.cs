@@ -7,10 +7,12 @@ using System.IO;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
     [InitializeOnLoad]
+    [NoAutoStaticsCleanup]
     public static class UxmlLint
     {
         const string Dir = "Assets/StarForge/UI";

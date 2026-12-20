@@ -826,6 +826,8 @@ namespace StarForge.UI
 
         /// <summary>For trials: field-net "gone quiet" lines about deserters of ours (the UX round's Dispatch).</summary>
         public static int LostContactLines;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLostContactLines() => LostContactLines = 0;   // read as a difference (NightTrials)
 
         static string Clock(float seconds)
         {

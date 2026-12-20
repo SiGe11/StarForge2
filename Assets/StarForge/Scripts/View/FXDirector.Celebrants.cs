@@ -17,9 +17,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public sealed partial class FXDirector
     {
         sealed class CelebrantView

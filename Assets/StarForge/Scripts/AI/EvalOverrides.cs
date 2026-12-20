@@ -6,9 +6,11 @@
 using System;
 using System.IO;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.AI
 {
+    [NoAutoStaticsCleanup]
     public static class EvalOverrides
     {
         public sealed class Side

@@ -15,9 +15,11 @@ using StarForge.AI;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class AIReview
     {
         public static string Perceive()
@@ -194,6 +196,7 @@ namespace StarForge.EditorTools
     }
 
     /// <summary>What the probes switch off to run fast, and back.</summary>
+    [NoAutoStaticsCleanup]
     static class ProbeView
     {
         static readonly Dictionary<Camera, int> masks = new Dictionary<Camera, int>();
@@ -221,6 +224,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class HiddenDiggerProbe : MonoBehaviour
     {
         public string report = "staging";

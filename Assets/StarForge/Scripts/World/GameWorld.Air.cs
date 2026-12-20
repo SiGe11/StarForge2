@@ -2,10 +2,12 @@
 // rearming, who is on whose tail. The plane's own state is in Unit.Air.cs; numbers in TacticalRules.
 using UnityEngine;
 using StarForge.Sim;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public partial class GameWorld
     {
         /// <summary>Counters for the dogfight trial.</summary>

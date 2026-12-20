@@ -8,9 +8,11 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class MechKitBuilder
     {
         public const string KitPath = "Assets/StarForge/Resources/MechKit.asset";

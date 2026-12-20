@@ -48,6 +48,7 @@ using StarForge.Game;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -785,6 +786,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public abstract class BugTrial : MonoBehaviour
     {
         string reportText = "staging";
@@ -1921,6 +1923,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class HiddenLastTrial : BugTrial
     {
         public static bool FarFromAI;
@@ -2353,6 +2356,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class FuzzTrial : BugTrial
     {
         public static int Seed = 1;
@@ -2526,6 +2530,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class LongMatchTrial : MonoBehaviour
     {
         public static uint MapSeed = 2468u;
@@ -2663,6 +2668,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class BrokeStallTrial : BugTrial
     {
         public static bool Tower;
@@ -2801,6 +2807,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class MechInOreTrial : BugTrial
     {
         public static bool Leave, Walk, Second;
@@ -3207,6 +3214,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class ScoutTripTrial : BugTrial
     {
         public static bool Outer;
@@ -3265,6 +3273,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class DryExpandTrial : BugTrial
     {
         public static float CutAt = 240f;
@@ -3371,6 +3380,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class MapSweepTrial : BugTrial
     {
         public static int Count = 200;

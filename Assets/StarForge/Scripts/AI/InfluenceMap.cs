@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.AI
@@ -30,6 +31,7 @@ namespace StarForge.AI
         float LastMs { get; }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class InfluenceMap
     {
         public const int N = 64;

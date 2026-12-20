@@ -10,9 +10,11 @@ using StarForge.AI;
 using StarForge.Game;
 using StarForge.UI;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class MaintTrials
     {
         /// <summary>F3: what a slider drag costs in preference writes. 200 setter calls, and 200 explicit saves (what each setter did before the fix).</summary>

@@ -35,9 +35,11 @@ using StarForge.Sim;
 using StarForge.UI;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class CreedTrials
     {
         static readonly string[] Orders = { "the Order of the Iron Lantern", "the Emberguard", "the Brazen Host", "the Ninth Vigil",
@@ -1128,6 +1130,7 @@ namespace StarForge.EditorTools
     /// <summary>Check 5 (design section 7): a rifle fight with and without a Wain behind side 0's line (of the men struck
     /// down within its reach at least half stand again within 2 minutes, under a tenth without); the Wain destroyed (its
     /// men set down wounded, none dies with it); no order reaches a man on a litter; the staff keeps its Wain behind its men.</summary>
+    [NoAutoStaticsCleanup]
     public sealed class WainLitterTrial : TacticalTrial
     {
         static readonly System.Reflection.MethodInfo HandOverM =

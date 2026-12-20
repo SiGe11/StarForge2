@@ -14,9 +14,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using StarForge.Sim;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public sealed class InfantryCape : MonoBehaviour
     {
         /// <summary>The chance a promotion brings a cape to a soldier without one.</summary>

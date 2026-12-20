@@ -8,9 +8,11 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Video;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.UI
 {
+    [NoAutoStaticsCleanup]
     public sealed class IntroClip
     {
         /// <summary>What the last attempt did, for trials: "waiting ...", "not started: why", "playing ...", "done ...".</summary>

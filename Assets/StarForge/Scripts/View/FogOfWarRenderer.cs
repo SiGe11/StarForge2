@@ -8,12 +8,15 @@
 // round a cell that changed: resampling all 128x128 of them twice a frame cost
 // thirty times what the easing does. The easing still runs every frame, and the
 // texture goes up only when a byte of it changed.
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using StarForge.World;
 
 namespace StarForge.View
 {
-    public sealed class FogOfWarRenderer : MonoBehaviour
+    // Statics reset at every play entry and exit (domain reload off).
+    [AutoStaticsCleanup]
+    public sealed partial class FogOfWarRenderer : MonoBehaviour
     {
         public GameWorld world;
         public int team;
@@ -55,8 +58,6 @@ namespace StarForge.View
             if (glareCount == glares.Length) { System.Array.Copy(glares, 1, glares, 0, glares.Length - 1); glareCount--; }
             glares[glareCount++] = new GlareSpot { at = new Vector2(at.x, at.z), radius = radius, strength = strength, born = Time.time, full = full, until = until };
         }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ClearGlares() { glareCount = 0; DrawWhileSpectating = false; }
 
         /// <summary>The player's -sfmechdeath probe only (Game/MechDeathProbe): draw team 0's fog in a spectated
         /// benchmark, so a death alone closes the fog as it would in a played match.</summary>

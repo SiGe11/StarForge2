@@ -13,12 +13,14 @@
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.AI
 {
     /// <summary>A knight's answer to a petition as his staff hears it: the outcome alone (his reasons read the whole field).</summary>
     public enum PetitionHeard : byte { Granted, Refused, TooSoon, Closed }
 
+    [NoAutoStaticsCleanup]
     public sealed partial class Commander
     {
         /// <summary>A/B (backlog 52): the staff never petitions its knight, the rule before. Reset at play stop (AgentInbox)

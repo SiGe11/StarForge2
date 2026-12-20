@@ -12,9 +12,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public sealed class MechWreck : MonoBehaviour
     {
         public static readonly List<MechWreck> Active = new List<MechWreck>(4);

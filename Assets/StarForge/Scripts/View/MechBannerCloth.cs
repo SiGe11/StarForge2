@@ -6,9 +6,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public sealed class MechBannerCloth
     {
         const int Cols = 17, Rows = 29;          // cloth vertices across and down

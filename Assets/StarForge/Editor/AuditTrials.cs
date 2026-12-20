@@ -10,9 +10,11 @@ using StarForge.AI;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class AuditTrials
     {
         /// <summary>Edit mode or play. The opponent model shown one unchanging picture (a narrow lead
@@ -338,6 +340,7 @@ namespace StarForge.EditorTools
     /// the 20 features, then army, their army value, Diggers, ore, and the legality inputs (Garrisons,
     /// Troopers, Skimmers, their army away from home, their base known).</summary>
     [InitializeOnLoad]
+    [NoAutoStaticsCleanup]
     public static class PlanTrace
     {
         static bool armed;

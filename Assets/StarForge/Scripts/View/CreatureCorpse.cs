@@ -5,9 +5,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public sealed class CreatureCorpse : MonoBehaviour
     {
         /// <summary>Corpses lying now; past the cap the oldest sinks early.</summary>

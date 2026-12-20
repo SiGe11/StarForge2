@@ -21,10 +21,12 @@ using StarForge.Game;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.UI
 {
     [DefaultExecutionOrder(10)]
+    [NoAutoStaticsCleanup]
     public sealed class MenuController : MonoBehaviour
     {
         // ---- carried across scene loads (rematch, main menu, new map); cleared at every play entry

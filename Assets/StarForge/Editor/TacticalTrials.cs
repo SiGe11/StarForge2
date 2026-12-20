@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -215,6 +216,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class TacticalHitsTrial : TacticalTrial
     {
         const int Shots = 3000;
@@ -1127,6 +1129,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class TacticalFightTrial : TacticalTrial
     {
         protected override bool RulesOnly => true;
@@ -1604,6 +1607,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class TacticalCostTrial : TacticalTrial
     {
         public static bool Moving;

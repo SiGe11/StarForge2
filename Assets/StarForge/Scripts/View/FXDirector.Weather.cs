@@ -100,9 +100,14 @@ namespace StarForge.View
 
         /// <summary>For checks only: showers on or off whatever the seed says, and how hard
         /// it is raining now whatever the clock says. Statics that outlive the play
-        /// session: whoever sets them clears them (and calls RedrawWeather).</summary>
+        /// session: whoever sets them clears them (and calls RedrawWeather); every play entry clears them too.</summary>
         public static bool? ForceRain;
         public static float? ForceShower;
+
+        // A trial cut short left its weather forced for the next Play (backlog 72); the trials' counters
+        // (PocksLaid, DentsLaid, MissesCarried) are read as differences, so they restart with the play.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetWeatherAndCounters() { ForceRain = null; ForceShower = null; PocksLaid = DentsLaid = MissesCarried = 0; }
 
         /// <summary>For checks: drop this match's weather; the next frame draws it again
         /// (with ForceRain, if set).</summary>

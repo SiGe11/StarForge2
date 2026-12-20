@@ -2,10 +2,12 @@
 // flares, rearming by an Airfield; the Kestrel's machine gun at the ground. Numbers in TacticalRules.
 using UnityEngine;
 using StarForge.Sim;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public partial class Unit
     {
         /// <summary>The Swift's speed under the new combat (0 until it first flies).</summary>

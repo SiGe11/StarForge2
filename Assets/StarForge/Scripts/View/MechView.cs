@@ -22,10 +22,12 @@ using UnityEngine;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
     [DisallowMultipleComponent]
+    [NoAutoStaticsCleanup]
     public sealed class MechView : MonoBehaviour
     {
         public Transform body;

@@ -9,10 +9,12 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
     /// <summary>The rendering-layer bits the tactical view uses (24-31; 0-7 are light layers).</summary>
+    [NoAutoStaticsCleanup]
     public static class TacticalLayer
     {
         public const uint Flag = 1u << 24;
@@ -45,6 +47,7 @@ namespace StarForge.View
             renderer.EnqueuePass(pass);
         }
 
+        [NoAutoStaticsCleanup]
         sealed class TacticalPass : ScriptableRenderPass
         {
             public Material overrideMaterial;

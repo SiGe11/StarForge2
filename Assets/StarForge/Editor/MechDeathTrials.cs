@@ -13,6 +13,7 @@ using UnityEngine;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -46,6 +47,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class MechDeathLook : BugTrial
     {
         public static bool Night, NoShots;

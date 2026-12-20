@@ -9,9 +9,11 @@ using StarForge.Game;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.UI
 {
+    [NoAutoStaticsCleanup]
     public sealed partial class HUDController
     {
         // The Host's colours: grey iron, steel-blue edges, the Brightest Star's blue-white for

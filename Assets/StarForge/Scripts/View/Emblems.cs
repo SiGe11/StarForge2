@@ -3,9 +3,11 @@
 using System.Collections.Generic;
 using StarForge.World;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public static class Emblems
     {
         // Kept found or not: a missing file stays null (the card keeps its glyph) and is not looked for again.

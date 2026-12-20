@@ -22,10 +22,12 @@
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.View;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
     [DisallowMultipleComponent]
+    [NoAutoStaticsCleanup]
     public sealed class UnitView : MonoBehaviour
     {
         [Tooltip("Rotates independently of the body (Mauler turret, Sentinel head).")]

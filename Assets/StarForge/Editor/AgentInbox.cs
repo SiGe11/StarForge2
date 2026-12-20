@@ -41,10 +41,12 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using StarForge.Game;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
     [InitializeOnLoad]
+    [NoAutoStaticsCleanup]
     public static class AgentInbox
     {
         static readonly string Dir = Path.GetFullPath("Temp/AgentInbox");
@@ -324,6 +326,7 @@ namespace StarForge.EditorTools
 namespace StarForge.EditorTools
 {
     /// <summary>Helpers the inbox can call while the Editor plays.</summary>
+    [NoAutoStaticsCleanup]
     public static class AgentPlay
     {
         /// <summary>Start an AI-vs-AI match at 4x speed (for recording shader variants).</summary>
@@ -2862,6 +2865,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class StallTrialRunner : MonoBehaviour
     {
         public string report = "starting";

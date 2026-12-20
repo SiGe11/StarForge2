@@ -7,9 +7,11 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class CelebrantRigBuilder
     {
         const string Model = "CELEBRANT_RIG";

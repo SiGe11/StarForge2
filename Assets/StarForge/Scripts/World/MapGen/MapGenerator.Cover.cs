@@ -13,10 +13,12 @@ using System.Collections.Generic;
 using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public static partial class MapGenerator
     {
         /// <summary>A unit's radius: no centre comes nearer a wall's face (its Rubble is this much wider).</summary>

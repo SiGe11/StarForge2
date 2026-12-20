@@ -4,9 +4,11 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.Game
 {
+    [NoAutoStaticsCleanup]
     public static class StallCatcher
     {
         const long StallMs = 1000;

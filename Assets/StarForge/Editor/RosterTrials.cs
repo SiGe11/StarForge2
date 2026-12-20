@@ -23,6 +23,7 @@ using StarForge.AI;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -393,6 +394,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class RosterDuels : BugTrial
     {
         /// <summary>Only the pairs with one of these in them (null: every pair); set by the entry points.</summary>
@@ -549,6 +551,7 @@ namespace StarForge.EditorTools
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public sealed class RosterAIvsAI : MonoBehaviour
     {
         public static float Seconds = 600f;
@@ -736,6 +739,7 @@ namespace StarForge.EditorTools
     /// as solids (winding number, as the offline sweep does), the cloth's particles while it simulates and the
     /// rest mesh's vertices (its skirt leant as posture and pace lay it) while it does not. Without a rig the old
     /// stand-ins: each leg a 0.15 capsule from the hip down its axis, the waist a box under the pack.</summary>
+    [NoAutoStaticsCleanup]
     internal sealed class CapeFit
     {
         float intrude, lowest = 9f, far, deepest;
@@ -2123,6 +2127,7 @@ namespace StarForge.EditorTools
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public sealed class RosterAntiAir : MonoBehaviour
     {
         public static bool Raid = true;

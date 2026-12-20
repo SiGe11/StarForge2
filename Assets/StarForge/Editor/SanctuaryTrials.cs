@@ -13,9 +13,11 @@ using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class SanctuaryTrials
     {
         internal static string report = "no trial running";
@@ -408,6 +410,7 @@ namespace StarForge.EditorTools
     }
 
     /// <summary>SanctuaryTrials.SweepHouse's runner (not named after its file).</summary>
+    [NoAutoStaticsCleanup]
     public sealed class SanctuarySweep : MonoBehaviour
     {
         public static string Last, Progress = "running: staging";

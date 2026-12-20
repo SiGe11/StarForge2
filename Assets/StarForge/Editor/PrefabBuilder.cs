@@ -13,9 +13,11 @@ using UnityEngine.Rendering.Universal;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class PrefabBuilder
     {
         public const string PrefabDir = MapBuilder.PrefabDir;

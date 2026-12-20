@@ -23,9 +23,11 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public sealed class DisplayModes : MonoBehaviour
     {
         FullScreenMode lastMode;

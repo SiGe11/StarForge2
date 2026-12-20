@@ -16,9 +16,11 @@
 // GroundMask marks the churned, blackened earth.
 using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public sealed class GroundDeformer : MonoBehaviour
     {
         Terrain terrain;

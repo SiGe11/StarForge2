@@ -15,9 +15,11 @@ using System.Text;
 using UnityEngine;
 using StarForge.AI;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.Game
 {
+    [NoAutoStaticsCleanup]
     public sealed partial class AIEvalRunner
     {
         /// <summary>Editor: the next run takes up the journal (set by AIEvalMenu.Resume with the run keys).</summary>

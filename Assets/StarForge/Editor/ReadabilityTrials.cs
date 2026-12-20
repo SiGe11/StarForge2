@@ -31,9 +31,11 @@ using StarForge.Game;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class ReadabilityTrials
     {
         public static string Run() => Stage("plain");

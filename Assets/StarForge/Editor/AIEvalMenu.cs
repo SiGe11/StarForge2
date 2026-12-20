@@ -3,9 +3,11 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using StarForge.Game;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
+    [NoAutoStaticsCleanup]
     public static class AIEvalMenu
     {
         // Matches run longer since the Mechs (they landed at four or five minutes, and hold

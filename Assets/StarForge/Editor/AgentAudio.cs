@@ -2,6 +2,7 @@
 using System;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -15,6 +16,7 @@ namespace StarForge.EditorTools
     /// <see cref="Mute"/> first; a run that should be heard calls <see cref="Hear"/> first. Both
     /// hold for the next play entered within <see cref="WindowMinutes"/>, and only that one.</summary>
     [InitializeOnLoad]
+    [NoAutoStaticsCleanup]
     public static class AgentAudio
     {
         public const double WindowMinutes = 3.0;

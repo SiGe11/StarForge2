@@ -1,6 +1,7 @@
 // UnitDef.cs — unit and structure definitions as ScriptableObjects, so the
 // balance sheet is editable in the Inspector. UnitCatalog holds one of each
 // and is loaded from Resources.
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace StarForge.Sim
@@ -138,13 +139,13 @@ namespace StarForge.Sim
         public bool MechLike => type == UnitType.Mech || type == UnitType.Ironclad;
     }
 
-    public static class Defs
+    // The copies go when play stops, and a static table outlives them with the domain reload off: reset at every
+    // play entry and exit.
+    [AutoStaticsCleanup]
+    public static partial class Defs
     {
         static UnitDef[] table;
 
-        // The copies go when play stops, and a static table outlives them with the domain reload off.
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => table = null;
 
         public static void Bind(UnitCatalog catalog)
         {

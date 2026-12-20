@@ -11,9 +11,11 @@
 // embers lean with it, fire runs downwind and spreads faster in a gust, a tree
 // leans as it falls, and leaves tear off the crowns when it blows hard.
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public static class Wind
     {
         /// <summary>The heading the wind blows toward, before the slow wander.</summary>

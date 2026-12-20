@@ -17,6 +17,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
@@ -49,6 +50,7 @@ namespace StarForge.View
     }
 
     [DefaultExecutionOrder(-60)]
+    [NoAutoStaticsCleanup]
     public sealed class QualityController : MonoBehaviour
     {
         const string Key = "sf_quality", CustomKey = "sf_gfx_custom";

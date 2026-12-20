@@ -12,9 +12,11 @@ using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.AI
 {
+    [NoAutoStaticsCleanup]
     public sealed class InfluenceComputeBackend : IInfluenceBackend, System.IDisposable
     {
         readonly ComputeShader shader;

@@ -9,9 +9,11 @@
 // while they fly.
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.View
 {
+    [NoAutoStaticsCleanup]
     public sealed class DebrisBurst : MonoBehaviour
     {
         /// <summary>Bursts on the field (FXDirector trails smoke off their chunks).</summary>

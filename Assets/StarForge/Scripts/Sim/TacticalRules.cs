@@ -2,11 +2,13 @@
 // deleted at phase 8. Defs hands out copies of the unit assets carrying these numbers (Apply), so nothing
 // that reads def.range or def.speed needs to know, and the assets keep the old ones.
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.Sim
 {
     public enum Posture : byte { Stand, Crouch, Prone }
 
+    [NoAutoStaticsCleanup]
     public static class TacticalRules
     {
         /// <summary>A trial's: nobody errs. Off at every play entry (BugTrial.ClearOnPlay).</summary>

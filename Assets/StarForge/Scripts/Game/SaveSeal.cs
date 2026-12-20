@@ -15,9 +15,11 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.Game
 {
+    [NoAutoStaticsCleanup]
     public static class SaveSeal
     {
         public enum Verdict { Sealed, Legacy, Untrusted }

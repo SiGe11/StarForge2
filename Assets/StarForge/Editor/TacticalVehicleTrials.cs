@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEngine;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -104,6 +105,7 @@ namespace StarForge.EditorTools
         public static string LineBudgetReport() => Report<LineBudgetTrial>();
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class LineBudgetTrial : TacticalTrial
     {
         protected override bool RulesOnly => true;

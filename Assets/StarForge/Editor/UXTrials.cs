@@ -16,6 +16,7 @@ using StarForge.Sim;
 using StarForge.UI;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -64,6 +65,7 @@ namespace StarForge.EditorTools
     }
 
     /// <summary>UXTrials.Look's frames (a MonoBehaviour not named after its file: see Editor/CLAUDE.md).</summary>
+    [NoAutoStaticsCleanup]
     public sealed class UXLookShot : MonoBehaviour
     {
         public static string report;

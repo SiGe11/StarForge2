@@ -8,9 +8,11 @@ using UnityEngine;
 using UnityEngine.AI;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.AI
 {
+    [NoAutoStaticsCleanup]
     public sealed partial class MechBrain
     {
         /// <summary>Their place: two files on his flanks, EscortSide out and EscortBack behind the way his guns face, a man

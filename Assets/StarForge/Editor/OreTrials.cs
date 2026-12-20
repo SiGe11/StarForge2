@@ -9,6 +9,7 @@ using UnityEngine;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -393,6 +394,7 @@ namespace StarForge.EditorTools
         }
     }
 
+    [NoAutoStaticsCleanup]
     public sealed class OreMatchesTrial : MonoBehaviour
     {
         public static string Last, Progress = "no trial running";

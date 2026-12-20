@@ -11,6 +11,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using StarForge.Sim;
+using Unity.Scripting.LifecycleManagement;
 using static StarForge.SFMath;
 
 namespace StarForge.World
@@ -44,6 +45,7 @@ namespace StarForge.World
     public enum MechIntent { Dropping = 0, Guarding, Defending, Supporting, Hunting, Duelling, Withdrawing, Repairing, Holding }
 
     [DisallowMultipleComponent]
+    [NoAutoStaticsCleanup]
     public sealed class MechCore : MonoBehaviour
     {
         public const float DropTime = 3.4f;

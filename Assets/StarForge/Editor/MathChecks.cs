@@ -17,6 +17,7 @@ using StarForge.Game;
 using StarForge.Sim;
 using StarForge.View;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.EditorTools
 {
@@ -44,6 +45,7 @@ namespace StarForge.EditorTools
     /// own name, or Unity treats it as an editor script it will not add; with no script asset
     /// it has no execution order either, so it checks from Application.onBeforeRender, after
     /// every LateUpdate, and counts any frame where the fog renderer had not yet run.</summary>
+    [NoAutoStaticsCleanup]
     public sealed class MathCheckRunner : MonoBehaviour
     {
         public string report = "running";
