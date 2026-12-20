@@ -54,7 +54,7 @@ First question when a session did badly: did it not know enough (a stronger mode
 
 | Work | Model · effort |
 |---|---|
-| Mechanical, fully specified edits; docs-only bookkeeping | Sonnet 5.5 · medium |
+| Mechanical, fully specified edits; docs-only bookkeeping; backlog gardening; read-only harvests, audits and re-checks | Sonnet 5.5 · medium (the user's call 2026-12-20: Sonnet for mechanical sessions) |
 | Scoped single-area work with a named check | Sonnet 5.5 · high |
 | Cross-file gameplay, View, tools, docs needing judgement | Opus 5.5 · high |
 | AI, Perception, NavMesh, balance, World rules; Full-eval gates | Opus 5.5 · xhigh, reviewer xhigh |
