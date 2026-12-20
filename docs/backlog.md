@@ -123,7 +123,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
 | 75 | Per-frame garbage that backlog 73's capture found: NavIslands.Build, the rebuild's source list, the banner cloth | Performance / World / View | done (7427917 + 3ddcc02b8a, 2026-12-17; open: the rebuild residual, the cloth) | Sonnet 5.5 · high · no |
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md) | Sonnet 5.5 · high · no |
-| 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | in progress (statics session local_6943419e, 2026-12-20) | Opus 5.5 · high · no |
+| 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | done (3d12a7f, 2026-12-20): every type marked, 7 to [AutoStaticsCleanup]; csc.rsp gone; UAL 0 | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | open (later: prerequisite of 31 campaign mode, the author 2026-12-18) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | open (2026-12-19, the author's card) | Opus 5.5 · high · no |
