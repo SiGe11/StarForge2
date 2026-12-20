@@ -95,7 +95,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.5 · medium · no |
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
-| 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | open | Opus 5.5 · high · no |
+| 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | dropped (orchestrator retired 2026-12-20, the author's card) | Opus 5.5 · high · no |
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 95a4f2e, 2026-12-09; fps pair not run) | Opus 5.5 · high · reviewer xhigh |
 | 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16): manner, companies, second wing league passes | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
