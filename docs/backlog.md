@@ -74,8 +74,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 25 | Better death animations | Look | open | Opus 5.5 · high · no |
 | 26 | Layered soldier animation (aim over legs) | Look | open | Opus 5.5 · high · no |
 | 27 | Better-looking trees | Look | open | Opus 5.5 · high · no |
-| 28 | Third-person cinematic view (beta) | Modes | open | Opus 5.5 · high · no |
-| 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | open | Opus 5.5 · high · no |
+| 28 | Third-person cinematic view (beta) | Modes | done (c7d57ac, 2026-12-20, through 79) | Opus 5.5 · high · no |
+| 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
 | 31 | Campaign (27 levels) | Modes | open (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started, after 79; reset from in progress 2026-12-20, the author's card) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.5 · xhigh (scout sweep first, max design) · yes (the sweep) |
@@ -125,7 +125,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 76 | Audio re-check with the sound-judge skill | Audio / Process | done (6c448b9920, 2026-12-16): 122 clips judged, [report](audio-recheck-76.md) | Sonnet 5.5 · high · no |
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | done (3d12a7f, 2026-12-20): every type marked, 7 to [AutoStaticsCleanup]; csc.rsp gone; UAL 0 | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
-| 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | in progress (79 TPS view + walking cutscene session, 2026-12-20; prerequisite of 31) | Opus 5.5 · high · no |
+| 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | done (c7d57ac, 2026-12-20) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | open (2026-12-19, the author's card) | Opus 5.5 · high · no |
 
 ---
@@ -600,6 +600,7 @@ rules (`check_licences.py`) or stays out. 28's call stands unless he changes it 
 **Note (the author, 2026-12-17): ordinary third-person shooting fits badly with StarForge's hit system** (hits are decided by the rules' odds, cover and range in `GameWorld`, not by where a ray lands), so free aiming would either ignore the rules or feel wrong. Any shooting option must work through the rules (e.g. pick a target and fire by the same odds as the unit's own shot), and its cost goes on the card.
 Check: per pick, a named trial or AgentPlay look, the fog and AI invariants untouched, an fps pair in that view.
 **Shelved (the author, 2026-12-18): open, done later as a prerequisite of 31 campaign mode.**
+**Done (c7d57ac, 2026-12-20):** `View/FollowCamera.cs` (`/` on a selected own unit, camera only: chase arm with terrain pull-in, eased, shake; back to the saved RTS shot on `/`, Esc, a menu page or the unit's death after a 2.5 s hold; another camera move ends it where it put the view) and `View/WalkCutscene.cs` (`Play`: a real unit walks by `CmdMove`, a Mauler beside it; a point fired on by `CmdFireAt`, by the walker, since only infantry and mortars fire blind). Check `ThirdPersonTrials.Run`: PASS, every return within 0.03 m, hold 2.44 s. Open: fps in that view (a player pair while the author is away); trees and structures have no colliders, so the camera can pass into a crown or wall; nothing in the game calls a cutscene yet (31's).
 Model: Opus 5.5 high.
 
 ### 30. Tutorial as the first mission
