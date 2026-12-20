@@ -112,7 +112,7 @@ does the mouse.
 
 | | |
 |---|---|
-| **Camera** | `W` `A` `S` `D`, arrow keys or push the pointer to a screen edge · `Q`/`E` rotate · wheel zoom · middle-drag · `Space` centre on selection · `Ctrl`+`Option`+`1`–`4` save a camera spot, `Option`+`1`–`4` go back to it (StarCraft II's `F5`–`F8` too, with `fn` on a MacBook; `Ctrl`+`F5`–`F8` saves where macOS does not keep it for keyboard navigation) · `Tab` the latest alert (again: the ones before) · `Backspace` the next Foundry |
+| **Camera** | `W` `A` `S` `D`, arrow keys or push the pointer to a screen edge · `Q`/`E` rotate · wheel zoom · middle-drag · `Space` centre on selection · `Ctrl`+`Option`+`1`–`4` save a camera spot, `Option`+`1`–`4` go back to it (StarCraft II's `F5`–`F8` too, with `fn` on a MacBook; `Ctrl`+`F5`–`F8` saves where macOS does not keep it for keyboard navigation) · `Tab` the latest alert (again: the ones before) · `Backspace` the next Foundry · `/` third-person view (beta) on the selected unit |
 | **Select** | Click · drag a box · double-click or `Ctrl`+click selects that type on screen · `Shift` adds · `F1` next idle Digger (`Shift`+`F1` all of them; `fn` on a MacBook; or the IDLE button, `Ctrl`-click for all) · `F2` whole army |
 | **Groups** | `Ctrl`/`Cmd`+`1`–`0` assign · `Shift`+`1`–`0` add the selection · `1`–`0` recall (double-tap to centre) · the bar over the selection: click selects, double-click goes there, `Shift`-click adds to the selection |
 | **Orders** | Right-click: move / attack / rally (Diggers, Haulers and Prospectors take no orders: see below) · double right-click: hurry · `R` attack-move · `C` stop · `H` hold |
@@ -120,7 +120,13 @@ does the mouse.
 | **Train** | Foundry `U` Digger, `J` Hauler, `K` Prospector · Garrison `T` Trooper, `K` Skimmer, `F` Scorcher, `M` Thumper, `N` Marksman, `B` Rocketeer, `G` Gunner · Workshop `M` Mauler, `L` Lancer, `F` Aegis, `T` Ironclad, `K` Mech-Hunter · Airfield `G` Kestrel, `F` Swift · Biolab `Z` Skitter, `T` Spitter, `V` Razorwing, `G` Gorehorn · `X` cancel. With Diggers in the selection the card shows only their builds |
 | **Armory** | The Armory selected on its own: `T` Infantry Weapons · `G` Infantry Armour · `V` Vehicle Weapons · `B` Vehicle Plating · `N` Creature Venom · `M` Creature Carapace · `K` Mech-Hunter Programme · `X` cancel |
 | **Mech Bay** | The bay selected on its own: `V` Servo Actuators · `B` Ablative Armour · `N` Weapon Overcharge · `M` Extra Hardpoint · `K` Targeting Uplink · `X` cancel · click the Mech strip (top left) to find the Mech |
-| **Other** | `P` pause (no orders go in until you resume) · `,` `.` game speed, kept through a pause · `Esc` unwinds placement → build card → selection → menu · hold `` ` `` for the tactical view (keys as on an international (US) keyboard: the key left of `1`) |
+| **Other** | `P` pause (no orders go in until you resume) · `,` `.` game speed, kept through a pause · `Esc` unwinds the third-person view → placement → build card → selection → menu · hold `` ` `` for the tactical view (keys as on an international (US) keyboard: the key left of `1`) |
+
+**Third-person view (beta).** `/` (the key right of `.` on a US keyboard) puts the camera behind the first unit
+of the selection, not the Mech or a structure, and follows it. It is a camera only: the unit fights by its own
+judgement and takes your orders as before, and nothing else about the picture changes. `/` again, `Esc`, or
+anything that moves the camera (`Space`, `Tab`, a camera spot, the minimap) takes you back to the map; if the unit
+falls, the camera stays on the place a moment, then glides back.
 
 **Tactical view and far-zoom markers.** While `` ` `` (see Other above) is held, the world is muted (greyed and
 a little darker) and every unit and structure you can see right now is drawn in its wing's flat, bright

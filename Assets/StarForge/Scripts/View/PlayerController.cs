@@ -45,6 +45,8 @@ namespace StarForge.View
         public int team;
 
         public readonly List<Unit> Selection = new List<Unit>();
+        /// <summary>The beta third-person view (backlog 28): FollowCamera.ToggleKey on a selected unit, Esc or the key again leaves.</summary>
+        public FollowCamera Follow { get; private set; }
         readonly List<Unit>[] groups = new List<Unit>[10];
         readonly List<Unit> scratch = new List<Unit>(64);
 
@@ -110,6 +112,7 @@ namespace StarForge.View
         {
             cam = rig != null ? rig.cam : Camera.main;
             ground = world.Map.terrain.GetComponent<TerrainCollider>();
+            if (rig != null) { Follow = gameObject.AddComponent<FollowCamera>(); Follow.Init(rig, world, team); }
         }
 
         // Held once: pruneGone's lambda reads `team` (captures this), so passed inline it built a delegate every frame (128 B). pruneDeserted captures nothing (already static-cached); kept alike for symmetry.
@@ -202,6 +205,12 @@ namespace StarForge.View
             bool shift = kb.shiftKey.isPressed;
             bool alt = kb.altKey.isPressed;
 
+            // The third-person view takes Esc first (it would otherwise clear the selection or open the menu).
+            if (Follow != null)
+            {
+                if (kb.escapeKey.wasPressedThisFrame && Follow.End("key")) return;
+                if (kb[FollowCamera.ToggleKey].wasPressedThisFrame && !ctrl && !alt) Follow.Toggle(Selection);
+            }
             if (kb.escapeKey.wasPressedThisFrame)
             {
                 // Esc unwinds one step at a time; only with nothing left does it open the menu.

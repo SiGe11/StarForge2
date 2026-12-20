@@ -242,6 +242,16 @@ namespace StarForge.View
         /// <summary>Camera shake, 0..1; the strongest request wins and it decays quickly.</summary>
         public void Shake(float amount) => shake = Mathf.Max(shake, Mathf.Clamp01(amount));
 
+        /// <summary>The shake now (FollowCamera adds it to its own pose).</summary>
+        public float ShakeNow => shake;
+
+        /// <summary>Another view places the transform (FollowCamera, backlog 28): the RTS pose is still worked out and
+        /// kept in <see cref="RigPosition"/>/<see cref="RigRotation"/>, but not written, so picking in Update sees the
+        /// pose on screen.</summary>
+        [System.NonSerialized] public bool external;
+        public Vector3 RigPosition { get; private set; }
+        public Quaternion RigRotation { get; private set; } = Quaternion.identity;
+
         void Apply()
         {
             var rot = Quaternion.Euler(PitchFor(distance), yaw, 0f);
@@ -254,7 +264,9 @@ namespace StarForge.View
                          * (shake * shake * 1.6f);
                 shake = Mathf.Max(0f, shake - Time.unscaledDeltaTime * 2.5f);
             }
-            transform.SetPositionAndRotation(target - rot * Vector3.forward * distance + offset, rot);
+            RigPosition = target - rot * Vector3.forward * distance + offset;
+            RigRotation = rot;
+            if (!external) transform.SetPositionAndRotation(RigPosition, rot);
         }
 
         /// <summary>World-space ground footprint of the view, for the minimap frustum.</summary>
