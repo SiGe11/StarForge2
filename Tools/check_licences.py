@@ -21,7 +21,6 @@ Exit status is 1 if anything failed.
 import argparse
 import glob
 import html
-import json
 import os
 import re
 import struct

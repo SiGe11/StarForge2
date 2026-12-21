@@ -127,6 +127,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | done (c7d57ac, 2026-12-20) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | open (2026-12-19, the author's card) | Opus 5.5 · high · no |
+| 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
 
 ---
 
@@ -1243,6 +1244,16 @@ item, on the author's card) or an allowed case written into the check with its r
 copy fails; the current tree passes once its cases are listed. Game code does not change in this item.
 Model: Opus 5.5 high.
 
+### 84. Remove 4 unused stdlib imports in `Tools/*.py`
+Done by: **Gemini** (2026-12-21) — **needs review**.
+**Done (2026-12-21):** Removed 4 genuinely unused standard-library imports (verified with AST scan and `grep`):
+- `Tools/check_licences.py`: removed `import json`
+- `Tools/make_flame_sheet.py`: removed `import math`
+- `Tools/plan_compare.py`: removed `glob` from `import re, sys, os, glob, collections`
+- `Tools/plan_replay.py`: removed `csv` from `import argparse, csv, glob, math, os, random, re, sys`
+Checks: `python3 -m py_compile Tools/check_licences.py Tools/make_flame_sheet.py Tools/plan_compare.py Tools/plan_replay.py` passed (exit 0). Needs review.
+Model: Sonnet 5.5 medium (mechanical single-line edits in `Tools/`, no Editor).
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -1407,4 +1418,5 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 76 added 2026-12-16 (the author): a broader audio re-check with the sound-judge skill; feeds 60-65.
 77 added 2026-12-16 (the author's card after 72): step 1 of the Unity 7 plan, the statics' cleanup marks, on 6.7.
 80 added 2026-12-19 (the author's card): a mechanical check of the AI invariants; Tools only, reads `Scripts/AI`, free beside game-code items.
+84 added 2026-12-21 (Gemini, done — needs review): removed 4 unused stdlib imports in `Tools/check_licences.py`, `Tools/make_flame_sheet.py`, `Tools/plan_compare.py`, and `Tools/plan_replay.py`; `py_compile` passed.
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".

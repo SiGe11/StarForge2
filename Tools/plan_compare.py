@@ -4,7 +4,7 @@
 
   /usr/bin/python3 Tools/plan_compare.py BASE_LINES BASE_TRACE NEW_LINES NEW_TRACE
 """
-import re, sys, os, glob, collections
+import re, sys, os, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plan_replay import load, kind_of, NAMES, S
 

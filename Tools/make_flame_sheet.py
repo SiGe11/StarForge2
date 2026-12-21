@@ -12,7 +12,6 @@ loops seamlessly over the 16 frames, so a particle playing the sheet over its
 life flickers the way a flame does rather than pulsing like a photographed
 fireball. Needs only numpy.
 """
-import math
 import os
 import struct
 import zlib

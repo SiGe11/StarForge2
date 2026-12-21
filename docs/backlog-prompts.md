@@ -76,6 +76,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 77 | Statics marked for CoreCLR | Opus 5.5 · high | yes | player Quicks |
 | 79 | Defence study parts: step 1 read-only, build after a card | Opus 5.5 · high | no / yes | none |
 | 80 | AI invariants check | Opus 5.5 · high | no (offline compile) | none |
+| 84 | Remove 4 unused imports in `Tools/*.py` (done by Gemini, needs review) | Sonnet 5.5 · medium | no | none |
 
 ---
 
@@ -891,3 +892,6 @@ Work by the project's rules (verify-change, Definition of done). Commit only you
 End by setting the item's index row, updating your SESSION_TABLE.md line, and closing your message with "DONE 80: <shas>; check: <flagged on the tree, control result, selftest>; open: <items or none>".
 ```
 
+
+### 84. Remove 4 unused stdlib imports in `Tools/*.py`
+Done (2026-12-21; done by Gemini, needs review): no prompt.

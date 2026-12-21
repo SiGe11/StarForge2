@@ -17,7 +17,7 @@ learnreach stamps when replaying the varied doctrine); --baseline, --fade, --sco
 experiments (2026-11-24: none of them is in the game).
 Traces: Art/Source/staged/aiaudit/plans/traces/ (git-ignored). Run from the repo root.
 """
-import argparse, csv, glob, math, os, random, re, sys
+import argparse, glob, math, os, random, re, sys
 
 PLANS = ["Eco", "TrooperRush", "Harass", "TimingPush", "TurtleTech", "Expand", "CounterAttack", "Feint"]
 NAMES = ["Economy", "Trooper Rush", "Harass", "Timing Push", "Turtle/Tech", "Expand", "Counter-Attack", "Feint"]
