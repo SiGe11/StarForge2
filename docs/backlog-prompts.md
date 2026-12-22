@@ -89,7 +89,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 97 | A licence that lets only us sell it | Opus 5.5 · high | no | none |
 | 98 | Signed downloads and installers, macOS and Windows | Opus 5.5 · high | yes | release build |
 | 99 | Final licence and legal review before release | Opus 5.5 · xhigh | yes | release build |
-| 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Sonnet 5.5 · high | no | none |
 
 ---
 
@@ -1224,16 +1223,4 @@ End with "DONE 99: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 100. Backlog skill: dependencies in the prompt, list upkeep, research first
-Sonnet 5.5 · high.
-
-Relations: needs none; never beside none; before none.
-```text
-Backlog item 100 in /Users/sige/starforge: each prompt carries its own dependencies, the list is kept tidy as a habit, and items start with research. Read item 100 with python3 Tools/backlog.py show 100 (index row, card answers, dependencies).
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 100, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 100's index status to in progress (<this session's title>, <date>).
-Scope: `.claude/skills/backlog/SKILL.md`, `Tools/backlog.py` and the prompts' header lines. Decided (2026-12-22): dependencies at prompt level, per stage. Do not redo what 82 fixed.
-Checks: `python3 Tools/backlog.py lint` with 0 errors and 0 warnings, a planted disagreement reported, `show`, `deps` and `parallel` still run.
-Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
-Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 100 to done (<work sha>, <date>); no push.
-End with "DONE 100: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 100: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (ec35eab): no prompt.

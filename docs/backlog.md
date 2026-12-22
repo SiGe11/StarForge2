@@ -147,7 +147,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 97 | A licence that lets only us sell it | Release / Legal | open (2026-12-22; card first) | Opus 5.5 · high · no |
 | 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.5 · high · no |
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.5 · xhigh · no |
-| 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | in progress (Backlog item 100: prompt dependencies, 2026-12-22) | Sonnet 5.5 · high · no |
+| 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | done (ec35eab, 304b467, 2026-12-22) | Sonnet 5.5 · high · no |
 
 ---
 
@@ -1503,15 +1503,11 @@ Model: Sonnet 5.5 medium (mechanical single-line edits in `Tools/`, no Editor).
 
 ### 100. Backlog skill: dependencies in the prompt, list upkeep, research first
 From notes (2026-12-22): "! Backlog skill: [prompt level] dependency, lis[t] maintenance, research first".
-The skill has item-to-item relations and a gardening section already. New: (a) **dependencies at prompt level** (the author's
-card, 2026-12-22): every prompt names in its own block what it needs done first, what it must not run beside and what waits for
-it, by stage (a, b, c), and `Tools/backlog.py` reads them per stage and warns when a prompt and its item disagree; (b) **list
-maintenance** as a habit: when a garden pass is due and what each session tidies as it closes an item; (c) **research first**: a
-new item starts by looking at the game, the backlog and, where it helps, outside sources, and records what was found before a
-prompt is written; prompts for unclear items open with that step.
-Read as three rules for the skill; if "research first" meant an order for something else, his word wins.
-Check: `backlog.py lint` 0 errors and 0 warnings on the tree, a planted disagreement between a prompt and its item is reported,
-31b no longer blocked by what only 31c needs. After 82 (same files and the same stage bug). Never beside 82.
+**Done (ec35eab, 304b467, 2026-12-22):** every live prompt has a `Relations:` line (needs, needs later, never beside,
+before), by stage; `Tools/backlog.py` reads them and `lint` warns where a prompt and its item disagree (0 errors, 0 warnings
+on the tree; 8 planted disagreements on copies each reported). The three rules (the line, when a garden pass is due and what
+a session tidies at close, research before a prompt) are in the `backlog` skill, sections 2, 3, 5 and 7. "Research first"
+was read as a rule for new and unclear items.
 Model: Sonnet 5.5 · high.
 
 ## Audits and research
@@ -1733,5 +1729,5 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 83 added 2026-12-21 (Gemini Helium, **priority**): `Tools/fps_batch.py` audit findings in [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md); single Tools script only, free beside game-code items and 71/80/82.
 84 added 2026-12-21 (Gemini, done — needs review): removed 4 unused stdlib imports in `Tools/check_licences.py`, `Tools/make_flame_sheet.py`, `Tools/plan_compare.py`, and `Tools/plan_replay.py`; `py_compile` passed.
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
-Order among them: 97 before 98 before 99, all before 45's page goes public; 82 before 100; 31 phase 1 before 96's build.
+Order among them: 97 before 98 before 99, all before 45's page goes public; 31 phase 1 before 96's build.
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".
