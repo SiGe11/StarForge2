@@ -22,6 +22,13 @@ Player build on 6.7 HEAD 3ddcc02 (build 4b12e1c6), `-sfbench 420 -sfplay -sfmute
 - The first run of each pair was 2.2-3.4 fps faster than the second whatever its setting: read mirrored pairs only, never one pair.
 - The rubble (`-sfoldrubble`, backlog 50) and Mech-in-view pairs of the batch were dropped after far2 (the author's card, 2026-12-22); the tactical view (`` ` ``) has no flag and is unmeasured.
 
+### Game: the physics engine back (2026-12-22)
+
+From 1e1c012 (2026-12-15) to 4f72c9e the project ran on Unity's placeholder backend (no rigid body moved): **every fps record between those dates was taken without physics**; evaluations are unaffected (rules, AI and NavMesh read no physics).
+- fps on the rebuilt player (build b16a555f, other sessions' unfinished scripts in it), `-sfbench 420 -sfplay -sfmute`, seed 1000, 2408x1506, AC 100 %, player in front: 41.9 fps, scale 0.89, worst 5 s 34.2 (other programs over 80 % CPU in 3 of 28 samples); 42.3, 0.84, 33.8 (in 19 of 28). Both over the 33 bar although disturbed. The same run without physics on 2026-12-17: 41.2-42.4, scale 0.89-0.94. The cost of physics alone was not isolated. A first attempt left no report (a relative `--dir`; `fps_batch.py` makes it absolute now). Logs: `Builds/fps_physx_2026-12/`.
+- `GroundLook`: riflemen fall and lie at 89-100 degrees (0 without the engine); a click on the ground hits (nothing before). `MechDeathTrials.Look`: core 1.91 s, sagged 0.85 m, 6 pieces to 39.5 m, 8 hard landings, 0 errors. `FireDebrisTrials.Run` twice: chunks' mean peak 1.13 / 1.61 m, first landing 0.68 / 0.94 s at 3.8 / 5.1 m/s, at rest 1.61 / 1.38 s, dents 6 / 5.
+- **Off target: a destroyed Bunkhouse's three aimed chunks** (`AimAtRubble`) came down 0.9 / 11.3 / 5.8 m and 0.8 / 10.0 / 7.4 m from the world's points (0.5-2.4 m on 2026-12-09): the damage falls where no chunk does. Cause not proven; suspected: the chunks remodelled in 061974f (2026-12-10) strike each other as they leave.
+
 ### Game: Faster tests (2026-12-22)
 
 *The fps runner's two new ways to run*, player build 27c0cff6, seed 1000, AC 100 % charged, player in front, an idle Editor open (`Builds/fps_pilot_2026-12/`, git-ignored):

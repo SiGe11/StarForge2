@@ -376,7 +376,7 @@ def main(argv=None):
     if a.selftest: return selftest()
     global ALLOW_EDITOR
     ALLOW_EDITOR = a.allow_editor
-    d = a.dir
+    d = os.path.abspath(a.dir)     # the player writes no report to a relative -sfbenchout (two runs lost, 2026-12-22)
     jp = os.path.join(d, "journal.json")
     bid = build_id(a.fake)
     if bid is None:
