@@ -10,7 +10,7 @@ Unit = one pair (A then B, same build, same minutes). The 4-run mirror a/b/b/a i
 - Restart skips finished pairs; a half-finished pair is voided (moved to void/) and rerun whole.
 - A different player build (sha1 of the app's CodeResources: scripts, shaders, assets, settings) archives the old journal, and a
   player rebuilt between or during pairs stops the batch (exit 6): pairs never mix builds.
-- Guards: no Unity Editor, Playwright/Firefox/Chromium/headless; load1 <= 2.0 before a run (waits up to
+- Guards: no Unity Editor, Playwright/Firefox/Chromium/headless; other programs' CPU low over 30 s before a run (waits up to
   --quiet-wait-min, then stops). Every 15 s during a run: foreign process, foreign CPU, player not in
   front; a tainted run voids its pair, which is rerun (up to --retries times).
 - One pair, then a gap (the author's card, 2026-12-22): with the Editor open every attempt takes its own Editor
@@ -58,6 +58,7 @@ ORDER = ["far", "rub", "mech"]
 QUEUE = shlex.split(os.environ.get("SF_FPS_QUEUE") or "") or [sys.executable, os.path.join(ROOT, "Tools/queue.py")]
 QUIET_IN_TURN = 10               # min a turn waits for a quiet Mac before the Editor goes back to the queue
 QUIET_IF_WANTED = 3              # the same while another job waits for the Editor: it must not stand idle over them
+SETTLE_GAP = 5                   # s between the 6 CPU samples taken before a run (0 in the selftest)
 OVERHEAD = 12 + 20 + 25          # warm-up before open -a, gap after, start/quit margin (s)
 SKIP_COST = 75                   # what -sfskipto mech takes to play the match's start, and its longer warm-up (s)
 
@@ -154,11 +155,11 @@ def foreign_cpu(unity=True):
 
 
 def settled():
-    """Mean over 6 samples 5 s apart: non-Unity foreign CPU <= 20 %, Unity (idle Editor) <= 40 %."""
+    """Mean over 6 samples SETTLE_GAP s apart: non-Unity foreign CPU <= 20 %, Unity (idle Editor) <= 40 %."""
     o = u = 0.0
     for i in range(6):
         t = foreign_cpu(); n = foreign_cpu(False); o += n; u += t - n
-        if i < 5: time.sleep(5)
+        if i < 5: time.sleep(SETTLE_GAP)
     return o / 6 <= 20 and u / 6 <= 40, o / 6, u / 6
 
 
@@ -178,15 +179,11 @@ def editor_wanted():
 def quiet_reason():
     if not procs(): return "ps unreadable"       # no list is not an empty Mac: every guard below would pass
     if editor_open() and not ALLOW_EDITOR: return "Unity Editor open"
-    if ALLOW_EDITOR:
-        ok, o, u = settled()
-        if not ok: return f"foreign cpu {o:.0f}% + Editor {u:.0f}% (6-sample mean)"
     f = foreign_names()
     if f: return "foreign process " + ",".join(f)
-    l = load1()
-    if l is None: return "load1 unreadable"
-    if l > 2.0: return f"load1 {l:.2f} > 2.0"
-    return None
+    # no load1 limit (the author's word, 2026-12-22): it lags a minute and sat over 2.0 in 76% of accepted samples; recorded only
+    ok, o, u = settled()
+    return None if ok else f"foreign cpu {o:.0f}% + Editor {u:.0f}% (6-sample mean)"
 
 
 def build_id(fake):
@@ -490,7 +487,7 @@ def selftest():
     """One labelled check or more per audit finding F1-F6 (F7 is this). Temp dir only; every host probe is stubbed.
     The only processes started are its own: two small fake players and a child that ignores TERM."""
     g = globals()
-    keep = {k: g[k] for k in ("ROOT", "APP", "EXE", "SEAL", "DATA", "LANE", "ALLOW_EDITOR", "sh", "quiet_reason",
+    keep = {k: g[k] for k in ("SETTLE_GAP", "ROOT", "APP", "EXE", "SEAL", "DATA", "LANE", "ALLOW_EDITOR", "sh", "quiet_reason",
                               "front_name", "nap", "clock", "queue", "run_one", "run_pairs", "write_json_atomic")}
     real = (subprocess.run, subprocess.Popen, time.strftime, os.replace)
     sigs = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
@@ -696,10 +693,11 @@ def selftest():
             for raw, want in (("{ 1.25 2 3 }", 1.25), ("", None), ("{ bad }", None)):
                 probe["sysctl"] = raw
                 check(load1() == want, f"F5 load1({raw!r}) = {want}")
-            real_quiet = keep["quiet_reason"]
-            check(real_quiet() == "load1 unreadable", "F5 quiet_reason: load1 unreadable")
-            probe["sysctl"], probe["ps"] = "{ 2.01 1 1 }", " 1.0 /sbin/launchd\n"
-            check(real_quiet() == "load1 2.01 > 2.0", "F5 the load limit is still 2.0")
+            real_quiet = keep["quiet_reason"]; g["SETTLE_GAP"] = 0
+            probe["sysctl"], probe["ps"] = "{ 9.0 1 1 }", " 1.0 /sbin/launchd\n"
+            check(real_quiet() is None, "F5 a high load alone does not hold a run")
+            probe["ps"] = " 90.0 /usr/local/bin/busy\n"
+            check((real_quiet() or "").startswith("foreign cpu 90%"), "F5 a busy foreign program holds a run, Editor or not")
             probe["ps"] = ""
             check(real_quiet() == "ps unreadable", "F5 quiet_reason: an empty ps is not a quiet Mac")
             asked = []
