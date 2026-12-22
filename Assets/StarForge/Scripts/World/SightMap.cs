@@ -226,7 +226,7 @@ namespace StarForge.World
                 if (u != null && !u.dying && u.def.building)
                 {
                     Structures.Add(u);
-                    Stamp(u.pos, u.def.radius * 0.9f, u.def.visualHeight * Mathf.Max(0.25f, u.buildProgress));
+                    Stamp(u.pos, Mathf.Min(u.def.radius * 0.9f, Unit.CarveRadius(u.def)), u.def.visualHeight * Mathf.Max(0.25f, u.buildProgress));
                 }
         }
 

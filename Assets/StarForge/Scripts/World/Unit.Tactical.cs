@@ -83,7 +83,9 @@ namespace StarForge.World
         public bool Ducked => mode == SoldierMode.InCover && !risen && (hiding || leanSide == GameWorld.RiseOver);
         const float DuckedHeight = 1.0f;
 
-        public float BodyRadius => def.bodyRadius > 0f ? def.bodyRadius : def.radius * 0.85f;
+        /// <summary>What a round stops on. A field hospital's no wider than its hole in the NavMesh: wider, a man at the tent's
+        /// edge stood inside it, and no round reached him from any side.</summary>
+        public float BodyRadius => def.bodyRadius > 0f ? def.bodyRadius : Mathf.Min(def.radius * 0.85f, CarveRadius(def));
 
         /// <summary>How high it looks from, over its own ground.</summary>
         public float EyeHeight

@@ -211,7 +211,7 @@ namespace StarForge.World
                 obstacle = GetComponent<NavMeshObstacle>();
                 if (obstacle == null) obstacle = gameObject.AddComponent<NavMeshObstacle>();
                 obstacle.shape = NavMeshObstacleShape.Capsule;
-                obstacle.radius = d.radius * 0.92f;
+                obstacle.radius = CarveRadius(d);
                 obstacle.height = 4f;
                 obstacle.center = new Vector3(0f, 2f, 0f);
                 obstacle.carving = true;
@@ -221,6 +221,14 @@ namespace StarForge.World
             transform.rotation = Quaternion.Euler(0f, yaw * Mathf.Rad2Deg, 0f);
             if (view != null) view.Bind(this);
         }
+
+        /// <summary>A field hospital's carve, narrower than a structure's: nobody may shoot one away, so it must never close
+        /// a gap (backlog 21). With the agent's 0.6 m it stays inside the loop CanPlace wants walkable round the tent
+        /// (GameWorld.WayRoundHospital) and inside its 4.2 m footprint, whatever is built beside it, before or after.</summary>
+        public const float HospitalCarve = 2.9f;
+
+        /// <summary>How wide a structure's or an outcrop's hole in the NavMesh is cut (the agent's radius comes on top).</summary>
+        public static float CarveRadius(UnitDef d) => d.type == UnitType.FieldHospital ? HospitalCarve : d.radius * 0.92f;
 
         public void CachePosition()
         {

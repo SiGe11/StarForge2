@@ -201,7 +201,7 @@ the deserters alone, and they do not stop until you have lost.
 | **Armory** | 150 | 900 | Research: weapons (+10% damage) and armour (-10% damage taken) for infantry, vehicles and creatures, two levels each; and the one-off Mech-Hunter Programme (200 ore, 50 s); unlocks the Thumper, the Marksman, the Ironclad and the Gorehorn (needs a Garrison) |
 | **Airfield** | 200 | 1100 | Builds the Kestrel and the Swift (needs a Workshop) |
 | **Biolab** | 175 | 1000 | Breeds Skitters, Spitters, Razorwings and Gorehorns (needs a Garrison) |
-| **Field Hospital** | 125 | 600 | The guild surgeons' tent: soldiers struck down and dragged here are mended back to half health, four at a time; nobody aims at it, and it keeps no side alive; two at most a side, and its card's Dismantle (`X` twice) strikes it for half its cost (needs a Garrison) |
+| **Field Hospital** | 125 | 600 | The guild surgeons' tent: soldiers struck down and dragged here are mended back to half health, four at a time; nobody aims at it, and it keeps no side alive; two at most a side; it cannot be pitched where it would close a gap; its card's Dismantle (`X` twice) strikes it for half its cost (needs a Garrison) |
 
 **Aircraft and creatures**: Kestrels, Swifts and Razorwings fly over cliffs, water, woods
 and rocks. Only guns that can shoot upward reach them -- Troopers, Marksmen, Prospectors,

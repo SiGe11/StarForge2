@@ -1420,7 +1420,7 @@ namespace StarForge.World
                 float need = r + o.def.radius + (o.def.building || o.def.neutral ? 1f : -0.35f);
                 if ((o.pos - where).sqrMagnitude < need * need) return false;
             }
-            return true;
+            return what != UnitType.FieldHospital || WayRoundHospital(where);   // last: 216 NavMesh samples
         }
 
         // ------------------------------------------------------------ visibility

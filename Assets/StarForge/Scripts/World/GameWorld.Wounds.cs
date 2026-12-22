@@ -152,6 +152,47 @@ namespace StarForge.World
             return false;
         }
 
+        /// <summary>The loop a hospital is judged on: outside its hole (`Unit.HospitalCarve` + the agent's 0.6, 3.75 at the
+        /// hole's corners), inside where a neighbour's hole can reach (CanPlace keeps a building 5.2 + its radius off).</summary>
+        const float HospitalLoop = 4.05f;
+
+        /// <summary>Whether a hospital pitched here closes no gap: the walkable stretches of the loop round it are one piece,
+        /// so whoever came through the tent's ground goes round it instead. Against one rock it may stand, between two not:
+        /// nobody may shoot it away, so it is never a piece of a wall (backlog 21; both sides alike, through CanPlace).
+        /// Asked for each kind of walker (Unit.Init's masks): a gap only a Mauler takes, through the boulder in it, or only a
+        /// soldier, over a low wall, is a gap too.</summary>
+        public bool WayRoundHospital(Vector2 where)
+        {
+            return OnePiece(where, GroundAreas) && OnePiece(where, FootAreas) &&
+                   OnePiece(where, NavMesh.AllAreas & ~(1 << MapGenerator.SanctuaryArea));
+        }
+
+        bool OnePiece(Vector2 where, int areas)
+        {
+            const int N = 72;   // 0.35 m apart: at 24 a strip of 0.4-0.75 m between two trunks lay between the points
+            int open = 0, joined = 0;
+            bool firstOn = false, lastOn = false;
+            Vector3 first = default, last = default;
+            for (int i = 0; i <= N; i++)
+            {
+                Vector3 at = first;
+                bool on = firstOn;
+                if (i < N)
+                {
+                    float a = TAU * i / N;
+                    var p = where + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * HospitalLoop;
+                    on = NavMesh.SamplePosition(map.Ground(p), out var hit, 1.5f, areas) &&
+                         new Vector2(hit.position.x - p.x, hit.position.z - p.y).sqrMagnitude < 0.1f * 0.1f;
+                    at = hit.position;
+                    if (on) open++;
+                }
+                if (i == 0) { first = at; firstOn = on; }
+                else if (on && lastOn && !NavMesh.Raycast(last, at, out _, areas)) joined++;
+                last = at; lastOn = on;
+            }
+            return open > 0 && open - joined <= 1;   // on a ring: pieces = points - joints (0 when it is whole)
+        }
+
         /// <summary>At most this many field hospitals a side, standing or being pitched (the user's rule, 2026-12-02).</summary>
         public const int HospitalsMax = 2;
         /// <summary>Dismantling a field hospital gives back this share of its cost (the user's card, 2026-12-02: half).</summary>
@@ -204,8 +245,8 @@ namespace StarForge.World
             return best;
         }
 
-        /// <summary>Where the wounded are brought: on the ground units walk, outside its carve, on the side toward
-        /// its wing's start.</summary>
+        /// <summary>Where the wounded are brought: on the ground units walk, outside its carve (`Unit.HospitalCarve`), on the
+        /// side toward its wing's start.</summary>
         public Vector2 HospitalDoor(Unit h)
         {
             if (IsWain(h)) return WainDoor(h);   // it moves (GameWorld.Companies)
@@ -221,7 +262,7 @@ namespace StarForge.World
 
         /// <summary>The four pallets in the yard before the tent (Tools/blender/build_roster.py HOSPITAL_BEDS, models.json
         /// "beds": the unit's own frame, feet toward +z, away from the tent), their top 0.09 m up, and where the wounded
-        /// are brought: the yard's front, outside the carve (radius x 0.92). Checked in play 2026-11-26: markers at these
+        /// are brought: the yard's front, outside the carve (`Unit.HospitalCarve`). Checked in play 2026-11-26: markers at these
         /// points stand on the pallets' middles (with x negated they stood on the walkway beside them).</summary>
         static readonly Vector2[] BedAt = { new Vector2(-2.15f, 1.55f), new Vector2(-1.28f, 1.55f), new Vector2(-0.41f, 1.55f), new Vector2(0.46f, 1.55f) };
         const float BedTop = 0.09f;
