@@ -281,32 +281,12 @@ Read first (2026-12-19): `MechBrain.Escort.cs:129` already counts Mech-Hunters, 
 Model: Opus 5.5 xhigh (AI invariants, MechBrain).
 
 ### 52. The opposing staff petitions its own knight
-From the game audit (the follow-up to its proposal 4; the AI notes name it: "Commander use of
-it: a named follow-up, not built"); listed on the author's word, 2026-12-09.
-The player may petition his knight (Hold, Strike, Home: `GameWorld.CmdMechPetition`,
-`AI/MechBrain.Petition.cs`; `14d661c`, `708cd78`). The Commander never asks its own. New: the
-Commander petitions through the same public call the mouse uses, paid from `ActionBudget`, from
-what its side sees only, and its knight judges the ask exactly as he judges the player's (rest,
-closed ears, refusals, "his own way"): a request, never an order. When it asks is the design:
-Home when its base is attacked and he is away, Strike on the target its wave goes for, Hold on
-ground it means to keep.
-Traps: the Commander learns about the Mech only through its advice, so a petition must not
-become a channel for MechBrain's omniscience. The petition has its own stream (`petRng`), so a
-match without petitions is unchanged today; once the Commander asks, every evaluation game
-shifts: an A/B switch, and the old records stop comparing. "Say why" stays the player's (team
-0): he never hears the other staff refused.
-**Needs the author's card before a build:** whether the opponent asks at every grade or from
-Veteran up, and how often.
-**Author's card, 2026-12-09:** at **every grade** (Recruit, Veteran, Commander alike), and **as
-often as a good player would**: no cap of its own beyond the player's petition limits (the
-knight's rest and closed ears); the three moments above are where it asks, judged by what its side
-sees. Grade differences come only from the Commander's own reaction time and APM.
-Check: `PetitionTrials` with the Commander's asks added (granted and refused by the same
-numbers as the player's), `BayEdgeCases`, two Quicks per arm, then a Full as the gate.
-Model: Opus 5.5 xhigh, reviewer xhigh (`AI/Commander.cs`, `AI/MechBrain.Petition.cs`). Never
-beside another `AI/Commander.cs` or `AI/MechBrain.cs` item (8+13, 9, 11, 12, 14, 32, 51).
-**Done (dd29211, 2026-12-09):** Home on men or kept-up fire at its base with him away, Strike at
-its wave's seen mark, Hold by a raided outlying line; trials 0 failed; the Full gate not yet run.
+From the game audit (the follow-up to its proposal 4), listed on the author's word, 2026-12-09: the Commander petitions its own
+knight through the call the mouse uses. The author's card (2026-12-09): at every grade, as often as a good player would.
+**Done (dd29211, 2026-12-09):** Home on men or kept-up fire at its base with him away, Strike at its wave's seen mark, Hold by a
+raided outlying line; fog-fair, paid from `ActionBudget`; trials 0 failed (docs/measurements.md). Its own Full gate was not run;
+later Fulls include it (20/20, 2026-12-16).
+Model: Opus 5.5 xhigh, reviewer xhigh.
 
 ### 53. The AI's other building rings and home defence's reach
 From the ore-float fix (`c3871a3`, 2026-12-09) and its review. When its inner ring finds no spot,
@@ -336,68 +316,12 @@ Model: Opus 5.5 high, reviewer xhigh (`AI/Commander.cs`, `AI/Commander.Wounds.cs
 another `AI/Commander.cs` item (8+13, 9, 11, 12, 14, 32, 51).
 
 ### 54. Why one Mech configuration shows up more often than others
-
-The author (2026-12-09): "why we see typical mech config more often than others". Find out first, change
-nothing until the cause is known and the author has seen it. Candidates: `MechParts.Generate(seed)`'s draw
-(locomotion and frame weights, the 100-point budget leaving few legal bodies), `MechArmoury.Score`
-converging on the same loadout (the survey's flame 47-67% and laser/railgun 71-85% shares), the AI's
-upgrade order, and the fixed seed 1000 that benchmarks and evaluations reuse. Measure: draw a few thousand
-seeds offline and count designs by frame, locomotion and gun mix; compare with what real menu matches
-field. Then propose (by card) whether to widen the draw, flatten the armoury's scores, or leave it.
-Model: Opus 5.5 high (`World/Mech/MechParts.cs`, `MechArmoury`; read `World/Mech/CLAUDE.md` first).
-
-**Cause (2026-12-19, measured; nothing changed yet).** Counted offline by a port of `Generate`, `Compose` and `Score`
-that gives `ArmourySurvey`'s 375 / 379 / 385 / 384 loadouts to the unit; the Editor's own `MechDesigns.Survey` and
-`ArmourySurvey` on the same tree agree (frames picked Light 15-19%, Heavy 38-44%).
-- **The draw is wide, so it is not the cause.** 5,000 seeds of `Generate`: all 12 bodies (frame x locomotion; effective
-  number 11.4 of 12, Medium/Biped most at 11.8%, Heavy/Quad least at 4.0%), frames Light 32 / Medium 41 / Heavy 27%,
-  269 gun sets (effective 96, none over 2.7%), 2,052 different loadouts, a missile rack or mortar on a top mount 84%.
-- **The armoury leans on heavy, tracked bodies.** Picked for both sides of 2,000 seeds against each of the survey's four
-  mixes: Heavy 38-43% (drawn 27%), Light 16-21% (32%), Tracks 30-31% (25%), Hover 17% (22%); Heavy/Tracks is the commonest
-  body at 13-15% (drawn 8%), then Heavy/Biped 12-14%; an autocannon on 66-70% of Mechs (55%). Why: `Score` sums every
-  gun's damage and multiplies by toughness^0.5, so the five-mount Colossus scores 1.16 of the mean and Heavy/Tracks 1.26
-  against the balanced mix, the Vanguard 0.81 and Light/Hover 0.76; `Sharpness` 3.5 makes 1.26 against 0.76 about 6x the
-  weight. Points a light frame leaves unspent buy 1.8% hull each, far less than the two guns it lacks. The duel agrees the
-  heavy frames are stronger (the last six designs 24.5 bare Maulers against the first six's 16.8, `Mech/CLAUDE.md`): the
-  armoury reads a real gap in the 100-point budget, it does not invent one.
-- **No single loadout wins:** the commonest gun set picked is 2.5-4.5% (Autocannon, Beam Cannon, Missile Rack, Siege Mortar
-  against armour); bodies effective 9.7-10.4 of 12. What repeats is the silhouette: a launcher on the back or shoulder on
-  82-84% (the generator's 2.4x weight for launchers on top mounts, drawn and picked alike) and an autocannon or rotary
-  cannon on an arm on 75-79%.
-- **A seed always shows its own Mech.** The 12 candidates and the pick's roll both come from the identity seed, so the
-  threat only reweighs a fixed dozen: one seed gives the same Mech against all four mixes in 46% of seeds. **Seed 1000**
-  (benchmark, gallery, evaluation game 1) fields for team 0 a Colossus-class Juggernaut (Autocannon, Rotary Cannon, Missile
-  Rack, Siege Mortar; Reactive Armour) in 87-90% of 2,000 random threat mixes and for team 1 a Citadel-class Arachnid
-  (Autocannon, Rotary Cannon, Siege Mortar, Railgun) in 100%; the evaluation's other seeds (1037, 1074, 1111, 1148) have
-  near-fixed pairs of their own. In the engine: the 2026-12-16 Full named the scripted side's Mech "Colossus-class
-  Juggernaut" at seed 1000 and "Colossus-class Strider" at 1148, the port's picks. The trials' fixed designs add to the
-  picture: 777 (Colossus-class Strider) and 4711 (Colossus-class Juggernaut), both Autocannon, Rotary Cannon, Missile Rack
-  and two Flame Towers, stand in a dozen trials and captures. So most Mechs seen in our own runs and pictures are one
-  heavy autocannon-rotary-missile type.
-- **Menu matches draw a fresh seed every match** (`MatchSettings.MatchSeed`; only the benchmark, the evaluation and the
-  league fix it, and an agent's play puts the user's settings back), so they field the armoury's shares above, not seed
-  1000's pair.
-- **The AI's upgrade order plays no part:** all 5,000 draws hold two reserve weapons, so an Extra Hardpoint bought before
-  the drop (`minReserve`) never filters a candidate.
-- **What-ifs** (port, balanced mix, 3,000 Mechs; heavy / light, then flame vs infantry / armour and laser or railgun vs
-  infantry / armour): now 40 / 18%, 68 / 48%, 70 / 85%. Flatten, offense / sqrt(hardpoints / 4) in `Score`: 29 / 30%,
-  63 / 43%, 70 / 84% (adaptation kept, 381-387 loadouts, seed 1000's pair unchanged; duels untouched, since `MechDuel`
-  fights fixed designs, not picks). Flatten, `Sharpness` 2: 34 / 25%; 1: 30 / 30% (flame vs infantry down to 57%).
-  Widen, frames drawn 1.3 / 1.0 / 0.7 (Light 44% drawn): 36 / 26%, and every fixed design and the duel's twelve move
-  (the 7.4-Mauler target and `MechArmyValue` re-measured).
-
-**The author's card (2026-12-19): flatten the score. Done 2026-12-20.** `MechArmoury.Score` multiplies offense by a
-frame weight 1/sqrt(gun slots/4) (Vanguard x1.155, Citadel x1, Colossus x0.894; not a per-gun division: most Colossi
-carry four guns, and dividing by guns carried still left Heavy ~36%). Checks: `MechDesigns.ArmourySurvey` vs infantry /
-armour / balanced / enemy Mech 381/387/386/386 loadouts, frames Light 24-27% / Medium 43-46% / Heavy 29-31% (was
-Light 15-19%, Heavy 38-44%), flame 61/44/49/46%, laser or railgun 71/86/81/85%, same body 3/2/1/0%: as forecast.
-`MechDuel.RunBaseFreshAllMaulers` 8.1 Maulers (it fights `Generate` designs, so the change cannot move it; by frame
-Light 7.0, Medium 8.3, Heavy 8.5, so the fielded bare Mech is ~2% lighter by pick shares, inside noise:
-`MechArmyValue` not re-derived). Player Quick: Rusher 370 s, Turtle 314 s, Harasser 311 s won, Macro at the 720 s cap
-(as in 3 of the 5 Quicks before it), 0 exceptions; the one game with Mechs (Macro, seed 1037) fielded a Colossus-class Juggernaut against a
-Citadel-class Arachnid. Reviewer (xhigh): approve with notes, all answered (comment and notes say frame weight;
-targets rewritten in `World/Mech/CLAUDE.md`; records in docs/measurements.md › World: Mech armoury). A fixed seed
-still shows one Mech: by design.
+The author (2026-12-09): "why we see typical mech config more often than others".
+**Done (39e6a76, 2026-12-20):** the draw is wide, so not the cause; `MechArmoury.Score` summed every gun's damage, so the
+armoury leaned on heavy, tracked bodies (and a fixed seed always shows its own Mech, by design). The author's card
+(2026-12-19): flatten the score; offense is now weighted by 1/sqrt(gun slots / 4), and frames are picked Light 24-27 / Medium
+43-46 / Heavy 29-31% (was Light 15-19, Heavy 38-44%). Numbers and what-ifs: docs/measurements.md › World: Mech armoury.
+Model: Opus 5.5 high.
 
 ### 55. Unit and Mech voices
 
@@ -747,25 +671,15 @@ See also [third-person-from-study-game.md](third-person-from-study-game.md) (bac
 Model: Opus 5.5 high (audit 2026-12-09: folded into campaign phase 2 (puppet walk): no own session).
 
 ### 79. Reuse the defence study game's third-person parts
-The author (2026-12-17): take from the defence study game (`/Users/sige/vedes-jatek`, the author's diploma-defence
-Unity project, built in December 2026 partly from StarForge's own models and code) whatever serves a third-person
-view: first for the walking cutscene (29, on 28's camera), perhaps with shooting, perhaps later a third-person game mode.
-That project has a walker on foot with weapons behind a wall, a firing step with rifle, flamer and mortar, ragdoll deaths,
-StarForge's wound rules, lampwardens and a field hospital, a night camp; the walk-notes check of 2026-12-17 (before its
-later rounds) found it first-person only with a 99-line CharacterController walker, so read it again as it is now.
-Step 1, read-only: list what is reusable (controller, camera, aiming, input, animation hookup, hit and ragdoll glue,
-anything it improved over StarForge's own copies), with file paths, what each does, and what it would take here
-(StarForge's rules: `GameWorld.Cmd*` for orders, `UnitView` presentation only, the AI invariants, statics cleared).
-**The author's call (2026-12-17): it stays as decided.** Only 28's beta third-person view (camera, no control) and 29's walking
-cutscene; shooting only where it makes sense inside the cutscene (e.g. from the Mauler); an enemy in it is not certain.
-No third-person game mode. Build that in the main tree; ask by card only if the harvest changes the cost a lot.
-**Later the same day (the author): if the study game's third-person/first-person shooting turns out good**, then also (a) a cutscene with an enemy in it, and (b) a beta third-person game mode that is started separately (its own menu entry or launch flag, never part of a normal match). Judge "good" in step 1 by playing it in vedes-jatek and say on a card whether it is; the hit-system note above still applies (shots through the rules' odds, not free aim). Until then the base scope stands. **Settled (the author, 2026-12-18): the study game's shooting is bad**, so no enemy cutscene and no beta TPS mode; take its walking and camera parts only, and Mauler shooting only through the rules' odds. **What we keep from the study game (it will be deleted): [docs/third-person-from-study-game.md](third-person-from-study-game.md)** (the review's ranked pieces with their code; read it first). **Pointers from the study game's session (2026-12-18)**, in `/Users/sige/vedes-jatek/Assets/Jatek/Scripts` (no Timeline, no camera paths; small files, copy the idea, not the file): `Hanna.cs` `Follow(cam, dt)`, a chase camera behind a turret (sphere-cast against walls, position and look-at eased apart, shake); `PlayerLife.cs` `Watch(c, body, dt)`, a soft follow from above and behind, and a slow rising death camera; `PlayerController.cs`, a first-person CharacterController walker (crouch, sprint, jump) with `Frame(at, look, t)` move-to-and-face; `Wounds.cs` `Go(...)`, walk a figure to a point with a gait clip, optionally dragging another. Licence: the study game's own code is the author's; it
-comes in under the project's own licence (MIT today, see 97) with a source line in the file; anything third-party in it passes StarForge's licence
-rules (`check_licences.py`) or stays out. 28's call stands unless he changes it on the card (camera only, no control).
-**Note (the author, 2026-12-17): ordinary third-person shooting fits badly with StarForge's hit system** (hits are decided by the rules' odds, cover and range in `GameWorld`, not by where a ray lands), so free aiming would either ignore the rules or feel wrong. Any shooting option must work through the rules (e.g. pick a target and fire by the same odds as the unit's own shot), and its cost goes on the card.
-Check: per pick, a named trial or AgentPlay look, the fog and AI invariants untouched, an fps pair in that view.
-**Shelved (the author, 2026-12-18): open, done later as a prerequisite of 31 campaign mode.**
-**Done (c7d57ac, 2026-12-20):** `View/FollowCamera.cs` (`/` on a selected own unit, camera only: chase arm with terrain pull-in, eased, shake; back to the saved RTS shot on `/`, Esc, a menu page or the unit's death after a 2.5 s hold; another camera move ends it where it put the view) and `View/WalkCutscene.cs` (`Play`: a real unit walks by `CmdMove`, a Mauler beside it; a point fired on by `CmdFireAt`, by the walker, since only infantry and mortars fire blind). Check `ThirdPersonTrials.Run`: PASS, every return within 0.03 m, hold 2.44 s. Open: fps in that view (a player pair while the author is away); trees and structures have no colliders, so the camera can pass into a crown or wall; nothing in the game calls a cutscene yet (31's).
+The author (2026-12-17): take from the defence study game whatever serves a third-person view, for the walking cutscene (29, on
+28's camera).
+**Decided (the author, 2026-12-17/18):** the study game's shooting is bad, so no enemy cutscene and no third-person game mode;
+only its walking and camera parts, and any Mauler shooting goes through the rules' odds (hits are decided in `GameWorld`, so
+free aiming does not fit). What is kept from it: [docs/third-person-from-study-game.md](third-person-from-study-game.md) (read
+it before building on this; the study game will be deleted).
+**Done (c7d57ac, 2026-12-20):** `View/FollowCamera.cs` (`/` on a selected own unit, camera only) and `View/WalkCutscene.cs` (a
+real unit walks by `CmdMove`, a Mauler beside it); check `ThirdPersonTrials.Run` PASS. Open: fps in that view; trees and
+structures have no colliders, so the camera can pass into a crown or wall; nothing in the game calls a cutscene yet (31's).
 Model: Opus 5.5 high.
 
 ### 30. Tutorial as the first mission
@@ -875,54 +789,12 @@ Model: Opus 5.5 high (UI Toolkit HUD and menus; reviewer at default effort). Fil
 96 (2026-12-22) is a prologue that teaches too: settle there what the hints need not repeat. Never beside 96.
 
 ### 51. A doctrine for each wing
-From the game audit (its proposal 5, "wing choice with a doctrine each"); listed on the
-author's word, 2026-12-09.
-The wing choice is in the game as paint only (`World/Wings.cs`, `30d3931`): Blue, Red, Green or
-Yellow change the colours and nothing else. The other half: each wing fights its own way, drawn
-from what it wants with the Starforge (the lore's four wings: the Kindlers would relight it, the
-Keepers seal it cold, the Bearers carry it whole to Matins, the Returners give it back to the
-orders). A doctrine is a trade, never plain strength: the lore keeps the wings equal, so every
-gain is paid for. It rides on the wing choice, so a match that takes no choice (evaluation,
-benchmark, trials: `Wings.TakesChoice`) stays Blue against Red with no doctrine and the
-baselines still compare. By the standing rule the opponent plays its own wing's doctrine and
-reads the player's.
-**Needs the author's card before any build:** what a doctrine may change (costs and timings, a
-unit or order of its own, the knight's temper, or only the staff's plan weights); how large it
-is; whether Skirmish offers "no doctrine"; the lore wording (a doctrine row is a lore change and
-needs his OK).
-**Author's card, 2026-12-09:** already decided that **every wing has a special unit of its own**;
-a doctrine may change (1) **the AI staff's plan weights**, (2) **a unit or order of its own** (the
-wing's special unit), (3) **the knight's temper** (how the wing's Mech judges petitions and
-fights); not costs and timings. **No "no doctrine" option: picking a wing picks its doctrine**
-(Skirmish too; evaluation, benchmark and trials still take no choice, so the baselines compare).
-**Design, 2026-12-09: [docs/wing-doctrines.md](wing-doctrines.md).** A doctrine is the wing's own
-company, the staff's leaning and how the wing asks its knight, with each trade inside its own
-rule; a match that takes no wing choice reads no doctrine at all.
-**Author's cards, 2026-12-09 (the design's six cards):** the companies are the Kindlers'
-**Pathfinder** (flares that show both sides), the Keepers' **Douser** (cold smoke that blinds both
-sides), the Bearers' **Wain** (a wagon of litters that fires nothing) and the Returners'
-**Yeomen** (four capes who are the knight's from the Mech's landing to its fall, not the
-commander's); all on the Garrison's `Y`, capped. The size is **plain**: plan leans of 0.20, knight
-leans well inside the orders' own range, how the Mech fights untouched. **The lore rows are
-approved as drafted** (design, section 5) and go into the lore with the build, when the units
-exist. Not asked, so defaults and his to change: names, costs, caps (design, section 10).
-Gate (design, section 8): a Full evaluation on the default wings unchanged (no doctrine read at
-all), and the league (`Tools/league.py`, taught the wing pairings: 12 ordered pairings x 30 seeds,
-180 games an entrant) showing no two wings further apart than the runs' spread (two standard
-errors, about 70 Elo).
-Model: Opus max (was Fable) for the design card, Opus 5.5 xhigh for the build, reviewer xhigh
-(balance, `AI/Commander.cs`, `AI/StrategySelector.cs`). Before 32 (four wings on one field) or
-with it; never beside another `AI/Commander.cs` item, so after 52. The build's stages and files
-are in the design's section 9; it may be split into 51b (the manner) and 51c (the companies, a
-roster session).
-**Done (70beadb, af59046, 4751c78, 970ddc0, 745d25b, 2026-12-09; 94632f2, 8452999, 1f55d27,
-2026-12-16).** 51b the manner (70beadb: staff lean, habits, the knight's lean, setup line, league
-wings; Full on the default wings 19/20, 0 lost). The first wing league (2026-12-09): Red (Keepers)
-84-98 Elo behind Blue and Green, beyond two SE; the design's fix is its lean shrunk. 51c the four
-companies raised (af59046, 4751c78, 970ddc0, 745d25b). The Yeomen's fix round (94632f2: on the
-knight's flanks; docs/measurements.md › AI: The second audit). The Keepers' wall lean halved
-(`KeepersWallLean` 0.10, 8452999). The second wing league (360 games on 8452999's tree, 1f55d27)
-passes: no pair beyond two SE (Blue 0, Green -34, Yellow -55, Red -60 +-64 Elo; docs/measurements.md).
+From the game audit (its proposal 5), listed on the author's word, 2026-12-09: each wing fights its own way, a trade and never
+plain strength. **Done (8452999 + 1f55d27; built 2026-12-09 to 2026-12-16):** the manner (staff and knight leans) and the four
+companies (Pathfinder, Douser, Wain, Yeomen) on the Garrison's `Y`; the second wing league passes (no pair beyond two standard
+errors, after the Keepers' wall lean was halved). Design and the author's cards: [docs/wing-doctrines.md](wing-doctrines.md);
+records: docs/measurements.md.
+Model: Opus max (was Fable) for the design card, Opus 5.5 xhigh for the build, reviewer xhigh.
 
 ### 94. A lore name for "WING ACROSS"
 From notes (2026-12-22): "wing accros, need to be more lore [friendly]".
@@ -1041,7 +913,7 @@ Model: Opus 5.5 medium, start from a lead (audit 2026-12-09: RTSCamera.cs blocks
 
 ### 39. More fps without losing quality
 From notes: "where to gain fps without losing quality".
-Ongoing: find frame time that costs no picture quality (the bar is 35 fps; spare frames go into
+Ongoing: find frame time that costs no picture quality (the bar is 33 fps since 2026-12-20, the author's card; spare frames go into
 render scale). Measure on the built player with the `measure-performance` skill.
 Model: Opus 5.5 xhigh (profiling and A/B diagnosis).
 
@@ -1115,127 +987,33 @@ the job, a clean one passes (on a branch, not main, and only on the author's wor
 Model: Sonnet 5.5 high.
 
 ### 67. Let Claude "listen": a sound-judging skill
-From the author (2026-12-15): is there a way or a skill for Claude Code to hear or understand sounds
-better? **A dependency of 55 (voices) and the audio audit's items 60-65**: today nothing can be
-listened to from the agent's side, so sound work is judged only by loudness, centroid and the
-under-120 Hz share (`Tools/CLAUDE.md`), which cannot tell a laser from an acid spit, a clear voice
-line from a garbled one, or a calm track from a creepy one.
-Find out what works here, try it on sounds we already have, and pack what works into a project skill
-(`.claude/skills/<name>/`) that 55 and 60-65 call. Starting points to check, none tried yet:
-- **Gemini's audio understanding** through the existing `gemini` skill: upload a clip, ask what it hears
-  (our own files only; the audits came from its low tier, so test a stronger tier and judge it on clips
-  whose content we know).
-- **Speech to text** (a local Whisper model, e.g. whisper.cpp on Apple silicon) to check that a voice line
-  says its text, for 55: word error rate against the script.
-- **Audio-text embeddings** (CLAP and similar) to score a clip against words like "acid hiss" or
-  "wing buzz", and to compare a candidate with a reference.
-- **Spectrograms as pictures** (Claude reads images): onsets, tails, loop seams, clipping.
-- **Richer numeric features** (onsets, loudness over time in LUFS, loop-seam check), beside
-  `measure_music.py`.
-Licences and terms for each tool and model (code and weights), run locally where possible, nothing
-sent outside but our own sounds. Check: a blind test of each method on about 20 known clips (the
-right label picked, a voice line's text recovered); write the hit rates into this item and keep only
-what beats the numbers we have. Model: Opus 5.5 high.
-
-**Done (2026-12-16): the `sound-judge` skill** (`.claude/skills/sound-judge/`), tools
-`Tools/sound_judge.py` (numbers, features, spectrogram pictures, loop seams, whisper `say`, `setup`),
-`Tools/sound_judge_clap.py` (CLAP labels/compare/mood), `Tools/sound_judge_eval.py` (blind sets, scoring).
-Blind test on our own clips (the method saw `cNN.wav`, never a name; pictures and numbers were read by
-fresh read-only subagents; key kept apart). Hit rates, top-1 (top-3):
-- *Is this the sound I meant* (21 clips, 27 labels with 6 distractors): today's numbers read by Claude
-  5/21 (10/21), centroid rule 4/21; richer features 12/21 (15/21); spectrogram pictures + features
-  12/21 (17/21); CLAP (`laion/larger_clap_general`) alone 10/21 (16/21); **CLAP top 5 + pictures +
-  features read by a blind subagent 17/21 (18/21): kept**. New take like the old (27 kinds): numbers
-  13/27, **CLAP `compare` 20/27 (27/27 top-3): kept**. No held-out identity set (the combined reading
-  was chosen after seeing these 21): expect less on new sounds.
-- *Does a voice line say its text* (9 PoC lines + 3 reversed): **whisper.cpp small.en 12/12**, WER 0.00
-  on all three treatments; reversed copies WER >= 1.0, refused. Today: no method. **Kept.**
-- *Is this loop seamless*: built set (9 loops, 8 broken by silence/cut/fade) edge silence alone 13/17,
-  `seam` numbers 15/17, wrap picture 15/17, **either 16/17: kept**; held out (8 other loops + 8 cut
-  inside them) edge 7/16, numbers 11/16, picture 12/16, either 13/16 (missed: cuts inside the water and
-  flamer noise beds, maybe inaudible). Two keys corrected on evidence, kept in the script
-  (`KNOWN_SEAMS`): `music_tension_1` ends loud and starts sparse, a ~20 dB step at its wrap (audio
-  audit 1 called it seamless: for item 62); `engine_hover` is 21.93 of its 0.228 s pulses, the beat
-  slips ~16 ms at the wrap.
-- *Does this track feel calm* (13 tracks, the pool as label, weak): `measure_music.py` 11/13, CLAP `mood`
-  11/13, no gain alone; where the two agree 9/9 right (mostly the easy not-calm tracks; 4 left to the
-  author's ear). Kept as a second opinion only.
-- Gemini's audio understanding: not tested (the author's card, 2026-12-16: full-screen control to
-  attach a file declined for now).
-The skill's example: `pulse_0` (what the Spitter's acid plays, `AudioDirector.cs:351`; item 64) ranks
-"laser gun shot" 0.36 against "acid spit" 0.09, with a gliding harmonic stack in its picture: audit
-4B's "laser" holds; `mech_C_436` (55) says its line, WER 0.00 (1.07 and 1.0 against the other two
-lines). Setup ~1.4 GB, git-ignored; peaks 0.8-1.1 GB RAM, one model at a time.
+From the author (2026-12-15): is there a way or a skill for Claude Code to hear or understand sounds better? A dependency of 55
+and the audio audit's items 60-65.
+**Done (a82df9b, 2026-12-16):** the `sound-judge` skill (`.claude/skills/sound-judge/`, `Tools/sound_judge*.py`); its blind hit
+rates are in `SKILL.md`, its findings on our sounds in [audio-recheck-76.md](audio-recheck-76.md). Not tested: Gemini's audio
+understanding (the author's card, 2026-12-16: no full-screen control to attach a file, for now).
+Model: Opus 5.5 high.
 
 ### 68. Faster evaluations, same results
-From the author (2026-12-15, card "safe set"): cut the wall time of AI evaluations without changing
-what they measure. Caps (720/900 s), the 8x pinned 0.1 s step, seeds and game counts stay as they
-are; fps benchmarks are untouched (they run in real time by design). Three parts:
-- **Player Quicks by default.** `queue.py player-eval quick` (78-120 s) in place of the Editor's Quick
-  (~6 min, plus queue waits): already allowed by the author's card of 2026-12-04. Make it the default
-  in the `measure-performance` and `verify-change` skills and `Tools/CLAUDE.md`; the Editor Quick stays
-  for what only the Editor can run (`quick-unpinned`, trials that need Editor statics).
-- **Player Fulls, after one parity check.** One build, one Editor Full against one or two player Fulls:
-  wins per opponent the same and lengths inside the spread (docs/measurements.md › Game: The eval step
-  pin and the headless player). Pass: Fulls go to the player (estimated ~8-12 min against 27-35);
-  fail: write what parted and keep the Editor Full. A Full is a heavy run (the author's rules for those).
-- **Automatic pre-flight before a heavy run** (queue or `editor.sh eval` / `player_eval.py`): Editor at
-  No Throttling, screen not locked, keep-awake held, the app under test in front where it must be;
-  refuse or fix before starting, and print the check in the report. Saves the voided and stalled runs.
-Not in this item (the author did not pick them; untested): two player evals at once, skipping
-presentation work in evaluations, a working `--nographics`.
-Check: the parity numbers above; a Quick and a Full timed before and after (wall time, `clock:` line);
-pre-flight refuses a run with throttling at Default. Model: Opus 5.5 high.
-**Done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16):** player Quicks the default; the
-pre-flight (a locked screen only warns: the author's card); the player lane's real holder in
-`queue.py status`; parity Fulls run, the rule failed on five games' spread, so Fulls stay in the
-Editor (the author's card).
+From the author (2026-12-15, card "safe set"): cut the wall time of AI evaluations without changing what they measure.
+**Done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16):** player Quicks the default; a pre-flight before every evaluation (a
+locked screen only warns: the author's card); parity Fulls run, the rule failed on five games' spread, so Fulls stay in the
+Editor (the author's card). Not picked by the author, untested: two player evals at once, skipping presentation work in
+evaluations, a working `--nographics`.
+Model: Opus 5.5 high.
 
 ### 69. Unity 6.7: shader variants, the player's look, baselines
-From the 6.7 upgrade (2026-12-15, 1e1c012). What the upgrade session could not close:
-- **Shader variants**: Build step 5 after a match on 6.7. URP 17.7 changed keyword sets (SSAO
-  keywords prefiltered as one set, `_ReceiveFog` on every Lit material, a light-falloff prefilter),
-  and `Settings/SF_ShaderVariants` was recorded on 6.6.
-- **The built player draws what the Editor draws**: SSAO now comes only from the volume stack (the
-  `ScreenSpaceAmbientOcclusionVolumeOverride` in `Assets/Settings/DefaultVolumeProfile.asset`; the
-  renderer feature's own settings are inert), and creature glands need `_EMISSION` (6.7 sets it only for
-  `RealtimeDirectEmission`; the generator does since the same day; `SF_glow_*` need nothing). Check on the player: a `-sfshot` at a creature and at the base with AO on and off in Settings
-  (the AO-off shot must differ), and the glow's warm pixels.
-- **Baselines on 6.7**: the fps pairs are run (2026-12-15: 43.6 and 43.0 fps against 42.3 and 42.3 on
-  6.6; docs/measurements.md › Game: The texture round on Unity 6.7). Left: one Full (heavy: only while
-  the author is away). **Read the adaptive-resolution miss share again** (`Scripts/Game/CLAUDE.md` asks for it
-  after any engine upgrade: a mode at 25 ms sits on the test; 44-44.5% at 0.60/0.35 on 6.6).
-- **The release app on 6.7** (done 2026-12-15: verify passes, hardened flags, two 420 s runs, 0 exceptions): the upgrade's player Quick ran the eval build, which is signed plainly;
-  the hardened `Builds/Quenchstone.app` (`BuildMac.Harden`: `--options runtime` with
-  `Tools/entitlements.plist`) has not been built on 6.7. Build it, check `codesign --verify --deep
-  --strict` passes, and run a copy with `-sfbench 20 -sfmute -sfbenchout <abs>`: it must start, not hang.
-Model: Sonnet 5.5 high (measurement, the `measure-performance` skill). After the graphics session's 6.7 commit.
+From the 6.7 upgrade (2026-12-15, 1e1c012): what the upgrade session could not close.
+**Done (3b05780, 2026-12-16):** shader variants recorded on 6.7, AO on/off player shots, the adaptive miss share re-read, a Full
+20/20, the hardened release app verified. Records: docs/measurements.md › Game: Unity 6.7 settled in. Open: the creature glow
+on the player was not shot (no probe stands a creature on screen).
+Model: Sonnet 5.5 high.
 
 ### 70. Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX
-New in 6.7, each an A/B against today's, each the author's call on the look (gallery at a held scale
-plus fps pairs; `measure-performance`):
-- **MetalFX Spatial upscaling on the Mac.** 6.7's upscaler priority list takes the first upscaler
-  the platform supports, so `MetalFX Spatial` first and FSR 1 second keeps Windows on FSR 1 with no
-  code. Needs the MetalFX built-in package; macOS 13+. **The temporal upscalers are out** (MetalFX
-  Temporal, FSR 2-4, DLSS, STP): they need motion vectors, and no shader here writes them (root rule).
-  Measure sharpness by the Game notes' Laplacian at scales 0.60-0.77, and fps at the same scale.
-- **GTAO** (6.7's default AO, the volume override's mode) against today's SSAO. GTAO reads normals,
-  so it adds a depth-normals prepass over the terrain: the project chose depth-only SSAO on purpose
-  (`Editor/RenderSetup.cs`); price that pass.
-- **AgX tonemapping** against ACES. The View notes say ACES turns pale hot colours to cream at high
-  gain (fire and explosion flipbooks); AgX may keep them hotter. Every grade and flipbook gain was
-  tuned under ACES, so this is a look round, not a switch.
-Model: Opus 5.5 high. After 69 (one baseline to compare against).
-**Done (2026-12-18): all three tried, none taken** (the author's cards; numbers in docs/measurements.md ›
-Game: Unity 6.7 rendering options). They stay test flags (`View/RenderTune.cs`): `-sfupscaler <id>`,
-`-sfmsaa 1|2|4`, `-sfao gtao[,minpx] | ssaonormals`, `-sfgrade agx`. MetalFX Spatial: 14-32% sharper at
-one scale, no fps cost, but URP 17.7 draws it as a black checkerboard over 2x MSAA, so only with MSAA off;
-FSR 1 kept. The priority list alone changes nothing here (`QualityController.ApplyUpscaler` sets its own
-id). GTAO: a shade softer than SSAO; SSAO kept. AgX: brighter and flatter under today's grade; ACES kept
-(a regrade under AgX would be its own look round). Not run: GTAO's prepass price and AgX's fps (both
-declined on their looks first); the mirror's closing FSR run (voided: the Mac was used), so the MetalFX
-fps pair rests on three runs plus the day before's FSR control (55.8); the Windows build with the MetalFX
-module (C# is compiled out there).
+New in 6.7: MetalFX Spatial upscaling, GTAO and AgX, each an A/B and the author's call on the look.
+**Done (2026-12-18): all three tried, none taken** (the author's cards). They stay test flags (`View/RenderTune.cs`); FSR 1,
+SSAO and ACES kept. Numbers and what was not run: docs/measurements.md › Game: Unity 6.7 rendering options.
+Model: Opus 5.5 high.
 
 ### 71. Real-time bounce light (Surface Cache GI)
 6.7's Surface Cache GI gives real-time diffuse bounce in URP without baking: fires, burning buildings
@@ -1330,59 +1108,30 @@ the copy with the feature as camera renderer). The device reports **no hardware 
   `Art/Source/staged/scgi71/` (local). Nothing in the shipped renderer changed.
 
 ### 72. Unity 7 readiness: CoreCLR
-Unity 7 (early 2027) moves to CoreCLR and a code-reload model; 6.7 ships the tools to prepare. Read
-only first: run Project Auditor's "Migrate to CoreCLR" analysis and list what it flags. Known risk
-areas here: statics that survive play sessions (domain reload is off: `RuntimeInitializeOnLoadMethod`
-resets, `ReloadHold`), reflection (`AgentInbox`'s `call`, trials invoking private members), and the
-Editor tooling's reliance on domain reload. Then an **experimental CoreCLR macOS player** of the eval
-build: player Quicks and one fps pair against Mono (the root rule keeps Mono on both platforms until a
-measured A/B says otherwise). Report, fix nothing that changes behaviour without the author's card.
-Feeds 41's parked Unity 7 part.
-Model: Opus 5.5 high (the scan part can be a `scout`).
-**Result 2026-12-16** (records: docs/measurements.md › Game: CoreCLR eval player; the scan's working files in
-`Art/Source/staged/clr72/`, git-ignored):
-- **Project Auditor "Migrate to CoreCLR"** (6.7; its rules come only in `com.unity.project-auditor-rules` 3.2.0, bundled
-  with the Editor: added for the run, removed after, by the author's card): 371 items. **UAL0010/UAL0013, 57 types with 311
-  static members** that carry neither `[AutoStaticsCleanup]` nor `[NoAutoStaticsCleanup]` (AI 54, Game 89, Sim 15, View
-  108, World 77, UI 25); **PAC2018, 3 package DLLs** built for .NET Framework (NUnit, two in `com.unity.pipeline`: Unity's).
-  No BinaryFormatter, Assembly.Location, Thread.Abort, Remoting, GetEncoding or IntPtr.ToInt32 anywhere. The auditor
-  read the runtime assemblies only; the Editor assembly comes from the scout's inventory below.
-- **Statics** (scout): runtime state is already reset for domain reload off (~30 `SubsystemRegistration` resetters,
-  `InitializeOnEnterPlayMode`, `AgentInbox.ResetAiSwitches`, per-match setters). Never reset: diagnostic counters
-  (`GameWorld.NavRebuilds*`, `FXDirector.PocksLaid`/`DentsLaid`/`MissesCarried`, `HUDController.LostContactLines`),
-  `FXDirector.ForceRain`/`ForceShower` (a trial that dies mid-run forces the next Play's weather) and
-  `QualityController.*Override` (Editor). Editor: six `[InitializeOnLoad]` static constructors (`AgentInbox`,
-  `ReloadHold`, `AgentAudio`, `UxmlLint`, `AuditTrials`, `FloatTrace`) add `EditorApplication` handlers and expect a
-  domain reload; `AgentInbox.cs:291` uses `AppDomain.GetAssemblies` (6.7 has `UnityEngine.Assemblies.CurrentAssemblies`);
-  reflection into Unity internals: `ResolutionTrials`, `ShaderWarmup`, `EditorThrottle`, and at run time `GameWorld.cs:933`
-  (`NavMeshSurface`, guarded). No `string.GetHashCode`; collections iterate by insertion, not hash.
-- **The experimental CoreCLR player** (Hub module `mac-coreclr` installed by the author's card; `ScriptingImplementation.CoreCLR`):
-  builds in ~30 s; **needs managed stripping Disabled** (at `Low` URP's debug settings lose a constructor and every game
-  throws in `HUDController.CaptureMinimapBase`); **prints numbers in the Mac's locale** (decimal commas in the eval report,
-  where Mono printed dots; saves are `JsonUtility`, safe). Same tree, 3+3 alternating Quicks, stripping off: 0 exceptions,
-  **~1.35x Mono's game speed** (39-40x against 29-30x), but **the games part at step 0** (floats: a unit spawned 1 mm off) and
-  **the results differ**: Rusher 429-451 s against 361-388 s (no overlap), Macro 1 of 3 won (2 caps) against 3 of 3.
-  **So by the author's card (switch the eval builds only if faster and the same results) the eval builds stay Mono.**
-- **fps pair** (same builds, `-sfbench 420 -sfplay`, one alternating pair, 2026-12-16): CoreCLR 42.4 fps at scale 0.93,
-  Mono 42.1 at 0.92, worst 5 s 36.6 / 36.0: level; the simulation's p99 4.3 against 6.3 ms.
+Unity 7 (early 2027) moves to CoreCLR and a code-reload model; 6.7 ships the tools to prepare. Read only first; the root rule
+keeps Mono on both platforms until a measured A/B says otherwise. Feeds 41's parked Unity 7 part.
+**Done (f97b036, 2026-12-16):** Project Auditor's CoreCLR analysis and an experimental CoreCLR player against Mono: ~1.35x the
+game speed and level fps, but other AI results, so by the author's card (switch only if faster and the same results) the eval
+builds stay Mono. The player needed managed stripping Disabled and printed decimal commas. Records: docs/measurements.md ›
+Game: CoreCLR eval player; the scan's working files in `Art/Source/staged/clr72/` (git-ignored).
 
-**Plan for Unity 7** (Mono gone, the Editor on CoreCLR; Unity's notes disagree whether 6.8 or 7.0 first ships that Editor):
-1. **Statics:** mark the 57 types: `[NoAutoStaticsCleanup]` on caches and on what is reset by hand today,
-   `[AutoStaticsCleanup]` (type and containing types `partial`) where the hand reset can go; reset the never-reset ones
-   above. The API is in 6.7, so this can land before Unity 7 and run on Mono. Check: the auditor's UAL count 0,
-   `BugTrials.Statics` clean after a trial, a Quick unchanged.
-2. **Editor tooling:** move the six `[InitializeOnLoad]` registrations to the lifecycle hooks (`OnCodeLoaded` /
-   `OnCodeUnloading`, unsubscribing what they add), `GetAssemblies` to `CurrentAssemblies`, and recheck `ReloadHold`'s pref
-   and the Unity-internal reflection on the first Unity 7 Editor.
-3. **Locale:** decide one invariant culture at start (`CultureInfo.DefaultThreadCurrentCulture`), or make every report and
-   bench parser take a comma (the author's card); without one, CoreCLR reports read differently on a non-English Mac.
+**Plan for Unity 7** (Mono gone, the Editor on CoreCLR; Unity's notes disagree whether 6.8 or 7.0 first ships that Editor). This
+is the only record of the steps; none has an item of its own yet:
+1. **Statics:** done as item 77.
+2. **Editor tooling:** move the six `[InitializeOnLoad]` registrations (`AgentInbox`, `ReloadHold`, `AgentAudio`, `UxmlLint`,
+   `AuditTrials`, `FloatTrace`) to the lifecycle hooks (`OnCodeLoaded` / `OnCodeUnloading`, unsubscribing what they add),
+   `AppDomain.GetAssemblies` in `AgentInbox` to `CurrentAssemblies`, and recheck `ReloadHold`'s pref and the reflection into
+   Unity internals (`ResolutionTrials`, `ShaderWarmup`, `EditorThrottle`, `GameWorld`'s `NavMeshSurface`) on the first Unity 7
+   Editor.
+3. **Locale:** set one invariant culture at start (`CultureInfo.DefaultThreadCurrentCulture`), or make every report and bench
+   parser take a comma (the author's card); without one, CoreCLR reports read differently on a non-English Mac.
 4. **Stripping:** a `link.xml` keeping URP's debug display types, or stripping Disabled for CoreCLR; re-test at Low.
-5. **Baselines:** every evaluation and fps record is Mono's; on the switch re-take Quick/Full ranges and fps pairs
-   on CoreCLR and compare only within one runtime. The Rusher/Macro difference above is worth a look first (floats,
-   or a tie in a sort with equal keys: `GameWorld.cs:414,424,1142`, `GameWorld.Mech.cs:384`, `ByDistance`,
-   `Commander.ReconFire.cs:60`).
-6. **Builds:** `BuildMac.Build` hardcodes Mono/IL2CPP: give it the CoreCLR backend and stripping when Unity 7 arrives;
-   check `Harden`'s entitlements (`allow-jit`) on a CoreCLR release app. Windows the same (CoreCLR module per platform).
+5. **Baselines:** every evaluation and fps record is Mono's; on the switch re-take Quick/Full ranges and fps pairs on CoreCLR
+   and compare only within one runtime. Look first at the Rusher/Macro difference (floats, or a tie in a sort with equal keys:
+   `GameWorld`, `GameWorld.Mech`, `ByDistance`, `Commander.ReconFire`).
+6. **Builds:** `BuildMac.Build` hardcodes Mono/IL2CPP: give it the CoreCLR backend and stripping when Unity 7 arrives; check
+   `Harden`'s entitlements (`allow-jit`) on a CoreCLR release app. Windows the same (a CoreCLR module per platform).
+Model: Opus 5.5 high.
 
 ### 73. Per-frame garbage in a Mech fight
 Seen by the AI audit (2026-12-16, Editor profiler, GC.Alloc call stacks) in a Mech fight, outside its
@@ -1405,21 +1154,12 @@ and `doctrine_search.py` already resumed; benchmarks, galleries, bursts and tria
 restart. Details: `Scripts/Game/CLAUDE.md`, Evaluation runner.
 
 ### 75. Garbage that 73's capture found (larger than 73's two)
-From 73's GC.Alloc capture of an AI-vs-AI Mech fight (Editor, 1x, both Mechs landed, 2026-12-16), none of it fixed there:
-`NavIslands.Build` about **2.9 KB/frame** (a rebuild every ~1-2 s: `NavMesh.CalculateTriangulation`'s arrays plus its own
-lists and a `Stopwatch.StartNew`; keep scratch lists, and the triangulation arrays are Unity's);
-the **NavMesh rebuild's source list** about 140 KB a rebuild (`NavMeshSurface.CollectSources`, package code: the
-modifier volumes' list grows by doubling), at most one rebuild per 1.5 s while a Mech fells trees or rocks, 1.5-2 KB/frame
-averaged: a fix is an own source collector into kept lists, **checked element by element against
-`SurfaceSources.Invoke`** (shape, transform, size, area, component) at several moments after crushes and fells, 0 mismatches,
-and the same triangulation after a rebuild (the evaluations need the same mesh); `MechBannerCloth.Tick`'s once-a-second
-`Cloth.vertices` read, 320-790 B/frame (documented in `View/CLAUDE.md`; a reused buffer needs an API that takes one);
-`InfluenceComputeBackend.get_Name` allocates a string on every `Commander.Think`. Method as 73's (`measure-performance`,
-profiler section); World rules: no managed garbage in per-frame paths. Review with `reviewer` at xhigh (World, AI).
-**Done (7427917, 2026-12-17):** `NavIslands.Build` 856 -> 373 KB a build; the rebuild's source
-list kept (own collector, 0 mismatches in 49 rebuilds; the residual per rebuild unmeasured, the
-reviewer's few KB to 30 KB); counters reset per match (3ddcc02b8a, 2026-12-17); the banner cloth
-~397 B/frame left (no buffer API in `Cloth`); the Name cached. Open: the rebuild residual, the cloth.
+From 73's GC.Alloc capture (2026-12-16): `NavIslands.Build`, the NavMesh rebuild's source list, the banner cloth and one
+Commander string allocated more than 73's two.
+**Done (7427917 + 3ddcc02b8a, 2026-12-17):** `NavIslands.Build` 856 -> 373 KB a build; an own source collector into kept lists
+(0 mismatches in 49 rebuilds); the compute backend's name cached. Open: the rebuild's residual (unmeasured, a few KB to 30 KB),
+the banner cloth's ~397 B/frame (`Cloth` has no buffer API).
+Model: Sonnet 5.5 high.
 
 ### 76. Audio re-check with the sound-judge skill
 The author (2026-12-16): go back over the audio with the new `sound-judge` skill (backlog 67, a82df9b),
@@ -1443,23 +1183,10 @@ CLAUDE.md; 72's records are in docs/measurements.md › Game: CoreCLR eval playe
 Model: Opus 5.5 high.
 
 ### 80. A mechanical check of the AI invariants
-The author's card (2026-12-19, after a language-server re-check found nothing checks them): the AI invariants of `CLAUDE.md`
-are kept today only by the `reviewer`. The rules (details: `Scripts/AI/CLAUDE.md`): outside `MechBrain` (exempt by design) the
-AI sees enemy units only through `GameWorld.Sees` and ground only through `Visible`/`VisibleCell`, and gives every order through
-the public `GameWorld.Cmd*` the mouse uses, paid from `ActionBudget`. Build a check that fails on a new break. Likely routes: a
-Roslyn analyzer built with the Editor's bundled .NET SDK and passed by `Tools/offline_compile.py` (then every staged queue submit
-and `--tree HEAD` runs it), or a syntax-level script if that catches the same; the session picks by what each finds on the
-current tree. First list what the current tree already does that the check would flag: each is a real leak (its own fix or
-item, on the author's card) or an allowed case written into the check with its reason. Controls: a planted break in a staged
-copy fails; the current tree passes once its cases are listed. Game code does not change in this item.
-**Done 2026-12-20:** a Roslyn analyzer (`Tools/ai_invariants/AiInvariants.cs`, rules SFAI1-4) run by `Tools/offline_compile.py` on
-Assembly-CSharp, with its table `ai_invariants.txt` (each `GameWorld` member the AI reads, classed free / own team / unit source;
-exemptions; allowed sites with reasons). It fails only in files the compile checks (staged ones, `--tree`); in a peer's file it
-warns. Sorted on the tree (scout, then the author's card 2026-12-20): 0 unpaid orders, 0 writes but two trial counters, every
-enemy loop filtered by `Sees`; 3 known leaks (fogged ore: `MapMinedOut`, `ExpansionSite`, `ExploredOre`) kept as `allow` lines, their
-fix an item of its own; minor and legacy-guild ore reads allowed; `ScriptedOpponent` exempt (the evaluation's stand-in player). Not covered: data
-flow beyond a loop (a unit kept in a field and read later), events, helper methods, one payment before several orders (the reviewer's
-findings fixed, its probes now controls; `Tools/ai_invariants/controls.py`: 29 of 29 controls hold). Prerequisite for 81.
+The author's card (2026-12-19): the AI invariants were kept only by the `reviewer`; build a check that fails on a new break.
+**Done (829cfb6, 2026-12-20):** a Roslyn analyzer (`Tools/ai_invariants/`, rules SFAI1-4) run by `Tools/offline_compile.py`; it
+fails only in the files a compile checks. 3 known fogged-ore leaks kept as `allow` lines (their fix is 81). Not covered: data
+flow beyond a loop, events, helper methods, one payment before several orders. Rules: `Scripts/AI/CLAUDE.md`.
 Model: Opus 5.5 high.
 
 ### 81. The Commander reads ore only as it last saw it
@@ -1669,8 +1396,6 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-The author's priorities of 2026-12-15 (68, then 69-72) are all done or dropped.
-
 **Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
@@ -1691,9 +1416,9 @@ menu and UI files: 9, 31a, 31b, 35, 45, 48, 96;
 A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take
 them once after all three.
 
-**Merges and drops:** 30 is merged into 31 (campaign phase 2) and 29 is done (through 79); 11 is built in 31 phase 1's session as a `MatchRules`
-switch (still shown on the setup screen); 13 into 8; 16 into 20; 10 into 9's round;
-14 is cut to part (b); 42 is a delta audit after 41; **the garden card of 2026-12-19 merged 13 into 8 and 30 into 31 and kept 11 and 46 separate (do not ask again)**; 33, 34 and 37 are parked (33 as a
+**Merges and drops:** 30 is merged into 31 (campaign phase 2); 11 is built in 31 phase 1's session as a `MatchRules`
+switch (still shown on the setup screen); 13 into 8; 10 into 9's round;
+14 is cut to part (b); 42 is a delta audit (41 done); **the garden card of 2026-12-19 merged 13 into 8 and 30 into 31 and kept 11 and 46 separate (do not ask again)**; 33, 34 and 37 are parked (33 as a
 feasibility note until 32 is done).
 
 **Author's answers by card, 2026-12-09** (the design cards are settled; build the item to these):
@@ -1716,26 +1441,13 @@ feasibility note until 32 is done).
 
 **Still needs the author's card:** none of the audited items.
 
-**Added after the audit (2026-12-09):** 51 and 52, both done.
-
 **Added 2026-12-15:** 60-65 from [audio audit 1](audio-audit-1.md) (unverified Gemini findings:
 verify before acting). One at a time on `View/AudioDirector.cs` (60, 61, 63, 64, 65; 62 is assets
 and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks through 36; 64 and
 65 overlap 56; 63 comes before 55's voices reach the game.
 66 added 2026-12-15 from the checked [project audit](project-audit-gemini-1.md); its other true findings were already covered (32, 40, 45, 49) or decided.
-67 added 2026-12-15 (the author): a way for Claude to judge sounds; do it before 55's voice lines and items 60-65 where they judge new or changed sounds.
-68 added 2026-12-15 (the author's card): faster evaluations without changing them; touches `Tools/queue.py`, `Tools/editor.sh`, `Tools/player_eval.py` and the skills, free beside game-code items.
-69-72 added 2026-12-15 from the Unity 6.7 upgrade (the author asked for its changes done and the rest here): 69 first (after the graphics session's 6.7 commit), its baselines before 70's A/Bs; 70 and 71 both change the renderer (`Editor/RenderSetup.cs`, the volume profiles), so never at once; 72 is read-only until its player A/B and free beside the others.
-73 added 2026-12-16 (the author's card): two per-frame allocations the AI audit saw in a Mech fight.
-74 added 2026-12-16 (the author's request): evaluations that stop and resume at a whole game.
-75 added 2026-12-16 from 73's capture: the larger garbage 73 left (NavIslands.Build, the NavMesh rebuild's source list, the banner cloth, one Commander string); free beside others, World/AI files, so not beside another World/AI editor.
-76 added 2026-12-16 (the author): a broader audio re-check with the sound-judge skill; feeds 60-65.
-77 added 2026-12-16 (the author's card after 72): step 1 of the Unity 7 plan, the statics' cleanup marks, on 6.7.
-80 added 2026-12-19 (the author's card): a mechanical check of the AI invariants; Tools only, reads `Scripts/AI`, free beside game-code items.
-81 added 2026-12-20 (the author's card on 80's findings): the Commander's fogged ore reads; after 80; touches `Scripts/AI` (Commander, Perception).
-82 added 2026-12-21 (Gemini Helium, **priority**): backlog audit findings in [backlog-audit-gemini-helium-1.md](backlog-audit-gemini-helium-1.md); docs/backlog* and optionally `Tools/backlog.py` only, free beside game-code items (do not overwrite 80/81's uncommitted hunks in those files).
-83 added 2026-12-21 (Gemini Helium, **priority**): `Tools/fps_batch.py` audit findings in [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md); single Tools script only, free beside game-code items and 71/80/82.
-84 added 2026-12-21 (Gemini, done — needs review): removed 4 unused stdlib imports in `Tools/check_licences.py`, `Tools/make_flame_sheet.py`, `Tools/plan_compare.py`, and `Tools/plan_replay.py`; `py_compile` passed.
+81 added 2026-12-20 (the author's card on 80's findings): the Commander's fogged ore reads (80 done); touches `Scripts/AI` (Commander, Perception).
+83 added 2026-12-21 (Gemini Helium, **priority**): `Tools/fps_batch.py` audit findings in [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md); single Tools script only, free beside game-code items.
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
 Order among them: 97 before 98 before 99, all before 45's page goes public; 31 phase 1 before 96's build.
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".
