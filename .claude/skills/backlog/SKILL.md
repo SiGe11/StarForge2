@@ -61,13 +61,25 @@ First question when a session did badly: did it not know enough (a stronger mode
 
 | Work | Model · effort |
 |---|---|
-| Mechanical, fully specified edits; bookkeeping, gardening; read-only harvests and re-checks; scoped single-area work with a named, preferably numeric check | Sonnet 5.6 · medium |
-| Look, View, UI, tools, docs needing judgement, campaign levels | Opus 5.6 · medium |
+| Mechanical, fully specified work that changes no game code: bookkeeping, gardening, asset and level passes with a numeric check, read-only harvests and re-checks | Sonnet 5.6 · medium |
+| Scoped single-area code with a named check; look, View, UI, audio code, tools, docs needing judgement, campaign levels; legal research | Opus 5.6 · medium |
 | World rules, AI, Perception, NavMesh, balance, cross-file gameplay, Full-eval gates; audits and syntheses | Opus 5.6 · high, reviewer by CLAUDE.md's rule |
 | A design stage that ends in a card, not code; a build that reworks a system-wide assumption (32b) | Opus 5.6 · xhigh |
 | 32's and 34's design (his card) | Opus 5.6 · max |
 
-- **Why (2026-12-22; vendor numbers, not measured here):** Anthropic's FrontierCode 2.0 has Opus 5.6 at 56% on medium and 57.6% on xhigh, Sonnet 5.6 at 47% on medium and 52.1% on xhigh, Opus 5.5 at its best 47.3%. The docs: start both at medium; a level is not the same amount of thinking as on 5.5; max can use many more tokens for no gain. Not below medium: Opus 5.5 at low lost 34 points on a defect search.
+- **Why (the chart data in Anthropic's 5.6 announcement, read 2026-12-22; not measured here).** FrontierCode 2.0 score at cost per rollout, then the Artificial Analysis index at cost per task:
+
+  | Effort | Opus 5.6 coding | Opus index | Sonnet 5.6 coding | Sonnet index |
+  |---|---|---|---|---|
+  | low | 56.2 at $1.28 | 59 at $1.69 | 42.1 at $0.48 | 46 at $0.63 |
+  | medium | 56.0 at $1.35 | 59 at $1.91 | 46.6 at $0.59 | 49 at $0.85 |
+  | high | 55.7 at $1.82 | 61 at $2.55 | 49.5 at $0.96 | 54 at $1.61 |
+  | xhigh | 57.6 at $3.12 | 62 at $3.95 | 52.1 at $1.61 | 57 at $3.11 |
+  | max | 56.0 at $12.68 | 65 at $12.40 | 52.0 at $3.79 | 59 at $8.16 |
+
+  - **Sonnet above medium never pays:** Opus medium scores more than Sonnet xhigh for less, and 5-6.5 points more than Sonnet high for 19-40% more.
+  - **Sonnet medium pays only where it seldom fails:** at 44% of Opus medium's price, redoing its failures on Opus costs the same as Opus from the start ($1.31 against $1.35), before a reviewer run or the author's time. On 5.5, 3 of 6 reviews of Sonnet medium work here had a high-severity finding (Opus high 2 of 11, xhigh 6 of 26; few, and not equal tasks).
+  - **Opus high over medium** gains nothing on coding and 2 index points for a third more: kept for World rules and AI, where a miss costs a Full evaluation. **xhigh** doubles the price for 1.6-3 points: design stages, whose mistakes run through every build after them. **max** gains only on open reasoning, at 6-9 times medium.
 - **In this project's transcripts (12-08..12-22, list prices)** output is 8-20% of a main session's cost, the rest is context re-read and re-written at every call, so a lower effort saves only as far as it makes fewer calls. Sonnet costs about half of Opus a call. What saves most: short sessions, and none resumed after an hour's pause (the whole context is written to the cache again).
 - **Raise a row, one level,** when its named check fails twice or the reviewer finds a high-severity defect, in a fresh session (a mid-session model or effort switch re-writes the cache). Sonnet medium not enough: Opus medium, not Sonnet xhigh. Say so in the report: he starts that session, and the row changes on his card.
 - **Fable is not used** (the author, 2026-12-22): never in a row or prompt; `lint` warns.

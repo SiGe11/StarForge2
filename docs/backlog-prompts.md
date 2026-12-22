@@ -38,7 +38,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 5a / 5b | Field works: design / build | Opus 5.6 · xhigh / Opus 5.6 · high | no / yes | 5b: Full eval |
 | 6 | Hover units over deep water | Opus 5.6 · high | yes | Full eval |
 | 7 | Morale round: 7 + 12 + 22 | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
-| 8 | Mech-Hunters: 8 + 13 | Opus 5.6 · high (8 alone: Sonnet 5.6 · medium) | yes | Full eval |
+| 8 | Mech-Hunters: 8 + 13 | Opus 5.6 · high (8 alone: Opus 5.6 · medium) | yes | Full eval |
 | 9a / 9b / 9c | Mech mode: design / build / parts (10) | Opus 5.6 · xhigh / Opus 5.6 · high / Opus 5.6 · high | no / yes / yes | 9b: Full eval |
 | 14 | Mech spots through smoke (part b) | Opus 5.6 · high | yes | Quick eval |
 | 15 | Visible damage | Opus 5.6 · medium | yes | fps pair |
@@ -52,14 +52,14 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.6 · high sweep (scouts), then max / Opus 5.6 · xhigh | no / yes | 32b: Full eval, baselines after |
 | 33 | Multiplayer feasibility note (parked) | Opus 5.6 · high re-check (scouts), then xhigh | no | none |
 | 34 | Research design card (parked) | Opus 5.6 · max | no | none |
-| 35 | Books readable in the game | Sonnet 5.6 · medium | yes | none |
+| 35 | Books readable in the game | Opus 5.6 · medium | yes | none |
 | 36 | More music | Sonnet 5.6 · medium | short | none |
 | 37 | Own music experiment (parked) | Opus 5.6 · medium | no | none |
 | 39 | More fps | Opus 5.6 · high | yes | benchmarks |
-| 40a / 40b | Windows: cross-build / fixes | Sonnet 5.6 · medium / Opus 5.6 · medium | yes | player build |
+| 40a / 40b | Windows: cross-build / fixes | Opus 5.6 · medium | yes | player build |
 | 42 | Delta audit | Opus 5.6 · high, with scouts | no | none |
 | 43a / 43b | RTS reviews: reads / synthesis | Sonnet 5.6 · medium / Opus 5.6 · high | no | none |
-| 44 | GDPR and cookie law check | Sonnet 5.6 · high | no | none |
+| 44 | GDPR and cookie law check | Opus 5.6 · medium | no | none |
 | 45 | Product footing | Opus 5.6 · medium | yes | release build |
 | 46 | Guerrilla marketing plan | Opus 5.6 · medium | no | none |
 | 48 | Tooltips and learn-to-play hints | Opus 5.6 · medium | yes | none |
@@ -67,13 +67,13 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 55 | Mech voices (units later) | Opus 5.6 · medium | yes | none |
 | 56 | Ambient sound (Stable Audio Open small) | Sonnet 5.6 · medium | no | none |
 | 59 | Campaign voices (waits for text) | Opus 5.6 · medium | yes | none |
-| 60 | Audio code fixes (audit 1) | Sonnet 5.6 · medium | yes | none |
-| 61 | UI sounds levelled, HUD clicks | Sonnet 5.6 · medium | yes | none |
+| 60 | Audio code fixes (audit 1) | Opus 5.6 · medium | yes | none |
+| 61 | UI sounds levelled, HUD clicks | Opus 5.6 · medium | yes | none |
 | 62 | Music loops, levels, calm pool | Sonnet 5.6 · medium | short | none |
-| 63 | Audio mixer, ducking, panning, zoom | Sonnet 5.6 · medium | yes | burst capture |
-| 64 | Missing cues and creature foley | Sonnet 5.6 · medium | yes | none |
-| 65 | Rain and night ambience | Sonnet 5.6 · medium | yes | none |
-| 66 | CI compile check | Sonnet 5.6 · medium | no | none |
+| 63 | Audio mixer, ducking, panning, zoom | Opus 5.6 · medium | yes | burst capture |
+| 64 | Missing cues and creature foley | Opus 5.6 · medium | yes | none |
+| 65 | Rain and night ambience | Opus 5.6 · medium | yes | none |
+| 66 | CI compile check | Opus 5.6 · medium | no | none |
 | 81 | Commander ore as last seen | Opus 5.6 · high, reviewer xhigh | yes (queue) | Quick eval |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
 | 86 | Artillery | Opus 5.6 · high | yes | Full eval |
@@ -84,8 +84,8 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 91 | Falling trees hurt | Opus 5.6 · high, reviewer xhigh | yes | Quick eval |
 | 92 | The lampwarden's rite for the dead | Opus 5.6 · medium | yes | none |
 | 93 | The Mauler's front: the old shape, enhanced | Opus 5.6 · medium | yes | none |
-| 94 | A lore name for "WING ACROSS" | Sonnet 5.6 · medium | yes | none |
-| 95 | Nano Banana 3 compared, a few textures made again | Sonnet 5.6 · medium | yes | none |
+| 94 | A lore name for "WING ACROSS" | Opus 5.6 · medium | yes | none |
+| 95 | Nano Banana 3 compared, a few textures made again | Opus 5.6 · medium | yes | none |
 | 96a / 96b | Prologue on Matins: a walk, a drive, a lumen service | Opus 5.6 · xhigh (design) / Opus 5.6 · medium (build) | no / yes | 96b: fps pair |
 | 98 | Signed downloads and installers, macOS and Windows | Opus 5.6 · medium | yes | release build |
 | 99 | Final licence and legal review before release | Opus 5.6 · high | yes | release build |
@@ -203,7 +203,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 8. Mech-Hunters: programme needs a Mech Bay and an Armory (8), Mech and opponent weigh enemy hunters (13)
-Opus 5.6 · high, reviewer xhigh (13's row: the session edits MechBrain and the Commander; 8 alone is Sonnet 5.6 · medium).
+Opus 5.6 · high, reviewer xhigh (13's row: the session edits MechBrain and the Commander; 8 alone is Opus 5.6 · medium).
 
 Relations: needs none; never beside 2, 3, 4, 5b, 7, 9b, 10, 11, 12, 14, 22, 23b, 31a, 32b, 34, 53, 81, 85, 86, 88, 89 (`AI/Commander.cs` and `AI/MechBrain.cs` items); before none.
 ```text
@@ -575,7 +575,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 35. The books readable in the game
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 9b, 31a, 31b, 45, 48, 96b (shared UI files); before none.
 ```text
@@ -658,7 +658,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ## Audio (audit 1)
 
 ### 60. Audio code fixes from audit 1
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 61, 63, 64, 65 (the `View/AudioDirector.cs` items); before none.
 ```text
@@ -673,7 +673,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 61. UI sounds levelled, HUD clicks heard
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 60, 62, 63, 64, 65 (the `View/AudioDirector.cs` items, and 62's assets); before none.
 
@@ -707,7 +707,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 63. A mixer: buses, limiter, ducking, panning, zoom
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 60, 61, 64, 65 (the `View/AudioDirector.cs` items); before 55.
 ```text
@@ -722,7 +722,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 64. Missing sound cues and creature foley
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 60, 61, 63, 65 (the `View/AudioDirector.cs` items); before none.
 ```text
@@ -737,7 +737,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 65. Rain and night ambience
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 60, 61, 63, 64 (the `View/AudioDirector.cs` items), 103 (`View/Fauna.cs`); before none.
 ```text
@@ -787,7 +787,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 40a. Windows build: cross-build from this Mac
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -824,7 +824,7 @@ Done: no prompt (the Unity 7 part is parked; the baselines are taken in 39's fir
 Dropped (2026-12-20, the orchestrator is retired): no prompt.
 
 ### 66. CI: a compile check on every push
-Sonnet 5.6 · medium. No Editor.
+Opus 5.6 · medium. No Editor.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -899,7 +899,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 44. GDPR and EU cookie law check
-Sonnet 5.6 · high. No Editor.
+Opus 5.6 · medium. No Editor.
 
 Relations: needs none; never beside none; before 99.
 ```text
@@ -1128,7 +1128,7 @@ End with "DONE 93: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 94. A lore name for "WING ACROSS"
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 45, 48 (menu files); before none.
 ```text
@@ -1143,7 +1143,7 @@ End with "DONE 94: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 95. Nano Banana 3 compared, a few textures made again
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 93 (and whatever else runs Build steps 1-2); before none.
 ```text
