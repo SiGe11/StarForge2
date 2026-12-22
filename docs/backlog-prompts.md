@@ -88,6 +88,8 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 99 | Final licence and legal review before release | Opus 5.6 · high | yes | release build |
 | 102 | Does "look before you make" pay? Re-check | Sonnet 5.6 · medium | no | none |
 | 103 | Doe, elk and bear in the wildlife | Opus 5.6 · medium | yes | fps pair |
+| 105 | Guns on a wall: what is left | Opus 5.6 · high | yes | Editor Full if a rule changes |
+| 106 | The commit check's AI rules table | Opus 5.6 · medium | no | none |
 
 ---
 
@@ -1201,4 +1203,34 @@ Checks: FaunaTrials with the new kinds; check_licences.py online with the new CC
 Rules: licences (register, README, Credits, LICENSES/CC-BY-4.0.txt in the same change), blender-scripting, verify-change, measure-performance; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 103 to done (<work sha>, <date>); no push.
 End with "DONE 103: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 103: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 105. Guns on a wall: what is left, and two trials that test nothing
+Opus 5.6 · high, reviewer by CLAUDE.md's rule.
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 105 in /Users/sige/starforge: every gun standing its ground on a wall answers an armed enemy it can hit, and no trial passes over an empty run. Read item 105 with python3 Tools/backlog.py show 105.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 105, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 105's index status to in progress (<this session's title>, <date>); then reproduce (a) and (b) with numbers before any rule changes.
+Scope: (a) a rifle on Hold, (b) a tower and a tank behind a rise, (c) a bay-gun scene, (d) FightWalls and GiveWay's last scene say NOT JUDGED when they measured nothing. What does not reproduce, or shows no gain on valid pairs, is closed with its numbers, not built. Out: attack-movers, tanks, mortars and rockets as shooters (left on purpose); FightWalls' accepted "about half".
+Checks: BugTrials.GiveWayTower PASS with the new scenes; BugTrials.Targeting 4 of 4; BugTrials.Harvest; one Editor Full at the end only if a rule changed (heavy: when the author is away or starts it); reviewer.
+Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 105 to done (<work sha>, <date>); no push.
+End with "DONE 105: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 105: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 106. The commit's compile check reads another session's AI rules table
+Opus 5.6 · medium.
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 106 in /Users/sige/starforge: a commit is judged by its own AI rules table, not by a peer's unfinished one. Read item 106 with python3 Tools/backlog.py show 106.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 106, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 106's index status to in progress (<this session's title>, <date>); then reproduce with a planted bad table in a scratch copy, never in the shared tree.
+Scope: offline_compile.py --tree REF takes ai_invariants.txt from REF; a compile without --tree stays as it is. Decide whether the analyzer source follows, and say why. The sentence in Tools/CLAUDE.md changes with it.
+Checks: the planted table no longer fails --tree HEAD and is still told of in a staged compile; Tools/ai_invariants/controls.py 29 of 29; queue.py selftest clean.
+Rules: no Editor needed; the shared tree is never left with a broken table.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 106 to done (<work sha>, <date>); no push.
+End with "DONE 106: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 106: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

@@ -153,6 +153,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 101 | Every task starts with research (a skill?) | Process / Tools | done (d10b3b6, 2026-12-22): one CLAUDE.md line, measured by 102 | Opus 5.5 · high · no |
 | 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.6 · medium · no |
 | 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · medium · no |
+| 105 | Guns on a wall: what is left, and two trials that test nothing | World / Tools | open (2026-12-23, from 21's follow-up) | Opus 5.6 · high · no |
+| 106 | The commit's compile check reads another session's AI rules table | Tools | open (2026-12-23, from 21's commit) | Opus 5.6 · medium · no |
 
 ---
 
@@ -602,6 +604,24 @@ Read: World (celebrants) and View notes, the `lore` skill. Check: extend `WoundT
 off when shooting starts, the wounded always first, 0 celebrants lost to it), captured frames for the author, 0 exceptions.
 Never beside 22 (celebrants).
 Model: Opus 5.6 · medium.
+
+### 105. Guns on a wall: what is left, and two trials that test nothing
+From the author (2026-12-23): "if you found issues add them to the backlog". Found while closing 21 and fixing `BugTrials.Targeting` (b27b5b0: a tower or bay gun on an enemy
+wall now turns on the man shooting it). Left over:
+- **(a) A rifle on Hold keeps to the wall.** Shot at by a rifleman 14 m off, he answers 3.1-4.3 s after his first clear shot (three runs, map 1000; a tower now 0.7-0.8 s). The rule was
+  tried for him and cut: no field gave a valid pair, because he ducks or lies down and never gets a clear shot in the trial. It needs a scene that keeps his line open first.
+- **(b) A tower may leave a wall for a tank it cannot hit** (found by reading, not measured): `GameWorld.PickOpen` tests the line to soldiers only, so a tank behind a rise that another unit
+  sees passes, and an armed target in reach is not handed back. A tower's first pick can do the same.
+- **(c) The Mech Bay's gun was never staged:** it shares the tower's code, with its own muzzle height.
+- **(d) Two trials test nothing and do not say so:** `TacticalTrials.FightWalls` found 0 fields on a random map and reported "won 0 of 0"; the last scene of `BugTrials.GiveWay`
+  (the fleeing Skimmer) no longer tells the old rule from the new.
+Looked (2026-12-23): the rule is in `Unit.UpdateCombat` and `GameWorld.TowerFoe`/`TowerOpen`/`PickOpen`; `Unit.KeepsToWalls` switches it off for the A/B; `BugTrials.GiveWayTower` stages it
+in under a minute. Decided on purpose, not faults: attack-movers, tanks, mortars and rockets finish the wall they are on (World notes, Targets). `FightWalls`' "about half" is the author's
+accepted result (2026-11-20): only its empty run is at fault. Open: whether (b) happens in play at all; measure before changing it.
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md`, `Assets/StarForge/Editor/CLAUDE.md`.
+Check: `BugTrials.GiveWayTower` still PASS, with a bay-gun scene and a tank-behind-a-rise scene; a holding rifle on 3 valid pairs, on him within 0.6 s of a clear shot and firing within 2 s, or
+(a) closed as not worth it; `FightWalls` and `GiveWay` say NOT JUDGED when they measured nothing; `BugTrials.Targeting` 4 of 4; an Editor Full once if a rule changed.
+Model: Opus 5.6 · high (World rules).
 
 ## Look and animation
 
@@ -1238,6 +1258,16 @@ a session tidies at close, research before a prompt) are in the `backlog` skill,
 was read as a rule for new and unclear items.
 Model: Sonnet 5.5 · high.
 
+### 106. The commit's compile check reads another session's AI rules table
+From the author (2026-12-23): "if you found issues add them to the backlog". Found at 21's commit (46e4df4): `Tools/session_commit.py` compiles the commit with `offline_compile.py --tree`, which
+judges the committed scripts by the **working tree's** `Tools/ai_invariants/ai_invariants.txt`. A peer's unfinished edit of that table failed a commit that was sound; against the committed table
+it passed, and the commit had to be made with `--no-compile`, so its own check was off.
+Looked (2026-12-23): `Tools/ai_invariants/check.py` has one fixed `TABLE` path; `Tools/CLAUDE.md` states today's behaviour ("the working tree's analyzer and table judge the commit's scripts").
+Wanted: under `--tree REF` the table comes from REF; without `--tree` nothing changes. Open: whether the analyzer's source should come from REF too (it is cached by its source's hash).
+Check: with a planted bad table in a scratch copy of the tree, `--tree HEAD` passes and a plain staged compile still tells of it; `python3 Tools/ai_invariants/controls.py` 29 of 29;
+`python3 Tools/queue.py selftest` clean; the sentence in `Tools/CLAUDE.md` changed with it.
+Model: Opus 5.6 · medium.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -1481,4 +1511,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 101 added 2026-12-22 (the author): every task starts with research; docs and skills only, free beside game-code items. 97 and 101 (both done) were his priorities of that day.
 102 added 2026-12-22 (101's session, from the author's card): the re-check of 101's rule after 10 sessions; docs only, free beside game-code items.
 103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
+105 and 106 added 2026-12-23 (the author's word, what 21 and its Targeting follow-up left open): neither needs another item; a rule change in 105 wants one Editor Full.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day).
