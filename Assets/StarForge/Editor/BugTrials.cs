@@ -380,6 +380,9 @@ namespace StarForge.EditorTools
         public static string LongMatchStallMap() { LongMatchTrial.MapSeed = 1954835525u; LongMatchTrial.FixedMatchSeed = 1020132137u; return "next long match: map 1954835525, match seed 1020132137"; }
         /// <summary>As LongMatchStallMap, the thin-ore stall (map 4096760149, ore cut to 15%).</summary>
         public static string LongMatchThinStallMap() { LongMatchTrial.MapSeed = 4096760149u; LongMatchTrial.FixedMatchSeed = 1742148745u; LongMatchTrial.ThinOre = true; return "next long match: map 4096760149 thin, match seed 1742148745"; }
+        /// <summary>As LongMatchThinStallMap, and the ore still left is taken at 240 s: by itself that match is won with ore
+        /// left in the far fields, so what follows the last ore was never played.</summary>
+        public static string LongMatchDryStallMap() { LongMatchThinStallMap(); LongMatchTrial.DryAt = 240f; return "next long match: map 4096760149 thin, match seed 1742148745, every node depleted at 240 s"; }
 
         /// <summary>A dead economy on both sides: a spectated AI-vs-AI match, and at 60 s every Digger,
         /// Mech Bay and soldier of both sides gone and their ore set to 30 (a Digger costs 50); team 1
@@ -2555,6 +2558,8 @@ namespace StarForge.EditorTools
         public static uint MapSeed = 2468u;
         public static bool ThinOre;
         public static uint FixedMatchSeed;
+        /// <summary>Match time (s) at which every ore node left is depleted, 0 never; cleared by the match that takes it.</summary>
+        public static float DryAt;
         public static float Minutes = 40f;
         public static string Last;
         int exceptions;
@@ -2632,6 +2637,7 @@ namespace StarForge.EditorTools
             yield return new WaitForSecondsRealtime(1f);
             var world = GameWorld.Instance;
             bool thin = ThinOre; ThinOre = false;
+            float dryAt = DryAt; DryAt = 0f;
             if (thin) foreach (var u in world.units) if (Unit.Live(u) && u.Type == UnitType.Ore) u.oreLeft = Mathf.Max(1, (int)(u.oreLeft * 0.15f));
             world.Event += OnEvent;
             Time.timeScale = 8f;
@@ -2639,10 +2645,17 @@ namespace StarForge.EditorTools
             long heap0 = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(), heapMax = heap0;
             int quiet = 0, quietMax = 0; float oreGoneAt = -1f; int minute = 0;
             var sb = new StringBuilder();
-            sb.AppendLine($"map {mapSeed}, match seed {MatchSettings.MatchSeed()}: spectated AI vs AI at 8x, up to {Minutes:0} game minutes{(thin ? ", ore cut to 15%" : "")}");
+            sb.AppendLine($"map {mapSeed}, match seed {MatchSettings.MatchSeed()}: spectated AI vs AI at 8x, up to {Minutes:0} game minutes{(thin ? ", ore cut to 15%" : "")}{(dryAt > 0f ? $", every node depleted at {dryAt:0} s" : "")}");
             while (world.time - t0 < end && world.winner < 0)
             {
                 yield return null;
+                if (dryAt > 0f && oreGoneAt < 0f && world.time - t0 >= dryAt)
+                {
+                    int taken = 0;
+                    foreach (var n in world.units.ToArray()) if (Unit.Live(n) && n.Type == UnitType.Ore) { taken += n.oreLeft; world.Deplete(n); }
+                    oreGoneAt = world.time - t0;
+                    sb.AppendLine($"  at {oreGoneAt:0} s the last {taken} ore taken; in hand {world.factions[0].ore}/{world.factions[1].ore}");
+                }
                 worstSimMinute = Mathf.Max(worstSimMinute, GameWorld.SimMs);
                 if (world.time - t0 < nextMinute) continue;
                 nextMinute += 60f; minute++;
@@ -2676,7 +2689,7 @@ namespace StarForge.EditorTools
             Time.timeScale = 1f;
             Application.logMessageReceived -= OnLog;
             sb.AppendLine($"  ended at {world.time - t0:0} s game time, winner {world.winner}; exceptions/errors {exceptions}; worst sim step {worstSim:0.0} ms; heap {heap0 / 1048576f:0} -> {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / 1048576f:0} MB (max {heapMax / 1048576f:0}); " +
-                          $"longest stretch with both armies standing and no death: {quietMax} min; map ore gone {(oreGoneAt >= 0f ? $"at {oreGoneAt:0} s" : "never")}");
+                          $"longest stretch with both armies standing and no death: {quietMax} min; map ore gone {(oreGoneAt >= 0f ? $"at {oreGoneAt:0} s{(world.winner >= 0 ? $", the winner {world.time - t0 - oreGoneAt:0} s after" : "")}" : "never")}");
             foreach (var e in errors) sb.AppendLine("  " + e);
             Last = sb.ToString();
             Debug.Log("[LongMatch] " + Last);
