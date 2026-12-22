@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Resumable fps pairs for the player benchmark (mirrored A/B, back to back).
 
-  python3 Tools/fps_batch.py [--budget-min N] [--dir DIR] [--only NAME ...] [--dry-run] [--fake]
+  python3 Tools/fps_batch.py [--budget-min N] [--dir DIR] [--only NAME ...] [--dry-run] [--fake] [--selftest]
 
 Unit = one pair (A then B, same build, same minutes). The 4-run mirror a/b/b/a is two pairs
 (`x1` = A,B and `x2` = B,A). Results live in Builds/fps_batch_2026-12/ (git-ignored): one report
@@ -20,9 +20,10 @@ Unit = one pair (A then B, same build, same minutes). The 4-run mirror a/b/b/a i
   round a batch: the first give-back would end it.
 - `caffeinate -dims -w <own pid>`, -sfmute, pmset and the build id per run. A stopped batch (TERM, HUP, Ctrl-C)
   ends its player and gives its turn back. --dry-run: plan and guard check only: no launch, nothing written or moved. --fake: sleeps 2 s a run
-  and writes a made-up report, to test the journal (use with --dir /tmp/x).
+  and writes a made-up report, to test the journal (use with --dir /tmp/x). No player built: exit 2.
+  --selftest: checks in a temp dir with the host stubbed; no player, no queue, no probe of this Mac.
 """
-import argparse, fcntl, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, time
+import argparse, contextlib, fcntl, hashlib, io, json, os, re, shlex, shutil, signal, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "Builds/Quenchstone.app")
@@ -77,12 +78,56 @@ def plan(only):
     return out
 
 
-def sh(*a):
-    return subprocess.run(a, capture_output=True, text=True).stdout
+nap, clock = time.sleep, time.time     # the player loop's, so --selftest can run it without waiting
+
+
+def sh(*a, timeout=15):
+    """A probe's output; "" when it hangs or cannot run. Callers must not read "" as "nothing there"."""
+    try:
+        return subprocess.run(a, capture_output=True, text=True, timeout=timeout, errors="replace").stdout or ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def write_text_atomic(path, text):
+    tmp = f"{path}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+
+
+def write_json_atomic(path, obj):
+    write_text_atomic(path, json.dumps(obj, indent=1))
+
+
+def read_text(path):
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        return f.read()
+
+
+def parse_screen_locked(console_json):
+    """True, False, or None when unread; as Tools/preflight.py: the console user's entry, else any."""
+    try: users = [u for u in json.loads(console_json) if isinstance(u, dict)]
+    except (TypeError, ValueError): return None
+    if not users: return None
+    on = [u for u in users if u.get("kCGSSessionOnConsoleKey")] or users
+    return any(u.get("CGSSessionScreenIsLocked") for u in on)
+
+
+def screen_locked():
+    return parse_screen_locked(sh("sh", "-c", "ioreg -n Root -d1 -a | plutil -extract IOConsoleUsers json -o - -"))
+
+
+def batt_line():
+    return " ".join(sh("pmset", "-g", "batt").split("\n")[:2]).replace("\t", " ")
 
 
 def load1():
-    return float(sh("sysctl", "-n", "vm.loadavg").split()[1])
+    try: return float(sh("sysctl", "-n", "vm.loadavg").split()[1])
+    except (IndexError, ValueError): return None
 
 
 def procs():
@@ -125,6 +170,7 @@ ALLOW_EDITOR = False   # --allow-editor: an idle Editor may stay open (its CPU s
 
 
 def quiet_reason():
+    if not procs(): return "ps unreadable"       # no list is not an empty Mac: every guard below would pass
     if editor_open() and not ALLOW_EDITOR: return "Unity Editor open"
     if ALLOW_EDITOR:
         ok, o, u = settled()
@@ -132,6 +178,7 @@ def quiet_reason():
     f = foreign_names()
     if f: return "foreign process " + ",".join(f)
     l = load1()
+    if l is None: return "load1 unreadable"
     if l > 2.0: return f"load1 {l:.2f} > 2.0"
     return None
 
@@ -140,9 +187,12 @@ def build_id(fake):
     if fake: return "fake"
     h = hashlib.sha1()
     files = [SEAL] if os.path.exists(SEAL) else sorted(os.path.join(r, f) for r, _, fs in os.walk(DATA) for f in fs)
-    for p in files:
-        with open(p, "rb") as f:
-            for ch in iter(lambda: f.read(1 << 20), b""): h.update(ch)
+    if not files: return None          # no player: the hash of nothing would read as another build
+    try:
+        for p in files:
+            with open(p, "rb") as f:
+                for ch in iter(lambda: f.read(1 << 20), b""): h.update(ch)
+    except OSError: return None        # being rebuilt
     return h.hexdigest()[:12]
 
 
@@ -168,7 +218,7 @@ def take_turn(name, minutes, a, late):
     """The Editor for one attempt, in the queue's order. None: it is ours, or no Editor is open (then no job can run
     beside the pair). Else why not; the pair never starts beside an open Editor without a window, except from a shell
     with no Claude session (the author's own), which gets none."""
-    need = (lambda: bool(os.environ.get("SF_FPS_QUEUE"))) if a.fake else (lambda: editor_open() and ALLOW_EDITOR)
+    need = (lambda: bool(os.environ.get("SF_FPS_QUEUE"))) if a.fake else (lambda: ALLOW_EDITOR and (editor_open() or not procs()))   # unread ps: take the window
     lost = 0
     while need():
         SIG["hold"] = True
@@ -210,69 +260,105 @@ def give_back():
 
 def dead_run(path):
     """Why a finished run measured nothing it was for; the same flags would do it again, so no retry."""
-    txt = open(path, errors="ignore").read()
+    txt = read_text(path)
     if m := re.search(r"^skipped to .*(THE MATCH WAS OVER|not down|Mechs lost, lost).*$", txt, re.M): return m[0]
     if m := re.search(r"^A/B.*(NOT RUN|NOT READ).*$", txt, re.M): return m[0]
     return None
 
 
 def headline(path):
-    return [l for l in open(path, errors="ignore").read().splitlines()
+    return [l for l in read_text(path).splitlines()
             if re.match(r"avg |A/B (?!frames)|skipped to|lowest render scale", l) or "worst 5 s" in l]
 
 
-def run_one(d, pair, variant, secs, flags, a):
+def stop_player(p, timeout=10):
+    """TERM, then KILL: a wedged player must not hang the batch, nor a second signal in the wait spare it."""
+    if p.poll() is not None: return
+    try:
+        p.terminate()
+        p.wait(timeout=timeout)
+    except subprocess.TimeoutExpired: pass
+    finally:
+        if p.poll() is None:
+            p.kill()
+            try: p.wait(timeout=5)
+            except subprocess.TimeoutExpired: log(f"player pid {p.pid} survived SIGKILL")
+
+
+def run_one(d, pair, variant, secs, flags, a, bid):
     base = f"{pair}_{variant}"
     out = os.path.join(d, base + ".txt")
-    meta = {"pair": pair, "variant": variant, "secs": secs, "flags": flags, "start": time.strftime("%F %T"),
-            "batt": " ".join(sh("pmset", "-g", "batt").split("\n")[:2]).replace("\t", " "),
-            "locked": '"CGSSessionScreenIsLocked":true' in sh("sh", "-c", "ioreg -n Root -d1 -a | plutil -extract IOConsoleUsers json -o - -"),
-            "samples": [], "taint": []}
-    if a.fake:
-        time.sleep(2)
-        open(out, "w").write(f"run: -sfbench {secs} fake\navg 24.00 ms (41.7 fps)\nlowest render scale 0.80, average 0.90\n")
-        meta["end"] = time.strftime("%F %T")
-        json.dump(meta, open(os.path.join(d, base + ".meta.json"), "w"), indent=1)
+    meta = {"pair": pair, "variant": variant, "secs": secs, "flags": flags, "build": bid, "start": time.strftime("%F %T"),
+            "batt": batt_line(), "locked": screen_locked(), "samples": [], "taint": []}
+    if meta["locked"]: log(f"{base}: warning: screen locked (caps the player at 20 fps)")
+    def finish(rc):
+        meta.update(rc=rc, locked_end=screen_locked(), batt_end=batt_line(), end=time.strftime("%F %T"))
+        if meta["locked_end"] and not meta["locked"]:
+            log(f"{base}: warning: screen locked during the run (caps the player at 20 fps)")
+        write_json_atomic(os.path.join(d, base + ".meta.json"), meta)
         return meta
+    if a.fake:
+        nap(2)
+        write_text_atomic(out, f"run: -sfbench {secs} fake\navg 24.00 ms (41.7 fps)\nlowest render scale 0.80, average 0.90\n")
+        return finish(0)
     cmd = [EXE, "-sfbench", str(secs), "-sfplay", "-sfmute", *flags, "-sfbenchout", out]
     p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    t0 = time.time(); opened = False; notfront = 0; hot = 0
     try:
+        t0 = clock(); opened = False; notfront = 0; hot = 0; blind = 0
         while p.poll() is None:
-            time.sleep(15)
-            t = time.time() - t0
+            nap(15)
+            t = clock() - t0
             if not opened and t >= 12:
-                subprocess.run(["open", "-a", APP]); opened = True
+                try: subprocess.run(["open", "-a", APP], timeout=10)
+                except (OSError, subprocess.SubprocessError) as e: log(f"{base}: open -a failed: {e}")   # not in front: tainted below
+                opened = True
             if t < 25: continue
             fn, fc, ed = foreign_names(), foreign_cpu(), editor_open()
             fr = front_name()
             meta["samples"].append({"t": int(t), "load1": load1(), "foreign_cpu": fc, "front": fr})
+            blind = blind + 1 if not procs() else 0
+            if blind >= 2: meta["taint"].append(f"ps unreadable at {int(t)} s")
             if fn: meta["taint"].append(f"foreign process {fn} at {int(t)} s")
             if ed and not ALLOW_EDITOR: meta["taint"].append(f"Unity Editor open at {int(t)} s")
             hot = hot + 1 if fc > 80 else 0
             if hot >= 2: meta["taint"].append(f"foreign cpu {fc:.0f}% at {int(t)} s")
             notfront = notfront + 1 if "Quenchstone" not in fr else 0
             if notfront >= 2: meta["taint"].append(f"player not in front ({fr}) at {int(t)} s")
-            if meta["taint"] and ((ed and not ALLOW_EDITOR) or fn):  # a clear intruder: stop at once, the pair is void anyway
-                p.terminate(); p.wait(); break
+            if meta["taint"] and ((ed and not ALLOW_EDITOR) or fn): break  # a clear intruder: stop at once, the pair is void anyway
     finally:
-        if p.poll() is None: p.terminate(); p.wait()
-    meta["end"] = time.strftime("%F %T")
-    if not os.path.exists(out) and not meta["taint"]: meta["taint"].append("no report written")
-    if not meta["taint"] and (why := dead_run(out)): meta["dead"] = why
-    json.dump(meta, open(os.path.join(d, base + ".meta.json"), "w"), indent=1)
-    return meta
+        stop_player(p)
+    if not meta["taint"]:
+        report = os.path.exists(out)
+        # dead first: the same flags would die again, so it must not turn into retries
+        if report and (why := dead_run(out)): meta["dead"] = why
+        elif p.returncode != 0: meta["taint"].append(f"player exited {p.returncode}")
+        elif not report: meta["taint"].append("no report written")
+    return finish(p.returncode)
+
+
+def archive_path(d, old_bid):
+    """A name no earlier archive holds: builds switched back and forth give the same id again."""
+    stem = os.path.join(d, f"journal.{old_bid}")
+    path, n = stem + ".json", 1
+    while os.path.exists(path):
+        n += 1
+        path = f"{stem}.{time.strftime('%m%d_%H%M%S')}_{n}.json"
+    return path
 
 
 def void_pair(d, pair):
     v = os.path.join(d, "void"); os.makedirs(v, exist_ok=True)
     stamp = time.strftime("%m%d_%H%M%S")
-    for f in os.listdir(d):
+    for f in sorted(os.listdir(d)):
         if f.startswith(pair + "_") and os.path.isfile(os.path.join(d, f)):
-            shutil.move(os.path.join(d, f), os.path.join(v, f"{stamp}_{f}"))
+            dst, n = os.path.join(v, f"{stamp}_{f}"), 1
+            while os.path.exists(dst):
+                n += 1
+                dst = os.path.join(v, f"{stamp}_{n}_{f}")
+            shutil.move(os.path.join(d, f), dst)
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget-min", type=float, default=0)
     ap.add_argument("--dir", default=os.path.join(ROOT, "Builds/fps_batch_2026-12"))
@@ -282,13 +368,17 @@ def main():
     ap.add_argument("--allow-editor", action="store_true", help="an idle Editor may stay open")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--fake", action="store_true")
-    a = ap.parse_args()
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args(argv)
+    if a.selftest: return selftest()
     global ALLOW_EDITOR
     ALLOW_EDITOR = a.allow_editor
-    d = a.dir; os.makedirs(d, exist_ok=True)
+    d = a.dir
     jp = os.path.join(d, "journal.json")
     bid = build_id(a.fake)
-    j = json.load(open(jp)) if os.path.exists(jp) else {"build": bid, "pairs": {}}
+    if bid is None:
+        log(f"no player build at {APP}: nothing run"); return 2
+    j = json.loads(read_text(jp)) if os.path.exists(jp) else {"build": bid, "pairs": {}}
     old = j["build"] if j["build"] != bid else None
     if old: j = {"build": bid, "pairs": {}}
     todo = [p for p in plan(a.only) if p[0] not in j["pairs"]]
@@ -297,23 +387,33 @@ def main():
     log(f"build {bid}; done: {sorted(j['pairs'])}; todo: " +
         ", ".join(f"{n} ({cost_min(s, o):.0f} min)" for n, s, _, o in todo))
     log(f"budget: {a.budget_min or 'none'} min; quiet now: {quiet_reason() or 'yes'}; front: {front_name()}")
-    if a.dry_run: return 0
+    if a.dry_run:          # read only: say what a run would move
+        if todo and old: log(f"dry-run: build changed ({old} -> {bid}): would archive the old journal")
+        for name, *_ in todo:
+            if os.path.isdir(d) and any(f.startswith(name + "_") for f in os.listdir(d)):
+                log(f"dry-run: {name}: would void its files")
+        return 0
     if editor_open() and not ALLOW_EDITOR and not a.fake:
         log("Unity Editor open: --allow-editor lets it stay open idle; nothing run"); return 4
     if not todo: return 0
+    os.makedirs(d, exist_ok=True)
     if old:
-        log(f"build changed ({old} -> {bid}): old journal archived")
-        shutil.move(jp, os.path.join(d, f"journal.{old}.json"))
+        dst = archive_path(d, old)
+        log(f"build changed ({old} -> {bid}): old journal archived as {os.path.basename(dst)}")
+        shutil.move(jp, dst)
     # a pair with files but no journal entry is half-finished, or another build's: void it
     for name, *_ in todo:
         if any(f.startswith(name + "_") for f in os.listdir(d)):
             log(f"{name}: half-finished or an older build's, voided"); void_pair(d, name)
-    lane = open(os.path.join(d, "player.lock") if a.fake else LANE, "a+")     # a fake run leaves the real lane alone
+    lane_path = os.path.join(d, "player.lock") if a.fake else LANE     # a fake run leaves the real lane alone
+    os.makedirs(os.path.dirname(os.path.abspath(lane_path)), exist_ok=True)
+    lane = open(lane_path, "a+")
     for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT): signal.signal(sig, on_signal)
     try: return run_pairs(a, d, jp, j, bid, todo, lane)
     finally:
         for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT): signal.signal(sig, signal.SIG_IGN)
-        give_back()
+        try: give_back()
+        finally: lane.close()
 
 
 def not_ready(lane, a):
@@ -324,7 +424,7 @@ def not_ready(lane, a):
 
 
 def run_pairs(a, d, jp, j, bid, todo, lane):
-    subprocess.Popen(["caffeinate", "-dims", "-w", str(os.getpid())])
+    if not a.fake: subprocess.Popen(["caffeinate", "-dims", "-w", str(os.getpid())])
     t_start = time.time()
     def late(cost): return a.budget_min and (time.time() - t_start) / 60 + cost > a.budget_min
     for name, s, secs, order in todo:
@@ -355,8 +455,7 @@ def run_pairs(a, d, jp, j, bid, todo, lane):
                 metas = []
                 for v in order:
                     flags = dict(SETS[s][1])[v]
-                    m = run_one(d, name, v, secs, flags, a); m["build"] = bid; metas.append(m)
-                    json.dump(m, open(os.path.join(d, f"{name}_{v}.meta.json"), "w"), indent=1)
+                    m = run_one(d, name, v, secs, flags, a, bid); metas.append(m)
                     if m["taint"] or m.get("dead"): break
                     if not a.fake and v != order[-1]: time.sleep(20)
             finally:
@@ -369,7 +468,7 @@ def run_pairs(a, d, jp, j, bid, todo, lane):
             if all(not m["taint"] for m in metas) and len(metas) == len(order):
                 j["pairs"][name] = {"order": order, "secs": secs, "done": time.strftime("%F %T"),
                                     "files": [f"{name}_{v}.txt" for v in order]}
-                json.dump(j, open(jp, "w"), indent=1); ok = True
+                write_json_atomic(jp, j); ok = True
                 log(f"{name} done")
                 for v in order:
                     for l in headline(os.path.join(d, f"{name}_{v}.txt")): print(f"    {v}: {l}", flush=True)
@@ -379,6 +478,249 @@ def run_pairs(a, d, jp, j, bid, todo, lane):
         if not ok: log(f"{name} failed {a.retries + 1} times: stop"); return 5
     log("finished" if not [p for p in plan(a.only) if p[0] not in j["pairs"]] else "stopped with pairs left")
     return 0
+
+
+def selftest():
+    """One labelled check or more per audit finding F1-F6 (F7 is this). Temp dir only; every host probe is stubbed.
+    The only processes started are its own: two small fake players and a child that ignores TERM."""
+    g = globals()
+    keep = {k: g[k] for k in ("ROOT", "APP", "EXE", "SEAL", "DATA", "LANE", "ALLOW_EDITOR", "sh", "quiet_reason",
+                              "front_name", "nap", "clock", "queue", "run_one", "run_pairs", "write_json_atomic")}
+    real = (subprocess.run, subprocess.Popen, time.strftime, os.replace)
+    sigs = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
+    handlers = {x: signal.getsignal(x) for x in sigs}
+    env = os.environ.pop("SF_FPS_QUEUE", None)
+    failed, count = [], 0
+    probe = {"ps": " 1.0 /sbin/launchd\n", "sysctl": "{ 1.25 1.00 1.00 }\n", "pmset": "AC\n 100%\n",
+             "sh": '[{"kCGSSessionOnConsoleKey": true}]'}
+
+    def check(cond, msg):
+        nonlocal count
+        count += 1
+        print(("ok   " if cond else "FAIL ") + msg, flush=True)
+        if not cond: failed.append(msg)
+
+    def run(*argv):
+        """main() with its log captured; its signal handlers do not outlive the call."""
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf): rc = main(list(argv))
+        finally:
+            for x, h in handlers.items(): signal.signal(x, h)
+        return rc, buf.getvalue()
+
+    def quiet(f, *args, **kw):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf): r = f(*args, **kw)
+        return r, buf.getvalue()
+
+    def put(path, text="x"):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f: f.write(text)
+
+    def tree(d):
+        return sorted((os.path.relpath(os.path.join(r, n), d), os.stat(os.path.join(r, n)).st_size,
+                       os.stat(os.path.join(r, n)).st_mtime_ns) for r, ds, fs in os.walk(d) for n in ds + fs)
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="sf_fps_selftest_") as td:
+            g.update(ROOT=td, APP=f"{td}/app", EXE=f"{td}/player", SEAL=f"{td}/app/seal", DATA=f"{td}/app/Data",
+                     LANE=f"{td}/nolane/sf_queue/player.lock", sh=lambda *a, **k: probe.get(a[0], ""),
+                     quiet_reason=lambda: None, front_name=lambda: "Quenchstone", nap=lambda s: None)
+            put(g["SEAL"], "build one")
+
+            # F1: --dry-run writes and moves nothing
+            missing = f"{td}/missing"
+            rc, _ = run("--dry-run", "--only", "far", "--dir", missing)
+            check(rc == 0 and not os.path.exists(missing), "F1 dry-run does not create a missing --dir")
+            dirty = f"{td}/dirty"
+            put(f"{dirty}/journal.json", json.dumps({"build": "oldbuild", "pairs": {}}))
+            put(f"{dirty}/far1_on.txt", "partial")
+            before = tree(dirty)
+            rc, out = run("--dry-run", "--only", "far", "--dir", dirty)
+            check(rc == 0 and tree(dirty) == before, "F1 dry-run leaves an old journal and a partial pair as they were")
+            check("would archive" in out and "would void" in out, "F1 dry-run says what a run would move")
+
+            # F2: atomic writes, one meta write a run
+            jp = f"{td}/atomic/a.json"; put(jp, '{"old": 1}')
+            def broken(*a): raise OSError("disk")
+            os.replace = broken
+            try: write_json_atomic(jp, {"new": 2}); raised = False
+            except OSError: raised = True
+            finally: os.replace = real[3]
+            check(raised and read_text(jp) == '{"old": 1}' and os.listdir(f"{td}/atomic") == ["a.json"],
+                  "F2 a failed write keeps the old file and leaves no .tmp")
+            write_json_atomic(jp, {"new": 2})
+            check(json.loads(read_text(jp)) == {"new": 2} and os.listdir(f"{td}/atomic") == ["a.json"], "F2 round trip")
+            wrote = []
+            def counting(path, obj):
+                wrote.append(os.path.basename(path)); keep["write_json_atomic"](path, obj)
+            g["write_json_atomic"] = counting
+            fd = f"{td}/fake"
+            lanes, popened = [], []
+            def spy_pairs(*args):
+                lanes.append(args[-1]); return keep["run_pairs"](*args)
+            def spy_popen(cmd, *a, **k):
+                popened.append(cmd[0])
+                if cmd[0] == "caffeinate": return None
+                return real[1](cmd, *a, **k)
+            g["run_pairs"] = spy_pairs; subprocess.Popen = spy_popen
+            rc, _ = run("--fake", "--only", "far", "--dir", fd)
+            metas = [n for n in wrote if n.endswith(".meta.json")]
+            check(rc == 0 and len(metas) == 4 and len(set(metas)) == 4, f"F2 --fake writes each .meta.json once ({len(metas)} writes, 4 runs)")
+            m = json.loads(read_text(f"{fd}/far1_on.meta.json"))
+            check(m["build"] == "fake" and wrote.count("journal.json") == 2, "F2 meta carries the build; journal written atomically")
+            g["write_json_atomic"] = keep["write_json_atomic"]
+            done = read_text(f"{fd}/journal.json")
+            rc, _ = run("--fake", "--only", "far", "--dir", fd)
+            check(rc == 0 and read_text(f"{fd}/journal.json") == done, "F2 a second start resumes: finished pairs not run again")
+            check("caffeinate" not in popened, "F6 --fake starts no caffeinate")
+
+            # F3: teardown
+            child = real[1]([sys.executable, "-c", "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                             "print('up', flush=True); time.sleep(60)"], stdout=subprocess.PIPE)
+            child.stdout.readline()
+            t0 = time.time(); stop_player(child, timeout=0.3); child.stdout.close()
+            check(child.returncode == -signal.SIGKILL and time.time() - t0 < 5, "F3 a player that ignores TERM is killed")
+
+            class Player:
+                """A stand-in process: alive for `polls` polls, then rc; wait can raise once, as a second signal would."""
+                def __init__(self, polls=10 ** 6, rc=0, wait_raises=None):
+                    self.polls, self.rc, self.wait_raises, self.calls, self.returncode, self.pid = polls, rc, wait_raises, [], None, 0
+                def poll(self):
+                    if self.returncode is None:
+                        self.polls -= 1
+                        if self.polls < 0: self.returncode = self.rc
+                    return self.returncode
+                def terminate(self): self.calls.append("term")
+                def kill(self): self.calls.append("kill"); self.returncode = -9
+                def wait(self, timeout=None):
+                    assert timeout is not None, "unbounded wait"
+                    if self.returncode is None:
+                        e, self.wait_raises = self.wait_raises, None
+                        raise e or subprocess.TimeoutExpired("player", timeout)
+                    return self.returncode
+
+            pl = Player(wait_raises=SystemExit(143))
+            try: stop_player(pl); raised = False
+            except SystemExit: raised = True
+            check(raised and pl.calls == ["term", "kill"], "F3 a second signal during the wait still kills the player")
+
+            args = argparse.Namespace(fake=False)
+            rd = f"{td}/run"; os.makedirs(rd)
+            pl = Player()
+            subprocess.Popen = lambda *a, **k: pl
+            def interrupt(s): raise KeyboardInterrupt
+            g["nap"] = interrupt
+            try: quiet(keep["run_one"], rd, "p", "v", 20, [], args, "b"); raised = False
+            except KeyboardInterrupt: raised = True
+            check(raised and pl.calls == ["term", "kill"], "F3 Ctrl-C in the poll loop stops the player")
+
+            now = [1000.0]
+            def tick(s): now[0] += s
+            opens = []
+            def hung_open(cmd, *a, **k):
+                opens.append((cmd[0], k.get("timeout"))); raise subprocess.TimeoutExpired(cmd, k.get("timeout"))
+            g.update(nap=tick, clock=lambda: now[0]); subprocess.run = hung_open
+            pl = Player(polls=4); subprocess.Popen = lambda *a, **k: pl
+            put(f"{rd}/q_v.txt", "avg 1\n")
+            m, out = quiet(keep["run_one"], rd, "q", "v", 20, [], args, "b")
+            check(opens == [("open", 10)] and m["rc"] == 0 and not m["taint"] and "open -a failed" in out,
+                  "F3 open -a has a timeout, and a hung one does not end the run")
+            subprocess.run = real[0]
+
+            locks = iter(['[{}]', '[{"CGSSessionScreenIsLocked": true}]'])
+            g["sh"] = lambda *a, **k: next(locks) if a[0] == "sh" else probe.get(a[0], "")
+            pl = Player(polls=0); subprocess.Popen = lambda *a, **k: pl
+            put(f"{rd}/l_v.txt", "avg 1\n")
+            m, out = quiet(keep["run_one"], rd, "l", "v", 20, [], args, "b")
+            check(m["locked"] is False and m["locked_end"] is True and "batt_end" in m and not m["taint"] and "during the run" in out,
+                  "F5 a screen locked mid-run is recorded and warned, not tainted")
+            g["sh"] = lambda *a, **k: "" if a[0] == "ps" else probe.get(a[0], "")
+            pl = Player(polls=5); subprocess.Popen = lambda *a, **k: pl
+            subprocess.run = lambda *a, **k: None
+            put(f"{rd}/b_v.txt", "avg 1\n")
+            m, _ = quiet(keep["run_one"], rd, "b", "v", 20, [], args, "b")
+            check(any(t.startswith("ps unreadable") for t in m["taint"]), "F5 ps unreadable during a run taints it")
+            subprocess.run = real[0]; subprocess.Popen = spy_popen
+            g.update(sh=lambda *a, **k: probe.get(a[0], ""), nap=lambda s: None, clock=time.time)
+
+            # F3, F6: the real run path with a fake player, through main()
+            def player(report, rc, then=""):
+                put(g["EXE"], "#!/bin/sh\nwhile [ \"$1\" != -sfbenchout ]; do shift; done\n"
+                    f"printf '%s\\n' '{report}' > \"$2\"\n{then}\nexit {rc}\n")
+                os.chmod(g["EXE"], 0o755)
+            player("avg 1", 0)
+            popened.clear(); lanes.clear()
+            rc, out = run("--only", "smoke", "--dir", f"{td}/good")
+            check(rc == 0 and os.path.exists(g["LANE"]), "F6 a missing lane directory is made")
+            check(len(lanes) == 1 and lanes[0].closed, "F6 the lane file is closed")
+            check("caffeinate" in popened, "F6 a real run still starts caffeinate")
+            player("avg 1", 3)
+            rc, out = run("--only", "smoke", "--retries", "1", "--dir", f"{td}/crash")
+            voided = sorted(os.listdir(f"{td}/crash/void"))
+            check(rc == 5 and "player exited 3" in out, "F3 a non-zero exit with a report taints the run (exit 5 after retries)")
+            check(len(voided) == 4, f"F4 both attempts' files kept in void/ ({len(voided)} of 4)")
+            m = json.loads(read_text(os.path.join(td, "crash/void", [n for n in voided if n.endswith(".json")][0])))
+            check(m["rc"] == 3 and "locked_end" in m and "batt_end" in m, "F3 rc, locked_end and batt_end are in the meta")
+            player("skipped to 9:00, THE MATCH WAS OVER", 1)
+            rc, out = run("--only", "smoke", "--dir", f"{td}/dead")
+            check(rc == 7 and "attempt 2" not in out, "F3 a dead run that exits non-zero stops with exit 7, no retries")
+            player("avg 1", 0, f"rm '{g['SEAL']}'")
+            rc, out = run("--only", "smoke", "--dir", f"{td}/gone")
+            check(rc == 6, "F6 a build that vanishes during a pair still stops with exit 6")
+
+            # F4: names
+            time.strftime = lambda fmt, *a: "0101_000000"
+            ad = f"{td}/arch"
+            names = []
+            for i in range(3):
+                names.append(archive_path(ad, "abc")); put(names[-1], str(i))
+            check(len(set(names)) == 3 and [read_text(n) for n in names] == ["0", "1", "2"], "F4 archive_path never reuses a name")
+            vd = f"{td}/void"
+            for text in ("first", "second", "third"):
+                put(f"{vd}/far1_on.txt", text); void_pair(vd, "far1")
+            kept = sorted(read_text(f"{vd}/void/{n}") for n in os.listdir(f"{vd}/void"))
+            check(kept == ["first", "second", "third"], "F4 voids within one second keep every copy")
+            time.strftime = real[2]
+
+            # F5: probes
+            check(keep["sh"]("/nonexistent/probe") == "" and keep["sh"]("sleep", "5", timeout=0.2) == "",
+                  "F5 sh: a missing or hung probe reads empty")
+            for raw, want in (("{ 1.25 2 3 }", 1.25), ("", None), ("{ bad }", None)):
+                probe["sysctl"] = raw
+                check(load1() == want, f"F5 load1({raw!r}) = {want}")
+            real_quiet = keep["quiet_reason"]
+            check(real_quiet() == "load1 unreadable", "F5 quiet_reason: load1 unreadable")
+            probe["sysctl"], probe["ps"] = "{ 2.01 1 1 }", " 1.0 /sbin/launchd\n"
+            check(real_quiet() == "load1 2.01 > 2.0", "F5 the load limit is still 2.0")
+            probe["ps"] = ""
+            check(real_quiet() == "ps unreadable", "F5 quiet_reason: an empty ps is not a quiet Mac")
+            asked = []
+            g.update(ALLOW_EDITOR=True, queue=lambda *a: (asked.append(a[0]), (1, "stub"))[1])
+            quiet(take_turn, "p", 1, argparse.Namespace(fake=False), lambda: False)
+            check(asked == ["window"], "F5 an empty ps still asks for the Editor window")
+            g.update(ALLOW_EDITOR=False, queue=keep["queue"])
+            on = '"kCGSSessionOnConsoleKey"'
+            for raw, want, what in ((f'[{{{on}: true, "CGSSessionScreenIsLocked" : true}}]', True, "locked, spaced"),
+                                    (f'[{{{on}:true}}]', False, "unlocked"),
+                                    (f'[{{{on}:false,"CGSSessionScreenIsLocked":true}},{{{on}:true}}]', False, "another user locked"),
+                                    ("", None, "empty"), ("not json", None, "not json"), ("[]", None, "no users")):
+                check(parse_screen_locked(raw) is want, f"F5 lock parse: {what} -> {want}")
+
+            # F6: no build
+            if os.path.exists(g["SEAL"]): os.unlink(g["SEAL"])
+            before = tree(dirty)
+            check(build_id(False) is None, "F6 no build has no id")
+            rc, out = run("--only", "far", "--dir", dirty)
+            check(rc == 2 and tree(dirty) == before and "no player build" in out, "F6 no build: exit 2, the journal left alone")
+    finally:
+        subprocess.run, subprocess.Popen, time.strftime, os.replace = real
+        g.update(keep)
+        for x, h in handlers.items(): signal.signal(x, h)
+        if env is not None: os.environ["SF_FPS_QUEUE"] = env
+    print(f"fps_batch selftest: {count - len(failed)}/{count} ok")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
