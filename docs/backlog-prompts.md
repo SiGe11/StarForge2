@@ -43,7 +43,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 14 | Mech spots through smoke (part b) | Opus 5.6 · high | yes | Quick eval |
 | 15 | Visible damage | Opus 5.6 · medium | yes | fps pair |
 | 17 | Air dogfights | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
-| 21 | Field hospital off the paths | Opus 5.6 · high | yes | Quick eval |
 | 23a / 23b | Walls and AI base layout: design / build | Opus 5.6 · xhigh / Opus 5.6 · high | no / yes | 23b: Full eval |
 | 24 | Natural cover and ruins | Opus 5.6 · high | yes | baselines after |
 | 25 | Animation round: 25 + 26 | Opus 5.6 · medium | yes | fps pair |
@@ -367,19 +366,7 @@ Done (258751c): no prompt.
 No own session: in the [fire and debris round (19)](#19-fire-and-debris-round-burning-buildings-19-debris-with-weight-20-missed-rounds-16).
 
 ### 21. Field hospital does not block paths
-Opus 5.6 · high, reviewer xhigh.
-
-Relations: needs none; never beside 23b (carving and placement); before none.
-```text
-Backlog item 21 in /Users/sige/starforge: the Field Hospital does not block paths. Read item 21 with python3 Tools/backlog.py show 21 and the area notes for World (navigation, wounds) and AI (placement).
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 21, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 21's index status to in progress (<this session's title>, <date>).
-Bug-fix shape: reproduce first (a pitched hospital that cuts a lane or strands units, with numbers), then choose the smaller cure: a smaller carve or a passable tent, or a placement rule that keeps it off lanes for the player and the AI alike. Never read "no path" as arrival.
-Checks: AgentPlay.OrderTrial and StallTrial through a pitched hospital before and after, MapChecks.Report in play (structures), Editor/WoundTrials.cs still passing, a Quick evaluation; report REPRODUCED / FIXED AND VERIFIED; reviewer at effort xhigh.
-Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 21 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 21: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 21: <why>").
-```
+Done (46e4df4): no prompt.
 
 ### 22. Celebrants lift morale; comrades shun wounded Scorchers
 No own session: in the [morale round (7)](#7-morale-round-scorcher-fuel-bursts-7-deserters-answer-the-mech-12-celebrants-and-wounded-scorchers-22).
@@ -400,7 +387,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 23b. Walls and a planned AI base: build
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs 23a; never beside 2, 3, 4, 8, 11, 21, 31a, 32b, 34, 53, 81, 85, 86, 88 (`AI/Commander.cs` items, and 21's carving and placement); before none.
+Relations: needs 23a; never beside 2, 3, 4, 8, 11, 31a, 32b, 34, 53, 81, 85, 86, 88 (`AI/Commander.cs` items); before none.
 ```text
 Backlog item 23 in /Users/sige/starforge, build stage: walls with gates and the AI's planned base layout. Read item 23 with python3 Tools/backlog.py show 23, the design the 23a session wrote, docs/ai.md and the area notes for AI, World, View and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 23, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.

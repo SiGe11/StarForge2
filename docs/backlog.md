@@ -70,7 +70,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
 | 19 | Burning buildings look better | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Opus 5.5 · high · no |
 | 20 | Explosion debris falls with weight | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · high · no |
-| 21 | Field hospital does not block paths | World | in progress (21 hospital paths, 2026-12-22) | Opus 5.6 · high · no |
+| 21 | Field hospital does not block paths | World | done (46e4df4, 2026-12-22): closes no gap, no wall piece | Opus 5.6 · high · no |
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.6 · high · no |
 | 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.6 · high (after an Opus 5.6 xhigh layout design) · no |
 | 24 | More natural cover and ruins on the map | Map | open | Opus 5.6 · high · no |
@@ -496,10 +496,10 @@ Model: Sonnet 5.5 high.
 
 ### 21. Field hospital does not block paths
 From notes: "Field hospital should not block path".
-A pitched hospital cuts paths (units walk round or get stuck). Make it passable or keep it off
-lanes (placement rule, a smaller carve).
-Model: Opus 5.6 high (NavMesh carving).
-From notes (2026-12-22): "Prevent [field] hospital to block or used in walls". Also: a hospital must not serve as a piece of a wall. Settle what that means for placement (no closing of a gap with it, by the player or the AI) with the cure for the paths.
+Also (2026-12-22): "Prevent [field] hospital to block or used in walls".
+**Done (46e4df4, 2026-12-22):** its hole in the NavMesh, and what stops sight and rounds, ends 2.9 m from its middle (the hole was 3.86);
+`CanPlace` refuses it, for the player and the AI alike, where the walkable ground round it is in more than one piece. Checks
+`WoundTrials.Lanes` and `Edge`; numbers in docs/measurements.md. Accepted: a wreck's hulk beside a tent can close the way till it goes.
 
 ### 22. Celebrants lift morale; comrades shun wounded Scorchers
 From notes: "celebrants don't go to wounded Scorchers [done]. Others are reluctant too (but other
@@ -1432,7 +1432,7 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
@@ -1446,7 +1446,7 @@ MapGen and NavMesh: 5, 6, 24, 32;
 `View/AudioDirector.cs`: 60, 61, 63, 64, 65;
 menu and UI files: 9, 31a, 31b, 35, 45, 48, 96;
 61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
-21 with 23 (carving and placement); 88 with 90 (combat and morale files);
+88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 8, 10, 34, 86;
 87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`).
 A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take

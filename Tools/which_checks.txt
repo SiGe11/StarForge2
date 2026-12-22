@@ -38,6 +38,8 @@ Scripts/World/.*Tactical                    ; 3 ; each ; TacticalTrials.FightWal
 Scripts/World/.*(Vehicle|Hulks|Roster)      ; 3 ; each ; TacticalVehicles.Outranged ; log ;
 Scripts/World/.*(Grenades|Squads|SideArms|Soldier\.cs) ; 3 ; each ; RosterTrials.Smoke ; log ;
 Scripts/World/.*Wounds                      ; 3 ; each ; WoundTrials.Field ; log ;
+Scripts/World/(GameWorld|GameWorld\.Wounds|Unit|SightMap)\.cs ; 3 ; if ; WoundTrials.Lanes ; 5 ; the hospital's carve, footprint or placement (CanPlace, CarveRadius, WayRoundHospital) changed (three maps: Seed1000, 1001, 1002)
+Scripts/World/(Unit|Unit\.Tactical|GameWorld\.Tactical)\.cs ; 3 ; if ; WoundTrials.Edge ; 1 ; the hospital's carve or what rounds stop on (BodyRadius, RoundGets) changed
 Scripts/World/.*Morale                      ; 3 ; each ; MoraleTrials.CampSeeds ; log ;
 Scripts/World/.*Morale                      ; 3 ; each ; MoraleTrials.Desert ; log ;
 Scripts/World/.*Morale                      ; 3 ; each ; MoraleTrials.Punish ; log ;
