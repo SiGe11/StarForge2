@@ -147,7 +147,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 94 | A lore name for "WING ACROSS" | UI / Lore | open (2026-12-22) | Sonnet 5.6 · high · no |
 | 95 | Nano Banana 3 compared, a few textures made again | Art / Tools | open (2026-12-22) | Sonnet 5.6 · high · no |
 | 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first) | Opus 5.6 max (design), Opus 5.6 high (build) · no |
-| 97 | A licence that lets only us sell it | Release / Legal | in progress (Backlog item 97: license review, 2026-12-22; **priority**) | Opus 5.5 · high · no |
+| 97 | A licence that lets only us sell it | Release / Legal | done (91ce483, 2026-12-22): always free, never sold; PolyForm NC + CC BY-NC | Opus 5.5 · high · no |
 | 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.6 · high · no |
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.6 · xhigh · no |
 | 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | done (ec35eab, 304b467, 2026-12-22) | Sonnet 5.5 · high · no |
@@ -1328,8 +1328,8 @@ under MIT stays MIT for those who have it.
   (CC BY 4.0, <https://www.scottbuckley.com.au/library/>; a player's YouTube video without his credit may draw a copyright claim).
 - Under NC: Bandai Namco's motion set (CC BY-NC 4.0) is usable now; Ubisoft's LAFAN1 (BY-NC-ND) is not. Share-alike (0 A.D.'s art, CC BY-SA 3.0) stays out: it would bind
   our changes. Mixamo, Sonniss's GDC sounds and Quaternius's new site licence forbid passing the files on: out whatever our licence says.
-Comes before 45, 46, 98 and 99.
-Model: Opus 5.5 · high.
+**Done (91ce483, 2026-12-22):** `LICENSE`, README, register, CLAUDE.md and the Credits say so; `check_licences.py` refuses any other licence, offline too (seven planted breaches fail).
+Left: the GitHub page's "open source" and its `open-source-game` topic, changed with the push that carries the new `LICENSE` (his card: yes); 46, 99, 103.
 
 ### 98. Signed downloads and installers, macOS and Windows
 From notes (2026-12-22): "Verified binary for both os"; "[Windows] mac installerek. Verified. Binarik is verified (?)".
@@ -1340,7 +1340,7 @@ stapled `.dmg`. Windows: an installer and an Authenticode signature on it and on
 certificate or signing service, or a store that signs), read from the vendors' pages. He makes the accounts and keeps the keys:
 no session ever asks for one, and none goes into the repo. A signature lessens SmartScreen's warning, it may not end it at once.
 Check: on macOS `spctl --assess` accepts the downloaded, quarantined app and `stapler validate` passes; on his Windows PC
-`signtool verify /pa` passes, and install, start and uninstall work. Needs 40 and 97. Comes before 99 and before 45's public page.
+`signtool verify /pa` passes, and install, start and uninstall work. Needs 40 and 97 (done). Comes before 99 and before 45's public page.
 Model: Opus 5.6 · high.
 
 ### 99. Final licence and legal review before release
@@ -1354,7 +1354,7 @@ lawyer should see.
 Check: `check_licences.py` online passes; every file in the build traced to a register line; each finding fixed or on a card.
 Left by 97 (2026-12-22): how far copyright, and so our licence, covers pictures made with an image model and code written by Claude; whether an outside contribution needs
 a written grant to the author (none has been merged so far); store copy protection beside CC BY and CC BY-NC assets (their terms forbid it).
-Needs 44, 97 and 98. The last gate before anything is published, the public page of 45 included; 46 follows it.
+Needs 44, 97 (done) and 98. The last gate before anything is published, the public page of 45 included; 46 follows it.
 Model: Opus 5.6 · xhigh.
 
 ### 101. Every task starts with research
@@ -1433,7 +1433,7 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** first, by his word of 2026-12-22, 97; then 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
@@ -1486,8 +1486,8 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 81 added 2026-12-20 (the author's card on 80's findings): the Commander's fogged ore reads (80 done); touches `Scripts/AI` (Commander, Perception).
 83 added 2026-12-21 (Gemini Helium, **priority**): `Tools/fps_batch.py` audit findings in [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md); single Tools script only, free beside game-code items.
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
-Order among them: 97 before 98 before 99, all before 45's page goes public; 31 phase 1 before 96's build.
-101 added 2026-12-22 (the author): every task starts with research; docs and skills only, free beside game-code items. 97 and 101 are his priorities of that day.
+Order among them: 97 (done) before 98 before 99, all before 45's page goes public; 31 phase 1 before 96's build.
+101 added 2026-12-22 (the author): every task starts with research; docs and skills only, free beside game-code items. 97 and 101 (both done) were his priorities of that day.
 102 added 2026-12-22 (101's session, from the author's card): the re-check of 101's rule after 10 sessions; docs only, free beside game-code items.
 103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.6 · max (5.5 until 2026-12-22); 32 and 34 "Opus max only".

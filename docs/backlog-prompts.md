@@ -87,7 +87,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 94 | A lore name for "WING ACROSS" | Sonnet 5.6 · high | yes | none |
 | 95 | Nano Banana 3 compared, a few textures made again | Sonnet 5.6 · high | yes | none |
 | 96a / 96b | Prologue on Matins: a walk, a drive, a lumen service | Opus 5.6 · max (design) / Opus 5.6 · high (build) | no / yes | 96b: fps pair |
-| 97 | A licence that lets only us sell it | Opus 5.5 · high | no | none |
 | 98 | Signed downloads and installers, macOS and Windows | Opus 5.6 · high | yes | release build |
 | 99 | Final licence and legal review before release | Opus 5.6 · xhigh | yes | release build |
 | 102 | Does "look before you make" pay? Re-check | Sonnet 5.6 · medium | no | none |
@@ -919,7 +918,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 45. A normal game, not an experiment
 Opus 5.6 · high.
 
-Relations: needs 97; needs later 98, 99 (before the page goes public); never beside 9b, 31a, 31b, 35, 48, 94, 96b (menu files, if the menus change); before 46.
+Relations: needs 97 (done); needs later 98, 99 (before the page goes public); never beside 9b, 31a, 31b, 35, 48, 94, 96b (menu files, if the menus change); before 46.
 ```text
 Backlog item 45 in /Users/sige/starforge: put the game on a product footing. Read item 45 with python3 Tools/backlog.py show 45, README.md, docs/store-draft.md, docs/building.md, SECURITY.md, and the reports of items 43 and 44 if they exist.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 45, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -934,7 +933,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 46. Guerrilla marketing plan
 Opus 5.6 · medium. No Editor.
 
-Relations: needs 45, 97; needs later 99 (nothing is published before it); never beside none; before none.
+Relations: needs 45, 97 (done); needs later 99 (nothing is published before it); never beside none; before none.
 ```text
 Backlog item 46 in /Users/sige/starforge: write the low-cost marketing plan. Read item 46 with python3 Tools/backlog.py show 46, then README.md and docs/store-draft.md.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 46, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1176,24 +1175,12 @@ End with "DONE 96: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 97. A licence that lets only us sell it
-Opus 5.5 · high. Docs and one Tools script only.
-
-Relations: needs none; never beside none; before 45, 46, 98, 99.
-```text
-Backlog item 97 in /Users/sige/starforge: the licence the author wants: source public, only he may sell. Read item 97 with python3 Tools/backlog.py show 97 (index row, card answers, dependencies).
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 97, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 97's index status to in progress (<this session's title>, <date>).
-Scope: first the read-only recheck the item requires (where would more permissive usage give a better asset or result than what we have; CC-BY first), then a short comparison and one card: which licence, how non-commercial assets fit a game he may sell (they cannot ship in it), and the shortlist. Change and swap nothing before the card. MIT copies already out stay MIT.
-Checks: `check_licences.py` passes and fails on a planted breach; a grep with 0 stale licence claims for our own work (third-party entries stay).
-Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
-Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 97 to done (<work sha>, <date>); no push.
-End with "DONE 97: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 97: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (91ce483): no prompt.
 
 ### 98. Signed downloads and installers, macOS and Windows
 Opus 5.6 · high.
 
-Relations: needs 97; needs later 40 (the Windows half; the macOS half can go first); never beside none; before 45, 99.
+Relations: needs 97 (done); needs later 40 (the Windows half; the macOS half can go first); never beside none; before 45, 99.
 ```text
 Backlog item 98 in /Users/sige/starforge: players download a signed game that macOS and Windows open without a warning. Read item 98 with python3 Tools/backlog.py show 98 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 98, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1208,7 +1195,7 @@ End with "DONE 98: <shas>; check: <named check + number>; open: <items or none>"
 ### 99. Final licence and legal review before release
 Opus 5.6 · xhigh. The last step before anything is published.
 
-Relations: needs 44, 97, 98; never beside none; before 45, 46.
+Relations: needs 44, 97 (done), 98; never beside none; before 45, 46.
 ```text
 Backlog item 99 in /Users/sige/starforge: nothing ships whose rights are not checked and written down. Read item 99 with python3 Tools/backlog.py show 99 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 99, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
