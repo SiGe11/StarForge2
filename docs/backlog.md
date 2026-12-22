@@ -36,9 +36,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   task needs. Write relations on both items with the words it reads (needs N, comes before N,
   never beside N, may share one ... with N, merged into N).
 - **Handing items to sessions** (who picks, the session cap, one per file area, the session
-  prompt, START/DONE messages with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
-  A sample prompt for each session is in [backlog-prompts.md](backlog-prompts.md); the PM brings
-  it up to date at hand-out, and a new item gets its prompt there in the same change.
+  prompt, DONE lines with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
+  A sample prompt for each session is in [backlog-prompts.md](backlog-prompts.md); the session handing it out
+  brings it up to date, and a new item gets its prompt there in the same change.
 - Every item still goes through the project's rules: licences for anything from outside, lore
   canon (a lore change needs the author's OK), the AI invariants, verification and the
   Definition of done.
@@ -58,12 +58,12 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.5 max (design, was Fable), Opus 5.5 xhigh (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.5 · high · no |
 | 11 | Matches without Mechs | Mech | open | Opus 5.5 · xhigh · no |
-| 12 | Deserters answer the Mech | Mech | open | Opus 5.5 · high · reviewer xhigh |
+| 12 | Deserters answer the Mech | Mech | open | Opus 5.5 · high, reviewer xhigh · no |
 | 13 | Mech and opponent weigh enemy Mech-Hunters | AI | merged into 8 (the author's card, 2026-12-19) | - |
 | 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.5 · high · no |
 | 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.5 · high · no |
 | 16 | Missed rounds mark the ground | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · medium · no |
-| 17 | Better air dogfights | Combat | open | Opus 5.5 · high · reviewer xhigh |
+| 17 | Better air dogfights | Combat | open | Opus 5.5 · high, reviewer xhigh · no |
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
 | 19 | Burning buildings look better | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Opus 5.5 · high · no |
 | 20 | Explosion debris falls with weight | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · high · no |
@@ -77,13 +77,13 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 28 | Third-person cinematic view (beta) | Modes | done (c7d57ac, 2026-12-20, through 79) | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
-| 31 | Campaign (27 levels) | Modes | open (design written 2026-12-08, decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); build not started, after 79; reset from in progress 2026-12-20, the author's card) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
+| 31 | Campaign (27 levels) | Modes | open (design decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); not built; 79 done) | Opus 5.5 · max (design), xhigh (phase 1 foundations), high (levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.5 · xhigh (scout sweep first, max design) · yes (the sweep) |
-| 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32 | Opus 5.5 · max (was Fable), feasibility study only · yes (the re-check) |
-| 34 | Research: a research house and research points | Rules | open | Opus 5.5 · xhigh (after a max design card) · no |
+| 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.5 · max (was Fable), feasibility study only · yes (the re-check) |
+| 34 | Research: a research house and research points | Rules | parked (the author, 2026-12-09) | Opus 5.5 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Sonnet 5.5 · high · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.5 · medium · no |
-| 37 | Own music: LilyPond score, MuseScore 4 render | Audio | open (experiment) | Opus 5.5 · medium · no |
+| 37 | Own music: LilyPond score, MuseScore 4 render | Audio | parked (experiment, until the author has time to listen) | Opus 5.5 · medium · no |
 | 38 | WASD panning sometimes stops (windowed) | Bug | done (d1863bd, ad7f2e1, 2026-12-09; real Cmd+Tab unproven) | Opus 5.5 · medium · no |
 | 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.5 · xhigh · no |
 | 40 | Windows build | Platform | open | Sonnet 5.5 · high (cross-build), Opus 5.5 · high (fixes) · no |
@@ -97,7 +97,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.5 · high · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | dropped (orchestrator retired 2026-12-20, the author's card) | Opus 5.5 · high · no |
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 95a4f2e, 2026-12-09; fps pair not run) | Opus 5.5 · high · reviewer xhigh |
-| 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16): manner, companies, second wing league passes | Fable or Opus max (design card), Opus 5.5 · xhigh (build) · no |
+| 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16): manner, companies, second wing league passes | Opus max (design card, was Fable), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.5 · high, reviewer xhigh · no |
 | 54 | Why one Mech configuration shows up more often than others | Mech / balance | done (39e6a76, 2026-12-20: the armoury weighs each frame by 1/sqrt(gun slots/4); Heavy picks 38-44% -> 29-31%, Light 15-19% -> 24-27%) | Opus 5.5 · high · no |
@@ -127,7 +127,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | done (c7d57ac, 2026-12-20) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | done (829cfb6, 2026-12-22) | Opus 5.5 · high · no |
-| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.5 · xhigh · reviewer xhigh · no |
+| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.5 · xhigh, reviewer xhigh · no |
+| 82 | Fix backlog issues: drift, stale prompts, contradictions and linter gaps (created by Gemini Helium) | Maintenance / Process / Tools | in progress (Backlog item 82 fixes, 2026-12-22) | Sonnet 5.5 · medium · no |
+| 83 | Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`) | Process / Tools / Performance | open (**priority**, 2026-12-21, created by Gemini Helium) | Sonnet 5.5 · medium · no |
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Combat / AI / UI | open (2026-12-22; design card first) | Opus 5.5 · xhigh, reviewer xhigh · no |
 | 86 | Artillery | Units | open (2026-12-22; design card first) | Opus 5.5 · xhigh · no |
@@ -726,12 +728,11 @@ From notes: "You can assume control (not the Mech)... TPS/FPS? (Mech mode switch
 follows a chosen unit from behind (not the Mech); the unit keeps fighting by its own judgement and
 your orders as before; no first person, no taking over. It is marked beta or experimental in the
 game (a label on the setting or key). No graphics change and no fps cap in that view. Exit back to
-the RTS view at any time and when the unit dies. Note: an empty, stale worktree
-`.claude/worktrees/player-unit-switching-tps-fps-322d51` (at 855e7c2, no changes, no session found)
-was made for the older control idea; the project's rule is no worktrees, so start in the main tree.
+the RTS view at any time and when the unit dies.
 See also [third-person-from-study-game.md](third-person-from-study-game.md) (backlog 79).
 **Comes before 29** (29 runs on this camera); never beside 38.
 Model: Opus 5.5 high (camera, fog and input; no AI change).
+**Done (c7d57ac, 2026-12-20, through 79):** `View/FollowCamera.cs`; details under 79.
 
 ### 29. Cutscene: walk a Trooper, drive a Mauler
 From notes: "one cutscene where you can walk with a Trooper and drive a Mauler (TPS), or a cutscene type".
@@ -777,7 +778,8 @@ twenty main levels, two bonus levels and four that exclude each other (four fina
 plays one). Story from the lore (canon; section 11's questions stay unanswered). Needs saves of
 campaign progress and a cheat gate (no cheat in it). Uses Mech mode (9) and 2 v 2 (32), which
 are built first, and the walks of 28 and 29; the tutorial (30, merged in 2026-12-19) is mission T of phase 2, after phase 1.
-**79 (the third-person view and the walking cutscene, 28 and 29) comes before it** (the author, 2026-12-18).
+**79 (the third-person view and the walking cutscene, 28 and 29) comes before it** (the author, 2026-12-18); it is done, so the build can start.
+The row was reset from in progress to open on the author's card, 2026-12-20: no build has started.
 **Design (proposal, 2026-12-08): [campaign/campaign-design.md](campaign/campaign-design.md)**
 (structure, rules, technology, production, the author's decisions), with the story bible, the 27
 mission sheets, sample scripts and the research record beside it. Its fourteen decisions were
@@ -846,7 +848,7 @@ must allow redistribution** (MuseScore's bundled General soundfont is the safe p
 have their own terms). Check and record in `THIRD-PARTY.md` before anything is committed.
 Model: Opus 5.5 medium (audit 2026-12-09: an experiment judged by ear).
 
-### 48. Rework the tooltips and add a learn-to-play system
+### 48. Rework tooltips and a learn-to-play system
 From notes (2026-12-09): "the button tooltip is not necessary to show all the time; we need to
 rework our tooltip and a user-learns-how-to-play system".
 Today the button tooltips show all the time. New: (a) rework them so they appear when they help
@@ -901,7 +903,7 @@ Gate (design, section 8): a Full evaluation on the default wings unchanged (no d
 all), and the league (`Tools/league.py`, taught the wing pairings: 12 ordered pairings x 30 seeds,
 180 games an entrant) showing no two wings further apart than the runs' spread (two standard
 errors, about 70 Elo).
-Model: Fable or Opus max for the design card, Opus 5.5 xhigh for the build, reviewer xhigh
+Model: Opus max (was Fable) for the design card, Opus 5.5 xhigh for the build, reviewer xhigh
 (balance, `AI/Commander.cs`, `AI/StrategySelector.cs`). Before 32 (four wings on one field) or
 with it; never beside another `AI/Commander.cs` item, so after 52. The build's stages and files
 are in the design's section 9; it may be split into 51b (the manner) and 51c (the companies, a
@@ -1427,19 +1429,10 @@ re-marked in 60-65 (the UI spread claim wrong; tension_1/2 and combat_3 not seam
 bird-laden bell_vespers).
 
 ### 77. Statics marked for CoreCLR (Unity 7 step 1)
-The author's card (2026-12-16, after 72): step 1 of [72's Unity 7 plan](#72-unity-7-readiness-coreclr) as its own item, done on 6.7 (the
-Lifecycle API already ships, and works on Mono). Project Auditor's UAL0010/UAL0013 list 57 types with 311 static members
-carrying neither `[AutoStaticsCleanup]` nor `[NoAutoStaticsCleanup]` (AI 54, Game 89, Sim 15, View 108, World 77, UI 25;
-72's records in docs/measurements.md › Game: CoreCLR eval player). Per type: `[NoAutoStaticsCleanup]` on caches and on what
-a `SubsystemRegistration` resetter already clears, `[AutoStaticsCleanup]` (type and containing types `partial`) where the hand
-reset can go; also reset the never-reset ones 72 names (`FXDirector.ForceRain`/`ForceShower` first: a dead trial forces the
-next Play's weather). Behaviour must not change: the `MatchSettings` statics that survive by design stay. About 50 files in
-every area: one session, no peer writing code in the same files. Rerunning the auditor needs `com.unity.project-auditor-rules`
-added for the run and the manifest restored (72's way, `Art/Source/staged/clr72/audit.cs`).
-Check: the auditor's UAL count 0; `BugTrials.Statics` clean after a trial; player Quicks within the spread of Mono's.
-Since 2026-12-18 `Assets/csc.rsp` (`-nowarn:UAL0010;UAL0013`) hides these two codes in the Editor's own compile (the author's card:
-the 6.7 Editor raised them on 121 types / 519 members, Editor scripts included, and they buried every real warning). Take that
-line out at the start of this item (the compile lists the sites again), and delete the file once nothing is left in it.
+The author's card (2026-12-16, after 72): step 1 of [72's Unity 7 plan](#72-unity-7-readiness-coreclr) as its own item, done on 6.7.
+**Done (3d12a7f, 2026-12-20):** every type with mutable statics carries `[NoAutoStaticsCleanup]` or `[AutoStaticsCleanup]`
+(7 the latter); `Assets/csc.rsp`, which hid UAL0010/UAL0013, is gone; the auditor's UAL count is 0. The rule for new code is in
+CLAUDE.md; 72's records are in docs/measurements.md › Game: CoreCLR eval player.
 Model: Opus 5.5 high.
 
 ### 80. A mechanical check of the AI invariants
@@ -1474,6 +1467,36 @@ step 6 under `LegacyGuild`. Area notes: AI (Perception, Diggers and their Mech).
 from `Tools/ai_invariants/ai_invariants.txt` and the staged submit passes the check; `BugTrials.DryExpand`, `MinedOutStall`,
 `LongMatchThinStallMap` to the AI notes' targets; a Quick at baseline. After 80.
 Model: Opus 5.5 xhigh (AI/Perception), reviewer xhigh.
+
+### 82. Fix backlog issues: drift, stale prompts, contradictions and linter gaps
+Created by: **Gemini Helium** (2026-12-21). Marked **priority** by the author's request.
+From audit: [backlog-audit-gemini-helium-1.md](backlog-audit-gemini-helium-1.md) (read-only audit of `docs/backlog.md`,
+`docs/backlog-prompts.md`, `Tools/backlog.py`, and repo state at `2ff0d54`).
+What is wrong (summary; full file:line evidence in the report):
+- **Status / text drift:** item 80 is `in progress` in the index and `RUNNING` in `SESSION_TABLE.md`, while its section text says `**Done 2026-12-20:**` (coordinate with session 80's uncommitted hunks before editing 80/81).
+- **Contradictions & stale `Priorities`:** line 1390 says `46 into 45` (and prompts still bundle `45+46`) vs line 1391 keeping `11` and `46` separate (2026-12-19 card); parked items `33, 34, 37` omit `parked` in their index cells; finished/merged items linger in `Priority`, `Order of work` (`28, 29`), `Dependencies` (`28, 29, 30, 13, 41`), `Never in parallel` (`14c`, cut to `b`), `Merges` (`29`), and `Added after the audit` (`51, 52`); `31`'s index cell is 182 chars and still says `after 79` (`done`).
+- **False blocker & stale `31b` prompt:** `backlog.py deps` marks all of item `31` blocked by `9` and `32` because `prompts.md:464` (`31c`) says `Act II needs 9, Act III needs 32`; `31b`'s prompt still treats `28` and `29` as unbuilt.
+- **Prompt hygiene (`docs/backlog-prompts.md`):** `43b` (line 819) says `Read ... docs/backlog.md (whole)` (violates `backlog` skill); 56 prompts say `Read CLAUDE.md` and omit `touches:`; 54 prompts duplicate `First:` / `First step:` and contain literal `\'`; stale `the PM` / `START and DONE` lines remain (`24, 42, 43a, 43b, 44`, plus doc headers); finished items `54, 28, 77, 79` still have full prompts; `Session map` still lists finished/dropped `28, 49, 54, 77, 79`, and row `81` puts `80` in `Heavy run`.
+- **Model drift & done-item cleanup:** item `51` still says `Fable or Opus max` without `(was Fable)`; `81` differs across index / session map / prompt header; `28` names deleted worktree `.claude/worktrees/player-unit-switching-tps-fps-322d51`; `77` still reads like an open todo naming deleted `Assets/csc.rsp`; `48`'s title differs slightly between index and section.
+- **`Tools/backlog.py lint` blind spots:** add checks for finished items in `Session map`, `Fable` without `(was Fable)`, prompt hygiene (`Read CLAUDE.md`, `backlog.md (whole`, duplicate `First:`, `\'`, stale `the PM`/`START and DONE`), `**Done**` text vs non-done index status, invalid `Heavy run` values, and stage-scoped `needs` bleeding onto parent items (`31c` → `31`).
+Out of scope without an author card (per `backlog` skill section 7): dropping, merging, splitting, re-scoping, re-ordering priorities, or changing existing model rows (except mechanical `(was Fable)` / formatting alignment confirmed by the author). Do **not** overwrite uncommitted changes from session 80/81.
+Checks: `python3 Tools/backlog.py lint` reports **0 errors, 0 warnings**; `python3 Tools/backlog.py deps` no longer shows `31` blocked by `9`/`32`; re-run scan confirms 0 `\'`, 0 duplicate `First:`/`First step:`, 0 `backlog.md (whole`, 0 stale finished rows in `Session map`; if `Tools/backlog.py` changes, run `show`, `deps`, `parallel`, and `lint` on the tree as smoke checks.
+Model: Sonnet 5.5 medium (mechanical docs/linter gardening; any policy decision goes to an author card).
+100 (2026-12-22) builds on this item's linter and prompt fixes: this comes before 100, never beside 100.
+
+### 83. Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`)
+Created by: **Gemini Helium** (2026-12-21). Marked **priority** by the author's request.
+From audit: [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md) (baseline commit `710343a`, restored by revert `ee6295b` of premature commit `6df2859`; `Builds/fps_batch_2026-12/` is still empty, so this runs before the next away-window fps batch).
+What is wrong (summary; full line numbers and proposed changes in the report):
+- **`--dry-run` mutates disk (`lines 169–185`):** creates missing `--dir`, moves `journal.json` on build change, and calls `void_pair()` before checking `if a.dry_run: return 0`.
+- **Non-atomic writes & unclosed handles (`lines 121, 123, 147, 172, 186, 210, 216`):** `json.dump(..., open(..., "w"))` risks corrupting `journal.json` mid-write; `--fake` double-writes `.meta.json`.
+- **Player teardown & crash handling (`lines 126–148`):** `p.wait()` has no timeout; `KeyboardInterrupt`/exception orphans the player; `p.returncode` is unchecked/unrecorded; `open -a` has no timeout.
+- **Archive/void collisions (`lines 151–156, 175`):** build-switch archiving can overwrite `journal.<old_bid>.json`; repeated voids within the same second can clobber files in `void/`.
+- **Brittle macOS probes (`lines 58, 61–62, 116–118`):** `sh()` has no timeout or error guard; `load1()` crashes on empty/malformed output; `locked` substring-matches JSON instead of parsing console users like `Tools/preflight.py`, and `locked`/`batt` are not sampled at run end.
+- **Minor polish & missing tests (`lines 100–105, 186, 190`):** missing DLL raises raw `FileNotFoundError`; missing `.git/sf_queue/` crashes lock open; `--fake` spawns `caffeinate`; no `--selftest`.
+Non-changes: do **not** alter `CPU_OK`, the `1.5` `load1` threshold, or start tainting on locked screens without an author card. (Three unrelated minor findings noted in the report — `README.md` Unity version, `AIEvalRunner.Journal.cs` `File.Replace`, `MenuData.cs` sanitization — are out of scope here.)
+Checks: `python3 -m py_compile Tools/fps_batch.py`; `python3 Tools/fps_batch.py --selftest` (exit 0, stubbing `quiet_reason`/`front_name` so it makes no live host calls); `python3 Tools/fps_batch.py --dry-run` (exit 0, `Builds/fps_batch_2026-12/` untouched).
+Model: Sonnet 5.5 medium (single standalone Python script in `Tools/`, no Editor).
 
 ### 84. Remove 4 unused stdlib imports in `Tools/*.py`
 Done by: **Gemini** (2026-12-21) — **needs review**.
@@ -1649,24 +1672,21 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Priority (the author, 2026-12-15): 68 first**, ahead of the order below (it shortens every later evaluation).
-**Then the Unity 6.7 items 69-72** (the author, same day): 69 once the graphics session's 6.7 commit
-is in; 70 after 69 and never beside 71 (same rendering files); 72 is a read-only scan and can run beside any of them.
+The author's priorities of 2026-12-15 (68, then 69-72) are all done or dropped.
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); 28 then 29 then the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
-**Dependencies:** 4 before 5; 28 before 29 before campaign walks; 31 phase 1 before 30 and the
-slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 8 before 13; 41 before 39, 42
-and every baseline; 45 before 46.
+**Dependencies:** 4 before 5; 31 phase 1 before the
+slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 
 **Never in parallel (same files):** two items on `AI/Commander.cs` (2, 3, 4, 8, 11, 23, 34, 32);
 two roster items (2, 3, 4, 8, 10, 34: one roster session, one Build 2-4); 24 with 32; 25 with 26
-unless one session; the `FXDirector` set (14c, 15, 17) one at a time.
+unless one session; the `FXDirector` set (15, 17) one at a time.
 A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take
 them once after all three.
 
-**Merges and drops:** 29 and 30 fold into campaign phase 2; 11 into 31 phase 1 as a `MatchRules`
-switch (still shown on the setup screen); 13 into 8; 16 into 20; 10 into 9's round; 46 into 45;
+**Merges and drops:** 30 is merged into 31 (campaign phase 2) and 29 is done (through 79); 11 is built in 31 phase 1's session as a `MatchRules`
+switch (still shown on the setup screen); 13 into 8; 16 into 20; 10 into 9's round;
 14 is cut to part (b); 42 is a delta audit after 41; **the garden card of 2026-12-19 merged 13 into 8 and 30 into 31 and kept 11 and 46 separate (do not ask again)**; 33, 34 and 37 are parked (33 as a
 feasibility note until 32 is done).
 
@@ -1690,9 +1710,7 @@ feasibility note until 32 is done).
 
 **Still needs the author's card:** none of the audited items.
 
-**Added after the audit (2026-12-09):** 51 and 52 each need the author's card before a build
-(their open questions are in the items). Both are `AI/Commander.cs` items, so the "Never in
-parallel" rule above holds for them too; 51 comes before 32 or with it.
+**Added after the audit (2026-12-09):** 51 and 52, both done.
 
 **Added 2026-12-15:** 60-65 from [audio audit 1](audio-audit-1.md) (unverified Gemini findings:
 verify before acting). One at a time on `View/AudioDirector.cs` (60, 61, 63, 64, 65; 62 is assets
@@ -1709,8 +1727,10 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 77 added 2026-12-16 (the author's card after 72): step 1 of the Unity 7 plan, the statics' cleanup marks, on 6.7.
 80 added 2026-12-19 (the author's card): a mechanical check of the AI invariants; Tools only, reads `Scripts/AI`, free beside game-code items.
 81 added 2026-12-20 (the author's card on 80's findings): the Commander's fogged ore reads; after 80; touches `Scripts/AI` (Commander, Perception).
+82 added 2026-12-21 (Gemini Helium, **priority**): backlog audit findings in [backlog-audit-gemini-helium-1.md](backlog-audit-gemini-helium-1.md); docs/backlog* and optionally `Tools/backlog.py` only, free beside game-code items (do not overwrite 80/81's uncommitted hunks in those files).
+83 added 2026-12-21 (Gemini Helium, **priority**): `Tools/fps_batch.py` audit findings in [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md); single Tools script only, free beside game-code items and 71/80/82.
 84 added 2026-12-21 (Gemini, done — needs review): removed 4 unused stdlib imports in `Tools/check_licences.py`, `Tools/make_flame_sheet.py`, `Tools/plan_compare.py`, and `Tools/plan_replay.py`; `py_compile` passed.
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
 Order among them: 97 before 98 before 99, all before 45's page goes public; 82 before 100; 31 phase 1 before 96's build.
-Never in parallel: 85, 86 and 88 are `AI/Commander.cs` or combat items (one at a time with 2, 3, 4, 8, 11, 23, 32); 89 with 9, 11, 12, 14 (`AI/MechBrain.cs`); 85 and 87's build with the `FXDirector` set (14, 15, 17); 93 with 95 (Build steps 1-2).
+Never in parallel: 85, 86 and 88 are `AI/Commander.cs` or combat items (one at a time with 2, 3, 4, 8, 11, 23, 32); 89 with 9, 11, 12, 14 (`AI/MechBrain.cs`); 85 and 87's build with the `FXDirector` set (15, 17); 93 with 95 (Build steps 1-2).
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".

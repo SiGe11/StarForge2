@@ -12,12 +12,14 @@ file. Stdlib only. Procedure around it: the `backlog` skill (.claude/skills/back
   deps [--idle-days N]  in progress (finish first), ready, blocked (by what),
                         long idle (no edit for N days, default 30: keep, park or drop?)
   parallel N M ...      conflicts and shared runs between items
-  lint                  drift a garden pass fixes; exit 1 on errors only
+  lint                  drift a garden pass fixes (status, models, session map,
+                        prompt hygiene); exit 1 on errors only
   --backlog F --prompts F   read copies instead (try a change before it goes in)
 
 Relations are read from the prose by keyword (needs, after, before, comes before,
 prerequisite for, never beside, one at a time, may share): write them with those
-words on both items and this tool sees them. Its reading is a heuristic: a
+words on both items and this tool sees them. A relation in a later stage's prompt
+header (31b, 31c) is that stage's alone and does not block the item. Its reading is a heuristic: a
 finding is a place to look, not a verdict.
 """
 import argparse
@@ -263,6 +265,7 @@ class Backlog:
         """needs: {(a, b, source)}: a needs b first. never: {(a, b, source)}.
         share: {(a, b, source)}: one run or round could serve both."""
         self.needs, self.never, self.share = set(), set(), set()
+        self.stage_needs = set()   # needs of a later stage (31c): told, but they do not block the item
         self.parked = set()
         mx = self.maxn
         # Priorities section
@@ -293,7 +296,14 @@ class Backlog:
             text = ' '.join(self.lines[a + 1:b])
             self._item_edges(n, text, f'item {n} text')
         for nums, rec in self.pheads:
+            stage = re.match(r'\d+([b-d])\.', rec[1])
+            before = set(self.needs)
             self._item_edges(nums[0], rec[2], f'prompts.md:{rec[0] + 1}', subjects=nums)
+            if stage:
+                for a, b, src in self.needs - before:
+                    if a in nums:
+                        self.needs.discard((a, b, src))
+                        self.stage_needs.add((a, b, stage.group(1), src))
         # merged items share their host's session
         for n, it in self.items.items():
             if it.host:
@@ -497,6 +507,9 @@ def cmd_show(bl, args):
     p('-- relations (read from the prose; check them)')
     p('  needs first: ' + (', '.join(f'{b} ({bl.items[b].state})' for b in nd) or 'none found'))
     p('  comes before: ' + (', '.join(f'{a} ({bl.items[a].state})' for a in by) or 'none found'))
+    for a, b, stage, src in sorted(bl.stage_needs):
+        if a == n:
+            p(f'  stage {a}{stage} needs: {b} ({bl.items[b].state}) [{src}]')
     p('  never beside: ' + (', '.join(str(x) for x in nv) or 'none found'))
     p('  shares a run/round with: ' + (', '.join(str(x) for x in sh) or 'none found'))
     bk = bl.blockers(n) if not it.finished else []
@@ -568,6 +581,12 @@ def cmd_deps(bl, args):
     p('\n== Blocked or not ready')
     for it, bk in sorted(blocked, key=key):
         p(f'{it.num:>3} {it.title}: ' + '; '.join(bk))
+    later = [(a, b, s) for a, b, s, _ in sorted(bl.stage_needs)
+             if not bl.items[a].finished and not bl.items[b].finished]
+    if later:
+        p('\n== Later stages only (these do not block the item)')
+        for a, b, s in later:
+            p(f'{a:>3}{s} needs {b} ({bl.items[b].state})')
     times = blame_times(BACKLOG)
     p(f'\n== Long idle: open, outside the order of work, row and text unedited for {args.idle_days}+ days '
       '(offer keep, park or drop on one card; never drop unasked)')
@@ -788,6 +807,7 @@ def cmd_lint(bl, args):
                 W(f'Priorities :{line} "{label}" still names finished {", ".join(map(str, stale))} '
                   f'({"; ".join(items[x].state for x in stale)})')
     # relations
+    lint_docs(bl, E, W)
     for a, b, src in sorted(bl.needs):
         if a in items and b in items and items[b].state == 'dropped' and not items[a].finished:
             E(f'{a}: needs {b}, which is dropped [{src}]')
@@ -816,6 +836,73 @@ def cmd_lint(bl, args):
     p(f'-- {len(errs)} errors, {len(warns)} warnings, {len(infos)} notes '
       f'({len(items)} items, {sum(1 for i in items.values() if not i.finished)} live)')
     return 1 if errs else 0
+
+
+def fenced(bl, rec):
+    """The text inside a prompt section's fences, inline code blanked (a prompt may quote a defect)."""
+    out, inside = [], False
+    for l in bl.plines[rec[4]:rec[5]]:
+        if l.startswith('```'):
+            inside = not inside
+        elif inside:
+            out.append(re.sub(r'`[^`]*`', ' ', l))
+    return out
+
+
+HYGIENE = (('Read CLAUDE.md', r'\bRead CLAUDE\.md', 'loaded already'),
+           ('backlog.md (whole', r'backlog\.md \(whole', 'use backlog.py'),
+           ("a literal \\'", r"\\'", 'write a plain apostrophe'),
+           ('"the PM"', r'\bthe PM\b', 'no PM session since 2026-12-20'),
+           ('"START and DONE"', r'\bSTART and DONE\b', 'no START messages since 2026-12-20'))
+
+
+def lint_docs(bl, E, W):
+    items = bl.items
+    # prompt hygiene, live prompts only
+    for nums, rec in bl.pheads:
+        known = [x for x in nums if x in items]
+        if not rec[3] or not known or all(items[x].finished for x in known):
+            continue
+        body = fenced(bl, rec)
+        where = f'prompts.md:{rec[0] + 1}'
+        for name, rx, why in HYGIENE:
+            if any(re.search(rx, l) for l in body):
+                W(f'{known[0]}: prompt at {where} holds {name} ({why})')
+        if any(l.startswith('First:') for l in body) and any(l.startswith('First step:') for l in body):
+            W(f'{known[0]}: prompt at {where} has both "First:" and "First step:"')
+        if any(l.startswith(('Backlog item', 'First step:')) for l in body) and not any('touches:' in l for l in fenced_raw(bl, rec)):
+            W(f'{known[0]}: prompt at {where} asks for no "touches:" line')
+    # session map
+    for line, keys, cells in bl.smap:
+        if keys and all(k in items and items[k].finished for k in keys):
+            W(f'session map row {cells[0]} (prompts.md:{line + 1}) lists only finished or dropped items')
+        if len(cells) > 4 and re.fullmatch(r'[\d ,/]+[a-d]?', cells[4]):
+            W(f'session map row {cells[0]} (prompts.md:{line + 1}): Heavy run "{cells[4]}" is not a run')
+    # no Fable without "(was Fable)" in any of the four model places
+    fable = [(f'{n}: index model cell', it.model) for n, it in items.items()]
+    for n, it in items.items():
+        if it.sec:
+            fable += [(f'{n}: Model line backlog.md:{i + 1}', bl.lines[i]) for i in range(*it.sec)
+                      if re.match(r'\s*\**Model\**:', bl.lines[i])]
+    fable += [(f'session map row {c[0]}', c[2]) for _, _, c in bl.smap if len(c) > 2]
+    fable += [(f'prompt header prompts.md:{rec[0] + 2}', rec[2]) for _, rec in bl.pheads]
+    for where, text in dict.fromkeys(fable):
+        if re.search(r'\bFable\b', text) and 'was Fable' not in text:
+            W(f'{where} names Fable without "(was Fable)"')
+    # the item text says done, the index does not
+    for n, it in items.items():
+        if it.sec and it.state in ('open', 'in progress') \
+                and any(re.match(r'\*\*Done\b', bl.lines[i]) for i in range(*it.sec)):
+            W(f'{n}: text has a "**Done" paragraph but the status is {it.state}')
+    # parked by the author's word, not by the index cell
+    for n in sorted(bl.parked):
+        it = items.get(n)
+        if it and not it.finished and 'parked' not in it.status.lower():
+            W(f'{n}: "Priorities" says parked, the status cell does not')
+
+
+def fenced_raw(bl, rec):
+    return bl.plines[rec[4]:rec[5]]
 
 
 def cycles(bl):

@@ -7,17 +7,17 @@ date when it hands the item out, and the author pastes it into a new Code sessio
 prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints an item's entry.
 
 - **Cut per session, not per number** (the author's card, 2026-12-09): items the audit merges
-  share one prompt (8+13, 19+20+16, 7+12+22, 9+10, 31 phase 1 + 11, 31 phase 2 + 29 + 30, 45+46);
+  share one prompt (8+13, 19+20+16, 7+12+22, 9+10, 31 phase 1 + 11, 31 phase 2 + 30);
   a merged item's entry points to its host. Staged items have one prompt per stage (a, b, c).
   Parked items (33, 34, 37) have a prompt marked parked. A done item keeps its heading over `Done (<sha>): no prompt.` (the index decides).
 - **Every prompt uses the project skills** (the author's word, 2026-12-10): `blender-scripting` for any bpy
   code (Blender runs take `--python-exit-code 1` before `--python`), `measure-performance` for fps,
   bursts, evaluations and GC allocation (a "no new allocation" claim is measured), `verify-change`,
-  `editor-queue`, `checkpoint`; the PM adds the ones an item needs to its prompt.
+  `editor-queue`, `checkpoint`; whoever hands it out adds the ones an item needs to its prompt.
 - **Every session reports itself** (no orchestrator since 2026-12-20): it checks the table itself,
   sets its index row and SESSION_TABLE.md line at start and end, and closes its message with DONE
   (or BLOCKED) for the author.
-- **Before handing one out, the PM checks:** the item's index row (status, model column), new
+- **Before handing one out, check:** the item's index row (status, model column), new
   card answers in the backlog's audit section, the "Never in parallel" list against what runs,
   and the tree (`git status` for a peer's uncommitted files in the item's area). Status lives
   only in the backlog's index, never here.
@@ -44,8 +44,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 24 | Natural cover and ruins | Opus 5.5 · xhigh | yes | baselines after |
 | 25 | Animation round: 25 + 26 | Opus 5.5 · high | yes | fps pair |
 | 27 | Trees | Opus 5.5 · high | yes | fps pair, baselines after |
-| 28 | Third-person cinematic camera | Opus 5.5 · high | yes | none |
-| 31a / 31b / 31c | Campaign: foundations + 11 / slice + 29 + 30 / levels | Opus 5.5 · xhigh / high / high | yes | 31a: Full eval |
+| 31a / 31b / 31c | Campaign: foundations + 11 / slice + 30 / levels | Opus 5.5 · xhigh / high / high | yes | 31a: Full eval |
 | 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.5 · ultracode sweep, then max (was Fable) / Opus 5.5 · xhigh | no / yes | 32b: Full eval, baselines after |
 | 33 | Multiplayer feasibility note (parked) | Opus 5.5 · ultracode re-check, then max (was Fable) | no | none |
 | 34 | Research design card (parked) | Opus 5.5 · max (was Fable) | no | none |
@@ -57,11 +56,10 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 42 | Delta audit | Opus 5.5 · ultracode | no | none |
 | 43a / 43b | RTS reviews: reads / synthesis | Sonnet 5.5 · medium, ultracode / Opus 5.5 · high | no | none |
 | 44 | GDPR and cookie law check | Sonnet 5.5 · high | no | none |
-| 45 | Product footing + marketing plan (46) | Opus 5.5 · high | yes | release build |
+| 45 | Product footing | Opus 5.5 · high | yes | release build |
+| 46 | Guerrilla marketing plan | Opus 5.5 · medium | no | none |
 | 48 | Tooltips and learn-to-play hints | Opus 5.5 · high | yes | none |
-| 49 | Editor queue priority line | Opus 5.5 · high | no (selftest) | none |
 | 53 | AI building rings, home defence reach | Opus 5.5 · high, reviewer xhigh | yes | Macro x5, Quick |
-| 54 | Why one Mech configuration repeats | Opus 5.5 · high | yes | none |
 | 55 | Mech voices (units later) | Opus 5.5 · high | yes | none |
 | 56 | Ambient sound (Stable Audio Open small) | Opus 5.5 · medium | no | none |
 | 59 | Campaign voices (waits for text) | Opus 5.5 · high | yes | none |
@@ -72,12 +70,9 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 64 | Missing cues and creature foley | Opus 5.5 · high | yes | none |
 | 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
 | 66 | CI compile check | Sonnet 5.5 · high | no | none |
-| 71 | Real-time bounce light (Surface Cache GI) | Opus 5.5 · high | yes | player runs |
-| 77 | Statics marked for CoreCLR | Opus 5.5 · high | yes | player Quicks |
-| 79 | Defence study parts: step 1 read-only, build after a card | Opus 5.5 · high | no / yes | none |
-| 80 | AI invariants check | Opus 5.5 · high | no (offline compile) | none |
-| 81 | Commander ore as last seen | Opus 5.5 · xhigh, reviewer xhigh | yes (queue) | 80 |
-| 84 | Remove 4 unused imports in `Tools/*.py` (done by Gemini, needs review) | Sonnet 5.5 · medium | no | none |
+| 81 | Commander ore as last seen | Opus 5.5 · xhigh, reviewer xhigh | yes (queue) | Quick eval |
+| 82 | Backlog audit fixes (created by Gemini Helium) | Sonnet 5.5 · medium | no | none |
+| 83 | Harden `Tools/fps_batch.py` (created by Gemini Helium) | Sonnet 5.5 · medium | no | none |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
 | 86 | Artillery | Opus 5.5 · xhigh | yes | Full eval |
 | 87a / 87b | Physics realism: audit, then the picks | Opus 5.5 · high | yes | 87b: fps pair |
@@ -105,103 +100,103 @@ Done: no prompt.
 ### 2. Heavy bomber
 Opus 5.5 · xhigh, reviewer xhigh. Never beside another roster or `AI/Commander.cs` item (3, 4, 8, 10, 11, 13, 23, 32, 34). May share one roster round with 3 and 4 (one Build 2-4, one Full eval).
 ```text
-Backlog item 2 in /Users/sige/starforge: Heavy bomber. Read CLAUDE.md, docs/backlog.md (item 2 whole, its index row, "How to use", 2's lines in "Priorities, dependencies and merges") and the area notes for World, World/Mech (balance), AI, View and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 2 in /Users/sige/starforge: Heavy bomber. Read item 2 with python3 Tools/backlog.py show 2 and the area notes for World, World/Mech (balance), AI, View and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 2, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 2's index status to in progress (<this session's title>, <date>).
 Scope: a slow, tough plane that flies bombing runs like the Swift's firing runs and never hovers; strong against structures and massed units, helpless against interceptors and flak; built at the Airfield. Have the scout agent list every touch point of a new unit first. A third-party model (licence checked and recorded) before a home-made one; a lore-fit check, and a card only if the lore would change. Bombs burst on the ground, so the friendly-fire rules apply to them. The standing rule holds: the Commander builds and answers it, the Mech's AI weighs it, wreck, blast and sound ship with it.
 Checks: Editor/RosterTrials.cs and FriendFireTrials.cs, TacticalAirTrials.cs for the run, BugTrials.Cards for the build card, Build steps 2-4, a Quick evaluation, then a Full as the gate (a heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 2 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 2: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 2: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 2: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 2: <why>").
 ```
 
 ### 3. Light tank
 Opus 5.5 · high, reviewer xhigh. Same "never beside" set as 2.
 ```text
-Backlog item 3 in /Users/sige/starforge: Light tank. Read CLAUDE.md, docs/backlog.md (item 3 whole, its index row, "How to use", 3's lines in "Priorities, dependencies and merges") and the area notes for World, World/Mech (balance), AI, View, Editor and Tools/blender.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 3 in /Users/sige/starforge: Light tank. Read item 3 with python3 Tools/backlog.py show 3 and the area notes for World, World/Mech (balance), AI, View, Editor and Tools/blender.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 3, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 3's index status to in progress (<this session's title>, <date>).
 Scope: a fast, lightly armoured tank between the Skimmer and the Mauler: a raider and flanker that beats infantry in the open and loses to Lancers and Rocketeers. Have the scout agent list every touch point of a new unit first. A third-party model (licence checked, recorded in fetch_assets.py, THIRD-PARTY.md and the README) before a home-made one; a lore-fit check for the name. The Commander picks and answers it, the Mech's AI weighs it; wreck, tracks and sounds ship with it.
 Checks: Editor/RosterTrials.cs and TacticalVehicleTrials.cs, BugTrials.Cards, Build steps 2-4, python3 Tools/check_licences.py, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 3 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 3: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 3: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 3: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 3: <why>").
 ```
 
 ### 4. Engineer: repairs vehicles and structures
 Opus 5.5 · xhigh, reviewer xhigh. Same "never beside" set as 2. Before 5.
 ```text
-Backlog item 4 in /Users/sige/starforge: Engineer, a unit that repairs vehicles and structures. Read CLAUDE.md, docs/backlog.md (item 4 whole, its index row, "How to use", 4's lines in "Priorities, dependencies and merges" including the author's card answer) and the area notes for World, AI, View and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 4 in /Users/sige/starforge: Engineer, a unit that repairs vehicles and structures. Read item 4 with python3 Tools/backlog.py show 4 and the area notes for World, AI, View and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 4, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 4's index status to in progress (<this session's title>, <date>).
 Decided by the author (2026-12-09): the Engineer takes orders (right-click a unit or structure to repair it) and the AI uses the same public GameWorld.Cmd* order, paid from its ActionBudget; the guild Diggers take none, which is a deliberate difference. Still to decide, by card if not obvious: infantry or light vehicle, repair rate and cost, whether it mends the Mech in the field (slower than the bay). Have the scout agent list the touch points first. Item 5 builds on this unit: keep the repair order general enough to carry "build a field work".
 Checks: a new trial for the repair order (player and AI path, interrupted repair, target dies), Editor/RosterTrials.cs, BugTrials.Cards, Build steps 2-4, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 4 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 4: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 4: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 4: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 4: <why>").
 ```
 
 ### 5a. Field works: design
 Opus 5.5 · max (was Fable). No Editor, no code. After 4.
 ```text
-Backlog item 5 in /Users/sige/starforge, design stage only: Field works (sandbag cover, trenches, bridges, ramps) built by the Engineer of item 4. Read CLAUDE.md, docs/backlog.md (item 5 whole, its index row, "How to use", 5's lines in "Priorities, dependencies and merges") and the area notes for World (navigation, sight, cover), World/MapGen and AI.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 5 in /Users/sige/starforge, design stage only: Field works (sandbag cover, trenches, bridges, ramps) built by the Engineer of item 4. Read item 5 with python3 Tools/backlog.py show 5 and the area notes for World (navigation, sight, cover), World/MapGen and AI.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 5, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 5's index status to in progress (<this session's title>, <date>).
 Decided by the author (2026-12-09): cover first (sandbags, trenches), bridges and ramps after. Write no code. Use the scout agent to read how the NavMesh, the SightMap and the cover rules would take each work type, then write a short design under docs/ (rules, costs, build time, what the AI does with each, what each changes in navigation and sight, the checks each needs, the split into build sessions) and put the open choices to the author on AskUserQuestion cards. Write his answers into item 5's text.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 5 design: <shas>; check: design read against the area notes; open: <cards unanswered or none>" (or "BLOCKED 5: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 5 design: <shas>; check: design read against the area notes; open: <cards unanswered or none>" (or "BLOCKED 5: <why>").
 ```
 
 ### 5b. Field works: build (one work type a session)
 Opus 5.5 · xhigh, reviewer xhigh. Never beside another MapGen/NavMesh item (6, 24, 32) or a roster item.
 ```text
-Backlog item 5 in /Users/sige/starforge, build stage: Field works, work type <sandbags | trenches | bridges | ramps> (cover types first). Read CLAUDE.md, docs/backlog.md (item 5 whole with the author's answers, its index row, "How to use"), the design the 5a session wrote, and the area notes for World, World/MapGen, AI and View.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 5 in /Users/sige/starforge, build stage: Field works, work type <sandbags | trenches | bridges | ramps> (cover types first). Read item 5 with python3 Tools/backlog.py show 5, the design the 5a session wrote, and the area notes for World, World/MapGen, AI and View.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 5, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: confirm 5's index status reads in progress and add this session's title and the work type.
 Build this one work type to the design: the Engineer's order, the structure or ground change, its NavMesh, sight and cover effects, the AI using it through the public orders, its model and sounds. Never read "no path" as arrival after a NavMesh rebuild.
 Checks: MapChecks.Report, AgentPlay.OrderTrial and StallTrial across the work, TacticalCoverTrials.cs for cover, AgentPlay.IslandBatch for bridges and ramps, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); say in item 5's text which work type is delivered; set 5 to done (<work sha>, <date>) only with the last type; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 5 <type>: <shas>; check: <named check + number>; open: <types left>" (or "BLOCKED 5: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 5 <type>: <shas>; check: <named check + number>; open: <types left>" (or "BLOCKED 5: <why>").
 ```
 
 ### 6. Hover units cross deep water
 Opus 5.5 · xhigh, reviewer xhigh. Never beside 5b, 24, 32.
 ```text
-Backlog item 6 in /Users/sige/starforge: Hover units cross deep water. Read CLAUDE.md, docs/backlog.md (item 6 whole, its index row, "How to use", 6's lines in "Priorities, dependencies and merges" including the author's card answer) and the area notes for World (nav areas), World/MapGen (base connectivity, islands), World/Mech and AI.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 6 in /Users/sige/starforge: Hover units cross deep water. Read item 6 with python3 Tools/backlog.py show 6 and the area notes for World (nav areas), World/MapGen (base connectivity, islands), World/Mech and AI.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 6, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 6's index status to in progress (<this session's title>, <date>).
 Decided by the author (2026-12-09): the hover units and the Mech may cross deep water. That opens base-safety and island cases: a base that deep water protected is now reachable, so check base connectivity, what the Commander assumes about approaches, and the Mech's routes. Use a NavMesh agent type or area for the crossers; everyone else is still stopped.
 Checks: MapChecks.Report, AgentPlay.IslandBatch and GroveBatch, AgentPlay.OrderTrial for a crosser and a non-crosser over the same water, MechTrials.Watch for the Mech's crossing, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 6 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 6: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 6: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 6: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 6: <why>").
 ```
 
 ### 7. Morale round: Scorcher fuel bursts (7), deserters answer the Mech (12), celebrants and wounded Scorchers (22)
 Opus 5.5 · high, reviewer xhigh. One session for the three (same morale, wounds and celebrant code). Never beside 9, 11, 13, 14 (`AI/MechBrain.cs`).
 ```text
-Backlog items 7, 12 and 22 in /Users/sige/starforge, one morale and wounds round: a Scorcher's fuel can burst when hit (7), deserters answer the Mech (12), celebrants steady soldiers and comrades are reluctant to carry a wounded Scorcher (22). Read CLAUDE.md, docs/backlog.md (the three items whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges" including the 22b answer) and the area notes for World (morale, fire, wounds), AI (MechBrain) and View.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog items 7, 12 and 22 in /Users/sige/starforge, one morale and wounds round: a Scorcher's fuel can burst when hit (7), deserters answer the Mech (12), celebrants steady soldiers and comrades are reluctant to carry a wounded Scorcher (22). Read items 7, 12, 22 with python3 Tools/backlog.py show N (one call each) and the area notes for World (morale, fire, wounds), AI (MechBrain) and View.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 7 12 22, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set the three index statuses to in progress (<this session's title>, <date>).
 7: a small chance that a hit bursts the tanks, a fireball that hurts friend and foe round him and lights the grass. 12: some deserters fire back at the hunting Mech, some break and run again to a new spot out of its reach. 22a: a celebrant near soldiers steadies them (less pinning, freezing, desertion). 22b, decided by the author: other infantry sometimes carry a wounded Scorcher, far less often than other infantry; lampwardens (celebrants) never; fellow Scorchers do; the reason is dislike, not fear of fire (lore: the flame-troops line). Effects leave the world only as GameWorld.Events.
 Checks: MoraleTrials.CampSeeds, Desert and Punish, Editor/WoundTrials.cs, AgentPlay.FireTrial for the burst, a new trial where one is missing, then a Full evaluation read at its morale line (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting each delivered item to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 7+12+22: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 7+12+22: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>").
 ```
 
 ### 8. Mech-Hunters: programme needs a Mech Bay and an Armory (8), Mech and opponent weigh enemy hunters (13)
 Opus 5.5 · xhigh, reviewer xhigh (13's row: the session edits MechBrain and the Commander; 8 alone is Sonnet 5.5 · high). Never beside another `AI/Commander.cs` or `AI/MechBrain.cs` item.
 ```text
-Backlog items 8 and 13 in /Users/sige/starforge, one session: the Mech-Hunter Programme needs the side's own Mech Bay and an Armory (8); the Mech and the opponent weigh enemy Mech-Hunters (13). Read CLAUDE.md, docs/backlog.md (both items whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges") and the area notes for AI, World and World/Mech.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog items 8 and 13 in /Users/sige/starforge, one session: the Mech-Hunter Programme needs the side's own Mech Bay and an Armory (8); the Mech and the opponent weigh enemy Mech-Hunters (13). Read items 8, 13 with python3 Tools/backlog.py show N (one call each) and the area notes for AI, World and World/Mech.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 8 13, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 8's index status to in progress (13 stays "merged into 8") (<this session's title>, <date>).
 8: the programme needs both buildings (the author's call); when the bay falls, research already done stays (the safe default; say so in the report). Update the rule, the AI's tech wants, the unit asset, the field manual and the README. 13: check first what exists (the audit found the Mech's target pick already prefers a Mech-killer); the gap it named is that MechBrain does not keep away from enemy hunters and the Commander neither screens its Mech nor targets the hunters. Close what is really missing, by the AI invariants (the Commander only through Sees and the public orders; MechBrain is exempt). What counters Ironclads for a side without a bay is decided later with item 11: do not settle it here.
 Checks: Editor/AuditTrials.cs (hunter odds), RosterTrials.cs, IroncladTrials.cs, BayEdgeCases.Run, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 8 to done (13 stays merged) (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 8+13: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 8+13: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>").
 ```
 
 ## Mech
@@ -209,38 +204,38 @@ End by setting the item\'s index row (done, or what is left), updating your SESS
 ### 9a. Mech mode: design
 Opus 5.5 · max (was Fable). No Editor, no code.
 ```text
-Backlog item 9 in /Users/sige/starforge, design stage only: Mech mode, the player fits and steers his own Mech. Read CLAUDE.md, docs/backlog.md (items 9 and 10 whole, 9's index row, "How to use", 9's lines in "Priorities, dependencies and merges"), docs/mechs.md, docs/campaign/campaign-design.md (R5, R25) and the area notes for AI (MechBrain), World/Mech and View.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 9 in /Users/sige/starforge, design stage only: Mech mode, the player fits and steers his own Mech. Read items 9, 10 with python3 Tools/backlog.py show N (one call each), docs/mechs.md, docs/campaign/campaign-design.md (R5, R25) and the area notes for AI (MechBrain), World/Mech and View.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 9, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 9's index status to in progress (<this session's title>, <date>).
 Already decided by the author: a separate Mech mode, skirmish unchanged; the player's Mech inside a full match won by the normal rule; the Mech can also be steered inside an ordinary field, entered and left mid-match with the staff commanding the rest; one knight to one Mech and core, as the lore has it; in the campaign the order is fixed (the Iron Lantern); nothing in the saddle may make the core's lines an "inner voice". Write no code. Use the scout agent for the hand-over from MechBrain to the player and back, then write a short design under docs/ (the fitting screen within the 100-point budget, controls with WASD kept for the camera rule, what MechBrain does while the player steers, what the AI memory learns or does not, the checks, the split into build sessions, which new parts of item 10 it needs) and put the open choices to the author on AskUserQuestion cards. Write his answers into item 9's text.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 9 design: <shas>; check: design read against docs/mechs.md and the lore; open: <cards unanswered or none>" (or "BLOCKED 9: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 9 design: <shas>; check: design read against docs/mechs.md and the lore; open: <cards unanswered or none>" (or "BLOCKED 9: <why>").
 ```
 
 ### 9b. Mech mode: build
 Opus 5.5 · xhigh, reviewer xhigh. Never beside another `AI/MechBrain.cs` item (7's round, 11, 13, 14, 32), 28, 38 (camera and input) or menu work (31, 35, 45, 48).
 ```text
-Backlog item 9 in /Users/sige/starforge, build stage: Mech mode. Read CLAUDE.md, docs/backlog.md (item 9 whole with the author's answers, its index row, "How to use"), the design the 9a session wrote, docs/mechs.md and the area notes for AI, World/Mech, View and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 9 in /Users/sige/starforge, build stage: Mech mode. Read item 9 with python3 Tools/backlog.py show 9, the design the 9a session wrote, docs/mechs.md and the area notes for AI, World/Mech, View and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 9, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: confirm 9's index status reads in progress and add this session's title.
 Build to the design: the fitting screen (order, locomotion, frame, weapons, utility within the budget), the player steering the Mech in a full match, entering and leaving mid-match with MechBrain taking over cleanly, the staff commanding the rest. Command hotkeys never use W, A, S or D. The cheat must not work in this mode if the design makes it a session mode.
 Checks: MechDuel.Run*Fresh*, MechDesigns.ArmourySurvey, BayEdgeCases.Run, MechTrials.Watch, a new trial for the hand-over (take, leave, Mech dies while steered), Editor/MenuTrials.cs for the screen, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 9 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 9: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 9: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 9: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 9: <why>").
 ```
 
 ### 9c / 10. Many more Mech parts
 Opus 5.5 · high, reviewer xhigh. After 9b's fitting screen. Never beside another roster item.
 ```text
-Backlog item 10 in /Users/sige/starforge: Many more Mech parts (weapons, utilities, locomotion, frames) for the draw and for Mech mode. Read CLAUDE.md, docs/backlog.md (item 10 whole, its index row, "How to use", 10's lines in "Priorities, dependencies and merges"), docs/mechs.md, the Mech mode design, and the area notes for World/Mech, AI, View and Tools/blender.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 10 in /Users/sige/starforge: Many more Mech parts (weapons, utilities, locomotion, frames) for the draw and for Mech mode. Read items 10, 9 with python3 Tools/backlog.py show N (one call each), docs/mechs.md, the Mech mode design, and the area notes for World/Mech, AI, View and Tools/blender.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 9 10, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 10's index status to in progress (<this session's title>, <date>).
 Propose the list of new parts to the author on a card before building (names follow the lore; a lore change needs his OK). Each part gets its model or mount (third-party, licence checked, before home-made), its rules, its weight in each order's picks and its place on the fitting screen. Balance stays as measured: no part may move the Mech's strength target in the World/Mech notes.
 Checks: MechDuel.Run*Fresh* over the seeds the notes name, MechDesigns.ArmourySurvey, MechTrackRide.Run for locomotion, python3 Tools/check_licences.py, a Quick evaluation; a Full if a part changes what the AI's Mech fields (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 10 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 10: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 10: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 10: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 10: <why>").
 ```
 
 ### 11. Matches without Mechs
@@ -258,40 +253,30 @@ Done (dd29211): no prompt.
 ### 53. The AI's other building rings and home defence's reach
 Opus 5.5 · high, reviewer xhigh. Never beside another `AI/Commander.cs` item (8, 7's round, 9b, 14, 23b, 31a, 32b); `Commander.Wounds.cs` too.
 ```text
-Backlog item 53 in /Users/sige/starforge: the AI's placing steps that still try one ring each, and home defence's reach. Read CLAUDE.md, docs/backlog.md (item 53 whole, its index row, "How to use", the ore-float lines in the AI notes) and the area notes for AI (Commander, the ore float) and World/MapGen.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 53 in /Users/sige/starforge: the AI's placing steps that still try one ring each, and home defence's reach. Read item 53 with python3 Tools/backlog.py show 53, the ore-float lines in the AI notes and the area notes for AI (Commander, the ore float) and World/MapGen.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 53, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 53's index status to in progress (<this session's title>, <date>).
 Trace first: extend FloatTrace.Ring to the Bunkhouse, the field hospital and the Sentinel and read supply used/cap and each step's held reasons to 900 s against Macro; fix only what is held. Then home defence's reach (threatHome 55 m): count production buildings lost beyond 40 m on the Rusher and Harasser lines, or stage Troopers onto an outer Garrison and count the home-defence orders. Last, BugTrials.DryExpandLate (needs the old rule: FloatTrace.DryExpandLateLegacy; step 3, docs/measurements.md > AI: The ore float).
 Checks: the FloatTrace probe; Macro x5 against HEAD's Commander.cs staged as the control; a Quick; MapChecks connectivity at 450 s; RosterTrials.AIvsAIAir; reviewer at effort xhigh.
 Work by the project's rules (AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 53 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 53: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 53: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 53: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 53: <why>").
 ```
 
 ### 54. Why one Mech configuration shows up more often than others
-Opus 5.5 · high. Read-only until the author has seen the cause. Never beside another roster item (10, 9c).
-```text
-Backlog item 54 in /Users/sige/starforge: why one Mech configuration appears more often than others. Read CLAUDE.md, docs/backlog.md (item 54 whole, its index row, "How to use") and the area notes for World/Mech (read it first) and AI.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
-First step: set 54's index status to in progress (<this session's title>, <date>).
-Find out first and change nothing: draw a few thousand seeds of MechParts.Generate offline and count designs by frame, locomotion and gun mix; compare with MechArmoury.Score's picks (MechDesigns.ArmourySurvey), the AI's upgrade order and the fixed seed 1000; compare with what real menu matches field. Write the cause into item 54 with numbers, then put widen the draw, flatten the scores or leave it to the author on an AskUserQuestion card.
-Checks: the seed-draw counts and the survey shares in the item; nothing changed before the author's answer; if he picks a change, MechDuel.Run*Fresh* and a Quick.
-Work by the project's rules (lore, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 54 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 54: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 54: <why>").
-```
+Done (39e6a76): no prompt.
 
 ### 55. Unit and Mech voices
 Opus 5.5 · high. After 67 (done); 63's mixer comes before the voices reach the game. First step is the ~60 key Mech lines in three voices.
 ```text
-Backlog item 55 in /Users/sige/starforge: the Mech's voices, key lines first. Read CLAUDE.md, docs/backlog.md (item 55 whole, its index row, "How to use", items 59, 63 and 67) and the area notes for View (audio playback), Tools and the lore skill (the Mech speaks the core's words).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 55 in /Users/sige/starforge: the Mech's voices, key lines first. Read items 55, 59, 63, 67 with python3 Tools/backlog.py show N (one call each) and the area notes for View (audio playback), Tools and the lore skill (the Mech speaks the core's words).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 55, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 55's index status to in progress (<this session's title>, <date>).
 Design card first (which Mech gets which voice A/B/C, the unit lines), then build: a generator under Tools/ (pinned model hashes, the three Kokoro treatments from Tools/make_voice_poc.py) fetched and recorded per the licence rules, the ~60 key Mech lines first, playback in View only, silent in agent runs. Judge every clip with the sound-judge skill (voice line says its text). Later steps (all Mech lines, then the units) are separate rounds.
 Checks: each clip's whisper transcript matches its text; python3 Tools/check_licences.py; audio memory and size against the item's table; the three voices told apart.
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); confirm 63's mixer is committed before any playback goes in (else report BLOCKED for that part); reviewer for View changes; Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 55 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 55: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 55: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 55: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 55: <why>").
 ```
 
 ## Combat and the battlefield
@@ -299,27 +284,27 @@ End by setting the item\'s index row (done, or what is left), updating your SESS
 ### 14. Smoke: the Mech spots through it (part b only)
 Opus 5.5 · high, reviewer xhigh. Never beside another `AI/MechBrain.cs` item.
 ```text
-Backlog item 14 in /Users/sige/starforge, part (b) only: the Mech's sensors see through smoke. Read CLAUDE.md, docs/backlog.md (item 14 whole, its index row, "How to use", 14's lines in "Priorities, dependencies and merges" including the 14b answer) and the area notes for World (sight rules), AI and View (smoke).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 14 in /Users/sige/starforge, part (b) only: the Mech's sensors see through smoke. Read item 14 with python3 Tools/backlog.py show 14 and the area notes for World (sight rules), AI and View (smoke).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 14, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 14's index status to in progress (<this session's title>, <date>).
 Parts (a) blind fire into smoke and (c) less smoke exist since 2026-11-23: do not redo them. Decided by the author (2026-12-09): the Mech spots for its side through smoke, so what it sees there feeds GameWorld.Sees for its team (the Commander and the player's units then act on it by the normal rules; no other AI code reads through smoke). Show the player why a unit behind smoke is visible (a brief tooltip or mark at the place, no AI internals).
 Checks: a new trial (an enemy behind a smoke screen: unseen without the Mech, seen with it in range, unseen again after it leaves), MathChecks.Run if kept sight state changes (0 mismatches), a Quick evaluation; reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 14 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 14: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 14: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 14: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 14: <why>").
 ```
 
 ### 15. Visible damage on structures, vehicles, soldiers
 Opus 5.5 · high. `FXDirector` set: never beside 17, 19's round.
 ```text
-Backlog item 15 in /Users/sige/starforge: Visible damage on structures, vehicles and soldiers. Read CLAUDE.md, docs/backlog.md (item 15 whole, its index row, "How to use", 15's lines in "Priorities, dependencies and merges") and the area notes for View, Shaders and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 15 in /Users/sige/starforge: Visible damage on structures, vehicles and soldiers. Read item 15 with python3 Tools/backlog.py show 15 and the area notes for View, Shaders and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 15, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 15's index status to in progress (<this session's title>, <date>).
 Damage shows and grows with lost health: scorch and holes on buildings, dents, torn plates and lost parts on vehicles, wounds on soldiers. Presentation only: UnitView never writes to the Unit. Third-party decals or textures (licence checked and recorded) before home-made. New shader keywords need a played match and Build step 5; alpha test stays on tree foliage only. Say on a card which of the three (structures, vehicles, soldiers) comes first if the round cannot hold all.
 Checks: the AgentPlay *Look captures read as PNGs at three health levels, AgentPlay.FXCounts, then the measure-performance skill for a player fps pair before and after (heavy run: only while the author says he is away, or when he starts it; the bar is 35 fps); reviewer at default effort.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 15 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 15: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 15: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 15: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 15: <why>").
 ```
 
 ### 16. Missed rounds mark the ground
@@ -328,14 +313,14 @@ No own session: in the [fire and debris round (19)](#19-fire-and-debris-round-bu
 ### 17. Better air dogfights
 Opus 5.5 · high, reviewer xhigh. `FXDirector` set: never beside 15, 19's round; never beside 2.
 ```text
-Backlog item 17 in /Users/sige/starforge: Better air dogfights. Read CLAUDE.md, docs/backlog.md (item 17 whole, its index row, "How to use", 17's lines in "Priorities, dependencies and merges" including the author's card answer) and the area notes for World (flight rules), AI and View.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 17 in /Users/sige/starforge: Better air dogfights. Read item 17 with python3 Tools/backlog.py show 17 and the area notes for World (flight rules), AI and View.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 17, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 17's index status to in progress (<this session's title>, <date>).
 Decided by the author (2026-12-09): rules too, not look only. Turning chases, overshoots, tracers, a hurt plane breaking away; Swift against Kestrel and Razorwing first. The AI's aircraft use it through the public orders. The audit's warning: the homing rounds are easy to break, so check them before and after.
 Checks: Editor/TacticalAirTrials.cs before and after, a new trial counting chase turns, overshoots and break-aways over fixed seeds, the AgentPlay *Look captures for tracers, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 17 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 17: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 17: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 17: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 17: <why>").
 ```
 
 ### 18. Fire starts less often
@@ -350,14 +335,14 @@ No own session: in the [fire and debris round (19)](#19-fire-and-debris-round-bu
 ### 21. Field hospital does not block paths
 Opus 5.5 · high, reviewer xhigh. Never beside 23b (carving and placement).
 ```text
-Backlog item 21 in /Users/sige/starforge: the Field Hospital does not block paths. Read CLAUDE.md, docs/backlog.md (item 21 whole, its index row, "How to use", 21's lines in "Priorities, dependencies and merges") and the area notes for World (navigation, wounds) and AI (placement).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 21 in /Users/sige/starforge: the Field Hospital does not block paths. Read item 21 with python3 Tools/backlog.py show 21 and the area notes for World (navigation, wounds) and AI (placement).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 21, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 21's index status to in progress (<this session's title>, <date>).
 Bug-fix shape: reproduce first (a pitched hospital that cuts a lane or strands units, with numbers), then choose the smaller cure: a smaller carve or a passable tent, or a placement rule that keeps it off lanes for the player and the AI alike. Never read "no path" as arrival.
 Checks: AgentPlay.OrderTrial and StallTrial through a pitched hospital before and after, MapChecks.Report in play (structures), Editor/WoundTrials.cs still passing, a Quick evaluation; report REPRODUCED / FIXED AND VERIFIED; reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 21 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 21: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 21: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 21: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 21: <why>").
 ```
 
 ### 22. Celebrants lift morale; comrades shun wounded Scorchers
@@ -366,38 +351,38 @@ No own session: in the [morale round (7)](#7-morale-round-scorcher-fuel-bursts-7
 ### 23a. Walls and a planned AI base: layout design
 Opus 5.5 · max (was Fable). No Editor, no code.
 ```text
-Backlog item 23 in /Users/sige/starforge, design stage only: walls, and an AI that builds its base in thought-through places. Read CLAUDE.md, docs/backlog.md (item 23 whole, its index row, "How to use", 23's lines in "Priorities, dependencies and merges" including the author's card answer), docs/ai.md and the area notes for AI (placement, the open "no spot" trace at team 1's inner ring), World (navigation) and World/MapGen.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 23 in /Users/sige/starforge, design stage only: walls, and an AI that builds its base in thought-through places. Read item 23 with python3 Tools/backlog.py show 23, docs/ai.md and the area notes for AI (placement, the open "no spot" trace at team 1's inner ring), World (navigation) and World/MapGen.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 23, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 23's index status to in progress (<this session's title>, <date>).
 Decided by the author (2026-12-09): walls with gates; the AI builds only where lanes stay open. Write no code. Use the scout agent to read how the Commander places structures today, then write a short design under docs/ (the wall and gate rules and costs, how a wall carves the NavMesh without walling a side in, a planned base layout: towers on the approaches, production behind, walls across chokepoints, how the Commander finds chokepoints by the AI invariants, the checks, the split into build sessions) and put the open choices to the author on AskUserQuestion cards. Write his answers into item 23's text.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 23 design: <shas>; check: design read against docs/ai.md and the AI notes; open: <cards unanswered or none>" (or "BLOCKED 23: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 23 design: <shas>; check: design read against docs/ai.md and the AI notes; open: <cards unanswered or none>" (or "BLOCKED 23: <why>").
 ```
 
 ### 23b. Walls and a planned AI base: build
 Opus 5.5 · xhigh, reviewer xhigh. Never beside another `AI/Commander.cs` item or 21.
 ```text
-Backlog item 23 in /Users/sige/starforge, build stage: walls with gates and the AI's planned base layout. Read CLAUDE.md, docs/backlog.md (item 23 whole with the author's answers, its index row, "How to use"), the design the 23a session wrote, docs/ai.md and the area notes for AI, World, View and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 23 in /Users/sige/starforge, build stage: walls with gates and the AI's planned base layout. Read item 23 with python3 Tools/backlog.py show 23, the design the 23a session wrote, docs/ai.md and the area notes for AI, World, View and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 23, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: confirm 23's index status reads in progress and add this session's title.
 Build to the design: the wall and gate structure for player and AI (model third-party and licence checked before home-made), its carve, and the Commander's planned layout placed through the public orders. A wall may never close a side's last lane; fix the open "no spot" placement trace while in that code.
 Checks: MapChecks.Report in play, AgentPlay.OrderTrial and StallTrial through a walled base and its gates, Editor/DefenceTrials.cs, a new trial that the AI's base keeps every lane open over fixed seeds, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 23 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 23: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 23: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 23: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 23: <why>").
 ```
 
 ### 24. More natural cover and ruins on the map
 Opus 5.5 · xhigh, reviewer xhigh. Never beside 32, 5b, 6. Changes the seed-1000 map: the baselines are re-taken once after 24, 27 and 32.
 ```text
-Backlog item 24 in /Users/sige/starforge: More natural cover and ruins on the map. Read CLAUDE.md, docs/backlog.md (item 24 whole, its index row, "How to use", 24's lines in "Priorities, dependencies and merges") and the area notes for World/MapGen, World (cover, vegetation, ore mirrored) and View.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 24 in /Users/sige/starforge: More natural cover and ruins on the map. Read item 24 with python3 Tools/backlog.py show 24 and the area notes for World/MapGen, World (cover, vegetation, ore mirrored) and View.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 24, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 24's index status to in progress (<this session's title>, <date>).
-Cover the soldiers can use (rock outcrops, fallen trunks, hedges, banks) and ruins placed where they make sense, never walls scattered at random. Changes go in MapGenerator, never MapBuilder. Keep base connectivity, the grove check and the mirrored ore. Third-party models (licence checked and recorded) before home-made. The seed-1000 map changes, which invalidates every fps and evaluation baseline: say so in START and DONE, and do not re-take them yourself unless the PM says 27 and 32 are also in.
+Cover the soldiers can use (rock outcrops, fallen trunks, hedges, banks) and ruins placed where they make sense, never walls scattered at random. Changes go in MapGenerator, never MapBuilder. Keep base connectivity, the grove check and the mirrored ore. Third-party models (licence checked and recorded) before home-made. The seed-1000 map changes, which invalidates every fps and evaluation baseline: say so in your DONE line, and do not re-take them yourself unless 27 and 32 are also done.
 Checks: MapChecks.Report (edit mode and play), AgentPlay.GroveBatch and IslandBatch, Editor/TacticalCoverTrials.cs with soldiers taking the new cover, python3 Tools/check_licences.py, a Quick evaluation; reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 24 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 24: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 24: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 24: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 24: <why>").
 ```
 
 ## Look and animation
@@ -405,14 +390,14 @@ End by setting the item\'s index row (done, or what is left), updating your SESS
 ### 25. Animation round: better deaths (25), layered soldier animation (26)
 Opus 5.5 · high. One session for both (one rig change).
 ```text
-Backlog items 25 and 26 in /Users/sige/starforge, one animation round: better death animations (25) and layered soldier animation, the upper body aiming over walking legs (26). Read CLAUDE.md, docs/backlog.md (both items whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges") and the area notes for View, Tools/blender, Tools and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog items 25 and 26 in /Users/sige/starforge, one animation round: better death animations (25) and layered soldier animation, the upper body aiming over walking legs (26). Read items 25, 26 with python3 Tools/backlog.py show N (one call each) and the area notes for View, Tools/blender, Tools and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 25 26, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set both index statuses to in progress (<this session's title>, <date>).
 25: better falls for soldiers and creatures, working with the ragdoll and the cape's bunching. 26: layers so a man walks and aims, runs and reloads. Third-party clips first, CC0 or CC-BY only, checked before use and recorded in fetch_assets.py, THIRD-PARTY.md and the README; Mixamo is barred. Models go through the headless Blender pipeline, never hand-edited output. Presentation only. The campaign's walks need figures that hold at 2 m: keep that in view.
 Checks: Editor/ModelSheet.cs sheets read as PNGs before and after, the AgentPlay *Look captures of deaths and of walk-and-aim, python3 Tools/check_licences.py, then the measure-performance skill for a player fps pair (heavy run: only while the author says he is away, or when he starts it; the bar is 35 fps); reviewer at default effort.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 25 and 26 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 25+26: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 25+26: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>").
 ```
 
 ### 26. Layered soldier animation
@@ -421,174 +406,164 @@ No own session: in the [animation round (25)](#25-animation-round-better-deaths-
 ### 27. Better-looking trees
 Opus 5.5 · high. Changes the seed-1000 look: baselines re-taken once after 24, 27 and 32.
 ```text
-Backlog item 27 in /Users/sige/starforge: Better-looking trees. Read CLAUDE.md, docs/backlog.md (item 27 whole, its index row, "How to use", 27's lines in "Priorities, dependencies and merges") and the area notes for View, Shaders, World (vegetation, felling, fire), Tools and Tools/blender (scanned plants).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 27 in /Users/sige/starforge: Better-looking trees. Read item 27 with python3 Tools/backlog.py show 27 and the area notes for View, Shaders, World (vegetation, felling, fire), Tools and Tools/blender (scanned plants).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 27, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 27's index status to in progress (<this session's title>, <date>).
 Better tree models and look: third-party scans first (licence checked and recorded), within the leaf-card and alpha-test rules (alpha test only on tree foliage; no shader writes motion vectors) and the fps budget. Felling, fire and wind must keep working on the new trees. Show the author before-and-after captures on a card before the full swap; his eye decides.
 Checks: Editor/TreeTrials.cs, AgentPlay.FellTrial and FireTrial, captures read as PNGs, python3 Tools/check_licences.py, Build step 5 after a played match if keywords change, then the measure-performance skill: a player fps pair and the shimmer burst before and after (heavy run: only while the author says he is away, or when he starts it; the bar is 35 fps); reviewer at default effort.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 27 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 27: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 27: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 27: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 27: <why>").
 ```
 
 ## Modes and content
 
 ### 28. Third-person cinematic view (beta)
-Opus 5.5 · high. Never beside 38 or 9b (`RTSCamera.cs`, `PlayerController.cs`). Before 31b.
-```text
-Backlog item 28 in /Users/sige/starforge: Third-person cinematic view, marked beta. Read CLAUDE.md, docs/backlog.md (item 28 whole, its index row, "How to use", 28's lines in "Priorities, dependencies and merges") and the area notes for View (camera, fog) and Game.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
-First step: set 28's index status to in progress (<this session's title>, <date>).
-The author's call: a camera only, not control. It follows a chosen unit from behind (not the Mech); the unit keeps fighting by its own judgement and the player's orders; no first person, no taking over; marked beta in the game; no graphics change and no fps cap in that view; back to the RTS view at any time and when the unit dies. The fog still hides what the player's side does not see. The key must not be W, A, S or D; name it as on a US keyboard. Work in the main tree: the stale worktree named in the item is not used (deleting it is the author's word). Item 29 and the campaign's walks will sit on this camera: leave a clean entry point.
-Checks: a new trial (enter on a unit, the camera follows, exit by key, exit on death, the RTS camera state restored), Editor/CameraKeyTrials.cs or UXTrials.cs still passing, a capture read as a PNG; reviewer at default effort.
-Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 28 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 28: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 28: <why>").
-```
+Done (c7d57ac): no prompt.
 
 ### 29. Cutscene: walk a Trooper, drive a Mauler
-No own session: built in [31b](#31b-campaign-phase-2-the-slice-with-the-walk-29-and-the-tutorial-30).
+No own session: built in [31b](#31b-campaign-phase-2-the-slice-with-the-tutorial-30).
 
 ### 30. Tutorial as the first mission
-No own session: it is campaign mission T, built in [31b](#31b-campaign-phase-2-the-slice-with-the-walk-29-and-the-tutorial-30).
+No own session: it is campaign mission T, built in [31b](#31b-campaign-phase-2-the-slice-with-the-tutorial-30).
 
 ### 31a. Campaign phase 1: foundations, with matches without Mechs (11)
 Opus 5.5 · xhigh, reviewer xhigh. Handed out only on the author's word (the design stopped on his card). Never beside another `AI/Commander.cs` or menu item (8, 9b, 32b, 35, 45, 48).
 ```text
-Backlog item 31 in /Users/sige/starforge, phase 1 (foundations), with item 11 (matches without Mechs) built in it. Read CLAUDE.md, docs/backlog.md (items 31 and 11 whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges"), docs/campaign/where-it-stands.md and campaign-design.md (sections 8, 10 and 12; R1-R4, R6-R8), and the area notes for Game, World, AI and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
-First step: add this session's title and the date to 31's in-progress status, and set 11 to in progress.
+Backlog item 31 in /Users/sige/starforge, phase 1 (foundations), with item 11 (matches without Mechs) built in it. Read items 31, 11 with python3 Tools/backlog.py show N (one call each), docs/campaign/where-it-stands.md and campaign-design.md (sections 8, 10 and 12; R1-R4, R6-R8), and the area notes for Game, World, AI and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 31 11, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 31 and 11 to in progress (<this session's title>, <date>).
 Build the design's phase 1 and nothing of phase 2: MatchRules, the mission director, the objectives HUD, the dialogue strip, the text table, CampaignData with a sealed save of campaign progress, the cheat gate (no cheat in the campaign) and Editor/CampaignTrials.cs. Item 11 is one MatchRules switch, also shown on Operation setup and for Observe: no Mech Bay and no Mech, with the AI's bay, upgrade and "their Mech" logic standing down cleanly (the audit counted 14 files that reference the bay). What counters Ironclads without a bay is still the author's to decide: ask him by card when you reach it. The design is settled; a change to it or to the lore needs his OK.
 Checks: the new CampaignTrials, Editor/CheatTrials.cs and MenuTrials.cs, BayEdgeCases.Run with the switch off (unchanged) and a no-Mech match played to its end by the AI, BugTrials.Statics before and after, a Quick evaluation, then a Full with default rules as the gate that skirmish did not move (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress with "phase 1 done (<work sha>)" in its text; a follow-up commit sets 11 to done (<work sha>, <date>); update docs/campaign/where-it-stands.md; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 31 phase 1 + 11: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 31: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 31 phase 1 + 11: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 31: <why>").
 ```
 
-### 31b. Campaign phase 2: the slice, with the walk (29) and the tutorial (30)
-Opus 5.5 · high. After 31a and 28. Ends with the author playing the slice.
+### 31b. Campaign phase 2: the slice, with the tutorial (30)
+Opus 5.5 · high. After 31a. Ends with the author playing the slice.
 ```text
-Backlog item 31 in /Users/sige/starforge, phase 2 (the slice), with items 29 (the walk) and 30 (the tutorial) built in it. Read CLAUDE.md, docs/backlog.md (items 31, 29, 30 and 48 whole, their index rows, "How to use"), docs/campaign/where-it-stands.md, campaign-design.md, the mission sheets for T and 1-4 in campaign-missions.md, the matching scenes in campaign-scripts.md, the lore's writing rules (section 13), and the area notes for Game, View, AI and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
-First step: add this session's title to 31's status and set 29 to in progress (30 stays "merged into 31").
-Build the tutorial (mission T, with the dismissable first-start prompt that says it is worth doing) and missions 1-4 with walk 1 on the camera of item 28 (a puppet walk: settle scripted or steered as the design says). Hints stay brief tooltips at the control; the tutorial teaches by doing. All text follows the lore; the script file's small inventions are samples, each decided by the author when its scene's real text is written: collect them on cards. No cheat in the campaign.
+Backlog item 31 in /Users/sige/starforge, phase 2 (the slice), with item 30 (the tutorial) built in it; the walk and the camera are built (28 and 29, done through 79). Read items 31, 29, 30, 48 with python3 Tools/backlog.py show N (one call each), docs/campaign/where-it-stands.md, campaign-design.md, the mission sheets for T and 1-4 in campaign-missions.md, the matching scenes in campaign-scripts.md, the lore's writing rules (section 13), and the area notes for Game, View, AI and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 31, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: add this session's title to 31's status (30 stays "merged into 31").
+Build the tutorial (mission T, with the dismissable first-start prompt that says it is worth doing) and missions 1-4 with walk 1 on the camera 79 built (a puppet walk: settle scripted or steered as the design says). Hints stay brief tooltips at the control; the tutorial teaches by doing. All text follows the lore; the script file's small inventions are samples, each decided by the author when its scene's real text is written: collect them on cards. No cheat in the campaign.
 Checks: Editor/CampaignTrials.cs extended per mission (each objective reachable, each ending fires, progress saved and reloaded), Editor/LoreTrials.cs for the text, a muted agent play-through of each mission where a script can drive it; reviewer at default effort (xhigh for any AI or World change).
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress; a follow-up commit sets 29 to done (30 stays merged) (<work sha>, <date>); update docs/campaign/where-it-stands.md; no push. The gate is the author playing the slice: end with a card asking him to play it and say whether to go on.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 31 phase 2 + 29 + 30: <shas>; check: <named check + number>; open: the author plays the slice" (or "BLOCKED 31: <why>").
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress; 31 stays in progress with "phase 2 done (<work sha>)" in its text (30 stays merged); update docs/campaign/where-it-stands.md; no push. The gate is the author playing the slice: end with a card asking him to play it and say whether to go on.
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 31 phase 2 + 30: <shas>; check: <named check + number>; open: the author plays the slice" (or "BLOCKED 31: <why>").
 ```
 
 ### 31c. Campaign: further levels (one act a session)
 Opus 5.5 · high. Only after the author has played the slice and said go on; Act II needs 9, Act III needs 32.
 ```text
-Backlog item 31 in /Users/sige/starforge, levels of <act or mission numbers>. Read CLAUDE.md, docs/backlog.md (item 31 whole, its index row, "How to use"), docs/campaign/where-it-stands.md, campaign-design.md, the mission sheets and scenes for these missions, the lore's writing rules (section 13), and the area notes for Game, View, AI and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 31 in /Users/sige/starforge, levels of <act or mission numbers>. Read item 31 with python3 Tools/backlog.py show 31, docs/campaign/where-it-stands.md, campaign-design.md, the mission sheets and scenes for these missions, the lore's writing rules (section 13), and the area notes for Game, View, AI and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 31, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: add this session's title and the mission numbers to 31's status.
 Build these missions on the phase 1 foundations, to their sheets; text follows the lore, the lore's section 11 questions are never answered, and each invented line goes to the author on a card. The four finales exclude each other: the progress save must hold that.
 Checks: Editor/CampaignTrials.cs extended per mission (objectives reachable, endings fire, save and reload), Editor/LoreTrials.cs; reviewer at default effort (xhigh for any AI or World change, and then a Full evaluation with default rules only while the author says he is away, or when he starts it).
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress until the last mission, then a follow-up commit sets it to done (<work sha>, <date>); update docs/campaign/where-it-stands.md; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 31 missions <numbers>: <shas>; check: <named check + number>; open: <missions left>" (or "BLOCKED 31: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 31 missions <numbers>: <shas>; check: <named check + number>; open: <missions left>" (or "BLOCKED 31: <why>").
 ```
 
 ### 32a. General alliances and 2 v 2: scout sweep and design
 Opus 5.5: the sweep at `/effort ultracode`, then the design at `/effort max` (was Fable). No Editor, no code. The author's word to start was given 2026-12-08 (built before the campaign).
 ```text
-Backlog item 32 in /Users/sige/starforge, sweep and design stage only: general alliances (2 v 2, three-sided and four-way fields), four-player maps, allied Mechs. Read CLAUDE.md, docs/backlog.md (item 32 whole, its index row, "How to use", 32's lines in "Priorities, dependencies and merges"), docs/campaign/campaign-design.md (R10, R17, decision 7), docs/ai.md, docs/mechs.md, docs/two-vs-two-ai.md (the AI concept and technical draft of 2026-12-15: check it against your sweep, and put its section 18 choices on your cards), the lore on the four wings, and the area notes for World, World/MapGen, AI, Game and View.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 32 in /Users/sige/starforge, sweep and design stage only: general alliances (2 v 2, three-sided and four-way fields), four-player maps, allied Mechs. Read item 32 with python3 Tools/backlog.py show 32, docs/campaign/campaign-design.md (R10, R17, decision 7), docs/ai.md, docs/mechs.md, docs/two-vs-two-ai.md (the AI concept and technical draft of 2026-12-15: check it against your sweep, and put its section 18 choices on your cards), the lore on the four wings, and the area notes for World, World/MapGen, AI, Game and View.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 32, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 32's index status to in progress (<this session's title>, <date>).
 Decided by the author: general alliances, teams as a per-side setting; allied Mechs coordinate, may be mended at an ally's bay, and each is a little weaker so the player stays the deciding force; base positions are a generator input. Write no code. First a sweep (the author starts this session at `/effort ultracode`: fan its parts out to parallel read-only subagents) listing every two-team assumption (rules such as u.team < 2, sight and Sees per team, the mirrored map and ore twins, the evaluation and benchmark, the HUD, AI memory, Mech speech line variants, palettes); write it under docs/, then stop and ask the author to switch to `/effort max`. Then a short design under docs/ (teams and shared sight, the four-base map with the ore still mirrored through the centre, allied Mech rules and talk, what the Commander knows of an ally by the AI invariants, the evaluation for four sides, the checks, the split into build sessions) and the open choices to the author on AskUserQuestion cards. Write his answers into item 32's text.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 32 design: <shas>; check: sweep covers <n> touch points; open: <cards unanswered or none>" (or "BLOCKED 32: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 32 design: <shas>; check: sweep covers <n> touch points; open: <cards unanswered or none>" (or "BLOCKED 32: <why>").
 ```
 
 ### 32b. General alliances and 2 v 2: build
 Opus 5.5 · xhigh, reviewer xhigh. Alone on AI, World and MapGen: never beside any `AI/Commander.cs`, `AI/MechBrain.cs` or MapGen item (2, 3, 4, 5b, 6, 8, 9b, 11, 23b, 24, 34). Changes the seed-1000 map: baselines re-taken once after 24, 27 and 32.
 ```text
-Backlog item 32 in /Users/sige/starforge, build stage <whole | the part the design names>: general alliances, four-player maps, allied Mechs. Read CLAUDE.md, docs/backlog.md (item 32 whole with the author's answers, its index row, "How to use"), the sweep and design the 32a session wrote, docs/two-vs-two-ai.md (the AI draft, as the design amended it), docs/ai.md, docs/mechs.md and the area notes for World, World/MapGen, World/Mech, AI, Game, View and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 32 in /Users/sige/starforge, build stage <whole | the part the design names>: general alliances, four-player maps, allied Mechs. Read item 32 with python3 Tools/backlog.py show 32, the sweep and design the 32a session wrote, docs/two-vs-two-ai.md (the AI draft, as the design amended it), docs/ai.md, docs/mechs.md and the area notes for World, World/MapGen, World/Mech, AI, Game, View and Editor.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 32, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: confirm 32's index status reads in progress and add this session's title.
 Build to the design, touch point by touch point from the sweep. A 1 v 1 match on the old settings must play exactly as before: that is the first gate. The Commander learns of an ally only by the AI invariants; allied Mechs' new lines follow the lore's writing rules; the ore stays mirrored through the map centre.
 Checks: a Full evaluation of 1 v 1 against the last record before any four-side work is called done (heavy run: only while the author says he is away, or when he starts it), MapChecks.Report, AgentPlay.GroveBatch and IslandBatch on four-base maps, Editor/WingTrials.cs, BayEdgeCases.Run, MathChecks.Run (0 mismatches), a new four-side AI trial played to its end over fixed seeds; reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 32 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 32: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 32: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 32: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 32: <why>").
 ```
 
 ### 33. Multiplayer: second audit (after 32)
 Opus 5.5: the re-check at `/effort ultracode`, the verdict at `/effort max` (was Fable). **Waits until 32 is built.** The first audit is done: `docs/multiplayer-audit-1.md` (2026-12-09, before 32). This session redoes it against the built 32; a note only, no build.
 ```text
-Backlog item 33 in /Users/sige/starforge, SECOND AUDIT (after 32 is built): Multiplayer. Read CLAUDE.md, docs/backlog.md (items 33 and 32 whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges"), docs/multiplayer-audit-1.md whole (the first audit: this session starts from it), the design note the 32a session wrote, and the area notes for World, AI and Game.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 33 in /Users/sige/starforge, SECOND AUDIT (after 32 is built): Multiplayer. Read items 33, 32 with python3 Tools/backlog.py show N (one call each), docs/multiplayer-audit-1.md whole (the first audit: this session starts from it), the design note the 32a session wrote, and the area notes for World, AI and Game.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 33, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: confirm 32's index status reads done (if it does not, stop and report BLOCKED 33); set 33's index status to in progress (second audit, <this session's title>, <date>).
 Write no code. Work through the first audit's section 13. Re-check every file:line and count (13.1) and mark each assumption A1 to A16 held or not against the built 32 (the author starts this session at `/effort ultracode`: fan these out to parallel read-only subagents), then stop and ask the author to switch to `/effort max`, and say what the re-check changes in the verdict and in the cost table. Answer what only a built 32 can answer (13.2): use the scout agent, a four-side benchmark report and the headless evaluation's trace; a run that needs the Editor or a player goes through queue.py, a heavy one waits until the author says he is away. Read the package versions, the prices, the relay's free-traffic rule and the licences left unverified again.
 Write docs/multiplayer-audit-2.md: what changed since the first audit, the verdict, the cost in sessions redone, the recommendation, what is still unmeasured. Link it from item 33.
 Then ask the author on a card: plan it now (a design session and the spike next), keep it parked, or drop it.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); set the status to what his card says; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 33 second audit: <shas>; check: A1 to A16 marked against the code; open: <the author's card or none>" (or "BLOCKED 33: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 33 second audit: <shas>; check: A1 to A16 marked against the code; open: <the author's card or none>" (or "BLOCKED 33: <why>").
 ```
 
 ### 34. Research: design card (parked)
 Opus 5.5 · max (was Fable). **Parked** by the author; hand out only on his word. The build prompt is written after the design.
 ```text
-Backlog item 34 in /Users/sige/starforge, design stage only: Research, a research house and research points. Read CLAUDE.md, docs/backlog.md (item 34 whole, its index row, "How to use", 34's lines in "Priorities, dependencies and merges"), docs/gameplay.md (the Armory's upgrades), docs/campaign/campaign-design.md (the tech gate, R6), docs/ai.md and the area notes for World and AI.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 34 in /Users/sige/starforge, design stage only: Research, a research house and research points. Read item 34 with python3 Tools/backlog.py show 34, docs/gameplay.md (the Armory's upgrades), docs/campaign/campaign-design.md (the tech gate, R6), docs/ai.md and the area notes for World and AI.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 34, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 34's index status to in progress (<this session's title>, <date>).
 Write no code. Settle on paper how research sits with the Armory's upgrades (replace, extend, or a separate tree) and with the campaign's tech gate, what a researcher is in the lore (a lore addition needs the author's OK), what the points buy with ore, and how the Commander uses it. Write a short design under docs/ with the build split and its checks, and put the choices to the author on AskUserQuestion cards. Write his answers into item 34's text.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress or goes back to parked by his card; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 34 design: <shas>; check: design read against docs/gameplay.md and the lore; open: <cards unanswered or none>" (or "BLOCKED 34: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 34 design: <shas>; check: design read against docs/gameplay.md and the lore; open: <cards unanswered or none>" (or "BLOCKED 34: <why>").
 ```
 
 ### 35. The books readable in the game
 Sonnet 5.5 · high. Never beside 31a/31b menu work, 45 or 48 (shared UI files).
 ```text
-Backlog item 35 in /Users/sige/starforge: The books readable in the game. Read CLAUDE.md, docs/backlog.md (item 35 whole, its index row, "How to use", 35's lines in "Priorities, dependencies and merges"), docs/lore/the-three-books.md, docs/lore/old-language.md and the lore's writing rules (section 13).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 35 in /Users/sige/starforge: The books readable in the game. Read item 35 with python3 Tools/backlog.py show 35, docs/lore/the-three-books.md, docs/lore/old-language.md and the lore's writing rules (section 13).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 35, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 35's index status to in progress (<this session's title>, <date>).
 Put the Three Books of the Readings and the other canon texts into the Field manual next to the Chronicle, the Old Language with its Vulgar reading. The text is taken from the canon files unchanged (a generator or a build step that copies it, so the two cannot drift); nothing is rewritten, nothing from the lore's section 11 is answered. Ask the author on a card which other texts go in. Find the page code with Grep (UI/MenuController.cs is large: read ranges). Use the star-blue palette and the fonts already in the menus.
 Checks: Editor/MenuTrials.cs and LoreTrials.cs (or a new trial: every book opens, pages turn, the text equals the canon file), a capture of the page read as a PNG at the smallest supported resolution; reviewer at default effort.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 35 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 35: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 35: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 35: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 35: <why>").
 ```
 
 ### 36. More music (third-party)
 Sonnet 5.5 · medium. Short Editor use (import, one audio check).
 ```text
-Backlog item 36 in /Users/sige/starforge: More music, third-party. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 36 whole, its index row, "How to use", 36's lines in "Priorities, dependencies and merges") and the area notes for Tools (asset fetching, audio build, music measuring) and View (audio playback).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 36 in /Users/sige/starforge: More music, third-party. Read item 36 with python3 Tools/backlog.py show 36 and the area notes for Tools (asset fetching, audio build, music measuring) and View (audio playback).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 36, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 36's index status to in progress (<this session's title>, <date>).
 Find CC0 or CC-BY tracks for the missing moods (night, the Quenching, victory, defeat, the Season). Check each licence on its source page before downloading; nothing -SA, -NC, -ND, "personal use" or with terms you cannot find; a doubtful one is left out and named. Give the author the shortlist with links on a card, since he judges by ear, and take only what he picks. Each track is fetched in Tools/fetch_assets.py, registered in THIRD-PARTY.md and credited in the README in the same change, and wired to its mood.
 Checks: python3 Tools/check_licences.py (say what it said), python3 Tools/measure_music.py for loudness against the level the Tools notes name, AgentPlay.AudioReport in a muted agent play.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files with their .meta and LFS files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 36 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 36: <shas>; check: check_licences <result>, loudness <numbers>; open: <items or none>" (or "BLOCKED 36: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 36: <shas>; check: check_licences <result>, loudness <numbers>; open: <items or none>" (or "BLOCKED 36: <why>").
 ```
 
 ### 37. Own music: LilyPond score, MuseScore 4 render (parked)
 Opus 5.5 · medium. **Parked** until the author has time to listen.
 ```text
-Backlog item 37 in /Users/sige/starforge, an experiment the author judges by ear: one piece of our own music, scored in LilyPond and rendered with MuseScore 4. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 37 whole, its index row, "How to use", 37's lines in "Priorities, dependencies and merges") and the area notes for Tools (audio build, music measuring).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 37 in /Users/sige/starforge, an experiment the author judges by ear: one piece of our own music, scored in LilyPond and rendered with MuseScore 4. Read item 37 with python3 Tools/backlog.py show 37 and the area notes for Tools (audio build, music measuring).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 37, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 37's index status to in progress (<this session's title>, <date>).
 Check first that LilyPond and MuseScore 4 are installed; if not, ask the author by card before installing anything. Our score is MIT; the render's sounds must allow redistribution: check the soundfont's terms on its own page (MuseScore's bundled General soundfont is the likely safe path; Muse Sounds have their own terms) and write what you found before rendering. Write one short piece for one mood, render it, and keep it outside Assets/ until the author has listened: ask him by card with the file's path. Only on his yes does it go into the game, registered in THIRD-PARTY.md.
 Checks: python3 Tools/measure_music.py on the render; python3 Tools/check_licences.py if anything enters Assets/.
 Work by the project's rules (licences, lore, verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); set the status by his card (done, or dropped with the reason); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 37: <shas>; check: soundfont licence <finding>, loudness <number>; open: <the author's ear or none>" (or "BLOCKED 37: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 37: <shas>; check: soundfont licence <finding>, loudness <number>; open: <the author's ear or none>" (or "BLOCKED 37: <why>").
 ```
 
 ### 48. Rework the tooltips and add a learn-to-play system
 Opus 5.5 · high. Never beside 31a/31b menu work, 35 or 45 (shared UI files).
 ```text
-Backlog item 48 in /Users/sige/starforge: Rework the tooltips and add first-time hints. Read CLAUDE.md, docs/backlog.md (item 48 whole with the author's answers, its index row, "How to use") and docs/gameplay.md (Controls).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 48 in /Users/sige/starforge: Rework the tooltips and add first-time hints. Read item 48 with python3 Tools/backlog.py show 48 and docs/gameplay.md (Controls).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 48, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 48's index status to in progress (<this session's title>, <date>).
 (a) Button tooltips no longer show all the time: they appear on a short hover and stay out of the way during play. (b) Contextual first-time hints, brief and at the control: the first are for selection and drag-select, then camera, command cards and the tactical view; each shows once, remembered per player profile, with a settings button that resets them; one settings switch, Hints on/off (off hides the first-time hints; tooltips still show on hover). No permanent help screen; no AI internals in any hint; keys named as on a US keyboard. The HUD files are large: Grep, then read ranges. Keep the HUD free of per-frame allocations.
 Checks: Editor/UXTrials.cs and MenuTrials.cs still passing, a new trial (a hint shows once, not again after a restart, again after the reset, never with Hints off; a tooltip shows only after the hover delay), captures read as PNGs; reviewer at default effort.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 48 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 48: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 48: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 48: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 48: <why>").
 ```
 
 ### 51a. A doctrine for each wing: design card
@@ -600,14 +575,14 @@ Done (70beadb, then 8452999 + 1f55d27): no prompt.
 ### 59. Campaign voices and narration (waits for the campaign's final text)
 Opus 5.5 · high. Waits for the campaign's written text and for 55's generator.
 ```text
-Backlog item 59 in /Users/sige/starforge: voice the whole campaign. Read CLAUDE.md, docs/backlog.md (item 59 whole, its index row, "How to use", item 55 and docs/campaign/) and the area notes for View and Tools.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 59 in /Users/sige/starforge: voice the whole campaign. Read items 59, 55 with python3 Tools/backlog.py show N (one call each), docs/campaign/ and the area notes for View and Tools.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 59, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 59's index status to in progress (<this session's title>, <date>).
 First check that the final written text of the missions to voice exists (docs/campaign/campaign-scripts.md is samples, not final) and 55's generator is built; if not, report BLOCKED. Then a narrator voice of its own (not A, B or C) chosen by the author from samples on an AskUserQuestion card, and the briefings, narration, dispatches and the Mech's and officers' lines voiced by 55's path.
 Checks: each clip's transcript matches its text (sound-judge), total size against item 55's table, python3 Tools/check_licences.py.
 Work by the project's rules (licences, lore, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 59 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 59: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 59: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 59: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 59: <why>").
 ```
 
 ## Audio (audit 1)
@@ -615,92 +590,92 @@ End by setting the item\'s index row (done, or what is left), updating your SESS
 ### 60. Audio code fixes from audit 1
 Opus 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
 ```text
-Backlog item 60 in /Users/sige/starforge: Audio code fixes from audit 1. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 60 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 60 in /Users/sige/starforge: Audio code fixes from audit 1. Read item 60 with python3 Tools/backlog.py show 60, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 60, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 60's index status to in progress (<this session's title>, <date>).
 The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 60 which findings held, which did not and why. Fix what holds of (a)-(g) in the item, without new assets. Keep AudioDirector free of new per-frame allocations (measure-performance skill for a GC check).
 Checks: a numeric audio trial per fix (real voices in use with no hover, water or fire near; a playing cue's pitch after a hover; the drop roar's offset at 1x and 2x; no select cue on an empty selection; music state after the match ends); reviewer at default effort.
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 60 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 60: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 60: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 60: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 60: <why>").
 ```
 
 ### 61. UI sounds levelled, HUD clicks heard
 Sonnet 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
 ```text
-Backlog item 61 in /Users/sige/starforge: UI sounds levelled, HUD clicks heard. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 61 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 61 in /Users/sige/starforge: UI sounds levelled, HUD clicks heard. Read item 61 with python3 Tools/backlog.py show 61, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 61, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 61's index status to in progress (<this session's title>, <date>).
 The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 61 which findings held, which did not and why. Level the ui_* cues and add quiet HUD clicks; write the spread target into the item before changing anything. After 60 if 60's InterfaceVolume fix is not in yet.
 Checks: RMS and peak of every ui_* cue before and after, within the target; MenuTrials/UXTrials still passing; python3 Tools/check_licences.py if a sound changed source.
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 61 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 61: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 61: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 61: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 61: <why>").
 ```
 
 ### 62. Music loop seams, levels and the calm pool
 Sonnet 5.5 · medium. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
 ```text
-Backlog item 62 in /Users/sige/starforge: Music loop seams, levels and the calm pool. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 62 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 62 in /Users/sige/starforge: Music loop seams, levels and the calm pool. Read item 62 with python3 Tools/backlog.py show 62, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 62, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 62's index status to in progress (<this session's title>, <date>).
 The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 62 which findings held, which did not and why. Re-measure every track first. Trim or re-encode the loop edges, level the quiet tracks, and propose replacements for the calm tracks that do not fit (new tracks through item 36, licence rules; ask the author by card before dropping a track). Menu music and night ducking only if 63 is not running.
 Checks: /usr/bin/python3 Tools/measure_music.py on every changed track (edge silence, rms, peak) before and after; the Battlefield's music guids and rms values equal music.json; python3 Tools/check_licences.py.
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 62 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 62: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 62: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 62: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 62: <why>").
 ```
 
 ### 63. A mixer: buses, limiter, ducking, panning, zoom
 Opus 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
 ```text
-Backlog item 63 in /Users/sige/starforge: A mixer: buses, limiter, ducking, panning, zoom. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 63 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 63 in /Users/sige/starforge: A mixer: buses, limiter, ducking, panning, zoom. Read item 63 with python3 Tools/backlog.py show 63, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 63, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 63's index status to in progress (<this session's title>, <date>).
 The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 63 which findings held, which did not and why. Read the unity:audio-setup-mixers and unity:optimize-audio skills as reference (the queue rules win). The mixer asset must come from a generator or be committed with its .meta; the settings sliders go through MenuData/GameSettings.
 Checks: peak at the listener in a large Mech fight under the limit (burst capture), a loop's pan with its source left and right, ducking depth under mechRadio and the bell, the audio CPU cost in the profiler before and after; reviewer at default effort.
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 63 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 63: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 63: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 63: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 63: <why>").
 ```
 
 ### 64. Missing sound cues and creature foley
 Opus 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
 ```text
-Backlog item 64 in /Users/sige/starforge: Missing sound cues and creature foley. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 64 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 64 in /Users/sige/starforge: Missing sound cues and creature foley. Read item 64 with python3 Tools/backlog.py show 64, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 64, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 64's index status to in progress (<this session's title>, <date>).
 The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 64 which findings held, which did not and why. Third-party sounds first (CC0/CC-BY, registered in fetch_assets.py, THIRD-PARTY.md and the README in the same change); the lore skill before deciding what an event should sound like. The Pathfinder flare needs a GameWorld.Event (UnitView never writes the Unit).
 Checks: a trial that raises each event once and counts one cue per event; centroid and under-120 Hz share of every new sound (Tools area notes); python3 Tools/check_licences.py; reviewer at default effort.
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 64 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 64: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 64: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 64: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 64: <why>").
 ```
 
 ### 65. Rain and night ambience
 Sonnet 5.5 · high. One at a time with the other `View/AudioDirector.cs` items (60, 61, 63, 64, 65).
 ```text
-Backlog item 65 in /Users/sige/starforge: Rain and night ambience. Read CLAUDE.md (the licence section whole), docs/backlog.md (item 65 whole, its index row, "How to use", the "Audio (audit 1)" section head and the "Added 2026-12-15" lines), docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 65 in /Users/sige/starforge: Rain and night ambience. Read item 65 with python3 Tools/backlog.py show 65, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 65, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 65's index status to in progress (<this session's title>, <date>).
 The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 65 which findings held, which did not and why. Third-party sounds first (licence rules). The synthesised birds, wind, water and fire are item 56's, not this one's.
 Checks: rain bed level against rain intensity in a trial, no day bird on a night map; python3 Tools/check_licences.py.
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 65 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 65: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 65: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 65: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 65: <why>").
 ```
 
 ### 56. Ambient sound and effects (Stable Audio Open small)
 Opus 5.5 · medium. Needs the author's Hugging Face token (he stores it himself). 65 already leaves the synthesised birds, wind, water and fire beds to this item; impacts and steps overlap 64: take 64 first or settle who makes which sound.
 ```text
-Backlog item 56 in /Users/sige/starforge: ambient beds and effects from Stable Audio Open small. Read CLAUDE.md, docs/backlog.md (item 56 whole, its index row, "How to use", items 64, 65 and 67) and the area notes for Tools (audio build, music measuring).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 56 in /Users/sige/starforge: ambient beds and effects from Stable Audio Open small. Read items 56, 64, 65, 67 with python3 Tools/backlog.py show N (one call each) and the area notes for Tools (audio build, music measuring).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 56, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 56's index status to in progress (<this session's title>, <date>).
 Ask the author by card first whether his token and the licence registration are in place; if not, report BLOCKED. Then the trial plan in the item: impacts, a walker's step, forge, moor wind, distant battle at seed 1000; judge by the audio notes' centroid and under-120 Hz share and the sound-judge skill; register each kept sound.
 Checks: the kept sounds' numbers and the sound-judge verdicts, python3 Tools/check_licences.py (the licence recorded in THIRD-PARTY.md, the sounds listed as our own in check_licences.py's OWN), no output used to train another model.
 Work by the project's rules (licences (the Stability AI Community License is outside the CC0/CC-BY rule: the author's explicit word first), verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 56 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 56: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 56: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 56: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 56: <why>").
 ```
 
 ## Bugs, performance, platform, maintenance
@@ -711,40 +686,40 @@ Done (d1863bd, ad7f2e1): no prompt.
 ### 39. More fps without losing quality
 Opus 5.5 · xhigh. Ongoing: one round a session. The one long-run holder while it runs.
 ```text
-Backlog item 39 in /Users/sige/starforge, one round: More fps without losing picture quality. Read CLAUDE.md, docs/backlog.md (item 39 whole, its index row, "How to use", 39's lines in "Priorities, dependencies and merges"), docs/performance.md, docs/measurements.md, the area notes for Game (baselines, adaptive resolution), Shaders and View, and invoke the measure-performance skill before any number.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 39 in /Users/sige/starforge, one round: More fps without losing picture quality. Read item 39 with python3 Tools/backlog.py show 39, docs/performance.md, docs/measurements.md, the area notes for Game (baselines, adaptive resolution), Shaders and View, and invoke the measure-performance skill before any number.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 39, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: add this session's title and the date to 39's status (it stays open (ongoing) between rounds).
 The baselines were not re-taken on Unity 6000.6.12f1 (item 41, by the author's card): take them first, on the built player with -sfplay and -sfmute, seed 1000, pmset -g batt recorded, caffeinate running. Then profile, pick the largest frame-time cost that costs no picture quality, change one thing, and compare in alternating pairs (averages and the render scale). The bar is 35 fps; spare frames go into render scale. A change that lowers quality is not taken. Foreground fps runs wait until the author says he is away; if unsure whether he is at the Mac, ask by card.
 Checks: the benchmark pairs with their numbers, the shimmer burst if anything on screen changed, the gallery set diffed for unchanged quality; records go to docs/measurements.md, new targets to the Game area notes; reviewer at default effort (xhigh if World or AI code changed).
 Work by the project's rules (verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md and docs/measurements.md with only your hunks); say in item 39's text what this round gained; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 39 round: <shas>; check: <fps before -> after, scale, preset>; open: <next candidates>" (or "BLOCKED 39: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 39 round: <shas>; check: <fps before -> after, scale, preset>; open: <next candidates>" (or "BLOCKED 39: <why>").
 ```
 
 ### 40a. Windows build: cross-build from this Mac
 Sonnet 5.5 · high.
 ```text
-Backlog item 40 in /Users/sige/starforge, first part: cross-build a Windows player from this Mac. Read CLAUDE.md, docs/backlog.md (item 40 whole, its index row, "How to use", 40's lines in "Priorities, dependencies and merges" including the author's card answer), docs/building.md and the area notes for Editor and Shaders.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 40 in /Users/sige/starforge, first part: cross-build a Windows player from this Mac. Read item 40 with python3 Tools/backlog.py show 40, docs/building.md and the area notes for Editor and Shaders.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 40, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 40's index status to in progress (<this session's title>, <date>).
 Decided: Windows ships too, Mono on both platforms; the author has a Windows PC to test on. Check that the Editor has Windows Build Support (Mono); if it is missing, ask the author by card (installing it is his step in Unity Hub). Add a build menu entry beside the macOS one, build the Windows player (git-ignored under Builds/), and list what is Mac-only in the runtime (grep for /usr/bin, UNITY_STANDALONE_OSX, Metal-only pragmas; shaders must compile for D3D11/12 and Vulkan). Write the author short test steps (what to copy, how to start it, the -sf flags to try, what to send back: the player log, the benchmark file, screenshots) into docs/building.md.
 Checks: the build finishes with 0 errors, the shader compile log has no failed variants for D3D, and the macOS build still builds; say plainly that nothing was run on Windows.
 Work by the project's rules (licences, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 40 stays in progress with "cross-build done (<work sha>)" in its text; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 40 cross-build: <shas>; check: build 0 errors, <size>; open: the author tests on his PC" (or "BLOCKED 40: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 40 cross-build: <shas>; check: build 0 errors, <size>; open: the author tests on his PC" (or "BLOCKED 40: <why>").
 ```
 
 ### 40b. Windows build: fixes from the author's test
 Opus 5.5 · high. After the author has run 40a's build on his PC.
 ```text
-Backlog item 40 in /Users/sige/starforge, second part: fix what the author's Windows test found. Read CLAUDE.md, docs/backlog.md (item 40 whole, its index row, "How to use"), docs/building.md, the author's test results (he gives the paths or pastes them) and the area notes for the areas the faults fall in.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 40 in /Users/sige/starforge, second part: fix what the author's Windows test found. Read item 40 with python3 Tools/backlog.py show 40, docs/building.md, the author's test results (he gives the paths or pastes them) and the area notes for the areas the faults fall in.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 40, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: confirm 40's index status reads in progress and add this session's title.
 Fix each reported fault platform-neutrally (Mac-only calls behind a test flag or #if UNITY_STANDALONE_OSX; no Metal-only shader pragmas; no runtime code generation; paths and save folders through Unity's APIs). What cannot be checked from this Mac goes back to the author as a short re-test list on a card with a fresh build.
 Checks: the macOS behaviour unchanged by the named check of each touched area, both players build with 0 errors, a Quick evaluation if World or AI code changed; reviewer at default effort (xhigh for AI or World).
 Work by the project's rules (licences, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then, once the author's re-test passes, a follow-up commit setting 40 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 40 fixes: <shas>; check: <named check + number>; open: <re-test items or none>" (or "BLOCKED 40: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 40 fixes: <shas>; check: <named check + number>; open: <re-test items or none>" (or "BLOCKED 40: <why>").
 ```
 
 ### 41. Engine and tool upgrades
@@ -757,14 +732,14 @@ Dropped (2026-12-20, the orchestrator is retired): no prompt.
 ### 66. CI: a compile check on every push
 Sonnet 5.5 · high. No Editor.
 ```text
-Backlog item 66 in /Users/sige/starforge: a compile check in CI on every push. Read CLAUDE.md (the licence section and "Agents, skills and git"), docs/backlog.md (item 66 whole, its index row, "How to use"), docs/project-audit-gemini-1.md (finding 2.5), .github/workflows/licences.yml, Tools/offline_compile.py and the Tools area notes.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 66 in /Users/sige/starforge: a compile check in CI on every push. Read item 66 with python3 Tools/backlog.py show 66, docs/project-audit-gemini-1.md (finding 2.5), .github/workflows/licences.yml, Tools/offline_compile.py and the Tools area notes.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 66, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 66's index status to in progress (<this session's title>, <date>).
 Feasibility first: read Unity's own pages on licences for CI (a Personal licence's terms) and GameCI's docs, and whether Unity's reference assemblies may be committed to a public repo; write what you found, with sources, into item 66. Put the choice to the author on an AskUserQuestion card (GameCI with his licence secret, another way, or drop). Build only on his answer; he adds any secret himself, and nothing secret goes into the repo.
 Checks: on a branch the author agrees to push, a deliberate compile error fails the job and the clean tree passes; never push main unasked.
 Work by the project's rules (Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 66 to done (<work sha>, <date>) or dropped (<reason>); no push without his word.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 66: <shas>; check: <result>; open: <items or none>" (or "BLOCKED 66: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 66: <shas>; check: <result>; open: <items or none>" (or "BLOCKED 66: <why>").
 ```
 
 ### 67. Let Claude "listen": a sound-judging skill
@@ -777,100 +752,89 @@ Done (3b05780): no prompt.
 Done (852ee11 + 5ec66ff): no prompt.
 
 ### 71. Real-time bounce light (Surface Cache GI)
-Opus 5.5 · high. Editor yes, player runs. Never beside 70.
-```text
-Backlog item 71 in /Users/sige/starforge: find out whether Unity 6.7's Surface Cache GI is worth it here. Read CLAUDE.md, docs/backlog.md (item 71 whole, its index row, "How to use"), the measure-performance skill, and the area notes of Editor, Shaders and View (night lights, fire).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
-First step: set 71's index status to in progress (<this session's title>, <date>).
-Read Unity's 6.7 pages on Surface Cache GI and write its requirements into item 71. Try it behind a test flag on a copy of the renderer (Default Mesh Buffer Target Raw, the renderer feature, the volume override, no static batching): a forced night with fires and base lights, memory (peak RSS) and an fps pair against today's, a night gallery for the author.
-Checks: memory and fps numbers, the galleries; the author's AskUserQuestion card decides keep or drop. Dropped: write why into item 71 with the numbers.
-Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 71 to done (<work sha>, <date>) or dropped (<reason>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 71: <shas>; check: <memory, fps>; open: <items or none>" (or "BLOCKED 71: <why>").
-```
+Dropped: no prompt.
 
 ### 72. Unity 7 readiness: CoreCLR
 Done (f97b036): no prompt.
 
 ### 77. Statics marked for CoreCLR (Unity 7 step 1)
-Opus 5.5 · high. About 50 files in every area: one session, no peer writing code in the same files.
-```text
-Backlog item 77 in /Users/sige/starforge: mark the 311 static members Project Auditor flags (UAL0010/UAL0013). Read CLAUDE.md, docs/backlog.md (item 77 whole, its index row, "How to use", item 72 and docs/measurements.md > Game: CoreCLR eval player) and the area notes of every area you touch, and Editor.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
-First step: set 77's index status to in progress (<this session's title>, <date>).
-Take the nowarn line out of Assets/csc.rsp (staged .cs and the file as the queue allows), then per type mark [NoAutoStaticsCleanup] on caches and on what a SubsystemRegistration resetter already clears, and [AutoStaticsCleanup] only where the hand reset can then go (type and containers partial); removing the csc.rsp line makes the compile list ~121 types / 519 members, Editor scripts included. A change in AI or World files gets the reviewer at effort xhigh; reset the never-reset ones 72 names (FXDirector.ForceRain/ForceShower first). Behaviour must not change; the MatchSettings statics that survive by design stay. Delete csc.rsp when nothing is left in it.
-Checks: the auditor's UAL count 0 (rerun as 72 did, manifest restored); BugTrials.Statics clean after a trial; player Quicks within the spread of Mono's.
-Work by the project's rules (Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 77 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 77: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 77: <why>").
-```
+Done (3d12a7f): no prompt.
 
 ## Audits and research
 
 ### 42. Full project audit (delta)
 Opus 5.5 · ultracode (`/effort ultracode`: its parts in parallel read-only subagents). Read-only; no Editor.
 ```text
-Backlog item 42 in /Users/sige/starforge: a read-only audit of what changed since the 2026-12-08 audit. Read CLAUDE.md, docs/backlog.md (item 42 whole, its index row, "How to use", 42's lines in "Priorities, dependencies and merges") and the findings of the 2026-12-08 audit (session "Game audit and improvement proposals": ask the PM or the author where its report is).
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 42 in /Users/sige/starforge: a read-only audit of what changed since the 2026-12-08 audit. Read item 42 with python3 Tools/backlog.py show 42 and the findings of the 2026-12-08 audit (session "Game audit and improvement proposals": ask the author where its report is).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 42, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 42's index status to in progress (<this session's title>, <date>).
 Edit no code. Take the commits since 2026-12-08 (git log) and audit that delta: the AI invariants, UnitView never writing to the Unit, rules against docs/gameplay.md and the README, area notes against the code they describe, licences (python3 Tools/check_licences.py --offline, then the full run), dead code, statics a trial could leave, platform-neutral runtime code. Fan the parts out to parallel read-only subagents (ultracode); the scout agent for areas with 1k+ line files. Each finding gets file:line, a severity and a proposed owner; say which earlier findings are still open.
 Output: a short report under docs/ or as the closing message (ask the author by card which), and each finding that is real work added at the end of docs/backlog.md with the next free number, an index row, a model column and a prompt in docs/backlog-prompts.md.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 42 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 42: <shas>; check: <n> commits audited, <n> findings, check_licences <result>; open: <new item numbers>" (or "BLOCKED 42: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 42: <shas>; check: <n> commits audited, <n> findings, check_licences <result>; open: <new item numbers>" (or "BLOCKED 42: <why>").
 ```
 
 ### 43a. RTS reviews: the reads
 Sonnet 5.5 · medium, ultracode (a read-only sweep that splits into independent parts). No Editor.
 ```text
-Backlog item 43 in /Users/sige/starforge, first part: read about fifty reviews of RTS games. Read CLAUDE.md, docs/backlog.md (item 43 whole, its index row, "How to use", 43's lines in "Priorities, dependencies and merges") and README.md for what Quenchstone is.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 43 in /Users/sige/starforge, first part: read about fifty reviews of RTS games. Read item 43 with python3 Tools/backlog.py show 43 and README.md for what Quenchstone is.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 43, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 43's index status to in progress (<this session's title>, <date>).
 Read about fifty reviews, players' and critics', across old and new RTS games, well-loved and disliked, with single-player and AI-opponent games weighted up (Quenchstone has no multiplayer). For each: the game, the source URL, what is praised, what is hated, in your own words; no long quotes (at most a short phrase, attributed). Small search errands may go to the gemini skill. Send nothing about this project or its author to any outside service. Write the notes to one file outside Assets/ (name its path in DONE); they are working material for 43b, not a deliverable.
-Commit only your files if the notes are to be kept (ask the PM; default: not committed, left under Art/Source/staged/); the status stays in progress; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 43 reads: <n> reviews, notes at <path>; open: synthesis (43b)" (or "BLOCKED 43: <why>").
+Commit only your files if the notes are to be kept (ask the author; default: not committed, left under Art/Source/staged/); the status stays in progress; no push.
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 43 reads: <n> reviews, notes at <path>; open: synthesis (43b)" (or "BLOCKED 43: <why>").
 ```
 
 ### 43b. RTS reviews: synthesis and audit of the game
 Opus 5.5 · high. No Editor.
 ```text
-Backlog item 43 in /Users/sige/starforge, second part: turn the review notes into an audit of Quenchstone. Read CLAUDE.md, docs/backlog.md (whole: this part adds items), the notes file the 43a session left (the PM gives its path), README.md and docs/gameplay.md, docs/ai.md, docs/mechs.md.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 43 in /Users/sige/starforge, second part: turn the review notes into an audit of Quenchstone. Read item 43 with python3 Tools/backlog.py show 43, the notes file the 43a session left (its path is in 43a's DONE line), README.md and docs/gameplay.md, docs/ai.md, docs/mechs.md. Before adding items use backlog.py find and next.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 43, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: confirm 43's index status reads in progress and add this session's title.
 Distil what players praise and hate into one list, then audit the game against it from the docs (use the scout agent where the docs do not answer): what Quenchstone already does well, what it does badly, what it lacks. Check each proposal against the backlog first (many are there) and against the author's settled calls (do not re-propose what the memory or the backlog marks decided). Output: a report under docs/ and new backlog items at the end of docs/backlog.md, each with the next free number, an index row, a model column and a prompt in docs/backlog-prompts.md. The report feeds 45 and 46.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 43 to done (<work sha>, <date>); clean up the notes file if nothing reads it again; no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 43: <shas>; check: <n> findings, <n> new items; open: <new item numbers>" (or "BLOCKED 43: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 43: <shas>; check: <n> findings, <n> new items; open: <new item numbers>" (or "BLOCKED 43: <why>").
 ```
 
 ### 44. GDPR and EU cookie law check
 Sonnet 5.5 · high. No Editor.
 ```text
-Backlog item 44 in /Users/sige/starforge: a GDPR and ePrivacy (cookie law) check. Read CLAUDE.md, docs/backlog.md (item 44 whole, its index row, "How to use", 44's lines in "Priorities, dependencies and merges"), SECURITY.md and docs/store-draft.md.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
+Backlog item 44 in /Users/sige/starforge: a GDPR and ePrivacy (cookie law) check. Read item 44 with python3 Tools/backlog.py show 44, SECURITY.md and docs/store-draft.md.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 44, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 44's index status to in progress (<this session's title>, <date>).
 Establish facts first: what the game stores (saves, the service record, the AI's memory of the player, the Season, settings, logs, and where), and whether anything is sent over the network (grep the runtime code and Packages/manifest.json for web requests, analytics, crash reporting, Unity services; say what Unity itself may send from a player build). Then the pages: the GitHub repo and the planned itch.io page (item 45). Read the current official texts and guidance rather than answer from memory, and cite them. Write a short note under docs/ (what is stored, what is sent, what applies, the gaps, a proposed privacy line for the store page and the README) and fix small gaps; a gap that is real work becomes a backlog item. Say plainly that this is a technical check, not legal advice.
-Checks: the grep results listed in the note with file:line; a player run's network use only if the PM gives a slot for it.
+Checks: the grep results listed in the note with file:line; a player run's network use only while the author is away or when he starts it.
 Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 44 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 44: <shas>; check: network calls found <n>, stored data <list>; open: <items or none>" (or "BLOCKED 44: <why>").
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 44: <shas>; check: network calls found <n>, stored data <list>; open: <items or none>" (or "BLOCKED 44: <why>").
 ```
 
 ## Release and process
 
-### 45. A normal game, not an experiment, with the marketing plan (46)
-Opus 5.5 · high (the plan part is medium work). Never beside 31a/31b menu work, 35 or 48 if the menus change.
+### 45. A normal game, not an experiment
+Opus 5.5 · high. Never beside 31a/31b menu work, 35 or 48 if the menus change.
 ```text
-Backlog items 45 and 46 in /Users/sige/starforge, one session: put the game on a product footing (45), then write the low-cost marketing plan (46). Read CLAUDE.md, docs/backlog.md (both items whole, their index rows, "How to use", their lines in "Priorities, dependencies and merges" including the author's card answers), README.md, docs/store-draft.md, docs/building.md, SECURITY.md, and the reports of items 43 and 44 if they exist.
-First: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list yourself, set the item's index row to in progress and add your line to the table, then go on.
-First step: set both index statuses to in progress (<this session's title>, <date>).
-Decided by the author: an itch.io page, version 0.x. 45: a version number shown in the game and a changelog; a release build configuration without the -sf test flags (the test builds keep them) and with the cheat as the author's scope note says; a downloadable build; the store page text from docs/store-draft.md; README and repo description wording that presents a game. Every third-party credit stays (check_licences.py). Creating the itch.io account or page, uploading and anything public is the author's own step: prepare the files and the text, and give him the steps. 46: a plan only (where to post, what to show, a calendar); nothing is posted without his OK. Outward-facing wording follows the lore's writing rules.
+Backlog item 45 in /Users/sige/starforge: put the game on a product footing. Read item 45 with python3 Tools/backlog.py show 45, README.md, docs/store-draft.md, docs/building.md, SECURITY.md, and the reports of items 43 and 44 if they exist.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 45, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 45's index status to in progress (<this session's title>, <date>).
+Decided by the author: an itch.io page, version 0.x. Scope: a version number shown in the game and a changelog; a release build configuration without the -sf test flags (the test builds keep them) and with the cheat as the author's scope note says; a downloadable build; the store page text from docs/store-draft.md; README and repo description wording that presents a game. Every third-party credit stays (check_licences.py). Creating the itch.io account or page, uploading and anything public is the author's own step: prepare the files and the text, and give him the steps. Outward-facing wording follows the lore's writing rules.
 Checks: the release build starts and ignores each -sf flag (a muted, unraised player run), the test build still honours them, python3 Tools/check_licences.py, the version string read back from the build; reviewer at default effort.
 Work by the project's rules (licences, lore, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 45 and 46 to done (<work sha>, <date>); no push.
-End by setting the item\'s index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 45+46: <shas>; check: <named check + number>; open: the author's steps on itch.io, <other items or none>" (or "BLOCKED <n>: <why>").
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 45 to done (<work sha>, <date>); no push.
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 45: <shas>; check: <named check + number>; open: the author's steps on itch.io, <other items or none>" (or "BLOCKED <n>: <why>").
 ```
 
 ### 46. Guerrilla marketing plan
-No own session: the last part of [45](#45-a-normal-game-not-an-experiment-with-the-marketing-plan-46).
+Opus 5.5 · medium. No Editor. After 45, 97 and 99 (nothing is published before 99).
+```text
+Backlog item 46 in /Users/sige/starforge: write the low-cost marketing plan. Read item 46 with python3 Tools/backlog.py show 46, then README.md and docs/store-draft.md.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 46, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 46's index status to in progress (<this session's title>, <date>).
+Scope: a plan only (where to post, what to show, a calendar); nothing is posted without the author's OK. Outward-facing wording follows the lore's writing rules.
+Checks: every channel in the plan has its rules read and linked, and each claim about the game matches README.md and docs/gameplay.md.
+Commit: checkpoint skill, only your files and hunks, then set 46 to done (<work sha>, <date>); no push.
+End with "DONE 46: <shas>; check: <channels checked>; open: <items or none>" (or "BLOCKED 46: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
 
 ### 47. Project-manager session and backlog workflow
 Done: no prompt.
@@ -888,29 +852,13 @@ Done (6c448b9920): no prompt.
 Done (1f9dec3): no prompt.
 
 ### 79. Reuse the defence study game's third-person parts
-Opus 5.5 · high. Step 1 read-only (no Editor); build after the author's card.
-```text
-Backlog item 79 in /Users/sige/starforge: harvest the defence study game (/Users/sige/vedes-jatek) for a third-person view. Read CLAUDE.md, docs/backlog.md (items 79, 28, 29, 31 phase 2, their index rows, "How to use"), the lore skill, and the area notes of View, World and AI.
-Set the item's index row and your SESSION_TABLE.md line at the start and the end; close your message with DONE or BLOCKED and the SHAs.
-First step: set 79's index status to in progress (<this session's title>, <date>).
-Step 1: read docs/third-person-from-study-game.md first (the study game itself will be gone); then, read-only: list every reusable part (controller, camera, aiming, input, animation hookup, hits/ragdoll glue) with paths, what it does and what it needs here under StarForge's rules. Then build the author's call (item 79): 28's beta third-person view and 29's walking cutscene, shooting only where it fits in the cutscene (e.g. the Mauler), maybe no enemy, no TPS game mode; the study game's shooting was judged bad by the author (2026-12-18): take only its walking and camera parts; the study game's own code under MIT with a source line, third-party only if check_licences passes.
-Work by the project's rules (verify-change, Definition of done). Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 79's status; no push.
-End by setting the item's index row, updating your SESSION_TABLE.md line, and closing your message with "DONE 79: <shas>; check: <...>; open: <items or none>".
-```
+Done (c7d57ac): no prompt.
 
 ### 80. A mechanical check of the AI invariants
-Opus 5.5 · high. Editor no (offline compile only).
-```text
-Backlog item 80 in /Users/sige/starforge: a check that fails when code breaks the AI invariants (enemy units only through GameWorld.Sees, ground only through Visible/VisibleCell, every order through the public GameWorld.Cmd* paid from ActionBudget; MechBrain exempt). Read CLAUDE.md, docs/backlog.md (item 80 whole, its index row, "How to use"), and the area notes of AI, World and Tools.
-Set the item's index row and your SESSION_TABLE.md line at the start and the end; close your message with DONE or BLOCKED and the SHAs.
-First step: set 80's index status to in progress (<this session's title>, <date>).
-List what the current tree does that the check would flag (scout for the reading), sort each into a real leak or an allowed case with its reason, and put any you cannot sort, and every real leak, to the author by AskUserQuestion card. Build the check the way item 80 weighs (an analyzer passed by Tools/offline_compile.py, or a script); its control is a planted break in a staged copy, which must fail. Game code unchanged. If Tools/offline_compile.py or queue.py changes, run python3 Tools/queue.py selftest.
-Work by the project's rules (verify-change, Definition of done). Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then set 80 to done (<work sha>, <date>); no push.
-End by setting the item's index row, updating your SESSION_TABLE.md line, and closing your message with "DONE 80: <shas>; check: <flagged on the tree, control result, selftest>; open: <items or none>".
-```
+Done (829cfb6): no prompt.
 
 ### 81. The Commander reads ore only as it last saw it
-Opus 5.5 · xhigh (reviewer xhigh). Never beside another `Scripts/AI` writer. After 80.
+Opus 5.5 · xhigh, reviewer xhigh. Never beside another `Scripts/AI` writer. After 80.
 ```text
 Backlog item 81 in /Users/sige/starforge: the Commander reads ore only as it last saw it (80's check lists three fogged-ore leaks). Read item 81 with python3 Tools/backlog.py show 81 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list (python3 Tools/backlog.py parallel <running> 81), add your line with `touches: Scripts/AI (Commander, Perception)`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -919,6 +867,30 @@ Scope: MapMinedOut, ExpansionSite and ExploredOre read ore as last seen (the aut
 Checks: the three LEAK (backlog 81) lines removed from Tools/ai_invariants/ai_invariants.txt and the staged submit passes; BugTrials.DryExpand, MinedOutStall, LongMatchThinStallMap to the AI notes' targets; a Quick at baseline; reviewer xhigh.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 81 to done (<work sha>, <date>); no push.
 End with "DONE 81: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 81: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 82. Fix backlog issues: drift, stale prompts, contradictions and linter gaps
+Sonnet 5.5 · medium. Created by Gemini Helium (2026-12-21). High priority. No Editor. Free beside game-code items (coordinate with any session editing `docs/backlog*.md`, especially uncommitted 80/81 hunks).
+```text
+Backlog item 82 in /Users/sige/starforge (created by Gemini Helium, priority): fix the backlog issues listed in docs/backlog-audit-gemini-helium-1.md. Read item 82 with python3 Tools/backlog.py show 82 (index row, scope, checks) and read docs/backlog-audit-gemini-helium-1.md.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 82, add your line with `touches: docs/backlog.md, docs/backlog-prompts.md, Tools/backlog.py`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 82's index status to in progress (<this session's title>, <date>).
+Scope: apply the safe mechanical fixes from the audit (shrink finished prompts 54, 28, 77, 79 and remove finished/dropped rows 28, 49, 54, 77, 79 from Session map; fix 81's Heavy run cell and model string alignment; remove `Read CLAUDE.md`, `backlog.md (whole` in 43b, duplicate `First:`/`First step:`, literal `\'`, and stale `the PM` / `START and DONE` lines; add `touches:` line; update 31's long status cell and 31b's stale 28/29 wording; resolve stale done/merged items in Priorities, mark parked status on 33/34/37 if confirmed, reconcile 45/46 per the 2026-12-19 card, shrink 77's text and clean 28's dead worktree note; align 48's heading; add missing lint checks to Tools/backlog.py including stage-scoped needs so 31c does not block 31). Leave uncommitted 80/81 hunks intact. Put any non-mechanical decision (re-ordering, dropping, changing model rows) on one AskUserQuestion card.
+Checks: python3 Tools/backlog.py lint (0 errors, 0 warnings); python3 Tools/backlog.py deps (31 no longer blocked by 9/32); verify 0 literal `\'`, 0 duplicate `First:`/`First step:`, 0 `backlog.md (whole`, and 0 finished/dropped Session map rows; smoke-test backlog.py show/deps/parallel/lint if edited.
+Commit: checkpoint skill, docs/backlog.md and docs/backlog-prompts.md with only your hunks, then set 82 to done (<work sha>, <date>); no push.
+End with "DONE 82: <shas>; check: <lint counts, deps check, prompt scan>; open: <items or none>" (or "BLOCKED 82: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 83. Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`)
+Sonnet 5.5 · medium. Created by Gemini Helium (2026-12-21). High priority. No Editor. Free beside game-code items and 71/80/82.
+```text
+Backlog item 83 in /Users/sige/starforge (created by Gemini Helium, priority): apply the proposed fixes and --selftest to Tools/fps_batch.py from docs/fps-batch-audit-gemini-helium-1.md. Read item 83 with python3 Tools/backlog.py show 83 and read docs/fps-batch-audit-gemini-helium-1.md.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 83, add your line with `touches: Tools/fps_batch.py`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 83's index status to in progress (<this session's title>, <date>).
+Scope: implement items 1–7 from docs/fps-batch-audit-gemini-helium-1.md in Tools/fps_batch.py (make --dry-run read-only; atomic JSON/text writes and single .meta.json write in --fake; bounded stop_player() and exception teardown, rc/locked_end/batt_end metadata, taint on non-zero exit, timeout on open -a; collision-safe archive_path() and void_pair(); timeout/error guards in sh(), None-safe load1(), JSON-parsed parse_screen_locked() matching Tools/preflight.py; clean exit 2 on missing DLL, mkdir/close lane lock, skip caffeinate in --fake; add --selftest in a temp dir with quiet_reason/front_name stubbed). Do NOT change CPU_OK, the 1.5 load1 threshold, or taint on locked screens. Do NOT touch the three unrelated findings in the report's bottom section.
+Checks: python3 -m py_compile Tools/fps_batch.py; python3 Tools/fps_batch.py --selftest (exit 0); python3 Tools/fps_batch.py --dry-run (exit 0, Builds/fps_batch_2026-12/ untouched).
+Commit: checkpoint skill, Tools/fps_batch.py and your backlog hunks only, then set 83 to done (<work sha>, <date>); no push.
+End with "DONE 83: <shas>; check: <py_compile, selftest count, dry-run>; open: <items or none>" (or "BLOCKED 83: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
 
 ### 84. Remove 4 unused stdlib imports in `Tools/*.py`
