@@ -89,7 +89,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 97 | A licence that lets only us sell it | Opus 5.5 · high | no | none |
 | 98 | Signed downloads and installers, macOS and Windows | Opus 5.5 · high | yes | release build |
 | 99 | Final licence and legal review before release | Opus 5.5 · xhigh | yes | release build |
-| 101 | Every task starts with research | Opus 5.5 · high | no | none |
 | 102 | Does "look before you make" pay? Re-check | Sonnet 5.5 · medium | no | none |
 
 ---
@@ -1228,19 +1227,7 @@ End with "DONE 99: <shas>; check: <named check + number>; open: <items or none>"
 Done (ec35eab): no prompt.
 
 ### 101. Every task starts with research
-Opus 5.5 · high. Priority. Docs and skills only.
-
-Relations: needs none; never beside none; before none.
-```text
-Backlog item 101 in /Users/sige/starforge: every task starts with research, without costing more than it saves. Read item 101 with python3 Tools/backlog.py show 101 (index row, the author's words, dependencies).
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 101, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 101's index status to in progress (<this session's title>, <date>).
-Scope: first research it yourself: what the backlog, verify-change and scout already ask, the token audit of 2026-12-20, and what a few past sessions lost by not looking first. Then one card: form (skill, CLAUDE.md line, hook, prompt template), how deep by task size, the measure. Build only what he picks. Keep it short: an always-loaded rule is paid on every call.
-Checks: the measure the card settles (tokens, wall time, follow-up fixes); python3 Tools/backlog.py lint if the backlog files change.
-Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 101 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 101: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 101: <why>").
-```
+Done (d10b3b6): no prompt.
 
 ### 102. Does "look before you make" pay? The re-check after 10 sessions
 Sonnet 5.5 · medium. Docs only; not before `python3 Tools/look_first.py` counts 10 sessions since the rule.

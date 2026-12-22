@@ -151,7 +151,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.5 · high · no |
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.5 · xhigh · no |
 | 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | done (ec35eab, 304b467, 2026-12-22) | Sonnet 5.5 · high · no |
-| 101 | Every task starts with research (a skill?) | Process / Tools | in progress (Backlog item 101 research, 2026-12-22) | Opus 5.5 · high · no |
+| 101 | Every task starts with research (a skill?) | Process / Tools | done (d10b3b6, 2026-12-22): one CLAUDE.md line, measured by 102 | Opus 5.5 · high · no |
 | 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.5 · medium · no |
 
 ---
@@ -1365,17 +1365,11 @@ Model: Opus 5.5 · xhigh.
 From notes (2026-12-22): "Minden taskot researchel kezdjunk (skill? Token erficency speed and wuality)" (let every task start
 with research: perhaps a skill; judged on token efficiency, speed and quality). **Priority** (the author's word).
 **Decided (the author's card, 2026-12-22):** one line in `CLAUDE.md` (Reading and context discipline), not a skill, a hook or the
-prompts; depth by newness: a small known fix nothing extra, a new helper, trial or script one search of backlog, code and git
-history, a new feature, asset, tool or technique that plus a short web search before the first draft; measured on the next 10
-sessions (102).
-Looked (2026-12-22, 58 transcripts + the ledger; a thin sample): sessions already look inside the repo first: of 42 that wrote
-files, a median 40 calls and 8.7M context tokens (20% of the session) came before the first write outside the backlog and the
-table (`Tools/look_first.py`; docs/measurements.md, Process). What was missed was the look outside on a new kind of work: the author had to ask for it for the Gemini skill (after its
-second version) and the graphics round (after its first commit); a home-made deer, crowns and music were made, then rejected.
-1 and 18 were listed though the game had them (`backlog.py find` since covers that). Prices: `scout` ~2.7M (median of 15), a
-`web-fetch` ~0.07M (22), one call of a main session 0.1-0.25M. Asked today: a verification target and third-party first
-(CLAUDE.md), the look before a prompt (backlog skill, section 2), touch points by `scout` in some prompts.
-Model: Opus 5.5 · high (process design that ends in a card, then a small build).
+prompts; depth by newness, not size; measured over the next 10 sessions (102).
+**Done (d10b3b6, 2026-12-22):** the line, `Tools/look_first.py` and the baseline (docs/measurements.md, Process). Why (58 transcripts,
+a thin sample): sessions already look inside the repo first (a fifth of their context before the first write); what they missed was
+the look outside on a new kind of work, which the author had to ask for on the Gemini skill and the graphics round. `scout` costs
+~2.7M context tokens (median of 15), a `web-fetch` ~0.07M, so the line keeps `scout` for wide questions. Open: whether it pays (102).
 
 ### 102. Does "look before you make" pay? The re-check after 10 sessions
 Left by 101 (the author's card, 2026-12-22). **Not before `python3 Tools/look_first.py` counts 10 sessions since the rule.** Compare
@@ -1433,7 +1427,7 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** first, by his word of 2026-12-22, 101 and 97; then 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** first, by his word of 2026-12-22, 97; then 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
