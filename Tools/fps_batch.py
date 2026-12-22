@@ -57,6 +57,7 @@ SETS = {
 ORDER = ["far", "rub", "mech"]
 QUEUE = shlex.split(os.environ.get("SF_FPS_QUEUE") or "") or [sys.executable, os.path.join(ROOT, "Tools/queue.py")]
 QUIET_IN_TURN = 10               # min a turn waits for a quiet Mac before the Editor goes back to the queue
+QUIET_IF_WANTED = 3              # the same while another job waits for the Editor: it must not stand idle over them
 OVERHEAD = 12 + 20 + 25          # warm-up before open -a, gap after, start/quit margin (s)
 SKIP_COST = 75                   # what -sfskipto mech takes to play the match's start, and its longer warm-up (s)
 
@@ -167,6 +168,11 @@ def front_name():
 
 
 ALLOW_EDITOR = False   # --allow-editor: an idle Editor may stay open (its CPU still counts as foreign load)
+
+
+def editor_wanted():
+    code, out = queue("status")
+    return code == 0 and any(l.startswith("waiting: ") for l in out.split("\n"))
 
 
 def quiet_reason():
@@ -438,7 +444,7 @@ def run_pairs(a, d, jp, j, bid, todo, lane):
                 if why := take_turn(name, cost + QUIET_IN_TURN + 5, a, lambda: late(cost)):
                     log(f"{name}: {why}: stop"); return 0 if why.startswith("no time") else 4
                 w0 = time.time()
-                while (r := not_ready(lane, a)) and time.time() - w0 < (6 if a.fake else QUIET_IN_TURN * 60):
+                while (r := not_ready(lane, a)) and time.time() - w0 < (6 if a.fake else (QUIET_IF_WANTED if editor_wanted() else QUIET_IN_TURN) * 60):
                     time.sleep(1 if a.fake else 20)
                 if r:
                     waited += (time.time() - w0) / 60
