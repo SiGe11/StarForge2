@@ -117,7 +117,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 68 | Faster evaluations, same results | Process / Tools / Game | done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16): player Quicks, pre-flight; Fulls stay in the Editor | Opus 5.5 · high · no |
 | 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | done (3b05780, 2026-12-16; creature glow on the player not shot: no probe stands a creature on screen) | Sonnet 5.5 · high · no |
 | 70 | Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX | Look / Performance | done (852ee11 + 5ec66ff, 2026-12-18): none taken, test flags kept | Opus 5.5 · high · no |
-| 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | in progress (Surface Cache GI evaluation, local_6b30dda1, 2026-12-20: measured; the author: keep working, Meta passes + fire lights, bar 33) | Opus 5.5 · high · no |
+| 71 | Real-time bounce light (Surface Cache GI) | Look / Performance | dropped (2026-12-22: 31.0 fps against 42.5 at night, worst 5 s 23.8, +0.7 GB, bounce hard to see) | Opus 5.5 · high · no |
 | 72 | Unity 7 readiness: CoreCLR | Maintenance | done (f97b036, fps pair recorded after it, 2026-12-16; eval builds stay Mono by the author's card) | Opus 5.5 · high · no |
 | 73 | Per-frame garbage in a Mech fight: CrushBoulders, the Mech strip | Performance / World / UI | done (32ea4ae, 2026-12-16): the Mech strip 296 -> 0 B/frame; the rest is 75 | Sonnet 5.5 · high · no |
 | 74 | Interruptible evaluations that resume | Process / Tools / Game | done (ca50894, 2026-12-16): Editor and player evaluations resume at the next whole game; league already did; fps runs restart | Opus 5.5 · low · no |
@@ -1064,8 +1064,9 @@ Model: Opus 5.5 high.
 - *What enters the cache*: **MeshRenderers and Terrain only**: our instanced trees, the GPU-buffer grass and every
   particle (fire flipbooks, lamps, smoke) neither bounce nor block. Skinned meshes receive but do not bounce.
   Light sources are `Light` components (sun, moon, the pooled fire, house, flash and lamp lights) and emissive
-  surfaces. A material's albedo and emission come from its **Meta pass**; none of the SF shaders has one, so
-  everything bounces as the fallback, grey 0.5 and no glow (ground bounce does not carry the ground's colour).
+  surfaces. A material's albedo and emission come from its **Meta pass**; none of the SF shaders has one, and
+  **a material without one is hidden from the rays** (instance mask 0, `SurfaceCacheWorldAdapter.
+  ResolveMaterialHandlesAndMasks`): it neither bounces nor blocks (corrected 2026-12-22; first read as a grey bounce).
   A changed TerrainData is removed and re-added to the cache (at once in a player): `GroundDeformer` edits the
   terrain's heights at every crater. Alpha clip is ignored; transparents get the ambient probe; no specular.
 - *What reads it*: only a shader that samples `_ScreenSpaceIrradiance` (URP's `_SCREEN_SPACE_IRRADIANCE` keyword
@@ -1095,7 +1096,7 @@ the copy with the feature as camera renderer). The device reports **no hardware 
   irradiance to the night probe, gated by a `_SF_SCGI` global): mean brightness within -6%..+3% on every shot
   with the same framing (base, ore, shore, grove fire, burning house); the differences are match state (fire
   stage, units, render scale), no visible glow on ground or hulls round fires. Reasons: fires and lamps are
-  particles (not in the cache), our materials bounce as grey without a Meta pass, and the night sky is black to it.
+  particles (not in the cache), our materials are hidden from the rays without a Meta pass, and the night sky is black to it.
 - Pairs and galleries: `Builds/scgi/` (git-ignored; `gallery/pairs/*.jpg`, A left, B1 right).
 - **The author's card (2026-12-20): keep working on it**: add Meta passes and fire lights; the fps bar drops to 33
   (so B1's worst 5 s 34.4 passes; its long frames and GCs still need a cause). Trial flag and build helper kept.
@@ -1110,6 +1111,25 @@ the copy with the feature as camera renderer). The device reports **no hardware 
   moving units stay out (they still receive the bounce); **a player rebuilds the terrain's whole cache instance at once
   on each TerrainData change** (`SurfaceCacheWorldAdapter.TerrainSet.RebuildConsumers`), and `GroundDeformer` changes
   it at every crater: the suspect for B1's long frames. Runner: `Art/Source/staged/scgi71/run_arms.py pairs2|gallery2`.
+- **Round 2 measured** (2026-12-22, both arms rebuilt from one tree, forced night, seed 1000, AC charged, unlocked):
+  - *Full pair* (420 s, one pair, no mirror; `T` = medium, bounce 3, moving units, buildings and terrain out of the cache):
+    A 42.5 fps, worst 5 s 35.0, 29 frames >40 ms, 8 GCs, scale 0.85, footprint 1.53 GB; **T 31.0 fps, worst 5 s 23.8**,
+    1,277 frames >40 ms, 2,239 GCs, scale 0.59 (83% of the run at the 0.55 floor), 2.26 GB. Under the 33 bar.
+  - *One switch at a time* (60 s, scale held 0.75, one run each): today 57.9 fps / GPU 16.6 ms; trial build with GI off
+    58.2 / 16.7; GI on 39.6-40.5 / 29-31 ms whatever is in the cache (units none or static, terrain in or out, bounce
+    1 or 3) **and at the `low` preset too** (40.5 / 30.3). Render thread 2.3 -> 6.3-7.4 ms. So the terrain's re-adds are
+    not the cost and no setting tried buys it back. The other three full pairs were not run for that reason.
+  - *Why round 1 was cheap* (from the source, not isolated by a run): with no Meta pass on our shaders almost nothing
+    was visible to the rays; with them the compute tracer has real geometry to walk (no hardware ray tracing here).
+  - *Look* (same frozen frame, bounce on against off, 9 of 15 pairs valid at bounce 3 and 6 at bounce 1; the rest void,
+    the camera glides on unscaled time): burning base +3-5% mean brightness, burning grove +1%, mostly a wider green
+    glow round the ore; bounce 3 against 1 nearly the same. Side by side it is hard to see.
+    `Builds/scgi/gallery2/for_author/*.jpg` (git-ignored). Runners: `diag.py`, `pair_stats.py` beside `run_arms.py`.
+  - Windows (D3D11/12, Vulkan) still untested.
+- **Dropped (the author's card, 2026-12-22)**: 31.0 fps against 42.5 and a worst 5 s of 23.8 (bar 33), +0.7 GB, for a
+  bounce hard to see. Kept: `-sfscgi` (`View/SurfaceCacheTune.cs`, inert in a normal build: no renderer carries the
+  feature) and `Editor/SurfaceCacheTrial.cs`; the shader copies with Meta passes and the receiver stay in
+  `Art/Source/staged/scgi71/` (local). Nothing in the shipped renderer changed.
 
 ### 72. Unity 7 readiness: CoreCLR
 Unity 7 (early 2027) moves to CoreCLR and a code-reload model; 6.7 ships the tools to prepare. Read
