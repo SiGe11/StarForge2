@@ -57,7 +57,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.6 · high (after an Opus 5.6 xhigh design) · no |
 | 6 | Hover units cross deep water | Units / World | open | Opus 5.6 · high · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.6 · high · no |
-| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | open | Opus 5.6 · high (8 alone: Opus 5.6 · medium) · no |
+| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | in progress (Backlog 8+13, 2026-12-22): not taken, an Armory is enough (the author); 13 tried, no clear gain | Opus 5.6 · high · no |
 | 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.6 xhigh (design), Opus 5.6 high (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.6 · high · no |
 | 11 | Matches without Mechs | Mech | open | Opus 5.6 · high · no |
@@ -213,12 +213,8 @@ Model: Opus 5.6 high (World rules, friendly fire, wounds).
 
 ### 8. Mech-Hunter Programme needs a Mech Bay and an Armory
 From notes: "Mech-Hunter programme needs the Mech Bay".
-Today it needs an Armory (and the programme researched there). The author's call (2026-12-08):
-it needs **both** the side's own Mech Bay and an Armory (the order licenses the hunters). Decide
-what happens to the programme when the bay falls (the bay is never rebuilt): the safe default is
-that research already done stays. Update the field manual, the AI's tech wants,
-the unit asset and the README. **Includes 13** (merged 2026-12-19): the AI's answer to enemy Mech-Hunters, after the bay + Armory requirement.
-Model: Opus 5.6 medium (audit 2026-12-09: a fallen bay changes the AI's answer to Ironclads: one evaluation).
+**Not taken (the author, 2026-12-22):** "We dont need this requirement. Armory is enough." The rule had been built and was taken out again; the programme needs an Armory, as before.
+**13, merged in:** the Mech keeping out of the lance's reach and the Commander sending soldiers at a Mech-Hunter near its Mech were built, measured and taken out: no clear gain (docs/measurements.md › AI: Keeping away from and screening against Mech-Hunters).
 
 ### 86. Artillery
 From notes (2026-12-22): "Tuzerseg" (artillery).
@@ -228,7 +224,7 @@ spots for it (`Sees` only, both sides); setting up before firing; the warning a 
 raiders, fire back at the flash). A third-party model first (licence rules); names and blurb through the `lore` skill.
 Check: a duel table against Maulers, Sentinels and infantry in the open and in cover, 0 shots at ground the side does not see
 or remember, and a Full evaluation with the AI building and using it.
-Never beside another roster or `AI/Commander.cs` item (2, 3, 4, 8, 10, 85).
+Never beside another roster or `AI/Commander.cs` item (2, 3, 4, 10, 85).
 Model: Opus 5.6 · high.
 
 ## Mech
@@ -264,7 +260,7 @@ From notes (2026-12-22): "More mech part[s]". The same wish again.
 From notes: "Mech switch-off".
 A setting on Operation setup (and for Observe) that plays a match with no Mech Bay and no Mech.
 The AI's bay, upgrade and "their Mech" logic must stand down cleanly.
-**Built in 31's phase 1** as a `MatchRules` switch (31 comes first or with it); what counters Ironclads without a bay is decided later, with 8 and the campaign setup screen (the author's card).
+**Built in 31's phase 1** as a `MatchRules` switch (31 comes first or with it); what counters Ironclads without a bay is decided later, with the campaign setup screen (the author's card).
 Model: Opus 5.6 high, built as a MatchRules switch (audit 2026-12-09: no switch exists, 14 files reference MechBay; fold into campaign phase 1 (MatchRules)).
 
 ### 12. Deserters answer the Mech
@@ -275,13 +271,7 @@ Model: Opus 5.6 high, reviewer xhigh (audit 2026-12-09: touches GameWorld.Morale
 Related (2026-12-22): 90, flight that spreads; may share one morale round with 90.
 
 ### 13. Mech and opponent weigh enemy Mech-Hunters
-**Merged into 8 (the author's card, 2026-12-19):** built in 8's session, after 8's gate; the text below stays as 8's second part.
-From notes: "Mech-Hunter: AI take account".
-**Check first** whether this is done: the Commander trains Mech-Hunters, but whether the
-Mech's AI keeps away from enemy hunters and the Commander answers them (screens its Mech,
-targets the hunters) was not found. Close the gap if there is one.
-Read first (2026-12-19): `MechBrain.Escort.cs:129` already counts Mech-Hunters, Rocketeers and Lancers as what kills knights, so part of the escort's target pick exists (not the Mech keeping away); whether the Commander screens its Mech is still unchecked.
-Model: Opus 5.6 xhigh (AI invariants, MechBrain).
+**Merged into 8 (the author's card, 2026-12-19).** From notes: "Mech-Hunter: AI take account". Tried on 2026-12-22, no clear gain, nothing kept: see 8.
 
 ### 52. The opposing staff petitions its own knight
 From the game audit (the follow-up to its proposal 4), listed on the author's word, 2026-12-09: the Commander petitions its own
@@ -1434,22 +1424,22 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 25 with 26; 27; 45. Later: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 
 **Never in parallel (same files; one list, the prompts' `Relations:` lines repeat it):**
-`AI/Commander.cs`: 2, 3, 4, 8, 11, 23, 31a, 32, 34, 53, 85, 86, 88;
-`AI/MechBrain.cs`: 7, 8, 9, 11, 12, 14, 22, 32, 89;
-roster (one roster session, one Build 2-4): 2, 3, 4, 8, 10, 34, 86;
+`AI/Commander.cs`: 2, 3, 4, 11, 23, 31a, 32, 34, 53, 85, 86, 88;
+`AI/MechBrain.cs`: 7, 9, 11, 12, 14, 22, 32, 89;
+roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 85, 87;
 `View/AudioDirector.cs`: 60, 61, 63, 64, 65;
 menu and UI files: 9, 31a, 31b, 35, 45, 48, 96;
 61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
-53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 8, 10, 34, 86;
+53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
 87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`).
 A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take
 them once after all three.
@@ -1465,7 +1455,7 @@ feasibility note until 32 is done).
 - **5 Field works:** cover first (sandbags, trenches); bridges and ramps after.
 - **6 Hover units:** the hover units **and the Mech** may cross deep water (opens base-connectivity and NavIslands cases: check them).
 - **9 Mech mode:** the player's Mech inside a full match, won by the normal rule (not a duel, not waves).
-- **11 Matches without Mechs:** what counters Ironclads without a bay is decided later (with 8 and the campaign setup screen).
+- **11 Matches without Mechs:** what counters Ironclads without a bay is decided later (with the campaign setup screen).
 - **14b Smoke:** the Mech spots for its side through smoke (feeds `Sees`).
 - **17 Dogfights:** rules too, not look only (needs a Full evaluation and AI changes).
 - **23 Walls:** walls with gates; the AI builds only where lanes stay open.
