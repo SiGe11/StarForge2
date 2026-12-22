@@ -130,7 +130,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | done (c7d57ac, 2026-12-20) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | done (829cfb6, 2026-12-22) | Opus 5.5 · high · no |
-| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | done (974c41d, 2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
+| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | partly done (974c41d, 2026-12-22; the long match's target waits for the author's call) | Opus 5.6 · high, reviewer xhigh · no |
 | 82 | Fix backlog issues: drift, stale prompts, contradictions and linter gaps (created by Gemini Helium) | Maintenance / Process / Tools | done (512a75b, 2026-12-22) | Sonnet 5.5 · medium · no |
 | 83 | Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`) | Process / Tools / Performance | done (9db5dad, 2026-12-22) | Sonnet 5.5 · medium · no |
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
@@ -1209,10 +1209,14 @@ Model: Opus 5.5 high.
 
 ### 81. The Commander reads ore only as it last saw it
 From notes (2026-12-20, the author's card on item 80's findings: "Leak, same new item"; the minor and legacy-guild reads "Allowed").
-**Done (974c41d, 2026-12-22):** `MapMinedOut`, `ExpansionSite`, `ExploredOre` and `OreByFoundries` read `Perception.Ore`, each outcrop
+**Shipped (974c41d, 2026-12-22):** `MapMinedOut`, `ExpansionSite`, `ExploredOre` and `OreByFoundries` read `Perception.Ore`, each outcrop
 as last seen; the three leak lines are gone from `Tools/ai_invariants/ai_invariants.txt`. With it: a side whose own income has stopped
 sends what it has, a Foundry goes only where a Digger can walk, and the saving for it holds until it is pegged. Rules:
 `Scripts/AI/CLAUDE.md`; every run: docs/measurements.md › AI: Diggers and their Mech. Left open: in 53. Not run: an Editor Full.
+**Not met:** "a winner soon after the last ore went". `LongMatchThinStallMap` never ran out of ore; run dry (`LongMatchDryStallMap`,
+64e0d6e) the winner came 236 s after, over the older 114 s. Not 81's to mend: the winning wave was out within 60 s of the last ore,
+so with no wait at all it is still about 176 s; the rest is razing the base. The author's call: accept it (then done), or a new item
+for a faster last push.
 Model: Opus 5.6 high, reviewer xhigh.
 
 ### 82. Fix backlog issues: drift, stale prompts, contradictions and linter gaps
