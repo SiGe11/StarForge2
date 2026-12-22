@@ -44,6 +44,18 @@ Player build on 6.7 HEAD 3ddcc02 (build 4b12e1c6), `-sfbench 420 -sfplay -sfmute
 | 8 | down 19 s | 32 s |
 | 9 | down 29 s | 28 s |
 
+*Where an evaluation's step goes* (pinned Quick in the Editor, `diagnostics profiler_*`, 300 frames early and 300 late, AC; ms a step, early / late): the whole step 4.9 / 7.3 (mean; median 4.6 / 6.9). `GameWorld.Update` 1.07 / 2.14, every script's Update together 1.38 / 2.53, the NavMesh manager 0.24 / 0.51, jobs waited for 0.39 / 0.54. For the eye alone: the ground marks 0.51 / 0.56, effects 0.21 / 0.44, fog 0.21 / 0.21, plants 0.17 / 0.16, animals 0.17 / 0.19, ground scatter 0.03 / 0.03, cameras 0.44 / 0.49, UI about 0.16 / 0.24; without the UI 1.7 / 2.1, about a third.
+
+*Those parts switched off in evaluations* (`Undrawn`), three Quicks each way in the player, one build (728f1226), seed 1000, other Editor jobs beside them:
+
+| display | won | Rusher | Macro | Turtle | Harasser | game-s per wall-s | wall s |
+|---|---|---|---|---|---|---|---|
+| on | 3/4, 4/4, 3/4 | 424, 383, 364 | cap, 719, cap | 329, 301, 302 | 310, 340, 325 | 25.5, 17.1, 17.4 | 70, 102, 98 |
+| off | 4/4, 3/4, 3/4 | 406, 405, 408 | 338, cap, cap | 298, 318, 316 | 335, 314, 338 | 32.0, 42.6, 29.2 | 43, 41, 61 |
+
+- **The display does not feed back into a match, as far as the traces reach:** runs of either kind part at the same few steps (34.1, 65.9, 84-92, 99 s), and at none of the 7 partings with two or more runs a side did the split follow the display; an on-run and an off-run stayed equal to the bit for 99.7 s (Rusher). After three runs one game's first parting did follow it (Turtle, 65.9 s), which five runs of one unchanged build show in some game about one time in three. After about 100 s every pair has parted, so the fighting rests on wins, lengths and the code read.
+- Everything comes back on after a trial that finished, was stopped or was replaced (each of the seven parts read on, off, on), and a crater dug afterwards marks the ground (mask sum 45794 to 56114); 0 exceptions.
+
 *The Editor's job log to 2026-12-22* (456 jobs, 830 min of Editor time): Quicks 146 min, Mech trials 114, BayEdgeCases 70, Fulls 61, builds 42, everything else 391. Replayed against that log, running short jobs first and reusing a build snapshot both saved too little to build.
 
 *What a Full can show* (binomial, 20 games): a build that truly wins 80 % scores 18 or more with probability 0.21 and 17 or more with 0.41; one that wins 50 % practically never.

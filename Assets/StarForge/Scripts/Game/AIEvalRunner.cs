@@ -75,6 +75,7 @@ namespace StarForge.Game
 
         static void ParseArgs(string[] args)
         {
+            if (System.Array.IndexOf(args, "-sfevaldrawn") >= 0) Undrawn.Keep = true;   // the A/B: the display left on; a league game's too
             // One self-play league game (AIEvalRunner.League.cs): its own flags, the same pin, isolation and quit.
             if (System.Array.IndexOf(args, "-sfleague") >= 0) { ParseLeague(args); return; }
             int i = System.Array.IndexOf(args, "-sfeval");
@@ -316,13 +317,14 @@ namespace StarForge.Game
                 GameWorld.NavRebuildsNow = GameWorld.NavRebuildsStarted = 0;
                 GameWorld.NavRebuildNowMsMax = 0f;
                 islandBuilds = 0;
+                displayOff = int.MaxValue; displayGames = 0;
                 trace = new StringBuilder();
                 trace.Append("trace: every world step's sum, exact (units' ids, types, sides, position and hp bits, orders; ore), " +
                              $"and each unit's own over steps {argDetail}-{argDetail + DetailSteps - 1} of every game (id:sum:x,z:order; asked for with -sfevaldetail also :agent, " +
                              "its path pending, status, corners, steering target, desired and actual velocity, and nm= the NavMesh's triangulation); " +
                              "wall-clock work as it landed (c=: the match time's and the step's float bits; nav: a NavMesh rebuild started, now: done in " +
                              "its step; isl: islands built; fw: field waited for; fl: field landed; fh=: every influence field built so far, chained)" +
-                             $"{StepName(HoldUnpinned)}, {(Application.isEditor ? "Editor" : "player build " + Application.buildGUID)}\n");
+                             $"{StepName(HoldUnpinned)}{DisplayName()}, {(Application.isEditor ? "Editor" : "player build " + Application.buildGUID)}\n");
                 // Every finished game goes into a journal beside the report; a resume request takes the run up at the
                 // first game the journal lacks (AIEvalRunner.Journal.cs).
                 // A league game is one game, and a trial's run (AIEvalMenu.Run from a trial) sets statics no journal can carry:
@@ -342,7 +344,7 @@ namespace StarForge.Game
                     return;
                 }
                 if (resumedGames > 0) Debug.Log($"[AIEval] resumed: {resumedGames} games from the journal, on at {(ScriptedOpponent.Kind)kind} game {game + 1}");
-                Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}{HoldNames(HoldFogLegacy, HoldGuildLegacy)}{StepName(HoldUnpinned)}");
+                Debug.Log($"[AIEval] {gamesPerKind} games per opponent, {maxSeconds:0}s cap{(auditMask != 0 ? $", audit switches held on: {AuditSwitchNames(auditMask)}" : "")}{HoldNames(HoldFogLegacy, HoldGuildLegacy)}{StepName(HoldUnpinned)}{DisplayName()}");
                 if (HoldPetitionLegacy) Debug.Log("[AIEval] held for this run: the staff never petitions its knight (HoldPetitionLegacy)");
             }
             if (!active) { Unpin(); enabled = false; return; }   // a pin set at play entry for a request gone meanwhile
@@ -436,8 +438,23 @@ namespace StarForge.Game
                 capSeen = $"vsync {QualitySettings.vSyncCount}, target {Application.targetFrameRate}";
         }
 
+        /// <summary>What nobody watches goes off at the match's first tick, when every Start of the scene is over.
+        /// Pinned runs only: on the frame clock a shorter frame is another step.</summary>
+        void SwitchDisplayOff()
+        {
+            if (displayDone) return;
+            displayDone = true;
+            displayGames++;
+            displayOff = Mathf.Min(displayOff, HoldUnpinned ? 0 : Undrawn.Apply());
+        }
+        bool displayDone;
+        static int displayOff, displayGames;   // the fewest parts switched off in a game, and the games it was done in, this segment
+
+        static string DisplayName() => HoldUnpinned ? ", display on" : Undrawn.Name;
+
         void OnTick(float dt)
         {
+            SwitchDisplayOff();
             if (finished) return;
             opponent.Update(dt);
             var ai = boot.AI;
@@ -1016,7 +1033,7 @@ namespace StarForge.Game
 
         static void Report()
         {
-            string holds = HoldNames(HoldFogLegacy, HoldGuildLegacy) + StepName(HoldUnpinned);
+            string holds = HoldNames(HoldFogLegacy, HoldGuildLegacy) + StepName(HoldUnpinned) + DisplayName();
             if (HoldPetitionLegacy) holds += ", the staff never petitions its knight (HoldPetitionLegacy)";
             bool fieldWaited = !HoldUnpinned && (argLoose & GameWorld.RepeatField) == 0;   // the next think waited for a late field
             HoldFogLegacy = false;
@@ -1061,7 +1078,7 @@ namespace StarForge.Game
             sb.AppendLine($"morale: desertion in {moraleGames} of {totalGames} matches; soldiers deserted AI {desertedAI}, opponent {desertedOpp}; " +
                           $"crises AI {crisesAI}, opponent {crisesOpp}; put down by their own Mech {executed}");
             sb.AppendLine($"clock: {gameSeconds:0} game-s in {wall:0} wall-s ({gameSeconds / Mathf.Max(1f, wall):0.0}x), " +
-                          $"{(Application.isEditor ? "Editor" : (Application.isBatchMode ? "batchmode player" : "player") + " build " + Application.buildGUID)}, frames {(capSeen != null ? $"CAPPED at a game's start ({capSeen})" : "uncapped")}");
+                          $"{(Application.isEditor ? "Editor" : (Application.isBatchMode ? "batchmode player" : "player") + " build " + Application.buildGUID)}, frames {(capSeen != null ? $"CAPPED at a game's start ({capSeen})" : "uncapped")}, display parts off {(displayGames == 0 ? "- (no game in this segment)" : displayOff + " in every game")}");
             // Which influence field the AI read: a GPU field lands a frame or more late; with none landed the CPU one stands in.
             bool gpu = inflBackend != null && inflBackend.StartsWith("GPU");
             string landed = Percentiles(InfluenceComputeBackend.LandedIn, out int landedN), waited = Percentiles(InfluenceComputeBackend.WaitedAt, out int waitedN);

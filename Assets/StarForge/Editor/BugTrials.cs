@@ -576,6 +576,9 @@ namespace StarForge.EditorTools
         public static string EvalAtRecruit() { StarForge.Game.AIEvalRunner.EvalDifficulty = AIDifficulty.Recruit; return "next evaluation at Recruit"; }
         public static string EvalAtVeteran() { StarForge.Game.AIEvalRunner.EvalDifficulty = AIDifficulty.Veteran; return "next evaluation at Veteran"; }
 
+        /// <summary>The next evaluation leaves the display on (Undrawn's A/B); a step before `eval`, cleared at play stop.</summary>
+        public static string EvalDrawn() { StarForge.Game.Undrawn.Keep = true; return "next evaluation with the display on"; }
+
         /// <summary>When a unit gives way to an enemy in reach (GiveWayTrial): old rule and current.</summary>
         public static string GiveWay() => Stage<GiveWayTrial>("GiveWay");
         public static string GiveWayReport() => Report<GiveWayTrial>();
@@ -624,7 +627,7 @@ namespace StarForge.EditorTools
         /// all should read off once no trial runs, however the last one ended.</summary>
         public static string Statics() =>
             $"Commander.Suspended={Commander.Suspended} Unit.StickyTargets={Unit.StickyTargets} timeScale={Time.timeScale:0.##} " +
-            $"captureDeltaTime={Time.captureDeltaTime:0.####} AIEvalRunner.HoldUnpinned={AIEvalRunner.HoldUnpinned} GameWorld.Repeatable={GameWorld.Repeatable} Season.TestOreScale={StarForge.Game.Season.TestOreScale} " +
+            $"captureDeltaTime={Time.captureDeltaTime:0.####} AIEvalRunner.HoldUnpinned={AIEvalRunner.HoldUnpinned} Undrawn.Keep={StarForge.Game.Undrawn.Keep} GameWorld.Repeatable={GameWorld.Repeatable} Season.TestOreScale={StarForge.Game.Season.TestOreScale} " +
             $"trials running {Object.FindObjectsByType<BugTrial>().Length} playing={EditorApplication.isPlaying}; " +
             $"match settings: {AgentInbox.HeldSettings()}; night force={StarForge.World.NightRules.Force} darkening at={StarForge.World.NightRules.ForceDarkeningAt:0.#}";
 

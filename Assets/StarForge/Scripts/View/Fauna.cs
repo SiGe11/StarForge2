@@ -358,7 +358,7 @@ namespace StarForge.View
         void OnEvent(GameEvent e)
         {
             if (e.kind == GameEventKind.Reckoning) { Enlist(); return; }
-            if (world.Reckoning) return;    // past being frightened
+            if (world.Reckoning || !isActiveAndEnabled) return;    // past being frightened, or off (Undrawn): nothing prunes the dangers
             float reach;
             float life = 40f;
             if (e.kind == GameEventKind.Impact) reach = 28f + e.scale * 6f;

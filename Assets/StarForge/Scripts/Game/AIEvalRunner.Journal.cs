@@ -44,7 +44,7 @@ namespace StarForge.Game
             public string stamp;
             public int gamesPerKind, onlyKind, firstGame, auditMask, difficulty, loose, detail;
             public float maxSeconds;
-            public bool probe, fog, guild, guildMech, rubble, guildProbe, petition, unpinned;
+            public bool probe, fog, guild, guildMech, rubble, guildProbe, petition, unpinned, drawn;
             // Statics a step before `eval` may set that the runner does not own (AgentInbox clears both at play stop):
             // a resume must find them set as the run had them, or it would mix two arms of an A/B.
             public float testOreScale;
@@ -138,7 +138,7 @@ namespace StarForge.Game
             stamp = CodeStamp(), gamesPerKind = gamesPerKind, onlyKind = onlyKind, firstGame = firstGame, auditMask = auditMask,
             difficulty = (int)EvalDifficulty, loose = argLoose, detail = argDetail, probe = argProbe, maxSeconds = maxSeconds,
             fog = HoldFogLegacy, guild = HoldGuildLegacy, guildMech = HoldGuildMechLegacy, rubble = HoldRubbleLegacy,
-            guildProbe = HoldGuildProbe, petition = HoldPetitionLegacy, unpinned = HoldUnpinned,
+            guildProbe = HoldGuildProbe, petition = HoldPetitionLegacy, unpinned = HoldUnpinned, drawn = Undrawn.Keep,
             testOreScale = Season.TestOreScale, stickyTargets = Unit.StickyTargets,
         };
 
@@ -191,15 +191,15 @@ namespace StarForge.Game
             // The run's settings come from the journal (an Editor request carries them; a player's flags must match).
             if (h.gamesPerKind != gamesPerKind || Mathf.Abs(h.maxSeconds - maxSeconds) > 0.01f)
                 return $"the journal is a run of {h.gamesPerKind} games per opponent at {h.maxSeconds:0} s, not {gamesPerKind} at {maxSeconds:0} s";
-            if (FromArgs && (h.loose != argLoose || h.detail != argDetail || h.probe != argProbe))
-                return "-sfevalloose/-sfevaldetail differ from the journal's run";
+            if (FromArgs && (h.loose != argLoose || h.detail != argDetail || h.probe != argProbe || h.drawn != Undrawn.Keep))
+                return "-sfevalloose/-sfevaldetail/-sfevaldrawn differ from the journal's run";
             if (Mathf.Abs(h.testOreScale - Season.TestOreScale) > 1e-6f || h.stickyTargets != Unit.StickyTargets)
                 return $"the run had Season.TestOreScale {h.testOreScale}, Unit.StickyTargets {h.stickyTargets}; now {Season.TestOreScale}, {Unit.StickyTargets}: set them as the run had them (the trial's step) before the resume";
             onlyKind = h.onlyKind; firstGame = h.firstGame;
             auditMask = h.auditMask;
             EvalDifficulty = (AIDifficulty)h.difficulty;
             HoldFogLegacy = h.fog; HoldGuildLegacy = h.guild; HoldGuildMechLegacy = h.guildMech; HoldRubbleLegacy = h.rubble;
-            HoldGuildProbe = h.guildProbe; HoldPetitionLegacy = h.petition; HoldUnpinned = h.unpinned;
+            HoldGuildProbe = h.guildProbe; HoldPetitionLegacy = h.petition; HoldUnpinned = h.unpinned; Undrawn.Keep = h.drawn;
             kind = onlyKind >= 0 ? onlyKind : 0;
             game = firstGame;
             resumedGames = 0;

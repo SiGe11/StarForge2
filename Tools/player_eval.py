@@ -2,7 +2,7 @@
 """The AI evaluation in a built player, outside the shared Editor (headless-eval plan, part B).
 
   python3 Tools/player_eval.py run quick|full [--app Builds/eval/StarForge.app] [--runs DIR]
-                                [--timeout S] [--nographics] [--keep] [--loose field,nav,islands] [--detail STEP]
+                                [--timeout S] [--nographics] [--keep] [--loose field,nav,islands] [--detail STEP] [--drawn]
                                 [--resume RUN_DIR]
   python3 Tools/player_eval.py diff REPORT_A REPORT_B
   python3 Tools/player_eval.py trace REPORT_A REPORT_B
@@ -304,8 +304,8 @@ def resumable(run_dir, kind):
 def cmd_run(args):
     kind = args.kind
     resume = os.path.abspath(args.resume) if args.resume else None
-    if resume and (args.loose or args.detail is not None or args.engine or args.nographics):
-        print("--resume launches the run's own flags (launch.json): --loose, --detail, --engine and --nographics are not taken"); return 2
+    if resume and (args.loose or args.detail is not None or args.engine or args.nographics or args.drawn):
+        print("--resume launches the run's own flags (launch.json): --loose, --detail, --drawn, --engine and --nographics are not taken"); return 2
     if resume:
         # The run's own clone and command line: a resume never mixes two builds (the player checks the journal too).
         try:
@@ -366,7 +366,7 @@ def cmd_run(args):
         report, log = os.path.join(run_dir, "report.txt"), os.path.join(run_dir, "player.log")
         cmd = [exe, "-batchmode"] + (["-nographics"] if args.nographics else []) + \
               ["-sfeval", kind, "-sfevalout", report, "-logFile", log] + \
-              (["-sfevalloose", args.loose] if args.loose else []) + (["-sfevaldetail", str(args.detail)] if args.detail is not None else []) + shlex.split(args.engine)
+              (["-sfevalloose", args.loose] if args.loose else []) + (["-sfevaldetail", str(args.detail)] if args.detail is not None else []) + (["-sfevaldrawn"] if args.drawn else []) + shlex.split(args.engine)
         with open(os.path.join(run_dir, "launch.json"), "w") as f:     # what --resume launches again
             json.dump({"kind": kind, "cmd": cmd}, f)
     before_prefs, before_files, before_sessions = user_prefs(), {p: digest(p) for p in WATCHED}, eval_sessions()
@@ -488,6 +488,7 @@ def main():
     r.add_argument("--keep", action="store_true", help="keep the run's app clone")
     r.add_argument("--loose", help="inputs left on the wall clock: field, nav, islands (comma list)")
     r.add_argument("--detail", type=int, default=None, help="the trace's per-unit window starts at this step, with each agent's path state and a NavMesh print (costly); without it the window is steps 0-149, unit sums only")
+    r.add_argument("--drawn", action="store_true", help="leave the display work on (the A/B of Undrawn.cs)")
     r.add_argument("--resume", metavar="RUN_DIR", help="go on with a run stopped part-way (its own clone, flags and journal; the interrupted game is played again from its start)")
     r.add_argument("--engine", default="", help="engine arguments passed through, e.g. \"-job-worker-count 0\"")
     d = sub.add_parser("diff")

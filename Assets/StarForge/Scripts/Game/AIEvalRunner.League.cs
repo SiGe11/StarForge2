@@ -92,6 +92,7 @@ namespace StarForge.Game
 
         void OnLeagueTick(float dt)
         {
+            SwitchDisplayOff();
             if (finished) return;
             for (int t = 0; t < 2; t++) anchors[t]?.Update(dt);
             if (world.time >= nextSample) { nextSample += SampleEvery; leagueSamples.Add(Sample()); }
@@ -213,6 +214,7 @@ namespace StarForge.Game
               .Append(",\"difficulty\":\"").Append(MatchSettings.difficulty).Append('"')
               .Append(",\"creed\":").Append(WingCreed.Active ? "true" : "false")
               .Append(",\"creedReads\":").Append(WingCreed.Reads)
+              .Append(",\"displayOff\":").Append(displayGames == 0 ? 0 : displayOff)
               .Append(",\"prodNames\":[");
             for (int i = 0; i < Commander.ProdNames.Length; i++) sb.Append(i > 0 ? "," : "").Append('"').Append(Commander.ProdNames[i]).Append('"');
             sb.Append("],\"sides\":[").Append(SideJson(0)).Append(',').Append(SideJson(1)).Append(']')

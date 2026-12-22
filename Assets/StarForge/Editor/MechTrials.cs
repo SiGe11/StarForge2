@@ -1518,6 +1518,7 @@ namespace StarForge.EditorTools
             UnityEngine.Application.targetFrameRate = -1;
             foreach (var cam in FindObjectsByType<UnityEngine.Camera>()) { masks.Add((cam, cam.cullingMask)); cam.cullingMask = 0; }
             StarForge.Game.AIEvalRunner.Pin();
+            StarForge.Game.Undrawn.Apply();
         }
 
         /// <summary>The clock, and what <see cref="Hold"/> took, as play had them (vsync set in play is saved into the
@@ -1527,6 +1528,7 @@ namespace StarForge.EditorTools
             UnityEngine.Time.timeScale = 1f;
             if (!held) return;
             held = false;
+            StarForge.Game.Undrawn.Restore();
             StarForge.Game.AIEvalRunner.Unpin();
             UnityEngine.QualitySettings.vSyncCount = vsyncWas;
             UnityEngine.Application.targetFrameRate = 60;   // GameBootstrap's play cap
@@ -1538,7 +1540,7 @@ namespace StarForge.EditorTools
         {
             DontDestroyOnLoad(gameObject);
             float wallFrom = UnityEngine.Time.realtimeSinceStartup;
-            log.AppendLine($"switches: step {(frameClock ? "on the frame clock" : "pinned")}, Only {Only}, IgnoreSites {StarForge.AI.Commander.IgnoreSites}, MechGateInBase {StarForge.AI.Commander.MechGateInBase}, LegacyGuild {StarForge.World.GameWorld.LegacyGuild}");
+            log.AppendLine($"switches: step {(frameClock ? "on the frame clock, display on" : "pinned" + StarForge.Game.Undrawn.Name)}, Only {Only}, IgnoreSites {StarForge.AI.Commander.IgnoreSites}, MechGateInBase {StarForge.AI.Commander.MechGateInBase}, LegacyGuild {StarForge.World.GameWorld.LegacyGuild}");
             int runExceptions = ExceptionCount();   // a case skipped part-way prints no count of its own
             for (int c = 0; c < Cases.Length; c++)
             {

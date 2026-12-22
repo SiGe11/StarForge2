@@ -57,6 +57,8 @@ namespace StarForge.View
         void OnEnable()
         {
             if (world != null) world.Event += OnEvent;
+            if (ground != null) ground.Deformed += OnCrater;   // switched back on (Undrawn): Start does not run again
+            burntVersion = -1;                                 // OnDisable zeroed its params
         }
 
         void Start()

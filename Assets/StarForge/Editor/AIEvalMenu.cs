@@ -72,7 +72,9 @@ namespace StarForge.EditorTools
         // The menu items and editor.sh's eval: a refused run is an error answer, not a silent "called".
         static void Started(string refused)
         {
-            if (refused != null) throw new System.InvalidOperationException(refused);
+            if (refused == null) return;
+            StarForge.Game.Undrawn.Keep = false;   // set for a run that never started
+            throw new System.InvalidOperationException(refused);
         }
 
         /// <summary>Replay one game of the full run (its opponent and its seed), traced:

@@ -71,6 +71,8 @@ Scripts/Sim/                                ; 3 ; each ; BugTrials.Quality ; log
 # --- Game, View, UI
 Scripts/Game/AIEvalRunner                   ; 3 ; each ; player Quick ; 2 ; queue.py player-eval quick
 Scripts/Game/AIEvalRunner                   ; 3 ; each ; BugTrials.Statics ; log ;
+Scripts/Game/Undrawn                        ; 3 ; each ; player Quick ; 2 ; queue.py player-eval quick (a part added to its list: two more with -- --drawn, first steps apart compared with player_eval.py trace)
+Scripts/Game/Undrawn                        ; 3 ; each ; BayEdgeCases.RunJustOutside ; 1 ; after it a new crater must still mark the ground (GroundMask), not only every part read enabled
 Scripts/Game/(BenchmarkRunner|StallCatcher|.*Probe|TestAudio) ; 2 ; each ; a 20 s -sfbench player run ; 2 ; measure-performance skill
 Scripts/Game/(Season|SaveSeal)              ; 3 ; each ; SeasonTrials.SaveFile ; log ; edit mode
 Scripts/Game/SaveFolder                     ; 3 ; each ; SaveFolderTrials.Check ; log ; edit mode
