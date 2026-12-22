@@ -133,7 +133,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | done (829cfb6, 2026-12-22) | Opus 5.5 · high · no |
 | 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.5 · xhigh, reviewer xhigh · no |
 | 82 | Fix backlog issues: drift, stale prompts, contradictions and linter gaps (created by Gemini Helium) | Maintenance / Process / Tools | done (512a75b, 2026-12-22) | Sonnet 5.5 · medium · no |
-| 83 | Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`) | Process / Tools / Performance | open (**priority**, 2026-12-21, created by Gemini Helium) | Sonnet 5.5 · medium · no |
+| 83 | Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`) | Process / Tools / Performance | done (9db5dad, 2026-12-22) | Sonnet 5.5 · medium · no |
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Combat / AI / UI | open (2026-12-22; design card first) | Opus 5.5 · xhigh, reviewer xhigh · no |
 | 86 | Artillery | Units | open (2026-12-22; design card first) | Opus 5.5 · xhigh · no |
@@ -1216,17 +1216,10 @@ Model: Sonnet 5.5 medium.
 
 ### 83. Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`)
 Created by: **Gemini Helium** (2026-12-21). Marked **priority** by the author's request.
-From audit: [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md) (baseline commit `710343a`, restored by revert `ee6295b` of premature commit `6df2859`). The script has changed much since (cedcfc6, 798008e): check each finding against today's code first, the line numbers are the old ones; `Builds/fps_batch_2026-12/` now holds recorded runs.
-What is wrong (summary; full line numbers and proposed changes in the report):
-- **`--dry-run` mutates disk (`lines 169–185`):** creates missing `--dir`, moves `journal.json` on build change, and calls `void_pair()` before checking `if a.dry_run: return 0`.
-- **Non-atomic writes & unclosed handles (`lines 121, 123, 147, 172, 186, 210, 216`):** `json.dump(..., open(..., "w"))` risks corrupting `journal.json` mid-write; `--fake` double-writes `.meta.json`.
-- **Player teardown & crash handling (`lines 126–148`):** `p.wait()` has no timeout; `KeyboardInterrupt`/exception orphans the player; `p.returncode` is unchecked/unrecorded; `open -a` has no timeout.
-- **Archive/void collisions (`lines 151–156, 175`):** build-switch archiving can overwrite `journal.<old_bid>.json`; repeated voids within the same second can clobber files in `void/`.
-- **Brittle macOS probes (`lines 58, 61–62, 116–118`):** `sh()` has no timeout or error guard; `load1()` crashes on empty/malformed output; `locked` substring-matches JSON instead of parsing console users like `Tools/preflight.py`, and `locked`/`batt` are not sampled at run end.
-- **Minor polish & missing tests (`lines 100–105, 186, 190`):** missing DLL raises raw `FileNotFoundError`; missing `.git/sf_queue/` crashes lock open; `--fake` spawns `caffeinate`; no `--selftest`.
-Non-changes: do **not** alter `CPU_OK`, the `1.5` `load1` threshold, or start tainting on locked screens without an author card. (Three unrelated minor findings noted in the report — `README.md` Unity version, `AIEvalRunner.Journal.cs` `File.Replace`, `MenuData.cs` sanitization — are out of scope here.)
-Checks: `python3 -m py_compile Tools/fps_batch.py`; `python3 Tools/fps_batch.py --selftest` (exit 0, stubbing `quiet_reason`/`front_name` so it makes no live host calls); `python3 Tools/fps_batch.py --dry-run` (exit 0, `Builds/fps_batch_2026-12/` untouched).
-Model: Sonnet 5.5 medium (single standalone Python script in `Tools/`, no Editor).
+**Done (9db5dad, 2026-12-22):** the audit's findings 1-6 fixed in `Tools/fps_batch.py` and 7 added as `--selftest` (41/41,
+stubbed host; audit: [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md)). `CPU_OK` and the load limits are
+unchanged (the live `load1` limit is 2.0, not the 1.5 the audit names). Left open: no real player run under the new script yet, so
+its new non-zero-exit taint has not met a real benchmark's exit code.
 
 ### 84. Remove 4 unused stdlib imports in `Tools/*.py`
 Done by: **Gemini** (2026-12-21) — **needs review**.

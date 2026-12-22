@@ -23,7 +23,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
   card answers in the backlog's audit section, the "Never in parallel" list against what runs,
   and the tree (`git status` for a peer's uncommitted files in the item's area). Status lives
   only in the backlog's index, never here.
-- **A `Goal:` line** (83, 81, 62, 61 so far) is another way to start the session: paste it from `/goal` on, as the whole first
+- **A `Goal:` line** (81, 62, 61 so far) is another way to start the session: paste it from `/goal` on, as the whole first
   message, instead of the block (it tells the session to read the block). When an item gets one: the `backlog` skill, section 3.
 - Placeholders the session fills: `<this session's title>`, `<date>`, `<work sha>`.
 - A new backlog item gets its prompt here in the same change (next free number, same shape).
@@ -75,7 +75,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
 | 66 | CI compile check | Sonnet 5.5 · high | no | none |
 | 81 | Commander ore as last seen | Opus 5.5 · xhigh, reviewer xhigh | yes (queue) | Quick eval |
-| 83 | Harden `Tools/fps_batch.py` (created by Gemini Helium) | Sonnet 5.5 · medium | no | none |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
 | 86 | Artillery | Opus 5.5 · xhigh | yes | Full eval |
 | 87a / 87b | Physics realism: audit, then the picks | Opus 5.5 · high | yes | 87b: fps pair |
@@ -986,20 +985,7 @@ End with "DONE 81: <shas>; check: <named check + number>; open: <items or none>"
 Done (512a75b): no prompt.
 
 ### 83. Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`)
-Sonnet 5.5 · medium. Created by Gemini Helium (2026-12-21). High priority. No Editor. Free beside game-code items.
-
-Relations: needs none; never beside none; before none.
-
-Goal: `/goal Backlog item 83 is finished by its prompt (python3 Tools/backlog.py show 83). Proof shown in this conversation as command output on the final script: each of the audit's findings 1-7 is listed as fixed or as already gone from today's Tools/fps_batch.py; py_compile exits 0; --selftest exits 0 and has a case for each finding fixed; --dry-run exits 0 and a listing of Builds/fps_batch_2026-12 with sizes and times is the same before and after; git diff shows CPU_OK and the load limits unchanged; backlog.py lint has 0 errors; git log shows the work commit and the one setting 83 to done. Stop as well when BLOCKED 83 is printed with its reason, or after 15 turns.`
-```text
-Backlog item 83 in /Users/sige/starforge (created by Gemini Helium, priority): apply the proposed fixes and --selftest to Tools/fps_batch.py from docs/fps-batch-audit-gemini-helium-1.md. Read item 83 with python3 Tools/backlog.py show 83 and read docs/fps-batch-audit-gemini-helium-1.md.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 83, add your line with `touches: Tools/fps_batch.py`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 83's index status to in progress (<this session's title>, <date>).
-Scope: implement items 1–7 from docs/fps-batch-audit-gemini-helium-1.md in Tools/fps_batch.py (make --dry-run read-only; atomic JSON/text writes and single .meta.json write in --fake; bounded stop_player() and exception teardown, rc/locked_end/batt_end metadata, taint on non-zero exit, timeout on open -a; collision-safe archive_path() and void_pair(); timeout/error guards in sh(), None-safe load1(), JSON-parsed parse_screen_locked() matching Tools/preflight.py; clean exit 2 on missing DLL, mkdir/close lane lock, skip caffeinate in --fake; add --selftest in a temp dir with quiet_reason/front_name stubbed). Do NOT change CPU_OK, the 1.5 load1 threshold, or taint on locked screens. Do NOT touch the three unrelated findings in the report's bottom section.
-Checks: python3 -m py_compile Tools/fps_batch.py; python3 Tools/fps_batch.py --selftest (exit 0); python3 Tools/fps_batch.py --dry-run (exit 0, Builds/fps_batch_2026-12/ untouched).
-Commit: checkpoint skill, Tools/fps_batch.py and your backlog hunks only, then set 83 to done (<work sha>, <date>); no push.
-End with "DONE 83: <shas>; check: <py_compile, selftest count, dry-run>; open: <items or none>" (or "BLOCKED 83: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (9db5dad): no prompt.
 
 ### 84. Remove 4 unused stdlib imports in `Tools/*.py`
 Done (2026-12-21; done by Gemini, needs review): no prompt.
