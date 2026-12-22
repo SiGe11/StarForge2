@@ -62,11 +62,11 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 13 | Mech and opponent weigh enemy Mech-Hunters | AI | merged into 8 (the author's card, 2026-12-19) | - |
 | 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.5 · high · no |
 | 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.5 · high · no |
-| 16 | Missed rounds mark the ground | Look | done (258751c, 2026-12-09; fps pair not run) | Sonnet 5.5 · medium · no |
+| 16 | Missed rounds mark the ground | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · medium · no |
 | 17 | Better air dogfights | Combat | open | Opus 5.5 · high · reviewer xhigh |
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
-| 19 | Burning buildings look better | Look | done (258751c, 2026-12-09; fps pair not run) | Opus 5.5 · high · no |
-| 20 | Explosion debris falls with weight | Look | done (258751c, 2026-12-09; fps pair not run) | Sonnet 5.5 · high · no |
+| 19 | Burning buildings look better | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Opus 5.5 · high · no |
+| 20 | Explosion debris falls with weight | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · high · no |
 | 21 | Field hospital does not block paths | World | open | Opus 5.5 · high · no |
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.5 · high · no |
 | 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh (after an Opus 5.5 max layout design, was Fable) · no |

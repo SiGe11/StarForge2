@@ -15,6 +15,13 @@ Player build on 6.7 HEAD 3ddcc02 (build 4b12e1c6), `-sfbench 420 -sfplay -sfmute
 - Fire/debris: new effects 41.5 / 41.5 fps (scale avg 0.94 / 0.92), `-sfoldfx` 41.7 / 40.6 (0.93 / 0.95): no cost of the new effects. GPU-bound frames (45 ms) behave the same in both.
 - Runs 1, 3, 7 each had one 8-37 s startup stall (worst frame), so their 5 s floors (8-34 fps) are not comparable; compare averages.
 
+### Game: far-zoom markers, fps (2026-12-22)
+
+`Tools/fps_batch.py --allow-editor`, pairs far1/far2 mirrored (on/off, off/on): `-sfbench 420 -sfplay -sfmute -sflook 0,0,150`, player build fed2b800, seed 1000, AC power 100 %, screen unlocked, player in front at every sample, 0 tainted, an idle Editor open (so not comparable with runs made without one). Per-run files: `Builds/fps_batch_2026-12/` (git-ignored).
+- Markers on 50.5 / 45.5 fps (mean 48.0), `-sfnomarkers` 47.1 / 47.7 (mean 47.4): no visible cost. Render scale 1.00 in all four, so fps carries the comparison. Worst 5 s 47.2 / 39.8 fps on, 42.8 / 43.4 off.
+- The first run of each pair was 2.2-3.4 fps faster than the second whatever its setting: read mirrored pairs only, never one pair.
+- The rubble (`-sfoldrubble`, backlog 50) and Mech-in-view pairs of the batch were dropped after far2 (the author's card, 2026-12-22); the tactical view (`` ` ``) has no flag and is unmeasured.
+
 ### Engine upgrade 6000.6.12f1 (2026-12-09)
 Editor and player on 6000.6.12f1 (tree 96fa588 + dirty files, AC 100% charged, 0 exceptions). `SeasonTrials.Run` 0 failed. `MenuTrials.Walk` (queue job, 30 s): 0 outside and 0 labels too wide on every page, tab step 1 2 3 4 0 4 3 2 1 0, Deploy, pause, surrender and battlefield view as specified. Player-lane Quick (`queue.py player-eval quick`): 4/4 won (Rusher 407 s, Macro 368, Turtle 338, Harasser 382), 18.4x, 88 s wall, peak RSS 402 MB, 0 exceptions, isolation checks clean: inside the 2026-12-04 range (17.6-18.3x, 78-120 s). Release player rebuilt (Mono, 241.5 MB): hardened runtime ok, `codesign --verify --deep --strict` ok, flags `adhoc,runtime`, entitlements allow-jit and disable-library-validation only; a copy ran `-sfbench 20 -sfmute` to the end (exit 0, 1110 frames, avg 55.4 fps; a smoke test, not a baseline: not taken in an alternating pair). fps and Full-eval baselines not re-taken (the author's card).
 
