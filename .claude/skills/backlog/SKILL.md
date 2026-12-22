@@ -57,24 +57,24 @@ Good prompts are short, about 150 words (the item holds the detail; a rule CLAUD
 **Refresh before every hand-out:** the index row, new card answers, what runs now, `git status` in the item's files.
 
 ## 4. Model and effort
-First question when a session did badly: did it not know enough (a stronger model) or not try hard enough (more effort)? The author's mapping, from the backlog's "How to use":
+First question when a session did badly: did it not know enough (a stronger model) or not try hard enough (more effort)? The author's mapping, from the backlog's "How to use" (Sonnet and Opus 5.6 since 2026-12-22, his word; a done or dropped item keeps the model written when it was live):
 
 | Work | Model · effort |
 |---|---|
-| Mechanical, fully specified edits; docs-only bookkeeping; backlog gardening; read-only harvests, audits and re-checks | Sonnet 5.5 · medium (the user's call 2026-12-20: Sonnet for mechanical sessions) |
-| Scoped single-area work with a named check | Sonnet 5.5 · high |
-| Cross-file gameplay, View, tools, docs needing judgement | Opus 5.5 · high |
-| AI, Perception, NavMesh, balance, World rules; Full-eval gates | Opus 5.5 · xhigh, reviewer xhigh |
-| Novel design that ends in a card, not code | Opus 5.5 · max (was Fable 5.2) |
+| Mechanical, fully specified edits; docs-only bookkeeping; backlog gardening; read-only harvests, audits and re-checks | Sonnet 5.6 · medium (the user's call 2026-12-20: Sonnet for mechanical sessions) |
+| Scoped single-area work with a named check | Sonnet 5.6 · high |
+| Cross-file gameplay, View, tools, docs needing judgement | Opus 5.6 · high |
+| AI, Perception, NavMesh, balance, World rules; Full-eval gates | Opus 5.6 · xhigh, reviewer xhigh |
+| Novel design that ends in a card, not code | Opus 5.6 · max (was Fable 5.2) |
 | A read-only sweep that splits into independent parts (audit, re-check, reviews) | ultracode (see below) |
 
 - **No Fable** (2026-12-19: the author has no Fable access yet): never put Fable 5.2 in a row or prompt. Every place that named it says `(was Fable)` (`grep -n "was Fable" docs/backlog*.md .claude/skills/pm-session/SKILL.md`): when he says he has access, put those to him on one card (back to Fable, or stay).
 - Split an item with open design questions into a design stage (ends in cards) and a build stage, each with its own row: the design gets the most effort, the build steady effort with a reviewer.
-- What the docs say (Anthropic, Dec 2026): Opus 5.5 defaults to medium, and its medium about equals Opus 5's high, so "Opus 5.5 · high" is already a step up. max is slower and dearer than xhigh, often for only a small gain; xhigh is for long unattended runs (Fable 5.2 gets most of its gain at high). The author keeps max for novel design: keep it unless he changes it.
+- What the platform docs say (read 2026-12-22): Opus 5.6 and Sonnet 5.6 both default to medium, and a level does not give the same amount of thinking as on 5.5, so the efforts above are carried over from 5.5, not re-tested. max is slower and dearer than xhigh, often for only a small gain (on Sonnet 5.6 try high and xhigh first); xhigh is for long unattended runs (Fable 5.2 gets most of its gain at high). The author keeps max for novel design: keep it unless he changes it.
 - Haiku 5.5: not for backlog sessions (in long agent prompts at low effort it skips checks).
 - **Ultracode** (`/effort ultracode`) is a session setting, not a level: xhigh plus automatic parallel subagents, very costly. Only for read-only sweeps that split into independent parts, never for edits (one Editor, one tree). Mark it in the column's last part: `**yes**` for the whole session (an audit, review reads); `yes (the sweep)` when only a read-only pass of a stage gets it, then the prompt says to stop after that pass and ask the author to switch `/effort`; `no` otherwise. A design or build session that only needs some reading uses `scout` subagents at its own effort instead.
 - A session started by another session runs at most at its starter's effort (2026-12-19: every "high" item an orchestrator started ran at medium), so the author starts them himself (pm-session).
-- Cell format: `Opus 5.5 · high · no`, `Opus 5.5 max (design), Opus 5.5 xhigh (build) · no`, `Opus 5.5 · high · reviewer xhigh`. Changing an existing row is the author's card.
+- Cell format: `Opus 5.6 · high · no`, `Opus 5.6 max (design), Opus 5.6 xhigh (build) · no`, `Opus 5.6 · high · reviewer xhigh`. Changing an existing row is the author's card.
 
 ## 5. Dependencies and blockers
 **Each live prompt states its own, above its ```text block** (the author's card, 2026-12-22):

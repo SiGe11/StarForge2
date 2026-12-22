@@ -32,65 +32,65 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 
 | Session | Items | Model · effort | Editor | Heavy run |
 |---|---|---|---|---|
-| 2 | Heavy bomber | Opus 5.5 · xhigh | yes | Full eval |
-| 3 | Light tank | Opus 5.5 · high | yes | Full eval |
-| 4 | Engineer | Opus 5.5 · xhigh | yes | Full eval |
-| 5a / 5b | Field works: design / build | Opus 5.5 · max (was Fable) / Opus 5.5 · xhigh | no / yes | 5b: Full eval |
-| 6 | Hover units over deep water | Opus 5.5 · xhigh | yes | Full eval |
-| 7 | Morale round: 7 + 12 + 22 | Opus 5.5 · high, reviewer xhigh | yes | Full eval |
-| 8 | Mech-Hunters: 8 + 13 | Opus 5.5 · xhigh (8 alone: Sonnet 5.5 · high) | yes | Full eval |
-| 9a / 9b / 9c | Mech mode: design / build / parts (10) | Opus 5.5 · max (was Fable) / Opus 5.5 · xhigh / Opus 5.5 · high | no / yes / yes | 9b: Full eval |
-| 14 | Mech spots through smoke (part b) | Opus 5.5 · high | yes | Quick eval |
-| 15 | Visible damage | Opus 5.5 · high | yes | fps pair |
-| 17 | Air dogfights | Opus 5.5 · high, reviewer xhigh | yes | Full eval |
-| 21 | Field hospital off the paths | Opus 5.5 · high | yes | Quick eval |
-| 23a / 23b | Walls and AI base layout: design / build | Opus 5.5 · max (was Fable) / Opus 5.5 · xhigh | no / yes | 23b: Full eval |
-| 24 | Natural cover and ruins | Opus 5.5 · xhigh | yes | baselines after |
-| 25 | Animation round: 25 + 26 | Opus 5.5 · high | yes | fps pair |
-| 27 | Trees | Opus 5.5 · high | yes | fps pair, baselines after |
-| 31a / 31b / 31c | Campaign: foundations + 11 / slice + 30 / levels | Opus 5.5 · xhigh / high / high | yes | 31a: Full eval |
-| 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.5 · ultracode sweep, then max (was Fable) / Opus 5.5 · xhigh | no / yes | 32b: Full eval, baselines after |
-| 33 | Multiplayer feasibility note (parked) | Opus 5.5 · ultracode re-check, then max (was Fable) | no | none |
-| 34 | Research design card (parked) | Opus 5.5 · max (was Fable) | no | none |
-| 35 | Books readable in the game | Sonnet 5.5 · high | yes | none |
-| 36 | More music | Sonnet 5.5 · medium | short | none |
-| 37 | Own music experiment (parked) | Opus 5.5 · medium | no | none |
-| 39 | More fps | Opus 5.5 · xhigh | yes | benchmarks |
-| 40a / 40b | Windows: cross-build / fixes | Sonnet 5.5 · high / Opus 5.5 · high | yes | player build |
-| 42 | Delta audit | Opus 5.5 · ultracode | no | none |
-| 43a / 43b | RTS reviews: reads / synthesis | Sonnet 5.5 · medium, ultracode / Opus 5.5 · high | no | none |
-| 44 | GDPR and cookie law check | Sonnet 5.5 · high | no | none |
-| 45 | Product footing | Opus 5.5 · high | yes | release build |
-| 46 | Guerrilla marketing plan | Opus 5.5 · medium | no | none |
-| 48 | Tooltips and learn-to-play hints | Opus 5.5 · high | yes | none |
-| 53 | AI building rings, home defence reach | Opus 5.5 · high, reviewer xhigh | yes | Macro x5, Quick |
-| 55 | Mech voices (units later) | Opus 5.5 · high | yes | none |
-| 56 | Ambient sound (Stable Audio Open small) | Opus 5.5 · medium | no | none |
-| 59 | Campaign voices (waits for text) | Opus 5.5 · high | yes | none |
-| 60 | Audio code fixes (audit 1) | Opus 5.5 · high | yes | none |
-| 61 | UI sounds levelled, HUD clicks | Sonnet 5.5 · high | yes | none |
-| 62 | Music loops, levels, calm pool | Sonnet 5.5 · medium | short | none |
-| 63 | Audio mixer, ducking, panning, zoom | Opus 5.5 · high | yes | burst capture |
-| 64 | Missing cues and creature foley | Opus 5.5 · high | yes | none |
-| 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
-| 66 | CI compile check | Sonnet 5.5 · high | no | none |
-| 81 | Commander ore as last seen | Opus 5.5 · xhigh, reviewer xhigh | yes (queue) | Quick eval |
-| 85 | Less smoke, unlocked at the Armory, and playable inside it | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
-| 86 | Artillery | Opus 5.5 · xhigh | yes | Full eval |
-| 87a / 87b | Physics realism: audit, then the picks | Opus 5.5 · high | yes | 87b: fps pair |
-| 88 | Squads sometimes do something clever | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
-| 89 | A disrespected knight may leave the field | Opus 5.5 · high, reviewer xhigh | yes | Quick eval |
-| 90 | Flight spreads: those who run embolden others | Opus 5.5 · high, reviewer xhigh | yes | Full eval |
-| 91 | Falling trees hurt | Opus 5.5 · high, reviewer xhigh | yes | Quick eval |
-| 92 | The lampwarden's rite for the dead | Opus 5.5 · high | yes | none |
-| 93 | The Mauler's front: the old shape, enhanced | Opus 5.5 · high | yes | none |
-| 94 | A lore name for "WING ACROSS" | Sonnet 5.5 · high | yes | none |
-| 95 | Nano Banana 3 compared, a few textures made again | Sonnet 5.5 · high | yes | none |
-| 96a / 96b | Prologue on Matins: a walk, a drive, a lumen service | Opus 5.5 · max (design) / Opus 5.5 · high (build) | no / yes | 96b: fps pair |
+| 2 | Heavy bomber | Opus 5.6 · xhigh | yes | Full eval |
+| 3 | Light tank | Opus 5.6 · high | yes | Full eval |
+| 4 | Engineer | Opus 5.6 · xhigh | yes | Full eval |
+| 5a / 5b | Field works: design / build | Opus 5.6 · max (was Fable) / Opus 5.6 · xhigh | no / yes | 5b: Full eval |
+| 6 | Hover units over deep water | Opus 5.6 · xhigh | yes | Full eval |
+| 7 | Morale round: 7 + 12 + 22 | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
+| 8 | Mech-Hunters: 8 + 13 | Opus 5.6 · xhigh (8 alone: Sonnet 5.6 · high) | yes | Full eval |
+| 9a / 9b / 9c | Mech mode: design / build / parts (10) | Opus 5.6 · max (was Fable) / Opus 5.6 · xhigh / Opus 5.6 · high | no / yes / yes | 9b: Full eval |
+| 14 | Mech spots through smoke (part b) | Opus 5.6 · high | yes | Quick eval |
+| 15 | Visible damage | Opus 5.6 · high | yes | fps pair |
+| 17 | Air dogfights | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
+| 21 | Field hospital off the paths | Opus 5.6 · high | yes | Quick eval |
+| 23a / 23b | Walls and AI base layout: design / build | Opus 5.6 · max (was Fable) / Opus 5.6 · xhigh | no / yes | 23b: Full eval |
+| 24 | Natural cover and ruins | Opus 5.6 · xhigh | yes | baselines after |
+| 25 | Animation round: 25 + 26 | Opus 5.6 · high | yes | fps pair |
+| 27 | Trees | Opus 5.6 · high | yes | fps pair, baselines after |
+| 31a / 31b / 31c | Campaign: foundations + 11 / slice + 30 / levels | Opus 5.6 · xhigh / high / high | yes | 31a: Full eval |
+| 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.6 · ultracode sweep, then max (was Fable) / Opus 5.6 · xhigh | no / yes | 32b: Full eval, baselines after |
+| 33 | Multiplayer feasibility note (parked) | Opus 5.6 · ultracode re-check, then max (was Fable) | no | none |
+| 34 | Research design card (parked) | Opus 5.6 · max (was Fable) | no | none |
+| 35 | Books readable in the game | Sonnet 5.6 · high | yes | none |
+| 36 | More music | Sonnet 5.6 · medium | short | none |
+| 37 | Own music experiment (parked) | Opus 5.6 · medium | no | none |
+| 39 | More fps | Opus 5.6 · xhigh | yes | benchmarks |
+| 40a / 40b | Windows: cross-build / fixes | Sonnet 5.6 · high / Opus 5.6 · high | yes | player build |
+| 42 | Delta audit | Opus 5.6 · ultracode | no | none |
+| 43a / 43b | RTS reviews: reads / synthesis | Sonnet 5.6 · medium, ultracode / Opus 5.6 · high | no | none |
+| 44 | GDPR and cookie law check | Sonnet 5.6 · high | no | none |
+| 45 | Product footing | Opus 5.6 · high | yes | release build |
+| 46 | Guerrilla marketing plan | Opus 5.6 · medium | no | none |
+| 48 | Tooltips and learn-to-play hints | Opus 5.6 · high | yes | none |
+| 53 | AI building rings, home defence reach | Opus 5.6 · high, reviewer xhigh | yes | Macro x5, Quick |
+| 55 | Mech voices (units later) | Opus 5.6 · high | yes | none |
+| 56 | Ambient sound (Stable Audio Open small) | Opus 5.6 · medium | no | none |
+| 59 | Campaign voices (waits for text) | Opus 5.6 · high | yes | none |
+| 60 | Audio code fixes (audit 1) | Opus 5.6 · high | yes | none |
+| 61 | UI sounds levelled, HUD clicks | Sonnet 5.6 · high | yes | none |
+| 62 | Music loops, levels, calm pool | Sonnet 5.6 · medium | short | none |
+| 63 | Audio mixer, ducking, panning, zoom | Opus 5.6 · high | yes | burst capture |
+| 64 | Missing cues and creature foley | Opus 5.6 · high | yes | none |
+| 65 | Rain and night ambience | Sonnet 5.6 · high | yes | none |
+| 66 | CI compile check | Sonnet 5.6 · high | no | none |
+| 81 | Commander ore as last seen | Opus 5.6 · xhigh, reviewer xhigh | yes (queue) | Quick eval |
+| 85 | Less smoke, unlocked at the Armory, and playable inside it | Opus 5.6 · xhigh, reviewer xhigh | yes | Full eval |
+| 86 | Artillery | Opus 5.6 · xhigh | yes | Full eval |
+| 87a / 87b | Physics realism: audit, then the picks | Opus 5.6 · high | yes | 87b: fps pair |
+| 88 | Squads sometimes do something clever | Opus 5.6 · xhigh, reviewer xhigh | yes | Full eval |
+| 89 | A disrespected knight may leave the field | Opus 5.6 · high, reviewer xhigh | yes | Quick eval |
+| 90 | Flight spreads: those who run embolden others | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
+| 91 | Falling trees hurt | Opus 5.6 · high, reviewer xhigh | yes | Quick eval |
+| 92 | The lampwarden's rite for the dead | Opus 5.6 · high | yes | none |
+| 93 | The Mauler's front: the old shape, enhanced | Opus 5.6 · high | yes | none |
+| 94 | A lore name for "WING ACROSS" | Sonnet 5.6 · high | yes | none |
+| 95 | Nano Banana 3 compared, a few textures made again | Sonnet 5.6 · high | yes | none |
+| 96a / 96b | Prologue on Matins: a walk, a drive, a lumen service | Opus 5.6 · max (design) / Opus 5.6 · high (build) | no / yes | 96b: fps pair |
 | 97 | A licence that lets only us sell it | Opus 5.5 · high | no | none |
-| 98 | Signed downloads and installers, macOS and Windows | Opus 5.5 · high | yes | release build |
-| 99 | Final licence and legal review before release | Opus 5.5 · xhigh | yes | release build |
-| 102 | Does "look before you make" pay? Re-check | Sonnet 5.5 · medium | no | none |
+| 98 | Signed downloads and installers, macOS and Windows | Opus 5.6 · high | yes | release build |
+| 99 | Final licence and legal review before release | Opus 5.6 · xhigh | yes | release build |
+| 102 | Does "look before you make" pay? Re-check | Sonnet 5.6 · medium | no | none |
 
 ---
 
@@ -100,7 +100,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 Done: no prompt.
 
 ### 2. Heavy bomber
-Opus 5.5 · xhigh, reviewer xhigh. May share one roster round with 3 and 4 (one Build 2-4, one Full eval).
+Opus 5.6 · xhigh, reviewer xhigh. May share one roster round with 3 and 4 (one Build 2-4, one Full eval).
 
 Relations: needs none; never beside 3, 4, 5b, 8, 10, 11, 17, 23b, 31a, 32b, 34, 53, 81, 85, 86, 88 (roster and `AI/Commander.cs` items); before none.
 ```text
@@ -115,7 +115,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 3. Light tank
-Opus 5.5 · high, reviewer xhigh.
+Opus 5.6 · high, reviewer xhigh.
 
 Relations: needs none; never beside 2, 4, 5b, 8, 10, 11, 23b, 31a, 32b, 34, 53, 81, 85, 86, 88 (roster and `AI/Commander.cs` items); before none.
 ```text
@@ -130,7 +130,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 4. Engineer: repairs vehicles and structures
-Opus 5.5 · xhigh, reviewer xhigh.
+Opus 5.6 · xhigh, reviewer xhigh.
 
 Relations: needs none; never beside 2, 3, 5b, 8, 10, 11, 23b, 31a, 32b, 34, 53, 81, 85, 86, 88 (roster and `AI/Commander.cs` items); before 5a.
 ```text
@@ -145,7 +145,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 5a. Field works: design
-Opus 5.5 · max (was Fable). No Editor, no code.
+Opus 5.6 · max (was Fable). No Editor, no code.
 
 Relations: needs 4; never beside none; before none.
 ```text
@@ -158,7 +158,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 5b. Field works: build (one work type a session)
-Opus 5.5 · xhigh, reviewer xhigh.
+Opus 5.6 · xhigh, reviewer xhigh.
 
 Relations: needs 5a; never beside 2, 3, 4, 6, 8, 10, 24, 32b, 34, 86 (MapGen, NavMesh and roster items); before none.
 ```text
@@ -173,7 +173,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 6. Hover units cross deep water
-Opus 5.5 · xhigh, reviewer xhigh.
+Opus 5.6 · xhigh, reviewer xhigh.
 
 Relations: needs none; never beside 5b, 24, 32b (MapGen and NavMesh); before none.
 ```text
@@ -188,7 +188,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 7. Morale round: Scorcher fuel bursts (7), deserters answer the Mech (12), celebrants and wounded Scorchers (22)
-Opus 5.5 · high, reviewer xhigh. One session for the three (same morale, wounds and celebrant code).
+Opus 5.6 · high, reviewer xhigh. One session for the three (same morale, wounds and celebrant code).
 
 Relations: needs none; never beside 8, 9b, 11, 14, 32b, 53, 81, 89, 92 (`AI/MechBrain.cs` and celebrant items); before none.
 ```text
@@ -203,7 +203,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 8. Mech-Hunters: programme needs a Mech Bay and an Armory (8), Mech and opponent weigh enemy hunters (13)
-Opus 5.5 · xhigh, reviewer xhigh (13's row: the session edits MechBrain and the Commander; 8 alone is Sonnet 5.5 · high).
+Opus 5.6 · xhigh, reviewer xhigh (13's row: the session edits MechBrain and the Commander; 8 alone is Sonnet 5.6 · high).
 
 Relations: needs none; never beside 2, 3, 4, 5b, 7, 9b, 10, 11, 12, 14, 22, 23b, 31a, 32b, 34, 53, 81, 85, 86, 88, 89 (`AI/Commander.cs` and `AI/MechBrain.cs` items); before none.
 ```text
@@ -220,7 +220,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ## Mech
 
 ### 9a. Mech mode: design
-Opus 5.5 · max (was Fable). No Editor, no code.
+Opus 5.6 · max (was Fable). No Editor, no code.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -233,7 +233,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 9b. Mech mode: build
-Opus 5.5 · xhigh, reviewer xhigh.
+Opus 5.6 · xhigh, reviewer xhigh.
 
 Relations: needs 9a; never beside 7, 8, 11, 12, 14, 22, 31a, 31b, 32b, 35, 45, 48, 53, 81, 89, 96b (`AI/MechBrain.cs`, camera and menu files); before 10, 31c.
 ```text
@@ -248,7 +248,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 9c / 10. Many more Mech parts
-Opus 5.5 · high, reviewer xhigh.
+Opus 5.6 · high, reviewer xhigh.
 
 Relations: needs 9b (its fitting screen); never beside 2, 3, 4, 5b, 8, 34, 85, 86 (roster items); before none.
 ```text
@@ -275,7 +275,7 @@ No own session: with [8](#8-mech-hunters-programme-needs-a-mech-bay-and-an-armor
 Done (dd29211): no prompt.
 
 ### 53. The AI's other building rings and home defence's reach
-Opus 5.5 · high, reviewer xhigh.
+Opus 5.6 · high, reviewer xhigh.
 
 Relations: needs none; never beside 2, 3, 4, 7, 8, 9b, 11, 12, 14, 22, 23b, 31a, 32b, 34, 81, 85, 86, 88 (`AI/Commander.cs` items; `Commander.Wounds.cs` too); before none.
 ```text
@@ -293,7 +293,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 Done (39e6a76): no prompt.
 
 ### 55. Unit and Mech voices
-Opus 5.5 · high. First step is the ~60 key Mech lines in three voices.
+Opus 5.6 · high. First step is the ~60 key Mech lines in three voices.
 
 Relations: needs none; needs later 63 (its mixer, before the voices reach the game); never beside none; before 59.
 ```text
@@ -310,7 +310,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ## Combat and the battlefield
 
 ### 14. Smoke: the Mech spots through it (part b only)
-Opus 5.5 · high, reviewer xhigh.
+Opus 5.6 · high, reviewer xhigh.
 
 Relations: needs none; never beside 7, 8, 9b, 11, 12, 15, 17, 22, 32b, 53, 81, 85, 87b, 89 (`AI/MechBrain.cs` and `FXDirector` items); before none.
 ```text
@@ -325,7 +325,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 15. Visible damage on structures, vehicles, soldiers
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs none; never beside 14, 17, 85, 87b (the `FXDirector` set); before none.
 ```text
@@ -343,7 +343,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 No own session: in the [fire and debris round (19)](#19-fire-and-debris-round-burning-buildings-19-debris-with-weight-20-missed-rounds-16).
 
 ### 17. Better air dogfights
-Opus 5.5 · high, reviewer xhigh.
+Opus 5.6 · high, reviewer xhigh.
 
 Relations: needs none; never beside 2, 14, 15, 85, 87b (the `FXDirector` set); before none.
 ```text
@@ -367,7 +367,7 @@ Done (258751c): no prompt.
 No own session: in the [fire and debris round (19)](#19-fire-and-debris-round-burning-buildings-19-debris-with-weight-20-missed-rounds-16).
 
 ### 21. Field hospital does not block paths
-Opus 5.5 · high, reviewer xhigh.
+Opus 5.6 · high, reviewer xhigh.
 
 Relations: needs none; never beside 23b (carving and placement); before none.
 ```text
@@ -385,7 +385,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 No own session: in the [morale round (7)](#7-morale-round-scorcher-fuel-bursts-7-deserters-answer-the-mech-12-celebrants-and-wounded-scorchers-22).
 
 ### 23a. Walls and a planned AI base: layout design
-Opus 5.5 · max (was Fable). No Editor, no code.
+Opus 5.6 · max (was Fable). No Editor, no code.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -398,7 +398,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 23b. Walls and a planned AI base: build
-Opus 5.5 · xhigh, reviewer xhigh.
+Opus 5.6 · xhigh, reviewer xhigh.
 
 Relations: needs 23a; never beside 2, 3, 4, 8, 11, 21, 31a, 32b, 34, 53, 81, 85, 86, 88 (`AI/Commander.cs` items, and 21's carving and placement); before none.
 ```text
@@ -413,7 +413,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 24. More natural cover and ruins on the map
-Opus 5.5 · xhigh, reviewer xhigh. Changes the seed-1000 map: the baselines are re-taken once after 24, 27 and 32.
+Opus 5.6 · xhigh, reviewer xhigh. Changes the seed-1000 map: the baselines are re-taken once after 24, 27 and 32.
 
 Relations: needs none; never beside 5b, 6, 32b (MapGen and NavMesh); before none.
 ```text
@@ -430,7 +430,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ## Look and animation
 
 ### 25. Animation round: better deaths (25), layered soldier animation (26)
-Opus 5.5 · high. One session for both (one rig change).
+Opus 5.6 · high. One session for both (one rig change).
 
 Relations: needs none; never beside 87b; before none.
 ```text
@@ -448,7 +448,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 No own session: in the [animation round (25)](#25-animation-round-better-deaths-25-layered-soldier-animation-26).
 
 ### 27. Better-looking trees
-Opus 5.5 · high. Changes the seed-1000 look: baselines re-taken once after 24, 27 and 32.
+Opus 5.6 · high. Changes the seed-1000 look: baselines re-taken once after 24, 27 and 32.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -474,7 +474,7 @@ No own session: built in [31b](#31b-campaign-phase-2-the-slice-with-the-tutorial
 No own session: it is campaign mission T, built in [31b](#31b-campaign-phase-2-the-slice-with-the-tutorial-30).
 
 ### 31a. Campaign phase 1: foundations, with matches without Mechs (11)
-Opus 5.5 · xhigh, reviewer xhigh. Handed out only on the author's word (the design stopped on his card).
+Opus 5.6 · xhigh, reviewer xhigh. Handed out only on the author's word (the design stopped on his card).
 
 Relations: needs none; never beside 2, 3, 4, 7, 8, 9b, 12, 14, 22, 23b, 32b, 34, 35, 45, 48, 53, 81, 85, 86, 88, 89, 96b (`AI/Commander.cs`, `AI/MechBrain.cs` and menu items); before 96b.
 ```text
@@ -489,7 +489,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 31b. Campaign phase 2: the slice, with the tutorial (30)
-Opus 5.5 · high. Ends with the author playing the slice.
+Opus 5.6 · high. Ends with the author playing the slice.
 
 Relations: needs 31a; never beside 9b, 35, 45, 48, 96b (menu and UI files); before none.
 ```text
@@ -504,7 +504,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 31c. Campaign: further levels (one act a session)
-Opus 5.5 · high. Only after the author has played the slice and said go on.
+Opus 5.6 · high. Only after the author has played the slice and said go on.
 
 Relations: needs 31b, 9 (Act II), 32 (Act III); never beside none; before none.
 ```text
@@ -519,7 +519,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 32a. General alliances and 2 v 2: scout sweep and design
-Opus 5.5: the sweep at `/effort ultracode`, then the design at `/effort max` (was Fable). No Editor, no code. The author's word to start was given 2026-12-08 (built before the campaign).
+Opus 5.6: the sweep at `/effort ultracode`, then the design at `/effort max` (was Fable). No Editor, no code. The author's word to start was given 2026-12-08 (built before the campaign).
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -532,7 +532,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 32b. General alliances and 2 v 2: build
-Opus 5.5 · xhigh, reviewer xhigh. Changes the seed-1000 map: baselines re-taken once after 24, 27 and 32.
+Opus 5.6 · xhigh, reviewer xhigh. Changes the seed-1000 map: baselines re-taken once after 24, 27 and 32.
 
 Relations: needs 32a; never beside 2, 3, 4, 5b, 6, 7, 8, 9b, 11, 12, 14, 22, 23b, 24, 31a, 34, 53, 81, 85, 86, 88, 89 (alone on AI, World and MapGen); before 31c, 33.
 ```text
@@ -547,7 +547,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 33. Multiplayer: second audit (after 32)
-Opus 5.5: the re-check at `/effort ultracode`, the verdict at `/effort max` (was Fable). The first audit is done: `docs/multiplayer-audit-1.md` (2026-12-09, before 32). This session redoes it against the built 32; a note only, no build.
+Opus 5.6: the re-check at `/effort ultracode`, the verdict at `/effort max` (was Fable). The first audit is done: `docs/multiplayer-audit-1.md` (2026-12-09, before 32). This session redoes it against the built 32; a note only, no build.
 
 Relations: needs 32 (built); never beside none; before none.
 ```text
@@ -562,7 +562,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 34. Research: design card (parked)
-Opus 5.5 · max (was Fable). **Parked** by the author; hand out only on his word. The build prompt is written after the design.
+Opus 5.6 · max (was Fable). **Parked** by the author; hand out only on his word. The build prompt is written after the design.
 
 Relations: needs none; never beside 2, 3, 4, 5b, 8, 10, 11, 23b, 31a, 32b, 53, 81, 85, 86, 88 (roster and `AI/Commander.cs` items); before none.
 ```text
@@ -575,7 +575,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 35. The books readable in the game
-Sonnet 5.5 · high.
+Sonnet 5.6 · high.
 
 Relations: needs none; never beside 9b, 31a, 31b, 45, 48, 96b (shared UI files); before none.
 ```text
@@ -590,7 +590,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 36. More music (third-party)
-Sonnet 5.5 · medium. Short Editor use (import, one audio check).
+Sonnet 5.6 · medium. Short Editor use (import, one audio check).
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -605,7 +605,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 37. Own music: LilyPond score, MuseScore 4 render (parked)
-Opus 5.5 · medium. **Parked** until the author has time to listen.
+Opus 5.6 · medium. **Parked** until the author has time to listen.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -620,7 +620,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 48. Rework the tooltips and add a learn-to-play system
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs none; never beside 9b, 31a, 31b, 35, 45, 94, 96b (shared UI files); before none.
 ```text
@@ -641,7 +641,7 @@ Done (e821c10, 7ce9696): no prompt.
 Done (70beadb, then 8452999 + 1f55d27): no prompt.
 
 ### 59. Campaign voices and narration (waits for the campaign's final text)
-Opus 5.5 · high. Waits for the campaign's written text.
+Opus 5.6 · high. Waits for the campaign's written text.
 
 Relations: needs 55 (its generator); never beside none; before none.
 ```text
@@ -658,7 +658,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ## Audio (audit 1)
 
 ### 60. Audio code fixes from audit 1
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs none; never beside 61, 63, 64, 65 (the `View/AudioDirector.cs` items); before none.
 ```text
@@ -673,7 +673,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 61. UI sounds levelled, HUD clicks heard
-Sonnet 5.5 · high.
+Sonnet 5.6 · high.
 
 Relations: needs none; never beside 60, 62, 63, 64, 65 (the `View/AudioDirector.cs` items, and 62's assets); before none.
 
@@ -690,7 +690,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 62. Music loop seams, levels and the calm pool
-Sonnet 5.5 · medium.
+Sonnet 5.6 · medium.
 
 Relations: needs none; never beside 61 (free beside the other audio items); before none.
 
@@ -707,7 +707,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 63. A mixer: buses, limiter, ducking, panning, zoom
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs none; never beside 60, 61, 64, 65 (the `View/AudioDirector.cs` items); before 55.
 ```text
@@ -722,7 +722,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 64. Missing sound cues and creature foley
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs none; never beside 60, 61, 63, 65 (the `View/AudioDirector.cs` items); before none.
 ```text
@@ -737,7 +737,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 65. Rain and night ambience
-Sonnet 5.5 · high.
+Sonnet 5.6 · high.
 
 Relations: needs none; never beside 60, 61, 63, 64 (the `View/AudioDirector.cs` items); before none.
 ```text
@@ -752,7 +752,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 56. Ambient sound and effects (Stable Audio Open small)
-Opus 5.5 · medium. Needs the author's Hugging Face token (he stores it himself). 65 already leaves the synthesised birds, wind, water and fire beds to this item; impacts and steps overlap 64: take 64 first or settle who makes which sound.
+Opus 5.6 · medium. Needs the author's Hugging Face token (he stores it himself). 65 already leaves the synthesised birds, wind, water and fire beds to this item; impacts and steps overlap 64: take 64 first or settle who makes which sound.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -772,7 +772,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 Done (d1863bd, ad7f2e1): no prompt.
 
 ### 39. More fps without losing quality
-Opus 5.5 · xhigh. Ongoing: one round a session. The one long-run holder while it runs.
+Opus 5.6 · xhigh. Ongoing: one round a session. The one long-run holder while it runs.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -787,7 +787,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 40a. Windows build: cross-build from this Mac
-Sonnet 5.5 · high.
+Sonnet 5.6 · high.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -802,7 +802,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 40b. Windows build: fixes from the author's test
-Opus 5.5 · high. After the author has run 40a's build on his PC.
+Opus 5.6 · high. After the author has run 40a's build on his PC.
 
 Relations: needs 40a; never beside none; before 98.
 ```text
@@ -824,7 +824,7 @@ Done: no prompt (the Unity 7 part is parked; the baselines are taken in 39's fir
 Dropped (2026-12-20, the orchestrator is retired): no prompt.
 
 ### 66. CI: a compile check on every push
-Sonnet 5.5 · high. No Editor.
+Sonnet 5.6 · high. No Editor.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -859,7 +859,7 @@ Done (3d12a7f): no prompt.
 ## Audits and research
 
 ### 42. Full project audit (delta)
-Opus 5.5 · ultracode (`/effort ultracode`: its parts in parallel read-only subagents). Read-only; no Editor.
+Opus 5.6 · ultracode (`/effort ultracode`: its parts in parallel read-only subagents). Read-only; no Editor.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -873,7 +873,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 43a. RTS reviews: the reads
-Sonnet 5.5 · medium, ultracode (a read-only sweep that splits into independent parts). No Editor.
+Sonnet 5.6 · medium, ultracode (a read-only sweep that splits into independent parts). No Editor.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -886,7 +886,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 43b. RTS reviews: synthesis and audit of the game
-Opus 5.5 · high. No Editor.
+Opus 5.6 · high. No Editor.
 
 Relations: needs 43a; never beside none; before none.
 ```text
@@ -899,7 +899,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 44. GDPR and EU cookie law check
-Sonnet 5.5 · high. No Editor.
+Sonnet 5.6 · high. No Editor.
 
 Relations: needs none; never beside none; before 99.
 ```text
@@ -916,7 +916,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ## Release and process
 
 ### 45. A normal game, not an experiment
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs 97; needs later 98, 99 (before the page goes public); never beside 9b, 31a, 31b, 35, 48, 94, 96b (menu files, if the menus change); before 46.
 ```text
@@ -931,7 +931,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 46. Guerrilla marketing plan
-Opus 5.5 · medium. No Editor.
+Opus 5.6 · medium. No Editor.
 
 Relations: needs 45, 97; needs later 99 (nothing is published before it); never beside none; before none.
 ```text
@@ -966,7 +966,7 @@ Done (c7d57ac): no prompt.
 Done (829cfb6): no prompt.
 
 ### 81. The Commander reads ore only as it last saw it
-Opus 5.5 · xhigh, reviewer xhigh.
+Opus 5.6 · xhigh, reviewer xhigh.
 
 Relations: needs none; never beside 2, 3, 4, 7, 8, 9b, 11, 12, 14, 22, 23b, 31a, 32b, 34, 53, 85, 86, 88, 89 (every `Scripts/AI` writer); before none.
 
@@ -991,7 +991,7 @@ Done (9db5dad): no prompt.
 Done (2026-12-21; done by Gemini, needs review): no prompt.
 
 ### 85. Less smoke, unlocked at the Armory, and playable inside it
-Opus 5.5 · xhigh, reviewer xhigh.
+Opus 5.6 · xhigh, reviewer xhigh.
 
 Relations: needs none; never beside 2, 3, 4, 8, 10, 11, 14, 15, 17, 23b, 31a, 32b, 34, 53, 81, 86, 87b, 88 (`AI/Commander.cs`, roster and `FXDirector` items); before none.
 ```text
@@ -1006,7 +1006,7 @@ End with "DONE 85: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 86. Artillery
-Opus 5.5 · xhigh.
+Opus 5.6 · xhigh.
 
 Relations: needs none; never beside 2, 3, 4, 5b, 8, 10, 11, 23b, 31a, 32b, 34, 53, 81, 85, 88 (roster and `AI/Commander.cs` items); before none.
 ```text
@@ -1021,7 +1021,7 @@ End with "DONE 86: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 87. Physics realism: audit, then the picks
-Opus 5.5 · high. Stage a is read-only on the code.
+Opus 5.6 · high. Stage a is read-only on the code.
 
 Relations (a): needs none; never beside none; before none.
 
@@ -1038,7 +1038,7 @@ End with "DONE 87: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 88. Squads sometimes do something clever
-Opus 5.5 · xhigh, reviewer xhigh.
+Opus 5.6 · xhigh, reviewer xhigh.
 
 Relations: needs none; never beside 2, 3, 4, 8, 11, 23b, 31a, 32b, 34, 53, 81, 85, 86, 90 (World combat and morale, `AI/Commander.cs`); before none.
 ```text
@@ -1053,7 +1053,7 @@ End with "DONE 88: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 89. A disrespected knight may leave the field
-Opus 5.5 · high, reviewer xhigh.
+Opus 5.6 · high, reviewer xhigh.
 
 Relations: needs none; never beside 7, 8, 9b, 11, 12, 14, 22, 32b, 81 (`AI/MechBrain.cs` items); before none.
 ```text
@@ -1068,7 +1068,7 @@ End with "DONE 89: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 90. Flight spreads: those who run embolden others
-Opus 5.5 · high, reviewer xhigh. May run inside the morale round (7 + 12 + 22).
+Opus 5.6 · high, reviewer xhigh. May run inside the morale round (7 + 12 + 22).
 
 Relations: needs none; never beside 88 (combat and morale files); before none.
 ```text
@@ -1083,7 +1083,7 @@ End with "DONE 90: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 91. Falling trees hurt
-Opus 5.5 · high, reviewer xhigh. Free beside UI, audio and docs items.
+Opus 5.6 · high, reviewer xhigh. Free beside UI, audio and docs items.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -1098,7 +1098,7 @@ End with "DONE 91: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 92. The lampwarden's rite for the dead
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs none; never beside 22 (celebrants); before none.
 ```text
@@ -1113,7 +1113,7 @@ End with "DONE 92: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 93. The Mauler's front: the old shape, enhanced
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs none; never beside 95 (and whatever else exports models or runs Build step 2); before none.
 ```text
@@ -1128,7 +1128,7 @@ End with "DONE 93: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 94. A lore name for "WING ACROSS"
-Sonnet 5.5 · high.
+Sonnet 5.6 · high.
 
 Relations: needs none; never beside 45, 48 (menu files); before none.
 ```text
@@ -1143,7 +1143,7 @@ End with "DONE 94: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 95. Nano Banana 3 compared, a few textures made again
-Sonnet 5.5 · high.
+Sonnet 5.6 · high.
 
 Relations: needs none; never beside 93 (and whatever else runs Build steps 1-2); before none.
 ```text
@@ -1158,7 +1158,7 @@ End with "DONE 95: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 96. Prologue on Matins: a walk, a drive, a lumen service
-Opus 5.5 · max (design) / Opus 5.5 · high (build). Design any time.
+Opus 5.6 · max (design) / Opus 5.6 · high (build). Design any time.
 
 Relations (a): needs none; never beside none; before none.
 
@@ -1190,7 +1190,7 @@ End with "DONE 97: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 98. Signed downloads and installers, macOS and Windows
-Opus 5.5 · high.
+Opus 5.6 · high.
 
 Relations: needs 97; needs later 40 (the Windows half; the macOS half can go first); never beside none; before 45, 99.
 ```text
@@ -1205,7 +1205,7 @@ End with "DONE 98: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 99. Final licence and legal review before release
-Opus 5.5 · xhigh. The last step before anything is published.
+Opus 5.6 · xhigh. The last step before anything is published.
 
 Relations: needs 44, 97, 98; never beside none; before 45, 46.
 ```text
@@ -1226,7 +1226,7 @@ Done (ec35eab): no prompt.
 Done (d10b3b6): no prompt.
 
 ### 102. Does "look before you make" pay? The re-check after 10 sessions
-Sonnet 5.5 · medium. Docs only; not before `python3 Tools/look_first.py` counts 10 sessions since the rule.
+Sonnet 5.6 · medium. Docs only; not before `python3 Tools/look_first.py` counts 10 sessions since the rule.
 
 Relations: needs none; never beside none; before none.
 ```text

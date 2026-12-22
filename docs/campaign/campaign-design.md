@@ -271,8 +271,8 @@ Everything from outside goes through the repository's licence rules (checked, fe
 | Phase | What | Depends on | Model · effort |
 |---|---|---|---|
 | 0 | The author's word on the lore additions and the decisions of section 12 (given 2026-12-09) | | |
-| 1 | Foundations: `MatchRules`, the director, objectives HUD, dialogue strip, the text table, `CampaignData`, the cheat gate, the trial harness (R1-R4, R6-R8) | none | Opus 5.5 · xhigh (touches World, Game, AI, UI) |
-| 2 | **The slice:** T and missions 1-4, walk 1, the camp and the chart in first form | 1; backlog 28, 29, 30 | Opus 5.5 · high per level |
+| 1 | Foundations: `MatchRules`, the director, objectives HUD, dialogue strip, the text table, `CampaignData`, the cheat gate, the trial harness (R1-R4, R6-R8) | none | Opus 5.6 · xhigh (touches World, Game, AI, UI) |
+| 2 | **The slice:** T and missions 1-4, walk 1, the camp and the chart in first form | 1; backlog 28, 29, 30 | Opus 5.6 · high per level |
 | | *Gate: the author plays the slice. Go on, change course, or stop.* | | |
 | 3 | Act II (5-9) | 2; **backlog 9** for mission 5 | high per level |
 | 4 | Act III (10-13), walks 2-4 | 3; **backlog 32** | high per level; xhigh for 13 |
