@@ -905,8 +905,10 @@ namespace StarForge.Game
             return $"{sum:0}s, " + string.Join(", ", parts) + "; doing: " + string.Join(", ", why);
         }
 
-        /// <summary>The pin and the wall-clock inputs on the step (see Speed).</summary>
-        static void Pin()
+        /// <summary>The pin and the wall-clock inputs on the step (see Speed). Also for a benchmark or trial that
+        /// fast-forwards a match (-sfskipto, BayEdgeCases): set once the scene is up (Awake here takes it off), and
+        /// taken off by the same caller.</summary>
+        public static void Pin()
         {
             Time.captureDeltaTime = Step / Speed;
             pinSet = true;
@@ -922,7 +924,7 @@ namespace StarForge.Game
         }
 
         /// <summary>Takes the pin off (an engine setting: it outlives a play session like any static).</summary>
-        static void Unpin(bool always = false)
+        public static void Unpin(bool always = false)
         {
             if (!pinSet && !always) return;   // always: play entry/exit, in case pinSet was lost while the engine kept the pin
             pinSet = false;

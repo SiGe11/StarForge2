@@ -1,0 +1,107 @@
+# which_checks.py's table: path regex (under the repo) ; level ; when ; check ; minutes ; note
+# when: each = while working and on the final code; end = once, on the final code after review; if = only when the note holds.
+# minutes: a number, or log = the median of the queue log's jobs naming it. Every row that matches counts.
+# After an edit: python3 Tools/which_checks.py --selftest
+
+# --- AI
+Scripts/AI/(Commander|Perception|OpponentModel|StrategySelector|Influence|AITypes|EvalOverrides|ScriptedOpponent) ; 4 ; each ; player Quick ; 2 ; queue.py player-eval quick
+Scripts/AI/(Commander|Perception|OpponentModel|StrategySelector|Influence|MechBrain|MechDoctrine|AITypes)         ; 4 ; end  ; Editor Full ; 8 ;
+Scripts/AI/(MechBrain|MechDoctrine)        ; 4 ; each ; BayEdgeCases.RunJustOutside ; 1 ; or the one case the change is about
+Scripts/AI/(MechBrain|MechDoctrine)        ; 4 ; end  ; BayEdgeCases.RunAll ; 5 ;
+Scripts/AI/Perception                      ; 4 ; each ; AuditTrials.Conceal ; log ;
+Scripts/AI/Perception                      ; 4 ; each ; AIReview.Perceive ; log ;
+Scripts/AI/OpponentModel                   ; 4 ; each ; AuditTrials.Evidence ; log ; edit mode
+Scripts/AI/StrategySelector                ; 4 ; each ; AuditTrials.Reward ; log ; edit mode
+Scripts/AI/AIMemory                        ; 3 ; each ; BugTrials.MemoryFile ; log ; edit mode
+Scripts/AI/AIMemory                        ; 3 ; each ; AuditTrials.MemoryDoctrine ; log ; edit mode
+Scripts/AI/MechSpeech                      ; 3 ; each ; MechSpeech.Check ; log ; StarForge.AI.MechSpeech
+Scripts/AI/(MechBrain|MechDoctrine)        ; 4 ; if ; MechTrials.Watch ; log ; what it does over a whole match changed
+Scripts/AI/.*Petition                      ; 4 ; each ; PetitionTrials.Run ; log ;
+Scripts/AI/Commander\.(ReconFire|Wounds)   ; 4 ; each ; DefenceTrials.StruckMemory ; log ;
+Scripts/AI/.*(Truce|Night)                 ; 4 ; each ; NightTrials.Truce ; log ;
+Scripts/AI/MechBrain\.Friends              ; 4 ; each ; FriendFire.SpendTable ; log ;
+Scripts/AI/MechBrain\.Escort               ; 4 ; each ; CreedTrials.Yeomen ; log ;
+
+# --- World rules
+Scripts/(World/[^/]*|World/Mech/[^/]*|Sim/[^/]*)$ ; 3 ; if ; Editor Full ; 8 ; a rule or balance number changed (then level 4; once, at the end)
+StarForge/Data/Units/                       ; 4 ; each ; the duel or trial of the unit whose numbers changed ; 2 ; RosterTrials.Duels*, TacticalTrials; the Mech: MechDuel
+StarForge/Data/Units/                       ; 4 ; end  ; Editor Full ; 8 ;
+Scripts/World/Unit(\.Tactical|\.Guild|)\.cs ; 3 ; each ; BugTrials.Targeting ; log ;
+Scripts/World/Unit(\.Guild|)\.cs            ; 3 ; each ; BugTrials.Harvest ; log ;
+Scripts/World/GameWorld\.cs                 ; 3 ; each ; MathChecks.Run ; 1 ;
+Scripts/World/GameWorld\.cs                 ; 3 ; if ; BugTrials.Fuzz ; log ; an order (Cmd*) or a check of its input changed
+Scripts/World/.*Guild                       ; 3 ; each ; GuildTrials.Run ; log ;
+Scripts/World/.*\.Ore                       ; 3 ; each ; OreTrials.Reach ; log ;
+Scripts/World/(Unit|GameWorld)\.Air         ; 3 ; each ; RosterTrials.Plane ; log ;
+Scripts/World/.*(Brace|FogFire|CoverWall)   ; 3 ; each ; DefenceTrials.BraceFight ; log ;
+Scripts/World/.*Tactical                    ; 3 ; each ; TacticalTrials.FightWalls ; log ;
+Scripts/World/.*(Vehicle|Hulks|Roster)      ; 3 ; each ; TacticalVehicles.Outranged ; log ;
+Scripts/World/.*(Grenades|Squads|SideArms|Soldier\.cs) ; 3 ; each ; RosterTrials.Smoke ; log ;
+Scripts/World/.*Wounds                      ; 3 ; each ; WoundTrials.Field ; log ;
+Scripts/World/.*Morale                      ; 3 ; each ; MoraleTrials.CampSeeds ; log ;
+Scripts/World/.*Morale                      ; 3 ; each ; MoraleTrials.Desert ; log ;
+Scripts/World/.*Morale                      ; 3 ; each ; MoraleTrials.Punish ; log ;
+Scripts/World/.*Morale                      ; 4 ; end  ; Editor Full ; 8 ; read its morale: line
+Scripts/World/.*(Night|Truce|Celebrants)    ; 3 ; each ; NightTrials.Truce ; log ;
+Scripts/World/.*(Companies|WingCreed|Wings) ; 3 ; each ; CreedTrials.State ; log ; and the company's own trial (CreedTrials.*)
+Scripts/World/.*Friends                     ; 3 ; each ; FriendFire.Rounds ; log ;
+Scripts/World/.*Rubble                      ; 3 ; each ; FireDebrisTrials.Run ; log ;
+Scripts/World/.*Cheat                       ; 3 ; each ; CheatTrials.Late ; log ;
+Scripts/World/.*SayWhy                      ; 3 ; each ; SayWhyTrials.Run ; log ;
+Scripts/World/.*Sanctuary                   ; 3 ; each ; MapChecks.Report ; log ; and SanctuaryTrials
+Scripts/World/(NavIslands|Boulder|MapInfo)  ; 3 ; each ; AgentPlay.OrderTrial ; log ;
+Scripts/World/(NavIslands|Boulder|MapInfo)  ; 3 ; each ; AgentPlay.StallTrial ; log ;
+Scripts/World/(NavIslands|Boulder|MapInfo)  ; 3 ; each ; MapChecks.Report ; log ;
+Scripts/World/SightMap                      ; 3 ; each ; DefenceTrials.FogFire ; log ;
+(World/SightMap|View/(VegetationRenderer|GroundScatter|FogOfWarRenderer)) ; 3 ; each ; MathChecks.Run ; 1 ;
+Scripts/World/(Vegetation|Wind)             ; 3 ; each ; AgentPlay.FireTrial ; log ; and BuildingFireTrial if buildings burn otherwise
+Scripts/World/(Vegetation|Wind)             ; 3 ; each ; AgentPlay.FellTrial ; log ;
+Scripts/World/(Vegetation|Wind)             ; 3 ; each ; MathChecks.Run ; 1 ;
+Scripts/World/GroundDeformer                ; 3 ; each ; ReloadGuardTrials.Deformer ; log ;
+Scripts/World/(UnitView|SoldierRigView)     ; 3 ; each ; SurfaceTrials.Live ; log ;
+Scripts/World/MapGen/                       ; 3 ; each ; MapChecks.Report ; log ;
+Scripts/World/MapGen/                       ; 3 ; each ; AgentPlay.GroveBatch ; log ;
+Scripts/World/(Mech/|GameWorld\.Mech)       ; 3 ; each ; BayEdgeCases.RunJustOutside ; 1 ; a change of the bay or the drop
+Scripts/View/(MechView|IroncladLegs)        ; 3 ; if ; MechTrackRide.Run ; log ; how a tracked Mech rides changed
+Scripts/World/Mech/Mech(Core|Parts)         ; 4 ; end  ; MechDuel.RunBaseFreshAll ; 8 ; hull, damage or reach changed
+Scripts/World/Mech/Mech(Armoury|Parts|Kit)  ; 3 ; each ; MechDesigns.ArmourySurvey ; log ; edit mode
+Scripts/Core/                               ; 3 ; each ; MathChecks.Run ; 1 ;
+Scripts/Sim/                                ; 3 ; each ; BugTrials.Quality ; log ; and the trial of the unit whose numbers changed
+
+# --- Game, View, UI
+Scripts/Game/AIEvalRunner                   ; 3 ; each ; player Quick ; 2 ; queue.py player-eval quick
+Scripts/Game/AIEvalRunner                   ; 3 ; each ; BugTrials.Statics ; log ;
+Scripts/Game/(BenchmarkRunner|StallCatcher|.*Probe|TestAudio) ; 2 ; each ; a 20 s -sfbench player run ; 2 ; measure-performance skill
+Scripts/Game/(Season|SaveSeal)              ; 3 ; each ; SeasonTrials.SaveFile ; log ; edit mode
+Scripts/Game/SaveFolder                     ; 3 ; each ; SaveFolderTrials.Check ; log ; edit mode
+Scripts/Game/GameBootstrap                  ; 3 ; each ; MenuTrials.Walk ; log ;
+Scripts/View/                               ; 3 ; if ; one fps run (fps_batch.py --only one) ; 8 ; it adds work every frame
+Scripts/View/(AdaptiveResolution|Display|QualityController|RenderTune) ; 3 ; each ; ResolutionTrials.AdaptiveClimb ; log ;
+Scripts/View/(FXDirector|DebrisBurst|UnitWreck|CreatureCorpse|ContactRelay|RoofGun|IroncladLegs) ; 3 ; each ; FxLook.Run ; log ; read the captures
+Scripts/View/FXDirector\.(Tactical|MG)      ; 3 ; each ; ReadabilityTrials.WingTags ; log ;
+Scripts/View/AudioDirector                  ; 3 ; each ; AgentPlay.AudioReport ; log ;
+Scripts/View/AudioDirector                  ; 3 ; each ; AgentPlay.RifleCheck ; log ;
+Scripts/View/(QualityController|AdaptiveResolution|DisplaySettings|RenderTune) ; 3 ; end ; one fps run a preset it changes (fps_batch.py --only one) ; 8 ; measure-performance skill
+Scripts/View/(MechView|MechBannerCloth|OrderStandards) ; 3 ; each ; BannerClothCheck.Report ; log ;
+Scripts/View/MechWreck                      ; 3 ; each ; MechDeathTrials.Look ; log ;
+Scripts/View/InfantryCape                   ; 3 ; each ; RosterTrials.CapeCloth ; log ;
+Scripts/View/Fauna                          ; 3 ; each ; FaunaTrials.Birds ; log ;
+Scripts/View/(Ground|Vegetation|Atmosphere|Grade|FogOf|Shader|Surface|TacticalFeature|AssetWarmup) ; 3 ; each ; GroundLook.Run ; log ; read the captures
+Scripts/View/(RTSCamera|FollowCamera|PlayerController|WalkCutscene) ; 3 ; each ; CameraKeyTrials.Run ; log ;
+Scripts/View/(Wing|Emblems)                 ; 3 ; each ; WingTrials.Check ; log ;
+StarForge/UI/(HUD|StarForgeHUD|SF_Panel)    ; 3 ; each ; BugTrials.Cards ; log ;
+StarForge/UI/(HUD|StarForgeHUD|SF_Panel)    ; 3 ; each ; BugTrials.HudAlloc ; log ;
+StarForge/UI/(Menu|StarForgeMenu|Intro)     ; 3 ; each ; MenuTrials.Walk ; log ;
+StarForge/UI/(StaffRead|LoreText|IronLedger) ; 3 ; each ; LoreTrials.StaffReadCheck ; log ; edit mode; the ledger: LoreTrials.Iron
+
+# --- Shaders, generators, trials, tools
+StarForge/Shaders/                          ; 3 ; each ; ModelSheet.SheetC ; log ; edit mode; units only, else the shader's Look trial
+StarForge/Shaders/                          ; 3 ; if ; one fps run (fps_batch.py --only one) ; 8 ; it costs more a pixel or a vertex
+StarForge/Editor/(\w*(Builder|Factory|Library|Assembler|Setup|Postprocessor)|ShaderWarmup) ; 3 ; each ; its Build step and every later one ; 5 ; then the check of what it makes
+StarForge/Editor/                           ; 2 ; each ; the changed trial or helper itself ; log ;
+StarForge/(Data/(?!Units/)|Prefabs/|Map/|Art/|Resources/|Audio/|Scenes/) ; 2 ; each ; the generator's own check (area notes) ; 1 ; a new asset: check_licences.py
+(^ProjectSettings/(Quality|Graphics|URP)|^Assets/Settings/|StarForge/Settings/) ; 3 ; end ; one fps run (fps_batch.py --only one) ; 8 ; and look at a gallery
+^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; each ; player Quick ; 2 ; queue.py player-eval quick
+^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; end ; Editor Full ; 8 ;
+^Packages/                                  ; 3 ; each ; player Quick ; 2 ; and a player build
+^Tools/.*\.(py|sh|cs)$                      ; 2 ; each ; its --selftest, --dry-run or controls ; 1 ;

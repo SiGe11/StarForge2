@@ -1392,6 +1392,13 @@ namespace StarForge.EditorTools
         /// two-minute drop, which every recorded case was measured with and the 420 s run can hold (the game's
         /// own is seven minutes since 2026-11-04; the defender's Mech would land after cases 0-5 had ended).</summary>
         const float CaseDropDelay = 120f;
+        /// <summary>The A/B of the pin: true plays the cases on the frame clock at up to 60 frames a second, as every run before
+        /// 2026-12-22 did; false as an evaluation plays (AIEvalRunner.Speed): a frame is one 0.1 s step of world and
+        /// NavMesh agents alike (on the frame clock the agents stepped ~0.13), nothing drawn, no frame cap.</summary>
+        static bool frameClock;
+        static bool held;
+        static int vsyncWas;
+        static readonly System.Collections.Generic.List<(UnityEngine.Camera cam, int mask)> masks = new System.Collections.Generic.List<(UnityEngine.Camera, int)>();
 
         /// <summary>Cuts a drop the game just set (completion + the game's delay) to completion + <see cref="CaseDropDelay"/>,
         /// once per bay: <paramref name="pinned"/> holds the value last set for each side, so a drop already pinned
@@ -1430,16 +1437,18 @@ namespace StarForge.EditorTools
             if (!UnityEditor.EditorApplication.isPlaying) return "not playing";
             var old = UnityEngine.Object.FindAnyObjectByType<BayEdgeCases>();
             if (old != null) { old.StopAllCoroutines(); UnityEngine.Object.Destroy(old.gameObject); }
+            Release();   // the replaced run's hold: its OnDestroy comes after the new one is current
             new UnityEngine.GameObject("BayEdgeCases").AddComponent<BayEdgeCases>();
             return "running; call StarForge.EditorTools.BayEdgeCases.Report";
         }
 
         /// <summary>Every entry point below sets every switch, so an A/B run never inherits the
         /// last one's (a replaced run's OnDestroy does not reset them: the new one is current).</summary>
-        static string Launch(int only, bool ignoreSites = false, bool gateInBase = false, bool legacyGuild = false)
+        static string Launch(int only, bool ignoreSites = false, bool gateInBase = false, bool legacyGuild = false, bool onFrameClock = false)
         {
             if (!UnityEditor.EditorApplication.isPlaying) return "not playing";
             Only = only;
+            frameClock = onFrameClock;
             StarForge.AI.Commander.IgnoreSites = ignoreSites;
             StarForge.AI.Commander.MechGateInBase = gateInBase;
             StarForge.World.GameWorld.LegacyGuild = legacyGuild;
@@ -1447,6 +1456,7 @@ namespace StarForge.EditorTools
         }
 
         public static string RunAll() => Launch(-1);
+        public static string RunAllFrameClock() => Launch(-1, onFrameClock: true);
         /// <summary>The forward bays a Mech guards (44 m out, a lake shore 66 m out): where the
         /// home-defence gate decides how big an army goes at a Mech and a bay's gun together.</summary>
         public static string RunJustOutside() => Launch(1);
@@ -1494,16 +1504,41 @@ namespace StarForge.EditorTools
             if (current != this) return;
             current = null;
             if (finished) return;
-            UnityEngine.Time.timeScale = 1f;
+            Release();
             StarForge.AI.Commander.IgnoreSites = false;
             StarForge.AI.Commander.MechGateInBase = false;
             StarForge.World.GameWorld.LegacyGuild = false;
         }
 
+        /// <summary>An evaluation's way to play: the step pinned, nothing drawn, no frame cap.</summary>
+        static void Hold()
+        {
+            if (!held) { held = true; vsyncWas = UnityEngine.QualitySettings.vSyncCount; }
+            UnityEngine.QualitySettings.vSyncCount = 0;
+            UnityEngine.Application.targetFrameRate = -1;
+            foreach (var cam in FindObjectsByType<UnityEngine.Camera>()) { masks.Add((cam, cam.cullingMask)); cam.cullingMask = 0; }
+            StarForge.Game.AIEvalRunner.Pin();
+        }
+
+        /// <summary>The clock, and what <see cref="Hold"/> took, as play had them (vsync set in play is saved into the
+        /// project's settings).</summary>
+        static void Release()
+        {
+            UnityEngine.Time.timeScale = 1f;
+            if (!held) return;
+            held = false;
+            StarForge.Game.AIEvalRunner.Unpin();
+            UnityEngine.QualitySettings.vSyncCount = vsyncWas;
+            UnityEngine.Application.targetFrameRate = 60;   // GameBootstrap's play cap
+            foreach (var (cam, mask) in masks) if (cam != null) cam.cullingMask = mask;
+            masks.Clear();
+        }
+
         System.Collections.IEnumerator Start()
         {
             DontDestroyOnLoad(gameObject);
-            log.AppendLine($"switches: Only {Only}, IgnoreSites {StarForge.AI.Commander.IgnoreSites}, MechGateInBase {StarForge.AI.Commander.MechGateInBase}, LegacyGuild {StarForge.World.GameWorld.LegacyGuild}");
+            float wallFrom = UnityEngine.Time.realtimeSinceStartup;
+            log.AppendLine($"switches: step {(frameClock ? "on the frame clock" : "pinned")}, Only {Only}, IgnoreSites {StarForge.AI.Commander.IgnoreSites}, MechGateInBase {StarForge.AI.Commander.MechGateInBase}, LegacyGuild {StarForge.World.GameWorld.LegacyGuild}");
             int runExceptions = ExceptionCount();   // a case skipped part-way prints no count of its own
             for (int c = 0; c < Cases.Length; c++)
             {
@@ -1518,7 +1553,7 @@ namespace StarForge.EditorTools
                 StarForge.Game.MatchSettings.spectate = true;
                 StarForge.Game.MatchSettings.aiMemory = false;
                 StarForge.Game.MatchSettings.difficulty = StarForge.AI.AIDifficulty.Commander;
-                UnityEngine.Time.timeScale = 1f;
+                Release();
                 var before = StarForge.World.GameWorld.Instance;
                 UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
                 // Until the new scene is up, not the old one still standing (a fixed wait could
@@ -1538,6 +1573,7 @@ namespace StarForge.EditorTools
                 }
                 if (!world.running) { boot.StartMatch(); yield return new UnityEngine.WaitForSecondsRealtime(1.5f); world = StarForge.World.GameWorld.Instance; }
                 StarForge.AI.Commander.Suspended = false;
+                if (!frameClock) Hold();
                 UnityEngine.Time.timeScale = 8f;
                 // The Digger-built cases come later, when they have an army to answer it with;
                 // cases 8 and 9 later still, with an army big enough that holding it back is a choice.
@@ -1818,11 +1854,11 @@ namespace StarForge.EditorTools
                 log.AppendLine($"   their AI: {(ai1 != null ? ai1.Dbg.wave : "?")}; winner {world.winner}{(world.winner >= 0 ? $" at {world.time:0} s" : "")}; " +
                                $"armies at the end {ArmyOf(world, 0):0} v {ArmyOf(world, 1):0}, Diggers {WorkersOf(world, 0)} v {WorkersOf(world, 1)}; exceptions {ExceptionCount() - exceptionsBefore}");
             }
-            UnityEngine.Time.timeScale = 1f;
+            Release();
             StarForge.AI.Commander.IgnoreSites = false;
             StarForge.AI.Commander.MechGateInBase = false;
             StarForge.World.GameWorld.LegacyGuild = false;
-            log.AppendLine($"exceptions over the run {ExceptionCount() - runExceptions}");
+            log.AppendLine($"exceptions over the run {ExceptionCount() - runExceptions}; wall time {UnityEngine.Time.realtimeSinceStartup - wallFrom:0} s");
             report = (failed ? "FAILED\n" : "done\n") + log;
             finished = true;
         }
