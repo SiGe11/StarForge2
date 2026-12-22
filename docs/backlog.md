@@ -1673,13 +1673,13 @@ The author's priorities of 2026-12-15 (68, then 69-72) are all done or dropped.
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 
 **Never in parallel (same files; one list, the prompts' `Relations:` lines repeat it):**
-`AI/Commander.cs`: 2, 3, 4, 8, 11, 23, 31, 32, 34, 53, 81, 85, 86, 88;
+`AI/Commander.cs`: 2, 3, 4, 8, 11, 23, 31a, 32, 34, 53, 81, 85, 86, 88;
 `AI/MechBrain.cs`: 7, 8, 9, 11, 12, 14, 22, 32, 81, 89;
 roster (one roster session, one Build 2-4): 2, 3, 4, 8, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 85, 87;
 `View/AudioDirector.cs`: 60, 61, 63, 64, 65;
-menu and UI files: 9, 31, 35, 45, 48, 96;
+menu and UI files: 9, 31a, 31b, 35, 45, 48, 96;
 61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 21 with 23 (carving and placement); 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 8, 10, 34, 86;

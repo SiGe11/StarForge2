@@ -99,7 +99,7 @@ Run `lint`, fix what is mechanical, and put every decision on **one** card (the 
 
 **At close, every session tidies what it finished**, in the follow-up commit that sets `done`:
 1. Its prompt becomes `Done (<sha>): no prompt.` (a finished stage of a one-prompt item: delete its `Relations (a):` line).
-2. A finished item: its session-map row goes, and its number leaves the other prompts' `Relations:` lines (`needs` may keep `4 (done)`) and "Never in parallel".
+2. A finished item: its session-map row goes, and its number leaves the other prompts' `Relations:` lines (`needs` may keep `4 (done)`) and "Never in parallel". A finished stage: the same for its `31a` entries.
 3. Its item text is shortened (below).
 4. `lint` shows 0 errors and 0 warnings from your item; a warning that is not yours stays and is named in your report.
 
