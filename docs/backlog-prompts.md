@@ -89,6 +89,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 97 | A licence that lets only us sell it | Opus 5.5 · high | no | none |
 | 98 | Signed downloads and installers, macOS and Windows | Opus 5.5 · high | yes | release build |
 | 99 | Final licence and legal review before release | Opus 5.5 · xhigh | yes | release build |
+| 101 | Every task starts with research | Opus 5.5 · high | no | none |
 
 ---
 
@@ -1185,7 +1186,7 @@ Relations: needs none; never beside none; before 45, 46, 98, 99.
 Backlog item 97 in /Users/sige/starforge: the licence the author wants: source public, only he may sell. Read item 97 with python3 Tools/backlog.py show 97 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 97, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 97's index status to in progress (<this session's title>, <date>).
-Scope: first a short comparison and a card: which licence, and how non-commercial assets fit a game he may sell (they cannot ship in it). Change nothing before the card. MIT copies already out stay MIT.
+Scope: first the read-only recheck the item requires (where would more permissive usage give a better asset or result than what we have; CC-BY first), then a short comparison and one card: which licence, how non-commercial assets fit a game he may sell (they cannot ship in it), and the shortlist. Change and swap nothing before the card. MIT copies already out stay MIT.
 Checks: `check_licences.py` passes and fails on a planted breach; a grep with 0 stale licence claims for our own work (third-party entries stay).
 Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 97 to done (<work sha>, <date>); no push.
@@ -1224,3 +1225,18 @@ End with "DONE 99: <shas>; check: <named check + number>; open: <items or none>"
 
 ### 100. Backlog skill: dependencies in the prompt, list upkeep, research first
 Done (ec35eab): no prompt.
+
+### 101. Every task starts with research
+Opus 5.5 · high. Priority. Docs and skills only.
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 101 in /Users/sige/starforge: every task starts with research, without costing more than it saves. Read item 101 with python3 Tools/backlog.py show 101 (index row, the author's words, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 101, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 101's index status to in progress (<this session's title>, <date>).
+Scope: first research it yourself: what the backlog, verify-change and scout already ask, the token audit of 2026-12-20, and what a few past sessions lost by not looking first. Then one card: form (skill, CLAUDE.md line, hook, prompt template), how deep by task size, the measure. Build only what he picks. Keep it short: an always-loaded rule is paid on every call.
+Checks: the measure the card settles (tokens, wall time, follow-up fixes); python3 Tools/backlog.py lint if the backlog files change.
+Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 101 to done (<work sha>, <date>); no push.
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 101: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 101: <why>").
+```

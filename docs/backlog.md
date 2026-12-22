@@ -147,10 +147,11 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 94 | A lore name for "WING ACROSS" | UI / Lore | open (2026-12-22) | Sonnet 5.5 · high · no |
 | 95 | Nano Banana 3 compared, a few textures made again | Art / Tools | open (2026-12-22) | Sonnet 5.5 · high · no |
 | 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first) | Opus 5.5 max (design), Opus 5.5 high (build) · no |
-| 97 | A licence that lets only us sell it | Release / Legal | open (2026-12-22; card first) | Opus 5.5 · high · no |
+| 97 | A licence that lets only us sell it | Release / Legal | open (**priority**, 2026-12-22; recheck, then card) | Opus 5.5 · high · no |
 | 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.5 · high · no |
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.5 · xhigh · no |
 | 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | done (ec35eab, 304b467, 2026-12-22) | Sonnet 5.5 · high · no |
+| 101 | Every task starts with research (a skill?) | Process / Tools | open (**priority**, 2026-12-22; card first) | Opus 5.5 · high · no |
 
 ---
 
@@ -1312,7 +1313,15 @@ Model: Opus 5.5 high.
 From notes (2026-12-22): "a linem commercalra jó lehet. meg open source"; "cencek ninc commercial felhaszanalqs mehet". **The author's
 card (2026-12-22): both**: our own licence keeps the source public but forbids others commercial use, while he may sell the game;
 and third-party assets under non-commercial licences become usable.
-**The two pull against each other, so the first step is a card:** an NC asset may not ship in a game that is sold, not even by
+**Priority, and a recheck first** (the author, 2026-12-22: "For Licenc backlog give it prio and ruquire recheck of existing
+resourches if we can achieve better results with more permissice usage"): before the card, a read-only recheck of what we use
+(every entry of `THIRD-PARTY.md`) and of what was rejected or made by hand because of the licence rule: where would more
+permissive usage give a better result? CC-BY has been allowed since 2026-11-24 and no asset uses it yet, so start there
+(WildMesh's animals are verified CC BY 4.0, none adopted); then what a looser rule would add (NC, share-alike, MIT or a
+tool's own terms for audio). For each candidate: what it is better than, and whether its terms allow this public repo, a sale
+and our changes (store licences that forbid redistribution stay out of the repo whatever ours says). Shortlist with links on
+the same card; nothing is swapped without his pick.
+**The two pull against each other, so the first step after the recheck is a card:** an NC asset may not ship in a game that is sold, not even by
 him. Ways out: NC assets only while the game is free, with a list to replace before a sale; NC only in what never ships
 (references, trials); or no NC after all. **Until that card the rule stays as CLAUDE.md has it (CC0 and CC-BY only).**
 Study: a non-commercial source licence (PolyForm Noncommercial and the like). **Copyleft plus a commercial licence of his own does
@@ -1350,6 +1359,19 @@ lawyer should see.
 Check: `check_licences.py` online passes; every file in the build traced to a register line; each finding fixed or on a card.
 Needs 44, 97 and 98. The last gate before anything is published, the public page of 45 included; 46 follows it.
 Model: Opus 5.5 · xhigh.
+
+### 101. Every task starts with research
+From notes (2026-12-22): "Minden taskot researchel kezdjunk (skill? Token erficency speed and wuality)" (let every task start
+with research: perhaps a skill; judged on token efficiency, speed and quality). **Priority** (the author's word).
+Today the backlog skill asks for a first look only before a prompt is written for a new or unclear item (100). Wanted: every
+task, not only backlog ones, begins by finding what already exists: the code, an earlier item or audit, a doc, a third-party
+asset or a known way of doing it; then the work. Open, for the design card: a skill, a line in `CLAUDE.md`, a hook, or the
+prompt template; how deep for a small task (a one-line fix must not pay for a study); when it is outside search (web, gemini)
+and when the repo is enough; what it leaves behind so the next session does not repeat it. Weigh the token audit of 2026-12-20
+(every call re-reads the context): a short note or a `scout` pass, not a long read in the main session.
+Check: proposed, to settle on the card: the same kind of task with and without the step, comparing tokens, wall time and
+follow-up fixes from the session transcripts; kept only if quality rises or cost falls.
+Model: Opus 5.5 · high (process design that ends in a card, then a small build).
 
 ## Not listed: already in the game
 
@@ -1399,7 +1421,7 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** first, by his word of 2026-12-22, 101 and 97; then 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 8; 25 with 26; 27; 45. Later: 21, 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
@@ -1453,4 +1475,5 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 83 added 2026-12-21 (Gemini Helium, **priority**): `Tools/fps_batch.py` audit findings in [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md); single Tools script only, free beside game-code items.
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
 Order among them: 97 before 98 before 99, all before 45's page goes public; 31 phase 1 before 96's build.
+101 added 2026-12-22 (the author): every task starts with research; docs and skills only, free beside game-code items. 97 and 101 are his priorities of that day.
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".
