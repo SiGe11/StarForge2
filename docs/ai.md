@@ -49,7 +49,8 @@ pause menu) shows the same text under *The opponent*.*
   army home when a fight turns against it and gathers it again before going back in,
   sends raiders at your Diggers rather than your army -- the most exposed ones, resting
   a while when driven off -- and comes back to defend when you hit its base. When the
-  ore by its Foundries runs low it saves for a new one at another field, it raises a new
+  ore by its Foundries runs low it saves for a new one at another field (a field you mined out
+  behind its back still looks full to it until one of its own looks again), it raises a new
   Foundry if it loses its own, and once it has lost track of everything of yours it
   searches the ore fields and base sites it has looked at least lately, then the open
   ground. Once every Foundry of yours it has seen is down and nothing of yours it knows

@@ -38,9 +38,9 @@ PROBES = [
     ('an unpaid order', 'SFAI3', 'if (focusTarget != null) w.CmdStop(Single(focusTarget));'),
     ('a write to a unit', 'SFAI4', 'if (focusTarget != null) focusTarget.hp = 0f;'),
     ('a second leak in an allowed loop', 'SFAI2', (
-        '                if (n != null && !n.dying && n.Type == UnitType.Ore && n.oreLeft > 0) { minedOut = false; break; }\n',
+        '                if (n != null && n.Type == UnitType.Ore) { oreAtStart.Add(n.pos); Perception.NoteOutcrop(n); }\n',
         '            {\n                if (n != null && n.team != team && n.hp > 0f) minedOutCheckAt = w.time;\n'
-        '                if (n != null && !n.dying && n.Type == UnitType.Ore && n.oreLeft > 0) { minedOut = false; break; }\n            }\n')),
+        '                if (n != null && n.Type == UnitType.Ore) { oreAtStart.Add(n.pos); Perception.NoteOutcrop(n); }\n            }\n')),
     # Harmless idioms: must pass.
     ('ok: enemies filtered by Sees', None, 'foreach (var x in w.units) { if (x == null || x.team == team) continue; if (!w.Sees(team, x)) continue; if ((x.pos - p).magnitude < 3f) return true; }'),
     ('ok: own units in a gate', None, 'foreach (var x in w.units) if (x != null && x.team == team && x.Type == UnitType.Foundry && (x.pos - p).magnitude < 3f) return true;'),

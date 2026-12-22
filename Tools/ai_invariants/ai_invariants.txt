@@ -78,13 +78,8 @@ source NearestDropoff a Foundry of the unit's side (asked for its own Digger onl
 exempt ScriptedOpponent  the evaluation's stand-in player (no APM budget, like a player); not the adaptive AI
 
 # ---- Allowed sites (sorted 2026-12-20, backlog 80; leaks and unsure ones on the author's card) -----
-# Known leaks, kept until backlog 81 fixes them (then remove the line: the check fails if one comes back):
-allow SFAI2 Commander.cs Commander.MapMinedOut   1 LEAK (backlog 81): live oreLeft of every node, fog or not (EconomyDead, Digger reserve, steps 4/4b)
-allow SFAI2 Commander.cs Commander.ExpansionSite 1 LEAK (backlog 81): live oreLeft of ore explored once, not in sight now (w.Explored)
-allow SFAI2 Commander.cs Commander.ExploredOre   1 LEAK (backlog 81): as ExpansionSite
 # Allowed:
 allow SFAI2 Commander.cs Commander.NoteOreLayout  1 the ore's layout at the first macro pass: map data both sides know (oreAtStart)
-allow SFAI2 Commander.cs Commander.OreByFoundries 1 ore within 25 m of its own Foundries and plans: in its own sight
 allow SFAI2 Commander.cs Commander.TargetOf       1 explored ore's positions only (w.Explored, !dying)
 allow SFAI2 Commander.cs Commander.SendExplorer   2 minor (the author's card): positions are map layout; !dying skips outcrops mined in the fog
 allow SFAI2 Commander.cs Commander.RunScouts      1 minor (the author's card): as SendExplorer

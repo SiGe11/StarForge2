@@ -128,6 +128,15 @@ namespace StarForge.AI
         public bool unfinished;
     }
 
+    /// <summary>An outcrop as its side last saw it (`Perception.Ore`).</summary>
+    public sealed class Outcrop
+    {
+        public Vector2 pos;
+        /// <summary>Ore on it when last in sight; a fresh one's until it has been looked at (where the ore lies is the map's,
+        /// known to both sides).</summary>
+        public int left;
+    }
+
     public sealed class Snapshot
     {
         // Own side (always fully known).

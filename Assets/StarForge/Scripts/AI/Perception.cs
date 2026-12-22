@@ -36,6 +36,11 @@ namespace StarForge.AI
         readonly HashSet<Remembered> claimed = new HashSet<Remembered>();
 
         public readonly Snapshot Snap = new Snapshot();
+        /// <summary>Every outcrop of the map's layout with the ore on it as last seen: one mined out in the fog still reads
+        /// what it held then, as it looks to a player, until its ground is in sight again.</summary>
+        public readonly List<Outcrop> Ore = new List<Outcrop>(48);
+        /// <summary>The outcrops themselves, in `Ore`'s order: read by `LookAtOre` alone, while their ground is in sight.</summary>
+        readonly List<Unit> oreNodes = new List<Unit>(48);
         public Vector2 Home { get; private set; }
         public IReadOnlyList<Remembered> Enemies => mem;
         /// <summary>Candidate enemy main-base sites, best guess first.</summary>
@@ -74,6 +79,7 @@ namespace StarForge.AI
             team = t;
             Home = w.Map.StartPos(t);
             mem.Clear();
+            Ore.Clear(); oreNodes.Clear();
             aggrT = -1e9f;
             aggrScore = armyEst = commitPeak = commitFlow = 0f;
             cameAtUs.Clear();
@@ -93,8 +99,22 @@ namespace StarForge.AI
             for (int i = 0; i < guesses.Count; i++) guesses[i] = w.NearestReachable(Home, guesses[i]);
         }
 
+        /// <summary>An outcrop of the map's layout (Commander.NoteOreLayout, once a match): taken as fresh, never read here.</summary>
+        public void NoteOutcrop(Unit n)
+        {
+            Ore.Add(new Outcrop { pos = n.pos, left = Mathf.RoundToInt(Unit.NodeCapacity * GameWorld.OreFactor) });
+            oreNodes.Add(n);
+        }
+
+        void LookAtOre()
+        {
+            for (int i = 0; i < Ore.Count; i++)
+                if (w.Visible(team, Ore[i].pos)) Ore[i].left = Unit.Live(oreNodes[i]) ? Mathf.Max(0, oreNodes[i].oreLeft) : 0;
+        }
+
         public void Update(float dt)
         {
+            LookAtOre();
             Observe();
             Forget();
             var s = Snap;

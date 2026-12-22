@@ -491,6 +491,22 @@ namespace StarForge.EditorTools
         /// has seen to go to, does it go and look?</summary>
         public static string DryExpandBlind() { DryExpandTrial.CutAt = 240f; DryExpandTrial.Blind = true; return Stage<DryExpandTrial>("DryExpand"); }
         public static string DryExpandReport() => Report<DryExpandTrial>();
+        /// <summary>The next Play on map 157724249 (its site 33 m out was taken 78 s after the cut there, two other sites going
+        /// up for 46 of them); TacticalTrials.ClearSeed after. Then DryExpandSeeded in play: DryExpand on match seed 1000, to compare trees.</summary>
+        public static string DryExpandBusyMap() { AgentInbox.SetHeldMapSeed(157724249u); return "next Play on map 157724249 (TacticalTrials.ClearSeed frees it)"; }
+        /// <summary>A map whose best second field has next to no room for a Foundry (1 of 120 ring spots, or none).</summary>
+        public static string DryExpandTightMap() { AgentInbox.SetHeldMapSeed(3084258432u); return "next Play on map 3084258432 (TacticalTrials.ClearSeed frees it)"; }
+        public static string DryExpandSeeded() { MatchSettings.fixedSeed = true; MatchSettings.seed = 1000u; return DryExpand(); }
+        /// <summary>The AI's picture of the ore (backlog 81): what it has in sight reads as it is; an outcrop cut, then mined
+        /// out in the fog reads as last seen, for a site too, until one of its men looks; the whole map mined out reads so
+        /// only once it has looked at every outcrop. Empties the map's ore: on a fresh play.</summary>
+        public static string OreMemory() => Stage<OreMemoryTrial>("OreMemory");
+        public static string OreMemoryReport() => Report<OreMemoryTrial>();
+        /// <summary>When the AI takes its income for gone (Commander.IncomeGone), staged on one match: their Mech passing its
+        /// line; staying there, then killing every Digger; every Digger lost and none trainable for 60 s; the map mined out in
+        /// the fog with 420 ore in hand; its last Foundry lost. Wrecks the match: on a fresh play.</summary>
+        public static string IncomeGone() => Stage<IncomeGoneTrial>("IncomeGone");
+        public static string IncomeGoneReport() => Report<IncomeGoneTrial>();
 
         /// <summary>The AI's memory file corrupted: NaN, Infinity and out-of-range values, a truncated file,
         /// garbage, an empty file, bad history indices. For each, what <c>AIMemory.Load</c> hands the next
@@ -3325,6 +3341,8 @@ namespace StarForge.EditorTools
             float t0 = world.time, rich = -1f, placed = -1f, nextSample = 0f;
             int oreMin = int.MaxValue, oreMax = 0, richPasses = 0, samples = 0, noSite = 0, busy = 0, able = 0, ableRich = 0, unplaceable = 0, noBuilder = 0;
             Vector2 lastSite = default; int lastRing = -1;
+            var line = new StringBuilder(); string planWas = ""; float lineAt = 0f; int struck0 = ai != null ? ai.Dbg.plansStruck : 0, gave0 = world.GuildGaveUp;
+            int apart = 0; long busyOre = 0; var busyOn = new Dictionary<UnitType, int>();
             while (world.time - t0 < 240f && world.winner < 0)
             {
                 yield return null;
@@ -3332,6 +3350,18 @@ namespace StarForge.EditorTools
                 if (blind)
                     foreach (var u in world.units)
                         if (Unit.Live(u) && u.team == 1 && !u.def.building && u.Type != UnitType.Worker && u.Type != UnitType.Mech) world.Damage(u, 1e7f, u.pos, null);
+                if (ai != null && placed < 0f)
+                {
+                    string now = "none";
+                    foreach (var q in world.Plans) if (q.team == 1 && q.type == UnitType.Foundry) now = $"at {q.pos.x:0},{q.pos.y:0} hands {q.claimers.Count} walkable {world.Reaches(ai.Perception.Home, q.pos)}";
+                    if (now != planWas || world.time - t0 >= lineAt)
+                    {
+                        planWas = now; lineAt = world.time - t0 + 5f;
+                        var sn = ai.Perception.Snap;
+                        int free = 0, run = 0; foreach (var u in world.units) if (Unit.Live(u) && u.team == 1 && u.Type == UnitType.Worker) { if (u.order == Order.Build) free++; if (u.WorkerRunning) run++; }
+                        line.Append($"\n  +{world.time - t0:0.0} s: ore {F.ore}, Foundry plan {now}, sites {(sn != null ? sn.pending : -1)}, last attacked {(sn != null ? sn.sinceAggression : -1f):0} s ago, building {free}, fleeing {run}, struck {ai.Dbg.plansStruck - struck0}, given up {world.GuildGaveUp - gave0}");
+                    }
+                }
                 oreMin = Mathf.Min(oreMin, F.ore); oreMax = Mathf.Max(oreMax, F.ore);
                 if (F.ore >= 400) { richPasses++; if (rich < 0f) rich = world.time - t0; }
                 // Once a second, before it is placed: could it expand (an explored site, under two
@@ -3341,9 +3371,21 @@ namespace StarForge.EditorTools
                     nextSample += 1f; samples++;
                     var args = new object[] { ai.Perception.Home, null };
                     bool site = (bool)siteTest.Invoke(ai, args);
+                    // Its picture against the ore itself: apart nowhere, reading ore as last seen decided nothing here.
+                    foreach (var o in ai.Perception.Ore)
+                    {
+                        if (!world.Explored(1, o.pos)) continue;
+                        int holds = 0;
+                        foreach (var u in world.units) if (Unit.Live(u) && u.Type == UnitType.Ore && (u.pos - o.pos).sqrMagnitude < 0.01f) { holds = u.oreLeft; break; }
+                        if (Mathf.Abs(holds - o.left) > 60) { apart++; break; }
+                    }
                     var snap = ai.Perception.Snap;
                     if (!site) noSite++;
-                    else if (snap != null && snap.pending >= 2) busy++;
+                    else if (snap != null && snap.pending >= 2 && snap.pendingType[(int)UnitType.Foundry] > 0)   // the rest hold nothing back
+                    {
+                        busy++; busyOre += F.ore;
+                        for (int k = 0; k < snap.pendingType.Length; k++) if (snap.pendingType[k] > 0) busyOn[(UnitType)k] = busyOn.TryGetValue((UnitType)k, out int had) ? had + 1 : 1;
+                    }
                     else
                     {
                         able++; if (F.ore >= Defs.Get(UnitType.Foundry).cost + 100) ableRich++;
@@ -3354,7 +3396,8 @@ namespace StarForge.EditorTools
                             for (int ai2 = 0; ai2 < 24; ai2++)
                             {
                                 float rr = 8f + ri * 2f, aa = ai2 * Mathf.PI / 12f;
-                                if (world.CanPlace(UnitType.Foundry, siteAt + new Vector2(Mathf.Cos(aa), Mathf.Sin(aa)) * rr)) ring++;
+                                var at = siteAt + new Vector2(Mathf.Cos(aa), Mathf.Sin(aa)) * rr;
+                                if (world.CanPlace(UnitType.Foundry, at) && world.Reaches(ai.Perception.Home, at)) ring++;
                             }
                         if (ring == 0) unplaceable++;
                         lastSite = siteAt; lastRing = ring;
@@ -3372,8 +3415,8 @@ namespace StarForge.EditorTools
             Time.timeScale = 1f;
             report = (blind ? $"blind ({forgot} cells forgotten, its soldiers removed): " : "") + $"AI's home seams cut at {t0:0} s ({cut} seams, {left} ore left by its {before.Count} Foundries): its ore first reached 400 {(rich >= 0f ? $"{rich:0} s after" : "never")}, " +
                      $"its expansion Foundry {(placed >= 0f ? $"placed {placed:0} s after" : $"not placed in {world.time - t0:0} s")}; ore between {oreMin} and {oreMax} meanwhile; Diggers {diggers}; winner {world.winner}; " +
-                     $"before it went up, of {samples} seconds: no explored site {noSite}, two buildings going up {busy}, able {able} (holding {Defs.Get(UnitType.Foundry).cost + 100}+ ore in {ableRich}; its site had no spot a Foundry fits in {unplaceable}, no free Digger {noBuilder}; " +
-                     $"last site {lastSite.x:0},{lastSite.y:0}, {(lastSite - map.StartPos(1)).magnitude:0} m from its base, {lastRing} of 120 ring spots free)";
+                     $"before it went up, of {samples} seconds: no explored site {noSite}, held by sites going up, a Foundry among them {busy}{(busy > 0 ? $" ({string.Join(", ", busyOn)}; mean ore {busyOre / busy})" : "")}, able {able} (holding {Defs.Get(UnitType.Foundry).cost + 100}+ ore in {ableRich}; its site had no spot a Foundry fits in {unplaceable}, no free Digger {noBuilder}; " +
+                     $"last site {lastSite.x:0},{lastSite.y:0}, {(lastSite - map.StartPos(1)).magnitude:0} m from its base, {lastRing} of 120 ring spots free); ore it has explored read other than it is in {apart}{(placed < 0f || placed > 20f ? line.ToString() : "")}";
         }
 
         void HoldOurBase()
@@ -3381,6 +3424,302 @@ namespace StarForge.EditorTools
             foreach (var u in world.units)
                 if (Unit.Live(u) && u.team == 0 && u.def.building && u.Complete) u.hp = u.def.hp;
         }
+    }
+
+    public sealed class OreMemoryTrial : BugTrial
+    {
+        IEnumerator Start()
+        {
+            yield return EnsureMatch();
+            if (!Ready) { report = "no match running"; yield break; }
+            var ai = GameBootstrap.Instance != null ? GameBootstrap.Instance.AI : null;
+            if (ai == null || Commander.Suspended) { report = "no opponent AI thinking"; yield break; }
+            const System.Reflection.BindingFlags Priv = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var oreAt = typeof(Commander).GetMethod("ExploredOre", Priv);
+            var minedOut = typeof(Commander).GetMethod("MapMinedOut", Priv);
+            var siteTest = typeof(Commander).GetMethod("ExpansionSite", Priv);
+            var bars = typeof(Commander).GetField("barredSites", Priv)?.GetValue(ai) as List<Vector3>;
+            if (oreAt == null || minedOut == null || siteTest == null || bars == null) { report = "FAIL: a method it reads was not found"; yield break; }
+            // Its scouts can win the match here, and a Commander that has won looks at nothing any more: our base is held.
+            // `poor`, for the site check: with the other fields barred it would put its Foundry at the deposit and keep it in sight.
+            // `alone`, while a field must stay in the fog: its own army and scouts walking past are taken away.
+            bool poor = false, alone = false, over = false;
+            IEnumerator Keep()
+            {
+                while (!over && world != null)
+                {
+                    foreach (var u in world.units) if (Unit.Live(u) && u.team == 0 && u.def.building && u.Complete) u.hp = u.def.hp;
+                    if (poor) world.factions[1].ore = Mathf.Min(world.factions[1].ore, 150);
+                    if (alone) foreach (var u in world.units.ToArray()) if (Unit.Live(u) && u.team == 1 && !u.def.building && u.Type != UnitType.Worker) world.Damage(u, 1e7f, u.pos, null);
+                    yield return null;
+                }
+            }
+            StartCoroutine(Keep());
+            yield return Wait(20f);
+            var picture = ai.Perception.Ore;
+            int fails = 0;
+            var sb = new StringBuilder();
+            void C(bool ok, string what) { if (!ok) fails++; sb.Append($"\n  {(ok ? "ok" : "FAIL")}: {what}"); }
+            var nodeOf = new Dictionary<Outcrop, Unit>();
+            foreach (var o in picture)
+                foreach (var u in world.units)
+                    if (u != null && u.Type == UnitType.Ore && (u.pos - o.pos).sqrMagnitude < 0.01f) { nodeOf[o] = u; break; }
+            int Live(Outcrop o) => nodeOf.TryGetValue(o, out var n) && Unit.Live(n) ? n.oreLeft : 0;
+            int Wrong(out int seen)
+            {
+                int bad = 0; seen = 0;
+                foreach (var o in picture) if (world.Visible(1, o.pos)) { seen++; if (Mathf.Abs(o.left - Live(o)) > 60) bad++; }   // a load or two since it looked
+                return bad;
+            }
+            int nodes = 0;
+            foreach (var u in world.units) if (Unit.Live(u) && u.Type == UnitType.Ore) nodes++;
+            int wrong = Wrong(out int inSight);
+            C(picture.Count >= nodes && nodes > 0, $"{picture.Count} outcrops in its picture, {nodes} on the map");
+            C(inSight > 0 && wrong == 0, $"{inSight} outcrops in its sight, {wrong} read wrong");
+
+            // One of its fields, looked at and left: a man of its walks up, is taken away, and the field is cut and mined out.
+            Outcrop far = null;
+            Vector2 home = map.StartPos(1), theirs = map.StartPos(0);
+            // First the deposit the site check below needs: three outcrops within 16 m (SiteOreMin), in the fog, nearest home.
+            Outcrop mid = null; var deposit = new List<Outcrop>();
+            foreach (var o in picture)
+            {
+                float d = (o.pos - home).magnitude;
+                if (d < 30f || d > 108f || (o.pos - theirs).magnitude < 35f || world.Visible(1, o.pos)) continue;
+                int near = 0; foreach (var q in picture) if ((q.pos - o.pos).magnitude < 15.5f) near++;
+                if (near >= 3 && (mid == null || d < (mid.pos - home).magnitude)) mid = o;
+            }
+            if (mid == null) { report = "FAIL: no deposit in the fog to try" + sb; yield break; }
+            foreach (var o in picture)
+                if (!world.Visible(1, o.pos) && (o.pos - mid.pos).magnitude > 30f && (o.pos - home).magnitude > 45f && (o.pos - theirs).magnitude > 45f && (far == null || (o.pos - home).magnitude < (far.pos - home).magnitude)) far = o;
+            if (far == null) { report = "FAIL: no outcrop in the fog to try" + sb; yield break; }
+            Unit Look(Vector2 at) => world.Spawn(UnitType.Skimmer, 1, world.NearestReachable(home, at + (home - at).normalized * 4f), true);
+            IEnumerator InSight(Vector2 at, bool want, float most)
+            {
+                float t0 = world.time;
+                while (world.Visible(1, at) != want && world.time - t0 < most) yield return Wait(0.2f);
+                yield return Wait(0.3f);
+            }
+            var man = Look(far.pos);
+            yield return InSight(far.pos, true, 5f);
+            C(world.Visible(1, far.pos) && far.left == Live(far), $"looked at: reads {far.left}, holds {Live(far)}");
+            alone = true;
+            if (Unit.Live(man)) world.Damage(man, 1e7f, man.pos, null);
+            yield return InSight(far.pos, false, 15f);
+            C(!world.Visible(1, far.pos), "back in the fog");
+            int was = far.left, siteWas = (int)oreAt.Invoke(ai, new object[] { far.pos, 1f });
+            nodeOf[far].oreLeft = 100;
+            yield return Wait(1f);
+            C(far.left == was, $"cut to 100 in the fog: reads {far.left} (was {was})");
+            world.Deplete(nodeOf[far]);
+            yield return Wait(8f);   // past its fall, when the outcrop is gone from the world
+            int siteNow = (int)oreAt.Invoke(ai, new object[] { far.pos, 1f });
+            C(!world.Visible(1, far.pos) && far.left == was && siteNow == siteWas && siteNow > 0, $"mined out in the fog: reads {far.left}, a site there {siteNow} (was {siteWas})");
+            alone = false;
+            man = Look(far.pos);
+            yield return InSight(far.pos, true, 5f);
+            siteNow = (int)oreAt.Invoke(ai, new object[] { far.pos, 1f });
+            C(world.Visible(1, far.pos) && far.left == 0 && siteNow == 0, $"looked at again: reads {far.left}, a site there {siteNow}");
+
+            // The site it would expand to: the deposit looked at and left, mined out in the fog, still its pick until looked at again.
+            foreach (var o in picture) if ((o.pos - mid.pos).magnitude < 28f) deposit.Add(o);
+            foreach (var o in picture) if ((o.pos - mid.pos).magnitude >= 28f) bars.Add(new Vector3(o.pos.x, o.pos.y, world.time + 300f));   // no other field to pick
+            IEnumerator LookOver()
+            {
+                alone = false;
+                var men = new List<Unit>();
+                foreach (var o in deposit) men.Add(Look(o.pos));
+                foreach (var o in deposit) yield return InSight(o.pos, true, 5f);
+                alone = true;
+                foreach (var m in men) if (Unit.Live(m)) world.Damage(m, 1e7f, m.pos, null);
+                foreach (var o in deposit) yield return InSight(o.pos, false, 15f);
+            }
+            bool Pick(out Vector2 at) { var args = new object[] { home, null }; bool ok = (bool)siteTest.Invoke(ai, args); at = (Vector2)args[1]; return ok; }
+            poor = true;
+            yield return LookOver();
+            bool had = Pick(out var first);
+            C(had && (first - mid.pos).magnitude < 28f, $"a deposit of {deposit.Count} looked at, {(mid.pos - home).magnitude:0} m out: its site {had}, {(first - mid.pos).magnitude:0} m off");
+            foreach (var o in deposit) if (Unit.Live(nodeOf[o])) world.Deplete(nodeOf[o]);
+            yield return Wait(8f);
+            int seenNow = 0; foreach (var o in deposit) if (world.Visible(1, o.pos)) seenNow++;
+            bool still = Pick(out var second);
+            C(seenNow == 0 && still && (second - first).magnitude < 0.01f, $"mined out in the fog ({seenNow} in sight): its site {still}, moved {(second - first).magnitude:0} m");
+            yield return LookOver();
+            C(!Pick(out _), "looked at again: no site there");
+
+            // The whole map mined out: known only once every outcrop has been looked at.
+            alone = false;
+            foreach (var u in world.units.ToArray()) if (Unit.Live(u) && u.Type == UnitType.Ore) world.Deplete(u);
+            yield return Wait(6f);   // MapMinedOut holds its answer 5 s
+            int unseen = 0;
+            foreach (var o in picture) if (o.left > 0) unseen++;
+            bool says = (bool)minedOut.Invoke(ai, null);
+            C(unseen > 0 && !says, $"every outcrop gone, {unseen} not looked at since: mined out reads {says}");
+            var eyes = new List<Unit>();
+            for (int k = 0; k < 4; k++)   // what died on the way is sent again
+            {
+                foreach (var o in picture) if (o.left > 0) eyes.Add(Look(o.pos));
+                yield return Wait(3f);
+            }
+            yield return Wait(6f);
+            unseen = 0;
+            foreach (var o in picture) if (o.left > 0) unseen++;
+            says = (bool)minedOut.Invoke(ai, null);
+            C(unseen == 0 && says, $"every outcrop looked at ({unseen} left): mined out reads {says}");
+            over = true;
+            report = (world.winner >= 0 ? "NOT JUDGED, the match ended first: " : "") + $"ore as last seen, {fails} failed (match {world.time:0} s, winner {world.winner})" + sb;
+        }
+    }
+
+    public sealed class IncomeGoneTrial : BugTrial
+    {
+        IEnumerator Start()
+        {
+            yield return EnsureMatch();
+            if (!Ready) { report = "no match running"; yield break; }
+            var ai = GameBootstrap.Instance != null ? GameBootstrap.Instance.AI : null;
+            if (ai == null || Commander.Suspended) { report = "no opponent AI thinking"; yield break; }
+            const System.Reflection.BindingFlags Priv = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var over = typeof(Commander).GetMethod("OreOver", Priv);
+            var dead = typeof(Commander).GetMethod("EconomyDead", Priv);
+            if (over == null || dead == null) { report = "FAIL: a method it reads was not found"; yield break; }
+            bool Over() => (bool)over.Invoke(ai, null);
+            var F = world.factions[1];
+            Vector2 home = map.StartPos(1);
+            int fails = 0;
+            var sb = new StringBuilder();
+            void C(bool ok, string what) { if (!ok) fails++; sb.Append($"\n  {(ok ? "ok" : "FAIL")}: {what}"); }
+            var mine = new List<Unit>();
+            List<Unit> Mine(UnitType t) { mine.Clear(); foreach (var u in world.units) if (Unit.Live(u) && u.team == 1 && u.Type == t) mine.Add(u); return mine; }
+            int Working() { int k = 0; foreach (var u in world.units) if (Unit.Live(u) && u.team == 1 && u.def.harvester && (u.order == Order.Harvest || u.order == Order.Return)) k++; return k; }
+            int Count(System.Func<Unit, bool> on) { int k = 0; foreach (var u in world.units) if (Unit.Live(u) && u.team == 1 && u.def.harvester && on(u)) k++; return k; }
+            // Every frame for some seconds; true at the first one `stop` holds.
+            bool hit = false;
+            IEnumerator Hold(float secs, System.Action each, System.Func<bool> stop)
+            {
+                hit = false;
+                float t = world.time;
+                while (world.time - t < secs && world.winner < 0)
+                {
+                    yield return null;
+                    foreach (var u in world.units) if (Unit.Live(u) && u.team == 0 && u.def.building && u.Complete) u.hp = u.def.hp;
+                    each?.Invoke();
+                    if (stop != null && stop()) { hit = true; yield break; }
+                }
+            }
+            void StrikeFoundryPlans() { foreach (var q in world.Plans.ToArray()) if (q.team == 1 && q.type == UnitType.Foundry) world.CmdCancelPlan(q); }
+            Time.timeScale = 8f;
+            yield return Hold(200f, null, null);
+
+            // Down to its main Foundry, home dry, the nearest deposit out still full; the rest set aside until their Mech has
+            // passed it (a line out of its ring mined on, and nobody was off work).
+            Unit main = null;
+            foreach (var f in Mine(UnitType.Foundry)) if (main == null || (f.pos - home).magnitude < (main.pos - home).magnitude) main = f;
+            foreach (var f in Mine(UnitType.Foundry).ToArray()) if (f != main) world.Damage(f, 1e7f, f.pos, null);
+            int left = 0;
+            var aside = new List<KeyValuePair<Unit, int>>();
+            bool AtMain(Unit u) => (u.pos - home).magnitude < 27f || (main != null && (u.pos - main.pos).magnitude < 27f);
+            Unit field = null;
+            foreach (var u in world.units)
+                if (Unit.Live(u) && u.Type == UnitType.Ore && u.oreLeft > 0 && !AtMain(u) && (field == null || (u.pos - home).magnitude < (field.pos - home).magnitude)) field = u;
+            if (field == null) { report = "FAIL: no ore away from its base"; yield break; }
+            Vector2 line = field.pos;
+            foreach (var u in world.units.ToArray())
+            {
+                if (!Unit.Live(u) || u.Type != UnitType.Ore) continue;
+                if (AtMain(u)) world.Deplete(u);
+                else if ((u.pos - line).magnitude < 25f) left++;
+                else { aside.Add(new KeyValuePair<Unit, int>(u, u.oreLeft)); u.oreLeft = 0; }
+            }
+            C(left > 0, $"home seams gone at {world.time:0} s, {left} outcrops left, {(line - home).magnitude:0} m out");
+            F.ore = 300;
+            yield return Hold(20f, StrikeFoundryPlans, null);   // its Diggers walk out to them
+
+            // Each case starts with the income counted afresh: what one leaves decided the next before it began.
+            var since = typeof(Commander).GetField("incomeGoneSince", Priv);
+            var seen = typeof(GameWorld).GetField("guildMechSeen", Priv)?.GetValue(world) as float[];
+            var at = typeof(GameWorld).GetField("guildMechAt", Priv)?.GetValue(world) as Vector2[];
+            if (since == null || seen == null || at == null) { report = "FAIL: a field it reads was not found"; yield break; }
+            void Afresh() => since.SetValue(ai, -1f);
+            void Mech() { seen[1] = world.time; at[1] = line; }   // the guild's own sighting of it
+            void EmptyHanded() { foreach (var u in world.units) if (Unit.Live(u) && u.team == 1 && u.def.harvester) u.carrying = 0; }
+
+            // Their Mech passes: seen at that line for 5 s, then what the guild's keep-off does. Empty hands and no ore to build with.
+            Afresh();
+            float t0 = world.time, offSince = -1f, offMost = 0f, workAgain = -1f;
+            yield return Hold(60f, () =>
+            {
+                StrikeFoundryPlans(); F.ore = 45;
+                if (world.time - t0 < 5f) Mech();
+                if (world.time - t0 < 30f) EmptyHanded();
+                if (Working() > 0) { offSince = -1f; if (offMost > 0f && workAgain < 0f) workAgain = world.time - t0; }
+                else { if (offSince < 0f) offSince = world.time; offMost = Mathf.Max(offMost, world.time - offSince); }
+            }, Over);
+            C(!hit && offMost > 15f && workAgain > 0f, $"their Mech seen at that line for 5 s: nobody mining for {offMost:0} s (over 15 to judge), {(workAgain >= 0f ? $"mining again {workAgain:0} s after it came" : "not mining again")}; income taken for gone {(hit ? $"after {world.time - t0:0} s" : "never in 60 s")}");
+
+            // Their Mech stays until the income is taken for gone, its savings may go, then it kills every Digger and leaves.
+            F.ore = 300;
+            Afresh();
+            t0 = world.time;
+            float goneAt = -1f;
+            yield return Hold(120f, () => { StrikeFoundryPlans(); Mech(); EmptyHanded(); if (goneAt < 0f && Over()) goneAt = world.time; }, () => goneAt >= 0f && world.time - goneAt > 12f);
+            bool parked = hit;
+            float parkedFor = goneAt - t0;
+            int kept = F.ore;
+            seen[1] = -1e9f;
+            foreach (var u in world.units.ToArray()) if (Unit.Live(u) && u.team == 1 && u.def.harvester) world.Damage(u, 1e7f, u.pos, null);
+            t0 = world.time;
+            yield return Hold(1f, null, null);
+            yield return Hold(90f, null, () => Working() > 0);
+            C(parked && kept >= 50 && hit, $"their Mech stays, income taken for gone {(parked ? $"after {parkedFor:0} s" : "never in 120 s")}: {kept} ore kept of 300 (50 or more), every Digger then killed, one mining again {(hit ? $"{world.time - t0:0} s after" : "never in 90 s")}");
+            foreach (var kv in aside) if (Unit.Live(kv.Key)) { kv.Key.oreLeft = kv.Value; if (!world.OreNodes.Contains(kv.Key)) world.OreNodes.Add(kv.Key); }
+
+            // Every Digger lost, none trained for 60 s (their Mech by the Foundry), then left alone.
+            Afresh();
+            yield return Hold(60f, () =>
+            {
+                StrikeFoundryPlans(); F.ore = 300;
+                foreach (var u in world.units.ToArray()) if (Unit.Live(u) && u.team == 1 && u.def.harvester) world.Damage(u, 1e7f, u.pos, null);
+                foreach (var f in Mine(UnitType.Foundry)) f.queue.Clear();
+            }, null);
+            bool gone = Over();
+            t0 = world.time;
+            yield return Hold(90f, null, () => Working() > 0);
+            C(hit, $"every Digger lost, none trainable 60 s (income gone then: {gone}): one mining again {(hit ? $"{world.time - t0:0} s after" : "never in 90 s")}, ore {F.ore}");
+
+            // The map mined out, fields out in the fog still full in its picture (written there: what a scout had seen
+            // differed from map to map); Diggers at plan, 420 ore.
+            void Phantom() { foreach (var o in ai.Perception.Ore) if ((o.pos - home).magnitude > 45f && !world.Visible(1, o.pos)) o.left = 1500; }
+            for (int k = Mine(UnitType.Worker).Count; k < 24; k++) world.Spawn(UnitType.Worker, 1, world.NearestReachable(home, home + new Vector2(Mathf.Cos(k), Mathf.Sin(k)) * 9f), true);
+            foreach (var u in world.units.ToArray()) if (Unit.Live(u) && u.Type == UnitType.Ore) world.Deplete(u);
+            yield return Hold(90f, () => { StrikeFoundryPlans(); Phantom(); F.ore = 420; }, () => Working() == 0);
+            yield return Hold(6f, () => { StrikeFoundryPlans(); Phantom(); F.ore = 420; }, null);   // MapMinedOut holds its answer 5 s
+            foreach (var f in Mine(UnitType.Foundry)) f.queue.Clear();
+            F.ore = 420;
+            Afresh();
+            bool early = Over();
+            t0 = world.time;
+            // Held at 420 until the rule speaks: let go, a side whose picture a scout had put right spent it whatever the rule.
+            yield return Hold(75f, () => { StrikeFoundryPlans(); Phantom(); F.ore = 420; }, Over);
+            bool spoke = hit;
+            float after = world.time - t0;
+            t0 = world.time;
+            yield return Hold(60f, Phantom, () => F.ore < 400);
+            C(!early && spoke && hit, $"mined out in the fog, fields there still full in its picture, 420 ore, {Mine(UnitType.Worker).Count} Diggers (income gone at the start: {early}): income taken for gone {(spoke ? $"after {after:0} s" : "never in 75 s")}, {(hit ? $"spent {world.time - t0:0} s later (ore {F.ore})" : $"still holding {F.ore} 60 s later")}");
+
+            // Its last Foundry lost, Diggers alive, less than another costs.
+            yield return Hold(6f, () => { StrikeFoundryPlans(); Phantom(); F.ore = 30; foreach (var f in Mine(UnitType.Foundry).ToArray()) world.Damage(f, 1e7f, f.pos, null); }, null);
+            Afresh();
+            early = Over();
+            t0 = world.time;
+            yield return Hold(90f, () => { StrikeFoundryPlans(); Phantom(); F.ore = 30; },
+                () => (bool)dead.Invoke(ai, new object[] { ai.Perception.Snap }));
+            C(!early && hit && Mine(UnitType.Worker).Count > 0 && Mine(UnitType.Foundry).Count == 0, $"no Foundry, 30 ore, {Mine(UnitType.Worker).Count} Diggers (income gone at the start: {early}): sends what it has {(hit ? $"{world.time - t0:0} s after" : "never in 90 s")}; winner {world.winner}");
+            Time.timeScale = 1f;
+            report = $"income gone, {fails} failed" + sb;
+        }
+
+        protected override void OnDestroy() { base.OnDestroy(); Time.timeScale = 1f; }
     }
 
     [NoAutoStaticsCleanup]

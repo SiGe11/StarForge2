@@ -260,7 +260,7 @@ namespace StarForge.AI
             if (league != null && !league.scripted && league.doctrine != null) Budget.regen *= league.doctrine.apmScale;
 
             main.Clear(); harass.Clear(); scouts.Clear(); prong.Clear(); reserve.Clear(); trooperRoll.Clear(); waveHigh = 0f; reissueWave = false; idleOrderAt = prongIdleAt = -1e9f; fallingBack = false; massedWave = false;
-            barredSites.Clear(); fieldsTried.Clear(); explorer = null; missSince = -1f; clearedAt.Clear(); stuckUntil.Clear(); movedForMech.Clear(); mechGunAt = -1e9f; minedOut = false; minedOutCheckAt = 0f;
+            barredSites.Clear(); fieldsTried.Clear(); oreAtStart.Clear(); explorer = null; missSince = -1f; clearedAt.Clear(); stuckUntil.Clear(); movedForMech.Clear(); mechGunAt = -1e9f; minedOut = false; minedOutCheckAt = 0f; incomeCheckAt = 0f; incomeGoneSince = -1f;
             rally = Perception.Home;
             committed = false;
             waveOn = staging = prongOn = false;
@@ -448,7 +448,9 @@ namespace StarForge.AI
         {
             var s = Perception.Snap;
             if (what == UnitType.Worker || s == null || s.foundries == 0) return 0;
-            if (MapMinedOut()) return 0;   // a Digger brings nothing in any more: nothing to keep ore for
+            // The map mined out as last seen: a Digger brings nothing in any more. Not on `IncomeGone`: with its Diggers only
+            // kept off work the last one's price went on soldiers, and once they died it never mined again.
+            if (MapMinedOut()) return 0;
             // With no room for a Digger the Bunkhouse that makes room is not held back (refused
             // for the reserve, it left the side unable to train either). Nothing else is: at the
             // cap dead Diggers free their own supply, and the reserve must still be there then.
@@ -649,7 +651,7 @@ namespace StarForge.AI
             return yes;
         }
 
-        bool PlaceNear(UnitType what, Vector2 around, float rmin, float rmax, out Vector2 spot)
+        bool PlaceNear(UnitType what, Vector2 around, float rmin, float rmax, out Vector2 spot, Vector2? walkFrom = null)
         {
             for (int i = 0; i < 26; i++)
             {
@@ -659,7 +661,10 @@ namespace StarForge.AI
                 // Its own site plans block too; under the guild's rule men standing there do not (they step off), and a
                 // spot a known gun covers is passed over (no Digger would take it: it waits out the gun).
                 if (!GameWorld.LegacyGuild && w.GuildDanger(team, p, GameWorld.PlanDangerMargin)) continue;
-                if (w.CanPlace(what, p, team, !GameWorld.LegacyGuild)) { spot = p; return true; }
+                if (!w.CanPlace(what, p, team, !GameWorld.LegacyGuild)) continue;
+                if (walkFrom.HasValue && !w.Reaches(walkFrom.Value, p)) continue;
+                spot = p;
+                return true;
             }
             spot = default;
             return false;
@@ -840,19 +845,25 @@ namespace StarForge.AI
             int foundriesUp = s.foundries + s.pendingType[(int)UnitType.Foundry];
             bool dryingUp = w.time > 120f && foundriesUp > 0 && OreByFoundries() < 4500 * GameWorld.OreFactor;
             Vector2 site = default;
-            bool expand = (plan.wantExpand || dryingUp) && foundriesUp < (dryingUp ? 4 : 2) && s.pending < 2 &&
+            // Running dry, other sites going up do not hold it back (nor its saving, which lapsed with it: the Foundry's ore
+            // went on a Workshop and Bunkhouses); one Foundry on its way at a time then.
+            bool roomForSite = s.pending < 2 || (dryingUp && s.pendingType[(int)UnitType.Foundry] == 0);
+            bool expand = (plan.wantExpand || dryingUp) && foundriesUp < (dryingUp ? 4 : 2) && roomForSite &&
                           (F.ore >= foundryCost || dryingUp) && ExpansionSite(home, out site);
             // Running dry with no field it has seen to go to: a Digger walks to the nearest one it
             // has not (the fields are on the map for anyone to read; whether one is free is not).
             // Each field once, so one lost there is not followed by another; it then mines on as any
             // idle Digger (step 6). Without it, a side that never looked 26-110 m out ran dry with
             // nowhere to go (1 in 6 runs with the home seams cut at 240 s).
-            if (dryingUp && !expand && foundriesUp < 4 && s.pending < 2 && !(Unit.Live(explorer) && explorer.order == Order.Move))
+            if (dryingUp && !expand && foundriesUp < 4 && roomForSite && !(Unit.Live(explorer) && explorer.order == Order.Move))
                 SendExplorer(home, guild ? ExplorerHands() : freeWorkers);
             // Running dry, the ore goes to that Foundry first -- not while it is under attack.
             // Spent as it came in (nine Bunkhouses, four Garrisons), it had 17-151 ore when its
             // second line ran out, and its Diggers walked to far ore and died to the last one.
-            bool saving = expand && dryingUp && F.ore < foundryCost && s.sinceAggression > 20f;
+            // Nor once nothing comes in any more: the price would never be reached. And past the price until step 3 has pegged
+            // it or passed the field over (`SaveOver`: a rich side goes on building): steps 1-2c come first and took it on the
+            // very pass it was reached, so at a field with next to no room the 10 s of misses never added up (no line in 240 s).
+            bool saving = expand && dryingUp && F.ore < foundryCost + SaveOver && s.sinceAggression > 20f && !OreOver();
 
             // 1. Supply, gated on bunkhouses specifically.
             if (issued < MaxPerPass && !saving && s.supplyCap - s.supplyUsed < 6 && s.supplyCap < GameWorld.MaxSupply &&
@@ -1007,7 +1018,9 @@ namespace StarForge.AI
             // 3. Expansion, at the site chosen above.
             if (issued < MaxPerPass && expand && F.ore >= foundryCost)
             {
-                if (PlaceNear(UnitType.Foundry, site, 8f, 16f, out var spot))
+                // Only where a Digger can walk: part of a field's ring can be ground none reaches; a plan there stood
+                // unclaimed 60 s, was struck and pegged there again (up to 195 s to its next line).
+                if (PlaceNear(UnitType.Foundry, site, 8f, 16f, out var spot, home))
                 {
                     var b = Builder();
                     if (b != null && Raise(b, UnitType.Foundry, spot)) issued++;
@@ -1032,7 +1045,7 @@ namespace StarForge.AI
             int wantDiggers = Mathf.Max(Mathf.Min(10, plan.workers), plan.workers - 2 * (s.own[(int)UnitType.Hauler] + s.queuedType[(int)UnitType.Hauler])
                                         - s.own[(int)UnitType.Prospector] / 2);
             if (issued < MaxPerPass && s.workers + s.queuedType[(int)UnitType.Worker] < wantDiggers &&
-                F.ore >= Defs.Get(UnitType.Worker).cost && !MapMinedOut())
+                F.ore >= Defs.Get(UnitType.Worker).cost && !OreOver())
             {
                 foreach (var e in w.units)
                 {
@@ -1049,7 +1062,7 @@ namespace StarForge.AI
             // 4b. The heavy workers, from the Foundry with nothing else needed: Haulers from four
             //     minutes (a taste for them, or Diggers being lost to raids), Prospectors -- armed
             //     trucks that mine -- while its workers are being raided.
-            if (issued < MaxPerPass && !saving && s.workers >= 8 && !MapMinedOut())
+            if (issued < MaxPerPass && !saving && s.workers >= 8 && !OreOver())
             {
                 bool raided = w.time - lastWorkerHitAt < 90f;
                 int wantHaulers = w.time < 240f ? 0
@@ -1294,12 +1307,15 @@ namespace StarForge.AI
 
         /// <summary>A plan of its own no Digger has taken for `PlanStaleAfter` s (a gun covers it, men stand on it, or no
         /// Digger can reach it) is struck, its ore back, and pegged again where the step that wants it finds room: one a
-        /// pass, paid as a cancel (select + key).</summary>
+        /// pass, paid as a cancel (select + key). So is a Foundry's, claimed or not, once the field it was pegged at is seen
+        /// to be mined out (chosen on ore as last seen).</summary>
         void StrikeStalePlans()
         {
             foreach (var q in w.Plans)
             {
-                if (q.team != team || q.claimers.Count > 0 || w.time - q.placedAt < PlanStaleAfter) continue;
+                if (q.team != team) continue;
+                bool emptied = q.type == UnitType.Foundry && Perception.Snap.foundries > 0 && ExploredOre(q.pos, 25f) == 0;
+                if (!emptied && (q.claimers.Count > 0 || w.time - q.placedAt < PlanStaleAfter)) continue;
                 if (!Budget.Can(2) || !Pay(2, "Tend")) return;
                 Budget.Note(w.time);
                 lastSelHash = -1f;
@@ -1325,6 +1341,10 @@ namespace StarForge.AI
         /// site, and a Foundry beside 1,500 ore pays for itself after the ore is gone.</summary>
         public const int SiteOreMin = 3500;
 
+        /// <summary>Ore over a Foundry's price up to which a side running dry holds its other spending: about what comes in
+        /// over the 10 s a field with no room is tried.</summary>
+        const int SaveOver = 400;
+
         /// <summary>Where its next Foundry goes: an ore field it has explored, 26-110 m from home,
         /// with ore left, clear of their guns, not a line it has already nor one it has seen them
         /// hold, and enough ore round it (`SiteOreMin`) -- near, quiet and full first.</summary>
@@ -1332,9 +1352,9 @@ namespace StarForge.AI
         {
             best = default;
             float bestScore = -1e30f;
-            foreach (var e in w.units)
+            foreach (var e in Perception.Ore)   // as last seen: one mined out in the fog still looks full to it
             {
-                if (e == null || e.dying || e.Type != UnitType.Ore || e.oreLeft <= 0) continue;
+                if (e.left <= 0) continue;
                 if (!w.Explored(team, e.pos)) continue;
                 float dHome = (e.pos - home).magnitude;
                 if (dHome < 26f || dHome > 110f) continue;
@@ -1364,20 +1384,54 @@ namespace StarForge.AI
             // Hauler or Prospector left with a Foundry still brings in what buys one.
             (s.workers + s.queuedType[(int)UnitType.Worker] == 0 &&
              (s.foundries == 0 || (s.harvesters == 0 && w.factions[team].ore < Defs.Get(UnitType.Worker).cost)))
-            // The map mined out (a seam that runs dry is gone from the map for everyone) and less
-            // in hand than a rifleman: nothing it does can grow its army again either (two sides
+            // No ore coming in any more, as far as it can tell, and less in hand than a rifleman:
+            // nothing it does can grow its army again either (two sides
             // with Diggers idle and armies under their thresholds stood the last 20 minutes apart).
             // (Against what a rifleman costs to buy, reserve and all, so the two cannot part again:
             // tested on the bare price, the Diggers' reserve held it at 50-99 and it never fired.)
-            || (MapMinedOut() && w.factions[team].ore < Need(UnitType.Trooper));
+            || (OreOver() && w.factions[team].ore < Need(UnitType.Trooper));
 
+        /// <summary>No ore will come in any more, as far as it can tell: the map mined out as it last saw it, or its own
+        /// income stopped for good (`IncomeGone`) for `IncomeGoneFor` s. By the picture alone a side that had run dry went
+        /// on believing in ore out in the fog, saved for a line it could never pay for and never sent what it had.</summary>
+        bool OreOver()
+        {
+            if (w.time >= incomeCheckAt)
+            {
+                incomeCheckAt = w.time + 1f;
+                if (!IncomeGone()) incomeGoneSince = -1f;
+                else if (incomeGoneSince < 0f) incomeGoneSince = w.time;
+            }
+            return MapMinedOut() || (incomeGoneSince >= 0f && w.time - incomeGoneSince >= IncomeGoneFor);
+        }
+        /// <summary>Longer than the guild keeps Diggers off work after their Mech was last seen (`GuildMechLinger` 30 s) and
+        /// than a Bunkhouse takes: at 10 s a passing Mech had it spend its savings and attack.</summary>
+        public const float IncomeGoneFor = 45f;
+        float incomeCheckAt, incomeGoneSince = -1f;
+
+        /// <summary>Its own side only, as a player sees his: no Foundry coming and less in hand than one takes (reserve and
+        /// all: on the bare price a side with 400-449 saved on for good), and either no Foundry at all, or workers with no
+        /// ore by it, none of them mining, building or holding a load. No worker left is not this: one it can still train
+        /// may find ore.</summary>
+        bool IncomeGone()
+        {
+            var s = Perception.Snap;
+            if (s.pendingType[(int)UnitType.Foundry] > 0) return false;
+            if (w.factions[team].ore >= Need(UnitType.Foundry)) return false;
+            if (s.foundries == 0) return true;   // nothing takes ore in, nothing buys what would
+            if (s.harvesters == 0 || OreByFoundries() > 0) return false;
+            foreach (var h in OwnHarvesters())
+                if (h.order == Order.Harvest || h.order == Order.Return || h.order == Order.Build || h.carrying > 0) return false;
+            return true;
+        }
+
+        /// <summary>Every outcrop empty as last seen: one it has not looked at since may have been mined out in the fog.</summary>
         bool MapMinedOut()
         {
             if (w.time < minedOutCheckAt) return minedOut;
             minedOutCheckAt = w.time + 5f;
-            minedOut = true;
-            foreach (var n in w.units)
-                if (n != null && !n.dying && n.Type == UnitType.Ore && n.oreLeft > 0) { minedOut = false; break; }
+            minedOut = Perception.Ore.Count > 0;   // none before the layout is noted (the first macro pass)
+            foreach (var o in Perception.Ore) if (o.left > 0) { minedOut = false; break; }
             return minedOut;
         }
 
@@ -1437,24 +1491,25 @@ namespace StarForge.AI
         {
             if (oreAtStart.Count > 0) return;
             foreach (var n in w.units)
-                if (n != null && n.Type == UnitType.Ore) oreAtStart.Add(n.pos);
+                if (n != null && n.Type == UnitType.Ore) { oreAtStart.Add(n.pos); Perception.NoteOutcrop(n); }
         }
 
-        /// <summary>Ore left on the outcrops within r of p whose ground it has explored.</summary>
+        /// <summary>Ore left, as last seen, on the outcrops within r of p whose ground it has explored.</summary>
         int ExploredOre(Vector2 p, float r)
         {
             int ore = 0;
-            foreach (var n in w.units)
-                if (n != null && !n.dying && n.Type == UnitType.Ore && (n.pos - p).sqrMagnitude < r * r && w.Explored(team, n.pos)) ore += n.oreLeft;
+            foreach (var o in Perception.Ore)
+                if ((o.pos - p).sqrMagnitude < r * r && w.Explored(team, o.pos)) ore += o.left;
             return ore;
         }
 
-        /// <summary>Ore left on the seams within 25 m of its Foundries.</summary>
+        /// <summary>Ore left, as last seen, on the seams within 25 m of its Foundries (in their sight) and of its Foundry
+        /// plans (often in the fog).</summary>
         int OreByFoundries()
         {
             int ore = 0;
-            foreach (var n in w.units)
-                if (n != null && !n.dying && n.Type == UnitType.Ore && n.oreLeft > 0 && NearOwnFoundry(n.pos, 25f)) ore += n.oreLeft;
+            foreach (var o in Perception.Ore)
+                if (o.left > 0 && NearOwnFoundry(o.pos, 25f)) ore += o.left;
             return ore;
         }
 
