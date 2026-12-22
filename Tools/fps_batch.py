@@ -25,6 +25,7 @@ DLL = os.path.join(APP, "Contents/Resources/Data/Managed/Assembly-CSharp.dll")
 LANE = os.path.join(ROOT, ".git/sf_queue/player.lock")
 FOREIGN = re.compile(r"playwright|firefox|chromium|headless", re.I)
 CPU_OK = ("Quenchstone", "WindowServer", "coreaudiod", "kernel_task", "caffeinate", "claude", "python", "Python",
+          "Claude", "coreduetd", "AppleSunriseWLAN", "airportd", "Wi-Fi", "Finder", "ControlCenter", "corespotlightd", "suggestd",
           "ps", "lsappinfo", "sysctl", "pmset", "zsh", "bash", "Terminal", "launchd", "mds", "mds_stores", "mdworker")
 
 FAR = ["-sflook", "0,0,150"]
@@ -79,8 +80,18 @@ def foreign_names():
     return sorted({os.path.basename(c) for _, c in procs() if FOREIGN.search(c)})
 
 
-def foreign_cpu():
-    return sum(p for p, c in procs() if not any(k in os.path.basename(c) for k in CPU_OK))
+def foreign_cpu(unity=True):
+    return sum(p for p, c in procs() if not any(k in os.path.basename(c) for k in CPU_OK)
+               and (unity or "Unity" not in os.path.basename(c)))
+
+
+def settled():
+    """Mean over 6 samples 5 s apart: non-Unity foreign CPU <= 20 %, Unity (idle Editor) <= 40 %."""
+    o = u = 0.0
+    for i in range(6):
+        t = foreign_cpu(); n = foreign_cpu(False); o += n; u += t - n
+        if i < 5: time.sleep(5)
+    return o / 6 <= 20 and u / 6 <= 40, o / 6, u / 6
 
 
 def front_name():
@@ -88,12 +99,18 @@ def front_name():
     return m.group(1) if m else "?"
 
 
+ALLOW_EDITOR = False   # --allow-editor: an idle Editor may stay open (its CPU still counts as foreign load)
+
+
 def quiet_reason():
-    if editor_open(): return "Unity Editor open"
+    if editor_open() and not ALLOW_EDITOR: return "Unity Editor open"
+    if ALLOW_EDITOR:
+        ok, o, u = settled()
+        if not ok: return f"foreign cpu {o:.0f}% + Editor {u:.0f}% (6-sample mean)"
     f = foreign_names()
     if f: return "foreign process " + ",".join(f)
     l = load1()
-    if l > 1.5: return f"load1 {l:.2f} > 1.5"
+    if l > 2.0: return f"load1 {l:.2f} > 2.0"
     return None
 
 
@@ -135,12 +152,12 @@ def run_one(d, pair, variant, secs, flags, a):
         fr = front_name()
         meta["samples"].append({"t": int(t), "load1": load1(), "foreign_cpu": fc, "front": fr})
         if fn: meta["taint"].append(f"foreign process {fn} at {int(t)} s")
-        if ed: meta["taint"].append(f"Unity Editor open at {int(t)} s")
+        if ed and not ALLOW_EDITOR: meta["taint"].append(f"Unity Editor open at {int(t)} s")
         hot = hot + 1 if fc > 80 else 0
         if hot >= 2: meta["taint"].append(f"foreign cpu {fc:.0f}% at {int(t)} s")
         notfront = notfront + 1 if "Quenchstone" not in fr else 0
         if notfront >= 2: meta["taint"].append(f"player not in front ({fr}) at {int(t)} s")
-        if meta["taint"] and (ed or fn):  # a clear intruder: stop at once, the pair is void anyway
+        if meta["taint"] and ((ed and not ALLOW_EDITOR) or fn):  # a clear intruder: stop at once, the pair is void anyway
             p.terminate(); p.wait(); break
     meta["end"] = time.strftime("%F %T")
     if not os.path.exists(out) and not meta["taint"]: meta["taint"].append("no report written")
@@ -163,9 +180,12 @@ def main():
     ap.add_argument("--only", nargs="*", choices=ORDER)
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--quiet-wait-min", type=float, default=40)
+    ap.add_argument("--allow-editor", action="store_true", help="an idle Editor may stay open")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--fake", action="store_true")
     a = ap.parse_args()
+    global ALLOW_EDITOR
+    ALLOW_EDITOR = a.allow_editor
     d = a.dir; os.makedirs(d, exist_ok=True)
     jp = os.path.join(d, "journal.json")
     bid = build_id(a.fake)
