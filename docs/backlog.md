@@ -129,6 +129,22 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | done (829cfb6, 2026-12-22) | Opus 5.5 · high · no |
 | 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.5 · xhigh · reviewer xhigh · no |
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
+| 85 | Less smoke, unlocked at the Armory, and playable inside it | Combat / AI / UI | open (2026-12-22; design card first) | Opus 5.5 · xhigh, reviewer xhigh · no |
+| 86 | Artillery | Units | open (2026-12-22; design card first) | Opus 5.5 · xhigh · no |
+| 87 | Physics realism: audit, then the picks | World / View | open (2026-12-22; audit first) | Opus 5.5 · high · no |
+| 88 | Squads sometimes do something clever | Combat / AI | open (2026-12-22) | Opus 5.5 · xhigh, reviewer xhigh · no |
+| 89 | A disrespected knight may leave the field | Mech / AI | open (2026-12-22) | Opus 5.5 · high, reviewer xhigh · no |
+| 90 | Flight spreads: those who run embolden others | World | open (2026-12-22) | Opus 5.5 · high, reviewer xhigh · no |
+| 91 | Falling trees hurt | World | open (2026-12-22) | Opus 5.5 · high, reviewer xhigh · no |
+| 92 | The lampwarden's rite for the dead | World / Look / Lore | open (2026-12-22) | Opus 5.5 · high · no |
+| 93 | The Mauler's front: the old shape, enhanced | Look / Models | open (2026-12-22) | Opus 5.5 · high · no |
+| 94 | A lore name for "WING ACROSS" | UI / Lore | open (2026-12-22) | Sonnet 5.5 · high · no |
+| 95 | Nano Banana 3 compared, a few textures made again | Art / Tools | open (2026-12-22) | Sonnet 5.5 · high · no |
+| 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first) | Opus 5.5 max (design), Opus 5.5 high (build) · no |
+| 97 | A licence that lets only us sell it | Release / Legal | open (2026-12-22; card first) | Opus 5.5 · high · no |
+| 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.5 · high · no |
+| 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.5 · xhigh · no |
+| 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | open (2026-12-22; the author marked it "!") | Sonnet 5.5 · high · no |
 
 ---
 
@@ -165,6 +181,7 @@ An infantry or light-vehicle unit that mends damaged vehicles and structures (an
 Mech in the field, slower than its bay). Decide: does it take orders (the Diggers do not; the
 guild lore may say who repairs). Prerequisite for 5.
 Model: Opus 5.5 xhigh, design card first (audit 2026-12-09: new repair behaviour plus the guild question of who takes orders; 5 builds on it).
+From notes (2026-12-22): "Building tank repair?" The same wish again: buildings and tanks, both already in this item.
 
 ### 5. Field works: bridges, ramps, cover, trenches
 From notes: "Engineering team. Build bridges, ramps, covers etc. Dig trenches".
@@ -195,6 +212,17 @@ that research already done stays. Update the field manual, the AI's tech wants,
 the unit asset and the README. **Includes 13** (merged 2026-12-19): the AI's answer to enemy Mech-Hunters, after the bay + Armory requirement.
 Model: Sonnet 5.5 high (audit 2026-12-09: a fallen bay changes the AI's answer to Ironclads: one evaluation).
 
+### 86. Artillery
+From notes (2026-12-22): "Tuzerseg" (artillery).
+A real artillery arm. Today the Mauler is the long gun (splash at 38 m) and the Thumper and the Douser lob; nothing fires from
+far behind the line at ground another unit spots. Open, for the first card: a new unit, a Mauler role, or off-map fire; who
+spots for it (`Sees` only, both sides); setting up before firing; the warning a target gets; what counters it (aircraft,
+raiders, fire back at the flash). A third-party model first (licence rules); names and blurb through the `lore` skill.
+Check: a duel table against Maulers, Sentinels and infantry in the open and in cover, 0 shots at ground the side does not see
+or remember, and a Full evaluation with the AI building and using it.
+Never beside another roster or `AI/Commander.cs` item (2, 3, 4, 8, 10, 85).
+Model: Opus 5.5 · xhigh.
+
 ## Mech
 
 ### 9. Mech mode: fit your own Mech
@@ -222,6 +250,7 @@ More weapons, utilities, locomotion and frames for the draw (and for 9). Each pa
 model or mount, its rules, the order weights and a duel check.
 **Needs 9's fitting screen first** (the audit's order: 9 before 10; one roster session, never beside another roster item).
 Model: Opus 5.5 high.
+From notes (2026-12-22): "More mech part[s]". The same wish again.
 
 ### 11. Matches without Mechs
 From notes: "Mech switch-off".
@@ -235,6 +264,7 @@ From notes: "Mech destroys deserters as a low-priority task. They fight or run a
 The verdict and the hunt exist; today the deserters never fire on the Mech. Let them answer:
 some fight back, some break and run again (a new spot, out of its reach).
 Model: Opus 5.5 high, reviewer xhigh (audit 2026-12-09: touches GameWorld.Morale.cs and MechBrain.Night).
+Related (2026-12-22): 90, flight that spreads; may share one morale round with 90.
 
 ### 13. Mech and opponent weigh enemy Mech-Hunters
 **Merged into 8 (the author's card, 2026-12-19):** built in 8's session, after 8's gate; the text below stays as 8's second part.
@@ -418,6 +448,11 @@ Size from the table above: ~20 types x ~12 lines x 3+ voices is ~700+ short line
 under the voice at build time. Playback in View only (presentation, never writes to the `Unit`),
 rate-limited so a selected army does not talk over itself, silent in agent runs.
 Model: Opus 5.5 high (design card first: which Mech gets which voice, the unit lines).
+**Battle shouts** (from notes, 2026-12-22): "[Infantry speak] during battle like you can catch [glimpses] (using the ai [speech] generator)
+its for ambient. They [shout] like: take cover, fire etc. Sound comes [from] units". Besides the answers to orders: ambient shouts
+of soldiers in a fight ("Take cover!", "Fire!"), placed at the man who shouts and fading with distance, so the player catches
+scraps of them. Raised by what the squad really does (going to cover, reloading, a grenade, a man down), rate-limited, enemy
+shouts only from men the player's side sees; same generator, treatments and mixer (needs 63) as the rest of this item.
 
 ### 56. Ambient sound and effects (Stable Audio Open small)
 
@@ -459,6 +494,19 @@ export only what changed, Build step 2). Check: the author's card on the new pic
 banner check unchanged; triangle count within 5% of today's.
 Model: Opus 5.5 high.
 
+### 89. A disrespected knight may leave the field
+From notes (2026-12-22): "Disrespect petition: small chance it leaves". **The author's card (2026-12-22): the Mech leaves the battle for
+good.** Petition the knight disrespectfully (again and again, or after he refused) and there is a small chance he goes. Today
+the worst that happens is that he closes his ears for a while (`AI/MechBrain.Petition.cs`).
+Open, for a card: what counts as disrespect and the chance; whether he warns first (recommended: once, in his words, so losing
+him is never a surprise); how he goes and whether the side may raise another (one Mech a side per match today). The opposing
+staff petitions its knight by the same limits (52), so the same rule holds for it. Why a knight may leave his captain: the
+`lore` skill; a new lore line needs the author's OK.
+Read: AI and Mech notes. Check: `PetitionTrials` extended (ordinary asking never loses him, 0 of 200; the disrespectful pattern
+loses him at the card's rate; the same for both sides), the match goes on and can be won after it, `BayEdgeCases`, a Quick.
+Never beside another `AI/MechBrain.cs` item (9, 11, 12, 14).
+Model: Opus 5.5 · high, reviewer xhigh.
+
 ## Combat and the battlefield
 
 ### 14. Smoke: counterplay and less of it
@@ -469,6 +517,7 @@ into a smoke screen enemies are known to be behind; (b) the Mech's sensors see t
 (c) less smoke overall (the View notes say cut what moving units give off, never what blasts
 and fires make). Sight rules: AI invariants (`Sees`/`Visible`).
 Model: Opus 5.5 high, scope cut to part (b) (audit 2026-12-09: parts (a) blind fire into smoke and (c) less smoke exist since 2026-11-23).
+**85 (2026-12-22) takes up "less smoke" again** (unlock at the Armory, fewer clouds, silhouettes, line of sight shown); this item stays part (b). Never beside 85.
 
 ### 15. Visible damage on structures, vehicles, soldiers
 From notes: "hits on buildings, tanks, infantry: visible wounds or elements".
@@ -515,6 +564,7 @@ From notes: "Field hospital should not block path".
 A pitched hospital cuts paths (units walk round or get stuck). Make it passable or keep it off
 lanes (placement rule, a smaller carve).
 Model: Opus 5.5 high (NavMesh carving).
+From notes (2026-12-22): "Prevent [field] hospital to block or used in walls". Also: a hospital must not serve as a piece of a wall. Settle what that means for placement (no closing of a gap with it, by the player or the AI) with the cure for the paths.
 
 ### 22. Celebrants lift morale; comrades shun wounded Scorchers
 From notes: "celebrants don't go to wounded Scorchers [done]. Others are reluctant too (but other
@@ -524,6 +574,7 @@ celebrant near soldiers steadies them (less pinning, freezing and desertion); (b
 are reluctant to help a wounded Scorcher, fellow Scorchers are not. The meaning of (b) is read
 from a short note: confirm with the author before building it.
 Model: Opus 5.5 high (morale rules, wounds).
+92 (2026-12-22), the lampwarden's rite for the dead, is on the same celebrants: never beside 92.
 
 ### 23. Walls, and an AI that builds in good places
 From notes: "AI should build in good places, thought through, wall".
@@ -531,6 +582,7 @@ A wall structure (player and AI), and an AI base layout that is planned: towers 
 approaches, production behind, walls across chokepoints. Note the open AI trace (Garrison and
 Workshop "no spot" at team 1's inner ring) in the AI area notes.
 Model: Opus 5.5 max (was Fable) for the layout design, then Opus 5.5 xhigh (audit 2026-12-09: walls carve the NavMesh; a planned base layout is new Commander design).
+From notes (2026-12-22): a field hospital is never used as a wall piece (the rule itself is 21's; the wall layout must respect it).
 
 ### 24. More natural cover and ruins on the map
 From notes: "natural cover, ruins, not random walls".
@@ -539,6 +591,87 @@ soldiers can use (rock outcrops, fallen trunks, hedges, banks) and ruins placed 
 sense, never walls scattered at random. Changes go in `MapGenerator`; keep base connectivity
 and the grove check.
 Model: Opus 5.5 xhigh (MapGen, connectivity).
+
+### 85. Less smoke, unlocked at the Armory, and playable inside it
+From notes (2026-12-22): "ezzel a fusttel kell [valamit] kezdeni, nehez [jatszani] igy. Meg line of sight valahogy jelolni (fustben
+estimated [sziluett] ami targetalhato?)"; "[kevesebb] smoke es research need". **The author's card (2026-12-22): "less smoke, and
+user need to research some in armory or somewhere before units can use it".** This reopens part (c) of 14, cut on 2026-12-09
+because smoke had been reduced once: he still finds the game hard to play in it. 14 keeps part (b), the Mech's sensors.
+Four parts: (a) **an Armory programme unlocks smoke** for a side (`ArmyUpgrade`, as the Mech-Hunter Programme is; the Armory,
+not the parked item 34), and the Commander must know how to buy it; (b) **less of it** once unlocked (fewer, smaller or
+shorter clouds: `TacticalRules.Smoke*`, `MostSmoke` 12); (c) **an estimated silhouette** in the smoke where your side last
+knew an enemy, which can be targeted: built from last-known information only, never the live position (`Sees`/`Visible`), and
+the same rule for the AI; (d) **line of sight shown** to the player.
+Open, for the first card: which smoke is locked (soldiers' grenades, tank launchers, the Douser's shells, which are that
+company's whole purpose), how the silhouette fades and what an order on it does (blind fire at a spot exists already), when
+the line of sight shows (selected unit, a held key, the tactical view).
+Read: World (sight, side arms, vehicles), AI, View (smoke) notes. Check: a trial with no smoke thrown before the programme and
+some after, on both sides; clouds alive per minute of fighting before and after (target from the card); a moved enemy's
+silhouette stays at the old place; the AI-invariants check clean; a Full evaluation.
+Never beside 14, 15 or 17 (`FXDirector`), nor beside another `AI/Commander.cs` or roster item.
+Model: Opus 5.5 · xhigh, reviewer xhigh.
+
+### 87. Physics realism: audit, then the picks
+From notes (2026-12-22): "Fizika realizmus". **The author's card (2026-12-22): all of it, a general audit first**: vehicles (weight,
+suspension, recoil, sliding, tipping on slopes), bodies and blasts (soldiers thrown, falls that answer the hit), shells and
+debris (trajectories, ricochets, penetration, wreck parts).
+Stage a, the audit (no edits): go through everything that moves, list what looks wrong with a measured number or a captured
+frame, its cost and whether it is look only or a rule; he picks from the list by card. Stage b: build the picks, look first;
+what changes a rule gets its own evaluation. Already there: heavy debris (20), falling chunks that hurt (50), trees falling as
+rods on their stumps, crashing aircraft. Overlaps 25 and 26 (soldier falls), 15 (visible damage) and 91 (falling trees).
+`UnitView` never writes to the `Unit`. Check: the audit names every moving class once with evidence; each pick has a trial with
+its number before and after, and one fps pair for the round.
+Stage b never beside 15, 17, 25, 26 or 85.
+Model: Opus 5.5 · high.
+
+### 88. Squads sometimes do something clever
+From notes (2026-12-22): "Infantry kreativ neha" (infantry creative at times). **The author's card (2026-12-22): unexpected tactics.**
+Now and then a squad does something clever by its own judgement: a wide flank, a feint, an ambush from cover, a wreck or an ore
+seam used as a wall. Rare, readable (the squad says so on the field net: `lore` skill) and never against an order: a player's
+Hold or Move stands, as it does today for cover and grenades. Both sides alike, from what the squad's side sees.
+Open, for a card once a first list exists: which three or four, and how often. Veterans oftener than green men fits "nobody is
+perfect" (docs/gameplay.md, Tactical combat). A random stream of its own, so a seeded match does not shift with it off.
+Read: World (tactical combat, squads, checks) notes. Check: `TacticalTrials` (`Squads`, `SquadWalk` 0 of 8 lose an order, `Orders`)
+as before, a new trial that forces each trick and counts it, tricks per match in the evaluation line, a Full evaluation.
+Never beside 85 or 90.
+Model: Opus 5.5 · xhigh, reviewer xhigh.
+
+### 90. Flight spreads: those who run embolden others
+From notes (2026-12-22): "Menekules: egymast [erosithetik]" (flight: they can strengthen each other).
+Men who see comrades run are likelier to run too. Today a crisis is one roll, one to four men go together, and a side breaks at
+most once a match (`World/GameWorld.Morale.cs`, "rare by design"). New: a runner raises the odds of the shaken men who see
+him, with a cap so it never empties an army; veterans of rank 2 still stand.
+Read as spreading flight; the other reading (runners in the camp stand together and grow bolder) belongs with 12: confirm it on
+the round's first card, with the cap. Keep the morale stream its own.
+Check: the morale trial with and without the spread (men lost per break, target from the card; 0 breaks in the first five
+minutes; the cap never passed), desertions per game in a Full evaluation.
+May share one session with 7, 12 and 22 (the morale round). Never beside 88.
+Model: Opus 5.5 · high, reviewer xhigh.
+
+### 91. Falling trees hurt
+From notes (2026-12-22): "Falling [trees] does [damage]?"
+They do not (checked 2026-12-22): a felled tree's landing (`GameEventKind.PlantLanded`, `World/Vegetation.cs`) is read only by the
+effects and the sound. New: a trunk coming down hurts whoever is under it, friend or foe, by its weight and speed
+(`GameEvent.speed`). Follow falling rubble (50, `GameWorld.Rubble.cs`) for who is spared, who gets the blame and men diving
+clear. Heavy hulls barely feel it, a Mauler pushing its own tree is not hurt by it, a lodged tree hurts nobody.
+Read: World (Felling, Falling rubble) notes. Check: a trial felling trees over a Trooper, a Skimmer and a Mauler (hits only
+inside the trunk's line, damage by size, 0 on the Mauler that pushed), `AgentPlay.FellTrial` unchanged, deaths by trees per game
+in a Quick evaluation (a handful at most).
+87's audit may list it too: whichever is built first, the other leaves it alone.
+Model: Opus 5.5 · high, reviewer xhigh.
+
+### 92. The lampwarden's rite for the dead
+From notes (2026-12-22): "Lampwarde[n] halotti szertartas" (funeral rite).
+Lampwardens tend the wounded and comfort the dying today; nobody does anything for the dead. The lore already has the rite
+(`docs/lore/starforge-lore.md`: "The last light in the field", the dead laid in one row, another wing's dead left by a wall
+for their own lampwarden, burial parties in shirts): the clay lamp lit from her hand-lamp, the whole name, the flame put out
+between finger and thumb, *Lighttheinto gangen* on the nearest stone. Show it once a fight has gone quiet: short, rare, no
+order and no advantage. Build from those lines and invent nothing; new lore needs the author's OK.
+Open: only the last light, or a burial at the wall as well (a small card with a picture of each).
+Read: World (celebrants) and View notes, the `lore` skill. Check: extend `WoundTrials.Field` (a rite only in quiet ground, broken
+off when shooting starts, the wounded always first, 0 celebrants lost to it), captured frames for the author, 0 exceptions.
+Never beside 22 (celebrants).
+Model: Opus 5.5 · high.
 
 ## Look and animation
 
@@ -559,6 +692,30 @@ From notes: "the trees are still really ugly".
 Better tree models and their look (third-party scans first, licence checked), within the
 leaf-card and alpha-test rules and the fps budget.
 Model: Opus 5.5 high (assets, shaders, performance).
+
+### 93. The Mauler's front: the old shape, enhanced
+From notes (2026-12-22): "mauler elejen ezek a párnák nem tetszenek. a régi modell jobban tetszett, azt kéne enhancolni" (I do not like
+these cushions on the Mauler's front; I liked the old model better, that one should be enhanced).
+Most likely the prow plates: `c905ac2` (2026-12-09) gave them wide three-step bevels "like castings", and they may read as
+pillows. That is a guess: first render the front before `90b3f9f`, after `c905ac2` and today, side by side, and have him
+point at the cushions and the version he means (card with pictures). Then start from that version's front and add crisp detail
+(weld lines, bolts, tow hooks, worn edges) instead of rounding. `Tools/blender/build_models.py`, `build_mauler_hull`.
+Read: the blender notes, the `blender-scripting` skill. Outline, height and group names stay. If the look is right, ask whether
+the Lancer's and the Hauler's same bevels follow (`37d5814`). Check: `check_parts.py` and `check_sweep.py` against the committed
+builders (0 new flags), the unit icon rebuilt, before/after renders accepted by the author.
+Never beside another item that exports models or runs Build step 2.
+Model: Opus 5.5 · high.
+
+### 95. Nano Banana 3 compared, a few textures made again
+From notes (2026-12-22): "Banana 3 isszehas. Par textira regen." (compare Banana 3; make a few textures again).
+Compare the newer image model with what the committed art was made with: the same prompts (`docs/lore/prompts.md`), old and new
+side by side, on three or four pictures that matter (a hull plate, a ground or rock surface, a portrait, an emblem). The author
+picks on a card; only the picked ones are made again, packed by their existing `Tools/pack_*.py` and checked in the game.
+First check, through the `gemini` skill, that the model is there for his account, what it is called and what its terms say about
+the pictures (`docs/generated-content.md`): the name here is from a short note. Sources stay in `Art/Source/llm/`.
+Check: pairs at the same size and prompt, tile seams measured, `check_licences.py`, a before/after capture of each one replaced.
+Never beside 93 or another item that runs Build steps 1-2.
+Model: Sonnet 5.5 · high.
 
 ## Modes and content
 
@@ -626,6 +783,7 @@ are built first, and the walks of 28 and 29; the tutorial (30, merged in 2026-12
 mission sheets, sample scripts and the research record beside it. Its fourteen decisions were
 answered and its lore additions approved on 2026-12-09 (cards); the lines are in the lore.
 Model: Opus 5.5 max for design, xhigh for phase 1 foundations, high for levels (audit 2026-12-09: the campaign design (section 10) says so).
+**96 (2026-12-22): a prologue on Matins before mission T**, designed on its own, built in phase 2; phase 1 comes before 96's build.
 
 ### 32. 2 v 2 and four-player maps, allied Mechs
 From notes: "4-player map, friendly (2v2): Mechs talk to each other, can use an ally's Mech Bay;
@@ -705,6 +863,7 @@ profile** (each shows once; a settings button resets them); **one settings switc
 Model: Opus 5.5 high (UI Toolkit HUD and menus; reviewer at default effort). Files:
 `UI/HUDController.cs`, `UI/MenuController.cs`, the USS/UXML; do not run beside 31, 35 or 45
 (shared UI files).
+96 (2026-12-22) is a prologue that teaches too: settle there what the hints need not repeat. Never beside 96.
 
 ### 51. A doctrine for each wing
 From the game audit (its proposal 5, "wing choice with a doctrine each"); listed on the
@@ -755,6 +914,34 @@ companies raised (af59046, 4751c78, 970ddc0, 745d25b). The Yeomen's fix round (9
 knight's flanks; docs/measurements.md › AI: The second audit). The Keepers' wall lean halved
 (`KeepersWallLean` 0.10, 8452999). The second wing league (360 games on 8452999's tree, 1f55d27)
 passes: no pair beyond two SE (Blue 0, Green -34, Yellow -55, Red -60 +-64 Elo; docs/measurements.md).
+
+### 94. A lore name for "WING ACROSS"
+From notes (2026-12-22): "wing accros, need to be more lore [friendly]".
+The opponent's row on Operation setup reads WING ACROSS (`UI/MenuController.cs`), and "the staff across", "stands across" follow
+it in the HUD, the Field Manual and docs/gameplay.md. Find a name the Host would use: three or four candidates from the canon
+(`lore` skill; Old Language only from `docs/lore/old-language.md`), short enough for the row, on one card; then change every
+player-facing place at once. The lore uses "the wing across" itself (section 13's table), so a new term there needs his OK.
+Internal names (`acrossWing`, the saved preference) stay.
+Check: a grep finds no old wording in player-facing text, the row fits at the smallest window size (a capture), `LoreTrials` pass.
+Never beside 45 or 48 (menu files).
+Model: Sonnet 5.5 · high.
+
+### 96. Prologue on Matins: a walk, a drive, a lumen service
+From notes (2026-12-22), in short (the note names a real town; it stays out of this public repo by the author's wish, and is in the
+author's notes: ask him or the project memory `matins-prologue-places`): a tutorial on Matins that looks different from Vesper;
+pleasant, not too crowded, skippable; tactics and lore both. Then a quick drive in a light vehicle through a town modelled on a
+real one, from a street to the church, with the streets around it and a school that stands as an academy. There a lumen service,
+and the lore told on the way. The drive is skippable too.
+**The author's card (2026-12-22): a prologue before "Since the Lift"** (campaign mission T): Matins first, then the lift down to
+Vesper and the first fight as designed. Part of 31's phase 2, and **needs 31's phase 1**; 79's walking view (done) carries it.
+Design stage (ends in cards): the route and its length (aim at five to eight minutes in all), what is taught here and what in
+T, what the lore tells, what of the town is built (few models, well made). Canon first: Matins is the seat-world with one stone
+city and one square, so a town, an academy and a church there are lore additions that need his OK (`lore` skill).
+**Map data: check the licence before any use.** "Open maps" is most likely OpenStreetMap, whose ODbL has share-alike terms for
+data; the repo allows CC0 and CC-BY only. Building from his own photographs and memory needs no data.
+Check: the design approved by card; then a play-through trial that finishes with and without each skip, 0 exceptions, and the fps
+floor (33) on the drive. Never beside 48 (hints) or another menu item.
+Model: Opus 5.5 max (design), Opus 5.5 high (build).
 
 ## Audio (audit 1, 2026-12-15)
 
@@ -833,6 +1020,7 @@ Daytime birds sing on night maps: night birds or none. The synthesised birds, wi
 are 56's. Third-party first, licence rules. Check: bed level against rain intensity in a trial, no
 day bird at night. Model: Sonnet 5.5 high.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): silent rain and day birds at night **confirmed** (`Birds()` has no night test); **new:** `bell_vespers.wav` carries bird chirps from ~7 s, so the night bell brings day birds itself; birds are pure FM chirps (CLAP puts radio/alarm beside bird); `fire` and `water` beds do not read as fire/water (low confidence).
+From notes (2026-12-22): "No birds at night". The author asks for it too. It covers the birds seen as well as heard: `View/Fauna.cs` has no night rule, so check whether its songbirds fly on night maps and roost them.
 
 ## Bugs, performance, platform, maintenance
 
@@ -857,6 +1045,7 @@ Unity 6.7 (2026-12-15): Windows players link the MSVC runtime dynamically and co
 on by default): ship them in any zip or installer. 6.7 also fixed a Windows x64 Mono GC bug (UUM-153024).
 FSR 1 stays the upscaler there (FSR 3/4 are D3D12-only and temporal: 70).
 Model: Sonnet 5.5 high for the cross-build, Opus 5.5 high for fixes (audit 2026-12-09: two parts: build from this Mac, then test on a host).
+98 (2026-12-22) signs this build and makes its installer: this item comes before 98.
 
 ### 41. Engine and tool upgrades
 From notes: "Blender update"; "Unity 7?".
@@ -1296,6 +1485,19 @@ Done by: **Gemini** (2026-12-21) — **needs review**.
 Checks: `python3 -m py_compile Tools/check_licences.py Tools/make_flame_sheet.py Tools/plan_compare.py Tools/plan_replay.py` passed (exit 0). Needs review.
 Model: Sonnet 5.5 medium (mechanical single-line edits in `Tools/`, no Editor).
 
+### 100. Backlog skill: dependencies in the prompt, list upkeep, research first
+From notes (2026-12-22): "! Backlog skill: [prompt level] dependency, lis[t] maintenance, research first".
+The skill has item-to-item relations and a gardening section already. New: (a) **dependencies at prompt level** (the author's
+card, 2026-12-22): every prompt names in its own block what it needs done first, what it must not run beside and what waits for
+it, by stage (a, b, c), and `Tools/backlog.py` reads them per stage and warns when a prompt and its item disagree; (b) **list
+maintenance** as a habit: when a garden pass is due and what each session tidies as it closes an item; (c) **research first**: a
+new item starts by looking at the game, the backlog and, where it helps, outside sources, and records what was found before a
+prompt is written; prompts for unclear items open with that step.
+Read as three rules for the skill; if "research first" meant an order for something else, his word wins.
+Check: `backlog.py lint` 0 errors and 0 warnings on the tree, a planted disagreement between a prompt and its item is reported,
+31b no longer blocked by what only 31c needs. After 82 (same files and the same stage bug). Never beside 82.
+Model: Sonnet 5.5 · high.
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -1317,6 +1519,7 @@ From notes: "check GDPR and the e-cookie law".
 Check what the game and its pages store or send (saves, AI memory of the player, any web page
 or store page) against the GDPR and the ePrivacy (cookie) rules; write what applies and fix gaps.
 Model: Sonnet 5.5 high (audit 2026-12-09: small if the game sends nothing over the network (unverified)).
+Its result goes into the final review: comes before 99.
 
 ## Release and process
 
@@ -1333,12 +1536,14 @@ release player sends it, and check what `BuildMac` (plain `BuildPipeline.BuildPl
 actually ships. 6.7 also adds a Steam build profile, if a Steam release is ever wanted.
 **46 comes after this item.**
 Model: Opus 5.5 high.
+Added 2026-12-22: 97 (licence), 98 (signed installers) and 99 (final legal review) come before the public page goes up.
 
 ### 46. Guerrilla marketing plan
 From notes: "guerrilla marketing".
 A low-cost plan to make the game known: where to post (devlogs, communities, short clips),
 what to show, a calendar. Nothing is posted without the author's OK.
 Model: Opus 5.5 medium (audit 2026-12-09: pure writing; depends on 45).
+Added 2026-12-22: 97 (licence) comes before this item, and nothing is published before 99.
 
 ### 47. Project-manager session and backlog workflow
 From notes: "agile-ish / WIP 2. No orchestrator. PM session: other sessions message it twice,
@@ -1355,6 +1560,46 @@ items in the Model column (an Opus 5.5 max session, was Fable, ending in a card)
 Model: Opus 5.5 high.
 
 ---
+
+### 97. A licence that lets only us sell it
+From notes (2026-12-22): "a linem commercalra jó lehet. meg open source"; "cencek ninc commercial felhaszanalqs mehet". **The author's
+card (2026-12-22): both**: our own licence keeps the source public but forbids others commercial use, while he may sell the game;
+and third-party assets under non-commercial licences become usable.
+**The two pull against each other, so the first step is a card:** an NC asset may not ship in a game that is sold, not even by
+him. Ways out: NC assets only while the game is free, with a list to replace before a sale; NC only in what never ships
+(references, trials); or no NC after all. **Until that card the rule stays as CLAUDE.md has it (CC0 and CC-BY only).**
+Study: a non-commercial source licence (PolyForm Noncommercial and the like), or a copyleft licence plus a commercial one of his
+own (which stays open source: a non-commercial licence by definition does not); separate terms for code and for art; what
+people who contributed or forked hold; the third-party terms beside it. What is already published under MIT stays MIT for those
+who have it. Not legal advice: what stays doubtful goes to 99.
+Build after his card: `LICENSE`, README, `THIRD-PARTY.md`, CLAUDE.md's licence section and `Tools/check_licences.py` in one change.
+Check: `check_licences.py` passes under the new rule and fails on a planted asset that breaks it; a grep finds no stale "MIT".
+Comes before 45, 46, 98 and 99.
+Model: Opus 5.5 · high.
+
+### 98. Signed downloads and installers, macOS and Windows
+From notes (2026-12-22): "Verified binary for both os"; "[Windows] mac installerek. Verified. Binarik is verified (?)".
+A download that both systems open without a warning. Today the macOS app is signed ad hoc and not notarised, and Windows has no
+build yet (docs/building.md, `BuildMac.Harden`; SHA-256 sums are written). macOS: a Developer ID signature, notarisation and a
+stapled `.dmg`. Windows: an installer and an Authenticode signature on it and on the exe, the MSVC DLLs beside it (40).
+**Both need paid accounts, so the first step is a card** with the current prices and the choices (Apple's programme, a Windows
+certificate or signing service, or a store that signs), read from the vendors' pages. He makes the accounts and keeps the keys:
+no session ever asks for one, and none goes into the repo. A signature lessens SmartScreen's warning, it may not end it at once.
+Check: on macOS `spctl --assess` accepts the downloaded, quarantined app and `stapler validate` passes; on his Windows PC
+`signtool verify /pa` passes, and install, start and uninstall work. Needs 40 and 97. Comes before 99 and before 45's public page.
+Model: Opus 5.5 · high.
+
+### 99. Final licence and legal review before release
+From notes (2026-12-22): "Release vegso elott egy alapos licence es jogi check meg, reviewa" (before the final release, one more thorough
+licence and legal check, reviewed).
+The last gate: everything that ships, read against its source page and terms: assets, fonts, packages, Unity's terms, generated
+pictures, voices and sounds (each tool's terms on output), the name Quenchstone (a trademark search), the store page's claims,
+the privacy result of 44, and the licence of 97 as shipped, credits in the game included. Checked on the built player, not only
+the tree. A second, independent reading by `reviewer`. It is a careful check, not a lawyer's opinion: the report lists what a
+lawyer should see.
+Check: `check_licences.py` online passes; every file in the build traced to a register line; each finding fixed or on a card.
+Needs 44, 97 and 98. The last gate before anything is published, the public page of 45 included; 46 follows it.
+Model: Opus 5.5 · xhigh.
 
 ## Not listed: already in the game
 
@@ -1395,6 +1640,9 @@ note meant something more.
 | Flying projectiles | Dropped by the author 2026-12-08 |
 | Readability of the battlefield | Hold-to-show tactical view (`) and far-zoom markers (2376657; docs/gameplay.md) |
 | Saves that cannot be edited by hand | Save seal on the Season, service record and AI memory (4708f64; SECURITY.md) |
+| Lampwardens with several faces (2026-12-22) | Four rigged figures, faces and builds by figure, height 0.94-1.05 (`View/FXDirector.Celebrants.cs`, since 2026-11-25); say so if more are wanted |
+| Save Gemini's audio audit and its findings (2026-12-22) | `docs/audio-audit-1.md` (items 60-65); the later reports are `docs/backlog-audit-gemini-helium-1.md` (82) and `docs/fps-batch-audit-gemini-helium-1.md` (83) |
+| "Lehet nem kell ennti szoveg" (2026-12-22, his exact line: maybe not so much text) | Dropped by the author the same day: he no longer knows what it meant |
 
 ## Priorities, dependencies and merges (audit 2026-12-09)
 
@@ -1462,4 +1710,7 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 80 added 2026-12-19 (the author's card): a mechanical check of the AI invariants; Tools only, reads `Scripts/AI`, free beside game-code items.
 81 added 2026-12-20 (the author's card on 80's findings): the Commander's fogged ore reads; after 80; touches `Scripts/AI` (Commander, Perception).
 84 added 2026-12-21 (Gemini, done — needs review): removed 4 unused stdlib imports in `Tools/check_licences.py`, `Tools/make_flame_sheet.py`, `Tools/plan_compare.py`, and `Tools/plan_replay.py`; `py_compile` passed.
+85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
+Order among them: 97 before 98 before 99, all before 45's page goes public; 82 before 100; 31 phase 1 before 96's build.
+Never in parallel: 85, 86 and 88 are `AI/Commander.cs` or combat items (one at a time with 2, 3, 4, 8, 11, 23, 32); 89 with 9, 11, 12, 14 (`AI/MechBrain.cs`); 85 and 87's build with the `FXDirector` set (14, 15, 17); 93 with 95 (Build steps 1-2).
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".

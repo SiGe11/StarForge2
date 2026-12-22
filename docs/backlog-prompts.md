@@ -78,6 +78,22 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 80 | AI invariants check | Opus 5.5 · high | no (offline compile) | none |
 | 81 | Commander ore as last seen | Opus 5.5 · xhigh, reviewer xhigh | yes (queue) | 80 |
 | 84 | Remove 4 unused imports in `Tools/*.py` (done by Gemini, needs review) | Sonnet 5.5 · medium | no | none |
+| 85 | Less smoke, unlocked at the Armory, and playable inside it | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
+| 86 | Artillery | Opus 5.5 · xhigh | yes | Full eval |
+| 87a / 87b | Physics realism: audit, then the picks | Opus 5.5 · high | yes | 87b: fps pair |
+| 88 | Squads sometimes do something clever | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
+| 89 | A disrespected knight may leave the field | Opus 5.5 · high, reviewer xhigh | yes | Quick eval |
+| 90 | Flight spreads: those who run embolden others | Opus 5.5 · high, reviewer xhigh | yes | Full eval |
+| 91 | Falling trees hurt | Opus 5.5 · high, reviewer xhigh | yes | Quick eval |
+| 92 | The lampwarden's rite for the dead | Opus 5.5 · high | yes | none |
+| 93 | The Mauler's front: the old shape, enhanced | Opus 5.5 · high | yes | none |
+| 94 | A lore name for "WING ACROSS" | Sonnet 5.5 · high | yes | none |
+| 95 | Nano Banana 3 compared, a few textures made again | Sonnet 5.5 · high | yes | none |
+| 96a / 96b | Prologue on Matins: a walk, a drive, a lumen service | Opus 5.5 · max (design) / Opus 5.5 · high (build) | no / yes | 96b: fps pair |
+| 97 | A licence that lets only us sell it | Opus 5.5 · high | no | none |
+| 98 | Signed downloads and installers, macOS and Windows | Opus 5.5 · high | yes | release build |
+| 99 | Final licence and legal review before release | Opus 5.5 · xhigh | yes | release build |
+| 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Sonnet 5.5 · high | no | none |
 
 ---
 
@@ -907,3 +923,211 @@ End with "DONE 81: <shas>; check: <named check + number>; open: <items or none>"
 
 ### 84. Remove 4 unused stdlib imports in `Tools/*.py`
 Done (2026-12-21; done by Gemini, needs review): no prompt.
+
+### 85. Less smoke, unlocked at the Armory, and playable inside it
+Opus 5.5 · xhigh, reviewer xhigh. Never beside 14, 15, 17, or another `AI/Commander.cs` or roster item.
+```text
+Backlog item 85 in /Users/sige/starforge: smoke is rarer, unlocked at the Armory, and a fight inside it can be read and played. Read item 85 with python3 Tools/backlog.py show 85 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 85, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 85's index status to in progress (<this session's title>, <date>).
+Scope: open with one card on the item's three open points. Decided (2026-12-22): less smoke, and a side researches it (Armory) before its units use it. The silhouette comes from last-known information only, for the player and the AI alike. Out of scope: 14 part (b), the research house (34).
+Checks: the item's smoke trial, both sides; the AI-invariants check; a Full evaluation (only while the author is away); reviewer at effort xhigh.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 85 to done (<work sha>, <date>); no push.
+End with "DONE 85: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 85: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 86. Artillery
+Opus 5.5 · xhigh. Never beside another roster or `AI/Commander.cs` item (2, 3, 4, 8, 10, 85).
+```text
+Backlog item 86 in /Users/sige/starforge: the game has artillery that fires from behind the line at what others spot. Read item 86 with python3 Tools/backlog.py show 86 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 86, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 86's index status to in progress (<this session's title>, <date>).
+Scope: open with a design card (new unit, Mauler role or off-map fire; spotting; set-up; warning; counters), then build what he picks. Rules in World, look in View, the Commander builds and uses it by the same orders.
+Checks: the duel table, the spotting check and a Full evaluation named in the item; reviewer at effort xhigh.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 86 to done (<work sha>, <date>); no push.
+End with "DONE 86: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 86: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 87. Physics realism: audit, then the picks
+Opus 5.5 · high. Stage a is read-only on the code; stage b never beside 15, 17, 25, 26 or 85.
+```text
+Backlog item 87 in /Users/sige/starforge: what moves in the game behaves as if it had weight. Read item 87 with python3 Tools/backlog.py show 87 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 87, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 87's index status to in progress (<this session's title>, <date>).
+Scope: stage a first: the audit list (vehicles, bodies and blasts, shells and debris), then stop at a card where the author picks; stage b builds only the picks. Do not redo 20, 50 or the tree felling.
+Checks: every moving class listed with a number or a frame; a before/after trial for each pick; one fps pair at the end (only while the author is away).
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 87 to done (<work sha>, <date>), or name the finished stage; no push.
+End with "DONE 87: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 87: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 88. Squads sometimes do something clever
+Opus 5.5 · xhigh, reviewer xhigh. Never beside 85 or 90 (World combat and morale files).
+```text
+Backlog item 88 in /Users/sige/starforge: a squad now and then pulls off something clever on its own. Read item 88 with python3 Tools/backlog.py show 88 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 88, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 88's index status to in progress (<this session's title>, <date>).
+Scope: propose the tricks and their rate on one card, then build. Decided (2026-12-22): unexpected tactics, not idle life. Rare, both sides alike, only from what the side sees, never against an order, its own random stream.
+Checks: `TacticalTrials` as before, a trial forcing each trick, tricks per match counted, a Full evaluation (only while the author is away); reviewer at effort xhigh.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 88 to done (<work sha>, <date>); no push.
+End with "DONE 88: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 88: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 89. A disrespected knight may leave the field
+Opus 5.5 · high, reviewer xhigh. Never beside another `AI/MechBrain.cs` item (9, 11, 12, 14).
+```text
+Backlog item 89 in /Users/sige/starforge: a knight petitioned with disrespect may, rarely, leave the battle for good. Read item 89 with python3 Tools/backlog.py show 89 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 89, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 89's index status to in progress (<this session's title>, <date>).
+Scope: one card first: what counts as disrespect, the chance, a warning, how he goes, whether another may be raised. Decided (2026-12-22): he leaves for good. The same rule for both sides. His words through the `lore` skill.
+Checks: `PetitionTrials` extended as the item says, `BayEdgeCases`, a Quick evaluation; reviewer at effort xhigh.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 89 to done (<work sha>, <date>); no push.
+End with "DONE 89: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 89: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 90. Flight spreads: those who run embolden others
+Opus 5.5 · high, reviewer xhigh. May run inside the morale round (7 + 12 + 22). Never beside 88.
+```text
+Backlog item 90 in /Users/sige/starforge: a soldier who runs can carry shaken comrades with him, within a cap. Read item 90 with python3 Tools/backlog.py show 90 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 90, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 90's index status to in progress (<this session's title>, <date>).
+Scope: one card first: confirm the reading (flight spreads) and the cap. Veterans of rank 2 still stand; nothing breaks in the first five minutes; the morale random stream stays its own.
+Checks: the morale trial with and without the spread against the card's numbers, a Full evaluation (only while the author is away); reviewer at effort xhigh.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 90 to done (<work sha>, <date>); no push.
+End with "DONE 90: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 90: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 91. Falling trees hurt
+Opus 5.5 · high, reviewer xhigh. Free beside UI, audio and docs items.
+```text
+Backlog item 91 in /Users/sige/starforge: a falling trunk hurts whoever is under it. Read item 91 with python3 Tools/backlog.py show 91 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 91, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 91's index status to in progress (<this session's title>, <date>).
+Scope: follow the falling-rubble rules (`World/GameWorld.Rubble.cs`) for who is spared, blame and diving clear; damage by the trunk's size and speed; a Mauler's own pushed tree and a lodged tree hurt nobody. The look of felling stays.
+Checks: the felling-over-units trial in the item, `AgentPlay.FellTrial` unchanged, a Quick evaluation with deaths by trees counted; reviewer at effort xhigh.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 91 to done (<work sha>, <date>); no push.
+End with "DONE 91: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 91: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 92. The lampwarden's rite for the dead
+Opus 5.5 · high. Never beside 22 (celebrants).
+```text
+Backlog item 92 in /Users/sige/starforge: when a fight has gone quiet, a lampwarden gives the dead their last light as the lore has it. Read item 92 with python3 Tools/backlog.py show 92 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 92, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 92's index status to in progress (<this session's title>, <date>).
+Scope: one card: the last light only, or a burial at the wall too. Take the rite from the lore's lines the item names and invent nothing. The wounded come first; no gameplay advantage.
+Checks: `WoundTrials.Field` extended as the item says, frames for the author, 0 exceptions; reviewer.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 92 to done (<work sha>, <date>); no push.
+End with "DONE 92: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 92: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 93. The Mauler's front: the old shape, enhanced
+Opus 5.5 · high. Never beside another item that exports models or runs Build step 2.
+```text
+Backlog item 93 in /Users/sige/starforge: the Mauler's front loses its cushions: the older shape, with better detail. Read item 93 with python3 Tools/backlog.py show 93 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 93, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 93's index status to in progress (<this session's title>, <date>).
+Scope: first a card with three front renders (before `90b3f9f`, after `c905ac2`, today): which parts are the cushions, which version he means. Then rebuild that front with crisp detail; outline, height and group names stay.
+Checks: `check_parts.py` and `check_sweep.py` with 0 new flags, renders accepted by the author; `blender-scripting` skill.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 93 to done (<work sha>, <date>); no push.
+End with "DONE 93: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 93: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 94. A lore name for "WING ACROSS"
+Sonnet 5.5 · high. Never beside 45 or 48 (menu files).
+```text
+Backlog item 94 in /Users/sige/starforge: the opponent's wing has a name that belongs to the world. Read item 94 with python3 Tools/backlog.py show 94 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 94, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 94's index status to in progress (<this session's title>, <date>).
+Scope: three or four candidates from the canon on one card (`lore` skill), then change every player-facing place together. Internal names and the saved preference stay.
+Checks: a grep with 0 old wordings in player-facing text, a capture of the setup row at the smallest window, `LoreTrials`.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 94 to done (<work sha>, <date>); no push.
+End with "DONE 94: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 94: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 95. Nano Banana 3 compared, a few textures made again
+Sonnet 5.5 · high. Never beside 93 or another item that runs Build steps 1-2.
+```text
+Backlog item 95 in /Users/sige/starforge: know whether Nano Banana 3 makes better art than what is committed, and replace the few pictures where it does. Read item 95 with python3 Tools/backlog.py show 95 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 95, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 95's index status to in progress (<this session's title>, <date>).
+Scope: check the model's name, access and terms first (`gemini` skill), then three or four same-prompt pairs on one card; make again only what the author picks, through the existing packers. No sweep of all the art.
+Checks: pairs at equal size and prompt, tile seams measured, `check_licences.py`, a capture before and after for each replaced picture.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 95 to done (<work sha>, <date>); no push.
+End with "DONE 95: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 95: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 96. Prologue on Matins: a walk, a drive, a lumen service
+Opus 5.5 · max (design) / Opus 5.5 · high (build). Design any time; the build needs 31 phase 1. Never beside 48.
+```text
+Backlog item 96 in /Users/sige/starforge: a skippable prologue on Matins that comes before "Since the Lift". Read item 96 with python3 Tools/backlog.py show 96 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 96, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 96's index status to in progress (<this session's title>, <date>).
+Scope: design stage only: route, length, what is taught, what the lore tells, what is built, ending in cards; no code. Lore additions for Matins need his OK. The real places are not named in any committed file (project memory `matins-prologue-places`, or ask him). Map data only after its licence is checked.
+Checks: every open point of the item answered by card and the design written under `docs/campaign/`, without the real town's name.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 96 to done (<work sha>, <date>), or name the finished stage; no push.
+End with "DONE 96: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 96: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 97. A licence that lets only us sell it
+Opus 5.5 · high. Docs and one Tools script only. Comes before 45, 46, 98 and 99.
+```text
+Backlog item 97 in /Users/sige/starforge: the licence the author wants: source public, only he may sell. Read item 97 with python3 Tools/backlog.py show 97 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 97, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 97's index status to in progress (<this session's title>, <date>).
+Scope: first a short comparison and a card: which licence, and how non-commercial assets fit a game he may sell (they cannot ship in it). Change nothing before the card. MIT copies already out stay MIT.
+Checks: `check_licences.py` passes and fails on a planted breach; a grep with 0 stale licence mentions.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 97 to done (<work sha>, <date>); no push.
+End with "DONE 97: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 97: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 98. Signed downloads and installers, macOS and Windows
+Opus 5.5 · high. Needs 40 (a Windows build) and 97 (the licence shown in the installer); the macOS half can go first.
+```text
+Backlog item 98 in /Users/sige/starforge: players download a signed game that macOS and Windows open without a warning. Read item 98 with python3 Tools/backlog.py show 98 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 98, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 98's index status to in progress (<this session's title>, <date>).
+Scope: first a card with prices and choices from the vendors' own pages. The author makes the accounts and holds the keys; never ask for a key, never commit one. Then the build steps and docs/building.md.
+Checks: `spctl --assess` and `stapler validate` on the downloaded app; `signtool verify /pa`, install and uninstall on the author's Windows PC.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 98 to done (<work sha>, <date>); no push.
+End with "DONE 98: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 98: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 99. Final licence and legal review before release
+Opus 5.5 · xhigh. Needs 44, 97 and 98; the last step before anything is published.
+```text
+Backlog item 99 in /Users/sige/starforge: nothing ships whose rights are not checked and written down. Read item 99 with python3 Tools/backlog.py show 99 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 99, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 99's index status to in progress (<this session's title>, <date>).
+Scope: read what is in the built player, not only the tree, against each source's terms; the name, the store page, generated content, privacy (44) and our licence (97). Then `reviewer` reads it again on its own. State what a lawyer should see.
+Checks: `check_licences.py` online, every shipped file traced to a register line, every finding fixed or on a card.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 99 to done (<work sha>, <date>); no push.
+End with "DONE 99: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 99: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 100. Backlog skill: dependencies in the prompt, list upkeep, research first
+Sonnet 5.5 · high. After 82; never beside it (docs/backlog*.md, `Tools/backlog.py`).
+```text
+Backlog item 100 in /Users/sige/starforge: each prompt carries its own dependencies, the list is kept tidy as a habit, and items start with research. Read item 100 with python3 Tools/backlog.py show 100 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 100, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 100's index status to in progress (<this session's title>, <date>).
+Scope: `.claude/skills/backlog/SKILL.md`, `Tools/backlog.py` and the prompts' header lines. Decided (2026-12-22): dependencies at prompt level, per stage. Do not redo what 82 fixed.
+Checks: `python3 Tools/backlog.py lint` with 0 errors and 0 warnings, a planted disagreement reported, `show`, `deps` and `parallel` still run.
+Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 100 to done (<work sha>, <date>); no push.
+End with "DONE 100: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 100: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
