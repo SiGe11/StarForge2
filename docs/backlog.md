@@ -1367,15 +1367,15 @@ with research: perhaps a skill; judged on token efficiency, speed and quality). 
 **Decided (the author's card, 2026-12-22):** one line in `CLAUDE.md` (Reading and context discipline), not a skill, a hook or the
 prompts; depth by newness, not size; measured over the next 10 sessions (102).
 **Done (d10b3b6, 2026-12-22):** the line, `Tools/look_first.py` and the baseline (docs/measurements.md, Process). Why (58 transcripts,
-a thin sample): sessions already look inside the repo first (a fifth of their context before the first write); what they missed was
+a thin sample): sessions already look inside the repo first (a fifth to a third of their context before the first write); what they missed was
 the look outside on a new kind of work, which the author had to ask for on the Gemini skill and the graphics round. `scout` costs
 ~2.7M context tokens (median of 15), a `web-fetch` ~0.07M, so the line keeps `scout` for wide questions. Open: whether it pays (102).
 
 ### 102. Does "look before you make" pay? The re-check after 10 sessions
 Left by 101 (the author's card, 2026-12-22). **Not before `python3 Tools/look_first.py` counts 10 sessions since the rule.** Compare
-its two halves (docs/measurements.md, Process, holds the baseline) and read `--asks` and the new `Looked:` lines by hand: context
-before the first write, whole-session context, repair commits, how often the author had to ask for research. The rule goes if the
-first rises over 25% (above 10.9M) and nothing else improves; 10 sessions are a hint, not proof. Ends in a card: keep, reword or drop.
+its two halves (docs/measurements.md, Process, holds the baseline) and read by hand `--asks` and the `Looked` lines since (`git log -p`: commit messages and
+`docs/backlog.md`'s history, since closing an item shortens them away): context before the first write, whole-session context, repair commits, how often the author had to ask for research. The rule goes if the
+first, with subagents, rises over 25% in both readings (above 13.0M; `--strong` above 18.3M) and nothing else improves; 10 sessions are a hint, not proof. Ends in a card: keep, reword or drop.
 Check: the numbers beside the baseline in docs/measurements.md. Docs only.
 Model: Sonnet 5.5 · medium (a read-only harvest and one card).
 

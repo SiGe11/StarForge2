@@ -1237,7 +1237,7 @@ Relations: needs none; never beside none; before none.
 Backlog item 102 in /Users/sige/starforge: decide from numbers whether the "look before you make" rule stays. Read item 102 with python3 Tools/backlog.py show 102.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 102, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: run python3 Tools/look_first.py; under 10 sessions since the rule, stop and say BLOCKED. Else set 102's index status to in progress (<this session's title>, <date>).
-Scope: its two halves against the baseline (docs/measurements.md, Process), --list for outliers, --asks and the `Looked:` lines since read by hand. Then one card: keep, reword or drop the CLAUDE.md line, with the numbers. Do only what he picks.
+Scope: its two halves against the baseline (docs/measurements.md, Process), with and without --strong, --list for outliers, --asks and the `Looked` lines since (git log -p: messages and docs/backlog.md's history) read by hand. Then one card: keep, reword or drop the CLAUDE.md line, with the numbers. Do only what he picks.
 Checks: the numbers recorded beside the baseline; python3 Tools/backlog.py lint.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 102 to done (<work sha>, <date>); no push.
 End by updating your SESSION_TABLE.md line and closing your message with "DONE 102: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 102: <why>").

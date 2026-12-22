@@ -971,11 +971,17 @@ Seed 1000 player Quicks (720 s cap, Commander, memory off, pinned), Unity 6000.7
 - Project Auditor 6.7 with `com.unity.project-auditor-rules` 3.2.0 (added for the run, removed after): 4,731 items, MigrationToCoreCLR 371 = UAL0010 57 types + UAL0013 311 static members without `[AutoStaticsCleanup]`/`[NoAutoStaticsCleanup]` (AI 54, Game 89, Sim 15, View 108, World 77, UI 25; runtime assemblies only, the Editor assembly not analysed) and PAC2018 3 package DLLs (NUnit, two in `com.unity.pipeline`) targeting .NET Framework.
 
 ### Process: Look before you make, the baseline (2026-12-22, backlog 101)
-`python3 Tools/look_first.py`, the 42 sessions of 2026-12-03 to 22 that wrote files (15+ calls), medians: before the first write outside
-the backlog and the table 40 calls, 8.7M context tokens, 20% of the session; whole session 148 calls, 36.4M; a web or agent look
-before the first write in 16 of 42. Commits 437, repairs by subject 35 (8%). The author asked for outside research in mid-session
-twice (`--asks`, read by hand): the Gemini skill (call 90 of 112), the graphics round (call 166). To compare after 10 sessions
-under the rule (item 102): it goes if the context before the first write rises over 25% (above 10.9M) and nothing else improves.
+`python3 Tools/look_first.py`, sessions of 2026-12-03 to 22 that wrote files (15+ calls), medians. First write = the first ledger path
+outside the backlog and the table; a ledger record can be a peer's write (`weak`), which dates it too early, so both readings count:
+
+| Reading | Sessions | Before the first write | With subagents | Whole session, with subagents | Web or agent look before |
+|---|---|---|---|---|---|
+| all records | 43 | 39 calls, 7.9M context (21%) | 10.4M | 36.4M, 41.3M | 16 |
+| `--strong` (weak left out) | 40 | 57 calls, 12.8M (35%) | 14.6M | 36.4M, 42.4M | 23 |
+
+Commits 439, repairs by subject 35 (8%). The author asked for outside research in mid-session twice (`--asks`, read by hand): the
+Gemini skill (call 90 of 112), the graphics round (call 166). To compare after 10 sessions under the rule (item 102): it goes if the
+context before the first write, with subagents, rises over 25% in both readings (above 13.0M and 18.3M) and nothing else improves.
 Transcripts may be deleted with age, so this record is the baseline, not a rerun.
 
 ### Game: Statics cleanup on 6.7 (2026-12-20, backlog 77)

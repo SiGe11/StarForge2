@@ -4,10 +4,11 @@
   look_first.py                 sessions started before the rule against those since
   look_first.py --list          one line a session too
   look_first.py --asks          the author's typed messages that may ask for research, to read and count by hand
+  look_first.py --strong         leave out ledger records that may be a peer's write (weak)
   look_first.py --selftest
 
 First write = the first ledger path outside the backlog, the session table and memory. Context = input + cache read +
-cache write of the main session's calls (subagents apart). Claude Code may delete old transcripts: the baseline is kept in
+cache write of every call; "with subagents" adds theirs (a scout's before the first write counts there). Claude Code may delete old transcripts: the baseline is kept in
 docs/measurements.md. Read-only.
 """
 import argparse, datetime as dt, glob, json, os, re, statistics as st, subprocess, sys
@@ -45,9 +46,14 @@ def typed(o):
     return "" if c.startswith("<") or len(c) > 1500 else c
 
 
-def read(records, ledger):
+def spent(m):
+    u = m.get("usage", {})
+    return sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+
+
+def read(records, ledger, subs=(), weak=True):
     """One session: start, calls, context, and calls/context/looks before the first write (None: it wrote nothing)."""
-    first = min((r["ts"] for r in ledger if r.get("ts") and any(not SKIP.search(p) for p in r.get("paths", []))), default=None)
+    first = min((r["ts"] for r in ledger if r.get("ts") and (weak or not r.get("weak")) and any(not SKIP.search(p) for p in r.get("paths", []))), default=None)
     s = dict(start=None, title="", calls=0, ctx=0, pre=None, looks=0, asks=[])
     seen = set()
     for o in records:
@@ -63,11 +69,19 @@ def read(records, ledger):
         m = o["message"]
         if m.get("id") not in seen:
             seen.add(m.get("id"))
-            u = m.get("usage", {})
             s["calls"] += 1
-            s["ctx"] += sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+            s["ctx"] += spent(m)
         if s["pre"] is None:
             s["looks"] += sum(b.get("type") == "tool_use" and b["name"] in ("WebSearch", "WebFetch", "Agent") for b in m.get("content", []))
+    s["all"], s["preall"] = s["ctx"], s["pre"][1] if s["pre"] else 0
+    for records in subs:  # a subagent's own transcript: all its records are sidechain ones
+        seen = set()
+        for o in records:
+            if o.get("type") == "assistant" and o["message"].get("id") not in seen:
+                seen.add(o["message"].get("id"))
+                s["all"] += spent(o["message"])
+                if s["pre"] and when(o) < first:
+                    s["preall"] += spent(o["message"])
     return s
 
 
@@ -86,6 +100,7 @@ def summary(name, ss, a, b):
         med = lambda g: st.median(g(s) for s in w)
         print(f"  before the first write: {med(lambda s: s['pre'][0]):.0f} calls, {med(lambda s: s['pre'][1]) / 1e6:.1f}M context, "
               f"{med(lambda s: s['pre'][1] / s['ctx']):.0%} of the session (medians)")
+        print(f"  with subagents: {med(lambda s: s['preall']) / 1e6:.1f}M before the first write, {med(lambda s: s['all']) / 1e6:.1f}M whole")
         print(f"  whole session: {med(lambda s: s['calls']):.0f} calls, {med(lambda s: s['ctx']) / 1e6:.1f}M context; "
               f"web or agent look before the first write: {sum(s['looks'] > 0 for s in w)} of {len(w)}")
     print(f"  commits: {n}, repairs by subject {f} ({f / n:.0%})" if n else "  commits: 0")
@@ -100,17 +115,22 @@ def selftest():
     s = read(rec, [dict(ts=base + 2, paths=["docs/backlog.md"]), dict(ts=base + 7, paths=["Tools/a.py"])])
     assert (s["calls"], s["ctx"], s["pre"], s["looks"], len(s["asks"])) == (3, 30, (2, 20), 1, 1), s
     assert read(rec, [])["pre"] is None
+    s = read(rec, [dict(ts=base + 7, paths=["Tools/a.py"])], [[dict(a("p", 6), isSidechain=True), dict(a("q", 8), isSidechain=True)]])
+    assert (s["pre"][1], s["preall"], s["ctx"], s["all"]) == (20, 30, 30, 50), s
+    led = [dict(ts=base + 2, paths=["a"], weak="x"), dict(ts=base + 7, paths=["b"])]
+    assert (read(rec, led)["pre"][0], read(rec, led, weak=False)["pre"][0]) == (1, 2)
     print("selftest passed")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for f in ("--list", "--asks", "--selftest"):
+    for f in ("--list", "--asks", "--strong", "--selftest"):
         p.add_argument(f, action="store_true")
     o = p.parse_args()
     if o.selftest:
         return selftest()
-    ss = [read(lines(f), lines(os.path.join(ROOT, ".git/sf_ledger", os.path.basename(f)))) for f in glob.glob(LOGS + "/*.jsonl")]
+    ss = [read(lines(f), lines(os.path.join(ROOT, ".git/sf_ledger", os.path.basename(f))),
+               [lines(x) for x in glob.glob(f[:-6] + "/subagents/*.jsonl")], not o.strong) for f in glob.glob(LOGS + "/*.jsonl")]
     ss = sorted((s for s in ss if s["start"]), key=lambda s: s["start"])
     if not ss:
         sys.exit("no transcripts under " + LOGS)
