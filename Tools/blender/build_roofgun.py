@@ -5,7 +5,7 @@ it on each turret's roof at run time (View/RoofGun.cs), turns the whole of it to
 target and slides `Barrel` back for each round. It is drawn a size up (the animals are too):
 at the game's camera a real one is a few pixels.
 
-Own art (MIT), registered in Tools/check_licences.py OWN and THIRD-PARTY.md.
+Own art, registered in Tools/check_licences.py OWN and THIRD-PARTY.md.
 
     Blender --background --factory-startup --python-expr "import sys; sys.dont_write_bytecode=True" \
         --python Tools/blender/build_roofgun.py -- <out dir>

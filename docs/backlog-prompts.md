@@ -91,6 +91,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 98 | Signed downloads and installers, macOS and Windows | Opus 5.6 · high | yes | release build |
 | 99 | Final licence and legal review before release | Opus 5.6 · xhigh | yes | release build |
 | 102 | Does "look before you make" pay? Re-check | Sonnet 5.6 · medium | no | none |
+| 103 | Doe, elk and bear in the wildlife | Opus 5.6 · high | yes | fps pair |
 
 ---
 
@@ -437,7 +438,7 @@ Relations: needs none; never beside 87b; before none.
 Backlog items 25 and 26 in /Users/sige/starforge, one animation round: better death animations (25) and layered soldier animation, the upper body aiming over walking legs (26). Read items 25, 26 with python3 Tools/backlog.py show N (one call each) and the area notes for View, Tools/blender, Tools and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 25 26, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set both index statuses to in progress (<this session's title>, <date>).
-25: better falls for soldiers and creatures, working with the ragdoll and the cape's bunching. 26: layers so a man walks and aims, runs and reloads. Third-party clips first, CC0 or CC-BY only, checked before use and recorded in fetch_assets.py, THIRD-PARTY.md and the README; Mixamo is barred. Models go through the headless Blender pipeline, never hand-edited output. Presentation only. The campaign's walks need figures that hold at 2 m: keep that in view.
+25: better falls for soldiers and creatures, working with the ragdoll and the cape's bunching. 26: layers so a man walks and aims, runs and reloads. Third-party clips first (the author's picks stand in both items), licence checked before use and recorded in fetch_assets.py, THIRD-PARTY.md and the README; Mixamo is barred. Models go through the headless Blender pipeline, never hand-edited output. Presentation only. The campaign's walks need figures that hold at 2 m: keep that in view.
 Checks: Editor/ModelSheet.cs sheets read as PNGs before and after, the AgentPlay *Look captures of deaths and of walk-and-aim, python3 Tools/check_licences.py, then the measure-performance skill for a player fps pair (heavy run: only while the author says he is away, or when he starts it; the bar is 33 fps); reviewer at default effort.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 25 and 26 to done (<work sha>, <date>); no push.
@@ -597,7 +598,7 @@ Relations: needs none; never beside none; before none.
 Backlog item 36 in /Users/sige/starforge: More music, third-party. Read item 36 with python3 Tools/backlog.py show 36 and the area notes for Tools (asset fetching, audio build, music measuring) and View (audio playback).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 36, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 36's index status to in progress (<this session's title>, <date>).
-Find CC0 or CC-BY tracks for the missing moods (night, the Quenching, victory, defeat, the Season). Check each licence on its source page before downloading; nothing -SA, -NC, -ND, "personal use" or with terms you cannot find; a doubtful one is left out and named. Give the author the shortlist with links on a card, since he judges by ear, and take only what he picks. Each track is fetched in Tools/fetch_assets.py, registered in THIRD-PARTY.md and credited in the README in the same change, and wired to its mood.
+Find CC0, CC-BY or CC-BY-NC tracks for the missing moods (night, the Quenching, victory, defeat, the Season). Check each licence on its source page before downloading; nothing -SA, -ND, "personal use" or with terms you cannot find; a doubtful one is left out and named. Give the author the shortlist with links on a card, since he judges by ear, and take only what he picks. Each track is fetched in Tools/fetch_assets.py, registered in THIRD-PARTY.md and credited in the README in the same change, and wired to its mood.
 Checks: python3 Tools/check_licences.py (say what it said), python3 Tools/measure_music.py for loudness against the level the Tools notes name, AgentPlay.AudioReport in a muted agent play.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files with their .meta and LFS files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 36 to done (<work sha>, <date>); no push.
@@ -612,7 +613,7 @@ Relations: needs none; never beside none; before none.
 Backlog item 37 in /Users/sige/starforge, an experiment the author judges by ear: one piece of our own music, scored in LilyPond and rendered with MuseScore 4. Read item 37 with python3 Tools/backlog.py show 37 and the area notes for Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 37, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 37's index status to in progress (<this session's title>, <date>).
-Check first that LilyPond and MuseScore 4 are installed; if not, ask the author by card before installing anything. Our score is under the project's own licence (MIT today, see 97); the render's sounds must allow redistribution: check the terms of the soundfont MuseScore 4 actually uses (MS Basic; see the item) and write what you found before rendering; if it is not CC0 or CC-BY, ask him by card first. Muse Sounds have their own terms. Write one short piece for one mood, render it, and keep it outside Assets/ until the author has listened: ask him by card with the file's path. Only on his yes does it go into the game, registered in THIRD-PARTY.md.
+Check first that LilyPond and MuseScore 4 are installed; if not, ask the author by card before installing anything. Our score is under the project's own licence (CC BY-NC 4.0 for music, 97); the render's sounds must allow redistribution: check the terms of the soundfont MuseScore 4 actually uses (MS Basic; see the item) and write what you found before rendering; if it is not CC0, CC-BY or CC-BY-NC, ask him by card first. Muse Sounds have their own terms. Write one short piece for one mood, render it, and keep it outside Assets/ until the author has listened: ask him by card with the file's path. Only on his yes does it go into the game, registered in THIRD-PARTY.md.
 Checks: python3 Tools/measure_music.py on the render; python3 Tools/check_licences.py if anything enters Assets/.
 Work by the project's rules (licences, lore, verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); set the status by his card (done, or dropped with the reason); no push.
@@ -729,7 +730,7 @@ Relations: needs none; never beside 60, 61, 63, 65 (the `View/AudioDirector.cs` 
 Backlog item 64 in /Users/sige/starforge: Missing sound cues and creature foley. Read item 64 with python3 Tools/backlog.py show 64, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 64, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 64's index status to in progress (<this session's title>, <date>).
-The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 64 which findings held, which did not and why. Third-party sounds first (CC0/CC-BY, registered in fetch_assets.py, THIRD-PARTY.md and the README in the same change); the lore skill before deciding what an event should sound like. The Pathfinder flare needs a GameWorld.Event (UnitView never writes the Unit).
+The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 64 which findings held, which did not and why. Third-party sounds first (the author's picks stand in the item; registered in fetch_assets.py, THIRD-PARTY.md and the README in the same change); the lore skill before deciding what an event should sound like. The Pathfinder flare needs a GameWorld.Event (UnitView never writes the Unit).
 Checks: a trial that raises each event once and counts one cue per event; centroid and under-120 Hz share of every new sound (Tools area notes); python3 Tools/check_licences.py; reviewer at default effort.
 Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 64 to done (<work sha>, <date>); no push.
@@ -739,7 +740,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 65. Rain and night ambience
 Sonnet 5.6 · high.
 
-Relations: needs none; never beside 60, 61, 63, 64 (the `View/AudioDirector.cs` items); before none.
+Relations: needs none; never beside 60, 61, 63, 64 (the `View/AudioDirector.cs` items), 103 (`View/Fauna.cs`); before none.
 ```text
 Backlog item 65 in /Users/sige/starforge: Rain and night ambience. Read item 65 with python3 Tools/backlog.py show 65, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 65, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -761,7 +762,7 @@ Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/back
 First step: set 56's index status to in progress (<this session's title>, <date>).
 Ask the author by card first whether his token and the licence registration are in place; if not, report BLOCKED. Then the trial plan in the item: impacts, a walker's step, forge, moor wind, distant battle at seed 1000; judge by the audio notes' centroid and under-120 Hz share and the sound-judge skill; register each kept sound.
 Checks: the kept sounds' numbers and the sound-judge verdicts, python3 Tools/check_licences.py (the licence recorded in THIRD-PARTY.md, the sounds listed as our own in check_licences.py's OWN), no output used to train another model.
-Work by the project's rules (licences (the Stability AI Community License is outside the CC0/CC-BY rule: the author's explicit word first), verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Work by the project's rules (licences (the Stability AI Community License is outside the licence rule: the author's explicit word first), verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 56 to done (<work sha>, <date>); no push.
 End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 56: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 56: <why>").
 ```
@@ -1237,4 +1238,19 @@ Scope: its two halves against the baseline (docs/measurements.md, Process), with
 Checks: the numbers recorded beside the baseline; python3 Tools/backlog.py lint.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 102 to done (<work sha>, <date>); no push.
 End by updating your SESSION_TABLE.md line and closing your message with "DONE 102: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 102: <why>").
+```
+
+### 103. Doe, elk and bear in the wildlife
+Opus 5.6 · high. The first asset under CC BY 4.0.
+
+Relations: needs none; never beside 65 (`View/Fauna.cs`); before none.
+```text
+Backlog item 103 in /Users/sige/starforge: a doe, an elk and a bear live on the map beside the wolf, fox, eagle and songbirds. Read item 103 with python3 Tools/backlog.py show 103.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 103, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 103's index status to in progress (<this session's title>, <date>), re-check the three licence records, then ask the author by card to download the models signed in to his Sketchfab account and say where they lie.
+Scope: a rig test in Blender first (doe, then the known faults of the elk and bear); a picture on a card before the build; an animal whose rig cannot be mended is left out and named. View only and fog-fair, like the rest of the wildlife.
+Checks: FaunaTrials with the new kinds; check_licences.py online with the new CC BY entries; an fps pair (only while the author is away).
+Rules: licences (register, README, Credits, LICENSES/CC-BY-4.0.txt in the same change), blender-scripting, verify-change, measure-performance; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 103 to done (<work sha>, <date>); no push.
+End with "DONE 103: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 103: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

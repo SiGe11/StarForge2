@@ -2,7 +2,7 @@
 
 The author's diploma-defence study game (`vedes-jatek`, December 2026) is to be deleted. This page keeps
 the core of its `GunSound.cs` for [backlog 63](backlog.md#63-a-mixer-buses-limiter-ducking-panning-zoom)
-(spatialisation, softening far sounds). The code is the author's own and comes in under our MIT licence;
+(spatialisation, softening far sounds). The code is the author's own and comes in under this project's own licence;
 copy the idea, not the file. It needs no asset beyond the gun reports StarForge already has. Saved
 2026-12-18. Nobody has listened to it in StarForge or judged it with the `sound-judge` skill.
 

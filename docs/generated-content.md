@@ -103,7 +103,7 @@ comparison he decided on.
 2. **Replace the showcase art, keep and disclose the textures.** Commission or source a human-made
    key art, three portraits and the six plates. The intro clip would go or be rebuilt from the new
    key art. Cost: money or the author's time, and an artist's licence that allows redistribution
-   in a public repository (CC0 or CC BY, per `CLAUDE.md`). The disclosure remains but shrinks to
+   in a public repository (CC0, CC BY or CC BY-NC, per `CLAUDE.md`). The disclosure remains but shrinks to
    textures, banners and emblems that no player looks at as art.
 3. **Replace everything generated.** Cost: as above, plus new plating, ground, crater, mark and
    HUD textures. The CC0 scan libraries the project already uses could cover the ground and soil;

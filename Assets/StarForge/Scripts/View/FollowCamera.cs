@@ -1,7 +1,7 @@
 // FollowCamera.cs — backlog 28/79: the beta third-person view. A camera only: it follows one unit
 // from behind while the unit keeps its own judgement and the player's orders. Chase arm and death
-// hold after the author's study game (vedes-jatek Hanna.Follow, PlayerLife.Watch; his own code, MIT
-// here): docs/third-person-from-study-game.md. View only: reads the Unit and its view, writes neither.
+// hold after the author's study game (vedes-jatek Hanna.Follow, PlayerLife.Watch; his own code):
+// docs/third-person-from-study-game.md. View only: reads the Unit and its view, writes neither.
 // Owned by PlayerController (no statics). Check: ThirdPersonTrials.Run.
 using StarForge.Game;
 using StarForge.Sim;

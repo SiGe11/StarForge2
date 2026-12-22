@@ -108,9 +108,9 @@ worktree is a second Unity project with its own import that the open Editor cann
 
 The repository is public, so nothing from outside goes in until its licence is checked and
 written down, in the same change: fetched by `Tools/fetch_assets.py`, registered in
-[`THIRD-PARTY.md`](../THIRD-PARTY.md), credited in the README. Art and audio must be CC0 or (since
-2026-11-24) CC BY; Asset Store, Fab, Mixamo, share-alike, non-commercial and "free for personal
-use" assets are refused (`CLAUDE.md`, "Licences are not optional").
+[`THIRD-PARTY.md`](../THIRD-PARTY.md), credited in the README. Art and audio must be CC0, (since
+2026-11-24) CC BY or (since 2026-12-22, the game being free and never sold) CC BY-NC; Asset Store,
+Fab, Mixamo, share-alike, no-derivatives and "free for personal use" assets are refused (`CLAUDE.md`, "Licences are not optional").
 
 Instructions are not enforcement, so there is a backstop outside Claude:
 `Tools/check_licences.py` re-checks every source page against the register and fails if any

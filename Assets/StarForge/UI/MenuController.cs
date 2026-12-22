@@ -1986,7 +1986,7 @@ namespace StarForge.UI
             Name("Juhani Junkala (SubspaceAudio) · yd · Emma_MA");
             Line("At Home · First Light Particles · Contemplation · Peaceful Forest · Calm Ambient 1 · A Place I Call Home · Insistent · Pressure · Menace · Battle Theme A · Determined Pursuit · Epic Boss Battle · QaziJamJam · CC0, via OpenGameArt");
             Head("EVERY ASSET AND ITS LICENCE");
-            Line("THIRD-PARTY.md, beside the game's source on GitHub (SiGe11/StarForge2). The game's own code and art are MIT.");
+            Line("THIRD-PARTY.md, beside the game's source on GitHub (SiGe11/StarForge2). Quenchstone is free and is never sold. Its own code is under PolyForm Noncommercial 1.0.0, its own art, sound and writing under CC BY-NC 4.0.");
             Head("");
             Name("Thank you for playing.");
         }

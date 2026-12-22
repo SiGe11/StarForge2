@@ -40,9 +40,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   prompt, DONE lines with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
   A sample prompt for each session is in [backlog-prompts.md](backlog-prompts.md); the session handing it out
   brings it up to date, and a new item gets its prompt there in the same change.
-- A CC-BY asset is credited by author, title, source URL, licence and any change we made, in `THIRD-PARTY.md`, the README
+- A CC-BY or CC-BY-NC asset is credited by author, title, source URL, licence and any change we made, in `THIRD-PARTY.md`, the README
   and the in-game credits; the first one also needs `LICENSES/CC-BY-4.0.txt` and a row in `THIRD-PARTY.md`'s licence table.
-  `Tools/check_licences.py` checks CC-BY pages only for OpenGameArt, itch and Freesound sources: extend it for others.
+  `Tools/check_licences.py` checks their pages only for OpenGameArt, itch and Freesound sources: extend it for others.
 - Every item still goes through the project's rules: licences for anything from outside, lore
   canon (a lore change needs the author's OK), the AI invariants, verification and the
   Definition of done.
@@ -147,12 +147,13 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 94 | A lore name for "WING ACROSS" | UI / Lore | open (2026-12-22) | Sonnet 5.6 · high · no |
 | 95 | Nano Banana 3 compared, a few textures made again | Art / Tools | open (2026-12-22) | Sonnet 5.6 · high · no |
 | 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first) | Opus 5.6 max (design), Opus 5.6 high (build) · no |
-| 97 | A licence that lets only us sell it | Release / Legal | open (**priority**, 2026-12-22; recheck, then card) | Opus 5.5 · high · no |
+| 97 | A licence that lets only us sell it | Release / Legal | in progress (Backlog item 97: license review, 2026-12-22; **priority**) | Opus 5.5 · high · no |
 | 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.6 · high · no |
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.6 · xhigh · no |
 | 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | done (ec35eab, 304b467, 2026-12-22) | Sonnet 5.5 · high · no |
 | 101 | Every task starts with research (a skill?) | Process / Tools | done (d10b3b6, 2026-12-22): one CLAUDE.md line, measured by 102 | Opus 5.5 · high · no |
 | 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.6 · medium · no |
+| 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · high · no |
 
 ---
 
@@ -614,12 +615,16 @@ Model: Opus 5.6 · high.
 From notes: "death animation is poor".
 Deaths look weak. Better falls for soldiers and creatures (third-party animations, licence
 checked, before home-made ones), working with the ragdoll and the cape's bunching.
+**The author's pick (card of 97, 2026-12-22), to be judged in the game:** Quaternius's Universal Animation Library from his own CC0 upload on OpenGameArt
+(<https://opengameart.org/content/universal-animation-library>; not from his site, whose newer licence forbids passing the files on).
 Model: Opus 5.6 high.
 
 ### 26. Layered soldier animation (aim over legs)
 From notes: "skeletal animation?".
 Soldiers are rigged but play one clip at a time: no blend trees, no upper body aiming over
 walking legs. Add layers so a man walks and aims, runs and reloads.
+**The author's pick (card of 97, 2026-12-22), to be judged in the game:** 100STYLE motion capture, its `Crouched_*` walks and runs (CC BY 4.0, Ian Mason,
+<https://www.ianxmason.com/100style/>); its licence check needs a page rule in `check_licences.py`.
 Model: Opus 5.6 high.
 
 ### 27. Better-looking trees
@@ -767,7 +772,7 @@ Model: Sonnet 5.6 medium (asset and licence bookkeeping).
 From notes: "create some music with LilyPond and realise it with MuseScore 4?".
 An experiment the author judges by ear: write a score in LilyPond, render it with MuseScore 4.
 It is home-made music, which the project rejected before for synthesised tracks; it is kept
-here by the author's choice (2026-12-08). Licence: our own score is under the project's own licence (MIT today, see 97); **the render's sounds
+here by the author's choice (2026-12-08). Licence: our own score is under the project's own licence (CC BY-NC 4.0 for music, 97); **the render's sounds
 must allow redistribution** (MuseScore 4 bundles "MS Basic"; the licence file beside it in MuseScore's repository is headed
 MuseScore_General and is MIT, notice to be kept, read 2026-12-22: confirm it covers MS Basic; MIT is not CC0/CC-BY, so the
 author's word first; Muse Sounds have their own terms). Check and record in `THIRD-PARTY.md` before anything is committed.
@@ -823,7 +828,7 @@ Design stage (ends in cards): the route and its length (aim at five to eight min
 T, what the lore tells, what of the town is built (few models, well made). Canon first: Matins is the seat-world with one stone
 city and one square, so a town, an academy and a church there are lore additions that need his OK (`lore` skill).
 **Map data: check the licence before any use.** "Open maps" is most likely OpenStreetMap, whose ODbL has share-alike terms for
-data; the repo allows CC0 and CC-BY only. Building from his own photographs and memory needs no data.
+data; the repo takes no share-alike. Building from his own photographs and memory needs no data.
 Check: the design approved by card; then a play-through trial that finishes with and without each skip, 0 exceptions, and the fps
 floor (33) on the drive. Never beside 48 (hints) or another menu item.
 Model: Opus 5.6 max (design), Opus 5.6 high (build).
@@ -896,6 +901,8 @@ Marksman crack of its own; Aegis flak and Swift bursts apart from the Mech autoc
 the single-take hits; `build_0` (a 5 s computer noise) replaced by a placement thud. Third-party
 sounds first (CC0/CC-BY, licence rules); overlaps 56. Lore check for what each event should sound
 like (`lore` skill). Check: each cue fires once per event in a trial, `check_licences.py`.
+**The author's pick for the creatures (card of 97, 2026-12-22), to be judged in the game:** Freesound growls and screeches djlprojects 398254, nornalbion 195733,
+EvanBoyerman 753852 (CC BY 4.0) and Khrinx 565024 (CC0): `https://freesound.org/s/<number>/`.
 Model: Opus 5.6 high.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): unvoiced events **confirmed** (none handled); `build_0` **confirmed** a 5 s steady computer tone (CLAP alarm/chime/computer, pitch 800 Hz, rms 0.41, the loudest effect); single takes confirmed; Spitter/Razorwing's clips are laser shots (`bolt`/`pulse`: CLAP laser 0.26-0.35) and `stomp_0` is a thud (92% under 120 Hz: thin on laptop speakers; so are `bigboom_0`, `rumble_0`, `thud_0`, `mine_0/2`), unit-to-clip mapping and the Pathfinder flare event not re-read. New: `mech_servo` reads as a beep, `treefall`, `knife`, `hitmetal` doubtful as named.
 
@@ -1279,6 +1286,8 @@ actually ships. 6.7 also adds a Steam build profile, if a Steam release is ever 
 **46 comes after this item.**
 Model: Opus 5.6 high.
 Added 2026-12-22: 97 (licence), 98 (signed installers) and 99 (final legal review) come before the public page goes up.
+**Always free, never sold** (the author, 2026-12-22, 97): no price on the page; donations or ads would need his card first (they end the ground CC BY-NC
+assets stand on). It says "source available", not "open source".
 
 ### 46. Guerrilla marketing plan
 From notes: "guerrilla marketing".
@@ -1286,6 +1295,7 @@ A low-cost plan to make the game known: where to post (devlogs, communities, sho
 what to show, a calendar. Nothing is posted without the author's OK.
 Model: Opus 5.6 medium (audit 2026-12-09: pure writing; depends on 45).
 Added 2026-12-22: 97 (licence) comes before this item, and nothing is published before 99.
+To settle here: whether players may put videos of the game on channels that earn money (CC BY-NC on our art does not clearly allow it): a card, then a line in `LICENSE`.
 
 ### 47. Project-manager session and backlog workflow
 From notes: "agile-ish / WIP 2. No orchestrator. PM session: other sessions message it twice,
@@ -1304,29 +1314,20 @@ Model: Opus 5.5 high.
 ---
 
 ### 97. A licence that lets only us sell it
-From notes (2026-12-22): "a linem commercalra jó lehet. meg open source"; "cencek ninc commercial felhaszanalqs mehet". **The author's
-card (2026-12-22): both**: our own licence keeps the source public but forbids others commercial use, while he may sell the game;
-and third-party assets under non-commercial licences become usable.
-**Priority, and a recheck first** (the author, 2026-12-22: "For Licenc backlog give it prio and ruquire recheck of existing
-resourches if we can achieve better results with more permissice usage"): before the card, a read-only recheck of what we use
-(every entry of `THIRD-PARTY.md`) and of what was rejected or made by hand because of the licence rule: where would more
-permissive usage give a better result? CC-BY has been allowed since 2026-11-24 and no asset uses it yet, so start there
-(WildMesh's animals are verified CC BY 4.0, none adopted); then what a looser rule would add (NC, share-alike, MIT or a
-tool's own terms for audio). For each candidate: what it is better than, and whether its terms allow this public repo, a sale
-and our changes (store licences that forbid redistribution stay out of the repo whatever ours says). Shortlist with links on
-the same card; nothing is swapped without his pick.
-**The two pull against each other, so the first step after the recheck is a card:** an NC asset may not ship in a game that is sold, not even by
-him. Ways out: NC assets only while the game is free, with a list to replace before a sale; NC only in what never ships
-(references, trials); or no NC after all. **Until that card the rule stays as CLAUDE.md has it (CC0 and CC-BY only).**
-Study: a non-commercial source licence (PolyForm Noncommercial and the like). **Copyleft plus a commercial licence of his own does
-not meet the card**: the GPL lets anyone sell copies (gnu.org GPL FAQ, read 2026-12-22). A non-commercial licence is not "open
-source", so README and store text must not call it that. NC means not aimed at commercial advantage or money (CC BY-NC 4.0), not
-"free of charge", so NC assets in a free game with donations or ahead of a sale are doubtful. Also: separate terms for code and for art; what
-people who contributed or forked hold; the third-party terms beside it. What is already published under MIT stays MIT for those
-who have it. Not legal advice: what stays doubtful goes to 99.
-Build after his card: `LICENSE`, README, `THIRD-PARTY.md`, CLAUDE.md's licence section and `Tools/check_licences.py` in one change.
-Check: `check_licences.py` passes under the new rule and fails on a planted asset that breaks it; a grep finds no stale MIT claim for our own work
-(third-party MIT entries stay).
+From notes (2026-12-22): "a linem commercalra jó lehet. meg open source"; "cencek ninc commercial felhaszanalqs mehet".
+**The author's card (2026-12-22), after the recheck: "Its will be always published free. No sales."** So: the game is always free and never sold; our code
+under PolyForm Noncommercial 1.0.0, our art, sound, lore and docs under CC BY-NC 4.0 (`LICENSE`); CC BY-NC art and audio from outside may be used beside CC0
+and CC BY, which holds only while the game earns nothing (a price, donations or ads: a card first). The project is not called open source. What was published
+under MIT stays MIT for those who have it.
+**Recheck (2026-12-22, read-only; nobody has heard or seen any of these in the game, so "fills a gap", not "better"):**
+- What we ship: no looser licence offers a clear gain for Poly Haven's scans, JangaFX's fire, the Free Firearm library, Blender Studio's bodies or the fonts.
+  Gaps: falls (25), crouched walks (26), music moods (36), creature voices (64). No CC BY wolf, fox, eagle or songbird beats Quaternius's (survey 2026-11-24).
+- Made by hand: units, Mechs and buildings stay (no modular mech kit under CC BY on Sketchfab; its soldier hits look like game rips); recorded wind takes exist
+  on Freesound beside our synthesised bed (56).
+- Picked by the author, each noted in its item: soldier motion (25, 26), creature growls (64), doe, elk and bear (103). Not picked: Scott Buckley's music
+  (CC BY 4.0, <https://www.scottbuckley.com.au/library/>; a player's YouTube video without his credit may draw a copyright claim).
+- Under NC: Bandai Namco's motion set (CC BY-NC 4.0) is usable now; Ubisoft's LAFAN1 (BY-NC-ND) is not. Share-alike (0 A.D.'s art, CC BY-SA 3.0) stays out: it would bind
+  our changes. Mixamo, Sonniss's GDC sounds and Quaternius's new site licence forbid passing the files on: out whatever our licence says.
 Comes before 45, 46, 98 and 99.
 Model: Opus 5.5 · high.
 
@@ -1351,6 +1352,8 @@ the privacy result of 44, and the licence of 97 as shipped, credits in the game 
 the tree. A second, independent reading by `reviewer`. It is a careful check, not a lawyer's opinion: the report lists what a
 lawyer should see.
 Check: `check_licences.py` online passes; every file in the build traced to a register line; each finding fixed or on a card.
+Left by 97 (2026-12-22): how far copyright, and so our licence, covers pictures made with an image model and code written by Claude; whether an outside contribution needs
+a written grant to the author (none has been merged so far); store copy protection beside CC BY and CC BY-NC assets (their terms forbid it).
 Needs 44, 97 and 98. The last gate before anything is published, the public page of 45 included; 46 follows it.
 Model: Opus 5.6 · xhigh.
 
@@ -1371,6 +1374,16 @@ its two halves (docs/measurements.md, Process, holds the baseline) and read by h
 first, with subagents, rises over 25% in both readings (above 13.0M; `--strong` above 18.3M) and nothing else improves; 10 sessions are a hint, not proof. Ends in a card: keep, reword or drop.
 Check: the numbers beside the baseline in docs/measurements.md. Docs only.
 Model: Sonnet 5.6 · medium (a read-only harvest and one card).
+
+### 103. Doe, elk and bear in the wildlife
+From 97's card (2026-12-22): the author picked "Doe, elk and bear" from the licence recheck. New wild animals beside the wolf, fox, eagle and songbirds, not a replacement.
+Looked (2026-12-22): WildMesh_3D on Sketchfab, CC BY 4.0 by its API record: doe `b6172618aa304473a4cf7b9246c0a218` (5,216 faces, 55 clips), elk `787834f9caa2474d9f1814b807c072d7`
+(7,886, 53), bear `bffc3c87d2d148ff8533e1cc8a11c9f1` (7,508, 81). Known faults (2026-11-24): face spikes in the elk's walk, a jaw that never opens on the bear, "known rigging problems"
+by the author's own word. Sketchfab downloads need a signed-in account: the author's step. The procedural deer was rejected as home-made.
+First a rig test in Blender (doe first) and a picture for his card, then the build: `Tools/pack_fauna.py`, `Editor/SceneAssembler.BuildFauna`, `View/Fauna.cs`, a Sketchfab rule in
+`check_licences.py`, and the first CC BY entry in the register, the README, `LICENSES/` and the Credits. View only; whether they join a cheater's reckoning is his call.
+Check: `FaunaTrials` with the new kinds, `check_licences.py` online, an fps pair while he is away. Never beside 65 (`View/Fauna.cs`).
+Model: Opus 5.6 · high.
 
 ## Not listed: already in the game
 
@@ -1436,7 +1449,7 @@ menu and UI files: 9, 31a, 31b, 35, 45, 48, 96;
 61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 21 with 23 (carving and placement); 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 8, 10, 34, 86;
-87 never beside 25, 26; 94 never beside 45, 48.
+87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`).
 A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take
 them once after all three.
 
@@ -1476,4 +1489,5 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 Order among them: 97 before 98 before 99, all before 45's page goes public; 31 phase 1 before 96's build.
 101 added 2026-12-22 (the author): every task starts with research; docs and skills only, free beside game-code items. 97 and 101 are his priorities of that day.
 102 added 2026-12-22 (101's session, from the author's card): the re-check of 101's rule after 10 sessions; docs only, free beside game-code items.
+103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.6 · max (5.5 until 2026-12-22); 32 and 34 "Opus max only".

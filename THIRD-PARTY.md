@@ -2,15 +2,17 @@
 
 This repository is public (`github.com/SiGe11/StarForge2`), so everything
 committed to it has to be free to **redistribute**, not merely free to use. Art and
-audio must be **CC0 or CC BY** (attribution only, allowed since 2026-11-24); that rules out
-CC BY-SA, CC BY-NC and CC BY-ND, the Unity Asset Store and Fab EULAs, CGTrader's royalty-free
-licence, Mixamo and "free for personal use", however generous they sound. CC BY is for art and
-audio only, never code. A CC BY asset is credited by author, title, source, licence and what we
+audio must be **CC0, CC BY** (attribution only, allowed since 2026-11-24) **or CC BY-NC**
+(noncommercial, allowed since 2026-12-22, because the game is free and never sold); that rules out
+every CC licence with -SA or -ND, the Unity Asset Store and Fab EULAs, CGTrader's royalty-free
+licence, Mixamo and "free for personal use", however generous they sound. CC BY and CC BY-NC are for art and
+audio only, never code. Such an asset is credited by author, title, source, licence and what we
 changed, here, in the README and on the game's Credits page. Today the art and audio here are
 all CC0, and the three font families (Inter, Roboto Mono, Cinzel) and the MIT text in the Blender skill carry the only attribution obligations we have.
 
-The project's own code and art are MIT ([LICENSE](LICENSE), © Simon Gergely).
-That covers what we wrote; everything below keeps the terms of whoever made it,
+The project's own code is under PolyForm Noncommercial 1.0.0, and its own art, sound and writing under
+CC BY-NC 4.0 ([LICENSE](LICENSE), © Simon Gergely; versions published before that change were MIT).
+That covers what we made; everything below keeps the terms of whoever made it,
 which is what this register is for. Every entry was checked against its source
 page — `python3 Tools/check_licences.py` re-checks them against the live sources,
 and fails if a committed asset is not on this list.
@@ -359,7 +361,7 @@ Not third party, and not on the list above:
   `water_n.jpg`, `Assets/icon.png`, `Assets/cursor.png` (the others carried
   over once, `smoke.jpg`, `water-height.jpg`, `trak.png`, `windows.png` and the
   old `ground*`/`cliff*` sheets, are gone from the project). These come from the author's own C++ StarForge
-  (`~/repositories/StarForge`, MIT, © Simon Gergely), where they were authored
+  (`~/repositories/StarForge`, © Simon Gergely, that repository under MIT), where they were authored
   for the project with an image generator rather than taken from a stock library.
 
 ## Checking
@@ -369,7 +371,7 @@ python3 Tools/check_licences.py          # re-checks every source page
 python3 Tools/check_licences.py --offline # structure only, no network
 ```
 
-It verifies that each source still states the licence claimed here, that every
+It verifies that each source is under a licence we take and still states it, that every
 file this register points at exists, that everything `Tools/fetch_assets.py`
 downloads is registered, and — the check that matters most — that no image,
 model, font or sound under `Assets/` is missing from this document. What is

@@ -4,7 +4,7 @@ The author's diploma-defence study game (`/Users/sige/vedes-jatek`, December 202
 This page keeps what [backlog 79](backlog.md#79-reuse-the-defence-study-games-third-person-parts) takes from it for
 [28](backlog.md#28-third-person-cinematic-view-beta) (the beta third-person view: a camera with no control) and
 [29](backlog.md#29-cutscene-walk-a-trooper-drive-a-mauler) (the walking cutscene). It comes from a read-only review on 2026-12-18; nothing
-here has been tried in StarForge yet. The code below is the author's own and comes in under our MIT
+here has been tried in StarForge yet. The code below is the author's own and comes in under this project's own
 licence. Copy the idea and adapt it; it uses no third-party asset.
 
 The author's scope (backlog 79):

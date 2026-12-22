@@ -1,7 +1,7 @@
 # Quenchstone
 
 A real-time strategy game against an opponent that reads you and remembers you. One
-developer, open source (MIT), made LLM-first in Unity 6.
+developer, free and never for sale, its source public ([Licence](#licence)), made LLM-first in Unity 6.
 
 **What is different about it**
 
@@ -153,10 +153,24 @@ The old one is the legacy project; it is not maintained and nothing here depends
 
 ![The legacy C++/Metal prototype: a blue base ringed by tanks and infantry on a terraced green map, a red scout party at the bottom edge, minimap bottom left](docs/legacy_cpp_metal.jpg)
 
+## Licence
+
+**Quenchstone is free and always will be: it is never sold** (the author's decision, 2026-12-22).
+The source is public, but the licence is not an open-source one, because it does not let anyone
+use the game commercially:
+
+- **Code:** [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md).
+- **Our own art, sound, lore and documents:** [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt). Credit
+  "Quenchstone by Simon Gergely" and say what you changed.
+- **Work by other people** keeps its own terms (below).
+
+So you may play it, read it, change it and share it, free of charge. [`LICENSE`](LICENSE) says which file falls
+under which. Versions published before this licence (December 2026) stay under MIT for whoever has them.
+
 ## Third-party assets
 
 Everything committed here is free to **redistribute**, not merely free to use:
-the repository is public. The third-party art and audio are all CC0 (public domain
+the repository is public. The third-party art and audio so far are all CC0 (public domain
 dedication — credited here anyway, because the people who made them deserve it);
 the pictures the author made with an image model (each listed in THIRD-PARTY.md)
 are the project's own;

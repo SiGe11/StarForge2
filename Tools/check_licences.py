@@ -5,10 +5,11 @@
     python3 Tools/check_licences.py --offline   # structure only, no network
 
 The repository is public, so an asset is only usable here if its licence allows
-**redistribution**: CC0 or CC-BY (attribution, allowed by the user 2026-11-24) for the
-art and the audio, SIL OFL 1.1 and Apache 2.0 for the two font families. THIRD-PARTY.md is the register; this script keeps it
-honest, and answers four questions:
+**redistribution**: CC0, CC-BY (attribution, allowed by the user 2026-11-24) or CC-BY-NC
+(2026-12-22: the game is always free and never sold) for the art and the audio, SIL OFL 1.1 and
+Apache 2.0 for the fonts. THIRD-PARTY.md is the register; this script keeps it honest, and answers:
 
+0. Is each source under a licence we take at all? (offline too, so CI refuses -SA, -ND, store terms)
 1. Does each source still state the licence the register claims? (network)
 2. Does every file the register points at exist?
 3. Is everything Tools/fetch_assets.py downloads registered?
@@ -31,9 +32,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {"User-Agent": "StarForge-licence-check/1.0"}
 CC0 = "CC0 1.0"
 # Attribution only (allowed for art and audio since 2026-11-24): a source under it is checked for the
-# licence's own link on its page, and never -SA, -NC or -ND. No asset uses it yet; the first one also
+# licence's own link on its page, and never -SA or -ND. No asset uses it yet; the first one also
 # brings LICENSES/CC-BY-4.0.txt, a row in THIRD-PARTY.md's licence table and the in-game credit.
 CC_BY = "CC BY 4.0"
+# Noncommercial (2026-12-22), good only while the game earns nothing: a price, donations or ads end it.
+CC_BY_NC = "CC BY-NC 4.0"
+# What we take, and the text each needs in LICENSES/. Anything else fails, registered or not.
+ART_LICENCES = {CC0: ["CC0-1.0.txt"], CC_BY: ["CC-BY-4.0.txt"], CC_BY_NC: ["CC-BY-NC-4.0.txt"]}
+FONT_LICENCES = {"SIL OFL 1.1": ["OFL-1.1-Inter.txt", "OFL-1.1-Cinzel.txt"], "Apache 2.0": ["Apache-2.0.txt"]}
+# Our own work's licences (LICENSE): the texts, and the files that must name both.
+OWN_TEXTS = ["PolyForm-Noncommercial-1.0.0.md", "CC-BY-NC-4.0.txt"]
+OWN_NAMED_IN = ["LICENSE", "README.md", "THIRD-PARTY.md", "CLAUDE.md", "Assets/StarForge/UI/MenuController.cs"]
 R = "Assets/StarForge/Resources/"
 
 
@@ -397,19 +406,27 @@ def verify_blender(src, bundle, asset):
     return (lic.upper() == "CC0", f"page refused scripts ({blocked[:32]}); the bundle's asset data: {lic} ({m.group(2) if m else '?'})")
 
 
-def cc_by_page(page):
-    """A page that links CC BY 4.0 or 3.0 itself, and no share-alike, non-commercial or no-derivatives form."""
-    return (re.search(r"creativecommons\.org/licenses/by/(4\.0|3\.0)", page) is not None
-            and re.search(r"creativecommons\.org/licenses/by-(sa|nc|nd)", page) is None)
+def cc_page(page, licence):
+    """A page that links the CC licence claimed for it (BY 4.0 or 3.0; BY-NC 4.0) and no other CC BY form."""
+    links = set(re.findall(r"creativecommons\.org/licenses/(by[a-z\-]*)/(\d\.\d)", page))
+    want = {("by", "4.0"), ("by", "3.0")} if licence == CC_BY else {("by-nc", "4.0")}
+    return bool(links) and links <= want
+
+
+def allowed(src):
+    """Whether we take this source's licence at all: fonts have their own list."""
+    return src["licence"] in (FONT_LICENCES if src["check"][0] == "font" else ART_LICENCES)
 
 
 def verify(src):
     """Ask the source itself what licence it is under. Returns (ok, what it said)."""
     kind, key = src["check"]
-    if src["licence"] == CC_BY and kind in ("oga", "itch", "freesound"):
+    if src["licence"] in (CC_BY, CC_BY_NC):
+        if kind not in ("oga", "itch", "freesound"):
+            return (False, f"no {src['licence']} check for {kind}: extend verify()")
         url = {"oga": "https://opengameart.org/content/" + str(key), "freesound": f"https://freesound.org/s/{key}/"}.get(kind, src["url"])
         page = fetch(url)
-        return (cc_by_page(page), "the page links CC BY (no -SA, -NC, -ND)")
+        return (cc_page(page, src["licence"]), f"the page links {src['licence']} and no other CC BY form")
     if kind == "freesound":
         page = fetch(f"https://freesound.org/s/{key}/")
         return ("creativecommons.org/publicdomain/zero/1.0" in page, "the sound's page links CC0 1.0")
@@ -542,6 +559,9 @@ def main():
         mark = "ok  " if ok else "FAIL"
         bad += not ok
         print(f"  {mark} {s['name']:38s} {s['licence']:14s} {said}")
+        if not allowed(s):
+            print(f"       FAIL {s['licence']} is not a licence we take (CLAUDE.md, Licences are not optional)")
+            bad += 1
         missing = [p for p in s["files"] if not glob.glob(os.path.join(ROOT, p))]
         for p in missing:
             print(f"       FAIL nothing at {p}")
@@ -590,10 +610,17 @@ def main():
         if who not in readme:
             print(f"  FAIL the README credits no {who}")
             bad += 1
-    for lic in ("CC0-1.0.txt", "OFL-1.1-Inter.txt", "OFL-1.1-Cinzel.txt", "Apache-2.0.txt"):
+    texts = {t for s in SOURCES for t in {**ART_LICENCES, **FONT_LICENCES}.get(s["licence"], [])}
+    for lic in sorted(texts | set(OWN_TEXTS)):
         if not os.path.exists(os.path.join(ROOT, "LICENSES", lic)):
             print(f"  FAIL LICENSES/{lic} is missing")
             bad += 1
+    for p in OWN_NAMED_IN:
+        said = re.sub(r"\s+", " ", open(os.path.join(ROOT, p)).read()) if os.path.exists(os.path.join(ROOT, p)) else ""
+        for lic in ("PolyForm Noncommercial", "CC BY-NC 4.0"):
+            if lic not in said:
+                print(f"  FAIL {p} does not name our own licence, {lic}")
+                bad += 1
     back = [p for p in ("Assets/TutorialInfo", "Assets/Readme.asset")
             if os.path.exists(os.path.join(ROOT, p))]
     for p in back:
