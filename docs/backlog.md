@@ -130,7 +130,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | done (c7d57ac, 2026-12-20) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | done (829cfb6, 2026-12-22) | Opus 5.5 · high · no |
-| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.6 · high, reviewer xhigh · no |
+| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | done (974c41d, 2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
 | 82 | Fix backlog issues: drift, stale prompts, contradictions and linter gaps (created by Gemini Helium) | Maintenance / Process / Tools | done (512a75b, 2026-12-22) | Sonnet 5.5 · medium · no |
 | 83 | Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`) | Process / Tools / Performance | done (9db5dad, 2026-12-22) | Sonnet 5.5 · medium · no |
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
@@ -315,6 +315,11 @@ float fix and without it. `BugTrials.DryExpandLate`'s target is placed within ab
 On map 1000 under the old rule it placed after 79 s with the fix and never in 240 s without it;
 under the guild, never on either. Every pass reads "able" (an explored site 91 m out, hands, ore,
 spots) and no held reason it counts: trace step 3 first (docs/measurements.md › AI: The ore float).
+**81 found and fixed two causes (2026-12-22):** a Foundry pegged where no Digger can walk, and the saving ending at the price, so
+other steps took the ore before a spot was found. Run `DryExpandLate` again before tracing. Left from 81's review: step 0 (a lost
+Foundry's 14-32 m ring) still pegs without asking whether it can be walked to; step 3's walk test also runs under `LegacyGuild`, so
+that A/B is not exactly the old rule; their Mech alone at the base does not end the saving for a Foundry (`sinceAggression` leaves
+it out; steps 4 and 4b have the test); no trial makes a field with no spot at all be barred.
 Model: Opus 5.6 high, reviewer xhigh (`AI/Commander.cs`, `AI/Commander.Wounds.cs`). Never beside
 another `AI/Commander.cs` item (8+13, 9, 11, 12, 14, 32, 51).
 
@@ -1196,22 +1201,17 @@ Model: Opus 5.5 high.
 ### 80. A mechanical check of the AI invariants
 The author's card (2026-12-19): the AI invariants were kept only by the `reviewer`; build a check that fails on a new break.
 **Done (829cfb6, 2026-12-22):** a Roslyn analyzer (`Tools/ai_invariants/`, rules SFAI1-4) run by `Tools/offline_compile.py`; it
-fails only in the files a compile checks. 3 known fogged-ore leaks kept as `allow` lines (their fix is 81). Not covered: data
+fails only in the files a compile checks. 3 known fogged-ore leaks kept as `allow` lines (fixed by 81). Not covered: data
 flow beyond a loop, events, helper methods, one payment before several orders. Rules: `Scripts/AI/CLAUDE.md`.
 Model: Opus 5.5 high.
 
 ### 81. The Commander reads ore only as it last saw it
-From notes (2026-12-20, the author's card on item 80's findings): `MapMinedOut` "Known leak + new item"; the explored-ore reads
-"Leak, same new item"; the minor and legacy-guild reads "Allowed, minor/legacy".
-The Commander reads live ore the player could not: `MapMinedOut` asks every outcrop on the map for `oreLeft`, fog or not (it feeds
-`EconomyDead`, the Digger reserve and steps 4/4b, so it knows the map is mined out before any of its men saw it), and
-`ExpansionSite`/`ExploredOre` read live `oreLeft` on ground explored once (`w.Explored`) but not in sight now. A player sees an
-outcrop as last seen. The fix: its picture keeps each outcrop's amount as last seen (refreshed while `Visible`), and those three read
-that. Out of scope (allowed by the same card): `!dying` position reads in `SendExplorer`/`RunScouts`/`Sweep`, and `SafeOreNear` and
-step 6 under `LegacyGuild`. Area notes: AI (Perception, Diggers and their Mech). Checks: remove the three `LEAK (backlog 81)` lines
-from `Tools/ai_invariants/ai_invariants.txt` and the staged submit passes the check; `BugTrials.DryExpand`, `MinedOutStall`,
-`LongMatchThinStallMap` to the AI notes' targets; a Quick at baseline. After 80.
-Model: Opus 5.6 high (AI/Perception), reviewer xhigh.
+From notes (2026-12-20, the author's card on item 80's findings: "Leak, same new item"; the minor and legacy-guild reads "Allowed").
+**Done (974c41d, 2026-12-22):** `MapMinedOut`, `ExpansionSite`, `ExploredOre` and `OreByFoundries` read `Perception.Ore`, each outcrop
+as last seen; the three leak lines are gone from `Tools/ai_invariants/ai_invariants.txt`. With it: a side whose own income has stopped
+sends what it has, a Foundry goes only where a Digger can walk, and the saving for it holds until it is pegged. Rules:
+`Scripts/AI/CLAUDE.md`; every run: docs/measurements.md › AI: Diggers and their Mech. Left open: in 53. Not run: an Editor Full.
+Model: Opus 5.6 high, reviewer xhigh.
 
 ### 82. Fix backlog issues: drift, stale prompts, contradictions and linter gaps
 Created by: **Gemini Helium** (2026-12-21). Marked **priority** by the author's request.
@@ -1438,8 +1438,8 @@ report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, no
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 
 **Never in parallel (same files; one list, the prompts' `Relations:` lines repeat it):**
-`AI/Commander.cs`: 2, 3, 4, 8, 11, 23, 31a, 32, 34, 53, 81, 85, 86, 88;
-`AI/MechBrain.cs`: 7, 8, 9, 11, 12, 14, 22, 32, 81, 89;
+`AI/Commander.cs`: 2, 3, 4, 8, 11, 23, 31a, 32, 34, 53, 85, 86, 88;
+`AI/MechBrain.cs`: 7, 8, 9, 11, 12, 14, 22, 32, 89;
 roster (one roster session, one Build 2-4): 2, 3, 4, 8, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 85, 87;
@@ -1482,7 +1482,7 @@ verify before acting). One at a time on `View/AudioDirector.cs` (60, 61, 63, 64,
 and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks through 36; 64 and
 65 overlap 56; 63 comes before 55's voices reach the game.
 66 added 2026-12-15 from the checked [project audit](project-audit-gemini-1.md); its other true findings were already covered (32, 40, 45, 49) or decided.
-81 added 2026-12-20 (the author's card on 80's findings): the Commander's fogged ore reads (80 done); touches `Scripts/AI` (Commander, Perception).
+81 added 2026-12-20 (the author's card on 80's findings): the Commander's fogged ore reads (done).
 83 added 2026-12-21 (Gemini Helium, **priority**): `Tools/fps_batch.py` audit findings in [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md); single Tools script only, free beside game-code items.
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
 Order among them: 97 (done) before 98 before 99, all before 45's page goes public; 31 phase 1 before 96's build.
