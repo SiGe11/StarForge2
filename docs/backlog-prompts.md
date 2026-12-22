@@ -773,7 +773,7 @@ Relations: needs none; never beside none; before none.
 Backlog item 39 in /Users/sige/starforge, one round: More fps without losing picture quality. Read item 39 with python3 Tools/backlog.py show 39, docs/performance.md, docs/measurements.md, the area notes for Game (baselines, adaptive resolution), Shaders and View, and invoke the measure-performance skill before any number.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 39, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: add this session's title and the date to 39's status (it stays open (ongoing) between rounds).
-Unity and the content have changed since the recorded baselines: take fresh ones first, on the built player with -sfplay and -sfmute, seed 1000, pmset -g batt recorded, caffeinate running. Then profile, pick the largest frame-time cost that costs no picture quality, change one thing, and compare in alternating pairs (averages and the render scale). The bar is 33 fps; spare frames go into render scale. A change that lowers quality is not taken. Foreground fps runs wait until the author says he is away; if unsure whether he is at the Mac, ask by card.
+Read the newest baseline in docs/measurements.md; if Unity or the content changed since, take fresh ones first, on the built player with -sfplay and -sfmute, seed 1000, pmset -g batt recorded, caffeinate running. Then profile, pick the largest frame-time cost that costs no picture quality, change one thing, and compare in alternating pairs (averages and the render scale). The bar is 33 fps; spare frames go into render scale. A change that lowers quality is not taken. Foreground fps runs wait until the author says he is away; if unsure whether he is at the Mac, ask by card.
 Checks: the benchmark pairs with their numbers, the shimmer burst if anything on screen changed, the gallery set diffed for unchanged quality; records go to docs/measurements.md, new targets to the Game area notes; reviewer at default effort (xhigh if World or AI code changed).
 Work by the project's rules (verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md and docs/measurements.md with only your hunks); say in item 39's text what this round gained; no push.
@@ -977,7 +977,7 @@ End with "DONE 81: <shas>; check: <named check + number>; open: <items or none>"
 Done (512a75b): no prompt.
 
 ### 83. Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`)
-Sonnet 5.5 · medium. Created by Gemini Helium (2026-12-21). High priority. No Editor. Free beside game-code items and 71/80/82.
+Sonnet 5.5 · medium. Created by Gemini Helium (2026-12-21). High priority. No Editor. Free beside game-code items.
 
 Relations: needs none; never beside none; before none.
 ```text

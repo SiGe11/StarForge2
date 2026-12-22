@@ -40,8 +40,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   prompt, DONE lines with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
   A sample prompt for each session is in [backlog-prompts.md](backlog-prompts.md); the session handing it out
   brings it up to date, and a new item gets its prompt there in the same change.
-- A CC-BY asset is credited by author, title, source and licence; the first one also needs `LICENSES/CC-BY-4.0.txt`, a row
-  in `THIRD-PARTY.md`'s licence table and the in-game credit (`Tools/check_licences.py`).
+- A CC-BY asset is credited by author, title, source URL, licence and any change we made, in `THIRD-PARTY.md`, the README
+  and the in-game credits; the first one also needs `LICENSES/CC-BY-4.0.txt` and a row in `THIRD-PARTY.md`'s licence table.
+  `Tools/check_licences.py` checks CC-BY pages only for OpenGameArt, itch and Freesound sources: extend it for others.
 - Every item still goes through the project's rules: licences for anything from outside, lore
   canon (a lore change needs the author's OK), the AI invariants, verification and the
   Definition of done.
@@ -320,7 +321,8 @@ The author (2026-12-09): "why we see typical mech config more often than others"
 **Done (39e6a76, 2026-12-20):** the draw is wide, so not the cause; `MechArmoury.Score` summed every gun's damage, so the
 armoury leaned on heavy, tracked bodies (and a fixed seed always shows its own Mech, by design). The author's card
 (2026-12-19): flatten the score; offense is now weighted by 1/sqrt(gun slots / 4), and frames are picked Light 24-27 / Medium
-43-46 / Heavy 29-31% (was Light 15-19, Heavy 38-44%). Numbers and what-ifs: docs/measurements.md › World: Mech armoury.
+43-46 / Heavy 29-31% (was Light 15-19, Heavy 38-44%). The AI's upgrade order plays no part, and menu matches draw a fresh
+seed each time. Numbers and what-ifs: docs/measurements.md › World: Mech armoury.
 Model: Opus 5.5 high.
 
 ### 55. Unit and Mech voices
@@ -1012,7 +1014,8 @@ Model: Sonnet 5.5 high.
 ### 70. Unity 6.7 rendering options: MetalFX Spatial, GTAO, AgX
 New in 6.7: MetalFX Spatial upscaling, GTAO and AgX, each an A/B and the author's call on the look.
 **Done (2026-12-18): all three tried, none taken** (the author's cards). They stay test flags (`View/RenderTune.cs`); FSR 1,
-SSAO and ACES kept. Numbers and what was not run: docs/measurements.md › Game: Unity 6.7 rendering options.
+SSAO and ACES kept. Numbers and what was not priced or run:
+docs/measurements.md › Game: Unity 6.7 rendering options; the Windows build with the MetalFX module is also untested.
 Model: Opus 5.5 high.
 
 ### 71. Real-time bounce light (Surface Cache GI)
@@ -1116,7 +1119,7 @@ builds stay Mono. The player needed managed stripping Disabled and printed decim
 Game: CoreCLR eval player; the scan's working files in `Art/Source/staged/clr72/` (git-ignored).
 
 **Plan for Unity 7** (Mono gone, the Editor on CoreCLR; Unity's notes disagree whether 6.8 or 7.0 first ships that Editor). This
-is the only record of the steps; none has an item of its own yet:
+is the only record of the steps; steps 2-6 have no item of their own yet:
 1. **Statics:** done as item 77.
 2. **Editor tooling:** move the six `[InitializeOnLoad]` registrations (`AgentInbox`, `ReloadHold`, `AgentAudio`, `UxmlLint`,
    `AuditTrials`, `FloatTrace`) to the lifecycle hooks (`OnCodeLoaded` / `OnCodeUnloading`, unsubscribing what they add),
@@ -1184,7 +1187,7 @@ Model: Opus 5.5 high.
 
 ### 80. A mechanical check of the AI invariants
 The author's card (2026-12-19): the AI invariants were kept only by the `reviewer`; build a check that fails on a new break.
-**Done (829cfb6, 2026-12-20):** a Roslyn analyzer (`Tools/ai_invariants/`, rules SFAI1-4) run by `Tools/offline_compile.py`; it
+**Done (829cfb6, 2026-12-22):** a Roslyn analyzer (`Tools/ai_invariants/`, rules SFAI1-4) run by `Tools/offline_compile.py`; it
 fails only in the files a compile checks. 3 known fogged-ore leaks kept as `allow` lines (their fix is 81). Not covered: data
 flow beyond a loop, events, helper methods, one payment before several orders. Rules: `Scripts/AI/CLAUDE.md`.
 Model: Opus 5.5 high.
