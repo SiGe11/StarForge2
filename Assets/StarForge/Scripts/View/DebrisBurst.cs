@@ -143,6 +143,28 @@ namespace StarForge.View
                 rb.linearVelocity = v;
                 aimBodies[i] = rb; aimAt[i] = f.at; aimDue[i] = f.due; aimDist[i] = -1f;
             }
+            for (int i = 0; i < n; i++) PassThrough(i, true);
+        }
+
+        /// <summary>An aimed chunk passes through the burst's others until it is down: their boxes overlap in the
+        /// standing house, and pushed apart the aimed ones came down 6-11 m off the point that hurts. Down, it meets
+        /// them again, but for one it lies in (PhysX would throw the two apart) or one still on its own way.</summary>
+        void PassThrough(int i, bool on)
+        {
+            var c = aimBodies[i] != null ? aimBodies[i].GetComponent<Collider>() : null;
+            if (c == null) return;
+            foreach (var rb in bodies)
+            {
+                if (rb == null || rb == aimBodies[i]) continue;
+                var o = rb.GetComponent<Collider>();
+                if (o == null) continue;
+                if (!on)
+                {
+                    int j = System.Array.IndexOf(aimBodies, rb);
+                    if ((j >= 0 && aimDist[j] < 0f) || c.bounds.Intersects(o.bounds)) continue;
+                }
+                Physics.IgnoreCollision(c, o, on);
+            }
         }
 
         /// <summary>Chunks thrown at the world's rubble points (the trial reads these).</summary>
@@ -154,7 +176,13 @@ namespace StarForge.View
             if (aimBodies == null) return "none";
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < aimBodies.Length; i++)
-                sb.Append(aimDist[i] < 0f ? "- " : $"{aimDist[i]:0.0}m/{aimLate[i]:+0.00;-0.00}s ");
+            {
+                if (aimDist[i] >= 0f) { sb.Append($"{aimDist[i]:0.0}m/{aimLate[i]:+0.00;-0.00}s "); continue; }
+                var rb = aimBodies[i];
+                if (rb == null) { sb.Append("- "); continue; }
+                var p = rb.worldCenterOfMass - aimAt[i];
+                sb.Append($"-(now {new Vector2(p.x, p.z).magnitude:0.0}m off, {p.y:0.0}m up, falling {-rb.linearVelocity.y:0.0}, fastest {-aimVy[i]:0.0}) ");
+            }
             return sb.ToString();
         }
 
@@ -171,8 +199,9 @@ namespace StarForge.View
                     var p = rb.worldCenterOfMass;
                     aimDist[i] = new Vector2(p.x - aimAt[i].x, p.z - aimAt[i].z).magnitude;
                     aimLate[i] = w != null ? w.time - aimDue[i] : 0f;
+                    PassThrough(i, false);
                 }
-                aimVy[i] = vy;
+                aimVy[i] = Mathf.Min(aimVy[i], vy);   // the fastest fall so far: one that tips as it lands slows over several steps
             }
         }
 
