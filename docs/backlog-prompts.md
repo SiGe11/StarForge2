@@ -90,6 +90,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 98 | Signed downloads and installers, macOS and Windows | Opus 5.5 · high | yes | release build |
 | 99 | Final licence and legal review before release | Opus 5.5 · xhigh | yes | release build |
 | 101 | Every task starts with research | Opus 5.5 · high | no | none |
+| 102 | Does "look before you make" pay? Re-check | Sonnet 5.5 · medium | no | none |
 
 ---
 
@@ -1239,4 +1240,18 @@ Checks: the measure the card settles (tokens, wall time, follow-up fixes); pytho
 Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 101 to done (<work sha>, <date>); no push.
 End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 101: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 101: <why>").
+```
+
+### 102. Does "look before you make" pay? The re-check after 10 sessions
+Sonnet 5.5 · medium. Docs only; not before `python3 Tools/look_first.py` counts 10 sessions since the rule.
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 102 in /Users/sige/starforge: decide from numbers whether the "look before you make" rule stays. Read item 102 with python3 Tools/backlog.py show 102.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 102, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: run python3 Tools/look_first.py; under 10 sessions since the rule, stop and say BLOCKED. Else set 102's index status to in progress (<this session's title>, <date>).
+Scope: its two halves against the baseline (docs/measurements.md, Process), --list for outliers, --asks and the `Looked:` lines since read by hand. Then one card: keep, reword or drop the CLAUDE.md line, with the numbers. Do only what he picks.
+Checks: the numbers recorded beside the baseline; python3 Tools/backlog.py lint.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 102 to done (<work sha>, <date>); no push.
+End by updating your SESSION_TABLE.md line and closing your message with "DONE 102: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 102: <why>").
 ```

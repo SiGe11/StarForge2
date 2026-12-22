@@ -151,7 +151,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.5 · high · no |
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.5 · xhigh · no |
 | 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | done (ec35eab, 304b467, 2026-12-22) | Sonnet 5.5 · high · no |
-| 101 | Every task starts with research (a skill?) | Process / Tools | open (**priority**, 2026-12-22; card first) | Opus 5.5 · high · no |
+| 101 | Every task starts with research (a skill?) | Process / Tools | in progress (Backlog item 101 research, 2026-12-22) | Opus 5.5 · high · no |
+| 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.5 · medium · no |
 
 ---
 
@@ -1363,15 +1364,26 @@ Model: Opus 5.5 · xhigh.
 ### 101. Every task starts with research
 From notes (2026-12-22): "Minden taskot researchel kezdjunk (skill? Token erficency speed and wuality)" (let every task start
 with research: perhaps a skill; judged on token efficiency, speed and quality). **Priority** (the author's word).
-Today the backlog skill asks for a first look only before a prompt is written for a new or unclear item (100). Wanted: every
-task, not only backlog ones, begins by finding what already exists: the code, an earlier item or audit, a doc, a third-party
-asset or a known way of doing it; then the work. Open, for the design card: a skill, a line in `CLAUDE.md`, a hook, or the
-prompt template; how deep for a small task (a one-line fix must not pay for a study); when it is outside search (web, gemini)
-and when the repo is enough; what it leaves behind so the next session does not repeat it. Weigh the token audit of 2026-12-20
-(every call re-reads the context): a short note or a `scout` pass, not a long read in the main session.
-Check: proposed, to settle on the card: the same kind of task with and without the step, comparing tokens, wall time and
-follow-up fixes from the session transcripts; kept only if quality rises or cost falls.
+**Decided (the author's card, 2026-12-22):** one line in `CLAUDE.md` (Reading and context discipline), not a skill, a hook or the
+prompts; depth by newness: a small known fix nothing extra, a new helper, trial or script one search of backlog, code and git
+history, a new feature, asset, tool or technique that plus a short web search before the first draft; measured on the next 10
+sessions (102).
+Looked (2026-12-22, 58 transcripts + the ledger; a thin sample): sessions already look inside the repo first: of 42 that wrote
+files, a median 40 calls and 8.7M context tokens (20% of the session) came before the first write outside the backlog and the
+table (`Tools/look_first.py`; docs/measurements.md, Process). What was missed was the look outside on a new kind of work: the author had to ask for it for the Gemini skill (after its
+second version) and the graphics round (after its first commit); a home-made deer, crowns and music were made, then rejected.
+1 and 18 were listed though the game had them (`backlog.py find` since covers that). Prices: `scout` ~2.7M (median of 15), a
+`web-fetch` ~0.07M (22), one call of a main session 0.1-0.25M. Asked today: a verification target and third-party first
+(CLAUDE.md), the look before a prompt (backlog skill, section 2), touch points by `scout` in some prompts.
 Model: Opus 5.5 · high (process design that ends in a card, then a small build).
+
+### 102. Does "look before you make" pay? The re-check after 10 sessions
+Left by 101 (the author's card, 2026-12-22). **Not before `python3 Tools/look_first.py` counts 10 sessions since the rule.** Compare
+its two halves (docs/measurements.md, Process, holds the baseline) and read `--asks` and the new `Looked:` lines by hand: context
+before the first write, whole-session context, repair commits, how often the author had to ask for research. The rule goes if the
+first rises over 25% (above 10.9M) and nothing else improves; 10 sessions are a hint, not proof. Ends in a card: keep, reword or drop.
+Check: the numbers beside the baseline in docs/measurements.md. Docs only.
+Model: Sonnet 5.5 · medium (a read-only harvest and one card).
 
 ## Not listed: already in the game
 
@@ -1476,4 +1488,5 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
 Order among them: 97 before 98 before 99, all before 45's page goes public; 31 phase 1 before 96's build.
 101 added 2026-12-22 (the author): every task starts with research; docs and skills only, free beside game-code items. 97 and 101 are his priorities of that day.
+102 added 2026-12-22 (101's session, from the author's card): the re-check of 101's rule after 10 sessions; docs only, free beside game-code items.
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".

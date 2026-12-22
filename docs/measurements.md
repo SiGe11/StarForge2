@@ -970,6 +970,14 @@ Seed 1000 player Quicks (720 s cap, Commander, memory off, pinned), Unity 6000.7
 - **fps pair** (2026-12-16 10:32-10:48, one pair, CoreCLR first; series B's builds, `-sfbench 420 -sfplay -sfmute`, High, AC 100% charged, screen unlocked, the player brought to front at 6 s, the Editor reserved and idle, 0 exceptions; at launch only Metal's shader compiler and a Shortcuts runner busy, in the warm-up; the player the busiest process in 15 of 16 one-minute samples, the other the CoreCLR launch; no diplomavedelem process among the top four in any sample): CoreCLR **42.4 fps**, scale average 0.93 (lowest 0.80), worst 5 s 36.6, worst 30 s 39.9, frames over 40 ms 25, simulation p99 4.3 ms (AIs 0.8); Mono **42.1 fps**, 0.92 (0.80), 36.0, 39.7, 31, simulation p99 6.3 ms (AIs 2.0). Level within a pair's 1 fps noise; the simulation's tail is shorter on CoreCLR.
 - Project Auditor 6.7 with `com.unity.project-auditor-rules` 3.2.0 (added for the run, removed after): 4,731 items, MigrationToCoreCLR 371 = UAL0010 57 types + UAL0013 311 static members without `[AutoStaticsCleanup]`/`[NoAutoStaticsCleanup]` (AI 54, Game 89, Sim 15, View 108, World 77, UI 25; runtime assemblies only, the Editor assembly not analysed) and PAC2018 3 package DLLs (NUnit, two in `com.unity.pipeline`) targeting .NET Framework.
 
+### Process: Look before you make, the baseline (2026-12-22, backlog 101)
+`python3 Tools/look_first.py`, the 42 sessions of 2026-12-03 to 22 that wrote files (15+ calls), medians: before the first write outside
+the backlog and the table 40 calls, 8.7M context tokens, 20% of the session; whole session 148 calls, 36.4M; a web or agent look
+before the first write in 16 of 42. Commits 437, repairs by subject 35 (8%). The author asked for outside research in mid-session
+twice (`--asks`, read by hand): the Gemini skill (call 90 of 112), the graphics round (call 166). To compare after 10 sessions
+under the rule (item 102): it goes if the context before the first write rises over 25% (above 10.9M) and nothing else improves.
+Transcripts may be deleted with age, so this record is the baseline, not a rerun.
+
 ### Game: Statics cleanup on 6.7 (2026-12-20, backlog 77)
 
 Probes in the Editor (6000.7.1f1, Mono, domain and scene reload off), a throwaway `[AutoStaticsCleanup]` type driven through the queue: set to 42 in edit mode, the value read 7 (its initializer) in play; set to 99 in play, 7 again after the stop. In play a `SubsystemRegistration` and a `BeforeSceneLoad` hook both saw 7 and their own writes survived (the reset runs before them); a member marked `[NoAutoStaticsCleanup]` kept 42 and 99 across both. A `static readonly List` was cleared at entry and exit, a `static readonly int[]` kept its contents, an auto-property with a private setter went back to its initializer. Dictionaries untested.
