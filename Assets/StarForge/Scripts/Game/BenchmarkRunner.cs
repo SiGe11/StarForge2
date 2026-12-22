@@ -71,6 +71,35 @@ namespace StarForge.Game
         MechDeathProbe mechDeathOn;
         string galleryDir;
         bool galleryQuick;
+        // -sfskipto mech|<match s>: the match's start played as an evaluation plays (8x, pinned step, nothing drawn),
+        // the warm-up and the measuring only from there. mech: once each side's Mech is down (or lost), 900 s at most.
+        const float SkipCap = 900f;
+        const float SkipSettle = 12f;   // added to the warm-up after it: the resolution controller starts at full scale under a late match's load
+        float skipTo = -1f, skipFrom;
+        bool skipMech, skipping;
+        string skipNote;
+        readonly List<(Camera cam, int mask)> skipMasks = new List<(Camera, int)>();
+        AdaptiveResolution skipAdaptive;
+        // -sfab <switch>[,<block s>]: a live switch turned on and off through the run in blocks (on off off on ...), so
+        // both arms share the match and the heat. "none" switches nothing: the method's own noise.
+        // The render scale is held (-sfholdscale, else AbScale): the controller answers over seconds, so a cost would move
+        // to the scale and leak into the other arm's blocks, and the ms line read 0 for it.
+        const float AbSettle = 1f;   // of each block, not counted: frames in flight and the switch's own cost
+        const float AbScale = 0.75f;
+        const int AbMinPairs = 8;
+        string abName;
+        float abBlock = 10f;
+        int abNow = -1;
+        readonly List<double> abMs = new List<double>(), abScale = new List<double>();
+        readonly List<int> abFrames = new List<int>();
+        Dictionary<string, Action<bool>> abSwitches;
+        Dictionary<string, Action<bool>> AbSwitches => abSwitches ??= new Dictionary<string, Action<bool>>
+        {
+            ["none"] = _ => { },
+            // A cost that must show, the method's other control: the held scale against 0.8 of it (0.64 of the pixels).
+            ["scale"] = on => { if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset u) u.renderScale = holdScale * (on ? 1f : 0.8f); },
+            ["markers"] = on => FXDirector.MarkersForce = on ? -1 : 0,
+        };
         float start;
         readonly List<float> frames = new List<float>(20000);
         int maxEntities, maxProjectiles, maxCapes, maxClothCapes;
@@ -114,6 +143,25 @@ namespace StarForge.Game
                          int.TryParse(args[i + 1], out int bf)) burstFrames = Mathf.Max(3, bf);
                 else if (args[i] == "-sfgallery" && i + 1 < args.Length) { galleryDir = args[i + 1]; active = true; }
                 else if (args[i] == "-sfgalleryquick") galleryQuick = true;
+                else if (args[i] == "-sfskipto" && i + 1 < args.Length)
+                {
+                    skipMech = args[i + 1] == "mech";
+                    if (skipMech) skipTo = SkipCap;
+                    else if (!float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out skipTo) || skipTo <= 0f)
+                    {
+                        skipTo = -1f;
+                        Debug.LogError($"[Benchmark] -sfskipto {args[i + 1]}: neither mech nor seconds; nothing skipped");
+                    }
+                }
+                else if (args[i] == "-sfab" && i + 1 < args.Length)
+                {
+                    string[] ab = args[i + 1].Split(',');
+                    abName = ab[0];
+                    if (ab.Length > 1 && float.TryParse(ab[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float abS))
+                        abBlock = Mathf.Max(3f * AbSettle, abS);
+                    if (AbSwitches.ContainsKey(abName)) { if (holdScale <= 0f) holdScale = AbScale; }
+                    else Debug.LogError($"[Benchmark] -sfab {abName}: no such switch ({string.Join(", ", AbSwitches.Keys)})");
+                }
                 else if (args[i] == "-sfburstbase") burstBase = true;
                 else if (args[i] == "-sfvegprobe")
                 {
@@ -197,6 +245,18 @@ namespace StarForge.Game
             world = FindAnyObjectByType<GameWorld>();
             rig = FindAnyObjectByType<RTSCamera>();
             audioDirector = FindAnyObjectByType<AudioDirector>();
+            ApplyRates();
+            if (skipTo > 0f && (galleryDir != null || mechDeath > 0 || rigProbe >= 0 || rigProbePoses))
+            {
+                Debug.LogWarning("[Benchmark] -sfskipto ignored: a gallery, -sfmechdeath and the rig probes run on the match's start");
+                skipTo = -1f;
+            }
+            StartRun();
+        }
+
+        /// <summary>The run's frame-rate plan, by its flags; again after -sfskipto, which runs uncapped.</summary>
+        void ApplyRates()
+        {
             // Again here: GameBootstrap.Awake, which runs after this one's, caps the
             // frame rate at 60 for play, and on Unity 6000.6.1 the capped frames come
             // out quantised to whole display refreshes (16.7 / 33.3 ms).
@@ -223,6 +283,84 @@ namespace StarForge.Game
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = 60;
             }
+        }
+
+        /// <summary>One frame of -sfskipto. True once the match stands where the measuring begins.</summary>
+        bool Skip()
+        {
+            if (world == null) { skipTo = -1f; return true; }
+            if (!skipping)
+            {
+                if (!world.running) return false;
+                skipping = true;
+                skipFrom = Time.realtimeSinceStartup;
+                skipAdaptive = FindAnyObjectByType<AdaptiveResolution>();
+                if (skipAdaptive != null && skipAdaptive.enabled) skipAdaptive.enabled = false;   // nothing drawn is no light load
+                else skipAdaptive = null;
+                foreach (var cam in FindObjectsByType<Camera>()) { skipMasks.Add((cam, cam.cullingMask)); cam.cullingMask = 0; }
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                AIEvalRunner.Pin();
+                Time.timeScale = AIEvalRunner.Speed;
+                return false;
+            }
+            string Mech(int t) { var m = world.MechOf(t); return world.factions[t].mechLost ? "lost" : m != null && m.mech.Landed ? "down" : "not down"; }
+            if (world.winner < 0 && world.time < skipTo && !(skipMech && Mech(0) != "not down" && Mech(1) != "not down")) return false;
+            AIEvalRunner.Unpin();
+            Time.timeScale = 1f;
+            foreach (var (cam, mask) in skipMasks) if (cam != null) cam.cullingMask = mask;
+            if (skipAdaptive != null) skipAdaptive.enabled = true;
+            ApplyRates();
+            skipNote = $"skipped to {world.time:0} s of the match in {Time.realtimeSinceStartup - skipFrom:0} s (Mechs {Mech(0)}, {Mech(1)}{(world.winner >= 0 ? "; THE MATCH WAS OVER" : "")}): " +
+                       "compare only with runs that skipped alike";
+            Debug.Log("[Benchmark] " + skipNote);
+            skipTo = -1f;
+            start = Time.realtimeSinceStartup + SkipSettle;   // the warm-up begins here
+            return true;
+        }
+
+        /// <summary>One measured frame of -sfab, <paramref name="t"/> seconds after the warm-up.</summary>
+        void AbFrame(float t, float ms)
+        {
+            int block = (int)(t / abBlock);
+            while (abMs.Count <= block) { abMs.Add(0); abScale.Add(0); abFrames.Add(0); }
+            if (block != abNow) { abNow = block; AbSwitches[abName](AbOn(block)); }
+            if (t - block * abBlock < AbSettle) return;
+            abMs[block] += ms;
+            abFrames[block]++;
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp) abScale[block] += urp.renderScale;
+        }
+
+        static bool AbOn(int block) => (block & 3) == 0 || (block & 3) == 3;
+
+        string AbReport()
+        {
+            if (!AbSwitches.ContainsKey(abName)) return $"A/B: NOT RUN, no switch \"{abName}\" ({string.Join(", ", AbSwitches.Keys)}); a plain run";
+            int pairs = Mathf.Min(abMs.Count, (int)(seconds / abBlock)) / 2;   // whole blocks only
+            double[] ms = new double[2], scale = new double[2];
+            var n = new int[2];
+            var cost = new List<double>();
+            for (int p = 0; p < pairs; p++)
+            {
+                int a = AbOn(2 * p) ? 2 * p : 2 * p + 1, b = AbOn(2 * p) ? 2 * p + 1 : 2 * p;
+                if (abFrames[a] == 0 || abFrames[b] == 0) continue;
+                cost.Add(abMs[a] / abFrames[a] - abMs[b] / abFrames[b]);
+                ms[0] += abMs[a]; ms[1] += abMs[b]; scale[0] += abScale[a]; scale[1] += abScale[b]; n[0] += abFrames[a]; n[1] += abFrames[b];
+            }
+            if (cost.Count < AbMinPairs) return $"A/B {abName}: NOT READ, {cost.Count} pairs of {abBlock:0.#} s blocks, {AbMinPairs} needed";
+            double mean = 0, var = 0;
+            foreach (var c in cost) mean += c / cost.Count;
+            foreach (var c in cost) var += (c - mean) * (c - mean) / (cost.Count - 1);
+            int df = cost.Count - 1;
+            double t = 1.96 + 2.4 / df + 3.0 / (df * df);   // Student's t at 95%, within 1% from 7 up
+            bool capped = 1000.0 * n[1] / ms[1] > 58.0;     // -sfplay: spare time under the cap hides a cost
+            string Arm(int k) => $"{ms[k] / n[k]:0.00} ms ({1000.0 * n[k] / ms[k]:0.0} fps, scale {scale[k] / n[k]:0.00})";
+            return $"A/B {abName}: on {Arm(0)}, off {Arm(1)}; on costs {mean:+0.00;-0.00} ms, 95% +-{t * System.Math.Sqrt(var / cost.Count):0.00} ({cost.Count} pairs of {abBlock:0.#} s blocks{(capped ? "; AT THE FRAME CAP, a cost is hidden: hold a higher scale" : "")})\n" +
+                   $"A/B frames each second: {string.Join(" ", perSecond)}";
+        }
+
+        void StartRun()
+        {
             // -sfholdscale pins the render scale (sharpness shots at a scale a series measured):
             // the controller is switched off first, as its OnDisable puts the asset's scale back.
             if (active && holdScale > 0f && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset holdUrp)
@@ -273,6 +411,7 @@ namespace StarForge.Game
         void Update()
         {
             StallCatcher.Beat();
+            if (skipTo > 0f && !Skip()) return;
             float elapsed = Time.realtimeSinceStartup - start;
             if (!holdCamera) TrackAction();
             if (elapsed < Warmup) return;
@@ -286,6 +425,7 @@ namespace StarForge.Game
             int second = (int)(elapsed - Warmup);
             while (perSecond.Count <= second) perSecond.Add(0);
             perSecond[second]++;
+            if (abName != null && AbSwitches.ContainsKey(abName)) AbFrame(elapsed - Warmup, Time.unscaledDeltaTime * 1000f);
             mechInView = false;
             // What the frame that just ended spent where (sampled in its LateUpdate), and
             // whether a long one had a slow simulation step, a GC or a NavMesh island build.
@@ -388,11 +528,12 @@ namespace StarForge.Game
             GameWorld.SimMs = GameWorld.TickedMs = GameBootstrap.MechBrainMs = 0f;
             int gc = System.GC.CollectionCount(0);
             lastGc = gc != gcCount;
-            if (lastGc && Time.realtimeSinceStartup - start > Warmup) gcTotal++;
+            bool measuring = skipTo <= 0f && Time.realtimeSinceStartup - start > Warmup;
+            if (lastGc && measuring) gcTotal++;
             gcCount = gc;
             int ib = world != null && world.Islands != null ? world.Islands.Builds : 0;
             lastIsland = ib != islandBuilds;
-            if (lastIsland && Time.realtimeSinceStartup - start > Warmup) islandTotal++;
+            if (lastIsland && measuring) islandTotal++;
             islandBuilds = ib;
         }
 
@@ -789,6 +930,13 @@ namespace StarForge.Game
                           $"tonemapper {(VolumeManager.instance.stack?.GetComponent<Tonemapping>() is Tonemapping tm ? tm.mode.value.ToString() : "none")}");
             sb.AppendLine($"run: {RunFlags()} · match seed {MatchSettings.seed}, map {MapRuntime.LastSeed} · build {(string.IsNullOrEmpty(Application.buildGUID) ? "editor" : Application.buildGUID)}");
             sb.AppendLine($"avg {avg:0.00} ms ({1000f / Mathf.Max(0.01f, avg):0.0} fps) · p50 {P(0.5f):0.00} · p95 {P(0.95f):0.00} · p99 {P(0.99f):0.00} · worst {P(1f):0.00} ms");
+            if (skipNote != null) sb.AppendLine(skipNote);
+            if (abName != null)
+            {
+                sb.AppendLine(AbReport());
+                sb.AppendLine("NOT COMPARABLE: the averages mix both arms of -sfab; read its line");
+                if (AbSwitches.ContainsKey(abName)) AbSwitches[abName](true);
+            }
             // Screenshots and burst readbacks are timed with the frames: such a run's fps is not a benchmark's.
             if (shotTaken || burstStarted || galleryDir != null)
                 sb.AppendLine($"NOT COMPARABLE: the frames include {(galleryDir != null ? "the gallery's shots" : burstStarted ? "the burst's readbacks" : "the -sfshot capture")}; take fps from a run without them");

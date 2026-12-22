@@ -163,8 +163,9 @@ is the machine's own cool-to-warm drift.
 vsync off, which is not how anyone plays: `-sfplay` keeps vsync and the 60 cap. Over 420 s --
 long enough, with the two-minute drop it had then, for both Mechs to land at about four minutes and fight, the camera following the
 heaviest action -- on the MacBook Neo, plugged in. (Since 2026-11-04 the drop takes seven
-minutes and the Mechs land at about nine, so a 420 s run no longer has one: a run that is to
-include them for as long as before needs about 740 s, and no number in this section was measured that way.)
+minutes and the Mechs land at about nine, so a 420 s run no longer has one: `-sfbench 240 -sfskipto mech` plays
+the match up to the landing fast and unmeasured, about 40 s, and measures from there. No number in this section was
+measured that way.)
 
 **The frame-rate aim today.** Once 35 fps was enough (2026-11-04), *High* stopped holding about
 50 and gave the difference to resolution: it now steps down past 60% missed refreshes and tries

@@ -22,6 +22,32 @@ Player build on 6.7 HEAD 3ddcc02 (build 4b12e1c6), `-sfbench 420 -sfplay -sfmute
 - The first run of each pair was 2.2-3.4 fps faster than the second whatever its setting: read mirrored pairs only, never one pair.
 - The rubble (`-sfoldrubble`, backlog 50) and Mech-in-view pairs of the batch were dropped after far2 (the author's card, 2026-12-22); the tactical view (`` ` ``) has no flag and is unmeasured.
 
+### Game: Faster tests (2026-12-22)
+
+*The fps runner's two new ways to run*, player build 27c0cff6, seed 1000, AC 100 % charged, player in front, an idle Editor open (`Builds/fps_pilot_2026-12/`, git-ignored):
+- `-sfbench 240 -sfplay -sfskipto mech`: skipped to 545 s of the match in 42 s, both Mechs down; 41.3 fps, scale 0.83, worst 5 s 37.2, a Mech in view in every frame; 5 min 18 s from launch to report.
+- `-sfab scale` (control with a real cost: scale 1.00 against 0.80, `-sflook 0,0,150`, 200 s): +2.90 ms, 95 % +-1.04 (10 pairs of 10 s blocks). `-sfab none` (control with none, 420 s): -0.26 ms +-0.65 (21 pairs).
+- `-sfab markers` (420 s): +0.22 ms +-0.81, in agreement with the four-run batch above. This run was voided by the batch for foreign CPU (319 % and 163 % in two samples of 28) and not repeated.
+
+*`BayEdgeCases.RunAll` on the evaluation's pinned step* against the frame clock, the same code, one run each: 270 s against 713 s (846 s in the older record), 0 exceptions in both.
+
+| case | pinned | frame clock |
+|---|---|---|
+| 0 | stands, the AI wiped out at 202 s | stands, 213 s |
+| 1 | down 172 s | 170 s |
+| 2 | stands | stands |
+| 3 | down 399 s, then 241, 240, 278 in three repeats | 277 s (earlier records 214-351) |
+| 4 | down 374 s | 397 s |
+| 5 | stands | down 357 s (earlier records hold both) |
+| 6 | Digger killed on the way in | Digger killed at the footprint |
+| 7 | down 12 s | not run ("could not order the build") |
+| 8 | down 19 s | 32 s |
+| 9 | down 29 s | 28 s |
+
+*The Editor's job log to 2026-12-22* (456 jobs, 830 min of Editor time): Quicks 146 min, Mech trials 114, BayEdgeCases 70, Fulls 61, builds 42, everything else 391. Replayed against that log, running short jobs first and reusing a build snapshot both saved too little to build.
+
+*What a Full can show* (binomial, 20 games): a build that truly wins 80 % scores 18 or more with probability 0.21 and 17 or more with 0.41; one that wins 50 % practically never.
+
 ### Engine upgrade 6000.6.12f1 (2026-12-09)
 Editor and player on 6000.6.12f1 (tree 96fa588 + dirty files, AC 100% charged, 0 exceptions). `SeasonTrials.Run` 0 failed. `MenuTrials.Walk` (queue job, 30 s): 0 outside and 0 labels too wide on every page, tab step 1 2 3 4 0 4 3 2 1 0, Deploy, pause, surrender and battlefield view as specified. Player-lane Quick (`queue.py player-eval quick`): 4/4 won (Rusher 407 s, Macro 368, Turtle 338, Harasser 382), 18.4x, 88 s wall, peak RSS 402 MB, 0 exceptions, isolation checks clean: inside the 2026-12-04 range (17.6-18.3x, 78-120 s). Release player rebuilt (Mono, 241.5 MB): hardened runtime ok, `codesign --verify --deep --strict` ok, flags `adhoc,runtime`, entitlements allow-jit and disable-library-validation only; a copy ran `-sfbench 20 -sfmute` to the end (exit 0, 1110 frames, avg 55.4 fps; a smoke test, not a baseline: not taken in an alternating pair). fps and Full-eval baselines not re-taken (the author's card).
 
@@ -310,6 +336,7 @@ Checks (`Editor/CheatTrials.cs`, each on a fresh play at the menu: its own match
 Offline port of `Generate`/`Compose`/`Score` (it reproduces `MechDesigns.ArmourySurvey` exactly), 5,000 seeds drawn: frames Light 32 / Medium 41 / Heavy 27%, all 12 bodies (effective 11.4; Medium/Biped 11.8% most, Heavy/Quad 4.0% least), 269 gun sets (effective 96, none over 2.7%), 2,052 loadouts. Picked by the armoury before the frame weight: Heavy 38-43%, Light 16-21%, Heavy/Tracks 13-15% of bodies (8% drawn), autocannon on 66-70% (55% drawn); mean score by body against the balanced mix Heavy/Tracks 1.26, Light/Hover 0.76. What-ifs (heavy / light share): Sharpness 2 34/25%, Sharpness 1 30/30%, frame weights 1.3/1.0/0.7 36/26%, offense / sqrt(slots/4) 29/30% (taken), offense / guns carried ~36/25%. A seed's pick is the same against all four mixes in 46% of seeds (seed 1000: Colossus-class Juggernaut for team 0 in 87-90% of random mixes, Citadel-class Arachnid for team 1 in 100%).
 `ArmourySurvey` in the Editor, infantry / armour / balanced / enemy Mech: before 375/379/385/384 loadouts, flame 67/47/53/49%, laser or railgun 71/85/82/84%, same body 4/4/3/3%, Light 15-19%, Heavy 38-44%; after 381/387/386/386, flame 61/44/49/46%, laser or railgun 71/86/81/85%, same body 3/2/1/0%, Light 24/27/26/26%, Medium 46/44/43/43%, Heavy 31/29/31/31%, Hover 14-16%.
 `MechDuel.RunBaseFreshAllMaulers` on 2026-12-20 (fights `Generate` designs, so the change cannot move it): 8.1 Maulers over twelve designs (3 Light 7.0, 3 Medium 8.3, 6 Heavy 8.5). Weighted by pick shares the fielded bare Mech is ~8.2 before, ~8.0 after (2% lighter, inside the duel's noise): `MechArmyValue` not re-derived.
+Silhouettes repeat whatever the frame: a launcher on a top mount on 82-84% of picked Mechs, an autocannon or rotary cannon on an arm on 75-79%; the trials' fixed designs 777 and 4711 are both autocannon-rotary-missile types, so most Mechs in our own captures look alike.
 
 ### World: Night truce
 
