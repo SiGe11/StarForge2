@@ -15,8 +15,14 @@ silent pass), --add adds a new one (same syntax), --patch runs a script that edi
 by their repo-relative paths (it runs in a scratch copy of every script; files it creates
 are compiled, files it deletes are left out). The source list is the response file's,
 corrected for scripts added or deleted on disk since the Editor's last compile (listed
-as a note). Prints each assembly's errors; exit status 1 if either fails. Analyzers are
-skipped, so warnings differ from the Editor's; errors do not.
+as a note). Prints each assembly's errors; exit status 1 if either fails. The Editor's
+analyzers are skipped, so warnings differ from the Editor's; errors do not.
+
+The AI-invariant check (backlog 80, Tools/ai_invariants/) runs on Assembly-CSharp: a Roslyn
+analyzer this script builds (cached in Library/sf_checks/) and the table ai_invariants.txt.
+A finding fails the compile only in a file this call checks (--use/--add, one a --patch changed,
+every file under --tree, all with --ai-strict); in any other file it is printed as a warning for
+its owner. --no-ai-check skips it. An analyzer that cannot build or crashes prints NOT RUN.
 
   python3 Tools/offline_compile.py --tree HEAD     # the committed tree on its own
 
@@ -27,6 +33,7 @@ push. --use/--add/--patch then apply on top of that tree.
 """
 import argparse
 import glob
+import importlib.util
 import os
 import re
 import shutil
@@ -86,6 +93,8 @@ def main():
     ap.add_argument('--patch', action='append', help='a script editing repo-relative paths')
     ap.add_argument('--keep', help='scratch directory to keep (default: a temp dir)')
     ap.add_argument('--tree', metavar='REF', help='compile the scripts of commit REF as committed (e.g. HEAD)')
+    ap.add_argument('--ai-strict', action='store_true', help='AI-invariant findings fail in every file')
+    ap.add_argument('--no-ai-check', action='store_true', help='skip the AI-invariant check')
     a = ap.parse_args()
 
     root = os.getcwd()
@@ -149,6 +158,13 @@ def main():
         shutil.copy(os.path.join(root, src), os.path.join(tree, dst))
     for script in a.patch or []:
         subprocess.run([sys.executable, os.path.join(root, script)], cwd=tree, check=True)
+    # The files this call checks: findings there fail it (backlog 80); elsewhere they are a peer's to hear.
+    checked = set(use) | set(add)
+    if a.patch and not a.tree:
+        for f in scripts_in(tree):
+            mine = os.path.join(root, f)
+            if not os.path.exists(mine) or open(os.path.join(tree, f), 'rb').read() != open(mine, 'rb').read():
+                checked.add(f)
     if a.patch:
         after = scripts_in(tree)
         for name in NAMES:
@@ -163,6 +179,17 @@ def main():
     compiler = csc()
     failed = False
     built = None
+    ai = ai_dll = None
+    if not a.no_ai_check:
+        spec = importlib.util.spec_from_file_location('ai_invariants_check', os.path.join(root, 'Tools/ai_invariants/check.py'))
+        try:
+            ai = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(ai)
+            ai_dll, why = ai.build(UNITY, DOTNET, compiler, os.path.join(root, 'Library'))
+        except Exception as e:   # the check must never stop a compile it could not run
+            ai_dll, why = None, repr(e)
+        if not ai_dll:
+            print('ai-invariants: NOT RUN (%s)' % why)
     for name in NAMES:
         rsp = rsps[name]
         out = os.path.join(scratch, name + '.dll')
@@ -173,6 +200,8 @@ def main():
         if built:
             rsp = re.sub(r'-r:"[^"]*/Assembly-CSharp(\.ref)?\.dll"', '-r:"%s"' % built, rsp)
         rest = [l for l in rsp.split('\n') if not (l.startswith('"') and l.endswith('.cs"'))]
+        if ai_dll and name == NAMES[0]:
+            rest += ai.rsp_lines(ai_dll)
         files = [os.path.join(tree, f) if a.tree or os.path.exists(os.path.join(tree, f)) else os.path.join(root, f) for f in srcs[name]]
         path = os.path.join(scratch, name + '.rsp')
         with open(path, 'w') as fh:
@@ -189,6 +218,14 @@ def main():
                     print('  | ' + l)
             failed = True
             break
+        if ai_dll and name == NAMES[0]:
+            try:
+                bad, report = ai.judge(r.stdout, tree, lambda p: bool(a.tree) or p in checked, a.ai_strict)
+            except Exception as e:   # the check must never stop a compile it could not judge
+                bad, report = False, ['ai-invariants: NOT RUN (judging failed: %r)' % e]
+            for l in report:
+                print(l)
+            failed |= bad   # the Editor assembly still compiles: its errors are shown too
         built = out
     if not a.keep:
         shutil.rmtree(scratch, ignore_errors=True)

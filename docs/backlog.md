@@ -126,7 +126,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 77 | Statics marked for CoreCLR (Unity 7 step 1) | Maintenance / all areas | done (3d12a7f, 2026-12-20): every type marked, 7 to [AutoStaticsCleanup]; csc.rsp gone; UAL 0 | Opus 5.5 · high · no |
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | done (c7d57ac, 2026-12-20) | Opus 5.5 · high · no |
-| 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | open (2026-12-19, the author's card) | Opus 5.5 · high · no |
+| 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | in progress (80 AI invariants check session, 2026-12-20) | Opus 5.5 · high · no |
+| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.5 · xhigh · reviewer xhigh · no |
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
 
 ---
@@ -1242,7 +1243,28 @@ and `--tree HEAD` runs it), or a syntax-level script if that catches the same; t
 current tree. First list what the current tree already does that the check would flag: each is a real leak (its own fix or
 item, on the author's card) or an allowed case written into the check with its reason. Controls: a planted break in a staged
 copy fails; the current tree passes once its cases are listed. Game code does not change in this item.
+**Done 2026-12-20:** a Roslyn analyzer (`Tools/ai_invariants/AiInvariants.cs`, rules SFAI1-4) run by `Tools/offline_compile.py` on
+Assembly-CSharp, with its table `ai_invariants.txt` (each `GameWorld` member the AI reads, classed free / own team / unit source;
+exemptions; allowed sites with reasons). It fails only in files the compile checks (staged ones, `--tree`); in a peer's file it
+warns. Sorted on the tree (scout, then the author's card 2026-12-20): 0 unpaid orders, 0 writes but two trial counters, every
+enemy loop filtered by `Sees`; 3 known leaks (fogged ore: `MapMinedOut`, `ExpansionSite`, `ExploredOre`) kept as `allow` lines, their
+fix an item of its own; minor and legacy-guild ore reads allowed; `ScriptedOpponent` exempt (the evaluation's stand-in player). Not covered: data
+flow beyond a loop (a unit kept in a field and read later), events, helper methods, one payment before several orders (the reviewer's
+findings fixed, its probes now controls; `Tools/ai_invariants/controls.py`: 29 of 29 controls hold). Prerequisite for 81.
 Model: Opus 5.5 high.
+
+### 81. The Commander reads ore only as it last saw it
+From notes (2026-12-20, the author's card on item 80's findings): `MapMinedOut` "Known leak + new item"; the explored-ore reads
+"Leak, same new item"; the minor and legacy-guild reads "Allowed, minor/legacy".
+The Commander reads live ore the player could not: `MapMinedOut` asks every outcrop on the map for `oreLeft`, fog or not (it feeds
+`EconomyDead`, the Digger reserve and steps 4/4b, so it knows the map is mined out before any of its men saw it), and
+`ExpansionSite`/`ExploredOre` read live `oreLeft` on ground explored once (`w.Explored`) but not in sight now. A player sees an
+outcrop as last seen. The fix: its picture keeps each outcrop's amount as last seen (refreshed while `Visible`), and those three read
+that. Out of scope (allowed by the same card): `!dying` position reads in `SendExplorer`/`RunScouts`/`Sweep`, and `SafeOreNear` and
+step 6 under `LegacyGuild`. Area notes: AI (Perception, Diggers and their Mech). Checks: remove the three `LEAK (backlog 81)` lines
+from `Tools/ai_invariants/ai_invariants.txt` and the staged submit passes the check; `BugTrials.DryExpand`, `MinedOutStall`,
+`LongMatchThinStallMap` to the AI notes' targets; a Quick at baseline. After 80.
+Model: Opus 5.5 xhigh (AI/Perception), reviewer xhigh.
 
 ### 84. Remove 4 unused stdlib imports in `Tools/*.py`
 Done by: **Gemini** (2026-12-21) — **needs review**.
@@ -1418,5 +1440,6 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 76 added 2026-12-16 (the author): a broader audio re-check with the sound-judge skill; feeds 60-65.
 77 added 2026-12-16 (the author's card after 72): step 1 of the Unity 7 plan, the statics' cleanup marks, on 6.7.
 80 added 2026-12-19 (the author's card): a mechanical check of the AI invariants; Tools only, reads `Scripts/AI`, free beside game-code items.
+81 added 2026-12-20 (the author's card on 80's findings): the Commander's fogged ore reads; after 80; touches `Scripts/AI` (Commander, Perception).
 84 added 2026-12-21 (Gemini, done — needs review): removed 4 unused stdlib imports in `Tools/check_licences.py`, `Tools/make_flame_sheet.py`, `Tools/plan_compare.py`, and `Tools/plan_replay.py`; `py_compile` passed.
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".

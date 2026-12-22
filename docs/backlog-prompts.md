@@ -76,6 +76,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 77 | Statics marked for CoreCLR | Opus 5.5 · high | yes | player Quicks |
 | 79 | Defence study parts: step 1 read-only, build after a card | Opus 5.5 · high | no / yes | none |
 | 80 | AI invariants check | Opus 5.5 · high | no (offline compile) | none |
+| 81 | Commander ore as last seen | Opus 5.5 · xhigh, reviewer xhigh | yes (queue) | 80 |
 | 84 | Remove 4 unused imports in `Tools/*.py` (done by Gemini, needs review) | Sonnet 5.5 · medium | no | none |
 
 ---
@@ -892,6 +893,17 @@ Work by the project's rules (verify-change, Definition of done). Commit only you
 End by setting the item's index row, updating your SESSION_TABLE.md line, and closing your message with "DONE 80: <shas>; check: <flagged on the tree, control result, selftest>; open: <items or none>".
 ```
 
+### 81. The Commander reads ore only as it last saw it
+Opus 5.5 · xhigh (reviewer xhigh). Never beside another `Scripts/AI` writer. After 80.
+```text
+Backlog item 81 in /Users/sige/starforge: the Commander reads ore only as it last saw it (80's check lists three fogged-ore leaks). Read item 81 with python3 Tools/backlog.py show 81 (index row, card answers, dependencies).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list (python3 Tools/backlog.py parallel <running> 81), add your line with `touches: Scripts/AI (Commander, Perception)`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 81's index status to in progress (<this session's title>, <date>).
+Scope: MapMinedOut, ExpansionSite and ExploredOre read ore as last seen (the author's card 2026-12-20); the minor and legacy-guild reads stay as they are. AI invariants apply; Editor only through queue.py.
+Checks: the three LEAK (backlog 81) lines removed from Tools/ai_invariants/ai_invariants.txt and the staged submit passes; BugTrials.DryExpand, MinedOutStall, LongMatchThinStallMap to the AI notes' targets; a Quick at baseline; reviewer xhigh.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 81 to done (<work sha>, <date>); no push.
+End with "DONE 81: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 81: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
 
 ### 84. Remove 4 unused stdlib imports in `Tools/*.py`
 Done (2026-12-21; done by Gemini, needs review): no prompt.

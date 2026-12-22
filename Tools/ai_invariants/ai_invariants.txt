@@ -1,0 +1,95 @@
+# ai_invariants.txt -- the table of backlog 80's check (Tools/ai_invariants/AiInvariants.cs, run by
+# Tools/offline_compile.py on Assembly-CSharp). One entry a line; '#' starts a comment.
+#
+#   scope NS                    namespace checked (and below it)
+#   exempt TYPE reason          a type of that scope not checked
+#   free MEMBER reason          a GameWorld member anyone may read
+#   own MEMBER reason           a GameWorld member asked per side: its first argument or index must be `team`
+#   source MEMBER reason        a GameWorld member that hands out units/plans of both sides: only as a loop
+#                               whose variable is filtered to its own side or Sees/Reactable/Visible first
+#   call TYPE.METHOD reason     a void method of a StarForge.World/Sim type that changes nothing of the world
+#   allow RULE FILE MEMBER N reason
+#                               N findings of RULE in FILE's Type.Member are known and allowed (the reason
+#                               is the author's call or the case's): more fail, fewer are reported as stale
+#
+# Any GameWorld member not classed here fails (SFAI1): a new way into the world is weighed before it is used.
+
+scope StarForge.AI
+
+# The Mech's mind is omniscient by design (root CLAUDE.md, AI invariants).
+exempt MechBrain      omniscient by design, ~1,200 APM
+exempt MechSpeech     the Mech's voice: reads the battle as MechBrain does
+exempt MechDoctrine   the Mech's numbers
+
+# ---- GameWorld members: free -------------------------------------------------------------------
+free time             the match clock
+free Map              the map's layout (start positions, size): known to both sides from the start
+free MapSize          the map's size
+free NearestReachable NavMesh geometry (the terrain is known to both sides)
+free Reaches          NavMesh geometry
+free CanPlace         the build-placement test the mouse's ghost shows (its side's plans only)
+free Truce            the Night of the Quenching: both sides know it
+free winner           the match result, public
+free Event            subscribed (+=/-=) only: a Commander hears its own side's events (OnWorldEvent filters to its team)
+free LegacyGuild      an A/B switch
+free OreFactor        a season constant, known to both sides
+free MaxSupply        a constant
+free MechDropDelay    a constant
+free Repeatable       evaluation switch
+free RepeatField      evaluation switch value
+free RepeatPrint      evaluation switch value
+free ShellClears      ballistic geometry over the known terrain
+free SquadFallBacksHeard trial counter (written: see allow SFAI4)
+free SquadAirCallsHeard  trial counter (written: see allow SFAI4)
+free LegacyWounds     an A/B switch
+free PlanDangerMargin a constant of the guild's plan rule
+own Staleness        its own last-look grid (the enemy's would say where the player looked)
+
+# ---- GameWorld members: own team only ----------------------------------------------------------
+own Sees              its side's spotted flag of a unit
+own Visible           its side's fog grid
+own VisibleCell       its side's fog grid
+own Explored          its side's explored grid
+own factions          its own faction (ore, supply)
+own SupplyCap         its own supply cap
+own UpgradeCost       its own Mech upgrade price
+own ArmyUpgradeCost   its own research price
+own ResearchingAt     its own Armory
+own HasComplete       its own structures
+own TrainBarred       its own wing's companies
+own HunterBarred      its own Mech-Hunter wait
+own MechOf            its own Mech
+own BayOf             its own Mech Bay
+own GuildDanger       its own guild's fog-fair judgement
+own MapInfo.StartPos  its own start (where the enemy starts is found by scouting: Commander.RunScouts)
+
+# ---- GameWorld members: unit sources -----------------------------------------------------------
+source units          every unit of both sides and the ore
+source Plans          every side's site plans (a side sees only its own)
+source OreNodes       the ore
+source UnitsNear      units of both sides near a point
+source NearestEnemy   an enemy picked omnisciently
+source NearestEnemyInReach an enemy picked omnisciently
+source NearestEnemyInBand  an enemy picked omnisciently
+source NearestDropoff a Foundry of the unit's side (asked for its own Digger only)
+
+# The evaluation's scripted stand-in players: a fixed anchor, not the adaptive AI (the author's card, 2026-12-20).
+# Exempting it lets through unpaid orders, the enemy's start position and live ore reads there.
+exempt ScriptedOpponent  the evaluation's stand-in player (no APM budget, like a player); not the adaptive AI
+
+# ---- Allowed sites (sorted 2026-12-20, backlog 80; leaks and unsure ones on the author's card) -----
+# Known leaks, kept until backlog 81 fixes them (then remove the line: the check fails if one comes back):
+allow SFAI2 Commander.cs Commander.MapMinedOut   1 LEAK (backlog 81): live oreLeft of every node, fog or not (EconomyDead, Digger reserve, steps 4/4b)
+allow SFAI2 Commander.cs Commander.ExpansionSite 1 LEAK (backlog 81): live oreLeft of ore explored once, not in sight now (w.Explored)
+allow SFAI2 Commander.cs Commander.ExploredOre   1 LEAK (backlog 81): as ExpansionSite
+# Allowed:
+allow SFAI2 Commander.cs Commander.NoteOreLayout  1 the ore's layout at the first macro pass: map data both sides know (oreAtStart)
+allow SFAI2 Commander.cs Commander.OreByFoundries 1 ore within 25 m of its own Foundries and plans: in its own sight
+allow SFAI2 Commander.cs Commander.TargetOf       1 explored ore's positions only (w.Explored, !dying)
+allow SFAI2 Commander.cs Commander.SendExplorer   2 minor (the author's card): positions are map layout; !dying skips outcrops mined in the fog
+allow SFAI2 Commander.cs Commander.RunScouts      1 minor (the author's card): as SendExplorer
+allow SFAI2 Commander.cs Commander.Sweep          1 minor (the author's card): as SendExplorer
+allow SFAI2 Commander.cs Commander.SafeOreNear    2 legacy only (GameWorld.LegacyGuild, the A/B), the author's card: live ore 50-110 m out
+allow SFAI2 Commander.cs Commander.RunMacro       2 legacy only (steps 5b/6 under LegacyGuild): NearestDropoff of its own Digger; idle Diggers to ore near home (the author's card)
+allow SFAI4 Commander.cs Commander.HearSquad      2 trial counters on GameWorld (SquadFallBacksHeard, SquadAirCallsHeard), read by trials only
+allow SFAI1 Perception.cs Perception.Init         1 MapInfo.StartPos(t): t is the Init parameter stored as its own team
