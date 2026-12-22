@@ -13,7 +13,10 @@
 //    bounces, still turning while lying). Temp/firedebris_{runTag}_debris_<t>.png.
 // 4. Rubble (backlog 50, new look only): Troopers of its own side (nobody shoots) in rings round a Bunkhouse and a Garrison
 //    beside it; the Bunkhouse destroyed under LegacyRubble (control), then a second under the rule: hp lost
-//    per ring, deaths, dives, the Garrison's hp, and how near the drawn chunks land to the world's points.
+//    per ring, deaths, dives, the Garrison's hp, and how near the drawn chunks land to the world's points; then
+//    each man hurt: where he was placed, stood at the blast and was hit, and the chunk that reached him.
+//    Alone, twelve houses on ground CanPlace allows, the levellest and the roughest in pairs, every second one
+//    with the men's cover rule off (Unit.LegacyBrace): FireDebrisTrials.Rubble (~90 s).
 // 5. Stress: twelve structures alight, each particle system's peak against its cap.
 // RunLegacy does the same under FXDirector.LegacyFireDebris (the old look). Raises effects or kills only
 // what it spawned. Never restarts a running match.
@@ -37,13 +40,18 @@ namespace StarForge.EditorTools
         /// <summary>The same run under FXDirector.LegacyFireDebris (the old look), for the A/B.</summary>
         public static string RunLegacy() => Start(true);
 
-        static string Start(bool legacy)
+        /// <summary>The rubble part alone, twelve houses: who is hurt, by which chunk, and where he stood; every
+        /// second one with the men's cover rule off (on Hold they walk up to 4 m to cover before the blast).</summary>
+        public static string Rubble() => Start(false, true);
+
+        static string Start(bool legacy, bool rubbleOnly = false)
         {
             if (!EditorApplication.isPlaying) return "not playing";
             var old = Object.FindAnyObjectByType<FireDebrisLooker>();
             if (old != null) Object.Destroy(old.gameObject);
             var l = new GameObject("FireDebrisTrials").AddComponent<FireDebrisLooker>();
             l.legacy = legacy;
+            l.rubbleOnly = rubbleOnly;
             return "running; call StarForge.EditorTools.FireDebrisTrials.Report in about 2 minutes";
         }
 
@@ -66,9 +74,9 @@ namespace StarForge.EditorTools
     public sealed class FireDebrisLooker : MonoBehaviour
     {
         public string report = "running";
-        public bool legacy;
+        public bool legacy, rubbleOnly;
         string runTag => legacy ? "old" : "new";
-        bool wasSpectate, wasMemory, wasFixed, wasLegacy, wasSuspended, restored = true;
+        bool wasSpectate, wasMemory, wasFixed, wasLegacy, wasSuspended, wasBrace, restored = true;
         float wasScale = 1f;
         RTSCamera rig;
         GameWorld world;
@@ -84,6 +92,7 @@ namespace StarForge.EditorTools
             StarForge.Game.MatchSettings.fixedSeed = wasFixed;
             FXDirector.LegacyFireDebris = wasLegacy;
             GameWorld.LegacyRubble = false;
+            Unit.LegacyBrace = wasBrace;
             Time.timeScale = wasScale;
             if (rig != null) rig.scripted = false;
         }
@@ -120,6 +129,39 @@ namespace StarForge.EditorTools
                 }
             avoid.Add(best);
             return world.NearestWalkable(best, 6f);
+        }
+
+        /// <summary>Ground the game would let a Bunkhouse stand on, off <paramref name="used"/>: the levellest, or the
+        /// roughest it allows (its limit is 1.3 m under the footprint).</summary>
+        Vector2 LegalSpot(MapInfo map, Vector2 basePos, List<Vector2> used, bool rough)
+        {
+            float r = Defs.Get(UnitType.Bunkhouse).radius, bestScore = 1e9f;
+            Vector2 best = basePos;
+            for (int ring = 0; ring < 9; ring++)
+                for (int k = 0; k < 30; k++)
+                {
+                    float a = (k + 0.5f * (ring % 2)) / 30f * Mathf.PI * 2f;
+                    var c = basePos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (26f + ring * 8f);
+                    bool near = false;
+                    foreach (var v in used) if ((v - c).sqrMagnitude < 24f * 24f) { near = true; break; }
+                    if (near || !world.CanPlace(UnitType.Bunkhouse, c)) continue;
+                    float score = Rise(map, c, r) * (rough ? -1f : 1f);
+                    if (score < bestScore) { bestScore = score; best = c; }
+                }
+            used.Add(best);
+            return best;
+        }
+
+        static float Rise(MapInfo map, Vector2 c, float r)
+        {
+            float lo = 1e9f, hi = -1e9f;
+            for (int i = 0; i < 17; i++)
+            {
+                float a = i / 8f * Mathf.PI * 2f, d = i == 16 ? 0f : i < 8 ? r : r * 0.5f;
+                float h = map.HeightAt(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d);
+                lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h);
+            }
+            return hi - lo;
         }
 
         void OnDestroy() => Restore();
@@ -174,6 +216,114 @@ namespace StarForge.EditorTools
             sb.Append($"\n  {name}: {counts}| {Warm(path)}");
         }
 
+        int rubbleSeen, rubbleOdd, houses;
+        float outerCover, outerStill;
+
+        /// <summary>One Bunkhouse brought down among its own side's men on Hold, in rings from its edge.</summary>
+        IEnumerator RubblePass(bool rule, MapInfo map, Vector2 basePos, Vector2 toward, List<Vector2> used, StringBuilder sb)
+        {
+            GameWorld.LegacyRubble = !rule;
+            Vector2 rat = rubbleOnly ? LegalSpot(map, basePos, used, houses++ / 2 % 2 == 1) : FlatSpot(map, basePos, used);
+            var house = world.Spawn(UnitType.Bunkhouse, 0, rat, true, 0f);
+            spawned.Add(house);
+            float rr = house.def.radius;
+            var gnext = world.Spawn(UnitType.Garrison, 0, world.NearestWalkable(rat - toward * (rr + 6.5f), 3f), true, 0f);
+            spawned.Add(gnext);
+            float[] rings = { 0.8f, 2f, 3.5f, 5f, 7f };
+            var men = new List<(Unit u, int ring)>();
+            var placed = new List<Vector2>();
+            for (int k = 0; k < rings.Length; k++)
+                for (int j = 0; j < 6; j++)
+                {
+                    float a = (j + 0.5f * (k % 2)) / 6f * Mathf.PI * 2f;
+                    var spot = rat + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (rr + rings[k]);
+                    var m = world.Spawn(UnitType.Trooper, 0, world.NearestWalkable(spot, 1.5f), true);
+                    m.order = Order.Hold;
+                    men.Add((m, k)); spawned.Add(m); placed.Add(m.pos);
+                }
+            rig.JumpTo(rat);
+            rig.ZoomTo(34f);
+            yield return new WaitForSecondsRealtime(2.5f);
+            foreach (var (m, _) in men) if (Unit.Live(m)) m.hp = m.MaxHp;
+            float gHp = gnext.hp;
+            // Where each man stands at the blast: on Hold he may have walked to cover since he was placed.
+            var stood = new Vector2[men.Count]; var hpWas = new float[men.Count]; var how = new string[men.Count];
+            int walked = 0, nearer = 0;
+            for (int i = 0; i < men.Count; i++)
+            {
+                var m = men[i].u;
+                stood[i] = m.pos; hpWas[i] = m.hp; how[i] = m.mode + (m.Braced ? " braced" : "");
+                if ((m.pos - placed[i]).magnitude > 0.5f) walked++;
+                if ((placed[i] - rat).magnitude - (m.pos - rat).magnitude > 0.5f) nearer++;
+            }
+            var hurt = new StringBuilder();
+            var chunks = new List<ChunkLog>();
+            int hits0 = world.RubbleHits, kills0 = world.RubbleKills, dives0 = world.RubbleDives, sHit0 = world.RubbleStructureHits;
+            int beforeB = DebrisBurst.Active.Count;
+            world.Damage(house, 1e6f, rat + toward * 3f, null, true);
+            var plan = new List<GameWorld.RubbleFall>();
+            foreach (var f in world.Rubble) if (f.unitId == house.id) plan.Add(f);
+            float k0 = world.time;
+            DebrisBurst rb0 = null;
+            while (world.time - k0 < 3f)
+            {
+                if (rb0 == null && DebrisBurst.Active.Count > beforeB) rb0 = DebrisBurst.Active[DebrisBurst.Active.Count - 1];
+                if (rb0 != null && chunks.Count == 0 && rb0.Bodies != null)
+                {
+                    var heavy = new List<Rigidbody>(rb0.Bodies);
+                    heavy.Sort((x, y) => y.mass.CompareTo(x.mass));
+                    for (int i = 0; i < Mathf.Min(rb0.Aimed, heavy.Count); i++)
+                    {
+                        var h = heavy[i].gameObject.AddComponent<ChunkLog>();
+                        h.world = world; h.t0 = k0; h.rat = rat; h.at = plan[i].at;
+                        chunks.Add(h);
+                    }
+                }
+                for (int i = 0; i < men.Count; i++)
+                {
+                    var (m, k) = men[i];
+                    if (m == null || m.hp >= hpWas[i] - 0.01f) continue;
+                    // The chunk down whose reach he is deepest in.
+                    GameWorld.RubbleFall by = null; float gap = 1e9f;
+                    foreach (var f in plan)
+                    {
+                        float g = (m.pos - new Vector2(f.at.x, f.at.z)).magnitude - m.BodyRadius;
+                        if (f.landed && world.time - f.due < 0.2f && g - f.reach < gap - (by != null ? by.reach : 0f)) { by = f; gap = g; }
+                    }
+                    bool explained = by != null && gap <= by.reach + 0.3f;   // he is shoved off as it lands
+                    if (explained) rubbleSeen++; else rubbleOdd++;
+                    if (k >= 2) { if (Unit.LegacyBrace) outerStill += hpWas[i] - m.hp; else outerCover += hpWas[i] - m.hp; }
+                    hurt.Append($"\n    ring +{rings[k]:0.0}: placed {(placed[i] - rat).magnitude:0.0} m from the middle, at the blast {(stood[i] - rat).magnitude:0.0} ({how[i]}), hit at {(m.pos - rat).magnitude:0.0} after {world.time - k0:0.00} s: -{hpWas[i] - m.hp:0} hp, "
+                        + (by == null ? "NO CHUNK just down" : $"{Mathf.Max(0f, gap):0.0} m from the {by.damage:0} hp chunk (reach {by.reach:0.0}){(explained ? "" : " OUT OF REACH")}"));
+                    hpWas[i] = m.hp;
+                }
+                yield return null;
+            }
+            var lost = new float[rings.Length]; var dead = new int[rings.Length]; var downed = new int[rings.Length];
+            foreach (var (m, k) in men)
+            {
+                if (!Unit.Live(m)) { lost[k] += m.MaxHp; dead[k]++; continue; }
+                if (m.wounded) { downed[k]++; lost[k] += m.MaxHp; continue; }
+                lost[k] += m.MaxHp - m.hp;
+            }
+            sb.Append($"\n  {(rule ? "rule" : "control (LegacyRubble)")}: {plan.Count} chunks planned (house radius {rr:0.0}); ");
+            for (int k = 0; k < rings.Length; k++) sb.Append($"edge+{rings[k]:0.0} m: hp {lost[k]:0} of {6 * 55} ({dead[k]} dead, {downed[k]} down); ");
+            sb.Append($"hits {world.RubbleHits - hits0}, kills {world.RubbleKills - kills0}, dives {world.RubbleDives - dives0}; Garrison hp {gHp:0} -> {gnext.hp:0} (chunks on it {world.RubbleStructureHits - sHit0})");
+            if (rule && plan.Count > 0)
+            {
+                string pts = "";
+                foreach (var f in plan) pts += $"{(new Vector2(f.at.x, f.at.z) - rat).magnitude:0.0}m/{f.damage:0}/{f.due - k0:0.00}s ";
+                sb.Append($"\n  plan (distance, damage, due after the kill): {pts}");
+            }
+            if (rule) sb.Append($"\n  before the blast {walked} of {men.Count} men had walked, {nearer} of them nearer the house{(Unit.LegacyBrace ? " (cover rule off)" : "")}; hurt:{(hurt.Length > 0 ? hurt.ToString() : " none")}");
+            if (rule && rb0 != null && rb0.Bodies != null) sb.Append($"\n  drawn chunks aimed {rb0.Aimed}, landed by the plan: {rb0.AimReport()}");
+            foreach (var h in chunks) if (h != null) sb.Append($"\n    chunk {h.log}");
+            sb.Append($"\n  ground under it rises {Rise(map, rat, rr):0.0} m");
+            foreach (var (m, _) in men) if (Unit.Live(m)) world.Damage(m, 1e6f, m.pos, null, false);
+            if (Unit.Live(gnext)) world.Damage(gnext, 1e6f, gnext.pos, null, false);
+            yield return new WaitForSecondsRealtime(1f);
+        }
+
         IEnumerator Start()
         {
             var boot = StarForge.Game.GameBootstrap.Instance;
@@ -185,6 +335,7 @@ namespace StarForge.EditorTools
             wasLegacy = FXDirector.LegacyFireDebris;
             wasSuspended = StarForge.AI.Commander.Suspended;
             wasScale = Time.timeScale;
+            wasBrace = Unit.LegacyBrace;
             restored = false;
             FXDirector.LegacyFireDebris = legacy;
             if (!world.running)
@@ -207,8 +358,23 @@ namespace StarForge.EditorTools
             rig.scripted = true;
             Time.timeScale = 1f;
 
-            // ---------------------------------------------------------------- 1. fire
             var used = new List<Vector2>();
+            if (rubbleOnly)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    Unit.LegacyBrace = i % 2 == 1;
+                    yield return RubblePass(true, map, basePos, toward, used, sb);
+                    report = $"running: house {i + 1} of 12";
+                }
+                GameWorld.LegacyRubble = true;
+                foreach (var u in spawned) if (Unit.Live(u)) world.Damage(u, 1e6f, u.pos, null, false);
+                Restore();
+                report = $"done (rubble alone, map seed {StarForge.World.MapRuntime.LastSeed}): {rubbleSeen} hits by a chunk in reach, {rubbleOdd} unexplained; hp lost by the men placed 3.5 m out and more: {outerCover:0} with the cover rule, {outerStill:0} without (six houses each)" + sb;
+                yield break;
+            }
+
+            // ---------------------------------------------------------------- 1. fire
             Vector2 fat = FlatSpot(map, basePos, used);
             var gar = world.Spawn(UnitType.Garrison, 0, fat, true, 0f);
             var hut = world.Spawn(UnitType.Bunkhouse, 0, world.NearestWalkable(fat + across * 12f, 6f), true, 0f);
@@ -436,64 +602,7 @@ namespace StarForge.EditorTools
             if (!legacy)
             {
                 sb.Append("\nRUBBLE (Bunkhouse destroyed, its own side's Troopers on Hold in rings from its edge: nobody shoots):");
-                foreach (bool rule in new[] { false, true })
-                {
-                    GameWorld.LegacyRubble = !rule;
-                    Vector2 rat = FlatSpot(map, basePos, used);
-                    var house = world.Spawn(UnitType.Bunkhouse, 0, rat, true, 0f);
-                    spawned.Add(house);
-                    float rr = house.def.radius;
-                    var gnext = world.Spawn(UnitType.Garrison, 0, world.NearestWalkable(rat - toward * (rr + 6.5f), 3f), true, 0f);
-                    spawned.Add(gnext);
-                    float[] rings = { 0.8f, 2f, 3.5f, 5f, 7f };
-                    var men = new List<(Unit u, int ring)>();
-                    for (int k = 0; k < rings.Length; k++)
-                        for (int j = 0; j < 6; j++)
-                        {
-                            float a = (j + 0.5f * (k % 2)) / 6f * Mathf.PI * 2f;
-                            var spot = rat + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (rr + rings[k]);
-                            var m = world.Spawn(UnitType.Trooper, 0, world.NearestWalkable(spot, 1.5f), true);
-                            m.order = Order.Hold;
-                            men.Add((m, k)); spawned.Add(m);
-                        }
-                    rig.JumpTo(rat);
-                    rig.ZoomTo(34f);
-                    yield return new WaitForSecondsRealtime(2.5f);
-                    foreach (var (m, _) in men) if (Unit.Live(m)) m.hp = m.MaxHp;
-                    float gHp = gnext.hp;
-                    int hits0 = world.RubbleHits, kills0 = world.RubbleKills, dives0 = world.RubbleDives, sHit0 = world.RubbleStructureHits;
-                    int beforeB = DebrisBurst.Active.Count;
-                    world.Damage(house, 1e6f, rat + toward * 3f, null, true);
-                    var plan = new List<GameWorld.RubbleFall>();
-                    foreach (var f in world.Rubble) if (f.unitId == house.id) plan.Add(f);
-                    float k0 = world.time;
-                    DebrisBurst rb0 = null;
-                    while (world.time - k0 < 3f)
-                    {
-                        if (rb0 == null && DebrisBurst.Active.Count > beforeB) rb0 = DebrisBurst.Active[DebrisBurst.Active.Count - 1];
-                        yield return null;
-                    }
-                    var lost = new float[rings.Length]; var dead = new int[rings.Length]; var downed = new int[rings.Length];
-                    foreach (var (m, k) in men)
-                    {
-                        if (!Unit.Live(m)) { lost[k] += m.MaxHp; dead[k]++; continue; }
-                        if (m.wounded) { downed[k]++; lost[k] += m.MaxHp; continue; }
-                        lost[k] += m.MaxHp - m.hp;
-                    }
-                    sb.Append($"\n  {(rule ? "rule" : "control (LegacyRubble)")}: {plan.Count} chunks planned (house radius {rr:0.0}); ");
-                    for (int k = 0; k < rings.Length; k++) sb.Append($"edge+{rings[k]:0.0} m: hp {lost[k]:0} of {6 * 55} ({dead[k]} dead, {downed[k]} down); ");
-                    sb.Append($"hits {world.RubbleHits - hits0}, kills {world.RubbleKills - kills0}, dives {world.RubbleDives - dives0}; Garrison hp {gHp:0} -> {gnext.hp:0} (chunks on it {world.RubbleStructureHits - sHit0})");
-                    if (rule && plan.Count > 0)
-                    {
-                        string pts = "";
-                        foreach (var f in plan) pts += $"{(new Vector2(f.at.x, f.at.z) - rat).magnitude:0.0}m/{f.damage:0}/{f.due - k0:0.00}s ";
-                        sb.Append($"\n  plan (distance, damage, due after the kill): {pts}");
-                    }
-                    if (rule && rb0 != null && rb0.Bodies != null) sb.Append($"\n  drawn chunks aimed {rb0.Aimed}, landed by the plan: {rb0.AimReport()}");
-                    foreach (var (m, _) in men) if (Unit.Live(m)) world.Damage(m, 1e6f, m.pos, null, false);
-                    if (Unit.Live(gnext)) world.Damage(gnext, 1e6f, gnext.pos, null, false);
-                    yield return new WaitForSecondsRealtime(1f);
-                }
+                foreach (bool rule in new[] { false, true }) yield return RubblePass(rule, map, basePos, toward, used, sb);
                 GameWorld.LegacyRubble = false;
             }
 
@@ -531,6 +640,34 @@ namespace StarForge.EditorTools
             GameWorld.LegacyRubble = false;
             Restore();
             report = $"done ({(legacy ? "LEGACY look" : "new look")}, map seed {StarForge.World.MapRuntime.LastSeed})\n" + sb;
+        }
+    }
+
+    /// <summary>What an aimed chunk meets on its way, and where (the rubble trial).</summary>
+    public sealed class ChunkLog : MonoBehaviour
+    {
+        public GameWorld world;
+        public float t0;
+        public Vector2 rat;
+        public Vector3 at;
+        int hits;
+        readonly StringBuilder sb = new StringBuilder();
+        public string log => sb.Length > 0 ? sb.ToString() : $"{name}: met nothing";
+
+        void Start()
+        {
+            var rb = GetComponent<Rigidbody>();
+            var c = GetComponent<Collider>();
+            var b = c != null ? c.bounds : new Bounds(transform.position, Vector3.zero);
+            float g = MapInfo.Instance.HeightAt(new Vector2(b.center.x, b.center.z));
+            sb.Append($"{name} {rb.mass:0} kg, box {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0}, bottom {b.min.y - g:0.0} m over the ground, v {rb.linearVelocity.x:0},{rb.linearVelocity.y:0},{rb.linearVelocity.z:0}:");
+        }
+
+        void OnCollisionEnter(Collision c)
+        {
+            if (hits++ >= 4) return;
+            var p = GetComponent<Rigidbody>().worldCenterOfMass;
+            sb.Append($" [{world.time - t0:0.00}s {c.collider.name} {(c.transform.root != c.transform ? "of " + c.transform.root.name : "")} at {c.relativeVelocity.magnitude:0} m/s, {new Vector2(p.x - at.x, p.z - at.z).magnitude:0.0} m off its point]");
         }
     }
 }

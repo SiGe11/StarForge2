@@ -81,6 +81,7 @@ namespace StarForge.View
                 var relay = rb.gameObject.AddComponent<ContactRelay>();
                 var b = col != null ? col.bounds : new Bounds(rb.worldCenterOfMass, Vector3.one);
                 relay.size = Mathf.Max(b.extents.x, b.extents.z);
+                if (heavy && col != null) LiftClear(rb, b);
                 relay.minSpeed = heavy ? 2.5f : 3f;
                 float k = 1f;
                 if (heavy)
@@ -105,6 +106,21 @@ namespace StarForge.View
             }
             if (heavy && unitId >= 0) AimAtRubble(unitId);
             Active.Add(this);
+        }
+
+        /// <summary>Out of the ground before it is thrown: a house stands level on ground that may rise 1.3 m under it,
+        /// and a chunk thrown from inside the terrain stuck where it was or fell through.</summary>
+        static void LiftClear(Rigidbody rb, Bounds b)
+        {
+            var map = StarForge.World.MapInfo.Instance;
+            if (map == null) return;
+            float g = map.HeightAt(new Vector2(b.center.x, b.center.z));
+            for (int i = 0; i < 4; i++)
+                g = Mathf.Max(g, map.HeightAt(new Vector2((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.z : b.max.z)));
+            float up = g + 0.05f - b.min.y;
+            if (up <= 0f) return;
+            // Both: the aim reads the body's own place this frame, before the transform reaches it.
+            rb.position = rb.transform.position = rb.transform.position + Vector3.up * up;
         }
 
         static readonly List<StarForge.World.GameWorld.RubbleFall> falls = new List<StarForge.World.GameWorld.RubbleFall>(8);
