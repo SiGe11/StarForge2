@@ -1216,7 +1216,7 @@ Model: Sonnet 5.5 medium.
 
 ### 83. Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`)
 Created by: **Gemini Helium** (2026-12-21). Marked **priority** by the author's request.
-From audit: [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md) (baseline commit `710343a`, restored by revert `ee6295b` of premature commit `6df2859`; `Builds/fps_batch_2026-12/` is still empty, so this runs before the next away-window fps batch).
+From audit: [fps-batch-audit-gemini-helium-1.md](fps-batch-audit-gemini-helium-1.md) (baseline commit `710343a`, restored by revert `ee6295b` of premature commit `6df2859`). The script has changed much since (cedcfc6, 798008e): check each finding against today's code first, the line numbers are the old ones; `Builds/fps_batch_2026-12/` now holds recorded runs.
 What is wrong (summary; full line numbers and proposed changes in the report):
 - **`--dry-run` mutates disk (`lines 169–185`):** creates missing `--dir`, moves `journal.json` on build change, and calls `void_pair()` before checking `if a.dry_run: return 0`.
 - **Non-atomic writes & unclosed handles (`lines 121, 123, 147, 172, 186, 210, 216`):** `json.dump(..., open(..., "w"))` risks corrupting `journal.json` mid-write; `--fake` double-writes `.meta.json`.

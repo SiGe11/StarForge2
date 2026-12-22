@@ -48,7 +48,13 @@ The shape in `backlog-prompts.md` is the canonical one (pm-session uses it). Abo
 7. Commit: `checkpoint` skill, `docs/backlog.md` with only its hunks, then a follow-up commit setting N to `done (<work sha>, <date>)`; no push; tidy as section 7, "At close". A merged item stays `merged into H`; a staged item is done only with its last stage.
 8. `End with "DONE N: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED N: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.`
 
-Good prompts are short, about 150 words (the item holds the detail; a rule CLAUDE.md or a skill already holds is named, never restated: every prompt word is re-read on every call of the session), name the completion condition and the stops wanted (a card for his word, BLOCKED for a missing prerequisite), and never widen the item with "maybe also" (non multa, sed multum). **Refresh before every hand-out:** the index row, new card answers, what runs now, `git status` in the item's files.
+Good prompts are short, about 150 words (the item holds the detail; a rule CLAUDE.md or a skill already holds is named, never restated: every prompt word is re-read on every call of the session), name the completion condition and the stops wanted (a card for his word, BLOCKED for a missing prerequisite), and never widen the item with "maybe also" (non multa, sed multum). 
+
+**A `Goal:` line** (the author, 2026-12-22), under `Relations:`, for the author to paste as a session's whole first message. `/goal <condition>` ([docs](https://code.claude.com/docs/en/goal)) starts the work, and after every turn a small model judges the condition from the conversation alone (it runs nothing and reads no file), sending the session on until it holds.
+- **Only for an item with a measured end it can reach on its own**: exit codes, counts, levels against a number. Not for a design, a look, an item that opens on a card, a run that needs the author away, or a noisy result as the end (evaluations, fps: the loop would rerun until lucky, against `verify-change`'s repeats rule; such a check is "run once and reported").
+- **The condition**: `Backlog item N is finished by its prompt (show N)`, the proof as output shown in the conversation, what must not change or be loosened, then the ways out: BLOCKED N printed, or a turn limit (there is none built in). One line, under 4,000 characters, no backticks. It does not replace the prompt or `Checks:`.
+
+**Refresh before every hand-out:** the index row, new card answers, what runs now, `git status` in the item's files.
 
 ## 4. Model and effort
 First question when a session did badly: did it not know enough (a stronger model) or not try hard enough (more effort)? The author's mapping, from the backlog's "How to use":

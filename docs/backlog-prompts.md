@@ -23,6 +23,8 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
   card answers in the backlog's audit section, the "Never in parallel" list against what runs,
   and the tree (`git status` for a peer's uncommitted files in the item's area). Status lives
   only in the backlog's index, never here.
+- **A `Goal:` line** (83, 81, 62, 61 so far) is another way to start the session: paste it from `/goal` on, as the whole first
+  message, instead of the block (it tells the session to read the block). When an item gets one: the `backlog` skill, section 3.
 - Placeholders the session fills: `<this session's title>`, `<date>`, `<work sha>`.
 - A new backlog item gets its prompt here in the same change (next free number, same shape).
 
@@ -675,6 +677,8 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 Sonnet 5.5 · high.
 
 Relations: needs none; never beside 60, 62, 63, 64, 65 (the `View/AudioDirector.cs` items, and 62's assets); before none.
+
+Goal: `/goal Backlog item 61 is finished by its prompt (python3 Tools/backlog.py show 61). Proof shown in this conversation as command output on the final files: the cue classes and a spread target of 6 dB or less for each were written into item 61 before any sound changed; a before and after table of every ui_* cue (rms, peak, in-game gain, effective level) has each class within that target; a trial counts a click for each HUD control the item names; MenuTrials and UXTrials pass; git log shows the work commit and the one setting 61 to done. Stop as well when BLOCKED 61 is printed with its reason, or after 20 turns.`
 ```text
 Backlog item 61 in /Users/sige/starforge: UI sounds levelled, HUD clicks heard. Read item 61 with python3 Tools/backlog.py show 61, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 61, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -690,6 +694,8 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 Sonnet 5.5 · medium.
 
 Relations: needs none; never beside 61 (free beside the other audio items); before none.
+
+Goal: `/goal Backlog item 62 is finished by its prompt (python3 Tools/backlog.py show 62). Proof shown in this conversation as command output on the final files: a before and after table of every tension and combat track, each with edge silence of 50 ms or less and no seam by the sound-judge skill's seam numbers and its wrap picture, or named on a card to me as one that cannot be mended; every music rms in the Battlefield scene equals music.json; the calm tracks that do not fit were put to me on one card and my answer carried out; check_licences.py is clean; git log shows the work commit and the one setting 62 to done. Stop as well when BLOCKED 62 is printed with its reason, or after 20 turns.`
 ```text
 Backlog item 62 in /Users/sige/starforge: Music loop seams, levels and the calm pool. Read item 62 with python3 Tools/backlog.py show 62, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 62, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -964,6 +970,8 @@ Done (829cfb6): no prompt.
 Opus 5.5 · xhigh, reviewer xhigh.
 
 Relations: needs none; never beside 2, 3, 4, 7, 8, 9b, 11, 12, 14, 22, 23b, 31a, 32b, 34, 53, 85, 86, 88, 89 (every `Scripts/AI` writer); before none.
+
+Goal: `/goal Backlog item 81 is finished by its prompt (python3 Tools/backlog.py show 81). Proof shown in this conversation as command output on the final code: grep -c "LEAK (backlog 81)" Tools/ai_invariants/ai_invariants.txt prints 0, no other allow line was added, and python3 Tools/ai_invariants/controls.py passes; BugTrials.DryExpand, MinedOutStall and LongMatchThinStallMap each print a result that meets the target quoted from the AI notes; one Quick, run once, is reported against its baseline; the reviewer's verdict is not CHANGES REQUIRED; git log shows the work commit and the one setting 81 to done. A trial that misses its target is fixed or reported, never rerun unchanged and never loosened. Stop as well when BLOCKED 81 is printed with its reason, or after 25 turns.`
 ```text
 Backlog item 81 in /Users/sige/starforge: the Commander reads ore only as it last saw it (80's check lists three fogged-ore leaks). Read item 81 with python3 Tools/backlog.py show 81 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and the backlog's "Never in parallel" list (python3 Tools/backlog.py parallel <running> 81), add your line with `touches: Scripts/AI (Commander, Perception)`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -981,6 +989,8 @@ Done (512a75b): no prompt.
 Sonnet 5.5 · medium. Created by Gemini Helium (2026-12-21). High priority. No Editor. Free beside game-code items.
 
 Relations: needs none; never beside none; before none.
+
+Goal: `/goal Backlog item 83 is finished by its prompt (python3 Tools/backlog.py show 83). Proof shown in this conversation as command output on the final script: each of the audit's findings 1-7 is listed as fixed or as already gone from today's Tools/fps_batch.py; py_compile exits 0; --selftest exits 0 and has a case for each finding fixed; --dry-run exits 0 and a listing of Builds/fps_batch_2026-12 with sizes and times is the same before and after; git diff shows CPU_OK and the load limits unchanged; backlog.py lint has 0 errors; git log shows the work commit and the one setting 83 to done. Stop as well when BLOCKED 83 is printed with its reason, or after 15 turns.`
 ```text
 Backlog item 83 in /Users/sige/starforge (created by Gemini Helium, priority): apply the proposed fixes and --selftest to Tools/fps_batch.py from docs/fps-batch-audit-gemini-helium-1.md. Read item 83 with python3 Tools/backlog.py show 83 and read docs/fps-batch-audit-gemini-helium-1.md.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 83, add your line with `touches: Tools/fps_batch.py`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
