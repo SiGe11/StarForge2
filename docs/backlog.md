@@ -320,6 +320,8 @@ other steps took the ore before a spot was found. Run `DryExpandLate` again befo
 Foundry's 14-32 m ring) still pegs without asking whether it can be walked to; step 3's walk test also runs under `LegacyGuild`, so
 that A/B is not exactly the old rule; their Mech alone at the base does not end the saving for a Foundry (`sinceAggression` leaves
 it out; steps 4 and 4b have the test); no trial makes a field with no spot at all be barred.
+`LongMatchDryStallMap` (added after 81) ended 236 s after the last ore, over the 114 s of the older record, both sides attacking all
+the while: the author's call whether that is "soon" (the AI notes give no number), or the last push should end it faster.
 Model: Opus 5.6 high, reviewer xhigh (`AI/Commander.cs`, `AI/Commander.Wounds.cs`). Never beside
 another `AI/Commander.cs` item (8+13, 9, 11, 12, 14, 32, 51).
 
