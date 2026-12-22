@@ -128,7 +128,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | done (c7d57ac, 2026-12-20) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | done (829cfb6, 2026-12-22) | Opus 5.5 · high · no |
 | 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.5 · xhigh, reviewer xhigh · no |
-| 82 | Fix backlog issues: drift, stale prompts, contradictions and linter gaps (created by Gemini Helium) | Maintenance / Process / Tools | in progress (Backlog item 82 fixes, 2026-12-22) | Sonnet 5.5 · medium · no |
+| 82 | Fix backlog issues: drift, stale prompts, contradictions and linter gaps (created by Gemini Helium) | Maintenance / Process / Tools | done (512a75b, 2026-12-22) | Sonnet 5.5 · medium · no |
 | 83 | Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`) | Process / Tools / Performance | open (**priority**, 2026-12-21, created by Gemini Helium) | Sonnet 5.5 · medium · no |
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Combat / AI / UI | open (2026-12-22; design card first) | Opus 5.5 · xhigh, reviewer xhigh · no |
@@ -1470,19 +1470,10 @@ Model: Opus 5.5 xhigh (AI/Perception), reviewer xhigh.
 
 ### 82. Fix backlog issues: drift, stale prompts, contradictions and linter gaps
 Created by: **Gemini Helium** (2026-12-21). Marked **priority** by the author's request.
-From audit: [backlog-audit-gemini-helium-1.md](backlog-audit-gemini-helium-1.md) (read-only audit of `docs/backlog.md`,
-`docs/backlog-prompts.md`, `Tools/backlog.py`, and repo state at `2ff0d54`).
-What is wrong (summary; full file:line evidence in the report):
-- **Status / text drift:** item 80 is `in progress` in the index and `RUNNING` in `SESSION_TABLE.md`, while its section text says `**Done 2026-12-20:**` (coordinate with session 80's uncommitted hunks before editing 80/81).
-- **Contradictions & stale `Priorities`:** line 1390 says `46 into 45` (and prompts still bundle `45+46`) vs line 1391 keeping `11` and `46` separate (2026-12-19 card); parked items `33, 34, 37` omit `parked` in their index cells; finished/merged items linger in `Priority`, `Order of work` (`28, 29`), `Dependencies` (`28, 29, 30, 13, 41`), `Never in parallel` (`14c`, cut to `b`), `Merges` (`29`), and `Added after the audit` (`51, 52`); `31`'s index cell is 182 chars and still says `after 79` (`done`).
-- **False blocker & stale `31b` prompt:** `backlog.py deps` marks all of item `31` blocked by `9` and `32` because `prompts.md:464` (`31c`) says `Act II needs 9, Act III needs 32`; `31b`'s prompt still treats `28` and `29` as unbuilt.
-- **Prompt hygiene (`docs/backlog-prompts.md`):** `43b` (line 819) says `Read ... docs/backlog.md (whole)` (violates `backlog` skill); 56 prompts say `Read CLAUDE.md` and omit `touches:`; 54 prompts duplicate `First:` / `First step:` and contain literal `\'`; stale `the PM` / `START and DONE` lines remain (`24, 42, 43a, 43b, 44`, plus doc headers); finished items `54, 28, 77, 79` still have full prompts; `Session map` still lists finished/dropped `28, 49, 54, 77, 79`, and row `81` puts `80` in `Heavy run`.
-- **Model drift & done-item cleanup:** item `51` still says `Fable or Opus max` without `(was Fable)`; `81` differs across index / session map / prompt header; `28` names deleted worktree `.claude/worktrees/player-unit-switching-tps-fps-322d51`; `77` still reads like an open todo naming deleted `Assets/csc.rsp`; `48`'s title differs slightly between index and section.
-- **`Tools/backlog.py lint` blind spots:** add checks for finished items in `Session map`, `Fable` without `(was Fable)`, prompt hygiene (`Read CLAUDE.md`, `backlog.md (whole`, duplicate `First:`, `\'`, stale `the PM`/`START and DONE`), `**Done**` text vs non-done index status, invalid `Heavy run` values, and stage-scoped `needs` bleeding onto parent items (`31c` → `31`).
-Out of scope without an author card (per `backlog` skill section 7): dropping, merging, splitting, re-scoping, re-ordering priorities, or changing existing model rows (except mechanical `(was Fable)` / formatting alignment confirmed by the author). Do **not** overwrite uncommitted changes from session 80/81.
-Checks: `python3 Tools/backlog.py lint` reports **0 errors, 0 warnings**; `python3 Tools/backlog.py deps` no longer shows `31` blocked by `9`/`32`; re-run scan confirms 0 `\'`, 0 duplicate `First:`/`First step:`, 0 `backlog.md (whole`, 0 stale finished rows in `Session map`; if `Tools/backlog.py` changes, run `show`, `deps`, `parallel`, and `lint` on the tree as smoke checks.
-Model: Sonnet 5.5 medium (mechanical docs/linter gardening; any policy decision goes to an author card).
-100 (2026-12-22) builds on this item's linter and prompt fixes: this comes before 100, never beside 100.
+**Done (512a75b, 2026-12-22):** the findings of [the audit](backlog-audit-gemini-helium-1.md) fixed; `Tools/backlog.py lint`
+now checks prompt hygiene, finished session-map rows, Heavy run values, Fable wording, "Done" text against the status and
+parked rows, and a later stage's needs (31c) no longer block the item. 100 builds on it.
+Model: Sonnet 5.5 medium.
 
 ### 83. Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`)
 Created by: **Gemini Helium** (2026-12-21). Marked **priority** by the author's request.

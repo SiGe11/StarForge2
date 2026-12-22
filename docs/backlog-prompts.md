@@ -71,7 +71,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 65 | Rain and night ambience | Sonnet 5.5 · high | yes | none |
 | 66 | CI compile check | Sonnet 5.5 · high | no | none |
 | 81 | Commander ore as last seen | Opus 5.5 · xhigh, reviewer xhigh | yes (queue) | Quick eval |
-| 82 | Backlog audit fixes (created by Gemini Helium) | Sonnet 5.5 · medium | no | none |
 | 83 | Harden `Tools/fps_batch.py` (created by Gemini Helium) | Sonnet 5.5 · medium | no | none |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Opus 5.5 · xhigh, reviewer xhigh | yes | Full eval |
 | 86 | Artillery | Opus 5.5 · xhigh | yes | Full eval |
@@ -870,16 +869,7 @@ End with "DONE 81: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 82. Fix backlog issues: drift, stale prompts, contradictions and linter gaps
-Sonnet 5.5 · medium. Created by Gemini Helium (2026-12-21). High priority. No Editor. Free beside game-code items (coordinate with any session editing `docs/backlog*.md`, especially uncommitted 80/81 hunks).
-```text
-Backlog item 82 in /Users/sige/starforge (created by Gemini Helium, priority): fix the backlog issues listed in docs/backlog-audit-gemini-helium-1.md. Read item 82 with python3 Tools/backlog.py show 82 (index row, scope, checks) and read docs/backlog-audit-gemini-helium-1.md.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 82, add your line with `touches: docs/backlog.md, docs/backlog-prompts.md, Tools/backlog.py`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 82's index status to in progress (<this session's title>, <date>).
-Scope: apply the safe mechanical fixes from the audit (shrink finished prompts 54, 28, 77, 79 and remove finished/dropped rows 28, 49, 54, 77, 79 from Session map; fix 81's Heavy run cell and model string alignment; remove `Read CLAUDE.md`, `backlog.md (whole` in 43b, duplicate `First:`/`First step:`, literal `\'`, and stale `the PM` / `START and DONE` lines; add `touches:` line; update 31's long status cell and 31b's stale 28/29 wording; resolve stale done/merged items in Priorities, mark parked status on 33/34/37 if confirmed, reconcile 45/46 per the 2026-12-19 card, shrink 77's text and clean 28's dead worktree note; align 48's heading; add missing lint checks to Tools/backlog.py including stage-scoped needs so 31c does not block 31). Leave uncommitted 80/81 hunks intact. Put any non-mechanical decision (re-ordering, dropping, changing model rows) on one AskUserQuestion card.
-Checks: python3 Tools/backlog.py lint (0 errors, 0 warnings); python3 Tools/backlog.py deps (31 no longer blocked by 9/32); verify 0 literal `\'`, 0 duplicate `First:`/`First step:`, 0 `backlog.md (whole`, and 0 finished/dropped Session map rows; smoke-test backlog.py show/deps/parallel/lint if edited.
-Commit: checkpoint skill, docs/backlog.md and docs/backlog-prompts.md with only your hunks, then set 82 to done (<work sha>, <date>); no push.
-End with "DONE 82: <shas>; check: <lint counts, deps check, prompt scan>; open: <items or none>" (or "BLOCKED 82: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (512a75b): no prompt.
 
 ### 83. Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`)
 Sonnet 5.5 · medium. Created by Gemini Helium (2026-12-21). High priority. No Editor. Free beside game-code items and 71/80/82.
