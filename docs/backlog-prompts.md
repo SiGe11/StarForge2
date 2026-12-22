@@ -448,7 +448,7 @@ First step: add this session's title to 31's status (30 stays "merged into 31").
 Build the tutorial (mission T, with the dismissable first-start prompt that says it is worth doing) and missions 1-4 with walk 1 on the camera 79 built (a puppet walk: settle scripted or steered as the design says). Hints stay brief tooltips at the control; the tutorial teaches by doing. All text follows the lore; the script file's small inventions are samples, each decided by the author when its scene's real text is written: collect them on cards. No cheat in the campaign.
 Checks: Editor/CampaignTrials.cs extended per mission (each objective reachable, each ending fires, progress saved and reloaded), Editor/LoreTrials.cs for the text, a muted agent play-through of each mission where a script can drive it; reviewer at default effort (xhigh for any AI or World change).
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress; 31 stays in progress with "phase 2 done (<work sha>)" in its text (30 stays merged); update docs/campaign/where-it-stands.md; no push. The gate is the author playing the slice: end with a card asking him to play it and say whether to go on.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress with "phase 2 done (<work sha>)" in its text (30 stays merged); update docs/campaign/where-it-stands.md; no push. The gate is the author playing the slice: end with a card asking him to play it and say whether to go on.
 End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 31 phase 2 + 30: <shas>; check: <named check + number>; open: the author plays the slice" (or "BLOCKED 31: <why>").
 ```
 
@@ -824,7 +824,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 46. Guerrilla marketing plan
-Opus 5.5 · medium. No Editor. After 45, 97 and 99 (nothing is published before 99).
+Opus 5.5 · medium. No Editor. After 45 and 97. Nothing is published before 99.
 ```text
 Backlog item 46 in /Users/sige/starforge: write the low-cost marketing plan. Read item 46 with python3 Tools/backlog.py show 46, then README.md and docs/store-draft.md.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 46, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.

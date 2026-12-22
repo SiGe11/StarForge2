@@ -1723,5 +1723,5 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 84 added 2026-12-21 (Gemini, done — needs review): removed 4 unused stdlib imports in `Tools/check_licences.py`, `Tools/make_flame_sheet.py`, `Tools/plan_compare.py`, and `Tools/plan_replay.py`; `py_compile` passed.
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
 Order among them: 97 before 98 before 99, all before 45's page goes public; 82 before 100; 31 phase 1 before 96's build.
-Never in parallel: 85, 86 and 88 are `AI/Commander.cs` or combat items (one at a time with 2, 3, 4, 8, 11, 23, 32); 89 with 9, 11, 12, 14 (`AI/MechBrain.cs`); 85 and 87's build with the `FXDirector` set (15, 17); 93 with 95 (Build steps 1-2).
+Never in parallel: 85, 86 and 88 are `AI/Commander.cs` or combat items (one at a time with 2, 3, 4, 8, 11, 23, 32); 89 with 9, 11, 12, 14 (`AI/MechBrain.cs`); 85 and 87's build with the `FXDirector` set (14, 15, 17); 93 with 95 (Build steps 1-2).
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".
