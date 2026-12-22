@@ -11,16 +11,27 @@ file. Stdlib only. Procedure around it: the `backlog` skill (.claude/skills/back
   next                  the next free item number
   deps [--idle-days N]  in progress (finish first), ready, blocked (by what),
                         long idle (no edit for N days, default 30: keep, park or drop?)
-  parallel N M ...      conflicts and shared runs between items
+  parallel N M ...      conflicts and shared runs between items (a stage too: 9a 31b)
   lint                  drift a garden pass fixes (status, models, session map,
-                        prompt hygiene); exit 1 on errors only
+                        prompt hygiene, a prompt and its item disagreeing on a
+                        dependency); exit 1 on errors only
   --backlog F --prompts F   read copies instead (try a change before it goes in)
 
-Relations are read from the prose by keyword (needs, after, before, comes before,
-prerequisite for, never beside, one at a time, may share): write them with those
-words on both items and this tool sees them. A relation in a later stage's prompt
-header (31b, 31c) is that stage's alone and does not block the item. Its reading is a heuristic: a
-finding is a place to look, not a verdict.
+Every live prompt declares its dependencies on one line above its ```text block:
+
+  Relations: needs 4; needs later 63; never beside 2, 8 (same file); before 5a.
+
+needs / never beside / before (what waits for it) are always there ("none" when
+empty); "needs later" blocks a later part only, not the start. Entries are item
+numbers, with a stage letter where one stage is meant (31a); a note goes in
+parentheses. A staged item has a line per stage prompt; one prompt covering two
+stages has "Relations (a):" and "Relations (b):". The earliest stage with a
+prompt decides what blocks the item; later stages are told, not blocking.
+
+The item side (item text and "Priorities, dependencies and merges") is read from
+prose by keyword (needs, after, before, comes before, prerequisite for, never
+beside, one at a time, may share). `lint` warns where the two sides disagree. The
+prose reading is a heuristic: a finding is a place to look, not a verdict.
 """
 import argparse
 import datetime
@@ -45,6 +56,14 @@ STATUS_WORDS = ('open', 'in progress', 'done', 'dropped', 'merged into', 'partly
 MODELS = ('Fable', 'Opus', 'Sonnet', 'Haiku')
 EFFORT_RE = re.compile(r'\b(xhigh|high|medium|low|max)\b')
 HEAVY_RE = re.compile(r'full eval|fps|benchmark|league|baselines', re.I)
+# A prompt's declared dependencies (see the docstring).
+REL_RE = re.compile(r'Relations(?: \(([a-d])\))?:\s*(.*)')
+REL_FIELDS = ('needs later', 'needs', 'never beside', 'before')
+ENTRY_RE = re.compile(r'(\d{1,3})([a-d])?(?:\s*\((.*)\))?$')
+# "needs 44, 97 and 98": every number of the list, not the first alone.
+NUMS = r'(\d{1,3}[a-d]?(?:(?:\s*,\s*and\s+|\s*,\s*|\s+and\s+)\d{1,3}[a-d]?)*)(?!\w|\.\d)'
+# Items closed since the last "Backlog garden:" commit that make a pass due.
+GARDEN_CLOSED = 10
 
 
 # ---------------------------------------------------------------- parsing
@@ -103,6 +122,56 @@ def model_sets(text):
     return ({m for m in MODELS if re.search(r'\b' + m + r'\b', t)}, set(EFFORT_RE.findall(t)))
 
 
+def split_outside_parens(text, sep):
+    out, depth, cur = [], 0, ''
+    for ch in text:
+        depth += (ch == '(') - (ch == ')')
+        if ch == sep and depth == 0:
+            out.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    out.append(cur)
+    return [x.strip() for x in out if x.strip()]
+
+
+def parse_relations(body):
+    """A Relations line's fields: ({field: [(item, stage, note)]}, [problems])."""
+    out, bad = {}, []
+    for part in split_outside_parens(body.strip().rstrip('.'), ';'):
+        field = next((f for f in REL_FIELDS if part.startswith(f + ' ')), None)
+        if not field or field in out:
+            bad.append(f'unreadable or repeated field "{part[:60]}"')
+            continue
+        out[field] = []
+        rest = part[len(field):].strip()
+        if re.match(r'none(?:\s*\(.*\))?$', rest):
+            continue
+        for e in split_outside_parens(rest, ','):
+            m = ENTRY_RE.match(e)
+            if m:
+                out[field].append((int(m.group(1)), m.group(2), m.group(3) or ''))
+            else:
+                bad.append(f'"{e[:40]}" in "{field}" is not a number, a stage (31a) or one of those with a (note)')
+    bad += [f'no "{f}" field (write "{f} none")' for f in ('needs', 'never beside', 'before') if f not in out]
+    return out, bad
+
+
+class Decl:
+    """One Relations line: whose it is (the section's items, each with its stage) and what it says."""
+    def __init__(self, nums, rec, line, qual, fields):
+        self.nums, self.rec, self.line, self.qual = list(dict.fromkeys(nums)), rec, line, qual
+        heading = rec[1].split('.')[0]
+        self.stages = {int(a): b or None for a, b in re.findall(r'(\d+)([a-d])?', heading)}
+        self.needs = fields.get('needs', [])
+        self.later = fields.get('needs later', [])
+        self.never = fields.get('never beside', [])
+        self.before = fields.get('before', [])
+
+    def stage(self, n):
+        return self.qual or self.stages.get(n)
+
+
 class Item:
     def __init__(self, num, title, area, status, model, line):
         self.num, self.title, self.area, self.status, self.model = num, title, area, status, model
@@ -139,6 +208,7 @@ class Backlog:
         self._sections()
         self._priorities()
         self._prompts()
+        self._declarations()
         self._relations()
 
     # -- backlog.md
@@ -260,6 +330,52 @@ class Backlog:
     def smap_rows(self, n):
         return [r for r in self.smap if n in r[1]]
 
+    # -- declared dependencies
+    def _declarations(self):
+        self.decls, self.decl_errors = [], []
+        for nums, rec in self.pheads:
+            if not rec[3]:          # "Done (<sha>): no prompt." declares nothing
+                continue
+            for i in range(rec[4] + 1, rec[5]):
+                l = self.plines[i].strip()
+                if l.startswith('```'):
+                    break
+                m = REL_RE.match(l)
+                if not m:
+                    continue
+                fields, bad = parse_relations(m.group(2))
+                self.decls.append(Decl(nums, rec, i, m.group(1), fields))
+                self.decl_errors += [(i, x) for x in bad]
+
+    def decls_of(self, n, stage=None):
+        """n's Relations lines: a stage's own (plus unstaged ones), or all."""
+        ds = [d for d in self.decls if n in d.nums]
+        if stage and any(d.stage(n) for d in ds):
+            ds = [d for d in ds if d.stage(n) in (stage, None)]
+        return ds
+
+    def current_stage(self, n):
+        """The earliest stage that still has a prompt: it decides what blocks n."""
+        return min((d.stage(n) for d in self.decls_of(n) if d.stage(n)), default=None)
+
+    def stage_done(self, n, stage):
+        """Is n (or its stage) finished? A finished stage's prompt is shrunk to "Done"."""
+        it = self.items.get(n)
+        if not it or it.finished or it.state == 'partly done' and not stage:
+            return True
+        if not stage:
+            return False
+        recs = [r for nums, r in self.pheads if n in nums
+                and re.search(rf'(?<!\d){n}{stage}(?![\w])', r[1].split('.')[0])]
+        if recs:
+            return not any(r[3] for r in recs)
+        current = self.current_stage(n)
+        return bool(current) and stage < current
+
+    def together(self, a, b):
+        """a and b are built in one session (one prompt names both)."""
+        return any(a in d.nums and b in d.nums for d in self.decls)
+
     # -- relations
     def _relations(self):
         """needs: {(a, b, source)}: a needs b first. never: {(a, b, source)}.
@@ -288,26 +404,65 @@ class Backlog:
                     self._never_clause(c, None, src)
             if re.search(r'may share|share one|one roster round|one session', low):
                 self._pairs(refs(c, mx), self.share, f'{src}: {c[:90]}')
-        # item texts and prompt headers: the subject is the heading's item(s)
+        # item texts: the subject is the item
         for n, it in self.items.items():
             if not it.sec:
                 continue
             a, b = it.sec
             text = ' '.join(self.lines[a + 1:b])
             self._item_edges(n, text, f'item {n} text')
+        # what the item side alone says: lint compares the declarations with it
+        self.item_needs = {(a, b) for a, b, _ in self.needs}
+        self.item_never = {(a, b) for a, b, _ in self.never}
+        declared = {d.rec[0] for d in self.decls}
         for nums, rec in self.pheads:
-            stage = re.match(r'\d+([b-d])\.', rec[1])
-            before = set(self.needs)
-            self._item_edges(nums[0], rec[2], f'prompts.md:{rec[0] + 1}', subjects=nums)
-            if stage:
-                for a, b, src in self.needs - before:
-                    if a in nums:
-                        self.needs.discard((a, b, src))
-                        self.stage_needs.add((a, b, stage.group(1), src))
+            if rec[0] not in declared:
+                # no Relations line (yet): the header's prose is all there is
+                self._item_edges(nums[0], rec[2], f'prompts.md:{rec[0] + 1}', subjects=nums)
+            else:
+                for sent in re.split(r'(?<=[.;])\s+', rec[2]):
+                    if re.search(r'may share|share one|one roster round', sent.lower()):
+                        for o in refs(sent, mx):
+                            for n in dict.fromkeys(nums):
+                                if o != n:
+                                    self.share.add((min(n, o), max(n, o), f'prompts.md:{rec[0] + 2}: {sent[:90]}'))
+        self._declared_edges()
+        # items built in one session are not two sessions that could collide
+        self.never = {(a, b, src) for a, b, src in self.never if not self.together(a, b)}
         # merged items share their host's session
         for n, it in self.items.items():
             if it.host:
                 self.share.add((min(n, it.host), max(n, it.host), f'{n} merged into {it.host}'))
+
+    def _declared_edges(self):
+        """Where an item has Relations lines they say what blocks it: the earliest
+        stage's "needs" block, later stages' and "needs later" are told only."""
+        covered = {n for d in self.decls for n in d.nums}
+        prose = self.needs
+        self.needs = {(a, b, s) for a, b, s in prose if a not in covered}
+        said = set()
+        for d in self.decls:
+            src = f'prompts.md:{d.line + 1}'
+            for n in d.nums:
+                current, stage = self.current_stage(n), d.stage(n)
+                for later, entries in ((False, d.needs), (True, d.later)):
+                    for m, ms, _ in entries:
+                        if m == n or m not in self.items or n not in self.items:
+                            continue
+                        said.add((n, m))
+                        if self.stage_done(m, ms):
+                            continue
+                        if later or (stage and current and stage > current):
+                            self.stage_needs.add((n, m, 'later' if later else stage, src))
+                        else:
+                            self.needs.add((n, m, src))
+                for m, _, _ in d.never:
+                    if m != n and m in self.items:
+                        self.never.add((min(n, m), max(n, m), src))
+        # said by the item and by no Relations line: block on it (lint warns)
+        for a, b, src in prose:
+            if a in covered and (a, b) not in said and not self.together(a, b):
+                self.needs.add((a, b, src))
 
     def _pairs(self, grp, into, src):
         for i, a in enumerate(grp):
@@ -346,9 +501,10 @@ class Backlog:
             return
         grp = refs(c, mx)
         # "70 after 69 and never beside 71": the clause's first item against what follows
-        if m and objs and 'never beside' in low:
-            subj = refs(c[:m.start()], mx)[:1]
-            self._pairs(subj + [o for o in objs if o not in subj], self.never, src)
+        subj = refs(c[:m.start()], mx)[:1] if m else []
+        if subj and objs and 'never beside' in low:
+            for o in objs:
+                self._pairs(subj + [o], self.never, src)
         else:
             self._pairs(grp, self.never, src)
 
@@ -368,20 +524,20 @@ class Backlog:
                 continue
             ns = strip_noise(sent)
             # this item needs X
-            for m in re.finditer(r'(?:depends on|needs|after|waits for|comes after|builds on|until)\s+(?:item\s+)?(\d{1,3})(?!\w|\.\d)',
+            for m in re.finditer(r'(?:depends on|needs|after|waits for|comes after|builds on|until)\s+(?:item\s+)?' + NUMS,
                                  ns, re.I):
-                x = int(m.group(1))
-                if x <= mx and x not in subjects:
-                    for s in subjects:
-                        self.needs.add((s, x, src))
+                for x in map(int, re.findall(r'\d+', m.group(1))):
+                    if x <= mx and x not in subjects:
+                        for s in subjects:
+                            self.needs.add((s, x, src))
             # X needs this item, except "no build before 32", which says the opposite
-            for m in re.finditer(r'(?:prerequisite (?:for|of)|comes before|before|ahead of)\s+(?:item\s+)?(\d{1,3})(?!\w|\.\d)',
+            for m in re.finditer(r'(?:prerequisite (?:for|of)|comes before|before|ahead of)\s+(?:item\s+)?' + NUMS,
                                  ns, re.I):
-                x = int(m.group(1))
                 negated = re.search(r'\b(?:no|not|nothing|never)\b[^,;]{0,30}$', ns[:m.start()], re.I)
-                if x <= mx and x not in subjects:
-                    for s in subjects:
-                        self.needs.add((s, x, src) if negated else (x, s, src))
+                for x in map(int, re.findall(r'\d+', m.group(1))):
+                    if x <= mx and x not in subjects:
+                        for s in subjects:
+                            self.needs.add((s, x, src) if negated else (x, s, src))
             for m in re.finditer(r'(\d{1,3})\s+comes first', strip_noise(sent)):
                 x = int(m.group(1))
                 if x <= mx and x not in subjects:
@@ -439,10 +595,16 @@ class Backlog:
                 srcs.setdefault(b, []).append(src)
         for b, ss in sorted(srcs.items()):
             dep = self.items[b]
+            # the stages the current Relations lines name for b; none named: all of b
+            named = sorted({ms or '' for d in self.decls_of(n, self.current_stage(n))
+                            for m, ms, _ in d.needs if m == b})
             if dep.state == 'dropped':
                 out.append(f'needs {b} (dropped!) [{"; ".join(ss)}]')
             elif not dep.finished and dep.state != 'partly done':
-                out.append(f'needs {b} ({dep.state}) [{"; ".join(ss)}]')
+                if named and all(x and self.stage_done(b, x) for x in named):
+                    continue
+                what = ', '.join(f'{b}{x}' for x in named) or str(b)
+                out.append(f'needs {what} ({dep.state}) [{"; ".join(ss)}]')
         if not self.has_prompt(n):
             out.append('no session prompt in backlog-prompts.md')
         return out
@@ -500,22 +662,30 @@ def cmd_show(bl, args):
         p('-- in "Priorities, dependencies and merges"')
         for line, label, c in mine:
             p(f'  :{line} {label + ": " if label else ""}{c}')
+    if bl.decls_of(n):
+        p('-- declared in its prompts (Relations lines)')
+        for d in bl.decls_of(n):
+            p(f'  {n}{d.stage(n) or ""} prompts.md:{d.line + 1}: ' + bl.plines[d.line].strip().split(':', 1)[1].strip())
     nd = sorted({b for a, b, src in bl.needs if a == n})
     by = sorted({a for a, b, src in bl.needs if b == n})
     nv = sorted({(b if a == n else a) for a, b, _ in bl.never if n in (a, b)})
     sh = sorted({(b if a == n else a) for a, b, _ in bl.share if n in (a, b)})
-    p('-- relations (read from the prose; check them)')
+    p('-- relations (Relations lines and the prose; check them)')
     p('  needs first: ' + (', '.join(f'{b} ({bl.items[b].state})' for b in nd) or 'none found'))
     p('  comes before: ' + (', '.join(f'{a} ({bl.items[a].state})' for a in by) or 'none found'))
     for a, b, stage, src in sorted(bl.stage_needs):
         if a == n:
-            p(f'  stage {a}{stage} needs: {b} ({bl.items[b].state}) [{src}]')
+            who = f'later part of {a}' if stage == 'later' else f'stage {a}{stage}'
+            p(f'  {who} needs: {b} ({bl.items[b].state}) [{src}]')
     p('  never beside: ' + (', '.join(str(x) for x in nv) or 'none found'))
     p('  shares a run/round with: ' + (', '.join(str(x) for x in sh) or 'none found'))
     bk = bl.blockers(n) if not it.finished else []
     p('  blocked by: ' + ('; '.join(bk) if bk else 'nothing found'))
     for line, keys, cells in bl.smap_rows(n):
         p(f'-- session map (prompts.md:{line + 1}): ' + ' | '.join(cells))
+    if not it.finished:
+        p('-- at close (backlog skill, section 7): set the status, then `backlog.py lint` and tidy what '
+          'your item left')
     if args.no_prompt:
         return
     for rec in bl.prompts.get(n, []):
@@ -585,8 +755,8 @@ def cmd_deps(bl, args):
              if not bl.items[a].finished and not bl.items[b].finished]
     if later:
         p('\n== Later stages only (these do not block the item)')
-        for a, b, s in later:
-            p(f'{a:>3}{s} needs {b} ({bl.items[b].state})')
+        for a, b, s in sorted(set(later)):
+            p(f'{a:>3}{" (later)" if s == "later" else s} needs {b} ({bl.items[b].state})')
     times = blame_times(BACKLOG)
     p(f'\n== Long idle: open, outside the order of work, row and text unedited for {args.idle_days}+ days '
       '(offer keep, park or drop on one card; never drop unasked)')
@@ -615,11 +785,21 @@ def cmd_deps(bl, args):
             p(f'  {a} needs {b}: {src}')
 
 
+def declares_never(bl, a, sa, b, sb):
+    """Does a's (stage sa's) Relations line say never beside b (stage sb)?"""
+    return any(m == b and (ms is None or sb is None or ms == sb)
+               for d in bl.decls_of(a, sa) for m, ms, _ in d.never)
+
+
 def cmd_parallel(bl, args):
-    nums = args.nums
-    for n in nums:
-        if n not in bl.items:
-            sys.exit(f'item {n} is not in the index')
+    nums, stages = [], {}
+    for x in args.nums:
+        m = re.match(r'(\d+)([a-d])?$', x)
+        if not m or int(m.group(1)) not in bl.items:
+            sys.exit(f'{x} is not an item (or a stage of one) in the index')
+        n = int(m.group(1))
+        nums.append(n)
+        stages[n] = m.group(2)
     for n in nums:
         it = bl.items[n]
         rows = bl.smap_rows(n)
@@ -641,6 +821,14 @@ def cmd_parallel(bl, args):
             nv = sorted({src for x, y, src in bl.never if (x, y) == (lo, hi)})
             sh = sorted({src for x, y, src in bl.share if (x, y) == (lo, hi)})
             dep = sorted({f'{x} needs {y}' for x, y, _ in bl.needs if {x, y} == {a, b}})
+            sa, sb = stages[a], stages[b]
+            if sa or sb:
+                # a stage was named: only what that stage's own line says counts
+                if not (declares_never(bl, a, sa, b, sb) or declares_never(bl, b, sb, a, sa)):
+                    nv = [] if bl.decls_of(a) and bl.decls_of(b) else nv
+                dep = sorted({f'{x}{stages[x] or ""} needs {y}' for x, sx, y, sy in ((a, sa, b, sb), (b, sb, a, sa))
+                              for d in bl.decls_of(x, sx) for m, ms, _ in d.needs
+                              if m == y and not bl.stage_done(y, ms) and (ms is None or sy is None or sy <= ms)})
             both = files[a] & files[b]
             ra = [r[2] for r in bl.smap_rows(a)]
             rb = [r[2] for r in bl.smap_rows(b)]
@@ -808,6 +996,10 @@ def cmd_lint(bl, args):
                   f'({"; ".join(items[x].state for x in stale)})')
     # relations
     lint_docs(bl, E, W)
+    lint_relations(bl, E, W)
+    closed = closed_since_garden(bl)
+    if closed and len(closed[0]) >= GARDEN_CLOSED:
+        I(f'garden pass due: {len(closed[0])} items closed since "{closed[1]}" (backlog skill, section 7)')
     for a, b, src in sorted(bl.needs):
         if a in items and b in items and items[b].state == 'dropped' and not items[a].finished:
             E(f'{a}: needs {b}, which is dropped [{src}]')
@@ -901,6 +1093,104 @@ def lint_docs(bl, E, W):
             W(f'{n}: "Priorities" says parked, the status cell does not')
 
 
+def lint_relations(bl, E, W):
+    """Relations lines against each other and against the item side."""
+    items = bl.items
+
+    def live(n):
+        return n in items and not items[n].finished
+
+    for i, msg in bl.decl_errors:
+        E(f'prompts.md:{i + 1}: Relations line: {msg}')
+    declared = {d.rec[0] for d in bl.decls}
+    for nums, rec in bl.pheads:
+        if rec[3] and rec[0] not in declared and any(live(x) for x in nums):
+            W(f'{nums[0]}: prompt at prompts.md:{rec[0] + 1} has no "Relations:" line')
+    needs, never = set(), set()
+    for d in bl.decls:
+        where = f'prompts.md:{d.line + 1}'
+        subjects = [n for n in d.nums if live(n)]
+        for field, entries in (('needs', d.needs), ('needs later', d.later),
+                               ('never beside', d.never), ('before', d.before)):
+            for m, ms, note in entries:
+                if m not in items:
+                    E(f'{where}: "{field} {m}": no such item')
+                    continue
+                if not live(m):
+                    if not (field.startswith('needs') and 'done' in note):
+                        W(f'{d.nums[0]}: {where} still names finished {m} in "{field}": drop it'
+                          + (' or mark it "(done)"' if field.startswith('needs') else ''))
+                    continue
+                if ms and not bl.stage_done(m, ms) and not any(x.stage(m) == ms for x in bl.decls_of(m)):
+                    W(f'{where}: "{field} {m}{ms}": item {m} has no prompt or Relations line for stage {ms}')
+                if field.startswith('needs'):
+                    needs |= {(n, m) for n in subjects if n != m}
+                    # mirror: what needs m is listed in m's "before", at the same stage
+                    theirs = bl.decls_of(m, ms)
+                    for n in subjects:
+                        if n == m or not theirs or bl.stage_done(m, ms):
+                            continue
+                        if not any(e[0] == n and e[1] == d.stage(n) for x in theirs for e in x.before):
+                            W(f'{n}{d.stage(n) or ""}: {where} needs {m}{ms or ""}, but {m}\'s Relations '
+                              f'line (prompts.md:{theirs[-1].line + 1}) has no "before {n}{d.stage(n) or ""}"')
+                if field == 'never beside':
+                    never |= {(n, m, d) for n in subjects if n != m}
+                if field == 'before':
+                    theirs = bl.decls_of(m, ms)
+                    if theirs and not any(e[0] in d.nums for x in theirs if ms is None or x.stage(m) == ms
+                                          for e in x.needs + x.later):
+                        W(f'{d.nums[0]}: {where} says before {m}{ms or ""}, but {m}\'s Relations line for '
+                          f'it (prompts.md:{theirs[0].line + 1}) does not need {d.nums[0]}')
+    covered = {n for d in bl.decls for n in d.nums if live(n)}
+
+    def lines(n):
+        return ', '.join(f'prompts.md:{d.line + 1}' for d in bl.decls_of(n))
+
+    # item side -> prompt
+    for a, b in sorted(bl.item_needs):
+        if a in covered and live(b) and not bl.together(a, b) and (a, b) not in needs:
+            W(f'{a}: item says it needs {b}, but no Relations line of its prompts does ({lines(a)})')
+    said = {(n, m) for n, m, _ in never}
+    for a, b in sorted(bl.item_never):
+        for x, y in ((a, b), (b, a)):
+            if x in covered and live(y) and not bl.together(x, y) and (x, y) not in said:
+                W(f'{x}: item says never beside {y}, but no Relations line of its prompts does ({lines(x)})')
+    # prompt -> item side; a shared prompt's line is backed by any of its items
+    for d in bl.decls:
+        subjects = [n for n in d.nums if live(n)]
+        if not subjects:
+            continue
+        where = f'prompts.md:{d.line + 1}'
+        for m in sorted({m for m, _, _ in d.needs + d.later if live(m) and m not in d.nums}):
+            if not any((n, m) in bl.item_needs for n in subjects):
+                W(f'{subjects[0]}: {where} says needs {m}, but neither item text nor Priorities does')
+        for m in sorted({m for m, _, _ in d.never if live(m) and m not in d.nums}):
+            if not any((min(n, m), max(n, m)) in bl.item_never for n in subjects):
+                W(f'{subjects[0]}: {where} says never beside {m}, but neither item text nor Priorities does')
+
+
+def closed_since_garden(bl):
+    """(items finished since the last "Backlog garden" commit, that commit's line), or None."""
+    r = subprocess.run(['git', '-C', str(ROOT), 'log', '-1', '--format=%h %cs %s', '--grep=^Backlog garden'],
+                       capture_output=True, text=True)
+    if r.returncode or not r.stdout.strip():
+        return None
+    line = r.stdout.strip()
+    old = subprocess.run(['git', '-C', str(ROOT), 'show', f'{line.split()[0]}:docs/backlog.md'],
+                         capture_output=True, text=True)
+    if old.returncode:
+        return None
+    then = {}
+    for l in old.stdout.splitlines():
+        m = re.match(r'\|\s*(\d+)\s*\|', l)
+        if m:
+            cells = [c.strip() for c in l.strip().strip('|').split('|')]
+            if len(cells) >= 5:
+                then[int(m.group(1))] = ' | '.join(cells[3:-1]).lower()
+    done = ('done', 'dropped', 'merged into')
+    return [n for n, it in bl.items.items() if it.finished and not then.get(n, '').startswith(done)], line
+
+
 def fenced_raw(bl, rec):
     return bl.plines[rec[4]:rec[5]]
 
@@ -940,7 +1230,7 @@ def main():
     sub.add_parser('next')
     s = sub.add_parser('deps'); s.add_argument('-v', '--verbose', action='store_true')
     s.add_argument('--idle-days', type=int, default=IDLE_DAYS)
-    s = sub.add_parser('parallel'); s.add_argument('nums', type=int, nargs='+')
+    s = sub.add_parser('parallel'); s.add_argument('nums', nargs='+', metavar='N[stage]')
     s = sub.add_parser('lint'); s.add_argument('-q', '--quiet', action='store_true', help='leave out notes')
     args = ap.parse_args()
     BACKLOG, PROMPTS = Path(args.backlog), Path(args.prompts)

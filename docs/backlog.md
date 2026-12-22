@@ -34,7 +34,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   (`.claude/skills/backlog/`). This file and backlog-prompts.md are past a plain Read:
   `python3 Tools/backlog.py show N | find WORDS | next | deps | parallel N M | lint` prints what a
   task needs. Write relations on both items with the words it reads (needs N, comes before N,
-  never beside N, may share one ... with N, merged into N).
+  never beside N, may share one ... with N, merged into N). Each live prompt states its item's dependencies on a
+  `Relations:` line, by stage; `lint` warns where a prompt and its item disagree (the skill, section 5).
 - **Handing items to sessions** (who picks, the session cap, one per file area, the session
   prompt, DONE lines with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
   A sample prompt for each session is in [backlog-prompts.md](backlog-prompts.md); the session handing it out
@@ -146,7 +147,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 97 | A licence that lets only us sell it | Release / Legal | open (2026-12-22; card first) | Opus 5.5 · high · no |
 | 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.5 · high · no |
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.5 · xhigh · no |
-| 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | open (2026-12-22; the author marked it "!") | Sonnet 5.5 · high · no |
+| 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | in progress (Backlog item 100: prompt dependencies, 2026-12-22) | Sonnet 5.5 · high · no |
 
 ---
 
@@ -479,7 +480,7 @@ Merged into 55 (2026-12-10).
 ### 59. Campaign voices and narration
 
 United 2026-12-10: takes the narrator from 55. The author (2026-12-10): voice the whole campaign (briefings, narration, dispatches, the Mech's
-and officers' lines in it). Waits for the campaign's text. Same generator and licence path as 55;
+and officers' lines in it). Waits for the campaign's text, and needs 55 (its voice generator). Same generator and licence path as 55;
 a narrator voice of its own (not A, B or C), chosen by the author from samples. Size from item 55's table:
 ~1,500 words per 10 briefings is ~10 min, ~4 MB; scale by the written text.
 Model: Opus 5.5 high (after the campaign is written).
@@ -779,6 +780,7 @@ plays one). Story from the lore (canon; section 11's questions stay unanswered).
 campaign progress and a cheat gate (no cheat in it). Uses Mech mode (9) and 2 v 2 (32), which
 are built first, and the walks of 28 and 29; the tutorial (30, merged in 2026-12-19) is mission T of phase 2, after phase 1.
 **79 (the third-person view and the walking cutscene, 28 and 29) comes before it** (the author, 2026-12-18); it is done, so the build can start.
+The later acts need other items: Act II needs 9, Act III needs 32.
 The row was reset from in progress to open on the author's card, 2026-12-20: no build has started.
 **Design (proposal, 2026-12-08): [campaign/campaign-design.md](campaign/campaign-design.md)**
 (structure, rules, technology, production, the author's decisions), with the story bible, the 27
@@ -1670,9 +1672,18 @@ The author's priorities of 2026-12-15 (68, then 69-72) are all done or dropped.
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 
-**Never in parallel (same files):** two items on `AI/Commander.cs` (2, 3, 4, 8, 11, 23, 34, 32);
-two roster items (2, 3, 4, 8, 10, 34: one roster session, one Build 2-4); 24 with 32; 25 with 26
-unless one session; the `FXDirector` set (15, 17) one at a time.
+**Never in parallel (same files; one list, the prompts' `Relations:` lines repeat it):**
+`AI/Commander.cs`: 2, 3, 4, 8, 11, 23, 31, 32, 34, 53, 81, 85, 86, 88;
+`AI/MechBrain.cs`: 7, 8, 9, 11, 12, 14, 22, 32, 81, 89;
+roster (one roster session, one Build 2-4): 2, 3, 4, 8, 10, 34, 86;
+MapGen and NavMesh: 5, 6, 24, 32;
+`View/FXDirector.cs`: 14, 15, 17, 85, 87;
+`View/AudioDirector.cs`: 60, 61, 63, 64, 65;
+menu and UI files: 9, 31, 35, 45, 48, 96;
+61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
+21 with 23 (carving and placement); 88 with 90 (combat and morale files);
+53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 8, 10, 34, 86;
+87 never beside 25, 26; 94 never beside 45, 48.
 A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take
 them once after all three.
 
@@ -1723,5 +1734,4 @@ and `Tools/make_audio.py`, free beside them except 61). 62 takes its new tracks 
 84 added 2026-12-21 (Gemini, done — needs review): removed 4 unused stdlib imports in `Tools/check_licences.py`, `Tools/make_flame_sheet.py`, `Tools/plan_compare.py`, and `Tools/plan_replay.py`; `py_compile` passed.
 85-100 added 2026-12-22 (the author's notes and his cards of that day); the same notes also extend 4, 10, 21, 23, 55 and 65.
 Order among them: 97 before 98 before 99, all before 45's page goes public; 82 before 100; 31 phase 1 before 96's build.
-Never in parallel: 85, 86 and 88 are `AI/Commander.cs` or combat items (one at a time with 2, 3, 4, 8, 11, 23, 32); 89 with 9, 11, 12, 14 (`AI/MechBrain.cs`); 85 and 87's build with the `FXDirector` set (14, 15, 17); 93 with 95 (Build steps 1-2).
 Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.5 · max; 32 and 34 "Opus max only".
