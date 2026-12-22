@@ -57,24 +57,25 @@ Good prompts are short, about 150 words (the item holds the detail; a rule CLAUD
 **Refresh before every hand-out:** the index row, new card answers, what runs now, `git status` in the item's files.
 
 ## 4. Model and effort
-First question when a session did badly: did it not know enough (a stronger model) or not try hard enough (more effort)? The author's mapping, from the backlog's "How to use" (Sonnet and Opus 5.6 since 2026-12-22, his word; a done or dropped item keeps the model written when it was live):
+First question when a session did badly: did it not know enough (a stronger model) or not try hard enough (more effort)? The author's mapping (his card, 2026-12-22, for Sonnet and Opus 5.6; a done or dropped item keeps the model written when it was live):
 
 | Work | Model · effort |
 |---|---|
-| Mechanical, fully specified edits; docs-only bookkeeping; backlog gardening; read-only harvests, audits and re-checks | Sonnet 5.6 · medium (the user's call 2026-12-20: Sonnet for mechanical sessions) |
-| Scoped single-area work with a named check | Sonnet 5.6 · high |
-| Cross-file gameplay, View, tools, docs needing judgement | Opus 5.6 · high |
-| AI, Perception, NavMesh, balance, World rules; Full-eval gates | Opus 5.6 · xhigh, reviewer xhigh |
-| Novel design that ends in a card, not code | Opus 5.6 · max (was Fable 5.2) |
-| A read-only sweep that splits into independent parts (audit, re-check, reviews) | ultracode (see below) |
+| Mechanical, fully specified edits; bookkeeping, gardening; read-only harvests and re-checks; scoped single-area work with a named, preferably numeric check | Sonnet 5.6 · medium |
+| Look, View, UI, tools, docs needing judgement, campaign levels | Opus 5.6 · medium |
+| World rules, AI, Perception, NavMesh, balance, cross-file gameplay, Full-eval gates; audits and syntheses | Opus 5.6 · high, reviewer by CLAUDE.md's rule |
+| A design stage that ends in a card, not code; a build that reworks a system-wide assumption (32b) | Opus 5.6 · xhigh |
+| 32's and 34's design (his card) | Opus 5.6 · max |
 
-- **No Fable** (2026-12-19: the author has no Fable access yet): never put Fable 5.2 in a row or prompt. Every place that named it says `(was Fable)` (`grep -n "was Fable" docs/backlog*.md .claude/skills/pm-session/SKILL.md`): when he says he has access, put those to him on one card (back to Fable, or stay).
+- **Why (2026-12-22; vendor numbers, not measured here):** Anthropic's FrontierCode 2.0 has Opus 5.6 at 56% on medium and 57.6% on xhigh, Sonnet 5.6 at 47% on medium and 52.1% on xhigh, Opus 5.5 at its best 47.3%. The docs: start both at medium; a level is not the same amount of thinking as on 5.5; max can use many more tokens for no gain. Not below medium: Opus 5.5 at low lost 34 points on a defect search.
+- **In this project's transcripts (12-08..12-22, list prices)** output is 8-20% of a main session's cost, the rest is context re-read and re-written at every call, so a lower effort saves only as far as it makes fewer calls. Sonnet costs about half of Opus a call. What saves most: short sessions, and none resumed after an hour's pause (the whole context is written to the cache again).
+- **Raise a row, one level,** when its named check fails twice or the reviewer finds a high-severity defect, in a fresh session (a mid-session model or effort switch re-writes the cache). Sonnet medium not enough: Opus medium, not Sonnet xhigh. Say so in the report: he starts that session, and the row changes on his card.
+- **Fable is not used** (the author, 2026-12-22): never in a row or prompt; `lint` warns.
 - Split an item with open design questions into a design stage (ends in cards) and a build stage, each with its own row: the design gets the most effort, the build steady effort with a reviewer.
-- What the platform docs say (read 2026-12-22): Opus 5.6 and Sonnet 5.6 both default to medium, and a level does not give the same amount of thinking as on 5.5, so the efforts above are carried over from 5.5, not re-tested. max is slower and dearer than xhigh, often for only a small gain (on Sonnet 5.6 try high and xhigh first); xhigh is for long unattended runs (Fable 5.2 gets most of its gain at high). The author keeps max for novel design: keep it unless he changes it.
 - Haiku 5.5: not for backlog sessions (in long agent prompts at low effort it skips checks).
-- **Ultracode** (`/effort ultracode`) is a session setting, not a level: xhigh plus automatic parallel subagents, very costly. Only for read-only sweeps that split into independent parts, never for edits (one Editor, one tree). Mark it in the column's last part: `**yes**` for the whole session (an audit, review reads); `yes (the sweep)` when only a read-only pass of a stage gets it, then the prompt says to stop after that pass and ask the author to switch `/effort`; `no` otherwise. A design or build session that only needs some reading uses `scout` subagents at its own effort instead.
+- **Ultracode** (`/effort ultracode`) is a session setting, not a level: xhigh plus automatic parallel subagents, very costly. On no live row since 2026-12-22: a read-only sweep that splits into independent parts runs at its row's effort and fans out to `scout` subagents (Sonnet 5.6 medium; web pages to `web-fetch`). Back on a row only by the author's card. The column's last part says `no`.
 - A session started by another session runs at most at its starter's effort (2026-12-19: every "high" item an orchestrator started ran at medium), so the author starts them himself (pm-session).
-- Cell format: `Opus 5.6 · high · no`, `Opus 5.6 max (design), Opus 5.6 xhigh (build) · no`, `Opus 5.6 · high · reviewer xhigh`. Changing an existing row is the author's card.
+- Cell format: `Opus 5.6 · high · no`, `Opus 5.6 xhigh (design), Opus 5.6 high (build) · no`, `Opus 5.6 · high · reviewer xhigh`. Changing an existing row is the author's card.
 
 ## 5. Dependencies and blockers
 **Each live prompt states its own, above its ```text block** (the author's card, 2026-12-22):

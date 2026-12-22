@@ -271,13 +271,13 @@ Everything from outside goes through the repository's licence rules (checked, fe
 | Phase | What | Depends on | Model · effort |
 |---|---|---|---|
 | 0 | The author's word on the lore additions and the decisions of section 12 (given 2026-12-09) | | |
-| 1 | Foundations: `MatchRules`, the director, objectives HUD, dialogue strip, the text table, `CampaignData`, the cheat gate, the trial harness (R1-R4, R6-R8) | none | Opus 5.6 · xhigh (touches World, Game, AI, UI) |
-| 2 | **The slice:** T and missions 1-4, walk 1, the camp and the chart in first form | 1; backlog 28, 29, 30 | Opus 5.6 · high per level |
+| 1 | Foundations: `MatchRules`, the director, objectives HUD, dialogue strip, the text table, `CampaignData`, the cheat gate, the trial harness (R1-R4, R6-R8) | none | Opus 5.6 · high (touches World, Game, AI, UI) |
+| 2 | **The slice:** T and missions 1-4, walk 1, the camp and the chart in first form | 1; backlog 28, 29, 30 | Opus 5.6 · medium per level |
 | | *Gate: the author plays the slice. Go on, change course, or stop.* | | |
-| 3 | Act II (5-9) | 2; **backlog 9** for mission 5 | high per level |
-| 4 | Act III (10-13), walks 2-4 | 3; **backlog 32** | high per level; xhigh for 13 |
-| 5 | Acts IV and V (14-20) | 4 | high per level; xhigh for 16, 17, 20 |
-| 6 | The four finales, the epilogue, the two tales | 5 | high per level |
+| 3 | Act II (5-9) | 2; **backlog 9** for mission 5 | medium per level |
+| 4 | Act III (10-13), walks 2-4 | 3; **backlog 32** | medium per level; high for 13 |
+| 5 | Acts IV and V (14-20) | 4 | medium per level; high for 16, 17, 20 |
+| 6 | The four finales, the epilogue, the two tales | 5 | medium per level |
 | 7 | Portraits and plates, music, balance on three settings, the full text pass | 6 | |
 
 - **Per mission:** the research's one hard number is Blizzard's, two weeks to playable and three to four months to quality, with a team. The budget here is one working session to playable with its `Loads` and `Triggers` trials, and two or three more to quality with `Winnable` on all three settings. A mission that is not fun at "playable" is rewritten on its sheet before it is polished.

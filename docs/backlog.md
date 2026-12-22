@@ -22,14 +22,13 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   Mech's AI weighing it, and its physics and presentation (wrecks, blasts, sounds), not as a
   later item. The `scout` agent lists every touch point for a new unit.
 - **Model column**: the suggested Claude model and reasoning effort for the session that does
-  the work, by the project's mapping: Sonnet 5.6 for scoped single-area work with a named check,
-  Opus 5.6 high for cross-file gameplay, xhigh for AI/Perception/NavMesh/balance, max only for
-  novel design. **Ultracode** (`/effort ultracode`: xhigh plus automatic parallel subagents,
-  very costly) only for read-only sweeps that split into independent parts, never for edits
-  (one Editor, one working tree). The column's last part marks it: **yes** = the whole session;
-  `yes (the sweep)` = only that read-only pass, then the stage's own effort (the session stops and
-  asks the author to switch `/effort`); `no` = never. `(was Fable)` marks a row that named Fable
-  before 2026-12-19: it goes back to Fable, by the author's card, once he has access. Choosing a row: the `backlog` skill, section 4.
+  the work (re-set for 5.6 on 2026-12-22, the author's card): Sonnet 5.6 medium for mechanical work and
+  scoped single-area work with a named check; Opus 5.6 medium for look, UI, tools, docs and campaign
+  levels; Opus 5.6 high for World rules, AI, Perception, NavMesh and balance; xhigh for design stages
+  and 32's build; max only for 32's and 34's design. The column's last part is **ultracode**
+  (`/effort ultracode`: xhigh plus automatic parallel subagents, very costly): `no` on every live row,
+  since a read-only sweep runs at its row's effort with `scout` subagents. Choosing or raising a row:
+  the `backlog` skill, section 4.
 - **Reading, adding, prompts, dependencies, gardening:** the `backlog` skill
   (`.claude/skills/backlog/`). This file and backlog-prompts.md are past a plain Read:
   `python3 Tools/backlog.py show N | find WORDS | next | deps | parallel N M | lint` prints what a
@@ -52,20 +51,20 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | # | Feature | Area | Status | Model · effort · ultracode |
 |---|---|---|---|---|
 | 1 | Drones (three kinds) | Units | done (already in the game, per the author 2026-12-08) | Opus 5.5 · high · no |
-| 2 | Heavy bomber | Units | open | Opus 5.6 · xhigh · no |
+| 2 | Heavy bomber | Units | open | Opus 5.6 · high · no |
 | 3 | Light tank | Units | open | Opus 5.6 · high · no |
-| 4 | Engineer: repairs vehicles and structures | Units | open | Opus 5.6 · xhigh · no |
-| 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.6 · xhigh (after an Opus 5.6 max design, was Fable) · no |
-| 6 | Hover units cross deep water | Units / World | open | Opus 5.6 · xhigh · no |
+| 4 | Engineer: repairs vehicles and structures | Units | open | Opus 5.6 · high · no |
+| 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.6 · high (after an Opus 5.6 xhigh design) · no |
+| 6 | Hover units cross deep water | Units / World | open | Opus 5.6 · high · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.6 · high · no |
-| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | open | Opus 5.6 · xhigh (8 alone: Sonnet 5.6 · high) · no |
-| 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.6 max (design, was Fable), Opus 5.6 xhigh (build) · no |
+| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | open | Opus 5.6 · high (8 alone: Sonnet 5.6 · medium) · no |
+| 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.6 xhigh (design), Opus 5.6 high (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.6 · high · no |
-| 11 | Matches without Mechs | Mech | open | Opus 5.6 · xhigh · no |
+| 11 | Matches without Mechs | Mech | open | Opus 5.6 · high · no |
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.6 · high, reviewer xhigh · no |
 | 13 | Mech and opponent weigh enemy Mech-Hunters | AI | merged into 8 (the author's card, 2026-12-19) | - |
 | 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.6 · high · no |
-| 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.6 · high · no |
+| 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.6 · medium · no |
 | 16 | Missed rounds mark the ground | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · medium · no |
 | 17 | Better air dogfights | Combat | open | Opus 5.6 · high, reviewer xhigh · no |
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
@@ -73,50 +72,50 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 20 | Explosion debris falls with weight | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · high · no |
 | 21 | Field hospital does not block paths | World | in progress (21 hospital paths, 2026-12-22) | Opus 5.6 · high · no |
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.6 · high · no |
-| 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.6 · xhigh (after an Opus 5.6 max layout design, was Fable) · no |
-| 24 | More natural cover and ruins on the map | Map | open | Opus 5.6 · xhigh · no |
-| 25 | Better death animations | Look | open | Opus 5.6 · high · no |
-| 26 | Layered soldier animation (aim over legs) | Look | open | Opus 5.6 · high · no |
-| 27 | Better-looking trees | Look | open | Opus 5.6 · high · no |
+| 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.6 · high (after an Opus 5.6 xhigh layout design) · no |
+| 24 | More natural cover and ruins on the map | Map | open | Opus 5.6 · high · no |
+| 25 | Better death animations | Look | open | Opus 5.6 · medium · no |
+| 26 | Layered soldier animation (aim over legs) | Look | open | Opus 5.6 · medium · no |
+| 27 | Better-looking trees | Look | open | Opus 5.6 · medium · no |
 | 28 | Third-person cinematic view (beta) | Modes | done (c7d57ac, 2026-12-20, through 79) | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
-| 31 | Campaign (27 levels) | Modes | open (design decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); not built; 79 done) | Opus 5.6 · max (design), xhigh (phase 1 foundations), high (levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.6 · xhigh (scout sweep first, max design) · yes (the sweep) |
-| 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · max (was Fable), feasibility study only · yes (the re-check) |
+| 31 | Campaign (27 levels) | Modes | open (design decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); not built; 79 done) | Opus 5.6 · xhigh (design), high (phase 1 foundations), medium (levels) · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (build) · no |
+| 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | parked (the author, 2026-12-09) | Opus 5.6 · xhigh (after a max design card) · no |
-| 35 | The books readable in the game | Content | open | Sonnet 5.6 · high · no |
+| 35 | The books readable in the game | Content | open | Sonnet 5.6 · medium · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.6 · medium · no |
 | 37 | Own music: LilyPond score, MuseScore 4 render | Audio | parked (experiment, until the author has time to listen) | Opus 5.6 · medium · no |
 | 38 | WASD panning sometimes stops (windowed) | Bug | done (d1863bd, ad7f2e1, 2026-12-09; real Cmd+Tab unproven) | Opus 5.5 · medium · no |
-| 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.6 · xhigh · no |
-| 40 | Windows build | Platform | open | Sonnet 5.6 · high (cross-build), Opus 5.6 · high (fixes) · no |
+| 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.6 · high · no |
+| 40 | Windows build | Platform | open | Sonnet 5.6 · medium (cross-build), Opus 5.6 · medium (fixes) · no |
 | 41 | Engine and tool upgrades | Maintenance | done (1e1c012, 2026-12-15): on 6000.7.0f1; follow-ups 69-72 | Sonnet 5.5 · medium · no |
-| 42 | Full project audit | Audit | open | Opus 5.6 · ultracode · **yes** (delta only) |
-| 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.6 · medium reads, Opus 5.6 · high synthesis · **yes** |
+| 42 | Full project audit | Audit | open | Opus 5.6 · high, with scouts · no (delta only) |
+| 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.6 · medium reads, Opus 5.6 · high synthesis · no |
 | 44 | GDPR and EU cookie law check | Compliance | open | Sonnet 5.6 · high · no |
-| 45 | A normal game, not an experiment | Release | open | Opus 5.6 · high · no |
+| 45 | A normal game, not an experiment | Release | open | Opus 5.6 · medium · no |
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.6 · medium · no |
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
-| 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.6 · high · no |
+| 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.6 · medium · no |
 | 49 | Editor queue: a priority line for the orchestrator/PM | Process / Tools | dropped (orchestrator retired 2026-12-20, the author's card) | Opus 5.5 · high · no |
 | 50 | Blown-up building chunks fall heavy and hurt | World / Look | done (258751c, 95a4f2e, 2026-12-09; fps pair not run) | Opus 5.5 · high · reviewer xhigh |
 | 51 | A doctrine for each wing | Rules / AI | done (8452999 + 1f55d27, 2026-12-16): manner, companies, second wing league passes | Opus max (design card, was Fable), Opus 5.5 · xhigh (build) · no |
 | 52 | The opposing staff petitions its own knight | AI / Mech | done (dd29211, 2026-12-09; the Full gate not yet run) | Opus 5.5 · xhigh · reviewer xhigh |
 | 53 | The AI's other building rings and home defence's reach | AI | open | Opus 5.6 · high, reviewer xhigh · no |
 | 54 | Why one Mech configuration shows up more often than others | Mech / balance | done (39e6a76, 2026-12-20: the armoury weighs each frame by 1/sqrt(gun slots/4); Heavy picks 38-44% -> 29-31%, Light 15-19% -> 24-27%) | Opus 5.5 · high · no |
-| 55 | Unit and Mech voices (57 and 58 merged in) | Mech / units / audio | open (all Mech lines + all units, 3+ voice sets each; voices A/B/C chosen, PoC a24ad8a; first step: the ~60 key Mech lines) | Opus 5.6 · high · no |
-| 56 | Ambient sound and effects (Stable Audio Open small) | Audio / Tools | open (2026-12-10; needs the author's Hugging Face token) | Opus 5.6 · medium · no |
+| 55 | Unit and Mech voices (57 and 58 merged in) | Mech / units / audio | open (all Mech lines + all units, 3+ voice sets each; voices A/B/C chosen, PoC a24ad8a; first step: the ~60 key Mech lines) | Opus 5.6 · medium · no |
+| 56 | Ambient sound and effects (Stable Audio Open small) | Audio / Tools | open (2026-12-10; needs the author's Hugging Face token) | Sonnet 5.6 · medium · no |
 | 57 | How much to voice: a proposal | Audio / design | merged into 55 | - |
 | 58 | Voiced units, two or three voices each | Units / audio | merged into 55 | - |
-| 59 | Campaign voices and narration | Campaign / audio | open (waits for campaign text) | Opus 5.6 · high · no |
-| 60 | Audio code fixes from audit 1 | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · high · no |
-| 61 | UI sounds levelled, HUD clicks heard | Audio / UI | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · high · no |
+| 59 | Campaign voices and narration | Campaign / audio | open (waits for campaign text) | Opus 5.6 · medium · no |
+| 60 | Audio code fixes from audit 1 | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · medium · no |
+| 61 | UI sounds levelled, HUD clicks heard | Audio / UI | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · medium · no |
 | 62 | Music loop seams, levels and the calm pool | Audio | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · medium · no |
-| 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · high · no |
-| 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · high · no |
-| 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · high · no |
-| 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.6 · high · no |
+| 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · medium · no |
+| 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · medium · no |
+| 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · medium · no |
+| 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Sonnet 5.6 · medium · no |
 | 67 | Let Claude "listen": a sound-judging skill | Audio / Tools / Process | done (a82df9b, 2026-12-16): the `sound-judge` skill; Gemini untested | Opus 5.5 · high · no |
 | 68 | Faster evaluations, same results | Process / Tools / Game | done (f3713c2, fd39a33, 9e52396, f8699ba, 2026-12-16): player Quicks, pre-flight; Fulls stay in the Editor | Opus 5.5 · high · no |
 | 69 | Unity 6.7: shader variants, the player's look, baselines | Maintenance / Performance | done (3b05780, 2026-12-16; creature glow on the player not shot: no probe stands a creature on screen) | Sonnet 5.5 · high · no |
@@ -131,29 +130,29 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 78 | No Mech that looks like it has a human head | Mech / look | done (1f9dec3, 2026-12-19: the heavy frame's crown on an open truss, flat dark hatch; the author's cards) | Opus 5.5 · high · no |
 | 79 | Reuse the defence study game's third-person parts: 28's beta view, 29's walking cutscene, shooting where it fits (Mauler) | Modes / research | done (c7d57ac, 2026-12-20) | Opus 5.5 · high · no |
 | 80 | A mechanical check of the AI invariants (Sees, Visible, Cmd*) | Process / Tools / AI | done (829cfb6, 2026-12-22) | Opus 5.5 · high · no |
-| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.6 · xhigh, reviewer xhigh · no |
+| 81 | The Commander reads ore only as it last saw it (80's leaks) | AI | open (2026-12-20, the author's card) | Opus 5.6 · high, reviewer xhigh · no |
 | 82 | Fix backlog issues: drift, stale prompts, contradictions and linter gaps (created by Gemini Helium) | Maintenance / Process / Tools | done (512a75b, 2026-12-22) | Sonnet 5.5 · medium · no |
 | 83 | Harden `Tools/fps_batch.py` (dry-run mutations, atomic writes, player teardown, probes, `--selftest`) | Process / Tools / Performance | done (9db5dad, 2026-12-22) | Sonnet 5.5 · medium · no |
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
-| 85 | Less smoke, unlocked at the Armory, and playable inside it | Combat / AI / UI | open (2026-12-22; design card first) | Opus 5.6 · xhigh, reviewer xhigh · no |
-| 86 | Artillery | Units | open (2026-12-22; design card first) | Opus 5.6 · xhigh · no |
-| 87 | Physics realism: audit, then the picks | World / View | open (2026-12-22; audit first) | Opus 5.6 · high · no |
-| 88 | Squads sometimes do something clever | Combat / AI | open (2026-12-22) | Opus 5.6 · xhigh, reviewer xhigh · no |
+| 85 | Less smoke, unlocked at the Armory, and playable inside it | Combat / AI / UI | open (2026-12-22; design card first) | Opus 5.6 · high, reviewer xhigh · no |
+| 86 | Artillery | Units | open (2026-12-22; design card first) | Opus 5.6 · high · no |
+| 87 | Physics realism: audit, then the picks | World / View | open (2026-12-22; audit first) | Opus 5.6 · medium, high for a pick that changes a rule · no |
+| 88 | Squads sometimes do something clever | Combat / AI | open (2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
 | 89 | A disrespected knight may leave the field | Mech / AI | open (2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
 | 90 | Flight spreads: those who run embolden others | World | open (2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
 | 91 | Falling trees hurt | World | open (2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
-| 92 | The lampwarden's rite for the dead | World / Look / Lore | open (2026-12-22) | Opus 5.6 · high · no |
-| 93 | The Mauler's front: the old shape, enhanced | Look / Models | open (2026-12-22) | Opus 5.6 · high · no |
-| 94 | A lore name for "WING ACROSS" | UI / Lore | open (2026-12-22) | Sonnet 5.6 · high · no |
-| 95 | Nano Banana 3 compared, a few textures made again | Art / Tools | open (2026-12-22) | Sonnet 5.6 · high · no |
-| 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first) | Opus 5.6 max (design), Opus 5.6 high (build) · no |
+| 92 | The lampwarden's rite for the dead | World / Look / Lore | open (2026-12-22) | Opus 5.6 · medium · no |
+| 93 | The Mauler's front: the old shape, enhanced | Look / Models | open (2026-12-22) | Opus 5.6 · medium · no |
+| 94 | A lore name for "WING ACROSS" | UI / Lore | open (2026-12-22) | Sonnet 5.6 · medium · no |
+| 95 | Nano Banana 3 compared, a few textures made again | Art / Tools | open (2026-12-22) | Sonnet 5.6 · medium · no |
+| 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first) | Opus 5.6 xhigh (design), Opus 5.6 medium (build) · no |
 | 97 | A licence that lets only us sell it | Release / Legal | done (91ce483, 2026-12-22): always free, never sold; PolyForm NC + CC BY-NC | Opus 5.5 · high · no |
-| 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.6 · high · no |
-| 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.6 · xhigh · no |
+| 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.6 · medium · no |
+| 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.6 · high · no |
 | 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | done (ec35eab, 304b467, 2026-12-22) | Sonnet 5.5 · high · no |
 | 101 | Every task starts with research (a skill?) | Process / Tools | done (d10b3b6, 2026-12-22): one CLAUDE.md line, measured by 102 | Opus 5.5 · high · no |
 | 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.6 · medium · no |
-| 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · high · no |
+| 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · medium · no |
 
 ---
 
@@ -175,7 +174,7 @@ From notes: "plane, heavy bomber: cannot hover, has to keep flying".
 A slow, tough plane that flies bombing runs over ground targets and never hovers (like the
 Swift's firing runs: in, over, out and round). Strong against structures and massed units,
 helpless against interceptors and flak. Needs an Airfield (maybe a later tech step).
-Model: Opus 5.6 xhigh (audit 2026-12-09: bombs burst on the ground (friendly-fire rules), Commander must build and answer it, needs a Full eval; reviewer xhigh).
+Model: Opus 5.6 high (audit 2026-12-09: bombs burst on the ground (friendly-fire rules), Commander must build and answer it, needs a Full eval; reviewer xhigh).
 
 ### 3. Light tank
 From notes: "light tank".
@@ -189,7 +188,7 @@ From notes: "Engineer that repairs tanks and buildings"; "engineering team".
 An infantry or light-vehicle unit that mends damaged vehicles and structures (and perhaps the
 Mech in the field, slower than its bay). Decide: does it take orders (the Diggers do not; the
 guild lore may say who repairs). Prerequisite for 5.
-Model: Opus 5.6 xhigh, design card first (audit 2026-12-09: new repair behaviour plus the guild question of who takes orders; 5 builds on it).
+Model: Opus 5.6 high, design card first (audit 2026-12-09: new repair behaviour plus the guild question of who takes orders; 5 builds on it).
 From notes (2026-12-22): "Building tank repair?" The same wish again: buildings and tanks, both already in this item.
 
 ### 5. Field works: bridges, ramps, cover, trenches
@@ -197,13 +196,13 @@ From notes: "Engineering team. Build bridges, ramps, covers etc. Dig trenches".
 The engineers of 4 change the ground: a bridge over deep water, a ramp up a terrace, sandbag
 cover, trenches soldiers fight from. Each changes the NavMesh, sight and the cover rules.
 Depends on 4. Area notes: World (navigation: never read "no path" as arrival), MapGen.
-Model: Opus 5.6 max (was Fable) for the design, then Opus 5.6 xhigh per work type (audit 2026-12-09: four features in one (bridge, ramp, sandbag, trench) over NavMesh, SightMap and cover; split after the design).
+Model: Opus 5.6 xhigh for the design, then Opus 5.6 high per work type (audit 2026-12-09: four features in one (bridge, ramp, sandbag, trench) over NavMesh, SightMap and cover; split after the design).
 
 ### 6. Hover units cross deep water
 From notes: "hover stuff can go over water".
 Today the Skimmer and the Wraith-legged Mech skim only shallows; deep water stops everyone.
 Let hovering machines cross deep water (a NavMesh agent type or area for them).
-Model: Opus 5.6 xhigh, design card first (audit 2026-12-09: deep water is not walkable today; opens base-safety and NavIslands cases).
+Model: Opus 5.6 high, design card first (audit 2026-12-09: deep water is not walkable today; opens base-safety and NavIslands cases).
 
 ### 7. A Scorcher's fuel can burst when hit
 From notes: "Scorchers blow up sometimes if hit".
@@ -219,7 +218,7 @@ it needs **both** the side's own Mech Bay and an Armory (the order licenses the 
 what happens to the programme when the bay falls (the bay is never rebuilt): the safe default is
 that research already done stays. Update the field manual, the AI's tech wants,
 the unit asset and the README. **Includes 13** (merged 2026-12-19): the AI's answer to enemy Mech-Hunters, after the bay + Armory requirement.
-Model: Sonnet 5.6 high (audit 2026-12-09: a fallen bay changes the AI's answer to Ironclads: one evaluation).
+Model: Sonnet 5.6 medium (audit 2026-12-09: a fallen bay changes the AI's answer to Ironclads: one evaluation).
 
 ### 86. Artillery
 From notes (2026-12-22): "Tuzerseg" (artillery).
@@ -230,7 +229,7 @@ raiders, fire back at the flash). A third-party model first (licence rules); nam
 Check: a duel table against Maulers, Sentinels and infantry in the open and in cover, 0 shots at ground the side does not see
 or remember, and a Full evaluation with the AI building and using it.
 Never beside another roster or `AI/Commander.cs` item (2, 3, 4, 8, 10, 85).
-Model: Opus 5.6 · xhigh.
+Model: Opus 5.6 · high.
 
 ## Mech
 
@@ -245,7 +244,7 @@ utility within the 100-point budget, the battlefield hidden behind it.
 parts at the drop against what the enemy fields; the lore has one knight a Mech, so "how many
 men crew it" is a lore change (needs the author's OK). Still to design: what the Mech mode is
 (who you play against, whether you command the Mech in it, how a match is won).
-Model: Opus 5.6 max (was Fable) for the design, Opus 5.6 xhigh for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
+Model: Opus 5.6 xhigh for the design, Opus 5.6 high for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
 **10 comes after 9's fitting screen** (new parts are picked there).
 
 **The author's word (2026-12-08): built before the campaign (31); the player controls the Mech and
@@ -266,7 +265,7 @@ From notes: "Mech switch-off".
 A setting on Operation setup (and for Observe) that plays a match with no Mech Bay and no Mech.
 The AI's bay, upgrade and "their Mech" logic must stand down cleanly.
 **Built in 31's phase 1** as a `MatchRules` switch (31 comes first or with it); what counters Ironclads without a bay is decided later, with 8 and the campaign setup screen (the author's card).
-Model: Opus 5.6 xhigh, built as a MatchRules switch (audit 2026-12-09: no switch exists, 14 files reference MechBay; fold into campaign phase 1 (MatchRules)).
+Model: Opus 5.6 high, built as a MatchRules switch (audit 2026-12-09: no switch exists, 14 files reference MechBay; fold into campaign phase 1 (MatchRules)).
 
 ### 12. Deserters answer the Mech
 From notes: "Mech destroys deserters as a low-priority task. They fight or run again."
@@ -381,7 +380,7 @@ Size from the table above: ~20 types x ~12 lines x 3+ voices is ~700+ short line
 ~7+ MB as Vorbis. Voices from Kokoro-82M (the generator above); the backgrounds from the registered engine and track sounds (`Tools/make_audio.py`), mixed
 under the voice at build time. Playback in View only (presentation, never writes to the `Unit`),
 rate-limited so a selected army does not talk over itself, silent in agent runs.
-Model: Opus 5.6 high (design card first: which Mech gets which voice, the unit lines).
+Model: Opus 5.6 medium (design card first: which Mech gets which voice, the unit lines).
 **Battle shouts** (from notes, 2026-12-22): "[Infantry speak] during battle like you can catch [glimpses] (using the ai [speech] generator)
 its for ambient. They [shout] like: take cover, fire etc. Sound comes [from] units". Besides the answers to orders: ambient shouts
 of soldiers in a fight ("Take cover!", "Fire!"), placed at the man who shouts and fading with distance, so the player catches
@@ -400,7 +399,7 @@ Model `stabilityai/stable-audio-open-small` (1.68 GB, gated: the author accepts 
 a Hugging Face read token himself). Runs with `stable-audio-tools` in a Python 3.11 venv (`uv`),
 PyTorch MPS. Trial plan: impacts, a walker's step, forge, moor wind, distant battle at seed 1000;
 judge by the audio notes' centroid and under-120 Hz share (`Tools/CLAUDE.md`), register each kept
-sound. **Overlaps 64 and 65:** 65 already leaves the synthesised birds, wind, water and fire beds to this item; impacts and steps overlap 64 (take 64 first or settle in the item who makes which sound). Model: Opus 5.6 medium.
+sound. **Overlaps 64 and 65:** 65 already leaves the synthesised birds, wind, water and fire beds to this item; impacts and steps overlap 64 (take 64 first or settle in the item who makes which sound). Model: Sonnet 5.6 medium.
 
 ### 57. How much to voice: a proposal
 
@@ -416,7 +415,7 @@ United 2026-12-10: takes the narrator from 55. The author (2026-12-10): voice th
 and officers' lines in it). Waits for the campaign's text, and needs 55 (its voice generator). Same generator and licence path as 55;
 a narrator voice of its own (not A, B or C), chosen by the author from samples. Size from item 55's table:
 ~1,500 words per 10 briefings is ~10 min, ~4 MB; scale by the written text.
-Model: Opus 5.6 high (after the campaign is written).
+Model: Opus 5.6 medium (after the campaign is written).
 
 ### 78. No Mech that looks like it has a human head
 The author (2026-12-17): "I don't like that Mech model that has a head like a human head."
@@ -459,7 +458,7 @@ Model: Opus 5.6 high, scope cut to part (b) (audit 2026-12-09: parts (a) blind f
 From notes: "hits on buildings, tanks, infantry: visible wounds or elements".
 Damage shows: scorch and holes on buildings, dents, torn plates and lost parts on vehicles,
 wounds on soldiers, growing with lost health. Presentation only (UnitView never writes).
-Model: Opus 5.6 high.
+Model: Opus 5.6 medium.
 
 ### 16. Missed rounds mark the ground
 From notes: "missing hits also mark ground".
@@ -517,7 +516,7 @@ From notes: "AI should build in good places, thought through, wall".
 A wall structure (player and AI), and an AI base layout that is planned: towers covering the
 approaches, production behind, walls across chokepoints. Note the open AI trace (Garrison and
 Workshop "no spot" at team 1's inner ring) in the AI area notes.
-Model: Opus 5.6 max (was Fable) for the layout design, then Opus 5.6 xhigh (audit 2026-12-09: walls carve the NavMesh; a planned base layout is new Commander design).
+Model: Opus 5.6 xhigh for the layout design, then Opus 5.6 high (audit 2026-12-09: walls carve the NavMesh; a planned base layout is new Commander design).
 From notes (2026-12-22): a field hospital is never used as a wall piece (the rule itself is 21's; the wall layout must respect it).
 
 ### 24. More natural cover and ruins on the map
@@ -526,7 +525,7 @@ Some ruins exist (farmhouse ruins, the ruined twin cloisters). New: more natural
 soldiers can use (rock outcrops, fallen trunks, hedges, banks) and ruins placed where they make
 sense, never walls scattered at random. Changes go in `MapGenerator`; keep base connectivity
 and the grove check.
-Model: Opus 5.6 xhigh (MapGen, connectivity).
+Model: Opus 5.6 high (MapGen, connectivity).
 
 ### 85. Less smoke, unlocked at the Armory, and playable inside it
 From notes (2026-12-22): "ezzel a fusttel kell [valamit] kezdeni, nehez [jatszani] igy. Meg line of sight valahogy jelolni (fustben
@@ -545,7 +544,7 @@ Read: World (sight, side arms, vehicles), AI, View (smoke) notes. Check: a trial
 some after, on both sides; clouds alive per minute of fighting before and after (target from the card); a moved enemy's
 silhouette stays at the old place; the AI-invariants check clean; a Full evaluation.
 Never beside 14, 15 or 17 (`FXDirector`), nor beside another `AI/Commander.cs` or roster item.
-Model: Opus 5.6 · xhigh, reviewer xhigh.
+Model: Opus 5.6 · high, reviewer xhigh.
 
 ### 87. Physics realism: audit, then the picks
 From notes (2026-12-22): "Fizika realizmus". **The author's card (2026-12-22): all of it, a general audit first**: vehicles (weight,
@@ -558,7 +557,7 @@ rods on their stumps, crashing aircraft. Overlaps 25 and 26 (soldier falls), 15 
 `UnitView` never writes to the `Unit`. Check: the audit names every moving class once with evidence; each pick has a trial with
 its number before and after, and one fps pair for the round.
 Stage b never beside 15, 17, 25, 26 or 85.
-Model: Opus 5.6 · high.
+Model: Opus 5.6 · medium, high for a pick that changes a rule.
 
 ### 88. Squads sometimes do something clever
 From notes (2026-12-22): "Infantry kreativ neha" (infantry creative at times). **The author's card (2026-12-22): unexpected tactics.**
@@ -570,7 +569,7 @@ perfect" (docs/gameplay.md, Tactical combat). A random stream of its own, so a s
 Read: World (tactical combat, squads, checks) notes. Check: `TacticalTrials` (`Squads`, `SquadWalk` 0 of 8 lose an order, `Orders`)
 as before, a new trial that forces each trick and counts it, tricks per match in the evaluation line, a Full evaluation.
 Never beside 85 or 90.
-Model: Opus 5.6 · xhigh, reviewer xhigh.
+Model: Opus 5.6 · high, reviewer xhigh.
 
 ### 90. Flight spreads: those who run embolden others
 From notes (2026-12-22): "Menekules: egymast [erosithetik]" (flight: they can strengthen each other).
@@ -607,7 +606,7 @@ Open: only the last light, or a burial at the wall as well (a small card with a 
 Read: World (celebrants) and View notes, the `lore` skill. Check: extend `WoundTrials.Field` (a rite only in quiet ground, broken
 off when shooting starts, the wounded always first, 0 celebrants lost to it), captured frames for the author, 0 exceptions.
 Never beside 22 (celebrants).
-Model: Opus 5.6 · high.
+Model: Opus 5.6 · medium.
 
 ## Look and animation
 
@@ -617,7 +616,7 @@ Deaths look weak. Better falls for soldiers and creatures (third-party animation
 checked, before home-made ones), working with the ragdoll and the cape's bunching.
 **The author's pick (card of 97, 2026-12-22), to be judged in the game:** Quaternius's Universal Animation Library from his own CC0 upload on OpenGameArt
 (<https://opengameart.org/content/universal-animation-library>; not from his site, whose newer licence forbids passing the files on).
-Model: Opus 5.6 high.
+Model: Opus 5.6 medium.
 
 ### 26. Layered soldier animation (aim over legs)
 From notes: "skeletal animation?".
@@ -625,13 +624,13 @@ Soldiers are rigged but play one clip at a time: no blend trees, no upper body a
 walking legs. Add layers so a man walks and aims, runs and reloads.
 **The author's pick (card of 97, 2026-12-22), to be judged in the game:** 100STYLE motion capture, its `Crouched_*` walks and runs (CC BY 4.0, Ian Mason,
 <https://www.ianxmason.com/100style/>); its licence check needs a page rule in `check_licences.py`.
-Model: Opus 5.6 high.
+Model: Opus 5.6 medium.
 
 ### 27. Better-looking trees
 From notes: "the trees are still really ugly".
 Better tree models and their look (third-party scans first, licence checked), within the
 leaf-card and alpha-test rules and the fps budget.
-Model: Opus 5.6 high (assets, shaders, performance).
+Model: Opus 5.6 medium (assets, shaders, performance).
 
 ### 93. The Mauler's front: the old shape, enhanced
 From notes (2026-12-22): "mauler elejen ezek a párnák nem tetszenek. a régi modell jobban tetszett, azt kéne enhancolni" (I do not like
@@ -644,7 +643,7 @@ Read: the blender notes, the `blender-scripting` skill. Outline, height and grou
 the Lancer's and the Hauler's same bevels follow (`37d5814`). Check: `check_parts.py` and `check_sweep.py` against the committed
 builders (0 new flags), the unit icon rebuilt, before/after renders accepted by the author.
 Never beside another item that exports models or runs Build step 2.
-Model: Opus 5.6 · high.
+Model: Opus 5.6 · medium.
 
 ### 95. Nano Banana 3 compared, a few textures made again
 From notes (2026-12-22): "Banana 3 isszehas. Par textira regen." (compare Banana 3; make a few textures again).
@@ -655,7 +654,7 @@ First check, through the `gemini` skill, that the model is there for his account
 the pictures (`docs/generated-content.md`): the name here is from a short note. Sources stay in `Art/Source/llm/`.
 Check: pairs at the same size and prompt, tile seams measured, `check_licences.py`, a before/after capture of each one replaced.
 Never beside 93 or another item that runs Build steps 1-2.
-Model: Sonnet 5.6 · high.
+Model: Sonnet 5.6 · medium.
 
 ## Modes and content
 
@@ -713,7 +712,7 @@ The row was reset from in progress to open on the author's card, 2026-12-20: no 
 (structure, rules, technology, production, the author's decisions), with the story bible, the 27
 mission sheets, sample scripts and the research record beside it. Its fourteen decisions were
 answered and its lore additions approved on 2026-12-09 (cards); the lines are in the lore.
-Model: Opus 5.6 max for design, xhigh for phase 1 foundations, high for levels (audit 2026-12-09: the campaign design (section 10) says so).
+Model: Opus 5.6 xhigh for design, high for phase 1 foundations, medium for levels (audit 2026-12-09: the campaign design (section 10) says so).
 **96 (2026-12-22): a prologue on Matins before mission T**, designed on its own, built in phase 2; phase 1 comes before 96's build.
 
 ### 32. 2 v 2 and four-player maps, allied Mechs
@@ -722,7 +721,7 @@ one notch weaker, so the player still matters"; "not only blue and red, because 
 Four sides on a bigger map, two allied pairs. Allied Mechs coordinate, may be mended at an
 ally's bay, and each is a little weaker so the player stays the deciding force. The four wing
 colours exist. Was set aside as "not to be started unasked": start only on the author's word.
-Model: Scout sweep first (ultracode), Opus 5.6 max (was Fable) for the design, Opus 5.6 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
+Model: Opus 5.6 high for the sweep (read-only scouts), Opus 5.6 max for the design, Opus 5.6 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
 
 **The author's word (2026-12-08): built before the campaign (31), which uses it from its third
 act.** The campaign asks whether this delivers general alliances (three-sided and four-way fields)
@@ -742,7 +741,7 @@ Nothing in it is built or decided.
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
 Online play: 1 v 1, 2 v 2 (32), co-op against the AI, a Mech mode. Needs a deterministic or
 server-authoritative simulation, lobbies, and the cheat off.
-Model: Opus 5.6 max (was Fable; the re-check of 13.1 and A1-A16 at ultracode): a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
+Model: Opus 5.6 xhigh (the re-check of 13.1 and A1-A16 at high, with read-only scouts): a feasibility note only, no build before 32 (audit 2026-12-09: the simulation runs on NavMeshAgent and Unity's crowd, which is not deterministic, so lockstep is doubtful).
 First audit: [docs/multiplayer-audit-1.md](multiplayer-audit-1.md) (2026-12-09, before 32); redo after 32.
 Since 2026-12-15 the project is on 6000.7 (6.7 LTS), so the audit's "Netcode for GameObjects 3.x needs
 6000.7" no longer rules NGO 3.x out (its dependency on Netcode for Entities still stands): recheck at the second audit.
@@ -753,14 +752,14 @@ From notes: "research house"; "researcher that makes research points, buy from t
 A research building where researchers produce research points; technology costs points plus
 ore. Settle how it sits with the Armory's upgrades (replace, extend, or a separate tree) and
 teach the AI to use it.
-Model: Opus 5.6 max (was Fable) for a design card, then Opus 5.6 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
+Model: Opus 5.6 max for a design card, then Opus 5.6 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
 
 ### 35. The books readable in the game
 From notes: "the books should be readable in the game".
 The Three Books of the Readings (`docs/lore/the-three-books.md`) and other canon texts readable
 in the Field manual next to the Chronicle, Old Language with its Vulgar reading.
 Shares UI files with 48 and 45 (never at once); 48's hints may point to it.
-Model: Sonnet 5.6 high (UI page, text from canon).
+Model: Sonnet 5.6 medium (UI page, text from canon).
 
 ### 36. More music (third-party)
 From notes: "more kinds of music".
@@ -792,7 +791,7 @@ The author's answers (card, 2026-12-09): the first hints are for **selection and
 (camera, command cards and the tactical view follow); hints are **remembered per player
 profile** (each shows once; a settings button resets them); **one settings switch, Hints on/off**
 (off hides the first-time hints; button tooltips still show on a short hover).
-Model: Opus 5.6 high (UI Toolkit HUD and menus; reviewer at default effort). Files:
+Model: Opus 5.6 medium (UI Toolkit HUD and menus; reviewer at default effort). Files:
 `UI/HUDController.cs`, `UI/MenuController.cs`, the USS/UXML; do not run beside 31, 35 or 45
 (shared UI files).
 96 (2026-12-22) is a prologue that teaches too: settle there what the hints need not repeat. Never beside 96.
@@ -814,7 +813,7 @@ player-facing place at once. The lore uses "the wing across" itself (section 13'
 Internal names (`acrossWing`, the saved preference) stay.
 Check: a grep finds no old wording in player-facing text, the row fits at the smallest window size (a capture), `LoreTrials` pass.
 Never beside 45 or 48 (menu files).
-Model: Sonnet 5.6 · high.
+Model: Sonnet 5.6 · medium.
 
 ### 96. Prologue on Matins: a walk, a drive, a lumen service
 From notes (2026-12-22), in short (the note names a real town; it stays out of this public repo by the author's wish, and is in the
@@ -831,7 +830,7 @@ city and one square, so a town, an academy and a church there are lore additions
 data; the repo takes no share-alike. Building from his own photographs and memory needs no data.
 Check: the design approved by card; then a play-through trial that finishes with and without each skip, 0 exceptions, and the fps
 floor (33) on the drive. Never beside 48 (hints) or another menu item.
-Model: Opus 5.6 max (design), Opus 5.6 high (build).
+Model: Opus 5.6 xhigh (design), Opus 5.6 medium (build).
 
 ## Audio (audit 1, 2026-12-15)
 
@@ -858,7 +857,7 @@ projectile kind in `FireRoster`; `SoundBank.shield` loaded but never played (use
 "Three 48 s stems" comment in `SFAssetPostprocessor`.
 Check: a numeric audio trial per fix (voices in use with no hover/water near, pitch of a playing
 cue after a hover, the drop roar's offset at 1x and 2x, no select cue on an empty selection).
-Model: Opus 5.6 high (View plus one World line in `GameWorld.Roster.cs`).
+Model: Sonnet 5.6 medium (View plus one World line in `GameWorld.Roster.cs`).
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): every finding a-g **confirmed** by code read (PlayUI shared source, six beds never paused, `lastPlayed` per clip array, `MechInbound` in game time, empty-selection select cue, `InterfaceVolume` unused in match, music over the debrief at `:837`, Lance ignores `e.scale`, MachineGun kind 0, `shield` unused, stale comment now at `SFAssetPostprocessor.cs:215`); not measured: the real voice count and the pause/one-shot behaviour.
 
 ### 61. UI sounds levelled, HUD clicks heard
@@ -867,7 +866,7 @@ Audit 2B and 4D (first part). The `ui_*.ogg` cues are said to spread ~32 dB in R
 (or the gains), and give the in-match HUD (command cards, idle-worker tab, report pings, minimap,
 pause) a quiet click, through `InterfaceVolume` once 60(e) is in. Check: RMS/peak of each cue
 re-measured, a spread target (say within 6 dB per cue class) written in the item.
-Model: Sonnet 5.6 high.
+Model: Sonnet 5.6 medium.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): the 32 dB RMS spread is **wrong** for today's files (`ui_select` rms 0.19, not 0.006; file spread ~10 dB); with the in-game gains the effective spread is ~19 dB, and only the hover click (12 ms, gain 0.07) is faint (~13 dB under the music), select is not; CLAP hears `ui_click`/`ui_select` as clicks. Silent HUD clicks: not re-checked.
 
 ### 62. Music loop seams, levels and the calm pool
@@ -888,7 +887,7 @@ in the settings; pan the single hover, flamer, hum, water and fire loops toward 
 way `TankVoice` pans the Maulers; let camera height (`rig.distance`) soften far views. Read the
 `unity:audio-setup-mixers` and `unity:optimize-audio` skills as reference. Check: peak at the
 listener in a large Mech fight (burst capture) under the limit, pan of a loop with its source left
-and right, the audio CPU cost in the profiler. **Comes before 55's voices reach the game.** Model: Opus 5.6 high.
+and right, the audio CPU cost in the profiler. **Comes before 55's voices reach the game.** Model: Sonnet 5.6 medium.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): code facts hold (no mixer; hover/flamer/hum single unpanned sources; `waterSrc` zoom-attenuated, others not); peak, CPU and ducking need an Editor/player run: **not re-checked**.
 For the far-view softening: [gun-sound-from-study-game.md](gun-sound-from-study-game.md) keeps the study game's layered gunshot with distance low-pass, delay and echo (2026-12-18; unheard in StarForge; its sub breaks our 45 Hz rule).
 
@@ -903,14 +902,14 @@ sounds first (CC0/CC-BY, licence rules); overlaps 56. Lore check for what each e
 like (`lore` skill). Check: each cue fires once per event in a trial, `check_licences.py`.
 **The author's pick for the creatures (card of 97, 2026-12-22), to be judged in the game:** Freesound growls and screeches djlprojects 398254, nornalbion 195733,
 EvanBoyerman 753852 (CC BY 4.0) and Khrinx 565024 (CC0): `https://freesound.org/s/<number>/`.
-Model: Opus 5.6 high.
+Model: Sonnet 5.6 medium.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): unvoiced events **confirmed** (none handled); `build_0` **confirmed** a 5 s steady computer tone (CLAP alarm/chime/computer, pitch 800 Hz, rms 0.41, the loudest effect); single takes confirmed; Spitter/Razorwing's clips are laser shots (`bolt`/`pulse`: CLAP laser 0.26-0.35) and `stomp_0` is a thud (92% under 120 Hz: thin on laptop speakers; so are `bigboom_0`, `rumble_0`, `thud_0`, `mine_0/2`), unit-to-clip mapping and the Pathfinder flare event not re-read. New: `mech_servo` reads as a beep, `treefall`, `knife`, `hitmetal` doubtful as named.
 
 ### 65. Rain and night ambience
 Audit 4C. Rain is drawn (`FXDirector.Weather`) but silent: a rain bed driven by its intensity.
 Daytime birds sing on night maps: night birds or none. The synthesised birds, wind, water and fire
 are 56's. Third-party first, licence rules. Check: bed level against rain intensity in a trial, no
-day bird at night. Model: Sonnet 5.6 high.
+day bird at night. Model: Sonnet 5.6 medium.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): silent rain and day birds at night **confirmed** (`Birds()` has no night test); **new:** `bell_vespers.wav` carries bird chirps from ~7 s, so the night bell brings day birds itself; birds are pure FM chirps (CLAP puts radio/alarm beside bird); `fire` and `water` beds do not read as fire/water (low confidence).
 From notes (2026-12-22): "No birds at night". The author asks for it too. It covers the birds seen as well as heard: `View/Fauna.cs` has no night rule, so check whether its songbirds fly on night maps and roost them.
 
@@ -926,7 +925,7 @@ Model: Opus 5.5 medium, start from a lead (audit 2026-12-09: RTSCamera.cs blocks
 From notes: "where to gain fps without losing quality".
 Ongoing: find frame time that costs no picture quality (the bar is 33 fps since 2026-12-20, the author's card; spare frames go into
 render scale). Measure on the built player with the `measure-performance` skill.
-Model: Opus 5.6 xhigh (profiling and A/B diagnosis).
+Model: Opus 5.6 high (profiling and A/B diagnosis).
 
 ### 40. Windows build
 From notes: "Windows support".
@@ -936,7 +935,7 @@ Unity 6.7 (2026-12-15): Windows players link the MSVC runtime dynamically and co
 `vcruntime140.dll`, `vcruntime140_1.dll` and `msvcp140.dll` beside the exe (`PlayerSettings.Windows.copyVCRuntime`,
 on by default): ship them in any zip or installer. 6.7 also fixed a Windows x64 Mono GC bug (UUM-153024).
 FSR 1 stays the upscaler there (FSR 3/4 are D3D12-only and temporal: 70).
-Model: Sonnet 5.6 high for the cross-build, Opus 5.6 high for fixes (audit 2026-12-09: two parts: build from this Mac, then test on a host).
+Model: Sonnet 5.6 medium for the cross-build, Opus 5.6 medium for fixes (audit 2026-12-09: two parts: build from this Mac, then test on a host).
 98 (2026-12-22) signs this build and makes its installer: this item comes before 98.
 
 ### 41. Engine and tool upgrades
@@ -995,7 +994,7 @@ runner; a Roslyn-only compile would need Unity's reference assemblies, which may
 to a public repo. If neither is clean, say so and drop the item with the reason. Nothing secret in the
 repo; the author adds any secret himself. Check: a pushed commit with a deliberate compile error fails
 the job, a clean one passes (on a branch, not main, and only on the author's word to push).
-Model: Sonnet 5.6 high.
+Model: Sonnet 5.6 medium.
 
 ### 67. Let Claude "listen": a sound-judging skill
 From the author (2026-12-15): is there a way or a skill for Claude Code to hear or understand sounds better? A dependency of 55
@@ -1212,7 +1211,7 @@ that. Out of scope (allowed by the same card): `!dying` position reads in `SendE
 step 6 under `LegacyGuild`. Area notes: AI (Perception, Diggers and their Mech). Checks: remove the three `LEAK (backlog 81)` lines
 from `Tools/ai_invariants/ai_invariants.txt` and the staged submit passes the check; `BugTrials.DryExpand`, `MinedOutStall`,
 `LongMatchThinStallMap` to the AI notes' targets; a Quick at baseline. After 80.
-Model: Opus 5.6 xhigh (AI/Perception), reviewer xhigh.
+Model: Opus 5.6 high (AI/Perception), reviewer xhigh.
 
 ### 82. Fix backlog issues: drift, stale prompts, contradictions and linter gaps
 Created by: **Gemini Helium** (2026-12-21). Marked **priority** by the author's request.
@@ -1254,7 +1253,7 @@ From notes: "full audit 5.5".
 A full read-only audit with Opus 5.6: code, AI invariants, rules against the README, area
 notes against the code, licences, dead code. Findings become backlog items or fixes. (An
 audit ran 2026-12-08 in "Game audit and improvement proposals": start from its findings.)
-Model: Opus 5.6 ultracode (read-only, its parts in parallel), only what changed since the 2026-12-08 audit (audit 2026-12-09: redo after 41).
+Model: Opus 5.6 high (read-only, its parts to parallel scouts), only what changed since the 2026-12-08 audit (audit 2026-12-09: redo after 41).
 Also read [project-audit-gemini-1.md](project-audit-gemini-1.md) (2026-12-15, checked): its verdict table lists what holds; the layer leaks it found (World using View and Game, `GameBootstrap` reading `UI.MenuController`) were left for this audit.
 
 ### 43. Study ~50 RTS reviews, audit the game against them
@@ -1284,7 +1283,7 @@ linked to Unity Cloud: this one is, `cloudProjectId` in `ProjectSettings.asset`,
 release player sends it, and check what `BuildMac` (plain `BuildPipeline.BuildPlayer`, no profile)
 actually ships. 6.7 also adds a Steam build profile, if a Steam release is ever wanted.
 **46 comes after this item.**
-Model: Opus 5.6 high.
+Model: Opus 5.6 medium.
 Added 2026-12-22: 97 (licence), 98 (signed installers) and 99 (final legal review) come before the public page goes up.
 **Always free, never sold** (the author, 2026-12-22, 97): no price on the page; donations or ads would need his card first (they end the ground CC BY-NC
 assets stand on). It says "source available", not "open source".
@@ -1341,7 +1340,7 @@ certificate or signing service, or a store that signs), read from the vendors' p
 no session ever asks for one, and none goes into the repo. A signature lessens SmartScreen's warning, it may not end it at once.
 Check: on macOS `spctl --assess` accepts the downloaded, quarantined app and `stapler validate` passes; on his Windows PC
 `signtool verify /pa` passes, and install, start and uninstall work. Needs 40 and 97 (done). Comes before 99 and before 45's public page.
-Model: Opus 5.6 · high.
+Model: Opus 5.6 · medium.
 
 ### 99. Final licence and legal review before release
 From notes (2026-12-22): "Release vegso elott egy alapos licence es jogi check meg, reviewa" (before the final release, one more thorough
@@ -1355,7 +1354,7 @@ Check: `check_licences.py` online passes; every file in the build traced to a re
 Left by 97 (2026-12-22): how far copyright, and so our licence, covers pictures made with an image model and code written by Claude; whether an outside contribution needs
 a written grant to the author (none has been merged so far); store copy protection beside CC BY and CC BY-NC assets (their terms forbid it).
 Needs 44, 97 (done) and 98. The last gate before anything is published, the public page of 45 included; 46 follows it.
-Model: Opus 5.6 · xhigh.
+Model: Opus 5.6 · high.
 
 ### 101. Every task starts with research
 From notes (2026-12-22): "Minden taskot researchel kezdjunk (skill? Token erficency speed and wuality)" (let every task start
@@ -1383,7 +1382,7 @@ by the author's own word. Sketchfab downloads need a signed-in account: the auth
 First a rig test in Blender (doe first) and a picture for his card, then the build: `Tools/pack_fauna.py`, `Editor/SceneAssembler.BuildFauna`, `View/Fauna.cs`, a Sketchfab rule in
 `check_licences.py`, and the first CC BY entry in the register, the README, `LICENSES/` and the Credits. View only; whether they join a cheater's reckoning is his call.
 Check: `FaunaTrials` with the new kinds, `check_licences.py` online, an fps pair while he is away. Never beside 65 (`View/Fauna.cs`).
-Model: Opus 5.6 · high.
+Model: Opus 5.6 · medium.
 
 ## Not listed: already in the game
 
@@ -1490,4 +1489,4 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 101 added 2026-12-22 (the author): every task starts with research; docs and skills only, free beside game-code items. 97 and 101 (both done) were his priorities of that day.
 102 added 2026-12-22 (101's session, from the author's card): the re-check of 101's rule after 10 sessions; docs only, free beside game-code items.
 103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
-Models, 2026-12-19 (the author's cards): he has no Fable access yet, so every design stage (5, 9, 23, 32, 33, 34) runs on Opus 5.6 · max (5.5 until 2026-12-22); 32 and 34 "Opus max only".
+Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56, 60, 63 and 64 to Sonnet 5.6 medium; reviewer rules unchanged. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day).

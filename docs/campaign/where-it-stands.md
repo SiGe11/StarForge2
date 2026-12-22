@@ -20,5 +20,5 @@
 ## Next (design, section 10)
 
 1. Nothing in the campaign starts before the author says so. Backlog 9 (Mech mode, steerable inside an ordinary field) and 32 (general alliances) are built first; the campaign's phase 1 can run beside them.
-2. **Phase 1, foundations** (R1-R4, R6-R8): `MatchRules`, the mission director, the objectives HUD, the dialogue strip, the text table, `CampaignData`, the cheat gate, `Editor/CampaignTrials.cs`. Opus 5.6, xhigh.
+2. **Phase 1, foundations** (R1-R4, R6-R8): `MatchRules`, the mission director, the objectives HUD, the dialogue strip, the text table, `CampaignData`, the cheat gate, `Editor/CampaignTrials.cs`. Opus 5.6, high.
 3. **Phase 2, the slice:** the tutorial and missions 1-4 with walk 1 (needs backlog 28, 29, 30). The author plays it and decides whether to go on.

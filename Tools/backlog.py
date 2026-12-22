@@ -1070,17 +1070,17 @@ def lint_docs(bl, E, W):
             W(f'session map row {cells[0]} (prompts.md:{line + 1}) lists only finished or dropped items')
         if len(cells) > 4 and re.fullmatch(r'[\d ,/]+[a-d]?', cells[4]):
             W(f'session map row {cells[0]} (prompts.md:{line + 1}): Heavy run "{cells[4]}" is not a run')
-    # no Fable without "(was Fable)" in any of the four model places
-    fable = [(f'{n}: index model cell', it.model) for n, it in items.items()]
+    # Fable is not used (the author, 2026-12-22): in none of a live item's four model places
+    fable = [(f'{n}: index model cell', it.model) for n, it in items.items() if not it.finished]
     for n, it in items.items():
-        if it.sec:
+        if it.sec and not it.finished:
             fable += [(f'{n}: Model line backlog.md:{i + 1}', bl.lines[i]) for i in range(*it.sec)
                       if re.match(r'\s*\**Model\**:', bl.lines[i])]
     fable += [(f'session map row {c[0]}', c[2]) for _, _, c in bl.smap if len(c) > 2]
     fable += [(f'prompt header prompts.md:{rec[0] + 2}', rec[2]) for _, rec in bl.pheads]
     for where, text in dict.fromkeys(fable):
-        if re.search(r'\bFable\b', text) and 'was Fable' not in text:
-            W(f'{where} names Fable without "(was Fable)"')
+        if re.search(r'\bFable\b', text):
+            W(f'{where} names Fable, which is not used')
     # the item text says done, the index does not
     for n, it in items.items():
         if it.sec and it.state in ('open', 'in progress') \
