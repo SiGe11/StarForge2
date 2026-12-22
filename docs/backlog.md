@@ -40,6 +40,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   prompt, DONE lines with SHAs): the `pm-session` skill (`.claude/skills/pm-session/`).
   A sample prompt for each session is in [backlog-prompts.md](backlog-prompts.md); the session handing it out
   brings it up to date, and a new item gets its prompt there in the same change.
+- A CC-BY asset is credited by author, title, source and licence; the first one also needs `LICENSES/CC-BY-4.0.txt`, a row
+  in `THIRD-PARTY.md`'s licence table and the in-game credit (`Tools/check_licences.py`).
 - Every item still goes through the project's rules: licences for anything from outside, lore
   canon (a lore change needs the author's OK), the AI invariants, verification and the
   Definition of done.
@@ -68,7 +70,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
 | 19 | Burning buildings look better | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Opus 5.5 · high · no |
 | 20 | Explosion debris falls with weight | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · high · no |
-| 21 | Field hospital does not block paths | World | open | Opus 5.5 · high · no |
+| 21 | Field hospital does not block paths | World | in progress (21 hospital paths, 2026-12-22) | Opus 5.5 · high · no |
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.5 · high · no |
 | 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.5 · xhigh (after an Opus 5.5 max layout design, was Fable) · no |
 | 24 | More natural cover and ruins on the map | Map | open | Opus 5.5 · xhigh · no |
@@ -461,8 +463,10 @@ shouts only from men the player's side sees; same generator, treatments and mixe
 
 Open since 2026-12-10 (the author): ambient beds first (moor wind, forge, distant battle, camp),
 effects where they fit (impacts, a walker's step). Stability AI Community License (read 2026-12-10): outputs are
-ours and not Derivative Works; commercial use needs the free registration at
-stability.ai/community-license and revenue under $1M a year; outputs may not train other models.
+ours and not Derivative Works; commercial use needs registration at
+stability.ai/community-license (Community tier, free) and revenue under $1M a year; outputs must follow Stability's
+acceptable use policy and may not train foundational generative models (re-read 2026-12-22). **Not CC0/CC-BY: the author's
+explicit word first**, on whether sounds under these terms may sit in a repo offered under the project's own licence.
 Model `stabilityai/stable-audio-open-small` (1.68 GB, gated: the author accepts the terms and stores
 a Hugging Face read token himself). Runs with `stable-audio-tools` in a Python 3.11 venv (`uv`),
 PyTorch MPS. Trial plan: impacts, a walker's step, forge, moor wind, distant battle at seed 1000;
@@ -756,7 +760,7 @@ anything it improved over StarForge's own copies), with file paths, what each do
 cutscene; shooting only where it makes sense inside the cutscene (e.g. from the Mauler); an enemy in it is not certain.
 No third-person game mode. Build that in the main tree; ask by card only if the harvest changes the cost a lot.
 **Later the same day (the author): if the study game's third-person/first-person shooting turns out good**, then also (a) a cutscene with an enemy in it, and (b) a beta third-person game mode that is started separately (its own menu entry or launch flag, never part of a normal match). Judge "good" in step 1 by playing it in vedes-jatek and say on a card whether it is; the hit-system note above still applies (shots through the rules' odds, not free aim). Until then the base scope stands. **Settled (the author, 2026-12-18): the study game's shooting is bad**, so no enemy cutscene and no beta TPS mode; take its walking and camera parts only, and Mauler shooting only through the rules' odds. **What we keep from the study game (it will be deleted): [docs/third-person-from-study-game.md](third-person-from-study-game.md)** (the review's ranked pieces with their code; read it first). **Pointers from the study game's session (2026-12-18)**, in `/Users/sige/vedes-jatek/Assets/Jatek/Scripts` (no Timeline, no camera paths; small files, copy the idea, not the file): `Hanna.cs` `Follow(cam, dt)`, a chase camera behind a turret (sphere-cast against walls, position and look-at eased apart, shake); `PlayerLife.cs` `Watch(c, body, dt)`, a soft follow from above and behind, and a slow rising death camera; `PlayerController.cs`, a first-person CharacterController walker (crouch, sprint, jump) with `Frame(at, look, t)` move-to-and-face; `Wounds.cs` `Go(...)`, walk a figure to a point with a gait clip, optionally dragging another. Licence: the study game's own code is the author's; it
-comes in under StarForge's MIT with a source line in the file; anything third-party in it passes StarForge's licence
+comes in under the project's own licence (MIT today, see 97) with a source line in the file; anything third-party in it passes StarForge's licence
 rules (`check_licences.py`) or stays out. 28's call stands unless he changes it on the card (camera only, no control).
 **Note (the author, 2026-12-17): ordinary third-person shooting fits badly with StarForge's hit system** (hits are decided by the rules' odds, cover and range in `GameWorld`, not by where a ray lands), so free aiming would either ignore the rules or feel wrong. Any shooting option must work through the rules (e.g. pick a target and fire by the same odds as the unit's own shot), and its cost goes on the card.
 Check: per pick, a named trial or AgentPlay look, the fog and AI invariants untouched, an fps pair in that view.
@@ -845,9 +849,10 @@ Model: Sonnet 5.5 medium (asset and licence bookkeeping).
 From notes: "create some music with LilyPond and realise it with MuseScore 4?".
 An experiment the author judges by ear: write a score in LilyPond, render it with MuseScore 4.
 It is home-made music, which the project rejected before for synthesised tracks; it is kept
-here by the author's choice (2026-12-08). Licence: our own score is MIT; **the render's sounds
-must allow redistribution** (MuseScore's bundled General soundfont is the safe path; Muse Sounds
-have their own terms). Check and record in `THIRD-PARTY.md` before anything is committed.
+here by the author's choice (2026-12-08). Licence: our own score is under the project's own licence (MIT today, see 97); **the render's sounds
+must allow redistribution** (MuseScore 4 bundles "MS Basic"; the licence file beside it in MuseScore's repository is headed
+MuseScore_General and is MIT, notice to be kept, read 2026-12-22: confirm it covers MS Basic; MIT is not CC0/CC-BY, so the
+author's word first; Muse Sounds have their own terms). Check and record in `THIRD-PARTY.md` before anything is committed.
 Model: Opus 5.5 medium (audit 2026-12-09: an experiment judged by ear).
 
 ### 48. Rework tooltips and a learn-to-play system
@@ -1580,12 +1585,15 @@ and third-party assets under non-commercial licences become usable.
 **The two pull against each other, so the first step is a card:** an NC asset may not ship in a game that is sold, not even by
 him. Ways out: NC assets only while the game is free, with a list to replace before a sale; NC only in what never ships
 (references, trials); or no NC after all. **Until that card the rule stays as CLAUDE.md has it (CC0 and CC-BY only).**
-Study: a non-commercial source licence (PolyForm Noncommercial and the like), or a copyleft licence plus a commercial one of his
-own (which stays open source: a non-commercial licence by definition does not); separate terms for code and for art; what
+Study: a non-commercial source licence (PolyForm Noncommercial and the like). **Copyleft plus a commercial licence of his own does
+not meet the card**: the GPL lets anyone sell copies (gnu.org GPL FAQ, read 2026-12-22). A non-commercial licence is not "open
+source", so README and store text must not call it that. NC means not aimed at commercial advantage or money (CC BY-NC 4.0), not
+"free of charge", so NC assets in a free game with donations or ahead of a sale are doubtful. Also: separate terms for code and for art; what
 people who contributed or forked hold; the third-party terms beside it. What is already published under MIT stays MIT for those
 who have it. Not legal advice: what stays doubtful goes to 99.
 Build after his card: `LICENSE`, README, `THIRD-PARTY.md`, CLAUDE.md's licence section and `Tools/check_licences.py` in one change.
-Check: `check_licences.py` passes under the new rule and fails on a planted asset that breaks it; a grep finds no stale "MIT".
+Check: `check_licences.py` passes under the new rule and fails on a planted asset that breaks it; a grep finds no stale MIT claim for our own work
+(third-party MIT entries stay).
 Comes before 45, 46, 98 and 99.
 Model: Opus 5.5 · high.
 
