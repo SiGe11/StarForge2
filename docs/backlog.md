@@ -57,7 +57,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 5 | Field works: bridges, ramps, cover, trenches | Units / World | open | Opus 5.6 · high (after an Opus 5.6 xhigh design) · no |
 | 6 | Hover units cross deep water | Units / World | open | Opus 5.6 · high · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.6 · high · no |
-| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | in progress (Backlog 8+13, 2026-12-22): not taken, an Armory is enough (the author); 13 tried, no clear gain | Opus 5.6 · high · no |
+| 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | done (7611236, 2026-12-22): not taken, an Armory is enough (the author); 13 tried, no clear gain | Opus 5.6 · high · no |
 | 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.6 xhigh (design), Opus 5.6 high (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.6 · high · no |
 | 11 | Matches without Mechs | Mech | open | Opus 5.6 · high · no |
