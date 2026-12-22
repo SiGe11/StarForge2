@@ -60,7 +60,25 @@ namespace StarForge.World
             return r;
         }
 
-        Unit PickOpen(Unit s, Unit not, Vector3 muzzle)
+        /// <summary>The nearest enemy in a tower's or a bay gun's reach that fights back, known to its side, a round would get to.</summary>
+        public Unit TowerFoe(Unit s)
+        {
+            pickWatch.Restart();
+            var r = PickOpen(s, null, default, true);
+            PicksMs += pickWatch.Elapsed.TotalMilliseconds;
+            return r;
+        }
+
+        /// <summary>Whether a tower's or a bay gun's round would get to him, turned onto him (CoverStops' test, from Fire's muzzle).</summary>
+        public bool TowerOpen(Unit s, Unit t)
+        {
+            if (Sight == null || t.def.bodyRadius <= 0f) return true;
+            Vector2 to = (t.pos - s.pos).normalized;
+            (float up, float forward) = StructureMuzzle(s.Type);
+            return BodyOpen(s.Ground + Vector3.up * up + new Vector3(to.x, 0f, to.y) * forward, t, s);
+        }
+
+        Unit PickOpen(Unit s, Unit not, Vector3 muzzle, bool tower = false)
         {
             LineCandsClear();
             CellRange(s.pos, s.def.range + LargestRadius, out int x0, out int x1, out int z0, out int z1);
@@ -71,6 +89,7 @@ namespace StarForge.World
                         var o = i < units.Count ? units[i] : null;
                         if (o == null || o == not || o.dying || o.team == s.team || o.team == 2 || o.Untargetable) continue;
                         if (o.def.flying ? !s.def.hitsAir : !s.def.hitsGround) continue;
+                        if (tower && !FightsBack(o)) continue;
                         float d = (o.pos - s.pos).magnitude - o.def.radius;
                         if (d > s.def.range || !Sees(s.team, o) || SanctBlocks(s, o)) continue;   // the kept twin house
                         LineCandAdd(o, d);
@@ -91,7 +110,7 @@ namespace StarForge.World
                 if (o.def.bodyRadius <= 0f) { free = o; below = k; break; }
                 if (tried >= cap || lineCandAt[k] >= 0f) continue;
                 tried++;
-                if (BodyOpen(muzzle, o, s)) { mem.Forget(o); return o; }
+                if (tower ? TowerOpen(s, o) : BodyOpen(muzzle, o, s)) { mem.Forget(o); return o; }
                 NoteCand(mem, k);
             }
             while (tried < 4)
@@ -99,7 +118,7 @@ namespace StarForge.World
                 int k = OldestDue(below, since);
                 if (k < 0) break;
                 tried++;
-                if (BodyOpen(muzzle, lineCandU[k], s)) { mem.Forget(lineCandU[k]); return lineCandU[k]; }
+                if (tower ? TowerOpen(s, lineCandU[k]) : BodyOpen(muzzle, lineCandU[k], s)) { mem.Forget(lineCandU[k]); return lineCandU[k]; }
                 NoteCand(mem, k);
             }
             return free;

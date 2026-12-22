@@ -1455,6 +1455,9 @@ namespace StarForge.World
         }
 
         // ------------------------------------------------------------ combat
+        /// <summary>A tower's or a bay gun's muzzle: how high, how far forward (Fire, TowerOpen).</summary>
+        static (float up, float forward) StructureMuzzle(UnitType type) => type == UnitType.MechBay ? (MechBayMuzzleHeight, 1.9f) : (1.78f, 1.75f);
+
         public void Fire(Unit shooter, Unit target)
         {
             // The Night of the Quenching: no gun of any kind fires from the darkening to lauds (GameWorld.Night).
@@ -1473,8 +1476,7 @@ namespace StarForge.World
             {
                 case UnitType.Mauler: muzzleH = 1.70f; muzzleF = 2.9f; kind = 1; break;
                 case UnitType.Skimmer: muzzleH = 0.85f; muzzleF = 1.4f; kind = 2; break;
-                case UnitType.Sentinel: muzzleH = 1.78f; muzzleF = 1.75f; kind = 3; break;
-                case UnitType.MechBay: muzzleH = MechBayMuzzleHeight; muzzleF = 1.9f; kind = 3; break;
+                case UnitType.Sentinel: case UnitType.MechBay: (muzzleH, muzzleF) = StructureMuzzle(D.type); kind = 3; break;
                 case UnitType.Trooper: muzzleH = 1.25f; muzzleF = 0.7f; kind = 0; break;
                 default: muzzleH = 0.8f; muzzleF = 0.7f; kind = 0; break;
             }

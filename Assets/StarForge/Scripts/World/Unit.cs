@@ -20,6 +20,9 @@ namespace StarForge.World
         /// <summary>Editor A/B only (BugTrials.Targeting): keep a target picked up on its own
         /// until it dies, as units did before they let go of one out of their reach.</summary>
         public static bool StickyTargets;
+        /// <summary>Editor A/B only (BugTrials.GiveWay): a tower or bay gun keeps to a wall in its reach whoever
+        /// shoots it, as before 2026-12-22.</summary>
+        public static bool KeepsToWalls;
 
         [Header("Identity")]
         public UnitDef def;
@@ -641,6 +644,16 @@ namespace StarForge.World
                 if (inReach != null) target = inReach;
                 else if (Dist(target) - target.def.radius > def.sight) target = world.NearestEnemy(this, def.sight);
                 targetOrdered = false;
+            }
+            else if (def.building && !StickyTargets && !KeepsToWalls && acquires && !(order == Order.Attack && targetOrdered) &&
+                     target.def.building && !GameWorld.FightsBack(target) && world.time >= shootableLookAt)
+            {
+                // For a tower or a bay's gun a wall in reach gives way too: seen a moment before the rifleman beside it, a
+                // Garrison held a tower's gun while he shot the tower. Not for what walks: one scout at the edge of
+                // reach would draw a razing army off.
+                shootableLookAt = world.time + 0.5f;
+                var foe = world.TowerFoe(this);
+                if (foe != null) { target = foe; targetOrdered = false; }
             }
             // Nothing to shoot at: into the smoke an enemy was just lost in, if there is one.
             if (target == null)

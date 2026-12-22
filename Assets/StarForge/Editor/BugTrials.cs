@@ -56,8 +56,10 @@ namespace StarForge.EditorTools
     {
         /// <summary>A Sentinel and a holding Trooper of team 1 pick up a Skimmer of team 0
         /// parked in their sight but out of their reach; then a Trooper of team 0 walks up
-        /// and shoots the tower. Run twice: auto-acquired targets kept until they die (as
-        /// before) and let go for an enemy in reach. Reports what each fired at.</summary>
+        /// and shoots the tower. On the same fields twice: auto-acquired targets kept until they
+        /// die (as before) and let go for an enemy in reach. Reports how long each gun with a clear
+        /// shot at him took to turn on him and to fire. Compare on a held map (TacticalTrials.UseSeed1000,
+        /// WoundTrials.Seed1001 before play; ClearSeed after).</summary>
         public static string Targeting() => Stage<TargetingTrial>("Targeting");
         public static string TargetingReport() => Report<TargetingTrial>();
 
@@ -601,6 +603,14 @@ namespace StarForge.EditorTools
         /// <summary>When a unit gives way to an enemy in reach (GiveWayTrial): old rule and current.</summary>
         public static string GiveWay() => Stage<GiveWayTrial>("GiveWay");
         public static string GiveWayReport() => Report<GiveWayTrial>();
+        /// <summary>GiveWay's scenes of a tower on a wall, alone (under a minute): the wall kept
+        /// whoever shoots, as before, and the rule as it is.</summary>
+        public static string GiveWayTower()
+        {
+            foreach (var t in Object.FindObjectsByType<GiveWayTrial>(FindObjectsSortMode.None)) Object.DestroyImmediate(t.gameObject);
+            return Stage<GiveWayTowerTrial>("GiveWayTower");
+        }
+        public static string GiveWayTowerReport() => Report<GiveWayTowerTrial>();
 
         /// <summary>The AI's eye: ten Troopers of team 0 parked in a clump in sight of a holding
         /// rifleman of team 1, and how many its Perception remembers there (one memory per
@@ -645,7 +655,7 @@ namespace StarForge.EditorTools
         /// <summary>The statics the trials here change, as they stand now (in or out of play):
         /// all should read off once no trial runs, however the last one ended.</summary>
         public static string Statics() =>
-            $"Commander.Suspended={Commander.Suspended} Unit.StickyTargets={Unit.StickyTargets} timeScale={Time.timeScale:0.##} " +
+            $"Commander.Suspended={Commander.Suspended} Unit.StickyTargets={Unit.StickyTargets || Unit.KeepsToWalls}{(Unit.KeepsToWalls ? " (KeepsToWalls)" : "")} timeScale={Time.timeScale:0.##} " +
             $"captureDeltaTime={Time.captureDeltaTime:0.####} AIEvalRunner.HoldUnpinned={AIEvalRunner.HoldUnpinned} Undrawn.Keep={StarForge.Game.Undrawn.Keep} GameWorld.Repeatable={GameWorld.Repeatable} Season.TestOreScale={StarForge.Game.Season.TestOreScale} " +
             $"trials running {Object.FindObjectsByType<BugTrial>().Length} playing={EditorApplication.isPlaying}; " +
             $"match settings: {AgentInbox.HeldSettings()}; night force={StarForge.World.NightRules.Force} darkening at={StarForge.World.NightRules.ForceDarkeningAt:0.#}";
@@ -858,7 +868,7 @@ namespace StarForge.EditorTools
             holding = false;
             if (--holds > 0) return;
             Commander.Suspended = savedSuspended;
-            Unit.StickyTargets = false;
+            Unit.StickyTargets = Unit.KeepsToWalls = false;
             TacticalRules.NoMistakes = false; TacticalRules.NoTankTactics = false;
             // The speed the match's own state calls for, not the one saved at the hold: paused or
             // resumed while a trial ran, the saved one froze a running match (0) or ran a paused one.
@@ -892,7 +902,7 @@ namespace StarForge.EditorTools
         static void ClearOnPlay()
         {
             holds = 0;
-            Unit.StickyTargets = false;
+            Unit.StickyTargets = Unit.KeepsToWalls = false;
             TacticalRules.NoMistakes = false; TacticalRules.NoTankTactics = false;
             UnitView.CutterSpin = UnitView.CutterSpinUsual;
             // A hold count left by a trial cut off mid-run (the morale trials share it since
@@ -976,6 +986,56 @@ namespace StarForge.EditorTools
             return false;
         }
 
+        /// <summary>One gun against the attacker, in match time.</summary>
+        protected sealed class Gun
+        {
+            public Unit unit;
+            public int atHim, atScout, atWall, blind;
+            public float canAt = -1f, onAt = -1f, firedAt = -1f, silent, longestSilent;
+
+            /// <summary>By the test its own rounds are judged by.</summary>
+            bool Clear(GameWorld w, Unit him) => unit.def.building ? w.TowerOpen(unit, him) : w.LineOfFire(unit, him);
+
+            public void Look(GameWorld w, Unit him, float dt)
+            {
+                bool can = Unit.Live(unit) && !Out(him) && w.Sees(unit.team, him) && !unit.Reloading &&
+                           (him.pos - unit.pos).magnitude - him.def.radius <= unit.def.range && Clear(w, him);
+                if (!can) { silent = 0f; return; }
+                if (canAt < 0f) canAt = w.time;
+                if (onAt < 0f && unit.target == him) onAt = w.time;
+                silent += dt;
+                longestSilent = Mathf.Max(longestSilent, silent);
+            }
+
+            public void Fired(GameWorld w, Unit him, Unit scout, Unit wall = null)
+            {
+                if (unit.target == him)
+                {
+                    atHim++; silent = 0f;
+                    // Fired between two looks, if he really had the shot; a round into his cover is none.
+                    if (canAt < 0f && Clear(w, him)) canAt = w.time;
+                    if (canAt >= 0f && onAt < 0f) onAt = w.time;
+                    if (canAt >= 0f && firedAt < 0f) firedAt = w.time;
+                }
+                else if (unit.target == scout) atScout++;
+                else if (wall != null && unit.target == wall) atWall++;
+                else blind++;
+            }
+
+            public bool Prompt => onAt >= 0f && firedAt >= 0f && onAt - canAt <= OnHim && firedAt - canAt <= FirstRound;
+
+            public string Say(string name) => $"{name} {atHim} rounds at him, {atScout} at the scout, {(atWall > 0 ? $"{atWall} at the wall, " : "")}{blind} blind; " +
+                (canAt < 0f ? "never had a clear shot" :
+                 $"on him {(onAt < 0f ? "never" : $"{onAt - canAt:0.0} s")} and firing {(firedAt < 0f ? "never" : $"{firedAt - canAt:0.0} s")} after its first clear shot, " +
+                 $"longest silence with one {longestSilent:0.0} s");
+        }
+
+        /// <summary>From its first clear shot at him: on him within OnHim s, firing within FirstRound s.</summary>
+        protected const float OnHim = 0.6f, FirstRound = 2f;
+
+        /// <summary>Out of the fight: dead, or struck down (GameWorld.Wounds: hp 1, and nobody aims at him).</summary>
+        protected static bool Out(Unit u) => !Unit.Live(u) || u.wounded;
+
         protected static void Remove(Unit u)
         {
             if (Unit.Live(u)) u.BeginDeath();
@@ -1001,6 +1061,8 @@ namespace StarForge.EditorTools
 
     public sealed class TargetingTrial : BugTrial
     {
+        const int Fields = 4;
+
         IEnumerator Start()
         {
             yield return EnsureMatch();
@@ -1010,48 +1072,77 @@ namespace StarForge.EditorTools
             HoldStatics();
             try
             {
-                foreach (bool sticky in new[] { true, false })
+                // Between the guns' reach and their sight, from their own numbers: parked at a fixed 25 m he came
+                // into reach when the reaches grew (2026-11-20), and the trial tested nothing.
+                var td = Defs.Get(UnitType.Sentinel); var hd = Defs.Get(UnitType.Trooper);
+                float reach = Mathf.Max(td.range, hd.range) + Defs.Get(UnitType.Skimmer).radius, sight = Mathf.Min(td.sight, hd.sight);
+                float scoutAt = (reach + sight) * 0.5f;
+                if (sight - reach < 4f) { report = $"NOT JUDGED: no room for a scout between a reach of {reach:0.0} and a sight of {sight:0.0} m"; yield break; }
+                sb.AppendLine($"map {map.seed}, scout parked {scoutAt:0.0} m off, reach {td.range:0}/{hd.range:0} m, sight {sight:0} m");
+
+                int judged = 0, good = 0, oldRounds = 0, dropped = 0;
+                for (int tries = 0; judged < Fields && tries < 40; tries++)
                 {
-                    Unit.StickyTargets = sticky;
                     if (!FindField(rng, out var b, out var d)) { sb.AppendLine("no open field found"); break; }
-                    var tower = Put(UnitType.Sentinel, 1, b);
-                    var holder = Put(UnitType.Trooper, 1, b + new Vector2(-d.y, d.x) * 4f);
-                    world.CmdHold(new List<Unit> { holder });
-                    var scout = Put(UnitType.Skimmer, 0, b + d * 25f);
-                    world.CmdHold(new List<Unit> { scout });
-                    yield return Wait(3f);
-                    string locked = $"tower on {Name(tower.target, scout)}, holder on {Name(holder.target, scout)}";
+                    if (!map.InBounds(b + d * scoutAt, 4f) || !world.Walkable(b + d * scoutAt, 1f)) continue;
+                    var lines = new StringBuilder();
+                    bool staged = true, had = true, ok = false;
+                    int old = 0;
+                    foreach (bool sticky in new[] { true, false })
+                    {
+                        Unit.StickyTargets = sticky;
+                        var tower = new Gun { unit = Put(UnitType.Sentinel, 1, b) };
+                        var holder = new Gun { unit = Put(UnitType.Trooper, 1, b + new Vector2(-d.y, d.x) * 4f) };
+                        world.CmdHold(new List<Unit> { holder.unit });
+                        var scout = Put(UnitType.Skimmer, 0, b + d * scoutAt);
+                        world.CmdHold(new List<Unit> { scout });
+                        yield return Wait(3f);
+                        if (incomplete != null) yield break;
+                        staged = tower.unit.target == scout && holder.unit.target == scout;
+                        if (!staged) { ClearSpawned(); yield return Wait(2f); break; }
 
-                    var attacker = Put(UnitType.Trooper, 0, b - d * 34f);
-                    world.CmdMove(new List<Unit> { attacker }, b - d * 12f, false);
-                    int towerAtAttacker = 0, towerOther = 0, holderAtAttacker = 0, holderOther = 0;
-                    ListenWhileHeld(e =>
-                    {
-                        if (e.kind != GameEventKind.Fire) return;
-                        if (e.unit == tower) { if (tower.target == attacker) towerAtAttacker++; else towerOther++; }
-                        if (e.unit == holder) { if (holder.target == attacker) holderAtAttacker++; else holderOther++; }
-                    });
-                    float t0 = world.time, towerHp = tower.hp, killedAt = -1f;
-                    while (world.time - t0 < 20f)
-                    {
-                        if (killedAt < 0f && !Unit.Live(attacker)) killedAt = world.time - t0;
-                        yield return null;
+                        var him = Put(UnitType.Trooper, 0, b - d * 34f);
+                        world.CmdMove(new List<Unit> { him }, b - d * 12f, false);
+                        ListenWhileHeld(e =>
+                        {
+                            if (e.kind != GameEventKind.Fire) return;
+                            if (e.unit == tower.unit) tower.Fired(world, him, scout);
+                            else if (e.unit == holder.unit) holder.Fired(world, him, scout);
+                        });
+                        float t0 = world.time, last = t0, towerHp = tower.unit.hp, outAt = -1f;
+                        string how = "";
+                        while (world.time - t0 < 20f)
+                        {
+                            yield return null;
+                            if (world == null || !ReferenceEquals(GameWorld.Instance, world)) { incomplete = "the world was replaced"; yield break; }
+                            float dt = world.time - last; last = world.time;
+                            tower.Look(world, him, dt);
+                            holder.Look(world, him, dt);
+                            if (outAt < 0f && Out(him)) { outAt = world.time; how = Unit.Live(him) ? "struck down" : "dead"; }
+                        }
+                        ListenWhileHeld(null);
+                        lines.AppendLine($"  {(sticky ? "old rule" : "current ")}: {tower.Say("tower")}");
+                        lines.AppendLine($"            {holder.Say("holder")}");
+                        lines.AppendLine($"            he: {(outAt >= 0f ? $"{how} after {outAt - t0:0.0} s" + (tower.canAt >= 0f ? $", {outAt - tower.canAt:0.0} s after the tower's first clear shot" : "") : $"{him.posture} at {him.hp:0}/{him.MaxHp:0} hp, {(him.pos - b).magnitude:0} m off")}; " +
+                                         $"tower lost {towerHp - tower.unit.hp:0} hp");
+                        if (tower.canAt < 0f) had = false;
+                        if (sticky) old = tower.atHim;
+                        else ok = tower.Prompt;
+                        ClearSpawned();
+                        yield return Wait(3f);
+                        if (incomplete != null) yield break;
                     }
-                    ListenWhileHeld(null);
-                    sb.AppendLine($"{(sticky ? "kept to the death (before)" : "let go for one in reach (after)")}: {locked}");
-                    sb.AppendLine($"  tower fired {towerAtAttacker} at the attacker, {towerOther} elsewhere; " +
-                                  $"holder {holderAtAttacker} at the attacker, {holderOther} elsewhere; " +
-                                  $"attacker {(killedAt >= 0f ? $"down after {killedAt:0.0} s" : $"alive at {attacker.hp:0}/{attacker.MaxHp:0} hp")}; " +
-                                  $"tower lost {towerHp - tower.hp:0} hp");
-                    ClearSpawned();
-                    yield return Wait(3f);
+                    // Not both guns on the scout, or never a clear shot at the attacker: says nothing of the rule.
+                    if (!staged || !had) { dropped++; if (staged) sb.Append($"field at {b.x:0},{b.y:0} not judged:\n{lines}"); continue; }
+                    judged++; oldRounds += old; if (ok) good++;
+                    sb.Append($"field {judged} at {b.x:0},{b.y:0}: {(ok ? "ok" : "SLOW")}\n{lines}");
                 }
+                bool control = judged > 0 && oldRounds == 0;
+                sb.AppendLine($"{(judged < Fields ? "NOT JUDGED" : !control ? "VOID (the old rule fired at him too)" : good == judged ? "PASS" : "FAIL")}: " +
+                              $"tower on him within {OnHim} s of a clear shot and firing within {FirstRound} s on {good} of {judged} fields; old rule {oldRounds} rounds at him (control: 0); {dropped} fields dropped");
             }
-            finally { ReleaseStatics(); }
-            report = sb.ToString();
+            finally { ReleaseStatics(); if (sb.Length > 0) report = sb.ToString(); }
         }
-
-        static string Name(Unit t, Unit scout) => t == null ? "nothing" : t == scout ? "the parked Skimmer" : t.def.displayName;
     }
 
     public sealed class SightTrial : BugTrial
@@ -1153,8 +1244,163 @@ namespace StarForge.EditorTools
     /// an enemy Garrison whose edge is in its reach but whose middle is not, and a squad whose
     /// attack target dies, the next thing it sees a Skimmer making off and a rifleman in reach
     /// behind it.</summary>
-    public sealed class GiveWayTrial : BugTrial
+    public sealed class GiveWayTowerTrial : GiveWayTrial { protected override bool TowerOnly => true; }
+
+    public class GiveWayTrial : BugTrial
     {
+        protected virtual bool TowerOnly => false;
+
+        /// <summary>Out of the tower's reach, inside its sight (at 25 m, in reach since 2026-11-20, it was shot).</summary>
+        static float ScoutAt(Unit tower) =>
+            (tower.def.range + Defs.Get(UnitType.Skimmer).radius + tower.def.sight) * 0.5f;
+
+        Unit tower, scout;
+        Vector2 at, dir;
+
+        /// <summary>A tower with a scout parked out of its reach that it has taken as its target, on the first
+        /// field from this seed on where it does. None: tower is null.</summary>
+        IEnumerator StageLocked(int seed)
+        {
+            for (int k = 0; k < 40 && incomplete == null; k++)
+            {
+                tower = null;
+                if (!FindField(new System.Random(seed + 1000 * k), out at, out dir)) continue;
+                tower = Put(UnitType.Sentinel, 1, at);
+                Vector2 park = at + dir * ScoutAt(tower);
+                if (map.InBounds(park, 4f) && world.Walkable(park, 1f))
+                {
+                    scout = Put(UnitType.Skimmer, 0, park);
+                    world.CmdHold(new List<Unit> { scout });
+                    yield return Wait(3f);
+                    if (tower.target == scout) yield break;
+                }
+                ClearSpawned();
+                yield return Wait(1f);
+            }
+            tower = null;
+        }
+
+        /// <summary>The first field from this seed on where a man 14 m off (nearer than he lies down at) stands in a tower's clear shot.</summary>
+        IEnumerator OpenGround(int seed)
+        {
+            for (int k = 0; k < 40 && incomplete == null; k++)
+            {
+                if (!FindField(new System.Random(seed + 1000 * k), out at, out dir) || !world.CanPlace(UnitType.Garrison, at + new Vector2(-dir.y, dir.x) * 19f)) continue;
+                var gun = Put(UnitType.Sentinel, 1, at);
+                var man = Put(UnitType.Trooper, 0, at - dir * 14f);
+                world.CmdHold(new List<Unit> { man });
+                yield return Wait(0.3f);
+                fieldFound = incomplete == null && world.TowerOpen(gun, man);
+                ClearSpawned();
+                yield return Wait(0.5f);
+                if (fieldFound) yield break;
+            }
+            fieldFound = false;
+        }
+        bool fieldFound;
+
+        /// <summary>A Sentinel on an enemy Garrison's wall, and a rifleman 14 m off opens up on it. Then a
+        /// rifleman hidden behind the wall it shoots at, seen by others: its rounds go on into the wall, not into his
+        /// cover. Each on one field twice: the wall kept whoever shoots (KeepsToWalls, the control), then the rule.</summary>
+        IEnumerator StandGround(StringBuilder sb)
+        {
+            const int Pairs = 3;
+            int judged = 0, good = 0, control = 0, dropped = 0;
+            {
+                const UnitType type = UnitType.Sentinel;
+                // A field counts when under both rules the gun was on the wall first and then had a clear shot at him.
+                int pairs = 0;
+                for (int rep = 0; rep < 10 && pairs < Pairs; rep++)
+                {
+                    yield return OpenGround(3142 + rep);
+                    if (incomplete != null) yield break;
+                    if (!fieldFound) { dropped++; continue; }
+                    bool whole = true, keptOnWall = false, prompt = false;
+                    var lines = new StringBuilder();
+                    foreach (bool keep in new[] { true, false })
+                    {
+                        Unit.KeepsToWalls = keep;
+                        var u = Put(type, 1, at);
+                        var wall = Put(UnitType.Garrison, 0, at + new Vector2(-dir.y, dir.x) * 19f);
+                        float t0 = world.time;
+                        while (u.target != wall && incomplete == null && world.time - t0 < 4f) yield return Wait(0.1f);
+                        yield return Wait(1f);
+                        if (incomplete != null) yield break;
+                        if (u.target != wall) { whole = false; ClearSpawned(); yield return Wait(1f); break; }
+                        var gun = new Gun { unit = u };
+                        var rifle = Put(UnitType.Trooper, 0, at - dir * 14f);
+                        world.CmdHold(new List<Unit> { rifle });
+                        ListenWhileHeld(e => { if (e.kind == GameEventKind.Fire && e.unit == u) gun.Fired(world, rifle, null, wall); });
+                        float last = t0 = world.time, hp = u.hp, outAt = -1f;
+                        while (world.time - t0 < 8f)
+                        {
+                            yield return null;
+                            if (world == null || !ReferenceEquals(GameWorld.Instance, world)) { incomplete = "the world was replaced"; yield break; }
+                            gun.Look(world, rifle, world.time - last);
+                            last = world.time;
+                            if (outAt < 0f && Out(rifle)) outAt = last - t0;
+                        }
+                        ListenWhileHeld(null);
+                        lines.AppendLine($"{(keep ? "wall kept" : "current  ")}: a {u.def.displayName} on a wall, then a rifleman (at {at.x:0},{at.y:0}): {gun.Say("it fired")}; " +
+                                      $"he {(outAt >= 0f ? $"out after {outAt:0.0} s" : "standing")}, it lost {hp - u.hp:0} hp");
+                        if (gun.canAt < 0f) whole = false;
+                        if (keep) keptOnWall = !gun.Prompt; else prompt = gun.Prompt;
+                        ClearSpawned();
+                        yield return Wait(1.5f);
+                        if (!whole) break;
+                    }
+                    if (incomplete != null) yield break;
+                    if (!whole) { dropped++; continue; }
+                    pairs++; judged++;
+                    if (keptOnWall) control++;
+                    if (prompt) good++;
+                    sb.Append(lines);
+                }
+            }
+
+            int before = 0, now = 0, stoppedNow = 0;
+            bool staged = false;
+            yield return OpenGround(3144);
+            if (incomplete != null) yield break;
+            if (!fieldFound) sb.AppendLine("a rifleman behind the wall: NOT JUDGED: no field");
+            else foreach (bool keep in new[] { true, false })
+            {
+                Unit.KeepsToWalls = keep;
+                var gun = new Gun { unit = Put(UnitType.Sentinel, 1, at) };
+                float r = Defs.Get(UnitType.Garrison).radius;
+                var wall = Put(UnitType.Garrison, 0, at - dir * (r + 5f));
+                Vector2 behind = at - dir * (2f * r + 7f);
+                Put(UnitType.Garrison, 1, behind + new Vector2(-dir.y, dir.x) * 16f);   // the eye that sees him
+                var hidden = Put(UnitType.Trooper, 0, behind);
+                hidden.hp = 400f;
+                world.CmdHold(new List<Unit> { hidden });
+                ListenWhileHeld(e => { if (e.kind == GameEventKind.Fire && e.unit == gun.unit) gun.Fired(world, hidden, null, wall); });
+                int stopped0 = world.RoundsStoppedByCover, frames = 0, seen = 0, open = 0;
+                float t0 = world.time, wallHp = wall.hp;
+                while (world.time - t0 < 12f)
+                {
+                    yield return null;
+                    if (world == null || !ReferenceEquals(GameWorld.Instance, world)) { incomplete = "the world was replaced"; yield break; }
+                    frames++;
+                    if (world.Sees(1, hidden)) seen++;
+                    if (world.TowerOpen(gun.unit, hidden)) open++;
+                }
+                ListenWhileHeld(null);
+                int stopped = world.RoundsStoppedByCover - stopped0, useful = gun.atWall + gun.atHim - stopped;
+                bool ok = seen > 0.5f * frames && open < 0.25f * frames;
+                if (keep) { before = useful; staged = ok && before >= 8; } else { now = useful; stoppedNow = stopped; staged &= ok; }
+                sb.AppendLine($"{(keep ? "wall kept" : "current  ")}: a Sentinel, a rifleman behind the wall it shoots at (seen {100f * seen / Mathf.Max(1, frames):0}% of the time, open to it {100f * open / Mathf.Max(1, frames):0}%): " +
+                              $"{useful} rounds at the wall or him in the open, {stopped} into his cover; the wall lost {wallHp - wall.hp:0} hp");
+                ClearSpawned();
+                yield return Wait(1.5f);
+            }
+            Unit.KeepsToWalls = false;
+            bool pass = good == judged && stoppedNow <= 2 && now >= 0.8f * before;
+            sb.AppendLine($"{(judged < Pairs || control < judged || !staged ? "NOT JUDGED" : pass ? "PASS" : "FAIL")}: " +
+                          $"on the rifleman within {OnHim} s of a clear shot and firing within {FirstRound} s {good} of {judged}; with the wall kept {judged - control} of {judged} (control: 0), {dropped} fields dropped; " +
+                          $"him behind the wall: {now} useful rounds against {before}, {stoppedNow} into his cover");
+        }
+
         IEnumerator Start()
         {
             yield return EnsureMatch();
@@ -1163,6 +1409,8 @@ namespace StarForge.EditorTools
             HoldStatics();
             try
             {
+                yield return StandGround(sb);
+                if (TowerOnly || incomplete != null) { report = sb.ToString(); yield break; }
                 // Each scenario draws its ground from its own seed, so both rules fight on the same fields.
                 foreach (bool sticky in new[] { true, false })
                 {
@@ -1175,7 +1423,7 @@ namespace StarForge.EditorTools
                     {
                         if (!FindField(new System.Random(2718 + rep), out b, out d)) { sb.AppendLine("no open field found"); break; }
                         p = new Vector2(-d.y, d.x);
-                        var tower = Put(UnitType.Sentinel, 1, b);
+                        tower = Put(UnitType.Sentinel, 1, b);
                         var wall = Put(UnitType.Foundry, 1, b + p * 7.5f);
                         var squad = new List<Unit>();
                         for (int i = 0; i < 6; i++) squad.Add(Put(UnitType.Trooper, 0, b - d * 34f + p * ((i - 2.5f) * 1.4f)));
@@ -1216,12 +1464,11 @@ namespace StarForge.EditorTools
                         yield return Wait(3f);
                     }
 
-                    // 2. A tower locked on a scout; an enemy Garrison's edge 18 m off (middle 22 m).
-                    if (!FindField(new System.Random(3141), out b, out d)) { sb.AppendLine("no open field found"); break; }
-                    var tower2 = Put(UnitType.Sentinel, 1, b);
-                    var scout = Put(UnitType.Skimmer, 0, b + d * 25f);
-                    world.CmdHold(new List<Unit> { scout });
-                    yield return Wait(3f);
+                    // 2. A tower locked on a scout; an enemy Garrison's edge 2 m inside its reach.
+                    yield return StageLocked(3141);
+                    if (tower == null) { sb.AppendLine($"{rule}: NOT JUDGED: no field where the tower takes the parked scout"); continue; }
+                    var tower2 = tower;
+                    b = at; d = dir;
                     float edge = tower2.def.range - 2f;
                     var garrison = Put(UnitType.Garrison, 0, b - d * (edge + Defs.Get(UnitType.Garrison).radius));
                     int atGarrison = 0, atScout = 0;
@@ -1234,36 +1481,6 @@ namespace StarForge.EditorTools
                     yield return Wait(10f);
                     ListenWhileHeld(null);
                     sb.AppendLine($"{rule}: tower on a parked scout, a Garrison's edge {edge:0} m off: shots at the Garrison {atGarrison}, the scout {atScout}; Garrison lost {gHp - garrison.hp:0}");
-                    ClearSpawned();
-                    yield return Wait(3f);
-
-                    // 2b. The same tower, then a rifleman shooting it from 16 m and an enemy Garrison
-                    //     whose wall is nearer (its middle 19 m off): the rifleman should come first.
-                    if (!FindField(new System.Random(3142), out b, out d)) { sb.AppendLine("no open field found"); break; }
-                    p = new Vector2(-d.y, d.x);
-                    var tower3 = Put(UnitType.Sentinel, 1, b);
-                    var scout3 = Put(UnitType.Skimmer, 0, b + d * 25f);
-                    world.CmdHold(new List<Unit> { scout3 });
-                    yield return Wait(3f);
-                    var wall3 = Put(UnitType.Garrison, 0, b + p * 19f);
-                    var rifle = Put(UnitType.Trooper, 0, b - d * 16f);
-                    world.CmdHold(new List<Unit> { rifle });
-                    int atRifle = 0, atWall3 = 0, atScout3 = 0;
-                    float rifleDownAt = -1f, t3 = world.time;
-                    ListenWhileHeld(e =>
-                    {
-                        if (e.kind != GameEventKind.Fire || e.unit != tower3) return;
-                        if (tower3.target == rifle) atRifle++; else if (tower3.target == wall3) atWall3++; else if (tower3.target == scout3) atScout3++;
-                    });
-                    float tower3Hp = tower3.hp;
-                    while (world.time - t3 < 12f)
-                    {
-                        if (rifleDownAt < 0f && !Unit.Live(rifle)) rifleDownAt = world.time - t3;
-                        yield return null;
-                    }
-                    ListenWhileHeld(null);
-                    sb.AppendLine($"{rule}: tower on a parked scout, a rifleman shooting it from 16 m, a Garrison's wall nearer: shots at the rifleman {atRifle}, the Garrison {atWall3}, the scout {atScout3}; " +
-                                  $"rifleman {(rifleDownAt >= 0f ? $"down after {rifleDownAt:0.0} s" : "alive")}, tower lost {tower3Hp - tower3.hp:0}");
                     ClearSpawned();
                     yield return Wait(3f);
 
