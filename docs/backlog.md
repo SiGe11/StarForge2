@@ -81,7 +81,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
 | 31 | Campaign (27 levels) | Modes | in progress (4da2c14, 2026-12-23; the author plays the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations, levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); left: 32b, eight builds) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); 32b: build 1 of 8 done; left: builds 2-8) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | in progress (34a done 2026-12-23: [design](research-design.md)); next: 34b, three builds | Opus 5.6 · max (design), high (builds 1, 2), medium (build 3) · no |
 | 35 | The books readable in the game | Content | open | Opus 5.6 · medium · no |
@@ -163,6 +163,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 112 | Linux build (Ubuntu at least) | Platform | parked (the author, 2026-12-23: among the last things) | Opus 5.6 · medium · no |
 | 113 | Third-person-only effects (ringing ears after a blast) | Audio / View | open (2026-12-23; a card first) | Opus 5.6 · medium · no |
 | 114 | Weekly maintenance: tools, backlog, backups, disk, licences | Process / Tools | open (weekly; last run 2026-12-23) | Opus 5.6 · medium · no |
+| 115 | An order dropped when the NavMesh is rebuilt | World | open (2026-12-23, found by 32 build 1) | Opus 5.6 · medium · no |
 
 ---
 
@@ -840,6 +841,16 @@ sessions** and gives each of the sweep's 351 rows to one. Free-for-all can be pl
 - An ally that keeps attacking when told to stop ([AoE II](https://forums.ageofempires.com/t/ai-teammate-wouldnt-retreat-with-ai-command-to-do-so/280128)): **a gap**, the staffs had `FallBack` but the player's calls did not. Used: his card, 2026-12-23: yes, as a request the ally judges for itself (build 6).
 - In a fight of three, two gang up on one ([Skeleton Code Machine](https://www.skeletoncodemachine.com/p/three-player-problem), on board games): used as a check. The focus score prefers the weak and the busy, so every staff may pick the same victim: T5 (build 4) also counts the time a side is attacked by two at once, and who falls first.
 - Age of Empires IV ends its free-for-all by a Monarch whose death puts a side out (a search summary of [its notes](https://www.ageofempires.com/news/age-of-empires-iv-season-seven-update-10-0-576/), page not read): not used, a fallback if T5 shows stalls.
+
+**Build 1 done (badd4f0, 2026-12-23): the contract.** Up to four sides in pacts, friend and foe in every World rule, one sight a pact, the end by pact; the menu still offers two sides and a 1 v 1 plays as before (Editor Full 19/20).
+What the next builds stand on: World notes, "Sides and pacts"; `GameBootstrap.trialRules` and `AllyTrials` stage three and four sides; `Tools/two_sides.py` counts what is left (63 lines). Numbers: docs/measurements.md, "Sides and pacts".
+
+**Looked (2026-12-23, build 1; pages read unless it says summary):**
+- Beyond All Reason's engine keeps a side apart from its allyteam and one sight map an allyteam ([LosHandler](https://sources.debian.org/src/spring/106.0%2Bdfsg-4/rts/Sim/Misc/LosHandler.cpp), summary): used, sight is held per pact.
+- 0 A.D. ends a match when all sides still active are mutual allies, and has no draw there ([EndGameManager](https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/simulation/components/EndGameManager.js)); a ticket has the check firing at the start ([3970](https://trac.wildfiregames.com/ticket/3970), summary): used, `Fallen` covers the first tick and two pacts falling in one.
+- An AoE player beat every enemy beside an allied AI and the match never ended ([forum](https://forums.ageofempires.com/t/allied-victory-not-working-for-me/202993), summary): used, a pact is one number a side carries and cannot be one-sided.
+- Return to the Roots shared the fog between allies but not what stood in it ([643064](https://bugs.launchpad.net/bugs/643064)): used, the grids and the spotted flags moved to pacts together, `Sight` tests both.
+- AoE II stops a fallen player's units (summary): not used, his answer has them fight on.
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
@@ -1670,6 +1681,18 @@ State on 2026-12-23, to compare with: 0 tools moved, lint 0/0, 120 commits not p
 Check: the report has a line with a number for each part, beside the last run's; `lint` 0 errors and 0 warnings; `check_licences.py` exits 0; nothing installed, pushed or deleted without his card.
 Model: Opus 5.6 medium (tools and docs needing judgement, no game code).
 
+### 115. An order dropped when the NavMesh is rebuilt
+Found by 32's build 1 (2026-12-23), not by the author: now and then a man sent somewhere stops far from it and stands until ordered again. Older than that build: `OrderTrial` on map 1000 dropped 0-3
+of about 57 orders in five runs of the old code and 6, 1 and 3 in three of the new, 29-137 m short of the goal. Most fall on the tick of a NavMesh rebuild ("rebuilt 0.0s ago" in the trial's DROPPED lines).
+**The likely cause (read, not yet shown by a run):** `Unit.KeepGoing` takes a man for arrived when he is within 1.5 m of `agent.destination`, and an agent with no path returns its own position there
+([Unity](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AI.NavMeshAgent-destination.html)). A rebuild takes the path, so the test passes at once, and the four retries written for this case never run.
+Looked (2026-12-23): the way out is to judge by the goal `MoveTo` last asked for, not by the agent: used, to try first. `KeepGoing`'s own note says "no path" is never arrival, so the rule stays and its test changes.
+Second, smaller: a man who lets a target go waits up to 1.2 s for his next path (`StallTrial`: 12-53 stands over 1 s, p90 2.4-5.4 s). Measure how much of that the first fix takes away before touching it.
+Decided: nothing. Out of 32 on purpose: every build of 32 must leave a 1 v 1 as it was, and this changes one (for both sides alike).
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Navigation areas).
+Check: a staged rebuild under walking men (the old code drops orders, the new none); `AgentPlay.OrderTrial` on map 1000, 0 dropped in 3 runs; `StallTrial` 0 goals cut off; one Editor Full.
+Model: Opus 5.6 · medium (one rule, cause known).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1795,4 +1818,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 112 added 2026-12-23 (the author): a planned Linux build, Ubuntu at least; needs 40's cross-build; among the last things (the author, the same day).
 113 added 2026-12-23 (the author): effects only in the third-person view (ringing ears after a blast); needs 28 (done); a card first. A look and sound item, not a game change.
 114 added 2026-12-23 (the author): weekly maintenance, a repeating item that is never `done`; needs nothing, blocks nothing; docs and checks only, free beside game-code items.
+115 added 2026-12-23 (found by 32 build 1): an order dropped at a NavMesh rebuild; needs nothing, blocks nothing; wants one Editor Full, which 105 may share.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.

@@ -95,6 +95,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 112 | Linux build (Ubuntu at least) | Opus 5.6 · medium | yes | player build |
 | 113 | Third-person-only effects | Opus 5.6 · medium | yes | none |
 | 114 | Weekly maintenance | Opus 5.6 · medium | no | none |
+| 115 | An order dropped at a NavMesh rebuild | Opus 5.6 · medium | yes | Editor Full |
 
 ---
 
@@ -1330,4 +1331,20 @@ Then one round of cards: upgrades worth a session, stale items (keep, park, drop
 Checks: item 114's Check line, each number beside the last run's.
 Commit: checkpoint skill, only your hunks; subject "Weekly maintenance: <date>, <main result>", and a body line "Backlog garden: <what>" if you did a garden pass. In the same commit set 114 back to open (weekly; last run <date>) and rewrite its Last run, Last notes audit and State lines; no push unless he said so.
 End with "DONE 114: <sha>; check: <the numbers>; open: <items or none>" (or "BLOCKED 114: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 115. An order dropped when the NavMesh is rebuilt
+Opus 5.6 · medium, reviewer by CLAUDE.md's rule. May share its Editor Full with 105.
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 115 in /Users/sige/starforge: a man sent somewhere gets there or as near as the ground allows, also when the NavMesh is rebuilt under his way. Read item 115 with python3 Tools/backlog.py show 115.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 115, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 115's index status to in progress (<this session's title>, <date>); then show the cause with a staged rebuild under walking men, before any rule changes.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: Unit.KeepGoing no longer reads a lost path as arrival. The 1.2 s wait after letting a target go only if the numbers still ask for it. Out: how the NavMesh is baked or rebuilt.
+Checks: the new trial (old code drops orders, new none); AgentPlay.OrderTrial on map 1000, 0 dropped in 3 runs; StallTrial 0 goals cut off; one Editor Full at the end (heavy: when the author is away or starts it); reviewer.
+Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 115 to done (<work sha>, <date>); no push.
+End with "DONE 115: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 115: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

@@ -188,6 +188,7 @@ namespace StarForge.EditorTools
             var boot = GameBootstrap.Instance;
             GameWorld.SanctuaryForce = 1;
             MatchSettings.spectate = kind == Kind.Match;
+            MatchSettings.aiMemory = false;   // Hide ends its match: the staged win went into the player's own AI memory
             boot.StartMatch();
             yield return null;
             w = boot.world;
