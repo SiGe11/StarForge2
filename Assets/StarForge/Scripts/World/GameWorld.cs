@@ -190,7 +190,7 @@ namespace StarForge.World
         public const int VIS = 64;
         public const int MaxSupply = 200;
         /// <summary>What a side can train up to: its Bunkhouses' worth to the ceiling, and what the cheat gave on top.</summary>
-        public int SupplyCap(int team) => Mathf.Min(factions[team].supplyCap, MaxSupply) + factions[team].cheatSupply;
+        public int SupplyCap(int team) => Mathf.Min(factions[team].supplyCap, team < 2 ? rules.Side(team).supply : MaxSupply) + factions[team].cheatSupply;
         const int GRID = 32;
 
         public static GameWorld Instance { get; private set; }
@@ -230,6 +230,9 @@ namespace StarForge.World
         public float time;
         public int winner = -1;
         public bool running;
+        /// <summary>The match waits while the scene goes on (a mission's walk on foot): no tick, no orders carried out, and the
+        /// clock's own things (wind, flames, figures) alive, which GameBootstrap.Hold's stopped time would freeze.</summary>
+        [System.NonSerialized] public bool standing;
         public string lastRefusal;
         /// <summary>The player used the testing cheat this match (README, "Testing").</summary>
         public bool cheated;
@@ -410,6 +413,7 @@ namespace StarForge.World
             avengers.Clear();
             Crashes.Clear();
             running = true;
+            standing = false;
             gridCell = MapSize / GRID;
             // FindObjectsByType's order is not fixed run to run: ids and list order taken from it made two runs of one
             // seed part at step 0. Sorted by what the map put where.
@@ -703,7 +707,7 @@ namespace StarForge.World
 
         void Update()
         {
-            if (!running) return;
+            if (!running || standing) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (dt <= 0f) return;
             simWatch.Restart();

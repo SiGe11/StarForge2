@@ -65,9 +65,9 @@ namespace StarForge.View
         readonly List<(Vector3 at, float lit, float radius, Color glass)> lampsNow = new List<(Vector3, float, float, Color)>(MaxLamps);
         // Lore section 4, the Rite in camp: a camp's lamps burn true flame behind glass in the wing's colour.
         // The Foundries' (the hall-lamps) and the hand-lamps are bare flame, as before.
-        static readonly Color LampFlame = new Color(1f, 0.6f, 0.28f), LampFlameLight = new Color(1f, 0.62f, 0.32f);
+        internal static readonly Color LampFlame = new Color(1f, 0.6f, 0.28f), LampFlameLight = new Color(1f, 0.62f, 0.32f);
         const float GlassWarmth = 0.25f;
-        static Color LampGlass(int team, bool hall, Color flame) => hall ? flame : Color.Lerp(TeamColor(team), flame, GlassWarmth);
+        internal static Color LampGlass(int team, bool hall, Color flame) => hall ? flame : Color.Lerp(TeamColor(team), flame, GlassWarmth);
         readonly GameObject[] celebrants = new GameObject[2];
         GameObject celebrantPrefab, celebrantHold;
         bool celebrantLooked;
@@ -276,7 +276,7 @@ namespace StarForge.View
                     if (u != null && !u.dying && u.Type == UnitType.Foundry && u.Complete && u.team <= 1) hallsNow.Add((u.pos, u.team));
             // On the Night of the Quenching the lamps are lit at sunset, before the first star, so that there are
             // lamps to put out (lore section 9); on any other night one by one after vespers.
-            if (t >= (plan.quenching ? 0f : NightPlan.VespersAt))
+            if (t >= (plan.quenching ? 0f : plan.FirstStar))
                 foreach (var u in world.units)
                 {
                     if (u == null || u.dying || !u.def.building || !u.Complete || u.team > 1 || u.def.neutral) continue;
@@ -285,7 +285,7 @@ namespace StarForge.View
                         // One by one after vespers; standing when a night comes on late (a forced one) or
                         // finished later, within 3 s (late, every one waited 3 s, and Look read "lamps 0").
                         litAt = plan.quenching ? t + 3f * LampOrder(u.id)
-                              : t <= NightPlan.VespersAt + 55f ? Mathf.Max(t + 3f, NightPlan.VespersAt + 1f + 50f * LampOrder(u.id))
+                              : t <= plan.FirstStar + 55f ? Mathf.Max(t + 3f, plan.FirstStar + 1f + 50f * LampOrder(u.id))
                                                                : t + 3f * LampOrder(u.id);
                         lampLitAt[u.id] = litAt;
                     }
@@ -437,7 +437,7 @@ namespace StarForge.View
                 return;
             }
             if (celebrantPrefab == null) return;
-            bool on = t >= NightPlan.VespersAt - 2f && !(plan.quenching && t >= plan.LaudsAt);
+            bool on = t >= plan.FirstStar - 2f && !(plan.quenching && t >= plan.LaudsAt);
             for (int s = 0; s < 2; s++)
             {
                 if (!on) { if (celebrants[s] != null) celebrants[s].SetActive(false); continue; }

@@ -297,7 +297,7 @@ namespace StarForge.EditorTools
                 mi.maxBonesPerVertex = 1;
                 // The field celebrant (build_celebrant_rig.py): cloth over the joints takes two bones a vertex, and her
                 // lamp's bones stay in the hierarchy (FXDirector.Celebrants scales LampLight to put the lamp out).
-                if (assetPath.Contains("/SF_CELEBRANT") || assetPath.EndsWith("/SF_SISTER_RIG.fbx")) { mi.maxBonesPerVertex = 2; mi.optimizeGameObjects = false; mi.removeConstantScaleCurves = false; }   // her skirt bones hold a non-rest scale kneeling
+                if (assetPath.Contains("/SF_CELEBRANT") || assetPath.EndsWith("/SF_SISTER_RIG.fbx") || assetPath.Contains("/SF_SHIRT")) { mi.maxBonesPerVertex = 2; mi.optimizeGameObjects = false; mi.removeConstantScaleCurves = false; }   // her skirt bones hold a non-rest scale kneeling
                 // A soldier's chest stays a transform the Animator drives: his cape rides it (SoldierRigBuilder's CapeAnchor).
                 if (mi.optimizeGameObjects)
                 {

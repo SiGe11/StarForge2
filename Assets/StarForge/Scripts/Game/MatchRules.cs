@@ -51,6 +51,13 @@ namespace StarForge.Game
         /// <summary>Ore at the start; -1 the usual.</summary>
         public int ore = -1;
         public SideStands stands = SideStands.Works;
+        /// <summary>The most supply this side ever has, however many Bunkhouses it raises: how large it can grow.</summary>
+        public int supply = StarForge.World.GameWorld.MaxSupply;
+        /// <summary>False: nobody commands this side (the one across only): its people stand where the mission puts them and
+        /// defend themselves.</summary>
+        public bool staff = true;
+        /// <summary>The knight who answers this side's gantry, by name; null: drawn, as in any match.</summary>
+        public (string pilot, string callsign, string order)? knight;
         public readonly List<Force> forces = new List<Force>();
         HashSet<UnitType> allowed;   // null: the whole roster
 
@@ -92,6 +99,10 @@ namespace StarForge.Game
         public SkyRule sky = SkyRule.Drawn;
         /// <summary>The Quenching's darkening, or the Liturgy's Taking of the Light, in match seconds; 0 the usual (120).</summary>
         public float skyAt;
+        /// <summary>A named night's evening (0: the usual for each): when the first star is, in match seconds; the light the
+        /// match begins in, 0 day .. 1 full night; how long until full night. <see cref="rung"/>: the bell was before the match.</summary>
+        public float firstStar, duskLevel, duskEnd;
+        public bool rung;
 
         public HouseRule house = HouseRule.Drawn;
         /// <summary>With <see cref="HouseRule.Always"/>: near here (the ground's checks still hold); null: where it fits.</summary>
@@ -130,12 +141,14 @@ namespace StarForge.Game
             switch (sky)
             {
                 case SkyRule.Day: return true;
-                case SkyRule.Night: plan = new NightPlan { night = true }; return true;
-                case SkyRule.Quenching: plan = new NightPlan { night = true, quenching = true, darkeningAt = at }; return true;
-                case SkyRule.Liturgy: plan = new NightPlan { night = true, liturgy = true, liturgyAt = at }; return true;
+                case SkyRule.Night: plan = Evening(); return true;
+                case SkyRule.Quenching: plan = Evening(); plan.quenching = true; plan.darkeningAt = at; return true;
+                case SkyRule.Liturgy: plan = Evening(); plan.liturgy = true; plan.liturgyAt = at; return true;
                 default: return false;
             }
         }
+
+        NightPlan Evening() => new NightPlan { night = true, firstStar = firstStar, duskLevel = duskLevel, duskEnd = duskEnd, rung = rung };
 
         /// <summary>A match with no mission: the default, and Operation setup's MECHS row for one deployed from the menu
         /// (played or observed; never a season engagement, a benchmark, an evaluation or a trial).</summary>

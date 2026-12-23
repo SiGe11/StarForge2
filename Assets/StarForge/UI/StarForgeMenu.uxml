@@ -45,6 +45,63 @@
       </ui:VisualElement>
     </ui:VisualElement>
 
+    <!-- ============================================================ the campaign's camp (MenuController.Campaign) -->
+    <ui:VisualElement name="pageCampaign" class="m-page m-page--sub">
+      <ui:VisualElement class="m-header" picking-mode="Ignore">
+        <ui:Label name="campAct" class="m-crumb" text="" />
+        <ui:Label name="campHead" class="m-title" text="" />
+      </ui:VisualElement>
+      <ui:VisualElement name="campTabs" class="m-tabs" />
+      <ui:Label name="campNotice" class="m-text m-camp-notice" text="" style="display: none;" />
+      <ui:VisualElement name="campTable" class="m-body m-row">
+        <sf:SFFrame class="m-card m-camp-left">
+          <sf:SFSeamChart name="campChart" class="m-camp-chart" />
+          <ui:VisualElement name="campMissions" class="m-rows" />
+        </sf:SFFrame>
+        <ui:VisualElement class="m-setup-col">
+          <sf:SFFrame class="m-card m-camp-brief">
+            <ui:Label name="campTitle" class="m-opp-name" text="" />
+            <ui:Label name="campState" class="m-mono m-mono--muted" text="" />
+            <ui:Label name="campBrief" class="m-text" text="" />
+            <ui:Label name="campExtras" class="m-mono m-mono--muted m-camp-extras" text="" />
+          </sf:SFFrame>
+          <sf:SFFrame name="campNoteCard" class="m-card m-camp-brief">
+            <ui:Label name="campNoteTitle" class="m-card-title" text="" />
+            <ui:Label name="campNote" class="m-text" text="" />
+          </sf:SFFrame>
+          <sf:SFFrame class="m-card">
+            <ui:VisualElement name="campRows" class="m-rows" />
+          </sf:SFFrame>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="campAway" class="m-body m-row" style="display: none;">
+        <sf:SFFrame class="m-card m-camp-left">
+          <ui:VisualElement name="campPlate" class="m-plate m-camp-plate" picking-mode="Ignore" />
+          <ui:Label name="campPlateTitle" class="m-opp-name" text="" />
+          <ui:Label name="campPlateText" class="m-text" text="" />
+        </sf:SFFrame>
+        <sf:SFFrame class="m-card m-grow m-camp-away">
+          <ui:ScrollView name="campList" class="m-scroll" />
+        </sf:SFFrame>
+      </ui:VisualElement>
+      <ui:VisualElement class="m-actions">
+        <ui:Button name="campBack" class="m-btn m-btn--ghost" text="BACK" />
+        <ui:Button name="campNew" class="m-btn m-btn--ghost" text="" />
+        <ui:VisualElement class="m-grow" picking-mode="Ignore" />
+        <ui:Button name="campDeploy" class="m-btn m-btn--primary" text="" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:VisualElement name="pageOpening" class="m-page m-opening">
+      <ui:VisualElement name="openingArt" class="m-opening-art" picking-mode="Ignore" />
+      <sf:SFShade class="m-fill" direction="Vertical" from="#02060B20" to="#02060BF4" power="1.5" />
+      <ui:VisualElement class="m-opening-words" picking-mode="Ignore">
+        <ui:Label name="openingWho" class="m-card-title" text="" />
+        <ui:Label name="openingText" class="m-opening-text" text="" />
+        <ui:Label name="openingCount" class="m-mono m-mono--muted" text="" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+
     <!-- ============================================================ operation setup -->
     <ui:VisualElement name="pageSetup" class="m-page m-page--sub">
       <ui:VisualElement class="m-header" picking-mode="Ignore">

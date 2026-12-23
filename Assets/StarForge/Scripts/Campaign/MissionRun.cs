@@ -12,6 +12,7 @@ using StarForge.AI;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.UI;
+using StarForge.View;
 using StarForge.World;
 using UnityEngine;
 
@@ -22,7 +23,7 @@ namespace StarForge.Campaign
 
     public sealed class Objective
     {
-        internal string key;
+        public string key;
         public bool Optional { get; internal set; }
         public bool Done { get; internal set; }
         public bool Failed { get; internal set; }
@@ -56,6 +57,7 @@ namespace StarForge.Campaign
         internal readonly List<Objective> objectives = new List<Objective>();
         internal readonly Dictionary<string, Unit> roles = new Dictionary<string, Unit>();
         internal readonly HashSet<string> kept = new HashSet<string>();
+        internal readonly List<Action> each = new List<Action>();
         internal string lossKey;
 
         internal MissionRun(MissionDirector d) { dir = d; }
@@ -70,6 +72,8 @@ namespace StarForge.Campaign
         // ---------------------------------------------------------------- text
         /// <summary>This mission's own line: "obj.hold" is m01.obj.hold in the table, as the player's wing says it.</summary>
         public string Text(string key, params (string, object)[] slots) => CampaignText.Get(FullKey(key), Data.playerWing, slots);
+        /// <summary>A text every mission shares ("ui.walk.touch").</summary>
+        public string CommonText(string key) => CampaignText.Get(key, Data.playerWing);
         internal string FullKey(string key) => "m" + dir.Mission.Id + "." + key;
 
         // ---------------------------------------------------------------- objectives
@@ -100,6 +104,8 @@ namespace StarForge.Campaign
 
         /// <summary>Once <paramref name="when"/> holds (asked every tick: keep it cheap, no allocation).</summary>
         public Trigger When(string name, Func<bool> when, Action act) => Lay(name, new Trigger { when = when, act = act });
+        /// <summary>Every tick to the end, whatever the phase (a counter, a clock): cheap, no allocation.</summary>
+        public void Each(Action act) => each.Add(act);
         /// <summary>At a match time.</summary>
         public Trigger At(string name, float seconds, Action act) => When(name, () => World.time >= seconds, act);
         /// <summary>That long from now.</summary>
@@ -121,7 +127,7 @@ namespace StarForge.Campaign
             if (!n.night) return 0f;
             switch (hour)
             {
-                case SkyHour.FirstStar: return NightPlan.VespersAt;
+                case SkyHour.FirstStar: return n.FirstStar;
                 case SkyHour.Darkening: return n.quenching ? n.darkeningAt : 0f;
                 case SkyHour.Lauds: return n.quenching ? n.LaudsAt : 0f;
                 default: return n.liturgy ? n.liturgyAt : 0f;
@@ -196,7 +202,36 @@ namespace StarForge.Campaign
         /// <summary>A word on the field net: the usual notice, its heading and text from the table.</summary>
         public void Net(string key, Vector2? at = null, params (string, object)[] slots) => dir.Net(Text(key, slots), at);
 
+        // ---------------------------------------------------------------- teaching
+        /// <summary>A brief line at the control it is about, until the next one or <see cref="HintOff"/>.</summary>
+        public void Hint(string key, HintAt at = HintAt.Screen, CardKind kind = CardKind.None, UnitType type = UnitType.None, BuildMenu menu = BuildMenu.None) =>
+            dir.Hint(new ControlHint { text = Text(key), at = at, kind = kind, type = type, menu = menu });
+        /// <summary>The same, round a place on the field.</summary>
+        public void Hint(string key, Vector2 place, float radius) =>
+            dir.Hint(new ControlHint { text = Text(key), at = HintAt.Field, place = World.Map.Ground(place), radius = radius });
+        public void HintOff() => dir.Hint(default);
+
+        /// <summary>The player's hand (what is selected, which card is open); null when a staff plays this side: a step
+        /// that asks for a click has to open by what stands on the field too.</summary>
+        public PlayerController Player => dir.Player;
+
+        /// <summary>A walk on foot before the field goes on: the match stands meanwhile. <paramref name="then"/> runs in the tick
+        /// after it, at once when nobody plays by hand.</summary>
+        public void Walk(IWalkScene walk, Action then) => dir.Walk(walk, then);
+
+        /// <summary>The two seams' counter: shares drawn, 0..1. Shown from the first call on.</summary>
+        public void Seams(float ours, float twin) => dir.Seams(ours, twin);
+
         // ---------------------------------------------------------------- the end
+        /// <summary>The field is won and only the last words are still to come: nothing loses it any more.</summary>
+        public void WinIn(float seconds)
+        {
+            if (decided) return;
+            decided = true;
+            After("over", seconds, Win);
+        }
+        bool decided;
+
         public void Win()
         {
             if (World.winner >= 0) return;
@@ -208,7 +243,7 @@ namespace StarForge.Campaign
         /// <summary>The field is lost, and why (a line of the mission's text).</summary>
         public void Lose(string key)
         {
-            if (World.winner >= 0) return;
+            if (World.winner >= 0 || decided) return;
             lossKey = key;
             foreach (var o in objectives) if (!o.Optional && o.Open) o.Failed = true;
             dir.ObjectivesChanged();

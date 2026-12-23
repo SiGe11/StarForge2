@@ -54,7 +54,7 @@ namespace StarForge.Campaign
         }
 
         /// <summary>A mission may be fought again from its start (unlike a season's engagement): GameBootstrap.Restart.</summary>
-        public static bool Again() => last != null && Queue(last, lastData);
+        public static bool Again() => last != null && Queue(MissionList.Make(last.Id) ?? last, lastData);   // a new object: a mission's fields are of one play
 
         /// <summary>GameBootstrap.StartMatch takes the waiting mission, once; null in every other match.</summary>
         public static Mission Take(out CampaignData data)
@@ -99,6 +99,16 @@ namespace StarForge.Campaign
         /// <summary>Whether the company's roll stands on this field.</summary>
         public virtual bool BringsRoll => true;
 
+        /// <summary>The staff across is the rival's own, fighting freely enough to be worth a file (CampaignData.rival).</summary>
+        public virtual bool RivalCommands => false;
+        /// <summary>What was intercepted after this field, won for the first time; null for nothing.</summary>
+        public virtual string Note(MissionRun run, StarForge.AI.Commander staff) => null;
+
+        /// <summary>The campaign's setting for this play: how thick the attacks come, whether the bell waits.</summary>
+        protected CampaignDifficulty Setting { get; private set; } = CampaignDifficulty.Standard;
+        /// <summary>One of three by the setting.</summary>
+        protected T By<T>(T story, T standard, T hard) => Setting == CampaignDifficulty.Story ? story : Setting == CampaignDifficulty.Hard ? hard : standard;
+
         /// <summary>What this field differs in, before anything is placed. The grade and the wings are set already.</summary>
         public abstract void Setup(MatchRules rules);
         /// <summary>Objectives and triggers, laid down once as the match begins.</summary>
@@ -111,6 +121,7 @@ namespace StarForge.Campaign
                 grade = Campaign.GradeOf((CampaignDifficulty)data.difficulty, Act),
                 wings = (data.playerWing, data.acrossWing)
             };
+            Setting = (CampaignDifficulty)data.difficulty;
             Setup(r);
             return r;
         }

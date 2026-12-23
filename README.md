@@ -25,8 +25,8 @@ developer, free and never for sale, its source public ([Licence](#licence)), mad
   shows where the tanks went ([How it is built](docs/building.md#how-it-is-built)).
 
 **State.** Single player against the AI on macOS (Apple silicon): a skirmish, a Season of
-nine engagements against one officer, or two AIs to watch. A campaign, a tutorial,
-multiplayer and a Windows build are planned ([Scope, honestly](#scope-honestly)). **There is no download yet:** you build it from
+nine engagements against one officer, a tutorial and the first four fields of the campaign,
+or two AIs to watch. The rest of the campaign, multiplayer and a Windows build are planned ([Scope, honestly](#scope-honestly)). **There is no download yet:** you build it from
 source in Unity (below).
 
 **Try it.** Open the folder in Unity **6000.7.0f1**, open
@@ -205,7 +205,8 @@ out of it.
 - **Blender Studio** (blender.org): *Human Base Meshes* (its *Body Female - Stylized* by Julien Kaspar), the body
   of the field celebrant on night maps (her alb, sleeves, cord, veil and lamp made in Blender), and its
   *Body Female - Realistic* by Dan Ulrich, whose head and hands, reshaped into five different women, the
-  field celebrants and the vigil-sister of the kept twin house wear (their vestments, kit and clips are ours).
+  field celebrants and the vigil-sister of the kept twin house wear (their vestments, kit and clips are ours);
+  three more, reshaped, are the campaign's soldiers out of their iron (clothes and kit ours).
 - **Freesound**: *Short Church Bell Ring with Rural Ambience & Birds* by TSP-Talk (the vespers bell) and
   *Humming in A Minor* by xkeril (the chant at the Quenching), both CC0.
 - **JangaFX** (jangafx.com): the EmberGen simulations *Small Camp Fire* and *Ground
@@ -240,11 +241,10 @@ sound under `Assets/` is not accounted for by it.
 
 ## Scope, honestly
 
-- Today: single player against the AI (a skirmish or a Season of nine engagements) or
-  AI vs AI. The Season, the service record and the AI's memory of you are saved.
-- Planned, not built yet: a 27-level campaign (designed:
-  [docs/campaign](docs/campaign/campaign-design.md)), a tutorial mission, multiplayer
-  including 2 v 2, and a Windows build. The rest of the author's ideas are in
+- Today: single player against the AI (a skirmish, a Season of nine engagements, the
+  campaign's tutorial and first four fields) or AI vs AI. The Season, the service record and the AI's memory of you are saved.
+- Planned, not built yet: the campaign's other 22 levels (designed:
+  [docs/campaign](docs/campaign/campaign-design.md)), multiplayer including 2 v 2, and a Windows build. The rest of the author's ideas are in
   [docs/backlog.md](docs/backlog.md).
 - Soldiers, creatures and wildlife are skinned and play crossfaded clips, and the
   Mech and the Ironclad walk by IK, but a soldier plays one clip at a time: one

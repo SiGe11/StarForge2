@@ -27,7 +27,7 @@ namespace StarForge.UI
 {
     [DefaultExecutionOrder(10)]
     [NoAutoStaticsCleanup]
-    public sealed class MenuController : MonoBehaviour
+    public sealed partial class MenuController : MonoBehaviour
     {
         // ---- carried across scene loads (rematch, main menu, new map); cleared at every play entry
         static bool splashSeen, veilOnLoad, speedOnLoad, difficultyRestored;
@@ -51,7 +51,8 @@ namespace StarForge.UI
             seasonNotice = null;
             difficultyRestored = false;
             wingsRestored = false;
-            veilOnLoadTitle = openOnLoad = null;
+            veilOnLoadTitle = openOnLoad = campPick = null;
+            campHeld = null;
         }
 
         // ------------------------------------------------------------ model
@@ -199,7 +200,8 @@ namespace StarForge.UI
             BuildCredits();
             BuildPause();
             BuildDebrief();
-            pages = new[] { main, setup, settings, manual, record, credits, pause, debrief };
+            BuildCamp();
+            pages = new[] { main, setup, settings, manual, record, credits, pause, debrief, camp, opening };
             foreach (var b in root.Q("menuRoot").Query<Button>().ToList()) b.focusable = false;
             subPages = root.Query(className: "m-page--sub").ToList();
             root.RegisterCallback<GeometryChangedEvent>(e => FitSubPages(e.newRect.width));
@@ -269,6 +271,12 @@ namespace StarForge.UI
                 splashSeen = true;
                 HideSplash(true);
                 if (openSeason) OpenSeason(); else OpenSetup(openSpectate);
+            }
+            else if (openOnLoad == "campaign" && bootstrap != null && bootstrap.State == MatchState.Menu)
+            {
+                splashSeen = true;
+                HideSplash(true);
+                OpenCamp();
             }
             openOnLoad = null;
             openSeason = false;
@@ -502,6 +510,7 @@ namespace StarForge.UI
             if (modalOpen) { CloseModal(false); return; }
             var state = bootstrap != null ? bootstrap.State : MatchState.Menu;
             if (state == MatchState.Ended && stack.Count <= 1) { SetViewField(!viewingField); return; }
+            if (EndOpening()) return;
             if (stack.Count > 1) { Pop(); return; }
             if (state == MatchState.Menu && Top == main) AskQuit();
         }
@@ -836,20 +845,22 @@ namespace StarForge.UI
         }
 
         // ------------------------------------------------------------ main
+        static string CampaignTextOf(string key) => StarForge.Campaign.CampaignText.Get(key);
         Label profileRecord, profileOpponent, lastEngagement, intelTip;
 
         void BuildMain()
         {
             main = NewPage("pageMain", true, "↑↓", "SELECT", "ENTER", "CONFIRM", "ESC", "QUIT");
             var nav = root.Q("mainNav");
-            NavItem(main, nav, "01", "SKIRMISH", "Deploy against the adaptive AI. It scouts, reads how you play and remembers you.", () => OpenSetup(false), "skirmishButton");
-            NavItem(main, nav, "02", "A SEASON", "Nine engagements on one posting against the same officer, the staff stronger by thirds. Three defeats end it.", OpenSeason, "seasonButton");
-            NavItem(main, nav, "03", "OBSERVE", "Watch two adaptive commanders fight it out.", () => OpenSetup(true), "spectateButton");
-            NavItem(main, nav, "04", "FIELD MANUAL", "Every unit and structure, the controls, the opponent, and the world itself.", () => Push(manual), "manualButton");
-            NavItem(main, nav, "05", "SERVICE RECORD", "Your victories, defeats and time in command.", () => Push(record), "recordButton");
-            NavItem(main, nav, "06", "SETTINGS", "Camera, display, graphics and audio.", () => Push(settings), "settingsButton");
-            NavItem(main, nav, "07", "CREDITS", "The people and the free assets behind Quenchstone.", () => Push(credits), "creditsButton");
-            NavItem(main, nav, "08", "QUIT", "Return to the desktop.", AskQuit, "quitButton", true);
+            NavItem(main, nav, "01", CampaignTextOf("ui.menu.title"), CampaignTextOf("ui.menu.desc"), OpenCamp, "campaignButton");
+            NavItem(main, nav, "02", "SKIRMISH", "Deploy against the adaptive AI. It scouts, reads how you play and remembers you.", () => OpenSetup(false), "skirmishButton");
+            NavItem(main, nav, "03", "A SEASON", "Nine engagements on one posting against the same officer, the staff stronger by thirds. Three defeats end it.", OpenSeason, "seasonButton");
+            NavItem(main, nav, "04", "OBSERVE", "Watch two adaptive commanders fight it out.", () => OpenSetup(true), "spectateButton");
+            NavItem(main, nav, "05", "FIELD MANUAL", "Every unit and structure, the controls, the opponent, and the world itself.", () => Push(manual), "manualButton");
+            NavItem(main, nav, "06", "SERVICE RECORD", "Your victories, defeats and time in command.", () => Push(record), "recordButton");
+            NavItem(main, nav, "07", "SETTINGS", "Camera, display, graphics and audio.", () => Push(settings), "settingsButton");
+            NavItem(main, nav, "08", "CREDITS", "The people and the free assets behind Quenchstone.", () => Push(credits), "creditsButton");
+            NavItem(main, nav, "09", "QUIT", "Return to the desktop.", AskQuit, "quitButton", true);
 
             profileRecord = root.Q<Label>("profileRecord");
             profileOpponent = root.Q<Label>("profileOpponent");
@@ -2034,6 +2045,7 @@ namespace StarForge.UI
                     ? "Fight this field again from its start?"
                     : "Start the match again from the beginning, on a new battlefield? This one will not count.",
                 () => Rematch()), "restartButton");
+            NavItem(pause, nav, "", CampaignTextOf("ui.pause.skip"), null, LeavePrologue, "skipPrologueButton");
             NavItem(pause, nav, "", "SURRENDER", null, () => Ask("SURRENDER", "Concede the match? It counts as a defeat.",
                 () => { if (!MatchSettings.spectate) bootstrap.Surrender(); }), "surrenderButton", true);
             NavItem(pause, nav, "", "MAIN MENU", null, () => Ask("LEAVE THE MATCH", Season.InMatch
@@ -2052,6 +2064,8 @@ namespace StarForge.UI
             pauseInfo.text = $"{t / 60}:{t % 60:00}  ·  {(MatchSettings.spectate ? "OBSERVING" : "OPPONENT")} {opp}  ·  SPEED x{bootstrap.Speed:0.##}";
             var surrender = root.Q("surrenderButton");
             if (surrender != null) surrender.style.display = MatchSettings.spectate ? DisplayStyle.None : DisplayStyle.Flex;
+            var skip = root.Q("skipPrologueButton");
+            if (skip != null) skip.style.display = Fought != null && Fought.Mission.Id == Prologue && !Fought.Data.Won(Prologue) ? DisplayStyle.Flex : DisplayStyle.None;
             var restart = root.Q("restartButton");   // a season's field is fought once
             if (restart != null) restart.style.display = Season.InMatch ? DisplayStyle.None : DisplayStyle.Flex;
 
@@ -2086,6 +2100,7 @@ namespace StarForge.UI
 
         void Rematch()
         {
+            if (AfterMission()) return;
             if (Season.InMatch)
             {
                 // A season goes on to its next engagement (or, run over, a new season) on setup; the next area's map is
@@ -2263,6 +2278,7 @@ namespace StarForge.UI
             }
             else endRecord.text = MatchSettings.spectate ? "Spectated matches are not recorded."
                 : world.cheated ? "A match played with the cheat is not recorded." : "";
+            MissionReport(result);
             if (seasonLine != null) endRecord.text = seasonLine + (endRecord.text.Length > 0 ? "\n" + endRecord.text : "");
 
             if (!MatchSettings.debugAI) return;   // the dossier is the AI's internal read of you
@@ -2321,6 +2337,7 @@ namespace StarForge.UI
         // ------------------------------------------------------------ dialog
         void Ask(string title, string body, Action ok)
         {
+            PlainAsk();
             confirmTitle.text = title;
             confirmBody.text = body;
             confirmAction = ok;
@@ -2401,6 +2418,7 @@ namespace StarForge.UI
             splash.RemoveFromClassList("m-splash--out");
             splashEmblem.Animate = false;
             splashOut = false;
+            OfferPrologue();
         }
 
         void ShowVeil(string title, bool instant)

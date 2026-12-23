@@ -174,6 +174,9 @@ namespace StarForge.AI
             return d != null && d.version == 1 ? Sanitize(d) : new AIMemoryData { doctrine = StrategySelector.DoctrineVersion };
         }
 
+        /// <summary>A file kept inside another save (the campaign's): its values made safe, never null.</summary>
+        public static AIMemoryData Checked(AIMemoryData d) => d != null && d.version == 1 ? Sanitize(d) : new AIMemoryData { doctrine = StrategySelector.DoctrineVersion };
+
         public static void Save(AIMemoryData d)
         {
             try { File.WriteAllText(FilePath, StarForge.Game.SaveSeal.Seal("memory", JsonUtility.ToJson(d, true))); StarForge.Game.SaveSeal.MarkSealed("memory"); }

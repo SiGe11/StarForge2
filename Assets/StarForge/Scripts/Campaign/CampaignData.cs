@@ -45,9 +45,13 @@ namespace StarForge.Campaign
     }
 
     [Serializable]
+    public sealed class CampaignNote { public string mission = "", text = ""; }
+
+    [Serializable]
     public sealed class CampaignData
     {
-        public const int Version = 1;
+        public const int Version = 2;   // 2: the rival's file and the notes (2026-12-23)
+        public const int NotesMax = 32, NoteLength = 700;
         public const int RollMax = 6, NamedMax = 3, GiftsMax = 3, RequisitionsMax = 2, FlagsMax = 128, FallenMax = 256, MissionsMax = 64;
 
         public int version = Version;
@@ -62,6 +66,8 @@ namespace StarForge.Campaign
         public string[] flags = new string[0];          // what was decided
         public int quenchstoneFed, soldiersLost, fieldsDecided;
         public CampaignFallen[] fallen = new CampaignFallen[0];
+        public CampaignNote[] notes = new CampaignNote[0];   // what was intercepted, a field each
+        public StarForge.AI.AIMemoryData rival = new StarForge.AI.AIMemoryData();   // the rival staff's read of the player: goes with the campaign
 
         /// <summary>A trial's campaign: Save writes nothing.</summary>
         [NonSerialized] public bool transient;
@@ -75,6 +81,20 @@ namespace StarForge.Campaign
         public bool Won(string mission) => ResultOf(mission)?.won ?? false;
         public bool Has(string flag) => Array.IndexOf(flags, flag) >= 0;
         public void Set(string flag) { if (!Has(flag) && flags.Length < FlagsMax) flags = With(flags, flag); }
+
+        public string NoteOf(string mission)
+        {
+            foreach (var n in notes) if (n.mission == mission) return n.text;
+            return null;
+        }
+        public void AddNote(string mission, string text)
+        {
+            if (string.IsNullOrEmpty(text) || NoteOf(mission) != null || notes.Length >= NotesMax) return;
+            var all = new CampaignNote[notes.Length + 1];
+            notes.CopyTo(all, 0);
+            all[notes.Length] = new CampaignNote { mission = mission, text = text };
+            notes = all;
+        }
 
         internal static string[] With(string[] a, string s)
         {
@@ -140,7 +160,11 @@ namespace StarForge.Campaign
         [Serializable] sealed class VersionOnly { public int version; }
 
         /// <summary>Brings an older version up to this one, a step a version. None is older than 1.</summary>
-        static bool Upgrade(CampaignData d) => d.version == Version;
+        static bool Upgrade(CampaignData d)
+        {
+            if (d.version == 1) { d.notes = new CampaignNote[0]; d.rival = null; d.version = 2; }   // Sane makes the fresh file
+            return d.version == Version;
+        }
 
         public bool Save()
         {
@@ -197,6 +221,17 @@ namespace StarForge.Campaign
                     dead.Add(f);
                 }
             fallen = dead.ToArray();
+            var kept = new List<CampaignNote>();
+            if (notes != null)
+                foreach (var n in notes)
+                {
+                    if (n == null || kept.Count >= NotesMax) continue;
+                    n.mission = Clean(n.mission, 16);
+                    n.text = Clean(n.text, NoteLength);
+                    if (n.mission != "" && n.text != "") kept.Add(n);
+                }
+            notes = kept.ToArray();
+            rival = StarForge.AI.AIMemory.Checked(rival);
             return true;
         }
 

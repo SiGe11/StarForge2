@@ -4,6 +4,9 @@
 //             (edit mode), and in play the page as built.
 //   IronField (play, staged) soldiers of both sides die on the field and recruits are raised: whose
 //             iron the recruits wear, read through the HUD's own ledger and the world's own events.
+//   Slice     (edit mode) the campaign's words against the lore's writing rules: who says what and how long, the ore's three
+//             names, the Commander without a pronoun, British spelling, briefings under 150 words; and against the mission
+//             classes: every key they ask for is in the table, every line in it is asked for. Good: "0 failed".
 //   Halved    (play, staged) both sides' Mechs of one order: the knight's lines for a halved oath.
 // Targets are in each summary. Call as StarForge.EditorTools.LoreTrials.<Name>.
 using System.Collections;
@@ -21,6 +24,66 @@ namespace StarForge.EditorTools
 {
     public static class LoreTrials
     {
+        public static string Slice()
+        {
+            var sb = new StringBuilder();
+            int failed = 0;
+            void C(bool ok, string what) { if (!ok) failed++; sb.AppendLine((ok ? "ok   " : "FAIL ") + what); }
+            string Some(List<string> l) => l.Count == 0 ? "" : ": " + string.Join("; ", l.GetRange(0, Mathf.Min(6, l.Count)));
+            const System.Text.RegularExpressions.RegexOptions IC = System.Text.RegularExpressions.RegexOptions.IgnoreCase;
+            bool Has(string text, string words) => System.Text.RegularExpressions.Regex.IsMatch(text, @"\b(" + words + @")\b", IC);
+            int Words(string text) => text.Split(new[] { ' ', '\n' }, System.StringSplitOptions.RemoveEmptyEntries).Length;
+            var t = StarForge.Campaign.CampaignText.Table;
+            List<string> chatty = new List<string>(), learned = new List<string>(), ore = new List<string>(), sex = new List<string>(), spelt = new List<string>(), brief = new List<string>(), cold = new List<string>();
+            int soldiers = 0;
+            foreach (var kv in t)
+            {
+                string k = kv.Key, v = kv.Value;
+                if (System.Text.RegularExpressions.Regex.IsMatch(k, @"\.(maud|cade|godwin|gisa|mender|kell|sefa)\."))
+                {
+                    soldiers++;
+                    if (Words(v) > 26) chatty.Add($"{k} ({Words(v)} words)");
+                    if (Has(v, "quenchstone|Makers|Starforge|Empire|Matriarch|Khan|Compact|Quenching")) learned.Add(k);
+                }
+                if (k.StartsWith("ui.") && Has(v, "quenchstone|teal")) ore.Add(k);
+                if (k.Contains(".cerdic.") && Has(v, "teal|ore")) ore.Add(k);
+                // The officer is the Commander: no pronoun, whoever writes.
+                if (Has(v, "the officer|Commander") && Has(v, "he|she|his|hers|her|him|himself|herself")) sex.Add(k);
+                if (Has(v, "color|gray|armor|honor|center|defense|favor|harbor|traveled|canceled|meters?")) spelt.Add(k);
+                if (k.Contains(".cerdic.brief") && Words(v) > 150) brief.Add($"{k} ({Words(v)})");
+                if (k.Contains(".cerdic.") && v.Contains("!")) cold.Add(k);
+            }
+            C(chatty.Count == 0, $"soldiers: who, where, what, in 26 words at most ({soldiers} lines)" + Some(chatty));
+            C(learned.Count == 0, "soldiers speak no lore" + Some(learned));
+            C(ore.Count == 0, "ore for the interface, quenchstone for the Annalist, teal for soldiers" + Some(ore));
+            C(sex.Count == 0, "the Commander has no pronoun" + Some(sex));
+            C(spelt.Count == 0, "British spelling" + Some(spelt));
+            C(brief.Count == 0, "briefings of 150 words at most" + Some(brief));
+            C(cold.Count == 0, "the Annalist does not exclaim" + Some(cold));
+
+            // What the mission classes ask for, against the table.
+            string dir = "Assets/StarForge/Scripts/Campaign/Missions/";
+            var ids = new Dictionary<string, string> { { "SinceTheLift", "t" }, { "FirstWalk", "t" }, { "TwinSeams", "01" }, { "TheWall", "02" }, { "LongVespers", "03" }, { "SevenMinutes", "04" } };
+            var asked = new HashSet<string>();
+            var gone = new List<string>();
+            var key = new System.Text.RegularExpressions.Regex("\"((?:obj|opt|hint|net|loss|maud|cade|cerdic|gisa|godwin|gervase|mender|pim|walk|touch|note|title)\\.[a-z0-9.]+)\"");
+            foreach (var kv in ids)
+                foreach (System.Text.RegularExpressions.Match m in key.Matches(System.IO.File.ReadAllText(dir + kv.Key + ".cs")))
+                {
+                    string g = m.Groups[1].Value;
+                    if (g.StartsWith("note.habit")) continue;   // every mission's
+                    string full = "m" + kv.Value + "." + g;
+                    asked.Add(full);
+                    if (!t.ContainsKey(full) && !gone.Contains(full)) gone.Add(full);
+                }
+            C(asked.Count > 60 && gone.Count == 0, $"every key the missions ask for ({asked.Count}) is in the table" + Some(gone));
+            var idle = new List<string>();
+            foreach (var k in t.Keys)
+                if (System.Text.RegularExpressions.Regex.IsMatch(k, @"^m(t|0[1-4])\.") && k.IndexOf('@') < 0 && !k.EndsWith(".title") && !k.Contains(".cerdic.brief") && !asked.Contains(k)) idle.Add(k);
+            C(idle.Count == 0, "every line of theirs is asked for" + Some(idle));
+            return $"{failed} failed\n" + sb;
+        }
+
         /// <summary>The ledger's rules, on ids alone. Good: "0 failed". A line names the wearer, then
         /// the names before them, newest first; a seed repeats; a fallen soldier's iron goes to the
         /// next recruit of the side that took it, never to one raised before it came back; iron

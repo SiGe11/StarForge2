@@ -24,3 +24,218 @@ who.caradoc = Knight-Warden Caradoc Houndstar
 who.agnes = Agnes, elder rider
 who.sefa = Sefa
 who.pim = Factor Pim
+who.mender = The mender
+
+# ---- the panels, phase 2
+ui.walk.keys = W A S D  WALK     MOUSE  LOOK     E  TOUCH     HOLD ESC  SKIP
+ui.walk.skip = HOLD ESC TO SKIP
+ui.walk.touch = E
+ui.seam.ours = OUR SEAM
+ui.seam.twin = THE TWIN
+ui.seam.drawn = {n}% DRAWN
+
+# ---- the first start
+ui.first.title = NEW HERE?
+ui.first.body = The prologue is about ten minutes: a short walk, then your first orders. It teaches the game by playing it, and it is worth doing before anything else.
+ui.first.play = PLAY THE PROLOGUE
+ui.first.later = NOT NOW
+
+# ---- the camp
+ui.menu.title = CAMPAIGN
+ui.menu.desc = Keep the Ninth. One company, one season on the seam. Begin with the prologue if you are new.
+ui.camp.title = KEEP THE NINTH
+ui.camp.act1 = ACT I  ·  LAUDS
+ui.camp.table = THE ANNALIST'S TABLE
+ui.camp.awning = THE MENDER'S AWNING
+ui.camp.wall = THE WALL
+ui.camp.gantry = THE GANTRY
+ui.camp.begin = BEGIN
+ui.camp.deploy = DEPLOY
+ui.camp.again = FIGHT AGAIN
+ui.camp.next = NEXT FIELD
+ui.camp.back = BACK TO CAMP
+ui.camp.wing = YOUR WING
+ui.camp.across = ACROSS THE FIELD
+ui.camp.difficulty = DIFFICULTY
+ui.camp.story = STORY
+ui.camp.story.desc = The opposing staff stays at Recruit, its attacks are thinner and the bell waits for you.
+ui.camp.standard = STANDARD
+ui.camp.standard.desc = The opposing staff grows harder act by act, from Recruit to Commander.
+ui.camp.hard = HARD
+ui.camp.hard.desc = The opposing staff starts at Veteran, and every attack comes at full strength.
+ui.camp.open = OPEN
+ui.camp.won = WON  ·  {time}
+ui.camp.closed = AFTER {title}
+ui.camp.extras = {done} OF {all} IF YOU CAN
+ui.camp.new = NEW CAMPAIGN
+ui.camp.new.body = Start again from the prologue? The company, its roll and every field won so far are given up.
+ui.camp.notsaved = The campaign could not be written to disk. This field counts until you quit, and not after.
+ui.camp.refused = The campaign on disk could not be read ({why}). It has been kept beside the new one.
+ui.camp.roll.none = Nobody is on the roll yet. The company comes down with the prologue.
+ui.camp.roll.line = {fields} fields  ·  {kills} kills  ·  struck down {wounds} times
+ui.camp.roll.iron = In this iron before: {names}.
+ui.camp.fallen = THE FALLEN
+ui.camp.fallen.none = No letters to write.
+ui.camp.fallen.line = {name}, {squad}. {field}.
+ui.camp.scenes = SEEN BEFORE
+ui.camp.scene.intro = The Annalist's opening
+ui.camp.scene.walk1 = Since the Lift: the walk
+ui.camp.gantry.none = No gantry yet. The wing gives leave for one in time.
+ui.camp.gantry.knight = Knight-Warden Gervase Heronstar, the Order of the Iron Lantern. One field at a time, by his order's leave.
+ui.camp.note = INTERCEPTED
+ui.camp.end = This is as far as the campaign goes for now.
+ui.gift.title = A GIFT TO THE KNIGHT
+ui.gift.cerdic.body = The company may fit one thing to his frame at its own cost. It is usual. He will not ask for it, and he will not say which he would rather have.
+ui.gift.servos = SERVO ACTUATORS
+ui.gift.servos.desc = He gets there sooner.
+ui.gift.armour = ABLATIVE ARMOUR
+ui.gift.armour.desc = He stays longer.
+ui.pause.skip = SKIP THE PROLOGUE
+ui.pause.skip.body = Leave the prologue here and go on to the first field? It can be played any time from the camp.
+
+# ---- the Annalist's opening (campaign-scripts.md, section 1)
+intro.cerdic.1 = A thousand years ago the fire the Makers worked went out. The record does not say why. It begins on the next morning and has not stopped since.
+intro.cerdic.2 = The Empire has two hands. On the matter of the Starforge neither has spoken. I keep a page for each of them, and both pages are blank.
+intro.cerdic.3 = On Vesper the quenchstone lies in facing seams, and the surveyors say every seam runs back to one place. The Host asked the Muster what should be done there. The Muster answered four ways.
+intro.cerdic.4 = So the Host is four wings on one world. Each sings vespers at the first star, in the same words, sometimes within earshot of the wing across. In law it is called a disputed custody.
+intro.cerdic.5 = You are posted to a company on one seam, for a season. The staff across has your file from before the Division. I keep the other copy. The lift is down, Commander.
+
+# ==== T. Since the Lift
+mt.title = Since the Lift
+mt.cerdic.brief = The company holds this yard, the old field wall above it and nothing else yet.\n\nThe stream below the yard has one ford a Mauler can use. The wing across knows that as well as we do, and its pickets were on this bank at noon. Put a squad on the ford before full dark. Lark has the most hands, and the newest of them; the mender tells me the iron fits.\n\nVespers is at the first star. The staff across keeps the same hour. I have it on file that they have used it.
+# the walk (campaign-scripts.md, section 3)
+mt.maud.eight = Eight.
+mt.maud.lark = Right. You. Lark. Mender's awning, then the wall. The rest, wait for your firsts.
+mt.mender.backwards = Lark? That one. Backwards. Heels first.
+mt.mender.breathe = Breathe out. There.
+mt.mender.room = The padding came with it. It stays with it. Leave the last one some room.
+mt.maud.wall = Lark's new hand, wall, left of me. Breastplate stays up till the bell.
+mt.maud.once = New hand. Once.
+mt.cade.name = Cade of House {house}, under the Hart.
+mt.maud.hart = Lark's Hart.
+mt.cerdic.numbers = Your company, Commander. Eight came down. You asked for thirty. I have written both numbers.
+mt.walk.awning = Go to the mender's awning
+mt.walk.iron = Take the iron
+mt.walk.names = Read the names inside
+mt.walk.scratch = Scratch yours under the last
+mt.walk.wall = Go up to the wall
+mt.walk.place = Take your place, left of Maud
+mt.touch.hull = Long Vespers, in white, by hand
+mt.touch.shoulder = The wing's colour, chipped. The old grey under it
+mt.touch.nails = A tray of nails
+mt.touch.lamp = The camp's lamp, in its iron box
+mt.touch.names = {names}
+# the field
+mt.obj.look = Look over the ground
+mt.obj.select = Select Lark squad
+mt.obj.move = Move Lark to the wall by the stream
+mt.obj.picket = Drive off the picket from the wall
+mt.obj.bunkhouse = Peg out a Bunkhouse
+mt.obj.raise = Let a Digger raise it
+mt.obj.garrison = Raise a Garrison
+mt.obj.train = Train five Troopers
+mt.obj.ford = Take the ford
+mt.opt.nobody = Lose nobody at the ford
+mt.hint.look = W A S D moves the view. The wheel brings it closer.
+mt.hint.select = Drag a box round Lark.
+mt.hint.move = Right-click the ground behind the wall.
+mt.hint.fire = Right-click one of the picket.
+mt.hint.letgo = Click empty ground. With nobody selected, the structures are on the card.
+mt.hint.build = Press B for the structures.
+mt.hint.bunkhouse = B again: a Bunkhouse.
+mt.hint.place = Click open ground near the Foundry.
+mt.hint.guild = The guild takes no orders. A free Digger comes by itself.
+mt.hint.garrison = G: a Garrison.
+mt.hint.pick = Click the Garrison.
+mt.hint.train = T trains a Trooper. Five of them.
+mt.hint.attack = Select the squads, press R, then click the far bank. They fight whatever they meet.
+mt.maud.picket = Lark. Three of theirs this side of the stream, in the open.
+mt.maud.clear = Lark. Picket's down. Near bank's clear.
+mt.cerdic.guild = The guild does not take orders from a wing. You peg out the ground and pay for it, and a Digger comes when it suits the Digger. It usually suits.
+mt.cerdic.lift = Nobody can be asked for until there is a Garrison to stand them in. I have the form ready.
+mt.maud.ford = Lark. More of them on the far bank. Five.
+mt.cerdic.held = The ford is held, and it is not yet full dark. I have entered both.
+mt.net.down = Down the lift: {came}.
+
+# ==== 1. Twin Seams
+m01.title = Twin Seams
+m01.cerdic.brief = The seam below this camp has a twin. The surveyors found it in the same week, the same length and the same depth, on the other side of the valley's middle. The wing across has pitched a forward camp on top of it.\n\nThe surveyors hold that the two are one pour. I have given them one page in the ledger, with two columns, and both columns are being filled.\n\nRaise what the company lacks: a Garrison, a Bunkhouse, a Sentinel where you would not like to be surprised. A Hauler carries more than a Digger. Then take the forward camp down. If it still stands when half the twin is drawn, they will have had the better of the seam.
+m01.obj.garrison = Raise a Garrison
+m01.obj.camp = Destroy the forward camp
+m01.opt.half = Before half the twin is drawn
+m01.hint.hauler = Select the Foundry. J sends for a Hauler.
+m01.maud.camp = Lark. Their camp's on the twin. One tower, two roofs, Diggers working.
+m01.maud.contact = Lark. Contact. They're coming to us.
+m01.cerdic.quarter = A quarter of the twin is drawn. Our own column stands at {ours} in the hundred.
+m01.cerdic.half = Half the twin is drawn. I mention it for the file.
+m01.cerdic.won = The forward camp is struck. There is one column left to fill, and it is ours.
+m01.loss.foundry = The Foundry is lost.
+m01.note.file = File opened on the officer across, after the first engagement on the seam. The officer fielded {soldiers} soldiers and first came to us at {minute} minutes. {habit} Expect the same at the wall. No change to the grade.
+m01.note.never = File opened on the officer across, after the first engagement on the seam. The officer fielded {soldiers} soldiers and did not come to us at all. {habit} Expect patience at the wall. No change to the grade.
+
+# ==== 2. The Wall
+m02.title = The Wall
+m02.cerdic.brief = The company has moved up the valley and left its wall behind. There is one old field wall on this ground. The wing across is behind it, with two Sentinels.\n\nYou will have no Foundry here and no Workshop. What comes, comes down the lift, every two minutes. I have asked for ten each time. I ask for ten so that the figure is on file.\n\nThe Rocketeers are for the Sentinels. Everyone else should go from wall to wall and stay out of the open. Factor Pim has a pitch for one field hospital, and a price.\n\nA company keeps vespers at its wall, when it has one. The first star is ten minutes off. It would be a pity to hear the bell from the wrong side.
+m02.cerdic.brief.story = The company has moved up the valley and left its wall behind. There is one old field wall on this ground. The wing across is behind it, with two Sentinels.\n\nYou will have no Foundry here and no Workshop. What comes, comes down the lift, every two minutes. I have asked for ten each time. I ask for ten so that the figure is on file.\n\nThe Rocketeers are for the Sentinels. Everyone else should go from wall to wall and stay out of the open. Factor Pim has a pitch for one field hospital, and a price.\n\nA company keeps vespers at its wall, when it has one. The first star is some way off yet. It would be a pity to hear the bell from the wrong side.
+m02.obj.wall = Take the old wall
+m02.obj.dark = Take the old wall in the dark
+m02.opt.vespers = Take it before the first star
+m02.hint.pitch = V, then H: a Field Hospital. The credit covers one.
+m02.hint.rockets = Rocketeers wreck Sentinels. Keep them behind the Troopers.
+m02.pim.pitch = One pitch on this bank, Commander, forty stars, and your wing's credit covers it. The wing across paid the same for theirs. I tell every wing so. It saves a great deal of lying.
+m02.cerdic.lift = {came}. You asked for ten.
+m02.net.lift = Down the lift: {came}. Asked for: ten.
+m02.maud.go = Lark. Two towers and a full wall. We'll go by halves.
+m02.maud.wounded = Lark. One of ours down. The Lamp's going out.
+m02.maud.tower = Lark. One tower's down.
+m02.gisa.bell = That's the first star, Commander. I've rung it.
+m02.cerdic.bell = The wall is still theirs. They are keeping vespers at it.
+m02.maud.kept = Lark, at the wall. Breastplates down.
+m02.cerdic.kept = Vespers were kept at the wall, at the hour. I have entered the hour.
+m02.cerdic.late = The wall is the company's. Vespers were not kept. The star comes up again tomorrow.
+m02.loss.company = There is less than a squad left standing.
+
+# ==== 3. Long Vespers
+m03.title = Long Vespers
+m03.cerdic.brief = Five Sentinels close the valley here, from one slope to the other. A Mauler shoots a good deal further than a Sentinel does, provided someone can see what it is shooting at.\n\nThe wing has sent you a battery of three. The first of them is called Long Vespers. The crew tell me it is because it is always evening by the time the guns have finished. I have asked them to be punctual, and they were polite about it.\n\nSkimmers see furthest. Put one where it can look at a tower. The wing across has Lancers, which are made for hunting Maulers, and a staff that has read the same tables I have.\n\nKeep the Foundry. Bring Long Vespers home if you can.
+m03.obj.line = Break the line of Sentinels
+m03.opt.vespers = Bring Long Vespers through
+m03.hint.spot = A Mauler hits what a Skimmer can see.
+m03.godwin.set = Long Vespers, set. Nothing to look at yet. Find us something.
+m03.godwin.first = Long Vespers. One down. Next.
+m03.maud.lancers = Lark. Lancers, {count}, coming up the valley. They want the guns.
+m03.maud.lost = Lark. Long Vespers is gone. Hatch never opened.
+m03.cerdic.second = The wing is sending another Mauler. Its crew have asked for the name. I have entered it as the second Long Vespers.
+m03.godwin.won = Long Vespers. Line's open. What's the hour?
+m03.cerdic.won = Evening.
+m03.cerdic.wonlost = The line is open. It is evening.
+m03.loss.foundry = The Foundry is lost.
+
+# ==== 4. Seven Minutes
+m04.title = Seven Minutes
+m04.cerdic.brief = The wing has given the company leave to raise a gantry. When it stands, a ship of the High Watch begins its passage over the horizon, and at the end of the passage an order sends down one knight and one core, for this field and no other.\n\nWhich order, and which knight, nobody on this staff will know until the drop. The orders share nothing with us. They are scrupulous about it.\n\nThe wing across has the same arithmetic. A gantry that falls before the drop cancels the summons, and their staff will have written in its file whether you defend what you build. I would prefer it to read that you do.\n\nSeven minutes is four hundred and twenty seconds. I have checked.
+m04.obj.bay = Raise the Mech Bay
+m04.obj.hold = Hold the bay until the drop
+m04.obj.petition = Petition the knight
+m04.obj.clear = Clear the field with the knight
+m04.opt.sentinels = Lose no Sentinel
+m04.hint.bay = V, then Y: a Mech Bay. Peg it where you can hold it.
+m04.hint.petition = Click the knight's Mech, then right-click one of theirs. You ask. He decides.
+m04.cerdic.lit = The gantry is lit. Seven minutes, Commander. They can see it as well as the ship can.
+m04.maud.strike = Lark. Contact. {count} of them, coming for the gantry.
+m04.cerdic.middle = Three and a half minutes. They have sent more than I had them down for.
+m04.maud.armour = Lark. Armour with them this time.
+m04.cerdic.minute = One minute.
+m04.cerdic.petition = You may ask him for one thing at a time. He is not obliged to do it.
+m04.cerdic.won = The field is clear and the company has a knight. I have opened a third file.
+m04.loss.foundry = The Foundry is lost, and there is nobody left to raise a gantry.
+m04.loss.bay = The gantry has fallen. No ship answers a second.
+
+# ---- the officer's habit, as the first intercepted note puts it (by what the staff across read most)
+note.habit.none = Our staff saw too little to call anything a habit.
+note.habit.0 = The officer comes early and in strength.
+note.habit.1 = The officer feeds the seam before the guns.
+note.habit.2 = The officer holds behind towers and lets the field come.
+note.habit.3 = The officer sends small parties at the Diggers.
+note.habit.4 = The officer follows the seam to a second Foundry.
+note.habit.5 = The officer reaches for heavier iron before numbers.

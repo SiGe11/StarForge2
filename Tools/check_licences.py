@@ -71,11 +71,11 @@ SOURCES = [
       ("blender", ("human-base-meshes-bundle-v1.4.1", "Body Female - Stylized")), [R + "Celebrant.fbx"],
       ["human-base-meshes-bundle-v1.4.1"]),
     # ... and its realistic woman: the head and hands of the field celebrants and the vigil-sister
-    # (Tools/blender/build_celebrant_rig.py; vestments, kit and clips ours)
+    # (Tools/blender/build_celebrant_rig.py; vestments, kit and clips ours), and of the soldiers out of the iron (build_shirt_rig.py)
     S("Human Base Meshes", "Blender Studio (Body Female - Realistic: Dan Ulrich)", CC0,
       "https://www.blender.org/download/demo/asset-bundles/human-base-meshes/",
       ("blender", ("human-base-meshes-bundle-v1.4.1", "Body Female - Realistic")),
-      [M + "SF_CELEBRANT_RIG.fbx", M + "SF_CELEBRANT_B_RIG.fbx", M + "SF_CELEBRANT_C_RIG.fbx", M + "SF_CELEBRANT_D_RIG.fbx", M + "SF_SISTER_RIG.fbx"],
+      [M + "SF_CELEBRANT_RIG.fbx", M + "SF_CELEBRANT_B_RIG.fbx", M + "SF_CELEBRANT_C_RIG.fbx", M + "SF_CELEBRANT_D_RIG.fbx", M + "SF_SISTER_RIG.fbx", M + "SF_SHIRT_RIG.fbx", M + "SF_SHIRT_B_RIG.fbx", M + "SF_SHIRT_C_RIG.fbx"],
       ["human-base-meshes-bundle-v1.4.1"]),
 
     # Poly Haven -- scanned ground and rock (CC0, https://polyhaven.com/license)
@@ -182,7 +182,7 @@ SOURCES = [
 
     # KayKit -- the rigged soldier's skeleton and the motion of its legs and trunk (CC0), via itch.io
     S("KayKit Character Animations", "Kay Lousberg", CC0, "https://kaylousberg.itch.io/kaykit-character-animations",
-      ("itch", None), [M + "SF_TROOPER_RIG.fbx", M + "SF_MARKSMAN_RIG.fbx", M + "SF_THUMPER_RIG.fbx", M + "SF_SCORCHER_RIG.fbx", M + "SF_ROCKETEER_RIG.fbx", M + "SF_GUNNER_RIG.fbx", M + "SF_CELEBRANT_RIG.fbx", M + "SF_CELEBRANT_B_RIG.fbx", M + "SF_CELEBRANT_C_RIG.fbx", M + "SF_CELEBRANT_D_RIG.fbx", M + "SF_SISTER_RIG.fbx"], ["KayKit_Character_Animations"]),
+      ("itch", None), [M + "SF_TROOPER_RIG.fbx", M + "SF_MARKSMAN_RIG.fbx", M + "SF_THUMPER_RIG.fbx", M + "SF_SCORCHER_RIG.fbx", M + "SF_ROCKETEER_RIG.fbx", M + "SF_GUNNER_RIG.fbx", M + "SF_CELEBRANT_RIG.fbx", M + "SF_CELEBRANT_B_RIG.fbx", M + "SF_CELEBRANT_C_RIG.fbx", M + "SF_CELEBRANT_D_RIG.fbx", M + "SF_SISTER_RIG.fbx", M + "SF_SHIRT_RIG.fbx", M + "SF_SHIRT_B_RIG.fbx", M + "SF_SHIRT_C_RIG.fbx"], ["KayKit_Character_Animations"]),
 
     # OpenGameArt -- music (CC0)
     S("At Home (orchestral)", "wolfgang", CC0, "https://opengameart.org/content/at-home-orchestral",

@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.UI;
+using StarForge.View;
 using StarForge.World;
 using UnityEngine;
 
@@ -59,7 +60,14 @@ namespace StarForge.Campaign
         public void PlaceForces()
         {
             for (int t = 0; t < 2; t++)
+            {
                 foreach (var f in World.Rules.Side(t).forces) Run.Arrive(t, f);
+                if (World.Rules.Side(t).knight is (string pilot, string callsign, string order) && World.factions[t].design != null)
+                {
+                    var d = World.factions[t].design;   // only who he is: his Mech is still fitted for the field at the drop
+                    d.pilot = pilot; d.callsign = callsign; d.order = order;
+                }
+            }
             if (!Mission.BringsRoll) return;
             foreach (var s in brought)
             {
@@ -96,6 +104,7 @@ namespace StarForge.Campaign
             World.Event += OnEvent;
             begun = true;
             hud = UnityEngine.Object.FindAnyObjectByType<HUDController>();
+            Player = MatchSettings.spectate ? null : UnityEngine.Object.FindAnyObjectByType<PlayerController>();
             try { Mission.Run(Run); }
             catch (Exception e) { Fault("Run threw " + e); }
             Show();
@@ -105,6 +114,8 @@ namespace StarForge.Campaign
         {
             if (begun) World.Event -= OnEvent;
             begun = false;
+            if (OnFoot != null) walk.Abandon();
+            walk = null;
             if (hud != null) hud.ClearMission();
             hud = null;
         }
@@ -152,6 +163,9 @@ namespace StarForge.Campaign
             // By index: a trigger may lay down others, which are asked from the next tick on.
             int n = Run.triggers.Count;
             for (int i = 0; i < n && World.winner < 0; i++) Ask(Run.triggers[i], false);
+            for (int i = 0; i < Run.each.Count && World.winner < 0; i++)
+                try { Run.each[i](); }
+                catch (Exception e) { Run.each.RemoveAt(i--); Fault("a step of every tick threw: " + e); }
             for (int i = 0; i < Run.objectives.Count && World.winner < 0; i++)
             {
                 var o = Run.objectives[i];
@@ -215,6 +229,33 @@ namespace StarForge.Campaign
             });
         }
 
+        internal void Hint(ControlHint h)
+        {
+            if (hud == null) return;
+            if (string.IsNullOrEmpty(h.text)) hud.ClearHint(); else hud.ShowHint(h);
+        }
+
+        internal void Seams(float ours, float twin)
+        {
+            if (hud == null) return;
+            hud.ShowSeams(CampaignText.Get("ui.seam.ours"), CampaignText.Get("ui.seam.twin"), CampaignText.Get("ui.seam.drawn"),
+                          FXDirector.TacticalSideOf(MissionRun.Us), FXDirector.TacticalSideOf(MissionRun.Across));
+            hud.UpdateSeams(ours, twin);
+        }
+
+        /// <summary>The player's own hand, for a mission that teaches by what was done; null in a proxy-played one.</summary>
+        internal PlayerController Player { get; private set; }
+
+        PuppetWalk walk;
+        /// <summary>The walk going on now; null for none (trials drive it).</summary>
+        public PuppetWalk OnFoot => walk != null && !walk.Finished ? walk : null;
+
+        internal void Walk(IWalkScene scene, Action then)
+        {
+            walk = Player != null && hud != null ? PuppetWalk.Begin(scene, Player, hud, CampaignText.Get("ui.walk.keys"), () => Run.After("walk over", 0f, then), Fault) : null;
+            if (walk == null) Run.After("walk over", 0f, then);
+        }
+
         internal void Net(string text, Vector2? at)
         {
             var p = at.HasValue ? World.Map.Ground(at.Value) : World.Map.Ground(World.Map.StartPos(0));
@@ -233,10 +274,11 @@ namespace StarForge.Campaign
             // The other side may simply have fallen, with the mission's own word still to come.
             foreach (var o in Run.objectives) if (!o.Optional && o.Open) { if (winner == MissionRun.Us) o.Done = true; else o.Failed = true; }
             Show();
-            if (hud != null) hud.ClearSpeech();
+            if (hud != null) { hud.ClearSpeech(); hud.ClearHint(); }
             if (MatchSettings.spectate || World.cheated) return;
             var r = Data.Entry(Mission.Id);
             r.plays++;
+            if (Boot.AI != null && Boot.AI.Learns) Boot.AI.EndMatch(winner == MissionRun.Across);   // the rival's file; before the note that quotes it
             if (winner == MissionRun.Us)
             {
                 bool replay = r.won;
@@ -247,6 +289,8 @@ namespace StarForge.Campaign
                 if (!replay)
                 {
                     r.roll = Data.roll;
+                    try { Data.AddNote(Mission.Id, Mission.Note(Run, Boot.AI)); }
+                    catch (Exception e) { Fault("no note: " + e); }
                     Data.fieldsDecided++;
                     Data.quenchstoneFed += World.factions[0].oreMined;
                     Data.soldiersLost += soldiersLost;

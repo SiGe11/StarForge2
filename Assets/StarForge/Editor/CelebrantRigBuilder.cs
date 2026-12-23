@@ -22,6 +22,8 @@ namespace StarForge.EditorTools
         static readonly (string model, string prefab)[] Figures =
             { ("CELEBRANT_RIG", "CelebrantRig"), ("CELEBRANT_B_RIG", "CelebrantRig_B"), ("CELEBRANT_C_RIG", "CelebrantRig_C"),
               ("CELEBRANT_D_RIG", "CelebrantRig_D"), ("SISTER_RIG", "SisterRig") };
+        // Soldiers out of the iron (build_shirt_rig.py), for the campaign's walks: the same skeleton, A's Idle and Walk.
+        static readonly (string model, string prefab)[] Shirts = { ("SHIRT_RIG", "ShirtRig"), ("SHIRT_B_RIG", "ShirtRig_B"), ("SHIRT_C_RIG", "ShirtRig_C") };
 
         [MenuItem("StarForge/Build/2c Celebrant Rig", priority = 4)]
         public static void BuildMenu() => Debug.Log(Build());
@@ -52,9 +54,23 @@ namespace StarForge.EditorTools
                 if (c.name == "Idle") sm.defaultState = st;
             }
 
-            var made = new List<string>();
+            string info = Make(Figures, ctrl) + Make(Shirts, ctrl);
+            return $"CelebrantRig: {clips.Count} clips ({string.Join(", ", clips.ConvertAll(c => $"{c.name} {c.length:0.00}s{(c.isLooping ? " loop" : "")}"))}){info}";
+        }
+
+        /// <summary>The shirts alone, on the Animator there is: the celebrants' prefabs stay as they are.</summary>
+        public static string BuildShirts()
+        {
+            var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (ctrl == null) return "no CelebrantRig.controller: run Build first";
+            foreach (var (model, _) in Shirts) AssetDatabase.ImportAsset($"{SFAssetPostprocessor.ModelDir}SF_{model}.fbx", ImportAssetOptions.ForceUpdate);
+            return "shirts" + Make(Shirts, ctrl);
+        }
+
+        static string Make((string model, string prefab)[] figures, AnimatorController ctrl)
+        {
             string info = "";
-            foreach (var (model, prefab) in Figures)
+            foreach (var (model, prefab) in figures)
             {
                 if (!File.Exists($"{SFAssetPostprocessor.ModelDir}SF_{model}.fbx")) continue;
                 var go = ModelFactory.Create(model, 0);
@@ -80,11 +96,10 @@ namespace StarForge.EditorTools
                 var body = go.GetComponentInChildren<SkinnedMeshRenderer>();
                 info += $"; {prefab}: {body.sharedMesh.vertexCount} vertices, {body.sharedMesh.triangles.Length / 3} triangles, {body.bones.Length} bones, " +
                         $"LampLight {(lamp ? "found" : "MISSING")}, stole {(stole ? "yes" : "no")}, avatar {(anim.avatar != null && anim.avatar.isValid)}";
-                made.Add(prefab);
                 Object.DestroyImmediate(root);
             }
             AssetDatabase.SaveAssets();
-            return $"CelebrantRig: {clips.Count} clips ({string.Join(", ", clips.ConvertAll(c => $"{c.name} {c.length:0.00}s{(c.isLooping ? " loop" : "")}"))}); {made.Count} prefabs{info}";
+            return info;
         }
     }
 }

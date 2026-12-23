@@ -222,7 +222,7 @@ namespace StarForge.AI
         int scoutGuess;
 
         AIMemoryData memory;
-        bool learn;
+        bool learn, keptElsewhere;
         /// <summary>Its wing's doctrine this match (WingCreed.Of at Init), or null.</summary>
         WingCreed creed;
 
@@ -233,7 +233,7 @@ namespace StarForge.AI
         readonly float[] styleAccum = new float[(int)PlayerStrat.Count];
         readonly float[] openAccum = new float[(int)PlayerStrat.Count];   // the same read, first AIMemory.OpeningWindow s only
 
-        public void Init(GameWorld world, int t, uint seed, AIDifficulty difficulty, bool useMemory, IInfluenceBackend gpu = null)
+        public void Init(GameWorld world, int t, uint seed, AIDifficulty difficulty, bool useMemory, IInfluenceBackend gpu = null, AIMemoryData ownFile = null)
         {
             w = world;
             team = t;
@@ -241,9 +241,11 @@ namespace StarForge.AI
             mixRng = new Rng(seed ^ 0x3F1B7Du);
             lastWorkerHitAt = -1e9f;
             Difficulty = difficulty;
-            learn = useMemory;
-            memory = useMemory ? AIMemory.Load() : new AIMemoryData();
-            float trust = useMemory ? AIMemory.Trust(memory) : 0f;
+            // The campaign's rival reads and fills a file of her own, kept in the campaign's save: never the Skirmish one.
+            keptElsewhere = ownFile != null;
+            learn = useMemory || keptElsewhere;
+            memory = ownFile ?? (useMemory ? AIMemory.Load() : new AIMemoryData());
+            float trust = learn ? AIMemory.Trust(memory) : 0f;
 
             Perception.Init(world, t);
             Opponent.Init(memory.styleHistogram, trust * 0.5f);
@@ -3217,7 +3219,7 @@ namespace StarForge.AI
             m.recentOpenings = AIMemory.Push(m.recentOpenings, (int)Personality.opening);
             m.recentPlans = AIMemory.Push(m.recentPlans, longest);
             m.recentWins = AIMemory.Push(m.recentWins, aiWon ? 1 : 0);
-            AIMemory.Save(m);
+            if (!keptElsewhere) AIMemory.Save(m);
         }
     }
 }

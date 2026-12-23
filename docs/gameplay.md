@@ -84,6 +84,17 @@ does the mouse.
   rank, with their cape and the names in their iron, and the opposing staff fields as many of the same
   kind at the same ranks. Each engagement also counts on the Service record and in the opponent's
   memory like any other deployed match.
+- **Campaign**, *Keep the Ninth*: one company on one seam. Ready so far: the prologue and the first
+  four fields. The prologue, *Since the Lift*, is a short walk on foot (`W A S D`, the mouse, `E`;
+  hold `Esc` to skip) and then the tutorial, which teaches by doing: a brief hint stands at the
+  control each step needs and goes when the thing is done. At the first start the game offers it
+  once. The **camp** has four places: the Annalist's table (the briefing, the seam chart, the
+  wings, the difficulty, and what was intercepted from the staff across), the mender's awning (the
+  company roll, with the names in each iron, and the fallen), the wall (scenes seen before) and
+  the gantry (the knight, and one gift to him). Each field has its own ground, its own aim, extras
+  to do *if you can*, and its own list of what may be raised: some give you soldiers and no base.
+  A won field can be fought again at any difficulty; the prologue can be left out. The cheat does
+  nothing here, and the officer across keeps a memory of you that belongs to this campaign alone.
 - **Field manual**: every unit and structure from the game's own data (cost, what trains it,
   what it needs, hit points, damage a second, range, speed, sight), how the opponent thinks,
   the keys, the **Chronicle**: the world in twenty-three short entries, six of them with a

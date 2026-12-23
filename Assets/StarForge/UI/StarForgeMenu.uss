@@ -686,7 +686,7 @@
     display: none;
 }
 .m-modal--visible { display: flex; }
-.m-modal-card { width: 580px; padding: 30px 34px; }
+.m-modal-card { width: 660px; padding: 30px 34px; }
 .m-modal-title {
     -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Cinzel-Bold.ttf");
     font-size: 26px;
@@ -799,3 +799,31 @@
 #endOpponentColumn { margin-right: 0; }
 .m-end-portrait { height: 190px; flex-shrink: 0; margin-bottom: 12px; }
 .m-end-opp-name { font-size: 22px; letter-spacing: 3px; }
+
+/* ------------------------------------------------------------ the campaign's camp (MenuController.Campaign) */
+.m-camp-left { width: 620px; flex-shrink: 0; }
+.m-camp-chart { height: 250px; flex-shrink: 0; margin-bottom: 14px; background-color: rgba(0, 0, 0, 0.35); }
+.m-camp-row { min-height: 48px; }
+.m-camp-row--on { border-color: #4fd1ff; background-color: rgba(79, 209, 255, 0.08); }
+.m-camp-row--closed { opacity: 0.55; }
+.m-camp-state {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/RobotoMono-Bold.ttf");
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #969ea8;
+}
+.m-camp-state--won { color: #a8d4ff; }
+.m-camp-brief { flex-shrink: 0; }
+.m-camp-extras { margin-top: 10px; }
+.m-camp-note { margin: 6px 14px 6px 17px; }
+.m-camp-notice { color: #ffb0a8; margin-bottom: 12px; }
+.m-camp-plate { width: 100%; height: 320px; margin: 0 0 16px 0; }
+.m-camp-away { margin-right: 0; }
+.m-camp-entry { margin-bottom: 14px; }
+.m-camp-name { font-size: 17px; color: #dcecff; margin-right: 14px; }
+.m-camp-head { margin-top: 18px; }
+
+.m-opening { padding: 0; }
+.m-opening-art { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }
+.m-opening-words { position: absolute; left: 18%; right: 18%; bottom: 120px; align-items: center; }
+.m-opening-text { font-size: 24px; white-space: normal; color: #f0ece2; -unity-text-align: middle-center; margin-bottom: 18px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }

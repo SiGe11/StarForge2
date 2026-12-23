@@ -101,7 +101,7 @@ namespace StarForge.Game
         public event Action<MatchState> StateChanged;
 
         InfluenceComputeBackend gpu;
-        bool aiDormant;   // a league game's scripted team 1 (EvalOverrides)
+        bool aiDormant;   // a league game's scripted team 1 (EvalOverrides), or a mission's side with no staff
         /// <summary>The campaign mission on the field (Campaign/MissionDirector), kept to the next match; null in every other match.</summary>
         public StarForge.Campaign.MissionDirector Mission { get; private set; }
 
@@ -202,12 +202,13 @@ namespace StarForge.Game
 
             gpu = InfluenceComputeBackend.TryCreate();
             AI = new Commander();
-            // A mission's staff neither reads nor writes the Skirmish memory; the campaign's rival gets a file of her own with
-            // the first mission she commands (campaign-design.md, section 9).
-            AI.Init(world, 1, seed, grade, MatchSettings.aiMemory && mission == null, gpu);
+            // A mission's staff neither reads nor writes the Skirmish memory; where the rival commands she has a file of her
+            // own, in the campaign's save. A field won before teaches her nothing more, nor one a staff plays for us.
+            var ownFile = mission != null && mission.RivalCommands && !MatchSettings.spectate && !Mission.Data.Won(mission.Id) ? Mission.Data.rival : null;
+            AI.Init(world, 1, seed, grade, MatchSettings.aiMemory && mission == null, gpu, ownFile);
             // The self-play league (AIEvalRunner -sfleague; EvalOverrides, null in every match) may give team 1 to a scripted
             // player (its Commander stays made, for what reads it, but is never ticked) and team 0 to a Commander.
-            aiDormant = !EvalOverrides.Commands(1, true);
+            aiDormant = !EvalOverrides.Commands(1, true) || !rules.Side(1).staff;
             if (MatchSettings.spectate || EvalOverrides.Commands(0, false))
             {
                 PlayerProxy = new Commander();

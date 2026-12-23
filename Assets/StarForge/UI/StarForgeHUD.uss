@@ -1036,3 +1036,110 @@
 .cheat-label--reckoning {
     font-size: 46px;
 }
+
+
+/* ------------------------------------------------------------ a mission's hints, the seam counter, the walk */
+/* (HUDController.Hints; built in code when a mission first asks for one) */
+.hint-ring {
+    position: absolute;
+    border-width: 2px;
+    border-radius: 4px;
+    border-color: var(--accent);
+    background-color: rgba(79, 209, 255, 0.07);
+}
+
+.hint-ring--field { border-radius: 60px; background-color: rgba(0, 0, 0, 0); }
+
+.hint {
+    position: absolute;
+    padding: 8px 13px 9px 13px;
+}
+
+.hint-text {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Inter-SemiBold.ttf");
+    font-size: 15px;
+    color: var(--text);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.seams {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    width: 440px;
+    margin-left: -220px;
+    padding: 8px 14px 10px 14px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.seam-side { flex-grow: 1; flex-basis: 0; }
+.seam-head { flex-direction: row; justify-content: space-between; align-items: flex-end; margin-bottom: 5px; }
+
+.seam-name {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Cinzel-Bold.ttf");
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: var(--star);
+}
+
+.seam-drawn {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/RobotoMono-Bold.ttf");
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.seam-bar { height: 7px; flex-direction: row; background-color: rgba(168, 212, 255, 0.12); }
+.seam-bar--right { flex-direction: row-reverse; }
+.seam-fill { height: 100%; width: 0; }
+.seam-join { width: 1px; height: 15px; margin: 0 6px -4px 6px; background-color: var(--star-dim); }
+
+/* On foot the HUD's own panels are away; what is said and the walk's own words stay. */
+.hud--walk > * { visibility: hidden; }
+.hud--walk > .walk, .hud--walk > .walk *, .hud--walk > .speech, .hud--walk > .speech * { visibility: visible; }
+.hud--walk > .speech { bottom: 128px; }
+
+.walk-slit { position: absolute; left: 0; right: 0; height: 0; background-color: rgb(6, 7, 9); }
+.hud--walk > .walk-slit { visibility: visible; }
+
+.walk {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 34px;
+    align-items: center;
+}
+
+.walk-goal {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Cinzel-Bold.ttf");
+    font-size: 17px;
+    letter-spacing: 1px;
+    color: var(--star);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    margin-bottom: 7px;
+}
+
+.walk-touch {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Inter-SemiBold.ttf");
+    font-size: 17px;
+    color: #f4efe4;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    max-width: 620px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    margin-bottom: 150px;
+}
+
+.walk-touch--large { font-size: 30px; max-width: 900px; margin-bottom: 770px; -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Cinzel-Bold.ttf"); }
+
+.walk-keys {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/RobotoMono-Bold.ttf");
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: rgba(226, 230, 234, 0.75);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.walk-skip { width: 160px; height: 2px; margin-top: 7px; background-color: rgba(168, 212, 255, 0.15); flex-direction: row; }
+.walk-skip-fill { height: 100%; width: 0; background-color: var(--star); }

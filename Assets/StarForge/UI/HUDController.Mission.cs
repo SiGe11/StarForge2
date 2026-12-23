@@ -204,11 +204,14 @@ namespace StarForge.UI
             shownClocks.Clear();
             objectivesPanel?.RemoveFromHierarchy();
             objectivesPanel = null;
+            ClearHints();
+            EndWalk();
         }
 
         // From Update: one test in a match with no mission.
         void UpdateMission(float dt)
         {
+            if (hinting) UpdateHint();
             if (objectivesPanel == null && !speaking) return;
             for (int i = 0; i < shownObjectives.Count; i++) if (shownObjectives[i].until > 0f) WriteSide(i);
             if (!speaking || bootstrap.State != MatchState.Playing) return;   // under the pause page it waits

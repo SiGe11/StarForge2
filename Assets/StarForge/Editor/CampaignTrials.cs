@@ -36,7 +36,7 @@ using Object = UnityEngine.Object;
 
 namespace StarForge.EditorTools
 {
-    public static class CampaignTrials
+    public static partial class CampaignTrials
     {
         static string Stage<T>(string what) where T : BugTrial
         {
@@ -107,6 +107,7 @@ namespace StarForge.EditorTools
                 d.Set("spared"); d.Set("spared");
                 d.quenchstoneFed = 1200; d.soldiersLost = 7; d.fieldsDecided = 1;
                 d.fallen = new[] { new CampaignFallen { name = "Wend", mission = "01", rank = 2, kills = 4, type = (int)UnitType.Trooper } };
+                d.rival = StarForge.AI.AIMemory.Checked(d.rival);   // as a load leaves it: a fresh one has its arrays still empty
                 C(d.Save() && File.Exists(path) && !File.Exists(path + ".tmp"), "saved, no .tmp left");
                 var r = CampaignData.Load();
                 C(CampaignStore.Refused == null && JsonUtility.ToJson(r) == JsonUtility.ToJson(d), "round trip: every field the same");
@@ -119,7 +120,7 @@ namespace StarForge.EditorTools
                 C(!CampaignData.Load().active && CampaignStore.Refused != null, "edited by hand: refused (" + CampaignStore.Refused + ")");
                 string refusedText = File.ReadAllText(path);
                 C(CampaignData.New(0, 1, CampaignDifficulty.Story).Save() && File.Exists(aside) && File.ReadAllText(aside) == refusedText && CampaignData.Load().active, "saving over a refused file keeps it beside the new one");
-                Fresh(); File.WriteAllText(path, SaveSeal.Seal("campaign", json.Replace("\"version\":1", "\"version\":2")));
+                Fresh(); File.WriteAllText(path, SaveSeal.Seal("campaign", json.Replace("\"version\":2", "\"version\":3")));
                 string newer = File.ReadAllText(path);
                 CampaignData.New(0, 1, CampaignDifficulty.Story).Save();   // nobody loaded it first
                 C(File.Exists(aside) && File.ReadAllText(aside) == newer, "saving without a load first keeps a file it could not have read");
@@ -129,10 +130,20 @@ namespace StarForge.EditorTools
                 C(!File.Exists(aside), "a good file is saved over with no copy left");
                 Write(json, false);
                 C(!CampaignData.Load().active && CampaignStore.Refused != null, "no seal: refused (" + CampaignStore.Refused + ")");
-                Write(json.Replace("\"version\":1", "\"version\":2"));
+                Write(json.Replace("\"version\":2", "\"version\":3"));
                 C(!CampaignData.Load().active && CampaignStore.Refused.Contains("newer"), "a newer version: refused whole (" + CampaignStore.Refused + ")");
-                Write(json.Replace("\"version\":1", "\"version\":0"));
+                Write(json.Replace("\"version\":2", "\"version\":0"));
                 C(!CampaignData.Load().active && CampaignStore.Refused != null, "no version: refused (" + CampaignStore.Refused + ")");
+                // A file of phase 1: no notes and no file of the rival's in it.
+                var old = JsonUtility.FromJson<CampaignData>(json);
+                old.notes = null; old.rival = null;
+                Write(JsonUtility.ToJson(old).Replace("\"version\":2", "\"version\":1"));
+                var up = CampaignData.Load();
+                C(up.active && CampaignStore.Refused == null && up.version == CampaignData.Version && up.Won("01") && up.notes.Length == 0 && up.rival != null && up.NoteOf("01") == null, "a version 1 file: read, brought up, nothing lost (" + CampaignStore.Refused + ")");
+                Fresh();
+                up.AddNote("01", "Four times."); up.AddNote("01", "twice"); up.rival.games = 3; up.Save();
+                var back = CampaignData.Load();
+                C(back.NoteOf("01") != null && back.notes.Length == 1 && back.rival.games == 3, $"a note and her file: written and read back (\"{back.NoteOf("01")}\")");
                 Write(json.Replace("\"playerWing\":2", "\"playerWing\":0"));
                 C(!CampaignData.Load().active && CampaignStore.Refused != null, "one wing twice: refused");
                 Write("not json {{{");
@@ -189,9 +200,9 @@ namespace StarForge.EditorTools
             var t = CampaignText.Parse(asset.text, faults);
             C(faults.Count == 0, $"{t.Count} lines, {faults.Count} faults" + (faults.Count > 0 ? ": " + string.Join("; ", faults.Take(5)) : ""));
             C(new[] { "ui.objective", "ui.optional", "ui.continue" }.All(t.ContainsKey), "the panels' own words are there");
-            var kinds = new Regex(@"^(ui|who|m[0-9a-z]+)\.[a-z0-9_.]+(@(blue|red|green|yellow))?$");
+            var kinds = new Regex(@"^(ui|who|intro|note|m[0-9a-z]+)\.[a-z0-9_.]+(@(blue|red|green|yellow))?$");
             var odd = t.Keys.Where(k => !kinds.IsMatch(k)).ToList();
-            C(odd.Count == 0, "keys as ui.*, who.*, m<id>.*" + (odd.Count > 0 ? ": not " + string.Join(", ", odd.Take(5)) : ""));
+            C(odd.Count == 0, "keys as ui.*, who.*, intro.*, note.*, m<id>.*" + (odd.Count > 0 ? ": not " + string.Join(", ", odd.Take(5)) : ""));
             // A line one wing says its own way: the other three have theirs, or a plain one stands behind it; and the same slots.
             var lone = new List<string>(); var slotted = new List<string>();
             var slot = new Regex(@"\{([a-z]+)\}");
@@ -423,6 +434,9 @@ namespace StarForge.EditorTools
                 map = MapInfo.Instance;
             } while ((world == null || ReferenceEquals(world, old) || boot == null || boot.State != MatchState.Playing) && Time.realtimeSinceStartup < until);
             if (boot == null || boot.State != MatchState.Playing) incomplete = "no match after the reload";
+            // The Mac's own pointer, resting at the Game view's edge, scrolled the view away and passed the first lesson.
+            var rig = UnityEngine.Object.FindAnyObjectByType<StarForge.View.RTSCamera>();
+            if (rig != null) rig.edgeBand = -1000f;
         }
 
         /// <summary>As an evaluation plays: the step pinned, 8x.</summary>

@@ -22,6 +22,13 @@ namespace StarForge.World
         /// FXDirector.Night puts the lamps out and lights them again from each Foundry's; nothing else changes.</summary>
         public bool liturgy;
         public float liturgyAt;
+        /// <summary>A mission's own evening (Game/MatchRules; 0 is the usual for each): when the first star is, the light the
+        /// match begins in (0 day .. 1 full night) and how long it takes to full night.</summary>
+        public float firstStar, duskLevel, duskEnd;
+        /// <summary>The bell was rung before the match began: the lamps are lit from its start and no hour is raised for it.</summary>
+        public bool rung;
+
+        public float FirstStar => rung ? 0f : firstStar > 0f ? firstStar : VespersAt;
 
         /// <summary>The first star: the great bell, the lamps lit one by one.</summary>
         public const float VespersAt = 24f;
@@ -39,7 +46,7 @@ namespace StarForge.World
         public float Level(float t)
         {
             if (!night) return 0f;
-            float k = Mathf.Lerp(DuskLevel, 1f, Mathf.SmoothStep(0f, 1f, t / DuskEnd));
+            float k = Mathf.Lerp(duskLevel > 0f ? duskLevel : DuskLevel, 1f, Mathf.SmoothStep(0f, 1f, t / (duskEnd > 0f ? duskEnd : DuskEnd)));
             if (quenching && t >= DawnAt)
                 k *= 1f - Mathf.SmoothStep(0f, 1f, (t - DawnAt) / (Lauds - DawnFrom));
             return k;
@@ -169,7 +176,7 @@ namespace StarForge.World
         public void SetNight(NightPlan plan)
         {
             Night = plan;
-            nightPhase = 0;
+            nightPhase = plan.rung ? 1 : 0;
             liturgyRaised = false;
             if (plan.night)
                 Debug.Log($"[Night] night map{(plan.quenching ? $", the Quenching from {plan.darkeningAt:0} s, lauds at {plan.LaudsAt:0} s" : "")}" +
@@ -181,11 +188,20 @@ namespace StarForge.World
         public void TickNight()
         {
             if (!Night.night || winner >= 0) return;
-            if (nightPhase < 1 && time >= NightPlan.VespersAt) { nightPhase = 1; RaiseNight(0); }
+            if (nightPhase < 1 && time >= Night.FirstStar) { nightPhase = 1; RaiseNight(0); }
             if (Night.liturgy && !liturgyRaised && time >= Night.liturgyAt) { liturgyRaised = true; RaiseNight(3); }
             if (!Night.quenching) return;
             if (nightPhase < 2 && time >= Night.darkeningAt) { nightPhase = 2; RaiseNight(1); }
             if (nightPhase < 3 && time >= Night.LaudsAt) { nightPhase = 3; RaiseNight(2); }
+        }
+
+        /// <summary>The first star now, whenever the plan had it (a mission whose bell waits for the company).</summary>
+        public void RingVespers()
+        {
+            if (!Night.night || nightPhase >= 1) return;
+            var n = Night;
+            n.firstStar = Mathf.Max(time, 0.01f);
+            Night = n;
         }
 
         void RaiseNight(int phase)

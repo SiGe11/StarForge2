@@ -80,6 +80,9 @@ namespace StarForge.View
             return h;
         }
 
+        /// <summary>Set by a walk on foot (PuppetWalk) while it runs: the field's own celebrants are not drawn.</summary>
+        [System.NonSerialized] public bool celebrantsAway;
+
         void CelebrantViews(float dt)
         {
             celebrantLamps.Clear();
@@ -94,7 +97,13 @@ namespace StarForge.View
             bool lampsOut = plan.night && plan.quenching && t >= plan.darkeningAt + 50f;
             bool vigilNow = plan.night && plan.quenching && t >= plan.darkeningAt && t < plan.LaudsAt;
             bool black = plan.night && plan.quenching;
-            bool vespers = plan.night && t >= NightPlan.VespersAt - 2f;
+            bool vespers = plan.night && t >= plan.FirstStar - 2f;
+            if (celebrantsAway)   // a walk on foot has figures of its own
+            {
+                foreach (var v in celebrantViews) if (v.go != null && v.go.activeSelf) v.go.SetActive(false);
+                foreach (var v in sisterViews) if (v.go != null && v.go.activeSelf) v.go.SetActive(false);
+                return;
+            }
             SisterViews(dt, plan, now, vespers, vigilNow, lampsOut);
             if (list.Count == 0 && celebrantViews.Count == 0) return;
             if (celebrantRigs.Length == 0) return;

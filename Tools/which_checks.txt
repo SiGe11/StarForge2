@@ -93,6 +93,12 @@ Scripts/Campaign/                           ; 3 ; each ; CampaignTrials.Loads ; 
 Scripts/Campaign/CampaignData               ; 3 ; each ; CampaignTrials.Save ; log ; edit mode
 Scripts/Campaign/CampaignText|Resources/Campaign/ ; 2 ; each ; CampaignTrials.Text ; log ; edit mode
 Scripts/Campaign/                           ; 3 ; if ; CampaignTrials.Winnable ; log ; a mission or its forces changed; then Idle
+Scripts/Campaign/(Missions/|MissionRun|MissionDirector) ; 3 ; each ; CampaignTrials.Ends12 ; 2 ; every ending and what the disk holds after it; then CampaignTrials.Ends34 (~2)
+Scripts/Campaign/Missions/                  ; 3 ; if ; CampaignTrials.Play1 ; 2 ; a field's forces, waves or clocks changed: the Play<n> and Idle<n> of that field (1-4), PlayT for the prologue
+Scripts/Campaign/Missions/SinceTheLift|UI/HUDController\.Hints ; 3 ; each ; CampaignTrials.PlayT ; 2 ; the prologue by hand, each step and hint
+Scripts/Campaign/Missions/FirstWalk|View/(PuppetWalk|WallLamps) ; 3 ; each ; CampaignTrials.SliceWalk ; 1 ; read Temp/walk_*.png; then SliceSkip
+Resources/Campaign/|Scripts/Campaign/Missions/ ; 2 ; each ; LoreTrials.Slice ; log ; edit mode
+UI/(MenuController\.Campaign|SFSeamChart)|Scripts/Campaign/CampaignData ; 3 ; each ; CampaignTrials.Camp ; 2 ; at the menu; read Temp/camp_*.png
 UI/HUDController\.Mission                   ; 3 ; each ; CampaignTrials.Triggers ; log ; read Temp/campaign_*.png
 Scripts/Game/GameBootstrap                  ; 3 ; each ; MenuTrials.Walk ; log ;
 Scripts/View/                               ; 3 ; if ; one fps run (fps_batch.py --only one) ; 8 ; it adds work every frame

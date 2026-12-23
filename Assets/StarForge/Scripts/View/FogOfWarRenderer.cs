@@ -66,6 +66,9 @@ namespace StarForge.View
         static readonly int FogTexId = Shader.PropertyToID("_SF_FogTex");
         static readonly int ParamsId = Shader.PropertyToID("_SF_FogParams");
 
+        /// <summary>How much of the fog is drawn, 0..1: a walk on foot (PuppetWalk) has none. What a side sees is not touched.</summary>
+        [System.NonSerialized] public float strength = 1f;
+
         void Awake()
         {
             if (world == null) world = FindAnyObjectByType<GameWorld>();
@@ -210,7 +213,7 @@ namespace StarForge.View
                 tex.Apply(false);
                 uploaded = true;
             }
-            Shader.SetGlobalVector(ParamsId, new Vector4(1f / world.MapSize, 1f, Time.time, 0f));
+            Shader.SetGlobalVector(ParamsId, new Vector4(1f / world.MapSize, strength, Time.time, 0f));
         }
 
         void OnDisable() => Shader.SetGlobalVector(ParamsId, Vector4.zero);
