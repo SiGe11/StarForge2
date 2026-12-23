@@ -160,6 +160,8 @@ Medians over 200 maps each (120 at 352 m).
 
 The generator's own terrain and ore code was compiled outside Unity from the frozen source, with the list of places in the place of A and B. Control: with two bases it puts all 40 outcrops of the saved seed-1000 scene where they are, within 0.1 mm. It does not cover rocks, groves, cover, the kept house or the NavMesh: `MapSweep` and `GroveBatch` check those in build 2.
 
+The harness is kept in `Art/Source/staged/alliances32/` (not tracked; how to run it stands in `build.py`). Its `RingSpots`, `Home` and `Scatter` are a first version of the ring rule for build 2.
+
 ## 5. Allied knights
 
 ### 5.1 Strength: the same as any Mech
