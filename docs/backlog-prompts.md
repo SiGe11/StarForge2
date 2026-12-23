@@ -24,7 +24,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
   and the tree (`git status` for a peer's uncommitted files in the item's area). Status lives
   only in the backlog's index, never here.
 - **Every live prompt has a `Research first` line** (the author's card, 2026-12-23), except known fixes and items that are research themselves
-  (40b, 42, 43, 44, 46, 60, 61, 62, 99, 102, 105).
+  (40b, 42, 43, 44, 46, 60, 61, 62, 99, 102).
 - **A `Goal:` line** (62, 61 so far) is another way to start the session: paste it from `/goal` on, as the whole first
   message, instead of the block (it tells the session to read the block). When an item gets one: the `backlog` skill, section 3.
 - Placeholders the session fills: `<this session's title>`, `<date>`, `<work sha>`.
@@ -87,7 +87,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 102 | Does "look before you make" pay? Re-check | Sonnet 5.6 · medium | no | none |
 | 103 | Doe, elk and bear in the wildlife | Opus 5.6 · medium | yes | fps pair |
 | 104 | Own models for the wing units | Opus 5.6 xhigh (design), then medium | no | none |
-| 105 | Guns on a wall: what is left | Opus 5.6 · high | yes | Editor Full if a rule changes |
 | 107 | Wildlife and flowers keep day and night | Opus 5.6 · medium | yes | fps pair |
 | 109a / 109b | Fire: the look, then men and fire | Opus 5.6 · medium (a, the look), high (b, the rule) | yes | 109a: fps pair; 109b: Editor Full |
 | 110a / 110b | Graphics run: audit, then the picks | Opus 5.6 · high (audit), medium (picks) | yes | 110b: fps pair |
@@ -96,6 +95,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 113 | Third-person-only effects | Opus 5.6 · medium | yes | none |
 | 114 | Weekly maintenance | Opus 5.6 · medium | no | none |
 | 115 | An order dropped at a NavMesh rebuild | Opus 5.6 · medium | yes | Editor Full |
+| 116 | Hills stop tower shells | Opus 5.6 · high | yes | Editor Full |
 
 ---
 
@@ -1214,19 +1214,7 @@ End with "DONE 104: <shas>; check: <named check + number>; open: <items or none>
 ```
 
 ### 105. Guns on a wall: what is left, and two trials that test nothing
-Opus 5.6 · high, reviewer by CLAUDE.md's rule.
-
-Relations: needs none; never beside none; before none.
-```text
-Backlog item 105 in /Users/sige/starforge: every gun standing its ground on a wall answers an armed enemy it can hit, and no trial passes over an empty run. Read item 105 with python3 Tools/backlog.py show 105.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 105, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 105's index status to in progress (<this session's title>, <date>); then reproduce (a) and (b) with numbers before any rule changes.
-Scope: (a) a rifle on Hold, (b) a tower and a tank behind a rise, (c) a bay-gun scene, (d) FightWalls and GiveWay's last scene say NOT JUDGED when they measured nothing. What does not reproduce, or shows no gain on valid pairs, is closed with its numbers, not built. Out: attack-movers, tanks, mortars and rockets as shooters (left on purpose); FightWalls' accepted "about half".
-Checks: BugTrials.GiveWayTower PASS with the new scenes; BugTrials.Targeting 4 of 4; BugTrials.Harvest; one Editor Full at the end only if a rule changed (heavy: when the author is away or starts it); reviewer.
-Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
-Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 105 to done (<work sha>, <date>); no push.
-End with "DONE 105: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 105: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (0bcf63f): no prompt.
 
 ### 106. The commit's compile check reads another session's AI rules table
 Done (b112940): no prompt.
@@ -1337,7 +1325,7 @@ End with "DONE 114: <sha>; check: <the numbers>; open: <items or none>" (or "BLO
 ```
 
 ### 115. An order dropped when the NavMesh is rebuilt
-Opus 5.6 · medium, reviewer by CLAUDE.md's rule. May share its Editor Full with 105.
+Opus 5.6 · medium, reviewer by CLAUDE.md's rule. May share its Editor Full with 116.
 
 Relations: needs none; never beside none; before none.
 ```text
@@ -1350,4 +1338,20 @@ Checks: the new trial (old code drops orders, new none); AgentPlay.OrderTrial on
 Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 115 to done (<work sha>, <date>); no push.
 End with "DONE 115: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 115: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 116. Hills stop tower shells
+Opus 5.6 · high, reviewer by CLAUDE.md's rule. May share its Editor Full with 115.
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 116 in /Users/sige/starforge: a vehicle behind a hill is safe from towers and bay guns, and they do not aim at what their shells cannot reach. Read item 116 with python3 Tools/backlog.py show 116.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 116, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 116's index status to in progress (<this session's title>, <date>); then turn the rise scene's target round and show it failing on the old rule.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: the Sentinel and the Mech Bay's gun, the shell and the aim together, first picks too. Out: soldiers' rules, mortars and other arcing rounds, other guns unless the author says so. A card, with the numbers, on whether towers get something back.
+Checks: BugTrials.GiveWayTower with the turned scene; BugTrials.TowerLines on map 1000, before and after; BugTrials.Targeting 4 of 4; one Editor Full at the end (heavy: when the author is away or starts it); reviewer.
+Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 116 to done (<work sha>, <date>); no push.
+End with "DONE 116: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 116: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

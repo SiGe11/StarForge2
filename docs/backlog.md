@@ -154,7 +154,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.6 · medium · no |
 | 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · medium · no |
 | 104 | Own models for the wing units: Pathfinder, Yeoman, Douser, Wain | Units / Look | open (2026-12-22; design first: a card) | Opus 5.6 xhigh (design), Opus 5.6 · medium (build) · no |
-| 105 | Guns on a wall: what is left, and two trials that test nothing | World / Tools | open (2026-12-23, from 21's follow-up) | Opus 5.6 · high · no |
+| 105 | Guns on a wall: what is left, and two trials that test nothing | World / Tools | done (0bcf63f, 2026-12-23) | Opus 5.6 · high · no |
 | 106 | The commit's compile check reads another session's AI rules table | Tools | done (b112940, 2026-12-23) | Opus 5.6 · medium · no |
 | 107 | Wildlife and flowers keep the hours of day and night | Look | open (2026-12-23) | Opus 5.6 · medium · no |
 | 108 | Santa hats at Christmas | Look | done (a7f4784, 2026-12-23) | Opus 5.6 · medium · no |
@@ -165,6 +165,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 113 | Third-person-only effects (ringing ears after a blast) | Audio / View | open (2026-12-23; a card first) | Opus 5.6 · medium · no |
 | 114 | Weekly maintenance: tools, backlog, backups, disk, licences | Process / Tools | open (weekly; last run 2026-12-23) | Opus 5.6 · medium · no |
 | 115 | An order dropped when the NavMesh is rebuilt | World | open (2026-12-23, found by 32 build 1) | Opus 5.6 · medium · no |
+| 116 | Hills stop tower shells | World | open (2026-12-23, the author's card) | Opus 5.6 · high · no |
 
 ---
 
@@ -633,22 +634,11 @@ Never beside 22 (celebrants).
 Model: Opus 5.6 · medium.
 
 ### 105. Guns on a wall: what is left, and two trials that test nothing
-From the author (2026-12-23): "if you found issues add them to the backlog". Found while closing 21 and fixing `BugTrials.Targeting` (b27b5b0: a tower or bay gun on an enemy
-wall now turns on the man shooting it). Left over:
-- **(a) A rifle on Hold keeps to the wall.** Shot at by a rifleman 14 m off, he answers 3.1-4.3 s after his first clear shot (three runs, map 1000; a tower now 0.7-0.8 s). The rule was
-  tried for him and cut: no field gave a valid pair, because he ducks or lies down and never gets a clear shot in the trial. It needs a scene that keeps his line open first.
-- **(b) A tower may leave a wall for a tank it cannot hit** (found by reading, not measured): `GameWorld.PickOpen` tests the line to soldiers only, so a tank behind a rise that another unit
-  sees passes, and an armed target in reach is not handed back. A tower's first pick can do the same.
-- **(c) The Mech Bay's gun was never staged:** it shares the tower's code, with its own muzzle height.
-- **(d) Two trials test nothing and do not say so:** `TacticalTrials.FightWalls` found 0 fields on a random map and reported "won 0 of 0"; the last scene of `BugTrials.GiveWay`
-  (the fleeing Skimmer) no longer tells the old rule from the new.
-Looked (2026-12-23): the rule is in `Unit.UpdateCombat` and `GameWorld.TowerFoe`/`TowerOpen`/`PickOpen`; `Unit.KeepsToWalls` switches it off for the A/B; `BugTrials.GiveWayTower` stages it
-in under a minute. Decided on purpose, not faults: attack-movers, tanks, mortars and rockets finish the wall they are on (World notes, Targets). `FightWalls`' "about half" is the author's
-accepted result (2026-11-20): only its empty run is at fault. Open: whether (b) happens in play at all; measure before changing it.
-Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md`, `Assets/StarForge/Editor/CLAUDE.md`.
-Check: `BugTrials.GiveWayTower` still PASS, with a bay-gun scene and a tank-behind-a-rise scene; a holding rifle on 3 valid pairs, on him within 0.6 s of a clear shot and firing within 2 s, or
-(a) closed as not worth it; `FightWalls` and `GiveWay` say NOT JUDGED when they measured nothing; `BugTrials.Targeting` 4 of 4; an Editor Full once if a rule changed.
-Model: Opus 5.6 · high (World rules).
+From the author (2026-12-23): "if you found issues add them to the backlog". Found while closing 21 and fixing `BugTrials.Targeting`.
+**Done (0bcf63f, 2026-12-23):** (a) a soldier on Hold with small arms leaves a wall for an armed enemy he can hit, as towers do (3 of 3 fields at 14 and 25 m, 0 of 3 before), unless his wall is blocked or a friend stands before the man;
+(b) closed, not a fault: a tower's shell that strikes a hill still hurts the tank behind it (27 of 27 rounds), so nothing is lost by leaving the wall; whether hills should stop shells is 116 (the author's card);
+(c) the Mech Bay's gun is staged and passes; (d) `FightWalls` and `GiveWay`'s last scene say NOT JUDGED when they measured nothing. Numbers: `docs/measurements.md` (World: Targets). Left open, in the World notes (Targets):
+attack-movers sometimes switch onto a wall while the tower stands, under the old rule and the new, not traced.
 
 ## Look and animation
 
@@ -1705,6 +1695,22 @@ Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Navigation areas).
 Check: a staged rebuild under walking men (the old code drops orders, the new none); `AgentPlay.OrderTrial` on map 1000, 0 dropped in 3 runs; `StallTrial` 0 goals cut off; one Editor Full.
 Model: Opus 5.6 · medium (one rule, cause known).
 
+### 116. Hills stop tower shells
+From 105 (2026-12-23), the author's card: "Add a backlog item", to "Should hills protect vehicles from towers?".
+Today a Sentinel's or a Mech Bay's shell that strikes the ground on its way still does its full damage to what it was fired at (`GameWorld.UpdateProjectiles`: the ground sets `hit`, and a hit without a burst damages the target
+wherever it is; the same in the C++ game, `Game.cpp:888`). Soldiers are already safe behind a hill (`TowerOpen` asks for their line); vehicles are not.
+**Measured by 105 (`BugTrials.TowerLines`, one AI match on map 1000, 577 s):** of 90 s with a target in reach, towers and bays spent 23.5 s, and 26 of 138 rounds, on vehicles behind ground. On maps 1000 and 1001 the ground hides about 18-19% of the
+places a tank can stand in a Sentinel's reach from its gun, 8-9% from a bay's (it stands higher).
+Two halves that go together: the shell ends in the hill and hurts nothing behind it; and a tower or bay gun does not aim at a vehicle its shell cannot reach, at its first pick as well as when it leaves a wall (else it fires into the hill and
+stands silent for everyone else). Towers get weaker, for both sides alike: whether that needs making up (their reach, damage or price) is a card, after the numbers.
+Open: whether other guns whose rounds fly at a target without asking for a line (the Spitter, the Mech's) are the same case: look first, and leave them out unless the author says so. Whether the Commander should ask for a clear view when it places a Sentinel.
+Looked (2026-12-23): Warzone 2100 ended rounds that flew through the ground ([ticket 2155](https://developer.wz2100.net/ticket/2155)): used, the same fault. Beyond All Reason: low ground can block direct fire, arcing guns shoot over
+([guide](https://beyondallreason.info/guide/important-knowledge-on-advanced-mechanics)): used, mortars stay as they are. Company of Heroes 2 players petitioned to have shells and ground collision removed ([thread](https://coh2.org/topic/21457/title/post/192409), only its title read): the trap to read first.
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Targets; Tanks).
+Check: `BugTrials.GiveWayTower`'s rise scene, whose target turns round (now each round must do its damage; then the tank behind the rise takes none and the tower stays on the wall it can hit); `BugTrials.TowerLines` on the same map, rounds at hidden vehicles near 0;
+`BugTrials.Targeting` 4 of 4; one Editor Full.
+Model: Opus 5.6 · high (a World rule and balance).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1755,12 +1761,12 @@ report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, no
 
 **Game changes first** (the author's cards, 2026-12-23): every item that changes rules, units, Mech parts, maps,
 combat, morale, fire or AI behaviour is done, then the campaign goes on. Held till then: 31c, 59, 96. The running slice
-(31b) finishes and commits. Counted: 2-7, 9, 10, 12, 14, 17, 22-24, 32, 34, 53, 85, 86, 88-91, 105, 109b and 87's rule
+(31b) finishes and commits. Counted: 2-7, 9, 10, 12, 14, 17, 22-24, 32, 34, 53, 85, 86, 88-91, 109b, 116 and 87's rule
 picks. A new item of that kind joins this list; a look, sound, UI or platform item does not.
 
 **Order of work (a guess at the author's taste below rank 5):** 32 (its eight builds); 9 (card, then build); 34 (its three
 builds). Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
-morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 105, 109, 87. Then the rest of the campaign: 31c,
+morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 109, 116, 87. Then the rest of the campaign: 31c,
 59, 96. Not game changes, so not bound by this: 15, 36, 39, 43, 44, 46 and the others.
 Among the last things (the author, 2026-12-23): 40, and with it what needs a Windows build (98's Windows half).
 
@@ -1825,11 +1831,12 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 102 added 2026-12-22 (101's session, from the author's card): the re-check of 101's rule after 10 sessions; docs only, free beside game-code items.
 103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
 104 added 2026-12-22 (the author's word, from the review of unfinished work): own models for the wing units (Pathfinder, Yeoman, Douser, Wain) instead of the Trooper, Thumper and Hauler kits; design first (a card), then the build. Never beside the roster round (2, 3, 4, 8, 10, 34, 86).
-105 and 106 added 2026-12-23 (the author's word, what 21 and its Targeting follow-up left open): neither needs another item; a rule change in 105 wants one Editor Full.
+105 and 106 added 2026-12-23 (the author's word, what 21 and its Targeting follow-up left open): both done.
 107 and 108 added 2026-12-23 (the author's notes and his cards of that day): neither needs another item; 107 takes the birds seen at night from 65, which keeps the birds heard.
 109, 110 and 111 added 2026-12-23 (the author's notes and his cards of that day): none needs another item. 110 may share one fps pair with 87. 110's audit gains from the new trees (27), 111's from the campaign page (31's slice); neither waits.
 112 added 2026-12-23 (the author): a planned Linux build, Ubuntu at least; needs 40's cross-build; among the last things (the author, the same day).
 113 added 2026-12-23 (the author): effects only in the third-person view (ringing ears after a blast); needs 28 (done); a card first. A look and sound item, not a game change.
 114 added 2026-12-23 (the author): weekly maintenance, a repeating item that is never `done`; needs nothing, blocks nothing; docs and checks only, free beside game-code items.
-115 added 2026-12-23 (found by 32 build 1): an order dropped at a NavMesh rebuild; needs nothing, blocks nothing; wants one Editor Full, which 105 may share.
+115 added 2026-12-23 (found by 32 build 1): an order dropped at a NavMesh rebuild; needs nothing, blocks nothing; wants one Editor Full.
+116 added 2026-12-23 (the author's card, from 105): hills stop tower shells; needs nothing, blocks nothing; wants one Editor Full, which 115 may share.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.
