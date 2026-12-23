@@ -80,7 +80,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 28 | Third-person cinematic view (beta) | Modes | done (c7d57ac, 2026-12-20, through 79) | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
-| 31 | Campaign (27 levels) | Modes | in progress (phase 1 done 1d266b9, 2026-12-23; next: phase 2, the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations, levels) · no |
+| 31 | Campaign (27 levels) | Modes | in progress (4da2c14, 2026-12-23; the author plays the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations, levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); left: 32b, eight builds) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | open (2026-12-23, the author's card; design first) | Opus 5.6 · xhigh (after a max design card) · no |
@@ -751,6 +751,14 @@ Model: Opus 5.6 xhigh for design, high for phase 1 foundations and for levels (l
 **Phase 1 done (1d266b9, 2026-12-23)**, with 11 in it: rules a match can set, the mission director, objectives and dialogue panels, the text table, the sealed save, the staff's orders, the cheat gate, the seed search and the trials ([campaign/where-it-stands.md](campaign/where-it-stands.md)). **The author's word (card, 2026-12-23): not every unit need be available in every mission, and some have units only, no buildings.** Next: phase 2, the slice.
 Looked: `Season` (carry, seal), `NightRules`, `EvalOverrides`, `HUDController.UX` (alerts), `LoreText`; no mission, objective or text-table code existed, and no package was taken.
 Looked (2026-12-23, on top of [campaign-research.md](campaign/campaign-research.md)): players object to long missions that cannot be saved, above all when quitting loses the progress ([Broken Arrow](https://www.gamepressure.com/newsroom/can-you-save-during-a-mission-in-broken-arrow-campaign-players-ar/z180e4), search summaries only).
+Looked (2026-12-23, phase 2; [PC Gamer](https://www.pcgamer.com/how-developers-build-the-tutorials-you-skip) read in part, the others but Wayline as search summaries):
+control at once, not every key taught up front ([Sakurai](https://gonintendo.com/contents/9918-masahiro-sakurai-s-latest-video-details-the-importance-of-getting-players-into-a-game)): used, walk 1 is steered from its first second and skippable;
+most players do not read tutorial text (PC Gamer): used, a step of T ends by doing it;
+a goal a step and a highlight at the control instead of general tooltips ([Wayline](https://www.wayline.io/blog/tutorial-skip-rate-ux-solved-it), one developer's own figure): used;
+fields without a base annoy when early losses force a restart ([GOG forum](https://gog.com/forum/general/do_you_like_baseless_levels/page2)): used, mission 2 is reinforced every two minutes;
+waves tied partly to the player's progress ([Opening Gambit](https://strategywiki.org/wiki/StarCraft_II:_Wings_of_Liberty/Opening_Gambit)): used in part, mission 4's clock is the lore's and only the attacks' size changes.
+**Phase 2 done (4da2c14, 2026-12-23)**, with 30 in it: mission T, missions 1-4, walk 1 (67-68 s walked straight), the camp, the first start's offer. Left: the author plays the slice; fps, a built player and Windows are not measured for it.
+**The author's cards on phase 2's text (2026-12-23), all kept as written:** walk 1's four inventions (Maud's slate, "Long Vespers, in white, by hand", the mender's breastplate let down for the name, "New hand. Once."); missions 1-4's lines and names (Pim's credit, "I ask for ten so that the figure is on file.", the second *Long Vespers*, THIRD LANTERN); the sentences the rival's note ends with; the first start's offer and the Annalist's five plates; two lines in the lore's section 13 lists.
 **A gap:** the four long missions restart from a phase, but `CampaignData` keeps no phase, so quitting loses it. Used: his card, 2026-12-23: the phase reached is saved (`CampaignData.Version` and `Upgrade`), built in 31c with the first of them.
 ### 32. 2 v 2 and four-player maps, allied Mechs
 From notes: "4-player map, friendly (2v2): Mechs talk to each other, can use an ally's Mech Bay;
@@ -1616,7 +1624,7 @@ roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 85, 87, 109, 110;
 `View/AudioDirector.cs`: 60, 61, 64, 65;
-menu and UI files: 9, 31b, 35, 45, 48, 96, 111;
+menu and UI files: 9, 35, 45, 48, 96, 111;
 61 with 62; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;

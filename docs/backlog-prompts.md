@@ -47,7 +47,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 23a / 23b | Walls and AI base layout: design / build | Opus 5.6 · xhigh / Opus 5.6 · high | no / yes | 23b: Full eval |
 | 24 | Natural cover and ruins | Opus 5.6 · high | yes | baselines after |
 | 27 | Trees | Opus 5.6 · medium | yes | fps pair, baselines after |
-| 31b / 31c | Campaign: slice + 30 / levels (31a done) | Opus 5.6 · high / high | yes | none |
+| 31c | Campaign: levels (31a, 31b done) | Opus 5.6 · high | yes | none |
 | 32b | General alliances, 2 v 2: build, eight sessions (32a done) | Opus 5.6 · xhigh (builds 1, 3, 4), high (2, 5-8) | yes | Full eval at builds 1, 4, 8; benchmark at 3, 4 |
 | 33 | Multiplayer feasibility note (parked) | Opus 5.6 · high re-check (scouts), then xhigh | no | none |
 | 34 | Research design card | Opus 5.6 · max | no | none |
@@ -234,7 +234,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 9b. Mech mode: build
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs 9a; never beside 7, 12, 14, 22, 31b, 32b, 35, 45, 48, 53, 89, 96b (`AI/MechBrain.cs`, camera and menu files), 111b (menu and UI files); before 10, 31c.
+Relations: needs 9a; never beside 7, 12, 14, 22, 32b, 35, 45, 48, 53, 89, 96b (`AI/MechBrain.cs`, camera and menu files), 111b (menu and UI files); before 10, 31c.
 ```text
 Backlog item 9 in /Users/sige/starforge, build stage: Mech mode. Read item 9 with python3 Tools/backlog.py show 9, the design the 9a session wrote, docs/mechs.md and the area notes for AI, World/Mech, View and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 9, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -463,25 +463,12 @@ No own session: it is campaign mission T, built in [31b](#31b-campaign-phase-2-t
 Done (1d266b9): no prompt.
 
 ### 31b. Campaign phase 2: the slice, with the tutorial (30)
-Opus 5.6 · high. Ends with the author playing the slice.
-
-Relations: needs 31a (done); never beside 9b, 35, 45, 48, 96b (menu and UI files), 111b (menu and UI files); before none.
-```text
-Backlog item 31 in /Users/sige/starforge, phase 2 (the slice), with item 30 (the tutorial) built in it; the walk and the camera are built (28 and 29, done through 79). Read items 31, 29, 30, 48 with python3 Tools/backlog.py show N (one call each), docs/campaign/where-it-stands.md, campaign-design.md, the mission sheets for T and 1-4 in campaign-missions.md, the matching scenes in campaign-scripts.md, the lore's writing rules (section 13), and the area notes for Game, View, AI and Editor.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 31, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: add this session's title to 31's status (30 stays "merged into 31").
-Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Build the tutorial (mission T, with the dismissable first-start prompt that says it is worth doing) and missions 1-4 with walk 1 on the camera 79 built (a puppet walk: settle scripted or steered as the design says). Hints stay brief tooltips at the control; the tutorial teaches by doing. All text follows the lore; the script file's small inventions are samples, each decided by the author when its scene's real text is written: collect them on cards. No cheat in the campaign.
-Checks: Editor/CampaignTrials.cs extended per mission (each objective reachable, each ending fires, progress saved and reloaded), Editor/LoreTrials.cs for the text, a muted agent play-through of each mission where a script can drive it; reviewer at default effort (xhigh for any AI or World change).
-Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); 31 stays in progress with "phase 2 done (<work sha>)" in its text (30 stays merged); update docs/campaign/where-it-stands.md; no push. The gate is the author playing the slice: end with a card asking him to play it and say whether to go on.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 31 phase 2 + 30: <shas>; check: <named check + number>; open: the author plays the slice" (or "BLOCKED 31: <why>").
-```
+Done (4da2c14): no prompt.
 
 ### 31c. Campaign: further levels (one act a session)
 Opus 5.6 · high. Only after the author has played the slice and said go on, and after the game changes (backlog, "Game changes first").
 
-Relations: needs 31b, 9 (Act II), 32 (Act III); never beside none; before none.
+Relations: needs 31b (done), 9 (Act II), 32 (Act III); never beside 111b (menu and UI files); before none.
 ```text
 Backlog item 31 in /Users/sige/starforge, levels of <act or mission numbers>. Read item 31 with python3 Tools/backlog.py show 31, docs/campaign/where-it-stands.md, campaign-design.md, the mission sheets and scenes for these missions, the lore's writing rules (section 13), and the area notes for Game, View, AI and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 31, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -546,7 +533,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 35. The books readable in the game
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 9b, 31b, 45, 48, 96b (shared UI files), 111b (menu and UI files); before none.
+Relations: needs none; never beside 9b, 45, 48, 96b (shared UI files), 111b (menu and UI files); before none.
 ```text
 Backlog item 35 in /Users/sige/starforge: The books readable in the game. Read item 35 with python3 Tools/backlog.py show 35, docs/lore/the-three-books.md, docs/lore/old-language.md and the lore's writing rules (section 13).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 35, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -594,7 +581,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 48. Rework the tooltips and add a learn-to-play system
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 9b, 31b, 35, 45, 94, 96b (shared UI files), 111b (menu and UI files); before none.
+Relations: needs none; never beside 9b, 35, 45, 94, 96b (shared UI files), 111b (menu and UI files); before none.
 ```text
 Backlog item 48 in /Users/sige/starforge: Rework the tooltips and add first-time hints. Read item 48 with python3 Tools/backlog.py show 48 and docs/gameplay.md (Controls).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 48, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -886,7 +873,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 45. A normal game, not an experiment
 Opus 5.6 · medium.
 
-Relations: needs 97 (done); needs later 98, 99 (before the page goes public); never beside 9b, 31b, 35, 48, 94, 96b (menu files, if the menus change), 111b (menu and UI files); before 46.
+Relations: needs 97 (done); needs later 98, 99 (before the page goes public); never beside 9b, 35, 48, 94, 96b (menu files, if the menus change), 111b (menu and UI files); before 46.
 ```text
 Backlog item 45 in /Users/sige/starforge: put the game on a product footing. Read item 45 with python3 Tools/backlog.py show 45, README.md, docs/store-draft.md, docs/building.md, SECURITY.md, and the reports of items 43 and 44 if they exist.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 45, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1129,7 +1116,7 @@ Opus 5.6 · xhigh (design) / Opus 5.6 · medium (build). Design any time.
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 96a, 31a (phase 1, done); never beside 9b, 31b, 35, 45, 48 (menu files), 111b (menu and UI files); before none.
+Relations (b): needs 96a, 31a (phase 1, done); never beside 9b, 35, 45, 48 (menu files), 111b (menu and UI files); before none.
 ```text
 Backlog item 96 in /Users/sige/starforge: a skippable prologue on Matins that comes before "Since the Lift". Read item 96 with python3 Tools/backlog.py show 96 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 96, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1290,7 +1277,7 @@ Opus 5.6 · high for stage a (an audit, no edits), medium for stage b. The audit
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 111a; never beside 9b, 31b, 35, 45, 48, 94, 96b (menu and UI files); before none.
+Relations (b): needs 111a; never beside 9b, 31c, 35, 45, 48, 94, 96b (menu and UI files); before none.
 ```text
 Backlog item 111 in /Users/sige/starforge: find what slows, misleads or escapes a player, then mend what the author picks. Read item 111 with python3 Tools/backlog.py show 111.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 111, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
