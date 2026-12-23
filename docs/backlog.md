@@ -155,6 +155,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · medium · no |
 | 105 | Guns on a wall: what is left, and two trials that test nothing | World / Tools | open (2026-12-23, from 21's follow-up) | Opus 5.6 · high · no |
 | 106 | The commit's compile check reads another session's AI rules table | Tools | open (2026-12-23, from 21's commit) | Opus 5.6 · medium · no |
+| 107 | Wildlife and flowers keep the hours of day and night | Look | open (2026-12-23) | Opus 5.6 · medium · no |
+| 108 | Santa hats at Christmas | Look | open (2026-12-23; shows 24 Dec 18:00 to 1 Jan) | Opus 5.6 · medium · no |
 
 ---
 
@@ -948,6 +950,7 @@ are 56's. Third-party first, licence rules. Check: bed level against rain intens
 day bird at night. Model: Opus 5.6 medium.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): silent rain and day birds at night **confirmed** (`Birds()` has no night test); **new:** `bell_vespers.wav` carries bird chirps from ~7 s, so the night bell brings day birds itself; birds are pure FM chirps (CLAP puts radio/alarm beside bird); `fire` and `water` beds do not read as fire/water (low confidence).
 From notes (2026-12-22): "No birds at night". The author asks for it too. It covers the birds seen as well as heard: `View/Fauna.cs` has no night rule, so check whether its songbirds fly on night maps and roost them.
+**2026-12-23: the birds seen are 107's now** (never beside it); 65 keeps the birds heard.
 
 ## Bugs, performance, platform, maintenance
 
@@ -1427,6 +1430,41 @@ First a rig test in Blender (doe first) and a picture for his card, then the bui
 Check: `FaunaTrials` with the new kinds, `check_licences.py` online, an fps pair while he is away. Never beside 65 (`View/Fauna.cs`).
 Model: Opus 5.6 · medium.
 
+### 107. Wildlife and flowers keep the hours of day and night
+From notes (2026-12-23): "Eszaka ninxsnek madarak my dude. So flora and fauna should repsect day cicle" (there are no birds at night).
+**The author's cards (2026-12-23):** songbirds and eagles are gone from sky and ground at night (songbirds roost, back at dawn); wolves and foxes
+are the ones out at night, by day rarer and mostly resting; **new night animals too** (owls, bats, fireflies or the like, third-party); meadow flowers
+and blossoms close at dusk and open at dawn, **and a few night plants open or glow faintly** (a lore check first). Trees and grass stay as they are.
+Looked (2026-12-23): `View/Fauna.cs` (wolf, fox, eagle, songbirds) has no night rule. The hour is `NightPlan.Level(t)` (0 day .. 1 night; a night map
+starts at 0.55 and is full night at 90 s; dawn comes only on the Night of the Quenching), read by the view as `FXDirector.NightLevel`. Wildflowers are
+`SF_Grass` (petals by uv.y 2 and 3), blossom is `SF_Tree` `_Bloom`; neither reads the hour. Lore: Vesper has "the old stock: birch, spruce, wolf, fox,
+eagle" and says nothing of owls, bats or glowing plants. Models, from a search only (**no licence page opened yet**): "Vampire Bat (Animated)" on
+OpenGameArt, listed as CC0; "bat flying" on Sketchfab, listed as CC BY; no free owl found, only CGTrader ones (unusable).
+Open, for a card before the build: which night animals (with pictures and checked licences), and which plants glow, with any line it adds to the lore.
+Traps: a cheater's reckoning enlists every animal, so roosting birds must still answer it at night; the fog fairness rule in `Fauna.cs` holds for new
+animals and lights too; no new alpha test, and a glow of a few pixels flickers. Birds **heard** at night stay with 65.
+Area notes: View, Shaders, Editor, `Tools/blender`. Check: a trial on forced day, night and Quenching maps (`NightRules.Force`): 0 birds out at full night,
+birds back after lauds, more wolves and foxes moving by night than by day, a night reckoning still enlists all; day captures of flowers unchanged against
+before; a burst with no new flicker; `check_licences.py`; an fps pair while he is away. Never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`).
+Model: Opus 5.6 · medium (look and View code with a named check).
+
+### 108. Santa hats at Christmas
+From notes (2026-12-23): "If user is gregorian calendar: between dec 24 18:00 and end of octave of christmas: 12% of infatty wears a santa claus hat. Kust estathic change".
+From 24 December 18:00 to the end of 1 January (the octave's last day), by the computer's local clock and only where its calendar is Gregorian, 12% of
+infantry wear a Santa hat. Look only: no rule, AI or balance reads it.
+**The author's cards (2026-12-23):** Skirmish only, both sides, never in a Season or the campaign; no setting to turn it off.
+Taken as default, not asked: Observe counts as Skirmish; infantry means the soldiers who may wear a cape (`InfantryCape.Eligible`: no Diggers), no creatures;
+the date is read once, at the match's start; nothing in the game's text mentions it (it is outside the lore).
+Looked (2026-12-23): no calendar or holiday code exists. The gate is `NightRules.RealMatch` with `Season.InMatch` and `Campaign.InMatch` false (no benchmark,
+evaluation or trial). The cape is the pattern: a hash of the unit's id, never the match's stream; made and ticked by `UnitView`, following its visibility,
+handed to the wreck at death. It rides an exposed chest bone (`SFAssetPostprocessor.RigChest`); the head needs the same, so the rigs are reimported. Unclear:
+whether Unity's Mono reports the system's calendar (`CultureInfo.CurrentCulture.Calendar`) on macOS and Windows: test it first; if it cannot be known, a card.
+Hat model: a third-party one with a checked licence first, else our own.
+Area notes: View (`InfantryCape`), Editor (rig import), `Tools/blender`. Check: the date rule at its edges (24 Dec 17:59 no, 18:00 yes, 1 Jan 23:59 yes,
+2 Jan 00:00 no, a non-Gregorian calendar no); over 1,000 unit ids 12% +-3; 0 hats in a Season, a mission and a test run; a picture of each soldier type standing, prone
+and dead, the hat on the head; hidden enemies' hats not drawn; `check_licences.py`. Never beside 25, 26 (soldier rigs).
+Model: Opus 5.6 · medium (look and View code with a named check).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1491,7 +1529,8 @@ menu and UI files: 9, 31b, 35, 45, 48, 96;
 61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
-87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`).
+87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
+107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`); 108 never beside 25, 26 (soldier rigs).
 A change to the seed-1000 map (24, 27) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 
@@ -1533,4 +1572,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 102 added 2026-12-22 (101's session, from the author's card): the re-check of 101's rule after 10 sessions; docs only, free beside game-code items.
 103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
 105 and 106 added 2026-12-23 (the author's word, what 21 and its Targeting follow-up left open): neither needs another item; a rule change in 105 wants one Editor Full.
+107 and 108 added 2026-12-23 (the author's notes and his cards of that day): neither needs another item; 107 takes the birds seen at night from 65, which keeps the birds heard.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day).

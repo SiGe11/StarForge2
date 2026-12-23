@@ -90,6 +90,8 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 103 | Doe, elk and bear in the wildlife | Opus 5.6 · medium | yes | fps pair |
 | 105 | Guns on a wall: what is left | Opus 5.6 · high | yes | Editor Full if a rule changes |
 | 106 | The commit check's AI rules table | Opus 5.6 · medium | no | none |
+| 107 | Wildlife and flowers keep day and night | Opus 5.6 · medium | yes | fps pair |
+| 108 | Santa hats at Christmas | Opus 5.6 · medium | yes | none |
 
 ---
 
@@ -408,7 +410,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 25. Animation round: better deaths (25), layered soldier animation (26)
 Opus 5.6 · medium. One session for both (one rig change).
 
-Relations: needs none; never beside 87b; before none.
+Relations: needs none; never beside 87b, 108 (soldier rigs); before none.
 ```text
 Backlog items 25 and 26 in /Users/sige/starforge, one animation round: better death animations (25) and layered soldier animation, the upper body aiming over walking legs (26). Read items 25, 26 with python3 Tools/backlog.py show N (one call each) and the area notes for View, Tools/blender, Tools and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 25 26, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -426,7 +428,7 @@ No own session: in the [animation round (25)](#25-animation-round-better-deaths-
 ### 27. Better-looking trees
 Opus 5.6 · medium. Changes the seed-1000 look: baselines re-taken once after 24, 27 and 32.
 
-Relations: needs none; never beside none; before none.
+Relations: needs none; never beside 107 (`SF_Tree`); before none.
 ```text
 Backlog item 27 in /Users/sige/starforge: Better-looking trees. Read item 27 with python3 Tools/backlog.py show 27 and the area notes for View, Shaders, World (vegetation, felling, fire), Tools and Tools/blender (scanned plants).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 27, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -693,7 +695,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 65. Rain and night ambience
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 60, 61, 63, 64 (the `View/AudioDirector.cs` items), 103 (`View/Fauna.cs`); before none.
+Relations: needs none; never beside 60, 61, 63, 64 (the `View/AudioDirector.cs` items), 103 (`View/Fauna.cs`), 107 (`View/Fauna.cs`); before none.
 ```text
 Backlog item 65 in /Users/sige/starforge: Rain and night ambience. Read item 65 with python3 Tools/backlog.py show 65, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 65, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1171,7 +1173,7 @@ End by updating your SESSION_TABLE.md line and closing your message with "DONE 1
 ### 103. Doe, elk and bear in the wildlife
 Opus 5.6 · medium. The first asset under CC BY 4.0.
 
-Relations: needs none; never beside 65 (`View/Fauna.cs`); before none.
+Relations: needs none; never beside 65 (`View/Fauna.cs`), 107 (`View/Fauna.cs`); before none.
 ```text
 Backlog item 103 in /Users/sige/starforge: a doe, an elk and a bear live on the map beside the wolf, fox, eagle and songbirds. Read item 103 with python3 Tools/backlog.py show 103.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 103, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1211,4 +1213,34 @@ Checks: the planted table no longer fails --tree HEAD and is still told of in a 
 Rules: no Editor needed; the shared tree is never left with a broken table.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 106 to done (<work sha>, <date>); no push.
 End with "DONE 106: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 106: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 107. Wildlife and flowers keep the hours of day and night
+Opus 5.6 · medium.
+
+Relations: needs none; never beside 27 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); before none.
+```text
+Backlog item 107 in /Users/sige/starforge: animals and flowers follow the hour: no birds at night, night animals out, flowers closed. Read item 107 with python3 Tools/backlog.py show 107.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 107, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 107's index status to in progress (<this session's title>, <date>); then find night animals with a usable licence and read the lore for glowing plants, and ask one AskUserQuestion card with pictures: which animals, which plants glow, and any lore line.
+Scope: as the author's cards in the item say (2026-12-23, do not ask again). View only. Birds heard are 65's. Mind the item's traps: the reckoning at night, fog fairness, flicker.
+Checks: the item's trial on forced day, night and Quenching maps with its targets; day flowers unchanged in captures; a burst; check_licences.py; an fps pair (only while the author is away); reviewer.
+Rules: licences, lore, blender-scripting, verify-change, measure-performance; Editor only through queue.py; cards for the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 107 to done (<work sha>, <date>); no push.
+End with "DONE 107: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 107: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 108. Santa hats at Christmas
+Opus 5.6 · medium.
+
+Relations: needs none; never beside 25, 26 (soldier rigs); before none.
+```text
+Backlog item 108 in /Users/sige/starforge: 12% of infantry wear a Santa hat in Skirmish from 24 December 18:00 to the end of 1 January. Read item 108 with python3 Tools/backlog.py show 108.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 108, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 108's index status to in progress (<this session's title>, <date>); then test that the built player can tell a Gregorian system calendar from another; if it cannot, a card.
+Scope: as the author's cards in the item say (2026-12-23, do not ask again): Skirmish only, both sides, no setting. View only, the cape as the pattern; the date comes through one function a trial can set. No game text mentions it.
+Checks: the item's date edges, the 12% share, 0 hats in a Season, a mission and a test run, pictures of each soldier type; check_licences.py; reviewer.
+Rules: licences, blender-scripting, verify-change; Editor only through queue.py; cards for the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 108 to done (<work sha>, <date>); no push.
+End with "DONE 108: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 108: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
