@@ -6,6 +6,7 @@ warnings, weighs them against the table's `allow` lines and says what fails. A f
 this compile was given to check (staged by --use/--add/--patch, every file under --tree, or --ai-strict);
 elsewhere it is printed as a warning for whoever owns that file, never blocking a peer's submit.
 If the analyzer cannot be built or crashes, the check says NOT RUN and fails nothing (the compile still does).
+Under --tree, use_commit() points SOURCE and TABLE at the commit's own copies (backlog 106).
 """
 import glob
 import hashlib
@@ -13,11 +14,30 @@ import os
 import re
 import shutil
 import subprocess
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, 'AiInvariants.cs')
 TABLE = os.path.join(HERE, 'ai_invariants.txt')
 LINE = re.compile(r'^(?P<file>.*?)\((?P<line>\d+),(?P<col>\d+)\): warning (?P<id>SFAI\d+): (?P<msg>.*?)(?: \[.*\])?$')
+
+
+def use_commit(ref, root, scratch):
+    """Judge by commit `ref`'s analyzer and table, not the working tree's (a peer's edit there may be half done).
+    Both, as the analyzer parses the table: one without the other misreads a new entry class. None, or why not."""
+    global SOURCE, TABLE
+    out = os.path.join(scratch, 'ai_invariants')
+    os.makedirs(out, exist_ok=True)
+    took = []
+    for name in ('AiInvariants.cs', 'ai_invariants.txt'):
+        r = subprocess.run(['git', 'show', '%s:Tools/ai_invariants/%s' % (ref, name)], cwd=root, capture_output=True)
+        if r.returncode != 0:
+            return '%s has no Tools/ai_invariants/%s' % (ref, name)
+        took.append(os.path.join(out, name))
+        with open(took[-1], 'wb') as fh:
+            fh.write(r.stdout)
+    SOURCE, TABLE = took
+    return None
 
 
 def build(sdk, dotnet, csc, cache_root):
@@ -34,6 +54,10 @@ def build(sdk, dotnet, csc, cache_root):
     out_dir = os.path.join(cache_root, 'sf_checks')
     dll = os.path.join(out_dir, 'AiInvariants-%s.dll' % key)
     if os.path.exists(dll):
+        try:
+            os.utime(dll)   # in use: the clean-up below spares it
+        except OSError:
+            pass
         return dll, None
     os.makedirs(out_dir, exist_ok=True)
     tmpdir = os.path.join(out_dir, 'tmp-%d' % os.getpid())   # the file's name is the assembly's: build under it
@@ -52,9 +76,10 @@ def build(sdk, dotnet, csc, cache_root):
     os.replace(tmp, dll)
     shutil.rmtree(tmpdir, ignore_errors=True)
     for old in glob.glob(os.path.join(out_dir, 'AiInvariants-*.dll')):
-        if old != dll:
+        if old != dll:   # a day unused only: a commit's and the working tree's may take turns, or a peer be compiling
             try:
-                os.remove(old)
+                if time.time() - os.path.getmtime(old) > 86400:
+                    os.remove(old)
             except OSError:
                 pass
     return dll, None

@@ -29,7 +29,8 @@ its owner. --no-ai-check skips it. An analyzer that cannot build or crashes prin
 --tree REF compiles the scripts of a commit as committed (git archive of Assets/**/*.cs
 into the scratch directory: no working-tree file, no peer's uncommitted or untracked
 script), with the Editor's references and defines: "HEAD compiles on its own" before a
-push. --use/--add/--patch then apply on top of that tree.
+push. --use/--add/--patch then apply on top of that tree. The AI-invariant analyzer and table are
+the commit's too (backlog 106); a commit from before them prints NOT RUN.
 """
 import argparse
 import glob
@@ -185,7 +186,9 @@ def main():
         try:
             ai = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(ai)
-            ai_dll, why = ai.build(UNITY, DOTNET, compiler, os.path.join(root, 'Library'))
+            why = ai.use_commit(a.tree, root, scratch) if a.tree else None
+            if not why:
+                ai_dll, why = ai.build(UNITY, DOTNET, compiler, os.path.join(root, 'Library'))
         except Exception as e:   # the check must never stop a compile it could not run
             ai_dll, why = None, repr(e)
         if not ai_dll:
