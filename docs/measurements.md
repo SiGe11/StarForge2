@@ -1016,6 +1016,10 @@ Gemini skill (call 90 of 112), the graphics round (call 166). To compare after 1
 context before the first write, with subagents, rises over 25% in both readings (above 13.0M and 18.3M) and nothing else improves.
 Transcripts may be deleted with age, so this record is the baseline, not a rerun.
 
+**2026-12-23: the first line did not bring the web in.** Web searches now counted apart from scouts: a web look before the first write in 5 of 44 sessions
+before the rule, 2 of 7 under the first line (both research tasks themselves). Medians of those 7 before the first write, with subagents: 2.3M context; the
+tasks are smaller (14.1M whole against 45.4M), so that is no saving shown. Made stricter that day; the count of 10 starts anew from 09:30.
+
 ### Game: Statics cleanup on 6.7 (2026-12-20, backlog 77)
 
 Probes in the Editor (6000.7.1f1, Mono, domain and scene reload off), a throwaway `[AutoStaticsCleanup]` type driven through the queue: set to 42 in edit mode, the value read 7 (its initializer) in play; set to 99 in play, 7 again after the stop. In play a `SubsystemRegistration` and a `BeforeSceneLoad` hook both saw 7 and their own writes survived (the reset runs before them); a member marked `[NoAutoStaticsCleanup]` kept 42 and 99 across both. A `static readonly List` was cleared at entry and exit, a `static readonly int[]` kept its contents, an auto-property with a private setter went back to its initializer. Dictionaries untested.

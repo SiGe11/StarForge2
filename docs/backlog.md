@@ -735,6 +735,8 @@ Model: Opus 5.6 xhigh for design, high for phase 1 foundations, medium for level
 
 **Phase 1 done (1d266b9, 2026-12-23)**, with 11 in it: rules a match can set, the mission director, objectives and dialogue panels, the text table, the sealed save, the staff's orders, the cheat gate, the seed search and the trials ([campaign/where-it-stands.md](campaign/where-it-stands.md)). **The author's word (card, 2026-12-23): not every unit need be available in every mission, and some have units only, no buildings.** Next: phase 2, the slice.
 Looked: `Season` (carry, seal), `NightRules`, `EvalOverrides`, `HUDController.UX` (alerts), `LoreText`; no mission, objective or text-table code existed, and no package was taken.
+Looked (2026-12-23, on top of [campaign-research.md](campaign/campaign-research.md)): players object to long missions that cannot be saved, above all when quitting loses the progress ([Broken Arrow](https://www.gamepressure.com/newsroom/can-you-save-during-a-mission-in-broken-arrow-campaign-players-ar/z180e4), search summaries only).
+**A gap:** the four long missions restart from a phase, but `CampaignData` keeps no phase, so quitting loses it. For his card, before 31c.
 ### 32. 2 v 2 and four-player maps, allied Mechs
 From notes: "4-player map, friendly (2v2): Mechs talk to each other, can use an ally's Mech Bay;
 one notch weaker, so the player still matters"; "not only blue and red, because coop 4 is coming".
@@ -774,6 +776,12 @@ sessions** and gives each of the sweep's 351 rows to one. Free-for-all can be pl
   shown to allies, and so known to them.
 - *Look:* wing colours plus a mark for allies, and a setting for friend-and-foe colours.
 - *Record and AI memory:* counted, kept apart from 1 v 1.
+
+**Looked (2026-12-23, after the design; player posts and design blogs, no developer source on allied AI found):**
+- An ally that stands idle while the player is attacked is the main complaint ([AoE](https://forums.ageofempires.com/t/please-make-the-ai-respond-to-allies-getting-attacked/288652), [AoE III](https://forums.ageofempires.com/t/ally-ai-is-so-bad/217479)): not used, the calls and their answers (6.4) cover it. `Help` is the trial.
+- An ally that keeps attacking when told to stop ([AoE II](https://forums.ageofempires.com/t/ai-teammate-wouldnt-retreat-with-ai-command-to-do-so/280128)): **a gap**, the staffs have `FallBack` but the player's calls in section 7 do not. For his card, before build 6.
+- In a fight of three, two gang up on one ([Skeleton Code Machine](https://www.skeletoncodemachine.com/p/three-player-problem), on board games): used as a check. The focus score prefers the weak and the busy, so every staff may pick the same victim: T5 (build 4) also counts the time a side is attacked by two at once, and who falls first.
+- Age of Empires IV ends its free-for-all by a Monarch whose death puts a side out (a search summary of [its notes](https://www.ageofempires.com/news/age-of-empires-iv-season-seven-update-10-0-576/), page not read): not used, a fallback if T5 shows stalls.
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
@@ -1411,9 +1419,12 @@ prompts; depth by newness, not size; measured over the next 10 sessions (102).
 a thin sample): sessions already look inside the repo first (a fifth to a third of their context before the first write); what they missed was
 the look outside on a new kind of work, which the author had to ask for on the Gemini skill and the graphics round. `scout` costs
 ~2.7M context tokens (median of 15), a `web-fetch` ~0.07M, so the line keeps `scout` for wide questions. Open: whether it pays (102).
+**Made stricter (the author's card, 2026-12-23):** the line alone did not work: 31 phase 1, 32's design and 63 went without a web search. Now a line in every live
+prompt and point 0 of the Definition of done; known fixes are exempt. No hook.
 
 ### 102. Does "look before you make" pay? The re-check after 10 sessions
-Left by 101 (the author's card, 2026-12-22). **Not before `python3 Tools/look_first.py` counts 10 sessions since the rule.** Compare
+Left by 101 (the author's card, 2026-12-22). **Not before `python3 Tools/look_first.py` counts 10 sessions since the rule** (counted anew from 2026-12-23, when 101 was made stricter; web searches now apart from scouts). Whether the research was any good:
+the share of `Looked` findings marked `used`, and what they changed. Compare
 its two halves (docs/measurements.md, Process, holds the baseline) and read by hand `--asks` and the `Looked` lines since (`git log -p`: commit messages and
 `docs/backlog.md`'s history, since closing an item shortens them away): context before the first write, whole-session context, repair commits, how often the author had to ask for research. The rule goes if the
 first, with subagents, rises over 25% in both readings (above 13.0M; `--strong` above 18.3M) and nothing else improves; 10 sessions are a hint, not proof. Ends in a card: keep, reword or drop.

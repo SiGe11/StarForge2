@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What sessions spend before their first write (backlog 101: look first), from transcripts and the session ledger.
 
-  look_first.py                 sessions started before the rule against those since
+  look_first.py                 sessions before the rule, under the first soft line, and since it was made stricter
   look_first.py --list          one line a session too
   look_first.py --asks          the author's typed messages that may ask for research, to read and count by hand
   look_first.py --strong         leave out ledger records that may be a peer's write (weak)
@@ -15,7 +15,8 @@ import argparse, datetime as dt, glob, json, os, re, statistics as st, subproces
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGS = os.path.expanduser("~/.claude/projects/" + ROOT.replace("/", "-"))
-RULE = dt.datetime(2026, 12, 22, 15, 15).timestamp()  # local time the CLAUDE.md line went in
+SOFT = dt.datetime(2026, 12, 22, 15, 15).timestamp()  # local time the first CLAUDE.md line went in
+RULE = dt.datetime(2026, 12, 23, 9, 30).timestamp()   # made stricter: every prompt and the Definition of done
 SKIP = re.compile(r"SESSION_|/memory/|docs/backlog")
 ASKS = re.compile(r"research|internet|look (it )?up|best practi[cs]e|already (done|have|exist)|kutas|keress|n[eé]zz", re.I)
 MIN_CALLS = 15
@@ -54,7 +55,7 @@ def spent(m):
 def read(records, ledger, subs=(), weak=True):
     """One session: start, calls, context, and calls/context/looks before the first write (None: it wrote nothing)."""
     first = min((r["ts"] for r in ledger if r.get("ts") and (weak or not r.get("weak")) and any(not SKIP.search(p) for p in r.get("paths", []))), default=None)
-    s = dict(start=None, title="", calls=0, ctx=0, pre=None, looks=0, asks=[])
+    s = dict(start=None, title="", calls=0, ctx=0, pre=None, looks=0, web=0, asks=[])
     seen = set()
     for o in records:
         s["title"] = o.get("customTitle") or o.get("aiTitle") or s["title"]
@@ -72,7 +73,9 @@ def read(records, ledger, subs=(), weak=True):
             s["calls"] += 1
             s["ctx"] += spent(m)
         if s["pre"] is None:
-            s["looks"] += sum(b.get("type") == "tool_use" and b["name"] in ("WebSearch", "WebFetch", "Agent") for b in m.get("content", []))
+            uses = [b for b in m.get("content", []) if b.get("type") == "tool_use"]
+            s["looks"] += sum(b["name"] in ("WebSearch", "WebFetch", "Agent") for b in uses)
+            s["web"] += sum(b["name"] in ("WebSearch", "WebFetch") or (b.get("input") or {}).get("subagent_type") == "web-fetch" for b in uses)
     s["all"], s["preall"] = s["ctx"], s["pre"][1] if s["pre"] else 0
     for records in subs:  # a subagent's own transcript: all its records are sidechain ones
         seen = set()
@@ -102,7 +105,7 @@ def summary(name, ss, a, b):
               f"{med(lambda s: s['pre'][1] / s['ctx']):.0%} of the session (medians)")
         print(f"  with subagents: {med(lambda s: s['preall']) / 1e6:.1f}M before the first write, {med(lambda s: s['all']) / 1e6:.1f}M whole")
         print(f"  whole session: {med(lambda s: s['calls']):.0f} calls, {med(lambda s: s['ctx']) / 1e6:.1f}M context; "
-              f"web or agent look before the first write: {sum(s['looks'] > 0 for s in w)} of {len(w)}")
+              f"before the first write, web or agent look: {sum(s['looks'] > 0 for s in w)}, web: {sum(s['web'] > 0 for s in w)} of {len(w)}")
     print(f"  commits: {n}, repairs by subject {f} ({f / n:.0%})" if n else "  commits: 0")
 
 
@@ -113,7 +116,7 @@ def selftest():
     base = dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc).timestamp()
     rec = [a("x", 1, "WebSearch"), a("x", 1), a("y", 5), dict(type="user", message=dict(content="did u research it")), a("z", 9, "Agent")]
     s = read(rec, [dict(ts=base + 2, paths=["docs/backlog.md"]), dict(ts=base + 7, paths=["Tools/a.py"])])
-    assert (s["calls"], s["ctx"], s["pre"], s["looks"], len(s["asks"])) == (3, 30, (2, 20), 1, 1), s
+    assert (s["calls"], s["ctx"], s["pre"], s["looks"], s["web"], len(s["asks"])) == (3, 30, (2, 20), 1, 1, 1), s
     assert read(rec, [])["pre"] is None
     s = read(rec, [dict(ts=base + 7, paths=["Tools/a.py"])], [[dict(a("p", 6), isSidechain=True), dict(a("q", 8), isSidechain=True)]])
     assert (s["pre"][1], s["preall"], s["ctx"], s["all"]) == (20, 30, 30, 50), s
@@ -135,13 +138,14 @@ def main():
     if not ss:
         sys.exit("no transcripts under " + LOGS)
     for s in ss:
-        tag = "since " if s["start"] >= RULE else "before"
+        tag = "since " if s["start"] >= RULE else "soft  " if s["start"] >= SOFT else "before"
         if o.list and s["pre"] and s["calls"] >= MIN_CALLS:
-            print(f"{tag} {s['title'][:44]:44} {s['calls']:5} calls {s['ctx'] / 1e6:6.1f}M | first write after {s['pre'][0]:4} calls {s['pre'][1] / 1e6:5.1f}M, looks {s['looks']}")
+            print(f"{tag} {s['title'][:44]:44} {s['calls']:5} calls {s['ctx'] / 1e6:6.1f}M | first write after {s['pre'][0]:4} calls {s['pre'][1] / 1e6:5.1f}M, looks {s['looks']}, web {s['web']}")
         if o.asks:
             for n, t in s["asks"]:
                 print(f"{tag} {s['title'][:40]} (call {n} of {s['calls']}): {t[:240]!r}")
-    summary("before the rule", [s for s in ss if s["start"] < RULE], ss[0]["start"], RULE)
+    summary("before the rule", [s for s in ss if s["start"] < SOFT], ss[0]["start"], SOFT)
+    summary("under the first line", [s for s in ss if SOFT <= s["start"] < RULE], SOFT, RULE)
     summary("since the rule", [s for s in ss if s["start"] >= RULE], RULE, dt.datetime.now().timestamp())
 
 
