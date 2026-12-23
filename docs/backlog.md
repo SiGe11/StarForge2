@@ -154,7 +154,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.6 · medium · no |
 | 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · medium · no |
 | 105 | Guns on a wall: what is left, and two trials that test nothing | World / Tools | open (2026-12-23, from 21's follow-up) | Opus 5.6 · high · no |
-| 106 | The commit's compile check reads another session's AI rules table | Tools | open (2026-12-23, from 21's commit) | Opus 5.6 · medium · no |
+| 106 | The commit's compile check reads another session's AI rules table | Tools | done (b112940, 2026-12-23) | Opus 5.6 · medium · no |
 | 107 | Wildlife and flowers keep the hours of day and night | Look | open (2026-12-23) | Opus 5.6 · medium · no |
 | 108 | Santa hats at Christmas | Look | done (a7f4784, 2026-12-23) | Opus 5.6 · medium · no |
 | 109 | Fire that burns for real: trees, burnt buildings, men keep out | Look / World | open (2026-12-23) | Opus 5.6 · medium (a, the look), high (b, the rule) · no |
@@ -1311,11 +1311,9 @@ Model: Sonnet 5.5 · high.
 From the author (2026-12-23): "if you found issues add them to the backlog". Found at 21's commit (46e4df4): `Tools/session_commit.py` compiles the commit with `offline_compile.py --tree`, which
 judges the committed scripts by the **working tree's** `Tools/ai_invariants/ai_invariants.txt`. A peer's unfinished edit of that table failed a commit that was sound; against the committed table
 it passed, and the commit had to be made with `--no-compile`, so its own check was off.
-Looked (2026-12-23): `Tools/ai_invariants/check.py` has one fixed `TABLE` path; `Tools/CLAUDE.md` states today's behaviour ("the working tree's analyzer and table judge the commit's scripts").
-Wanted: under `--tree REF` the table comes from REF; without `--tree` nothing changes. Open: whether the analyzer's source should come from REF too (it is cached by its source's hash).
-Check: with a planted bad table in a scratch copy of the tree, `--tree HEAD` passes and a plain staged compile still tells of it; `python3 Tools/ai_invariants/controls.py` 29 of 29;
-`python3 Tools/queue.py selftest` clean; the sentence in `Tools/CLAUDE.md` changed with it.
-Model: Opus 5.6 · medium.
+Done (b112940, 2026-12-23): `--tree REF` takes the table and the analyzer from REF, both because the analyzer parses the table (a new entry class in one alone misreads); the driver `check.py`
+stays the working tree's, as `offline_compile.py` does. Without `--tree` nothing changed. A planted bad table failed `--tree HEAD` with 5 false findings before and passes now, and a staged compile
+still tells of it; `controls.py` 29 of 29, `queue.py selftest` passed. Open: none.
 
 ## Audits and research
 

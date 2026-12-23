@@ -24,7 +24,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
   and the tree (`git status` for a peer's uncommitted files in the item's area). Status lives
   only in the backlog's index, never here.
 - **Every live prompt has a `Research first` line** (the author's card, 2026-12-23), except known fixes and items that are research themselves
-  (40b, 42, 43, 44, 46, 60, 61, 62, 99, 102, 105, 106).
+  (40b, 42, 43, 44, 46, 60, 61, 62, 99, 102, 105).
 - **A `Goal:` line** (62, 61 so far) is another way to start the session: paste it from `/goal` on, as the whole first
   message, instead of the block (it tells the session to read the block). When an item gets one: the `backlog` skill, section 3.
 - Placeholders the session fills: `<this session's title>`, `<date>`, `<work sha>`.
@@ -89,7 +89,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 102 | Does "look before you make" pay? Re-check | Sonnet 5.6 · medium | no | none |
 | 103 | Doe, elk and bear in the wildlife | Opus 5.6 · medium | yes | fps pair |
 | 105 | Guns on a wall: what is left | Opus 5.6 · high | yes | Editor Full if a rule changes |
-| 106 | The commit check's AI rules table | Opus 5.6 · medium | no | none |
 | 107 | Wildlife and flowers keep day and night | Opus 5.6 · medium | yes | fps pair |
 | 109a / 109b | Fire: the look, then men and fire | Opus 5.6 · medium (a, the look), high (b, the rule) | yes | 109a: fps pair; 109b: Editor Full |
 | 110a / 110b | Graphics run: audit, then the picks | Opus 5.6 · high (audit), medium (picks) | yes | 110b: fps pair |
@@ -1229,19 +1228,7 @@ End with "DONE 105: <shas>; check: <named check + number>; open: <items or none>
 ```
 
 ### 106. The commit's compile check reads another session's AI rules table
-Opus 5.6 · medium.
-
-Relations: needs none; never beside none; before none.
-```text
-Backlog item 106 in /Users/sige/starforge: a commit is judged by its own AI rules table, not by a peer's unfinished one. Read item 106 with python3 Tools/backlog.py show 106.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 106, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 106's index status to in progress (<this session's title>, <date>); then reproduce with a planted bad table in a scratch copy, never in the shared tree.
-Scope: offline_compile.py --tree REF takes ai_invariants.txt from REF; a compile without --tree stays as it is. Decide whether the analyzer source follows, and say why. The sentence in Tools/CLAUDE.md changes with it.
-Checks: the planted table no longer fails --tree HEAD and is still told of in a staged compile; Tools/ai_invariants/controls.py 29 of 29; queue.py selftest clean.
-Rules: no Editor needed; the shared tree is never left with a broken table.
-Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 106 to done (<work sha>, <date>); no push.
-End with "DONE 106: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 106: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (b112940): no prompt.
 
 ### 107. Wildlife and flowers keep the hours of day and night
 Opus 5.6 · medium.
