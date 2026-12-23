@@ -160,6 +160,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 109 | Fire that burns for real: trees, burnt buildings, men keep out | Look / World | open (2026-12-23) | Opus 5.6 · medium (a, the look), high (b, the rule) · no |
 | 110 | Graphics improvement run: audit, then the picks | Look | open (2026-12-23; audit first) | Opus 5.6 · high (audit), medium (picks) · no |
 | 111 | UX run: audit, then the picks | UI | open (2026-12-23; audit first) | Opus 5.6 · high (audit), medium (picks) · no |
+| 112 | Linux build (Ubuntu at least) | Platform | parked (the author, 2026-12-23: among the last things) | Opus 5.6 · medium · no |
 
 ---
 
@@ -1022,6 +1023,7 @@ on by default): ship them in any zip or installer. 6.7 also fixed a Windows x64 
 FSR 1 stays the upscaler there (FSR 3/4 are D3D12-only and temporal: 70).
 Model: Opus 5.6 medium for both parts (audit 2026-12-09: two parts: build from this Mac, then test on a host).
 98 (2026-12-22) signs this build and makes its installer: this item comes before 98.
+112 (a planned Linux build, 2026-12-23) needs this item's first part.
 Looked (2026-12-23): Unity cross-builds a Windows player from a Mac with Mono only, IL2CPP needs a Windows host
 (https://discussions.unity.com/t/why-is-there-no-windows-il2cpp-build-module-for-macos-installations-of-unity/919172): used, Mono it is.
 On a Mac, DXC could not target D3D ("can only use DXC to target D3D from the Windows Editor", an empty URP project; fixed 6000.0.23f1,
@@ -1351,6 +1353,25 @@ it passed, and the commit had to be made with `--no-compile`, so its own check w
 Done (b112940, 2026-12-23): `--tree REF` takes the table and the analyzer from REF, both because the analyzer parses the table (a new entry class in one alone misreads); the driver `check.py`
 stays the working tree's, as `offline_compile.py` does. Without `--tree` nothing changed. A planted bad table failed `--tree HEAD` with 5 false findings before and passes now, and a staged compile
 still tells of it; `controls.py` 29 of 29, `queue.py selftest` passed. Open: none.
+
+### 112. Linux build (Ubuntu at least)
+From notes (2026-12-23): "planned linux build (ubuntu az least)" (at least Ubuntu).
+A Linux player of Quenchstone beside macOS and Windows: build it from this Mac, fix what is platform-bound, and the author
+runs it on Ubuntu. Planned: it does not change the rule that macOS and Windows are the shipping targets until he says so.
+**Decided:** Ubuntu at least (other distributions untested, not promised); he tests on a separate Linux machine (card,
+2026-12-23); Mono like the other two (CLAUDE.md). Installers and signing are 98, which covers macOS and Windows only.
+Looked (2026-12-23): Unity 6.7 supports the Player on Ubuntu 22.04 and 24.04, x64, OpenGL 3.2+ or Vulkan, Nvidia
+proprietary or AMD Mesa driver ([system requirements](https://docs.unity.com/en-us/engine/6000.7/manual/get-started/install-and-upgrade/getting-started-installing-unity/system-requirements)):
+used, the test floor. "Unity provides Linux support only for Ubuntu" ([Linux](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/linux.md)):
+used, the scope. Native Wayland needs `-force-wayland` (same requirements page): used, test the default X11 path first.
+The cross-build from macOS is documented for IL2CPP
+([cross-compiler](https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/scripting-backends/il2cpp/linux-il2cpp-crosscompiler.md)):
+unclear whether the Mono module is offered to this macOS Editor; check in Unity Hub first. Reports of URP faults on
+OpenGL that Vulkan cures ([forum](https://discussions.unity.com/t/corruption-in-scene-view-when-using-urp-in-opengl-on-linux-2022-2-3f1-2022-2-5f1-2022-2-6f1/909019), older versions):
+used, put Vulkan first in the Linux graphics APIs.
+The Editor has only Mac build support installed (checked 2026-12-23).
+Needs 40's first part (the build menu entry and the Mac-only list).
+Model: Opus 5.6 medium (like 40: a scoped build with a named check, then fixes from his test).
 
 ## Audits and research
 
@@ -1703,4 +1724,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 105 and 106 added 2026-12-23 (the author's word, what 21 and its Targeting follow-up left open): neither needs another item; a rule change in 105 wants one Editor Full.
 107 and 108 added 2026-12-23 (the author's notes and his cards of that day): neither needs another item; 107 takes the birds seen at night from 65, which keeps the birds heard.
 109, 110 and 111 added 2026-12-23 (the author's notes and his cards of that day): none needs another item. 110 may share one fps pair with 87. 110's audit gains from the new trees (27), 111's from the campaign page (31's slice); neither waits.
+112 added 2026-12-23 (the author): a planned Linux build, Ubuntu at least; needs 40's cross-build; among the last things (the author, the same day).
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.

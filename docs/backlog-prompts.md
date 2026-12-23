@@ -93,6 +93,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 109a / 109b | Fire: the look, then men and fire | Opus 5.6 · medium (a, the look), high (b, the rule) | yes | 109a: fps pair; 109b: Editor Full |
 | 110a / 110b | Graphics run: audit, then the picks | Opus 5.6 · high (audit), medium (picks) | yes | 110b: fps pair |
 | 111a / 111b | UX run: audit, then the picks | Opus 5.6 · high (audit), medium (picks) | yes | none |
+| 112 | Linux build (Ubuntu at least) | Opus 5.6 · medium | yes | player build |
 
 ---
 
@@ -742,7 +743,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 40a. Windows build: cross-build from this Mac
 Opus 5.6 · medium.
 
-Relations: needs none; never beside none; before none.
+Relations: needs none; never beside none; before 112.
 ```text
 Backlog item 40 in /Users/sige/starforge, first part: cross-build a Windows player from this Mac. Read item 40 with python3 Tools/backlog.py show 40, docs/building.md and the area notes for Editor and Shaders.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 40, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -810,6 +811,22 @@ Done (f97b036): no prompt.
 
 ### 77. Statics marked for CoreCLR (Unity 7 step 1)
 Done (3d12a7f): no prompt.
+
+### 112. Linux build (Ubuntu at least)
+Opus 5.6 · medium.
+
+Relations: needs 40a; never beside none; before none.
+```text
+Backlog item 112 in /Users/sige/starforge: a Linux player of Quenchstone, built from this Mac, that the author can run on Ubuntu. Read item 112 with python3 Tools/backlog.py show 112.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 112, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 112's index status to in progress (<this session's title>, <date>).
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Decided: Ubuntu at least (22.04/24.04, x64), Mono, he tests on a separate Linux machine. Check that the Editor has Linux Build Support (Mono); if it is missing or not offered on macOS, ask him by card (installing is his step in Unity Hub). Add a build menu entry beside the others (Vulkan first), build under Builds/ (git-ignored), fix what is platform-bound (case of file names, paths, Mac or Windows branches), and write short test steps into docs/building.md. Out: installers and signing (98), other distributions.
+Checks: the build finishes with 0 errors and no failed Vulkan shader variants, the macOS build still builds; say plainly what was not run on Linux.
+Work by the project's rules (licences, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks; 112 stays in progress until his test passes, then done (<work sha>, <date>); no push.
+End with "DONE 112: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 112: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
 
 ## Audits and research
 
