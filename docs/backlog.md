@@ -83,7 +83,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 31 | Campaign (27 levels) | Modes | in progress (phase 1 done 1d266b9, 2026-12-23; next: phase 2, the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations, levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); left: 32b, eight builds) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
-| 34 | Research: a research house and research points | Rules | parked (the author, 2026-12-09) | Opus 5.6 · xhigh (after a max design card) · no |
+| 34 | Research: a research house and research points | Rules | open (2026-12-23, the author's card; design first) | Opus 5.6 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Opus 5.6 · medium · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.6 · medium · no |
 | 37 | Own music: LilyPond score, MuseScore 4 render | Audio | parked (experiment, until the author has time to listen) | Opus 5.6 · medium · no |
@@ -108,7 +108,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 56 | Ambient sound and effects (Stable Audio Open small) | Audio / Tools | open (2026-12-10; needs the author's Hugging Face token) | Sonnet 5.6 · medium · no |
 | 57 | How much to voice: a proposal | Audio / design | merged into 55 | - |
 | 58 | Voiced units, two or three voices each | Units / audio | merged into 55 | - |
-| 59 | Campaign voices and narration | Campaign / audio | open (waits for campaign text) | Opus 5.6 · medium · no |
+| 59 | Campaign voices and narration | Campaign / audio | open (waits for campaign text; waits for the game changes) | Opus 5.6 · medium · no |
 | 60 | Audio code fixes from audit 1 | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 61 | UI sounds levelled, HUD clicks heard | Audio / UI | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 62 | Music loop seams, levels and the calm pool | Audio | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
@@ -145,7 +145,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 93 | The Mauler's front: the old shape, enhanced | Look / Models | open (2026-12-22) | Opus 5.6 · medium · no |
 | 94 | A lore name for "WING ACROSS" | UI / Lore | open (2026-12-22) | Opus 5.6 · medium · no |
 | 95 | Nano Banana 3 compared, a few textures made again | Art / Tools | open (2026-12-22) | Opus 5.6 · medium · no |
-| 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first) | Opus 5.6 xhigh (design), Opus 5.6 medium (build) · no |
+| 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first; waits for the game changes) | Opus 5.6 xhigh (design), Opus 5.6 medium (build) · no |
 | 97 | A licence that lets only us sell it | Release / Legal | done (91ce483, 2026-12-22): always free, never sold; PolyForm NC + CC BY-NC | Opus 5.5 · high · no |
 | 98 | Signed downloads and installers, macOS and Windows | Release / Platform | open (2026-12-22; needs paid accounts) | Opus 5.6 · medium · no |
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.6 · high · no |
@@ -745,6 +745,7 @@ The row was reset from in progress to open on the author's card, 2026-12-20: no 
 mission sheets, sample scripts and the research record beside it. Its fourteen decisions were
 answered and its lore additions approved on 2026-12-09 (cards); the lines are in the lore.
 Model: Opus 5.6 xhigh for design, high for phase 1 foundations and for levels (levels were medium until 2026-12-23: the slice's review found two high-severity defects in mission state and endings).
+**The author's cards, 2026-12-23:** the slice (31b) finishes; 31c, 59 and 96 wait for the game changes ("Game changes first").
 **96 (2026-12-22): a prologue on Matins before mission T**, designed on its own, built in phase 2; phase 1 comes before 96's build.
 
 **Phase 1 done (1d266b9, 2026-12-23)**, with 11 in it: rules a match can set, the mission director, objectives and dialogue panels, the text table, the sealed save, the staff's orders, the cheat gate, the seed search and the trials ([campaign/where-it-stands.md](campaign/where-it-stands.md)). **The author's word (card, 2026-12-23): not every unit need be available in every mission, and some have units only, no buildings.** Next: phase 2, the slice.
@@ -812,6 +813,7 @@ From notes: "research house"; "researcher that makes research points, buy from t
 A research building where researchers produce research points; technology costs points plus
 ore. Settle how it sits with the Armory's upgrades (replace, extend, or a separate tree) and
 teach the AI to use it.
+**Unparked (the author's card, 2026-12-23):** it changes the campaign's tech gate, so it is designed early.
 Model: Opus 5.6 max for a design card, then Opus 5.6 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
 
 ### 35. The books readable in the game
@@ -1594,7 +1596,15 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 32 (its eight builds); 9 (card, then build); the campaign slice; 25 with 26; 27; 45. Later: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Game changes first** (the author's cards, 2026-12-23): every item that changes rules, units, Mech parts, maps,
+combat, morale, fire or AI behaviour is done, then the campaign goes on. Held till then: 31c, 59, 96. The running slice
+(31b) finishes and commits. Counted: 2-7, 9, 10, 12, 14, 17, 22-24, 32, 34, 53, 85, 86, 88-91, 105, 109b and 87's rule
+picks. A new item of that kind joins this list; a look, sound, UI or platform item does not.
+
+**Order of work (a guess at the author's taste below rank 5):** 32 (its eight builds); 9 (card, then build); 34 (design
+card early: it settles the campaign's tech gate); 27; 45. Then: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one
+morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 105, 109, 87. Then the rest of the campaign: 31c,
+59, 96. Not game changes, so not bound by this: 15, 36, 39, 43, 44, 46 and the others.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
@@ -1607,10 +1617,10 @@ MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 85, 87, 109, 110;
 `View/AudioDirector.cs`: 60, 61, 64, 65;
 menu and UI files: 9, 31b, 35, 45, 48, 96, 111;
-61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
+61 with 62; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
-87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
+94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
 107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`);
 109a never beside 27, 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
 110b never beside 27, 107 (shaders); 111b never beside 94.
@@ -1619,7 +1629,7 @@ them once after both. The design of the alliances keeps that map as it is.
 
 **Merges and drops:** 30 is merged into 31 (campaign phase 2); 11 is built in 31 phase 1's session as a `MatchRules`
 switch (still shown on the setup screen); 13 into 8; 10 into 9's round;
-14 is cut to part (b); 42 is a delta audit (41 done); **the garden card of 2026-12-19 merged 13 into 8 and 30 into 31 and kept 11 and 46 separate (do not ask again)**; 33, 34 and 37 are parked (33 as a
+14 is cut to part (b); 42 is a delta audit (41 done); **the garden card of 2026-12-19 merged 13 into 8 and 30 into 31 and kept 11 and 46 separate (do not ask again)**; 33 and 37 are parked (33 as a
 feasibility note until 32 is done).
 
 **Author's answers by card, 2026-12-09** (the design cards are settled; build the item to these):
@@ -1635,7 +1645,7 @@ feasibility note until 32 is done).
 - **22b Wounded Scorchers:** other infantry sometimes carry a wounded Scorcher, but far less than they carry other infantry; lampwardens (celebrants) never; fellow Scorchers do. The reason is dislike, not fear of fire (lore: the flame-troops are called lamplighters, "not kindly": `docs/lore/starforge-lore.md`, the flame-troops line). Build 22a (celebrant steadies soldiers) and 22b to this.
 - **33 Multiplayer:** a feasibility note only, after 32; no build.
 - **37 Own music:** parked until the author has time to listen.
-- **34 Research:** parked.
+- **34 Research:** back in the order by his card, 2026-12-23: its design session runs early.
 - **40 Windows:** the author has a Windows PC to test on; cross-build here, give him the test steps.
 - **45 A normal game:** an itch.io page, version 0.x.
 - **46 Marketing plan:** after 45.

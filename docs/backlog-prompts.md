@@ -50,7 +50,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 31b / 31c | Campaign: slice + 30 / levels (31a done) | Opus 5.6 · high / high | yes | none |
 | 32b | General alliances, 2 v 2: build, eight sessions (32a done) | Opus 5.6 · xhigh (builds 1, 3, 4), high (2, 5-8) | yes | Full eval at builds 1, 4, 8; benchmark at 3, 4 |
 | 33 | Multiplayer feasibility note (parked) | Opus 5.6 · high re-check (scouts), then xhigh | no | none |
-| 34 | Research design card (parked) | Opus 5.6 · max | no | none |
+| 34 | Research design card | Opus 5.6 · max | no | none |
 | 35 | Books readable in the game | Opus 5.6 · medium | yes | none |
 | 36 | More music | Sonnet 5.6 · medium | short | none |
 | 37 | Own music experiment (parked) | Opus 5.6 · medium | no | none |
@@ -479,7 +479,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 31c. Campaign: further levels (one act a session)
-Opus 5.6 · high. Only after the author has played the slice and said go on.
+Opus 5.6 · high. Only after the author has played the slice and said go on, and after the game changes (backlog, "Game changes first").
 
 Relations: needs 31b, 9 (Act II), 32 (Act III); never beside none; before none.
 ```text
@@ -529,8 +529,8 @@ Commit only your files (checkpoint skill; docs/backlog.md with only your hunks);
 End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 33 second audit: <shas>; check: A1 to A16 marked against the code; open: <the author's card or none>" (or "BLOCKED 33: <why>").
 ```
 
-### 34. Research: design card (parked)
-Opus 5.6 · max. **Parked** by the author; hand out only on his word. The build prompt is written after the design.
+### 34. Research: design card
+Opus 5.6 · max. Unparked by the author's card, 2026-12-23. The build prompt is written after the design.
 
 Relations: needs none; never beside 2, 3, 4, 5b, 10, 23b, 32b, 53, 85, 86, 88 (roster and `AI/Commander.cs` items); before none.
 ```text
@@ -539,7 +539,7 @@ Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/back
 First step: set 34's index status to in progress (<this session's title>, <date>).
 Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
 Write no code. Settle on paper how research sits with the Armory's upgrades (replace, extend, or a separate tree) and with the campaign's tech gate, what a researcher is in the lore (a lore addition needs the author's OK), what the points buy with ore, and how the Commander uses it. Write a short design under docs/ with the build split and its checks, and put the choices to the author on AskUserQuestion cards. Write his answers into item 34's text.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress or goes back to parked by his card; no push.
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress or what his card says; no push.
 End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 34 design: <shas>; check: design read against docs/gameplay.md and the lore; open: <cards unanswered or none>" (or "BLOCKED 34: <why>").
 ```
 

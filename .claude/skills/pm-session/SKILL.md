@@ -11,6 +11,7 @@ description: Hand out Quenchstone's backlog - pick the next docs/backlog.md item
 - **Work in progress: at most 2 backlog sessions working at once, 3 only when it is token-cheap (the others idle)** (the author, 2026-12-18). Fewer is better (token policy).
 - **Finish first:** `backlog.py deps` lists the in-progress items, then the ready ones in the order of work, then the blocked ones and why. Items stay coarse: one session per item or merged group (a merged item goes with its host), not per sub-step.
 - **One session per file area:** `backlog.py parallel <running> <candidate>` before every hand-out; never a pair it calls CONFLICT. Prefer one Editor-heavy session beside docs-only or Editor-light ones (the `backlog` skill, section 6).
+- **Game changes before more campaign** (the author's card, 2026-12-23): offer no 31c, 59 or 96 while a rule, unit, Mech, map, combat, morale, fire or AI item is live (the list: backlog, "Game changes first").
 - Skip `parked`, `done` and `dropped`, and items marked "needs the author's card" until he has answered (ask him by `AskUserQuestion` card; he allows cards even while away).
 
 ## 2. Hand out
