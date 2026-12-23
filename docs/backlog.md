@@ -94,7 +94,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 42 | Full project audit | Audit | open | Opus 5.6 · high, with scouts · no (delta only) |
 | 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.6 · medium reads, Opus 5.6 · high synthesis · no |
 | 44 | GDPR and EU cookie law check | Compliance | open | Opus 5.6 · medium · no |
-| 45 | A normal game, not an experiment | Release | in progress (Backlog 45, 2026-12-23) | Opus 5.6 · medium · no |
+| 45 | A normal game, not an experiment | Release | done (d62372c, 2026-12-23) | Opus 5.6 · medium · no |
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.6 · medium · no |
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.6 · medium · no |
@@ -887,7 +887,7 @@ Model: Opus 5.6 max for the design, Opus 5.6 high for builds 1 and 2, Opus 5.6 m
 From notes: "the books should be readable in the game".
 The Three Books of the Readings (`docs/lore/the-three-books.md`) and other canon texts readable
 in the Field manual next to the Chronicle, Old Language with its Vulgar reading.
-Shares UI files with 48 and 45 (never at once); 48's hints may point to it.
+Shares UI files with 48 (never at once); 48's hints may point to it.
 Model: Opus 5.6 medium (UI page, text from canon).
 
 ### 36. More music (third-party)
@@ -921,7 +921,7 @@ The author's answers (card, 2026-12-09): the first hints are for **selection and
 profile** (each shows once; a settings button resets them); **one settings switch, Hints on/off**
 (off hides the first-time hints; button tooltips still show on a short hover).
 Model: Opus 5.6 medium (UI Toolkit HUD and menus; reviewer at default effort). Files:
-`UI/HUDController.cs`, `UI/MenuController.cs`, the USS/UXML; do not run beside 31, 35 or 45
+`UI/HUDController.cs`, `UI/MenuController.cs`, the USS/UXML; do not run beside 31 or 35
 (shared UI files).
 96 (2026-12-22) is a prologue that teaches too: settle there what the hints need not repeat. Never beside 96.
 
@@ -941,7 +941,7 @@ it in the HUD, the Field Manual and docs/gameplay.md. Find a name the Host would
 player-facing place at once. The lore uses "the wing across" itself (section 13's table), so a new term there needs his OK.
 Internal names (`acrossWing`, the saved preference) stay.
 Check: a grep finds no old wording in player-facing text, the row fits at the smallest window size (a capture), `LoreTrials` pass.
-Never beside 45 or 48 (menu files).
+Never beside 48 (menu files).
 Model: Opus 5.6 · medium.
 
 ### 96. Prologue on Matins: a walk, a drive, a lumen service
@@ -1453,6 +1453,8 @@ Model: Opus 5.6 medium.
 Added 2026-12-22: 97 (licence), 98 (signed installers) and 99 (final legal review) come before the public page goes up.
 **Always free, never sold** (the author, 2026-12-22, 97): no price on the page; donations or ads would need his card first (they end the ground CC BY-NC
 assets stand on). It says "source available", not "open source".
+**Done (d62372c, 2026-12-23):** version 0.1.0 from `CHANGELOG.md`, the release build and its check (`Tools/check_release.py`), the store text and the steps
+(`docs/releasing.md`). Left to the author: the itch.io page and the upload, after 99 and a decision on 98; the GitHub description.
 Looked (2026-12-23): itch.io's "No payments" mode asks for nothing, "$0 or Donate" asks for a donation ([pricing](https://itch.io/docs/creators/pricing)): used, the steps name "No payments".
 Looked (2026-12-23): a Mac archive sent without butler can lose the executable bit, and butler takes `--userversion` and tags a channel named `mac` ([itch, macOS](https://itch.io/docs/itch/integrating/platforms/macos.html), [butler](https://itch.io/docs/butler/pushing.html)): used, a `ditto` zip whose signature is checked after unzipping, and the butler line in `docs/releasing.md`.
 Looked (2026-12-23): itch.io's AI-disclosure rule covers any project's generated material and wants it in the description ([guidelines](https://itch.io/docs/creators/quality-guidelines)): used in the store text.
@@ -1463,7 +1465,7 @@ Looked (2026-12-23): an app without a paid signature opens through Privacy & Sec
 From notes: "guerrilla marketing".
 A low-cost plan to make the game known: where to post (devlogs, communities, short clips),
 what to show, a calendar. Nothing is posted without the author's OK.
-Model: Opus 5.6 medium (audit 2026-12-09: pure writing; depends on 45).
+Model: Opus 5.6 medium (audit 2026-12-09: pure writing; depends on 45, done).
 Added 2026-12-22: 97 (licence) comes before this item, and nothing is published before 99.
 To settle here: whether players may put videos of the game on channels that earn money (CC BY-NC on our art does not clearly allow it): a card, then a line in `LICENSE`.
 
@@ -1645,7 +1647,7 @@ Out of scope: tooltips and first-time hints (48), the books (35), the tutorial a
 His earlier rulings hold: brief hints, no help screens; star blue, no gold accents; WASD pans, keys named as on a US keyboard; AI internals never shown.
 Looked (2026-12-23), the backlog only; the outside look (RTS interface practice, accessibility guides) is stage a's first step.
 No blocker, but the audit gains from seeing the campaign page (31's slice, in progress) in the game. Check: both walks covered step by step; each pick measured before and after (clicks, seconds or a
-capture); `UXTrials` and `MenuTrials` still pass. b never beside 9, 31, 35, 45, 48, 94, 96.
+capture); `UXTrials` and `MenuTrials` still pass. b never beside 9, 31, 35, 48, 94, 96.
 Model: Opus 5.6 · high for the audit, medium for the picks.
 
 ### 114. Weekly maintenance: tools, backlog, backups, disk, licences
@@ -1747,13 +1749,13 @@ combat, morale, fire or AI behaviour is done, then the campaign goes on. Held ti
 picks. A new item of that kind joins this list; a look, sound, UI or platform item does not.
 
 **Order of work (a guess at the author's taste below rank 5):** 32 (its eight builds); 9 (card, then build); 34 (its three
-builds); 45. Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
+builds). Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
 morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 105, 109, 87. Then the rest of the campaign: 31c,
 59, 96. Not game changes, so not bound by this: 15, 36, 39, 43, 44, 46 and the others.
 Among the last things (the author, 2026-12-23): 40, and with it what needs a Windows build (98's Windows half).
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
-slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
+slice; 9 before 10 and campaign Act II; 32 before 33 and Act III.
 
 **Never in parallel (same files; one list, the prompts' `Relations:` lines repeat it):**
 `AI/Commander.cs`: 2, 3, 4, 23, 32, 34, 53, 85, 86, 88;
@@ -1762,13 +1764,13 @@ roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 34, 85, 87, 109, 110;
 `View/AudioDirector.cs`: 60, 61, 64, 65, 113;
-menu and UI files: 9, 35, 45, 48, 96, 111;
+menu and UI files: 9, 35, 48, 96, 111;
 61 with 62; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
 113 never beside 9b (the view from behind the Mech);
 34 never beside 9, 48, 111 (`UI/HUDController.cs`);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
-94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
+94 never beside 48; 103 never beside 65 (`View/Fauna.cs`);
 107 never beside 65, 103 (`View/Fauna.cs`);
 109a never beside 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
 110b never beside 107 (shaders); 111b never beside 94.
@@ -1796,7 +1798,7 @@ feasibility note until 32 is done).
 - **34 Research:** back in the order by his card, 2026-12-23; designed the same day ([design](research-design.md)), three builds left.
 - **40 Windows:** the author has a Windows PC to test on; cross-build here, give him the test steps.
 - **45 A normal game:** an itch.io page, version 0.x.
-- **46 Marketing plan:** after 45.
+- **46 Marketing plan:** after 45 (done).
 
 **Still needs the author's card:** none of the audited items.
 
