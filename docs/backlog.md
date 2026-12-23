@@ -74,8 +74,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 22 | Celebrants lift morale; comrades shun wounded Scorchers | World | open | Opus 5.6 · high · no |
 | 23 | Walls, and an AI that builds in good places | AI / World | open | Opus 5.6 · high (after an Opus 5.6 xhigh layout design) · no |
 | 24 | More natural cover and ruins on the map | Map | open | Opus 5.6 · high · no |
-| 25 | Better death animations | Look | open | Opus 5.6 · medium · no |
-| 26 | Layered soldier animation (aim over legs) | Look | open | Opus 5.6 · medium · no |
+| 25 | Better death animations | Look | done (2026f61, 2026-12-23) | Opus 5.6 · medium · no |
+| 26 | Layered soldier animation (aim over legs) | Look | done (2026f61, 2026-12-23) | Opus 5.6 · medium · no |
 | 27 | Better-looking trees | Look | open | Opus 5.6 · medium · no |
 | 28 | Third-person cinematic view (beta) | Modes | done (c7d57ac, 2026-12-20, through 79) | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
