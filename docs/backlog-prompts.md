@@ -46,7 +46,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 17 | Air dogfights | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
 | 23a / 23b | Walls and AI base layout: design / build | Opus 5.6 · xhigh / Opus 5.6 · high | no / yes | 23b: Full eval |
 | 24 | Natural cover and ruins | Opus 5.6 · high | yes | baselines after |
-| 25 | Animation round: 25 + 26 | Opus 5.6 · medium | yes | fps pair |
 | 27 | Trees | Opus 5.6 · medium | yes | fps pair, baselines after |
 | 31b / 31c | Campaign: slice + 30 / levels (31a done) | Opus 5.6 · medium / medium | yes | none |
 | 32b | General alliances, 2 v 2: build, eight sessions (32a done) | Opus 5.6 · xhigh | yes | Full eval at builds 1, 4, 8; benchmark at 3, 4 |
@@ -426,23 +425,10 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ## Look and animation
 
 ### 25. Animation round: better deaths (25), layered soldier animation (26)
-Opus 5.6 · medium. One session for both (one rig change).
-
-Relations: needs none; never beside 87b (soldier rigs); before none.
-```text
-Backlog items 25 and 26 in /Users/sige/starforge, one animation round: better death animations (25) and layered soldier animation, the upper body aiming over walking legs (26). Read items 25, 26 with python3 Tools/backlog.py show N (one call each) and the area notes for View, Tools/blender, Tools and Editor.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 25 26, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set both index statuses to in progress (<this session's title>, <date>).
-Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-25: better falls for soldiers and creatures, working with the ragdoll and the cape's bunching. 26: layers so a man walks and aims, runs and reloads. Third-party clips first (the author's picks stand in both items), licence checked before use and recorded in fetch_assets.py, THIRD-PARTY.md and the README; Mixamo is barred. Models go through the headless Blender pipeline, never hand-edited output. Presentation only. The campaign's walks need figures that hold at 2 m: keep that in view.
-Checks: Editor/ModelSheet.cs sheets read as PNGs before and after, the AgentPlay *Look captures of deaths and of walk-and-aim, python3 Tools/check_licences.py, then the measure-performance skill for a player fps pair (heavy run: only while the author says he is away, or when he starts it; the bar is 33 fps); reviewer at default effort.
-Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 25 and 26 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 25+26: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED <n>: <why>").
-```
+Done (2026f61): no prompt.
 
 ### 26. Layered soldier animation
-No own session: in the [animation round (25)](#25-animation-round-better-deaths-25-layered-soldier-animation-26).
+Done (2026f61): no prompt.
 
 ### 27. Better-looking trees
 Opus 5.6 · medium. Changes the seed-1000 look: baselines re-taken once after 24, 27 and 32.
@@ -995,7 +981,7 @@ Opus 5.6 · medium. Stage a is read-only on the code. A pick of stage b that cha
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 87a; never beside 14, 15, 17, 25, 26, 85 (the `FXDirector` set and the rig); before none.
+Relations (b): needs 87a; never beside 14, 15, 17, 85 (the `FXDirector` set and the rig); before none.
 ```text
 Backlog item 87 in /Users/sige/starforge: what moves in the game behaves as if it had weight. Read item 87 with python3 Tools/backlog.py show 87 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 87, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
