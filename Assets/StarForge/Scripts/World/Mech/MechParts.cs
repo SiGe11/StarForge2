@@ -494,6 +494,9 @@ namespace StarForge.World
             "THIRD LANTERN", "NINTH BELL", "LAST EMBER", "LONG WATCH", "COLD ANVIL", "GREY VIGIL", "FIRST STAR", "SEVENTH LAMP" };
         static readonly string[] Orders = { "the Ashen Covenant", "the Order of the Iron Lantern", "the Ninth Vigil", "the Sable Oath", "the Order of the Broken Crown", "the Emberguard", "the Wardens of the Long Night", "the Brazen Host" };
 
+        /// <summary>Another pilot, callsign and order for this Mech (GameWorld.NamePilotsApart).</summary>
+        public static void Rename(MechDesign d, uint seed) => Name(d, new Rng(seed == 0 ? 1u : seed));
+
         static void Name(MechDesign d, Rng r)
         {
             d.className = $"{d.Frame.name}-class {d.Loco.name}";

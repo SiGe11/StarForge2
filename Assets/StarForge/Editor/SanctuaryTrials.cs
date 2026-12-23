@@ -117,7 +117,7 @@ namespace StarForge.EditorTools
 
         void OnShot(GameEvent e)
         {
-            if ((e.kind != GameEventKind.Fire && e.kind != GameEventKind.Beam) || e.team > 1) return;
+            if ((e.kind != GameEventKind.Fire && e.kind != GameEventKind.Beam) || !w.IsSide(e.team)) return;
             shotsAll++;
             if (e.unit != null && e.unit.inGrounds) shotsInside++;
             if (e.unit != null) shotsBy[e.unit.id] = (shotsBy.TryGetValue(e.unit.id, out int n) ? n : 0) + 1;
@@ -144,7 +144,7 @@ namespace StarForge.EditorTools
         {
             foreach (var u in w.units)
             {
-                if (u == null || u.team > 1) continue;
+                if (u == null || !w.IsSide(u.team)) continue;
                 float now = Mathf.Max(0f, u.hp);
                 if (lastHp.TryGetValue(u.id, out float h) && now < h)
                 {
@@ -349,7 +349,7 @@ namespace StarForge.EditorTools
             float fought = w.time;
             yield return Until(w.time + 40f, "the end", null);
             int errs = errors - errors0;
-            bool pass = aliveInside && !endedEarly && turnedAt >= 29f && turnedAt <= 33f && outAt > 0f && outAt - turnedAt <= 20f && onMesh && toGoal >= 0f && toGoal < 3f && further && !back && w.winner == 0 && errs == 0;
+            bool pass = aliveInside && !endedEarly && turnedAt >= 29f && turnedAt <= 33f && outAt > 0f && outAt - turnedAt <= 20f && onMesh && toGoal >= 0f && toGoal < 3f && further && !back && w.Won(0) && errs == 0;
             SanctuaryTrials.report = $"{(pass ? "PASS" : "FAIL")} Hide: their last Digger in court 0: inside and alive for 25 s {aliveInside}, match over early {endedEarly} (want true, false); " +
                 $"turned out at {turnedAt:0.0} s (want 29-33), out of the grounds at {outAt:0.0} s (want within 20 s of it); at 60 s on the NavMesh {onMesh}, {toGoal:0.0} m from its goal (want true, under 3); " +
                 $"sent 20 m on, there {further} (want true); sent back in, got in {back} (want false); " +
@@ -366,7 +366,7 @@ namespace StarForge.EditorTools
             int errors0 = errors, inside = 0, impacts = 0;
             void OnImpact(GameEvent e)
             {
-                if (e.kind != GameEventKind.Impact || e.team > 1) return;
+                if (e.kind != GameEventKind.Impact || !w.IsSide(e.team)) return;
                 impacts++;
                 if (s.Contains(new Vector2(e.pos.x, e.pos.z))) inside++;
             }

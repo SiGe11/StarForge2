@@ -30,6 +30,11 @@ Scripts/AI/MechBrain\.Escort               ; 4 ; each ; CreedTrials.Yeomen ; log
 Scripts/(World/[^/]*|World/Mech/[^/]*|Sim/[^/]*)$ ; 3 ; if ; Editor Full ; 8 ; a rule or balance number changed (then level 4; once, at the end)
 StarForge/Data/Units/                       ; 4 ; each ; the duel or trial of the unit whose numbers changed ; 2 ; RosterTrials.Duels*, TacticalTrials; the Mech: MechDuel
 StarForge/Data/Units/                       ; 4 ; end  ; Editor Full ; 8 ;
+Scripts/World/GameWorld\.(Sides|Friends|Cheat)|Scripts/World/GameWorld\.cs|Scripts/Game/MatchRules ; 3 ; each ; AllyTrials.Sides ; 1 ; three and four sides
+Scripts/World/GameWorld\.(Sides|Tactical)|Scripts/World/(GameWorld|SightMap)\.cs ; 3 ; each ; AllyTrials.Sight ; 1 ; a pact's one fog
+Scripts/World/GameWorld\.(Sides|Friends|Tactical|Vehicles|Air|FogFire|Grenades)|Scripts/World/Unit(\.Tactical|)\.cs ; 3 ; each ; AllyTrials.NoHostile ; 2 ; allies never shoot
+Scripts/World/GameWorld\.(Sides|Cheat)|Scripts/World/GameWorld\.cs|Scripts/Game/GameBootstrap ; 3 ; each ; AllyTrials.Fallen ; 1 ; the end by pact
+^Assets/StarForge/(Scripts|UI)/.*\.cs$ ; 2 ; each ; Tools/two_sides.py ; 0.1 ; no new code for two sides only
 Scripts/World/Unit(\.Tactical|\.Guild|)\.cs ; 3 ; each ; BugTrials.Targeting ; log ; on a held map (WoundTrials.Seed1000)
 Scripts/World/Unit(\.Tactical|)\.cs        ; 3 ; if ; BugTrials.GiveWay ; log ; which enemy a unit takes or lets go changed (UpdateCombat, ReviewTarget); a tower on a wall alone, under a minute: GiveWayTower
 Scripts/World/Unit(\.Guild|)\.cs            ; 3 ; each ; BugTrials.Harvest ; log ;

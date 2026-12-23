@@ -26,7 +26,7 @@ namespace StarForge.World
 
         [Header("Identity")]
         public UnitDef def;
-        [Tooltip("0 player, 1 AI, 2 neutral")] public int team = 2;
+        [Tooltip("0 the player's side, 1 to 3 the others. What belongs to nobody (ore) becomes GameWorld.Neutral as it enters the world, whatever stands here")] public int team = GameWorld.Neutral;
         [Tooltip("Ore remaining (ore nodes only).")] public int oreLeft = NodeCapacity;
         /// <summary>Ore nodes: when a round or blast last struck it, when a burst it has coming goes off (-1 none), and
         /// when it last burst (GameWorld.Ore).</summary>
@@ -608,7 +608,7 @@ namespace StarForge.World
             // reach, and keeps working: it neither chases nor drops the load.
             if (!acquires && def.harvester && def.weapon != WeaponKind.Auto && (order == Order.Harvest || order == Order.Return))
             {
-                if (!Live(target) || target.team == team || target.inGrounds || target.wounded || target.Spared || Dist(target) - target.def.radius > def.range || !GameWorld.CanHit(this, target))
+                if (!Live(target) || world.Allied(target.team, team) || target.inGrounds || target.wounded || target.Spared || Dist(target) - target.def.radius > def.range || !GameWorld.CanHit(this, target))
                     target = world.NearestEnemyInReach(this, def.range, false);
                 targetOrdered = false;
                 // Turned onto the target first: the Prospector's roof gun is a turret.
@@ -617,7 +617,7 @@ namespace StarForge.World
             }
             // A target gone into the kept twin house's grounds is lost like a dead one (kept, attackers closed
             // on it and walked in after it).
-            if (!Live(target) || target.team == team || target.inGrounds || target.wounded || target.Spared)
+            if (!Live(target) || world.Allied(target.team, team) || target.inGrounds || target.wounded || target.Spared)
             {
                 target = null;
                 targetOrdered = false;
@@ -709,7 +709,7 @@ namespace StarForge.World
             if (laneHeld && FriendHeldLong)
             {
                 // Sent after it by the player: say once why his rounds stay in the gun.
-                if (targetOrdered && team == 0) world.SayWhy(team, WhyCause.LaneHeld, target.pos, "Holding fire: our own men stand in the line");
+                if (targetOrdered && team == GameWorld.LocalSide) world.SayWhy(team, WhyCause.LaneHeld, target.pos, "Holding fire: our own men stand in the line");
                 fireBlocked = true; return false;
             }
             float want = Mathf.Atan2(target.pos.x - pos.x, target.pos.y - pos.y);
@@ -837,7 +837,7 @@ namespace StarForge.World
             bool alarmed = def.Armed && !world.Truce && world.time - M.alarmT < GameWorld.CampAlarm &&
                            (M.alarmAt - spot).sqrMagnitude < GameWorld.AlarmReach * GameWorld.AlarmReach;
             float reach = GameWorld.CampLeash + def.range;
-            if (!alarmed || !Live(target) || target.team == team || (target.pos - spot).sqrMagnitude > reach * reach)
+            if (!alarmed || !Live(target) || world.Allied(target.team, team) || (target.pos - spot).sqrMagnitude > reach * reach)
             {
                 target = null;
                 if (alarmed)
@@ -1052,7 +1052,7 @@ namespace StarForge.World
 
             var what = queue[0];
             var d = Defs.Get(what);
-            Vector2 rallyPt = rallySet ? rally : pos + Norm(world.Map.StartPos(1 - team) - pos) * 8f;
+            Vector2 rallyPt = rallySet ? rally : pos + Norm(world.FoeStart(team, pos) - pos) * 8f;
 
             // Exit on the side facing the rally point, sweeping outward from there -- onto the
             // ground the bases share where there is any: the first walkable spot could be a

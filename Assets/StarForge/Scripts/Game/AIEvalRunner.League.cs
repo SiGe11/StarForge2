@@ -200,7 +200,7 @@ namespace StarForge.Game
         {
             finished = true;
             world.Ticked -= OnLeagueTick;
-            int w = world.winner;
+            int w = world.Drawn ? 2 : world.winner;   // the record's draw stays 2 (Tools read it)
             string result = w == 0 ? "side 0 won" : w == 1 ? "side 1 won" : w == 2 ? "draw" : "time cap";
             float wall = Time.realtimeSinceStartup - wallStart;
             var sb = new StringBuilder();

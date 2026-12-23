@@ -65,7 +65,7 @@ namespace StarForge.EditorTools
             int right = 0, wrong = 0, untagged = 0; var byWing = new int[4]; var bad = new List<string>();
             foreach (var u in world.units)
             {
-                if (!Unit.Live(u) || (u.team != 0 && u.team != 1) || u.dying || u.deserted) continue;
+                if (!Unit.Live(u) || !world.IsSide(u.team) || u.dying || u.deserted) continue;
                 int want = 1 + Wings.Of(u.team);
                 int got = -1;
                 foreach (var r in u.GetComponentsInChildren<Renderer>(false))

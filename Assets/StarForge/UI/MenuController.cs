@@ -2209,21 +2209,21 @@ namespace StarForge.UI
         void OnMatchEnded(int winner)
         {
             int me = player != null ? player.team : 0;
-            bool won = winner == me;
-            int result = winner > 1 ? 2 : won ? 1 : 0;
+            bool drawn = world.Drawn, won = world.Won(me);
+            int result = drawn ? 2 : won ? 1 : 0;
             endTitle.RemoveFromClassList("m-end-title--defeat");
             endTitle.RemoveFromClassList("m-end-title--draw");
             if (MatchSettings.spectate)
             {
-                endTitle.text = winner > 1 ? "DRAW" : $"{Wings.NameOf(winner == 0 ? 0 : 1).ToUpperInvariant()} WINS";
-                endTitle.EnableInClassList("m-end-title--defeat", winner == 1);
+                endTitle.text = drawn ? "DRAW" : $"{Wings.NameOf(world.Won(0) ? 0 : 1).ToUpperInvariant()} WINS";
+                endTitle.EnableInClassList("m-end-title--defeat", !drawn && !world.Won(0));
             }
             else
             {
-                endTitle.text = winner > 1 ? "DRAW" : won ? "VICTORY" : "DEFEAT";   // both sides gone in one tick
-                endTitle.EnableInClassList("m-end-title--defeat", !won && winner <= 1);
+                endTitle.text = drawn ? "DRAW" : won ? "VICTORY" : "DEFEAT";   // both sides gone in one tick
+                endTitle.EnableInClassList("m-end-title--defeat", !won && !drawn);
             }
-            endTitle.EnableInClassList("m-end-title--draw", winner > 1);
+            endTitle.EnableInClassList("m-end-title--draw", drawn);
             int t = Mathf.FloorToInt(world.time);
             endSubtitle.text = $"{t / 60}:{t % 60:00} · opponent {bootstrap.AI.Difficulty}";
             if (world.ReckoningTeam == me) endSubtitle.text += " · cheat mode: the animals had the last word";

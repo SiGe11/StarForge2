@@ -155,7 +155,7 @@ namespace StarForge.AI
                 if (punishing) StopPunishing(null, null);
                 // One last word as the match ends, if it is still standing to say it; a draw (both
                 // sides gone in one tick) is neither won nor lost and gets none.
-                if (PlayersSide && w.winner != 2 && Mech is Unit last && last.mech.Landed) Speak(last, speech.Final(last, F.design, w.winner == team));
+                if (PlayersSide && !w.Drawn && Mech is Unit last && last.mech.Landed) Speak(last, speech.Final(last, F.design, w.Won(team)));
                 return;
             }
             Budget.Tick(dt);

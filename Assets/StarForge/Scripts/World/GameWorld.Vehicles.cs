@@ -87,7 +87,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == not || o.dying || o.team == s.team || o.team == 2 || o.Untargetable) continue;
+                        if (o == null || o == not || o.dying || !AtWar(s.team, o.team) || o.Untargetable) continue;
                         if (o.def.flying ? !s.def.hitsAir : !s.def.hitsGround) continue;
                         if (tower && !FightsBack(o)) continue;
                         float d = (o.pos - s.pos).magnitude - o.def.radius;
@@ -152,7 +152,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.wounded || o.team == u.team || o.team == 2 || o.def.flying || o.def.Heavy || o.def.building) continue;
+                        if (o == null || o.dying || o.wounded || !AtWar(u.team, o.team) || o.def.flying || o.def.Heavy || o.def.building) continue;
                         if (!TacticalRules.AntiArmour(o.def.weapon)) continue;
                         float d = (o.pos - u.pos).magnitude;
                         if (d > o.def.range + TacticalRules.TankBackMargin || d >= bestD || !Sees(u.team, o)) continue;
@@ -191,7 +191,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2 || o.def.flying || o.def.building || o.def.Heavy) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team) || o.def.flying || o.def.building || o.def.Heavy) continue;
                         if (o.mech != null || o.Untargetable) continue;
                         float d = (o.pos - u.pos).magnitude;
                         if (d - o.def.radius > reach || !Sees(u.team, o) || SanctBlocks(u, o)) continue;   // the kept twin house
@@ -254,7 +254,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == not || o.dying || o.team == u.team || o.team == 2 || o.Untargetable) continue;
+                        if (o == null || o == not || o.dying || !AtWar(u.team, o.team) || o.Untargetable) continue;
                         if (!o.def.Heavy && !o.def.building) continue;
                         if (o.def.flying ? !u.def.hitsAir : !u.def.hitsGround) continue;
                         float d = (o.pos - u.pos).magnitude - o.def.radius;

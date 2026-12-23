@@ -115,7 +115,7 @@ namespace StarForge.Campaign
             w.Walker.WalkTo(Place, 1.2f, North);
             yield return Slit(w, 0.5f, 0.3f, 0.3f);
             yield return w.Look(14f, 3f, 1.4f);
-            m.World.Raise(new GameEvent { kind = GameEventKind.Quenching, index = 0, team = 2, pos = w.World.Map.Ground(Bell) });
+            m.World.Raise(new GameEvent { kind = GameEventKind.Quenching, index = 0, team = GameWorld.Neutral, pos = w.World.Map.Ground(Bell) });
             yield return w.For(2.2f);
             yield return Slit(w, 0.3f, 0f, 1.2f);
             foreach (var c in company) c.Play("CrouchIdle", 0.7f);

@@ -26,10 +26,10 @@ namespace StarForge.World
         /// found no room.</summary>
         public int Field(int team, Force f, List<Unit> into = null)
         {
-            if (f == null || team < 0 || team > 1 || f.type <= UnitType.None || f.type >= UnitType.Count) return 1;
+            if (f == null || !IsSide(team) || f.type <= UnitType.None || f.type >= UnitType.Count) return 1;
             var def = Defs.Get(f.type);
             if (def == null || def.neutral || f.type == UnitType.Mech || (f.type == UnitType.MechBay && !rules.mechs)) return f.count;
-            Vector2 start = map.StartPos(team), out1 = (map.StartPos(1 - team) - start).normalized;
+            Vector2 start = map.StartPos(team), out1 = (FoeStart(team, start) - start).normalized;
             Vector2 at = f.at ?? start + out1 * 14f;
             float yaw = team == 0 ? 0f : Mathf.PI;
             int missed = 0;

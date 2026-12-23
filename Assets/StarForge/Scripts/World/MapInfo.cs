@@ -26,8 +26,13 @@ namespace StarForge.World
 
         void Awake() => Instance = this;
 
-        public Vector2 StartPos(int team) =>
-            new Vector2(startLocations[team].position.x, startLocations[team].position.z);
+        /// <summary>Where a side starts. The map has two places so far; a third or fourth side (trials) shares them in turn
+        /// until the layouts come (backlog 32, build 2).</summary>
+        public Vector2 StartPos(int team)
+        {
+            var at = startLocations[team < startLocations.Length ? team : team % startLocations.Length].position;
+            return new Vector2(at.x, at.z);
+        }
 
         public float HeightAt(Vector2 p) =>
             terrain.SampleHeight(new Vector3(p.x, 0f, p.y)) + TerrainTransform.position.y;

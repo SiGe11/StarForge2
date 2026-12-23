@@ -8,10 +8,12 @@ namespace StarForge.World
     {
         /// <summary>How it stands. Owned by the simulation; a soldier's thinking chooses it.</summary>
         [System.NonSerialized] public Posture posture;
-        /// <summary>Until when each side knows where it is (GameWorld.TickSpotting), and which of that
-        /// side's units saw it last, tried first next time.</summary>
-        [System.NonSerialized] public float spotted0, spotted1;
-        [System.NonSerialized] public Unit seer0, seer1;
+        /// <summary>Until when each pact knows where it is (GameWorld.TickSpotting), and which of its units saw it last,
+        /// tried first next time.</summary>
+        [System.NonSerialized] PerSide<float> spotted;
+        [System.NonSerialized] PerSide<Unit> seer;
+        /// <summary>The side of the last foe whose hand hurt it, -1 before that (GameWorld.KillerOf).</summary>
+        [System.NonSerialized] public int hurtBy = -1;
         /// <summary>When it last fired: a gun gives away where it is.</summary>
         [System.NonSerialized] public float firedAt = -99f;
         /// <summary>The wreck it left, for the view to keep while the record stands.</summary>
@@ -47,17 +49,19 @@ namespace StarForge.World
         [System.NonSerialized] public Vector2 targetSeenAt;
         [System.NonSerialized] Unit targetSeenOf;
 
-        public float SpottedUntil(int team) => team == 0 ? spotted0 : spotted1;
+        /// <summary>Until when this pact knows where it is; ask <see cref="GameWorld.Sees"/> with a side.</summary>
+        public float SpottedBy(int pact) => spotted[pact];
+        public Unit SeenLastBy(int pact) => seer[pact];
 
         /// <summary>In cover he is out from it a moment before and after each round, and back behind it
         /// between them.</summary>
         public bool ShowsForShot => !Reloading && (cooldown <= PeekFor || cooldown >= def.cooldown - PeekFor);
         const float PeekFor = 0.12f;
 
-        public void Spot(int team, float until, Unit by)
+        public void Spot(int pact, float until, Unit by)
         {
-            if (team == 0) { spotted0 = until; seer0 = by; }
-            else { spotted1 = until; seer1 = by; }
+            spotted[pact] = until;
+            seer[pact] = by;
         }
 
         /// <summary>How tall a target it makes.</summary>
@@ -121,6 +125,8 @@ namespace StarForge.World
         void ReviewTarget()
         {
             if (!Live(target) || target.team == team) return;
+            // Never an ally; nor a side a truce has since been made with.
+            if (world.IsSide(target.team) && !world.AtWar(team, target.team)) { LetGoForTruce(target.team); return; }
             if (targetSeenOf != target) { targetSeenOf = target; targetSeenAt = target.pos; }
             if (world.Sees(team, target)) { targetSeenAt = target.pos; seenOf = target; seenPoint = target.pos; seenTime = world.time; return; }
             // Lost from sight: once, if smoke hides him, fire into it at where he was last seen.

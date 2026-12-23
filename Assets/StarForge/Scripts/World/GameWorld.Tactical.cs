@@ -30,7 +30,7 @@ namespace StarForge.World
         public readonly int[] StruckIn = new int[5];
         /// <summary>Rounds at soldiers and how many struck, by the target's side and what it was doing
         /// (team x 5 + mode; the trials').</summary>
-        public readonly int[] RoundsAt = new int[10], StruckAt = new int[10];
+        [System.NonSerialized] public int[] RoundsAt = new int[10], StruckAt = new int[10];
         public int CoverSearches, CoverFound;
         /// <summary>What the sight rules and the shots' lines cost, milliseconds in all (the benchmark's report).</summary>
         public double SightMs, LinesMs;
@@ -61,12 +61,14 @@ namespace StarForge.World
         public void ReseedCombat(uint seed) => combatRng = new Rng(seed ^ 0xC0B47u);
 
         /// <summary>Does this side know where this unit is? Everything that weighs or shoots at an enemy
-        /// asks this, the AI as the player's view. Neutrals (the creatures' side) by the fog's cell.</summary>
+        /// asks this, the AI as the player's view. What one side of a pact sees they all see, and each other. Neutrals by
+        /// the fog's cell.</summary>
         public bool Sees(int team, Unit e)
         {
-            if (e.team > 1) return Visible(team, e.pos);
-            if (e.team == team) return true;
-            return e.SpottedUntil(team) > time;
+            if ((uint)team >= (uint)sideCount) return false;
+            if ((uint)e.team >= (uint)sideCount) return Visible(team, e.pos);
+            int pact = pactOf[team];
+            return pactOf[e.team] == pact || e.SpottedBy(pact) > time;
         }
 
         // ------------------------------------------------------------ shots
@@ -324,7 +326,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2 || o.Untargetable || !CanHit(u, o)) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team) || o.Untargetable || !CanHit(u, o)) continue;
                         if (fightsBackOnly && !FightsBack(o)) continue;
                         float d = (o.pos - u.pos).magnitude - o.def.radius;
                         if (d > reach || !Sees(u.team, o) || SanctBlocks(u, o)) continue;   // the kept twin house
@@ -470,7 +472,7 @@ namespace StarForge.World
             Unit struck = DecideShot(s, t, out Vector3 muzzle, out Vector3 end, out bool stopped);
             if (shotOre != null) StrikeOre(shotOre, RoundOnOre(s), end, (end - muzzle).normalized, false);
             ShotsFired++;
-            if (t.def.bodyRadius > 0f && t.team < 2)
+            if (t.def.bodyRadius > 0f && IsSide(t.team))
             {
                 RoundsAt[t.team * 5 + (int)t.mode]++;
                 if (struck == t) StruckAt[t.team * 5 + (int)t.mode]++;
@@ -554,7 +556,7 @@ namespace StarForge.World
                 float inside = c.radius + 1f;
                 if ((c.at - from).sqrMagnitude < inside * inside) return false;
                 if (DistToSegment(c.at, from, to) >= c.radius) continue;
-                if (c.team == team) return false;
+                if (Allied(c.team, team)) return false;   // an ally's cloud hides none of his friends' targets from us either
                 screened = true;
             }
             return screened;
@@ -617,7 +619,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == s.team || o.team == 2 || o.def.bodyRadius <= 0f || o.inGrounds) continue;
+                        if (o == null || o.dying || !AtWar(s.team, o.team) || o.def.bodyRadius <= 0f || o.inGrounds) continue;
                         float t = Mathf.Clamp01(((o.pos.x - a.x) * dx + (o.pos.y - a.z) * dz) / flat2);
                         float ox = a.x + dx * t - o.pos.x, oz = a.z + dz * t - o.pos.y;
                         float d2 = ox * ox + oz * oz;
@@ -630,11 +632,11 @@ namespace StarForge.World
         /// held for a friend in the lane (FriendInLane).</summary>
         public int FriendRoundHits, FriendRoundKills, RoundsHeldForFriends;
 
-        /// <summary>A round of <paramref name="s"/>'s strikes <paramref name="struck"/>. A friend's source is himself, as
+        /// <summary>A round of <paramref name="s"/>'s strikes <paramref name="struck"/>. A friend's (an ally's too) source is himself, as
         /// from a friend's burst: no alarm, no retaliation, no kill for the enemy, and a loss to his side's morale.</summary>
         void RoundStrikes(Unit s, Unit struck, float dmg)
         {
-            bool friend = struck.team == s.team;
+            bool friend = Allied(struck.team, s.team);
             if (friend) FriendRoundHits++;
             Damage(struck, dmg, s.pos, friend ? struck : s);
             if (friend && struck.dying) FriendRoundKills++;
@@ -666,7 +668,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == s || o.dying || o.team != s.team || o.def.flying || o.def.building || o.Untargetable) continue;
+                        if (o == null || o == s || o.dying || !Allied(o.team, s.team) || o.def.flying || o.def.building || o.Untargetable) continue;
                         Vector2 ao = o.pos - a;
                         float along = ao.x * dir.x + ao.y * dir.y;
                         if (along < from || along > reach) continue;
@@ -698,8 +700,8 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == s || o.dying || o.team == 2 || o.def.flying || o.Untargetable) continue;
-                        bool enemy = o.team != s.team;
+                        if (o == null || o == s || o.dying || !IsSide(o.team) || o.def.flying || o.Untargetable) continue;
+                        bool enemy = !Allied(o.team, s.team);
                         if (!enemy && !o.def.building && !friendsTake) continue;
                         float t = SightMap.RayCircle(a.x, a.z, dx, dz, flat2, o.pos.x, o.pos.y, o.BodyRadius);
                         if (t >= stop) continue;
@@ -764,13 +766,17 @@ namespace StarForge.World
         public void RevealShooter(Unit s)
         {
             s.firedAt = time;
-            int side = 1 - s.team;
-            if ((side != 0 && side != 1) || s.SpottedUntil(side) > time) return;
-            lineWatch.Restart();
-            TrySpot(s, side);
-            lineWatch.Stop();
-            LinesMs += lineWatch.Elapsed.TotalMilliseconds;
-            if (side == 0) s.visibleToPlayer = Sees(0, s);   // its flash is drawn this frame
+            if (!IsSide(s.team)) return;
+            int own = pactOf[s.team], local = PactOf(LocalSide);
+            foreach (int pact in pacts)
+            {
+                if (pact == own || s.SpottedBy(pact) > time) continue;
+                lineWatch.Restart();
+                TrySpot(s, pact);
+                lineWatch.Stop();
+                LinesMs += lineWatch.Elapsed.TotalMilliseconds;
+                if (pact == local) s.visibleToPlayer = Sees(LocalSide, s);   // its flash is drawn this frame
+            }
         }
 
         // ------------------------------------------------------------ soldiers' thinking
@@ -800,7 +806,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2 || o.Untargetable || !FightsBack(o)) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team) || o.Untargetable || !FightsBack(o)) continue;
                         float d = (o.pos - u.pos).sqrMagnitude;
                         if (d >= bestD || !Sees(u.team, o)) continue;
                         bestD = d;
@@ -892,9 +898,9 @@ namespace StarForge.World
         }
 
         /// <summary>Does most of his shelter here from this enemy come from an outcrop (trials)?</summary>
-        public bool ShelteredByOre(Vector2 spot, Unit threat)
+        public bool ShelteredByOre(Vector2 spot, Unit threat, int side)
         {
-            shelterTeam = threat.team == 0 ? 1 : 0;
+            shelterTeam = side;
             coverOreLines = 0; coverOre = null;
             float c = CoverShare(spot, threat);
             return OreShelterCost(spot, c, 3) > 0f;
@@ -902,7 +908,7 @@ namespace StarForge.World
 
         /// <summary>Is what shelters him here from this enemy an outcrop that sparks (or is he beside one)? He looks for
         /// other cover (Unit.Soldier).</summary>
-        public bool OreSparkingFor(Vector2 spot, Unit threat)
+        public bool OreSparkingFor(Vector2 spot, Unit threat, int side)
         {
             if (OreNodes.Count == 0 || threat == null) return false;
             // Asked of every man in cover four times a second: nothing to weigh unless one within reach sparks.
@@ -914,16 +920,17 @@ namespace StarForge.World
             }
             if (!near) return false;
             if (OreSparkingBeside(spot)) return true;
-            shelterTeam = threat.team == 0 ? 1 : 0;
+            shelterTeam = side;
             coverOreLines = 0; coverOre = null;
             float c = CoverShare(spot, threat);
             return OreShelterCost(spot, c, 3) >= OreCoverSparking;
         }
 
-        /// <summary>Does his cover still stand between him and this enemy, the most of him?</summary>
-        public bool CoversFrom(Vector2 spot, Unit threat)
+        /// <summary>Does his cover still stand between him and this enemy, the most of him? <paramref name="side"/> his: its
+        /// tanks and its allies' are cover too.</summary>
+        public bool CoversFrom(Vector2 spot, Unit threat, int side)
         {
-            shelterTeam = threat.team == 0 ? 1 : 0;
+            shelterTeam = side;
             return CoverShare(spot, threat) >= 0.5f;
         }
 
@@ -1023,7 +1030,7 @@ namespace StarForge.World
                         for (int i = gridHead[tz * GRID + tx]; i >= 0; i = gridNext[i])
                         {
                             var o = i < units.Count ? units[i] : null;
-                            if (o == null || o.dying || o.team != u.team || !IsTankLike(o) || shelters.Count >= MostShelters) continue;
+                            if (o == null || o.dying || !Allied(o.team, u.team) || !IsTankLike(o) || shelters.Count >= MostShelters) continue;
                             if ((o.pos - u.pos).sqrMagnitude < (reach + o.BodyRadius) * (reach + o.BodyRadius))
                                 shelters.Add(new Vector3(o.pos.x, o.pos.y, o.BodyRadius));
                         }
@@ -1070,7 +1077,7 @@ namespace StarForge.World
                     for (int i = gridHead[gz * GRID + gx]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == threat || o.dying || o.team == u.team || o.team == 2 || !FightsBack(o) || !Sees(u.team, o)) continue;
+                        if (o == null || o == threat || o.dying || !AtWar(u.team, o.team) || !FightsBack(o) || !Sees(u.team, o)) continue;
                         mass += o.pos;
                         seen++;
                     }
@@ -1211,7 +1218,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == u || o.team != u.team || o.dying) continue;
+                        if (o == null || o == u || !Allied(o.team, u.team) || o.dying) continue;
                         if ((o.pos - p).sqrMagnitude < apart * apart) return true;
                         if ((o.mode == SoldierMode.ToCover || o.mode == SoldierMode.InCover) && (o.coverAt - p).sqrMagnitude < apart * apart) return true;
                     }
@@ -1261,10 +1268,11 @@ namespace StarForge.World
 
         static Vector3 TopOf(Unit e) => e.def.flying ? AirPoint(e) : e.Ground + Vector3.up * (e.BodyHeight * 0.9f);
 
-        bool Notices(Unit o, Unit e, float k)
+        /// <summary>Does this looker, one of <paramref name="pact"/>'s, notice it?</summary>
+        bool Notices(Unit o, Unit e, float k, int pact)
         {
             if (o != null && time < o.blindUntil) return false;
-            if (o == null || o.dying || o.team != 1 - e.team) return false;
+            if (o == null || o.dying || !IsSide(o.team) || pactOf[o.team] != pact) return false;
             float reach = LookFrom(o);
             if (reach <= 0f) return false;
             // A Mech's sensors (the user: "the Mech can see through fog"): within its sight nothing hides from it,
@@ -1279,21 +1287,21 @@ namespace StarForge.World
             return Sight.Clear(EyeOf(o), TopOf(e), o.def.building ? o.def.radius : 0f);
         }
 
-        /// <summary>Does this side now see it? Whoever saw it last is asked first: the usual answer. Only
+        /// <summary>Does this pact (not its own) now see it? Whoever saw it last is asked first: the usual answer. Only
         /// with <paramref name="scan"/> is everyone else in reach asked.</summary>
-        void TrySpot(Unit e, int side, bool scan = true)
+        void TrySpot(Unit e, int pact, bool scan = true)
         {
             if (!e.def.IsMobile)
             {
                 // A structure is a big thing that stays put: where its ground can be seen, it is.
-                if (Visible(side, e.pos) || NearVisible(side, e)) e.Spot(side, time + SpotHold, null);
+                if (Visible(pact, e.pos) || NearVisible(pact, e)) e.Spot(pact, time + SpotHold, null);
                 return;
             }
-            // A Pathfinder's flare shows both sides what it lights (GameWorld.Companies): posture, stillness, woods hide nobody.
-            if (Flares.Count > 0 && Lit(e)) { e.Spot(side, time + SpotHold, null); return; }
+            // A Pathfinder's flare shows every side what it lights (GameWorld.Companies): posture, stillness, woods hide nobody.
+            if (Flares.Count > 0 && Lit(e)) { e.Spot(pact, time + SpotHold, null); return; }
             float k = Conceal(e);
-            var last = side == 0 ? e.seer0 : e.seer1;
-            if (Unit.Live(last) && Notices(last, e, k)) { e.Spot(side, time + SpotHold, last); return; }
+            var last = e.SeenLastBy(pact);
+            if (Unit.Live(last) && Notices(last, e, k, pact)) { e.Spot(pact, time + SpotHold, last); return; }
             if (!scan) return;
             CellRange(e.pos, 62f, out int x0, out int x1, out int z0, out int z1);
             for (int z = z0; z <= z1; z++)
@@ -1301,8 +1309,8 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == last || !Notices(o, e, k)) continue;
-                        e.Spot(side, time + SpotHold, o);
+                        if (o == last || !Notices(o, e, k, pact)) continue;
+                        e.Spot(pact, time + SpotHold, o);
                         return;
                     }
         }
@@ -1317,7 +1325,8 @@ namespace StarForge.World
         /// <summary>Structures every pass, as their ground comes into view (the AI forgets a remembered
         /// structure whose ground it sees and which it does not see there). Of the rest, a share each
         /// pass, each about three times a second: once the lines run out only by who saw it last, so
-        /// what is in plain sight stays seen while a hidden army is asked about.</summary>
+        /// what is in plain sight stays seen while a hidden army is asked about. Each is asked about once for every pact
+        /// it does not belong to.</summary>
         void TickSpotting()
         {
             int count = units.Count;
@@ -1326,15 +1335,16 @@ namespace StarForge.World
             for (int i = 0; i < count; i++)
             {
                 var e = units[i];
-                if (e != null && !e.dying && e.team <= 1 && !e.def.IsMobile) TrySpot(e, 1 - e.team);
+                if (e == null || e.dying || !IsSide(e.team) || e.def.IsMobile) continue;
+                foreach (int pact in pacts) if (pact != pactOf[e.team]) TrySpot(e, pact);
             }
             int slice = Mathf.Max(8, count / 3);
             for (int n = 0; n < slice; n++)
             {
                 if (spotNext >= units.Count) spotNext = 0;
                 var e = units[spotNext++];
-                if (e == null || e.dying || e.team > 1 || !e.def.IsMobile) continue;
-                TrySpot(e, 1 - e.team, spotLines < SpotLinesPerPass);
+                if (e == null || e.dying || !IsSide(e.team) || !e.def.IsMobile) continue;
+                foreach (int pact in pacts) if (pact != pactOf[e.team]) TrySpot(e, pact, spotLines < SpotLinesPerPass);
             }
         }
 
@@ -1342,22 +1352,21 @@ namespace StarForge.World
         {
             sightWatch.Restart();
             Sight.Refresh(this);
-            System.Array.Clear(vis[0], 0, vis[0].Length);
-            System.Array.Clear(vis[1], 0, vis[1].Length);
+            foreach (int pact in pacts) System.Array.Clear(vis[pact], 0, vis[pact].Length);
 
             // New eyes at once; the rest in turn, carrying on next pass from where the budget ran out.
             int count = units.Count;
             for (int n = 0; n < count; n++)
             {
                 var e = units[n];
-                if (e != null && !e.dying && e.team <= 1 && e.viewCount < 0) SweepView(e);
+                if (e != null && !e.dying && IsSide(e.team) && e.viewCount < 0) SweepView(e);
             }
             int budget = SweepsPerPass;
             for (int n = 0; n < count && budget > 0; n++)
             {
                 if (sweepNext >= count) sweepNext = 0;
                 var e = units[sweepNext++];
-                if (e == null || e.dying || e.team > 1) continue;
+                if (e == null || e.dying || !IsSide(e.team)) continue;
                 float lasts = e.def.IsMobile ? ViewLasts : StructureViewLasts;
                 if (time - e.viewAt < lasts && (e.pos - e.viewFrom).sqrMagnitude < WalkedForNewView * WalkedForNewView) continue;
                 SweepView(e);
@@ -1366,7 +1375,7 @@ namespace StarForge.World
 
             foreach (var e in units)
             {
-                if (e == null || e.dying || e.team > 1 || e.viewCount <= 0) continue;
+                if (e == null || e.dying || !IsSide(e.team) || e.viewCount <= 0) continue;
                 var visT = vis[e.team];
                 var exploredT = explored[e.team];
                 var seenT = lastSeen[e.team];
@@ -1379,14 +1388,14 @@ namespace StarForge.World
                     seenT[c] = time;
                 }
             }
-            if (Flares.Count > 0) StampFlares();   // the ground a flare lights, both sides' (GameWorld.Companies)
+            if (Flares.Count > 0) StampFlares();   // the ground a flare lights, every side's (GameWorld.Companies)
             VisVersion++;
 
             TickSpotting();
             foreach (var e in units)
             {
                 if (e == null) continue;
-                bool seen = e.team == 0 || Sees(0, e);
+                bool seen = Sees(LocalSide, e);
                 e.visibleToPlayer = seen;
                 if (seen) e.everSeenByPlayer = true;
             }

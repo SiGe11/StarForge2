@@ -23,7 +23,7 @@ namespace StarForge.World
         /// (ClaimPlans asks every pass).</summary>
         public void SayWhy(int team, WhyCause cause, Vector2 at, string text, Sim.UnitType planType = Sim.UnitType.None)
         {
-            if (team != 0 || Game.MatchSettings.spectate) return;   // team 0 is the player's only when he plays it
+            if (team != LocalSide || Game.MatchSettings.spectate) return;   // the local side is the player's only when he plays it
             if (time < whyLast) ResetWhys();
             long key = ((long)cause << 40) ^ ((long)Mathf.FloorToInt(at.x / WhyCell) << 20) ^ (long)(Mathf.FloorToInt(at.y / WhyCell) & 0xFFFFF);
             if (whySaid.ContainsKey(key) || time - whyLast < WhyGap) return;

@@ -210,7 +210,7 @@ namespace StarForge.World
         /// is let down by TickWounded/TickAid as for a lost hospital. One being pitched is Cancel construction's.</summary>
         public bool CmdDismantle(Unit h)
         {
-            if (!Unit.Live(h) || !h.Spared || !h.Complete || h.team > 1) return false;
+            if (!Unit.Live(h) || !h.Spared || !h.Complete || !IsSide(h.team)) return false;
             factions[h.team].ore += Mathf.RoundToInt(h.def.cost * DismantleRefund);
             Vector2 door = HospitalDoor(h);
             var right = h.transform.right;
@@ -344,12 +344,12 @@ namespace StarForge.World
         void LookForHelpers()
         {
             if (LegacyWounds) return;
-            bool sent0 = false, sent1 = false;
+            int sent = 0;   // a bit a side
             squadsAiding.Clear();
             foreach (var w in woundedNow) if (w.fetchedBy != null && w.fetchedBy.aidSquad != null) squadsAiding.Add(w.fetchedBy.aidSquad);
             foreach (var w in woundedNow)
             {
-                if (w.team > 1 || (w.team == 0 ? sent0 : sent1)) continue;
+                if (!IsSide(w.team) || (sent >> w.team & 1) != 0) continue;
                 if (w.woundStage != WoundStage.Lying && w.woundStage != WoundStage.Crawling) continue;
                 if (w.fetchedBy != null || time < w.noFetchUntil) continue;
                 // His own side's celebrant drags him herself; a comrade may relieve the other side's.
@@ -373,7 +373,7 @@ namespace StarForge.World
                 if (best == null || ArmedEnemyNear(best.team, best.pos, AidEnemyClear)) continue;
                 best.BeginAid(w);
                 AidsBegun++;
-                if (w.team == 0) sent0 = true; else sent1 = true;
+                sent |= 1 << w.team;
             }
         }
 
@@ -386,7 +386,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == team || o.team > 1 || o.wounded || o.deserted || !o.def.Armed) continue;
+                        if (o == null || o.dying || !AtWar(team, o.team) || o.wounded || o.deserted || !o.def.Armed) continue;
                         if ((o.pos - p).sqrMagnitude > r * r || !Sees(team, o)) continue;
                         return true;
                     }
@@ -410,8 +410,8 @@ namespace StarForge.World
             Celebrant cel = null;
             foreach (var w in woundedNow)
             {
-                // His own side's rounds go over a friend lying hurt (they hold fire for friends by their own rule).
-                if (w == s || w.dying || !w.wounded || w.team == s.team) continue;
+                // His own side's and its allies' rounds go over a friend lying hurt (they hold fire for friends by their own rule).
+                if (w == s || w.dying || !w.wounded || Allied(w.team, s.team)) continue;
                 if (OnLine(a, a2, d2, len2, len, dy, w.pos, WoundedBodyR, WoundedBodyH, ref stop)) { man = w; cel = null; }
             }
             foreach (var c in celebrants)
@@ -419,14 +419,14 @@ namespace StarForge.World
                 if (c.Down) continue;
                 if (OnLine(a, a2, d2, len2, len, dy, c.pos, CelebrantBodyR, c.BodyHeight, ref stop)) { cel = c; man = null; }
             }
-            // A field hospital stops a round as any structure: the enemy's takes it, one's own just stops it.
+            // A field hospital stops a round as any structure: the enemy's takes it, one's own or an ally's just stops it.
             Unit tent = null;
             foreach (var h in hospitals)
             {
                 if (h == s || h.dying || !h.Complete) continue;
                 if (OnLine(a, a2, d2, len2, len, dy, h.pos, h.def.radius * 0.6f, HospitalBodyH, ref stop)) { tent = h; cel = null; man = null; }
             }
-            if (tent != null) return tent.team != s.team ? tent : null;
+            if (tent != null) return !Allied(tent.team, s.team) ? tent : null;
             if (cel != null)
             {
                 if (!probing) HurtCelebrant(cel, RoundOnBody(s), s);
@@ -465,8 +465,8 @@ namespace StarForge.World
             for (int i = nw + hospitals.Count - 1; i >= 0; i--)
             {
                 var e = i < nw ? woundedNow[i] : hospitals[i - nw];
-                if (e == null || e.dying || e.team > 1 || !(e.wounded || e.Spared) || e.Immune) continue;
-                bool own = e.team == team;
+                if (e == null || e.dying || !IsSide(e.team) || !(e.wounded || e.Spared) || e.Immune) continue;
+                bool own = Allied(e.team, team);
                 if (own && (!friends || e.def.building)) continue;
                 float r = e.wounded ? WoundedBodyR : e.def.radius;
                 float d = (e.pos - c).magnitude;

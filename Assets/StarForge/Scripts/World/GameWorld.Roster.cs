@@ -67,7 +67,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2 || o.Untargetable || !CanHit(u, o)) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team) || o.Untargetable || !CanHit(u, o)) continue;
                         if (!Sees(u.team, o) || SanctBlocks(u, o)) continue;   // the kept twin house
                         float d = (o.pos - u.pos).magnitude - o.def.radius;
                         if (d < min || d >= bestD) continue;
@@ -130,7 +130,7 @@ namespace StarForge.World
         /// not done, one already in the field or on order at any Workshop, or the wait after one fell.</summary>
         public string HunterBarred(int team)
         {
-            if (team < 0 || team > 1) return "No";
+            if (!IsSide(team)) return "No";
             if (TechBarred(team, UnitType.MechHunter)) return BarredHere;
             var F = factions[team];
             if (F.armyUpgrades[(int)ArmyUpgrade.MechHunterProgramme] < 1) return "Needs the Armory's Mech-Hunter Programme";
@@ -153,7 +153,7 @@ namespace StarForge.World
         {
             int wing = WingCreed.WingOf(type);
             if (wing < 0) return null;
-            if (team < 0 || team > 1 || !WingCreed.Active) return "Raised only by a wing's own doctrine";
+            if (!IsSide(team) || !WingCreed.Active) return "Raised only by a wing's own doctrine";
             var creed = WingCreed.Of(team);
             string name = Defs.Get(type).displayName;
             if (creed == null || creed.wing != wing) return $"Only {WingCreed.All[wing].host} raise {name}s";
@@ -187,14 +187,14 @@ namespace StarForge.World
         /// <summary>What its side's weapons research adds to a unit's damage.</summary>
         public float WeaponMul(Unit u)
         {
-            if (u.team > 1 || u.def.upgradeClass == UnitClass.None) return 1f;
+            if (!IsSide(u.team) || u.def.upgradeClass == UnitClass.None) return 1f;
             return 1f + WeaponsPerLevel * factions[u.team].armyUpgrades[(int)WeaponsLine(u.def.upgradeClass)];
         }
 
         /// <summary>The share of damage its side's armour research lets through.</summary>
         public float ArmourMul(Unit u)
         {
-            if (u.team > 1 || u.def.upgradeClass == UnitClass.None) return 1f;
+            if (!IsSide(u.team) || u.def.upgradeClass == UnitClass.None) return 1f;
             return 1f - ArmourPerLevel * factions[u.team].armyUpgrades[(int)ArmourLine(u.def.upgradeClass)];
         }
 
@@ -216,7 +216,7 @@ namespace StarForge.World
 
         public bool CmdArmoryResearch(Unit armory, ArmyUpgrade up)
         {
-            if (!Unit.Live(armory) || armory.Type != UnitType.Armory || !armory.Complete || armory.team > 1) return false;
+            if (!Unit.Live(armory) || armory.Type != UnitType.Armory || !armory.Complete || !IsSide(armory.team)) return false;
             if (up < 0 || up >= ArmyUpgrade.Count) return false;
             int team = armory.team;
             if (up == ArmyUpgrade.MechHunterProgramme && TechBarred(team, UnitType.MechHunter)) return Refuse(team, BarredHere);
@@ -235,7 +235,7 @@ namespace StarForge.World
 
         public bool CmdCancelArmoryResearch(Unit armory)
         {
-            if (!Unit.Live(armory) || armory.researchLine < 0 || armory.team > 1) return false;
+            if (!Unit.Live(armory) || armory.researchLine < 0 || !IsSide(armory.team)) return false;
             var up = (ArmyUpgrade)armory.researchLine;
             int cost = ArmyUpgradeCost(armory.team, up);
             if (cost > 0) { factions[armory.team].ore += cost; factions[armory.team].armyUpgradeOreSpent -= cost; }
@@ -247,7 +247,7 @@ namespace StarForge.World
         /// <summary>An Armory's research ticks down (from Unit.Tick); finished, the level is its side's.</summary>
         public void TickArmory(Unit a, float dt)
         {
-            if (a.researchLine < 0 || a.team > 1) return;
+            if (a.researchLine < 0 || !IsSide(a.team)) return;
             a.researchLeft -= dt;
             if (a.researchLeft > 0f) return;
             var up = (ArmyUpgrade)a.researchLine;
@@ -278,7 +278,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == s || o.dying || o.team != s.team || o.def.flying || o.def.building || o.Untargetable) continue;
+                        if (o == null || o == s || o.dying || !Allied(o.team, s.team) || o.def.flying || o.def.building || o.Untargetable) continue;
                         Vector2 r = o.pos - from;
                         float along = Vector2.Dot(r, axis);
                         if (along < 0.3f || along - o.def.radius > reach) continue;
@@ -431,7 +431,7 @@ namespace StarForge.World
                     EnemiesNear(s, reach + 2f, flameScratch);
                     foreach (var e in flameScratch)
                     {
-                        if (!Unit.Live(e) || e.def.flying || e.Untargetable || e.team == 2 || SanctBlocks(s, e)) continue;   // the kept twin house
+                        if (!Unit.Live(e) || e.def.flying || e.Untargetable || SanctBlocks(s, e)) continue;   // the kept twin house
                         Vector2 r = e.pos - from;
                         float along = Vector2.Dot(r, axis);
                         if (along < 0f || along - e.def.radius > reach) continue;
@@ -584,7 +584,7 @@ namespace StarForge.World
                     EnemiesNear(s, D.range + D.splash + 3f, flameScratch);
                     foreach (var e in flameScratch)
                     {
-                        if (!Unit.Live(e) || e.def.flying || e.Untargetable || e.team == 2 || SanctBlocks(s, e)) continue;   // the kept twin house
+                        if (!Unit.Live(e) || e.def.flying || e.Untargetable || SanctBlocks(s, e)) continue;   // the kept twin house
                         if (e == t) { Damage(e, dmg * HitMul(D, e), s.pos, s); continue; }
                         if ((e.pos - at).magnitude - e.def.radius > D.splash) continue;
                         Damage(e, dmg * 0.6f * HitMul(D, e), s.pos, s);
@@ -627,7 +627,7 @@ namespace StarForge.World
                 foreach (var o in UnitsNear(at, 4.5f)) bounceScratch.Add(o);
                 foreach (var o in bounceScratch)
                 {
-                    if (bounceHit.Contains(o) || o.dying || o.team == p.team || o.team == 2 || o.Untargetable) continue;
+                    if (bounceHit.Contains(o) || o.dying || !AtWar(p.team, o.team) || o.Untargetable) continue;
                     if (SanctBlocks(at, o.pos)) continue;   // no bounce over the kept twin house
                     if (o.def.flying ? !p.hitsAir : !p.hitsGround) continue;
                     float d = (o.pos - at).sqrMagnitude;

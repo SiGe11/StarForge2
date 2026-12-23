@@ -93,7 +93,7 @@ namespace StarForge.World
         /// <summary>A squad tells its commander how it stands: <c>text</c>, <c>pos</c>, <c>men</c>; <c>index</c> a SquadReportKind.</summary>
         SquadReport,
         /// <summary>A night map's hour (GameWorld.Night): <c>index</c> 0 vespers, 1 the Quenching's
-        /// darkening (the truce begins; <c>scale</c> its length), 2 lauds; <c>team</c> 2 (both camps);
+        /// darkening (the truce begins; <c>scale</c> its length), 2 lauds; <c>team</c> <see cref="GameWorld.Neutral"/> (every camp);
         /// <c>who</c> and <c>text</c> the picket's report, <c>pos</c> the player's base.</summary>
         Quenching,
         /// <summary>A round or blast struck an ore outcrop (GameWorld.Ore): <c>unit</c> the outcrop, <c>pos</c> where,
@@ -190,7 +190,7 @@ namespace StarForge.World
         public const int VIS = 64;
         public const int MaxSupply = 200;
         /// <summary>What a side can train up to: its Bunkhouses' worth to the ceiling, and what the cheat gave on top.</summary>
-        public int SupplyCap(int team) => Mathf.Min(factions[team].supplyCap, team < 2 ? rules.Side(team).supply : MaxSupply) + factions[team].cheatSupply;
+        public int SupplyCap(int team) => Mathf.Min(factions[team].supplyCap, team < rules.SideCount ? rules.Side(team).supply : MaxSupply) + factions[team].cheatSupply;
         const int GRID = 32;
 
         public static GameWorld Instance { get; private set; }
@@ -220,7 +220,8 @@ namespace StarForge.World
         /// <summary>The ditches dug when the match began (the new combat's), as their bottoms' lines.</summary>
         public readonly List<(Vector2 a, Vector2 b)> Ditches = new List<(Vector2 a, Vector2 b)>(8);
         public MapGenerator.CoverResult CoverPlaced { get; private set; }
-        public readonly Faction[] factions = { new Faction { team = 0 }, new Faction { team = 1 } };
+        /// <summary>One a side, sized in BeginSides; a pact shares nothing in it.</summary>
+        public Faction[] factions = { new Faction { team = 0 }, new Faction { team = 1 } };
         public readonly List<Projectile> projectiles = new List<Projectile>(256);
         readonly Stack<Projectile> projectilePool = new Stack<Projectile>();
 
@@ -228,6 +229,7 @@ namespace StarForge.World
         public readonly List<Ping> pings = new List<Ping>();
 
         public float time;
+        /// <summary>-1 while it goes on; then the winning pact's number (ask <see cref="Won"/>) or <see cref="Draw"/>.</summary>
         public int winner = -1;
         public bool running;
         /// <summary>The match waits while the scene goes on (a mission's walk on foot): no tick, no orders carried out, and the
@@ -242,9 +244,10 @@ namespace StarForge.World
         /// <summary>Raised after each simulation tick; AI commanders run here.</summary>
         public event Action<float> Ticked;
 
-        readonly byte[][] vis = { new byte[VIS * VIS], new byte[VIS * VIS] };
-        readonly byte[][] explored = { new byte[VIS * VIS], new byte[VIS * VIS] };
-        readonly float[][] lastSeen = { new float[VIS * VIS], new float[VIS * VIS] };
+        // Reached by a side's number; the sides of one pact have the same grid (BeginSides).
+        byte[][] vis = { new byte[VIS * VIS], new byte[VIS * VIS] };
+        byte[][] explored = { new byte[VIS * VIS], new byte[VIS * VIS] };
+        float[][] lastSeen = { new float[VIS * VIS], new float[VIS * VIS] };
         float visTimer;
         /// <summary>Goes up each time the sides' sight is worked out, the only time the
         /// visibility grid changes: what reads it every frame can skip the frames between.</summary>
@@ -314,7 +317,7 @@ namespace StarForge.World
             // path and stood still meanwhile. A thousand finishes nearly all of them in
             // the frame they are asked for.
             NavMesh.pathfindingIterationsPerFrame = 1000;
-            for (int t = 0; t < 2; t++) Array.Fill(lastSeen[t], -1f);
+            foreach (var seen in lastSeen) Array.Fill(seen, -1f);
 
             // Crushed boulders rebuild NavMesh tiles at runtime. Work on a copy of
             // the baked data, before any agent is placed on it: rebuilding the
@@ -377,7 +380,7 @@ namespace StarForge.World
                 RequestNavRebuild();
                 Raise(new GameEvent
                 {
-                    kind = GameEventKind.Death, type = UnitType.Boulder, team = 2,
+                    kind = GameEventKind.Death, type = UnitType.Boulder, team = Neutral,
                     pos = new Vector3(b.Pos.x, map.HeightAt(b.Pos) + 0.5f, b.Pos.y),
                     dir = d.sqrMagnitude > 1e-4f ? new Vector3(d.x, 0f, d.y).normalized : Vector3.forward, scale = b.Radius
                 });
@@ -397,6 +400,7 @@ namespace StarForge.World
 
         public void BeginMatch(uint seed)
         {
+            BeginSides();      // who is here and who fights whom, before anything is taken in (GameWorld.Sides)
             Night = default;   // day unless GameBootstrap says otherwise (GameWorld.Night)
             ResetWhys();       // "say why" starts afresh (GameWorld.SayWhy)
             nightPhase = 0;
@@ -406,6 +410,7 @@ namespace StarForge.World
             nextFireCheck = 0f;
             time = 0f;
             winner = -1;
+            ResetStanding();
             cheated = false;
             matchSeed = seed;
             BeginTactical(seed);
@@ -422,7 +427,7 @@ namespace StarForge.World
             foreach (var u in placed)
                 if (u.def != null && !units.Contains(u))
                 {
-                    u.Init(this, u.def, u.team, nextId++, true, u.transform.eulerAngles.y * Mathf.Deg2Rad);
+                    u.Init(this, u.def, SideFor(u.def, u.team), nextId++, true, u.transform.eulerAngles.y * Mathf.Deg2Rad);
                     units.Add(u);
                     if (u.Type == UnitType.Foundry) foundries.Add(u);
                 }
@@ -434,12 +439,13 @@ namespace StarForge.World
             PlaceWalls();
             // Each side's pilot is drawn now, from the match's seed; the Mech's parts are
             // picked when it is called down (MechArmoury), against what the enemy fields then.
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < sideCount; t++)
             {
                 factions[t].design = MechParts.Generate(seed * 2654435761u ^ (0x6D656368u + (uint)t * 0x9E3779B9u));
                 factions[t].designChosen = false;
                 factions[t].armouryNote = "";
             }
+            NamePilotsApart(seed);
             BeginMorale(seed);
             BeginOre(seed);
             BeginWounds(seed);
@@ -470,6 +476,7 @@ namespace StarForge.World
         public Unit Spawn(UnitType type, int team, Vector2 pos, bool complete = true, float yaw = float.NaN)
         {
             var def = Defs.Get(type);
+            team = SideFor(def, team);
             var prefab = def.Prefab(team);
             GameObject go = prefab != null
                 ? Instantiate(prefab, map.Ground(pos), Quaternion.identity)
@@ -485,7 +492,7 @@ namespace StarForge.World
             units.Add(u);
             if (type == UnitType.Foundry) foundries.Add(u);
             if (type == UnitType.Ore) OreNodes.Add(u);
-            if (def.building && complete && team < 2) factions[team].supplyCap += def.supplyGive;
+            if (def.building && complete && IsSide(team)) factions[team].supplyCap += def.supplyGive;
             if (Plants != null) Plants.ClearGrassUnder(u);
             if ((def.building || type == UnitType.Ore) && Islands != null) Islands.Invalidate(pos);   // it carves the NavMesh
             return u;
@@ -507,10 +514,11 @@ namespace StarForge.World
             u.damageFlash = 1f;
             u.lastDamagedT = time;
             // No alarm for deserters (no longer the side's to defend), nor for a side's
-            // Mech putting its own deserters down.
-            bool ownSide = source != null && source.team == u.team;
+            // Mech putting its own deserters down. An ally's hand is our own side's.
+            bool ownSide = source != null && Allied(source.team, u.team);
+            if (source != null && !ownSide && IsSide(source.team)) u.hurtBy = source.team;
             if (u.deserted) DeserterHit(u, source);
-            if (u.team < 2 && !u.deserted && !ownSide)
+            if (IsSide(u.team) && !u.deserted && !ownSide)
             {
                 bool near = false;
                 foreach (var p in pings)
@@ -534,7 +542,7 @@ namespace StarForge.World
                 // Struck down, not killed (GameWorld.Wounds): no kill, no loss, no Death event till he dies.
                 if (!u.wounded && TryWound(u, dmg, source, splash)) return;
                 if (u.wounded) FinishedWounded++;
-                if (source != null && !source.dying && source.team != u.team && source.team < 2) source.CreditKill();
+                if (source != null && !source.dying && IsSide(source.team) && !Allied(source.team, u.team)) source.CreditKill();
                 Kill(u, from, source, splash);
             }
         }
@@ -579,7 +587,7 @@ namespace StarForge.World
             nextFireCheck = time + FireCheck;
             foreach (var u in units)
             {
-                if (u == null || u.dying || !u.def.building || u.team > 1) continue;
+                if (u == null || u.dying || !u.def.building || !IsSide(u.team)) continue;
                 if (u.burnUntil > 0f || time < u.burnSafeUntil) continue;
                 float heat = veg.FireNear(u.pos, u.def.radius + FireReach, time);
                 if (heat < 0.1f) continue;
@@ -616,13 +624,14 @@ namespace StarForge.World
             // Not from the match's random stream: a draw here would shift everything a
             // seeded match draws after it.
             else { u.killDir = new Vector2(Mathf.Cos(u.id * 2.4f), Mathf.Sin(u.id * 2.4f)); u.killForce = 0.5f; }
-            // A deserter its own side's Mech put down is no kill of the enemy's.
-            bool byOwnSide = source != null && source.team == u.team;
-            if (u.team < 2)
+            // A deserter its own side's Mech put down is no kill of the enemy's, nor is a man an ally's round found.
+            bool byOwnSide = source != null && Allied(source.team, u.team);
+            if (IsSide(u.team))
             {
                 if (d.building && u.Complete) factions[u.team].supplyCap -= d.supplyGive;
                 factions[u.team].lost++;
-                if (!byOwnSide) factions[1 - u.team].killed++;
+                int killer = byOwnSide ? -1 : KillerOf(u, source);
+                if (killer >= 0) factions[killer].killed++;
                 // A friend's burst (source is the man himself) is a loss like any other; only a Mech's
                 // punishment is not.
                 NoteLoss(u, byOwnSide && source != u);
@@ -630,11 +639,11 @@ namespace StarForge.World
                 {
                     morale[u.team].deserters.Remove(u);
                     if (morale[u.team].deserters.Count == 0) morale[u.team].desertersGoneAt = time;
-                    if (byOwnSide && source != u) morale[u.team].executed++;
+                    if (byOwnSide && source.team == u.team && source != u) morale[u.team].executed++;
                 }
             }
-            if (u.team < 2) MechBookkeeping(u);
-            if (d.type == UnitType.MechHunter && u.team < 2) factions[u.team].hunterReadyAt = time + HunterWait;
+            if (IsSide(u.team)) MechBookkeeping(u);
+            if (d.type == UnitType.MechHunter && IsSide(u.team)) factions[u.team].hunterReadyAt = time + HunterWait;
             u.BeginDeath();
             float scale = d.type == UnitType.Mech ? 3.4f : d.building ? 2.6f : (d.type == UnitType.Mauler || d.heavyArmour ? 1.5f : 1f);
             // A wrecked structure or vehicle blasts what stands round it; infantry do not.
@@ -643,7 +652,7 @@ namespace StarForge.World
             {
                 Blast(u.Ground, 9f, 5.5f, 0.75f, 0.6f);
                 foreach (var e in UnitsNear(u.pos, 8f).ToArray())
-                    if (e != u && e.team < 2 && !e.def.building && !e.def.flying) Damage(e, 140f * (1f - Saturate((e.pos - u.pos).magnitude / 8f)), u.pos, null, true);
+                    if (e != u && IsSide(e.team) && !e.def.building && !e.def.flying) Damage(e, 140f * (1f - Saturate((e.pos - u.pos).magnitude / 8f)), u.pos, null, true);
             }
             else if (d.building) { Blast(u.Ground, d.radius * 1.4f, 0f, 0f, 0.7f); PlanRubble(u); }   // its heavy chunks land and hurt (GameWorld.Rubble)
             else if (d.type == UnitType.Mauler || (d.heavyArmour && !d.organic)) Blast(u.Ground, 3.2f, 2.8f, 0.4f, 0.35f);
@@ -668,7 +677,7 @@ namespace StarForge.World
         {
             if (node == null || node.dying) return;
             node.BeginDeath();
-            Raise(new GameEvent { kind = GameEventKind.Death, unit = node, type = node.Type, team = 2, pos = node.Ground + Vector3.up, scale = 0.7f });
+            Raise(new GameEvent { kind = GameEventKind.Death, unit = node, type = node.Type, team = Neutral, pos = node.Ground + Vector3.up, scale = 0.7f });
         }
 
         /// <summary>Ore from nowhere, for trials (the player's key is <see cref="Cheat"/>). A match
@@ -690,7 +699,7 @@ namespace StarForge.World
         {
             factions[b.team].supplyCap += b.def.supplyGive;
             factions[b.team].structuresBuilt++;
-            if (b.Type == UnitType.MechBay && b.team < 2)
+            if (b.Type == UnitType.MechBay && IsSide(b.team))
             {
                 var F = factions[b.team];
                 F.bay = b;
@@ -774,12 +783,12 @@ namespace StarForge.World
             if (visTimer <= 0f) { UpdateVisibility(); visTimer = 0.12f; }
 
             // Recount supply from live units plus everything still queued.
-            factions[0].supplyUsed = factions[1].supplyUsed = 0;
+            foreach (var F in factions) F.supplyUsed = 0;
             foreach (var u in units)
             {
                 // A deserter has left the army: it no longer counts against its side's supply. Nor does a man struck
                 // down till he is mended (GameWorld.Wounds; held, it slowed the AI's wins 21% in the Full evaluation).
-                if (u.dying || u.team > 1 || u.deserted || u.wounded) continue;
+                if (u.dying || !IsSide(u.team) || u.deserted || u.wounded) continue;
                 factions[u.team].supplyUsed += u.def.supplyCost;
                 foreach (var q in u.queue) factions[u.team].supplyUsed += Defs.Get(q).supplyCost;
             }
@@ -792,34 +801,7 @@ namespace StarForge.World
             }
 
             if (Reckoning) TickReckoning(dt);
-            if (winner < 0)
-            {
-                int a0 = 0, a1 = 0, in0 = 0, in1 = 0;
-                foreach (var u in units)
-                {
-                    // A Digger gone over to the camp (only the cheat's reckoning takes one) builds no more.
-                    if (u.dying || u.team > 1 || u.deserted) continue;
-                    if (Sanct != null) KeepTurnedOut(u);
-                    // A field hospital keeps no side alive: nobody may aim at it (GameWorld.Wounds).
-                    if (u.Spared) continue;
-                    // A structure or a Digger; for a side that came with no base (MatchRules), anyone still up.
-                    if (!u.def.building && !u.def.builder && (u.wounded || rules.Side(u.team).stands != SideStands.Anyone)) continue;
-                    // A Digger in the kept twin house's grounds counts apart: a side with nothing else is turned out.
-                    bool inside = Sanct != null && !u.def.building && Sanct.Contains(u.pos);
-                    if (u.team == 0) { if (inside) in0++; else a0++; } else { if (inside) in1++; else a1++; }
-                }
-                a0 = KeepsAlive(0, a0, in0);
-                a1 = KeepsAlive(1, a1, in1);
-                // The mission says when it is over (Campaign/MissionRun).
-                if (rules.Side(0).stands == SideStands.Mission) a0 = Mathf.Max(1, a0);
-                if (rules.Side(1).stands == SideStands.Mission) a1 = Mathf.Max(1, a1);
-                // Both sides' last structure and Digger gone in the same moment is a draw
-                // (2): left at -1, the match never ended.
-                if (Reckoning) { if ((ReckoningTeam == 0 ? a0 : a1) == 0) winner = 1 - ReckoningTeam; }
-                else if (a0 == 0 && a1 == 0) winner = 2;
-                else if (a0 == 0) { if (factions[1].cheater) BeginReckoning(1); else winner = 1; }
-                else if (a1 == 0) { if (factions[0].cheater) BeginReckoning(0); else winner = 0; }
-            }
+            if (winner < 0) CheckStanding();
 
             float beforeTicked = (float)simWatch.Elapsed.TotalMilliseconds;
             Ticked?.Invoke(dt);
@@ -884,7 +866,7 @@ namespace StarForge.World
                         Vector2 m = o.Mid;
                         Raise(new GameEvent
                         {
-                            kind = GameEventKind.Death, type = UnitType.Boulder, team = 2, pos = new Vector3(m.x, o.top - o.height * 0.5f, m.y),
+                            kind = GameEventKind.Death, type = UnitType.Boulder, team = Neutral, pos = new Vector3(m.x, o.top - o.height * 0.5f, m.y),
                             dir = new Vector3(Mathf.Sin(u.yaw), 0f, Mathf.Cos(u.yaw)), scale = 0.9f
                         });
                     }
@@ -923,7 +905,7 @@ namespace StarForge.World
                         RequestNavRebuild();
                         Raise(new GameEvent
                         {
-                            kind = GameEventKind.Death, type = UnitType.Boulder, team = 2, pos = at + Vector3.up * 0.5f,
+                            kind = GameEventKind.Death, type = UnitType.Boulder, team = Neutral, pos = at + Vector3.up * 0.5f,
                             dir = new Vector3(Mathf.Sin(u.yaw), 0f, Mathf.Cos(u.yaw)), scale = b.Radius
                         });
                     }
@@ -1151,7 +1133,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2 || o.Untargetable || !CanHit(u, o)) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team) || o.Untargetable || !CanHit(u, o)) continue;
                         // Seen, and no line over the kept twin house's grounds (a gun locked across it stood silent).
                         if (!Sees(u.team, o) || SanctBlocks(u, o)) continue;
                         if (fightsBackOnly && !FightsBack(o)) continue;
@@ -1182,7 +1164,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2 || o.Untargetable || !CanHit(u, o)) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team) || o.Untargetable || !CanHit(u, o)) continue;
                         // Seen, and no line over the kept twin house's grounds (a gun locked across it stood silent).
                         if (!Sees(u.team, o) || SanctBlocks(u, o)) continue;
                         float d = (o.pos - u.pos).sqrMagnitude;
@@ -1191,7 +1173,7 @@ namespace StarForge.World
             return best;
         }
 
-        /// <summary>Every live enemy of <paramref name="u"/> (not neutral) within
+        /// <summary>Every live enemy of <paramref name="u"/> (no neutral, no ally) within
         /// <paramref name="radius"/> of it, into <paramref name="into"/>.</summary>
         public void EnemiesNear(Unit u, float radius, List<Unit> into)
         {
@@ -1203,7 +1185,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team)) continue;
                         if ((o.pos - u.pos).sqrMagnitude <= r2) into.Add(o);
                     }
         }
@@ -1376,18 +1358,18 @@ namespace StarForge.World
             return false;
         }
 
-        /// <summary>Whether a structure fits here. <paramref name="team"/> 0/1: that side's site plans block too
-        /// (GameWorld.Guild; another side's are not its to know). <paramref name="overMen"/>: men and vehicles standing
+        /// <summary>Whether a structure fits here. With a side in <paramref name="team"/> its site plans block too, and its
+        /// allies' (GameWorld.Guild; a foe's are not its to know). <paramref name="overMen"/>: men and vehicles standing
         /// there do not block (a plan is pegged over them; they step off when its Digger comes).
         /// <paramref name="ignore"/>: the plan being raised.</summary>
         public bool CanPlace(UnitType what, Vector2 where, int team = -1, bool overMen = false, BuildPlan ignore = null)
         {
             var D = Defs.Get(what);
             float r = D.radius;
-            if (team >= 0 && team < 2)
+            if (IsSide(team))
                 foreach (var q in Plans)
                 {
-                    if (q == ignore || q.team != team) continue;
+                    if (q == ignore || !Allied(q.team, team)) continue;
                     float needQ = r + q.Def.radius + 1f;
                     if ((q.pos - where).sqrMagnitude < needQ * needQ) return false;
                 }
@@ -1438,21 +1420,21 @@ namespace StarForge.World
         public bool Visible(int team, Vector2 p)
         {
             int x = (int)(p.x / VisCell), z = (int)(p.y / VisCell);
-            if (x < 0 || z < 0 || x >= VIS || z >= VIS || team < 0 || team > 1) return false;
+            if (x < 0 || z < 0 || x >= VIS || z >= VIS || !IsSide(team)) return false;
             return vis[team][z * VIS + x] > 0;
         }
 
         public bool Explored(int team, Vector2 p)
         {
             int x = (int)(p.x / VisCell), z = (int)(p.y / VisCell);
-            if (x < 0 || z < 0 || x >= VIS || z >= VIS || team < 0 || team > 1) return false;
+            if (x < 0 || z < 0 || x >= VIS || z >= VIS || !IsSide(team)) return false;
             return explored[team][z * VIS + x] != 0;
         }
 
         public float Staleness(int team, Vector2 p)
         {
             int x = (int)(p.x / VisCell), z = (int)(p.y / VisCell);
-            if (x < 0 || z < 0 || x >= VIS || z >= VIS || team < 0 || team > 1) return 1e9f;
+            if (x < 0 || z < 0 || x >= VIS || z >= VIS || !IsSide(team)) return 1e9f;
             float t = lastSeen[team][z * VIS + x];
             return t < 0f ? 1e9f : time - t;
         }
@@ -1685,11 +1667,12 @@ namespace StarForge.World
                     for (int i = units.Count - 1; i >= 0; i--)
                     {
                         var e = units[i];
-                        if (e == null || e.dying || e.team == 2) continue;
+                        if (e == null || e.dying || e.team == Neutral) continue;
                         // A round fired at deserters catches them only while the punishment is on (a
                         // mortar bomb still in the air when it is called off does not).
-                        bool ownSide = e.team == p.team && friendly && !e.def.building && e != p.shooter && !(p.purge && e.deserted && Purging(p.team));
-                        if (e.team == p.team && !ownSide && !(p.purge && e.deserted && Purging(p.team))) continue;
+                        bool ours = Allied(e.team, p.team), punished = p.purge && e.team == p.team && e.deserted && Purging(p.team);
+                        bool ownSide = ours && friendly && !e.def.building && e != p.shooter && !punished;
+                        if (ours && !ownSide && !punished) continue;
                         // A burst on the ground does not reach an aircraft overhead, nor flak a tank.
                         if (e.def.flying ? !p.hitsAir : !p.hitsGround) continue;
                         float d = (e.pos - c).magnitude;
@@ -1839,6 +1822,10 @@ namespace StarForge.World
                 if (Unit.Live(target) && (target.wounded || target.Spared)) TellNoAim(sel, target);
                 return;
             }
+            // An ally is never a target, nor a side there is a truce with. (Its own side's it may be sent at, as ever: the
+            // knight's judgement of his deserters.)
+            int by = SideOf(sel);
+            if (IsSide(by) && by != target.team && IsSide(target.team) && !AtWar(by, target.team)) return;
             TellKnightsMen(sel);
             SquadFromOrder(sel, target.pos, target);
             List<Unit> cannot = null;
@@ -1932,7 +1919,7 @@ namespace StarForge.World
             if (!LegacyGuild)
             {
                 foreach (var u in sel)
-                    if (Unit.Live(u) && u.team < 2 && !u.deserted && (u.def.builder || (u.Type == UnitType.Foundry && u.Complete)))
+                    if (Unit.Live(u) && IsSide(u.team) && !u.deserted && (u.def.builder || (u.Type == UnitType.Foundry && u.Complete)))
                         return PegPlan(u.team, what, where);
                 return Refuse(-1, "Select a Digger or a Foundry to ask for a structure");
             }
@@ -1971,7 +1958,7 @@ namespace StarForge.World
         /// Diggers raise (GameWorld.Guild). Under <see cref="LegacyGuild"/> the side's nearest Digger is sent at once.</summary>
         public bool CmdBuild(int team, UnitType what, Vector2 where)
         {
-            if (what < 0 || what >= UnitType.Count || team < 0 || team > 1) return false;
+            if (what < 0 || what >= UnitType.Count || !IsSide(team)) return false;
             if (!LegacyGuild) return PegPlan(team, what, where);
             Unit best = null;
             float bestD = float.MaxValue;
@@ -2035,12 +2022,12 @@ namespace StarForge.World
             if (!Unit.Live(building) || building.Complete) return false;
             factions[building.team].ore += Mathf.RoundToInt(building.def.cost * 0.75f);
             // A bay called off before it stood was never raised: another may be.
-            if (building.Type == UnitType.MechBay && building.team < 2) { factions[building.team].bayPlaced = false; factions[building.team].bay = null; }
+            if (building.Type == UnitType.MechBay && IsSide(building.team)) { factions[building.team].bayPlaced = false; factions[building.team].bay = null; }
             building.BeginDeath();
             return true;
         }
 
-        /// <summary>Contextual right-click: attack enemies, harvest ore, otherwise move.</summary>
+        /// <summary>Contextual right-click: attack enemies, harvest ore, otherwise move (to an ally's man or structure too).</summary>
         public void CmdSmart(IReadOnlyList<Unit> sel, Vector2 worldPos, Unit hovered, bool hurry = false)
         {
             if (Unit.Live(hovered))
@@ -2053,18 +2040,18 @@ namespace StarForge.World
                     if (rest.Count > 0) CmdMove(rest, worldPos, false);
                     return;
                 }
-                if (hovered.team < 2)
+                if (IsSide(hovered.team))
                 {
                     foreach (var u in sel)
-                        if (Unit.Live(u) && u.team != hovered.team && u.TakesOrders && !hovered.wounded && !hovered.Spared) { CmdAttack(sel, hovered, hurry); return; }
-                    if (hovered.team < 2 && (hovered.wounded || hovered.Spared))
+                        if (Unit.Live(u) && AtWar(u.team, hovered.team) && u.TakesOrders && !hovered.wounded && !hovered.Spared) { CmdAttack(sel, hovered, hurry); return; }
+                    if (hovered.wounded || hovered.Spared)
                         foreach (var u in sel)
-                            if (Unit.Live(u) && u.team != hovered.team && u.TakesOrders) { TellNoAim(sel, hovered); break; }
-                    // Right-clicking an own structure under construction sends Diggers to help.
-                    if (!hovered.Complete && hovered.def.building)
+                            if (Unit.Live(u) && AtWar(u.team, hovered.team) && u.TakesOrders) { TellNoAim(sel, hovered); break; }
+                    // Right-clicking an own structure under construction sends Diggers to help; an ally's guild raises its own.
+                    if (!hovered.Complete && hovered.def.building && (SideOf(sel) == hovered.team || !Allied(SideOf(sel), hovered.team)))
                     {
                         foreach (var u in sel)
-                            if (Unit.Live(u) && u.def.builder && !u.deserted && !u.Guild)
+                            if (Unit.Live(u) && u.team == hovered.team && u.def.builder && !u.deserted && !u.Guild)
                             {
                                 u.order = Order.Build; u.buildTarget = hovered; u.harvestNode = null; u.MoveTo(hovered.pos);
                             }
@@ -2079,7 +2066,7 @@ namespace StarForge.World
         void TellNoAim(IReadOnlyList<Unit> sel, Unit target)
         {
             int team = -1;
-            foreach (var u in sel) if (Unit.Live(u) && u.team != target.team && u.team < 2 && u.TakesOrders) { team = u.team; break; }
+            foreach (var u in sel) if (Unit.Live(u) && AtWar(u.team, target.team) && u.TakesOrders) { team = u.team; break; }
             if (team < 0) return;
             if (target.wounded) SayWhy(team, WhyCause.NoAimWounded, target.pos, "Our men will not fire on a man struck down");
             else SayWhy(team, WhyCause.NoAimHospital, target.pos, "Our men will not fire on a field hospital");
@@ -2088,7 +2075,7 @@ namespace StarForge.World
         bool Refuse(int team, string why)
         {
             lastRefusal = why;
-            if (team == 0 || team < 0) Raise(new GameEvent { kind = GameEventKind.Refused, team = 0, text = why });
+            if (team == LocalSide || team < 0) Raise(new GameEvent { kind = GameEventKind.Refused, team = LocalSide, text = why });
             return false;
         }
     }

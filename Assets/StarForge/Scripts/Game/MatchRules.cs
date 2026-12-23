@@ -4,7 +4,8 @@
 // kept by the world (GameWorld.Rules): nothing of it is static, so nothing of one match's reaches the next. The default
 // is Skirmish as it always was: every field below at its default changes no rule and draws no random number.
 // Who fills it: Operation setup's MECHS row (backlog 11) and a campaign mission's Setup (Campaign/Mission).
-// Two sides only: a table of who fights whom waits for backlog 32.
+// Who fights whom is here too (backlog 32): two to four sides (AddSide), each alone or in a pact (SideRules.pact).
+// The world answers for it (World/GameWorld.Sides): nothing else reads a side's pact from here.
 using System.Collections.Generic;
 using StarForge.AI;
 using StarForge.Sim;
@@ -45,6 +46,8 @@ namespace StarForge.Game
 
     public sealed class SideRules
     {
+        /// <summary>The side it fights beside, by number; -1: alone. Said by either of the two. Sides 0 and 1 are always at war.</summary>
+        public int pact = -1;
         /// <summary>The usual start is one Foundry and five Diggers; false and 0 is a side with no base.</summary>
         public bool foundry = true;
         public int diggers = 5;
@@ -120,8 +123,19 @@ namespace StarForge.Game
         /// <summary>The wings, the player's and the one across; null: as any match.</summary>
         public (int player, int across)? wings;
 
-        readonly SideRules[] sides = { new SideRules(), new SideRules() };
+        readonly List<SideRules> sides = new List<SideRules>(GameWorld.MaxSides) { new SideRules(), new SideRules() };
         public SideRules Side(int team) => sides[team];
+        public int SideCount => sides.Count;
+
+        /// <summary>A third or fourth side, fighting beside <paramref name="pact"/> or (-1) alone; its number is the count
+        /// before it. Only before the match begins: the world takes the sides in once.</summary>
+        public SideRules AddSide(int pact = -1)
+        {
+            if (sides.Count >= GameWorld.MaxSides) throw new System.InvalidOperationException($"A match has {GameWorld.MaxSides} sides at most");
+            var s = new SideRules { pact = pact };
+            sides.Add(s);
+            return s;
+        }
 
         /// <summary>Whether a side may not raise or train this here (GameWorld.TechBarred: the cards, the orders and the
         /// opposing staff all ask that one question).</summary>
@@ -130,7 +144,7 @@ namespace StarForge.Game
             if (t == UnitType.MechBay && !mechs) return true;
             if (t == UnitType.MechHunter && !lance) return true;
             if (t == UnitType.FieldHospital && !wounds) return true;
-            return team >= 0 && team < 2 && !sides[team].Allows(t);
+            return team >= 0 && team < sides.Count && !sides[team].Allows(t);
         }
 
         /// <summary>The match's night, when the rules name one; false: the map and the gate decide (NightRules.ForMatch).</summary>

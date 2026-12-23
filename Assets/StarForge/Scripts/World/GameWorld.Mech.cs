@@ -45,8 +45,8 @@ namespace StarForge.World
             return g;
         }
 
-        public Unit MechOf(int team) => team >= 0 && team < 2 && Unit.Live(factions[team].mech) ? factions[team].mech : null;
-        public Unit BayOf(int team) => team >= 0 && team < 2 && Unit.Live(factions[team].bay) ? factions[team].bay : null;
+        public Unit MechOf(int team) => IsSide(team) && Unit.Live(factions[team].mech) ? factions[team].mech : null;
+        public Unit BayOf(int team) => IsSide(team) && Unit.Live(factions[team].bay) ? factions[team].bay : null;
 
         /// <summary>Knock a light unit off its line (a blast, a slug, a Mech landing): it
         /// is thrown along <paramref name="dir"/> and walks back to where it was going.</summary>
@@ -103,7 +103,7 @@ namespace StarForge.World
         // ------------------------------------------------------------ the bays
         void TickMechBays(float dt)
         {
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < sideCount; t++)
             {
                 var F = factions[t];
                 var bay = F.bay;
@@ -156,7 +156,7 @@ namespace StarForge.World
         Vector2 DropSpot(Unit bay)
         {
             float mr = 2.6f;
-            Vector2 toFoe = Norm(Map.StartPos(1 - bay.team) - bay.pos);
+            Vector2 toFoe = Norm(FoeStart(bay.team, bay.pos) - bay.pos);
             float baseAng = Mathf.Atan2(toFoe.y, toFoe.x);
             for (int ring = 0; ring < 3; ring++)
             {
@@ -184,7 +184,7 @@ namespace StarForge.World
             if (!F.mechInbound) F.dropSpot = DropSpot(F.bay);
             F.mechDropped = true;
             Vector2 at = F.dropSpot;
-            Vector2 toFoe = Map.StartPos(1 - team) - at;
+            Vector2 toFoe = FoeStart(team, at) - at;
             var u = Spawn(UnitType.Mech, team, at, true, Mathf.Atan2(toFoe.x, toFoe.y));
             if (u.mech == null) { Debug.LogWarning("[StarForge] Mech prefab has no MechCore"); return; }
             u.mech.Init(F.design, F.upgrades, true);
@@ -199,12 +199,31 @@ namespace StarForge.World
         {
             var F = factions[team];
             if (F.designChosen || F.design == null) return;
-            var other = factions[1 - team].designChosen ? factions[1 - team].design : null;
+            // Every other side's, an ally's too: no two alike on one field.
+            var others = new List<MechDesign>(MaxSides);
+            for (int t = 0; t < sideCount; t++) if (t != team && factions[t].designChosen) others.Add(factions[t].design);
             var note = new System.Text.StringBuilder();
-            F.design = MechArmoury.Compose(F.design, MechArmoury.Read(this, team), other, F.upgrades[(int)MechUpgrade.Hardpoint], note);
+            F.design = MechArmoury.Compose(F.design, MechArmoury.Read(this, team), others, F.upgrades[(int)MechUpgrade.Hardpoint], note);
             F.designChosen = true;
             F.armouryNote = note.ToString();
             Debug.Log($"[StarForge] team {team} armoury: {F.armouryNote}");
+        }
+
+        /// <summary>A third side's knight and on: drawn again until no side before it has his name or his callsign. The first two
+        /// keep the draws a seed always gave them.</summary>
+        void NamePilotsApart(uint seed)
+        {
+            for (int t = 2; t < sideCount; t++)
+                for (uint k = 1; k < 100 && NameTaken(t); k++)
+                    MechParts.Rename(factions[t].design, seed * 2654435761u ^ (0x4E616D65u + (uint)t * 0x9E3779B9u + k * 0x85EBCA6Bu));
+        }
+
+        bool NameTaken(int side)
+        {
+            var d = factions[side].design;
+            for (int t = 0; t < side; t++)
+                if (factions[t].design.pilot == d.pilot || factions[t].design.callsign == d.callsign) return true;
+            return false;
         }
 
         /// <summary>Editor trials only: put a Mech on the field outside its side's
@@ -219,7 +238,7 @@ namespace StarForge.World
         }
 
         /// <summary>The Mech strikes the ground: what stands round the spot is thrown
-        /// down and hurt (its own side only thrown), the ground cratered, the trees
+        /// down and hurt (its own side and its allies only thrown), the ground cratered, the trees
         /// flattened.</summary>
         public void MechTouchdown(Unit m)
         {
@@ -229,7 +248,7 @@ namespace StarForge.World
                 if (e == m || e.def.building || e.def.neutral || e.dying) continue;
                 float k = 1f - Saturate((e.pos - m.pos).magnitude / LandingRadius);
                 // The Night of the Quenching: no harm until lauds, so a Mech landing in it only shoves.
-                if (e.team != m.team && e.team < 2 && !e.def.flying && !Truce) Damage(e, LandingDamage * k, m.pos, m, true);
+                if (AtWar(m.team, e.team) && !e.def.flying && !Truce) Damage(e, LandingDamage * k, m.pos, m, true);
                 Shove(e, e.pos - m.pos, 9f * k);
             }
             Blast(at, 6.5f, 4.2f, 0.5f, 0.25f);
@@ -240,7 +259,7 @@ namespace StarForge.World
         /// bay is gone, or there is nothing to mend.</summary>
         public bool MechBayRepairs(Unit m, float dt)
         {
-            if (m.team > 1) return false;
+            if (!IsSide(m.team)) return false;
             var bay = factions[m.team].bay;
             if (!Unit.Live(bay) || !bay.Complete) return false;
             float reach = bay.def.radius + (m.agent != null ? m.agent.radius : 2.5f) + MechCore.RepairReach;
@@ -372,7 +391,7 @@ namespace StarForge.World
                         if (DistToSegment(e.pos, a2, b2) > e.def.radius + 0.8f) continue;
                         hitList.Add((Vector2.Dot(e.pos - a2, (b2 - a2).normalized), e));
                     }
-                    // Friendly fire: its own side's men on the line take their share as anyone does.
+                    // Friendly fire: its own side's men and its allies' on the line take their share as anyone does.
                     if (!TacticalRules.LegacyFriendlyFire && !target.def.flying)
                     {
                         foreach (var e in MechFriendsNear(shooter))
@@ -387,7 +406,7 @@ namespace StarForge.World
                     {
                         var e = hitList[k].u;
                         float m = part.Mul(e);
-                        if (e.team == shooter.team && !(e.deserted && Purging(shooter.team))) MechStrikesFriend(e, dmg * m * left, shooter.pos);
+                        if (Allied(e.team, shooter.team) && !(e.team == shooter.team && e.deserted && Purging(shooter.team))) MechStrikesFriend(e, dmg * m * left, shooter.pos);
                         else Damage(e, dmg * m * left, shooter.pos, shooter, false);
                         Shove(e, b2 - a2, 8f * left);
                         left *= 0.66f;
@@ -524,11 +543,11 @@ namespace StarForge.World
         /// within 20 m of its start), come home; else hold the ground. Never an order: the Mech still takes none.</summary>
         public bool CmdMechPetition(int team, Vector2 at, Unit target = null)
         {
-            if (team < 0 || team > 1 || winner >= 0) return false;
+            if (!IsSide(team) || winner >= 0) return false;
             var m = MechOf(team);
             if (m == null || !m.mech.Landed) return false;
             MechPetition kind = MechPetition.Hold;
-            if (Unit.Live(target) && target.team != team && target.team < 2 && !target.Untargetable) { kind = MechPetition.Strike; at = target.pos; }
+            if (Unit.Live(target) && AtWar(team, target.team) && !target.Untargetable) { kind = MechPetition.Strike; at = target.pos; }
             else if (Unit.Live(target) && target.team == team && (target.Type == UnitType.Foundry || target.Type == UnitType.MechBay)) kind = MechPetition.Home;
             else if ((at - map.StartPos(team)).magnitude < 20f) kind = MechPetition.Home;
             else target = null;
@@ -545,7 +564,7 @@ namespace StarForge.World
         /// <summary>Buy one level of an upgrade at the bay (its side's player or AI).</summary>
         public bool CmdMechUpgrade(Unit bay, MechUpgrade up)
         {
-            if (!Unit.Live(bay) || bay.Type != UnitType.MechBay || bay.team > 1) return false;
+            if (!Unit.Live(bay) || bay.Type != UnitType.MechBay || !IsSide(bay.team)) return false;
             int team = bay.team;
             var F = factions[team];
             if (!bay.Complete) return Refuse(team, "The Mech Bay is still being built");
@@ -566,7 +585,7 @@ namespace StarForge.World
 
         public bool CmdCancelMechUpgrade(Unit bay)
         {
-            if (!Unit.Live(bay) || bay.Type != UnitType.MechBay || bay.team > 1) return false;
+            if (!Unit.Live(bay) || bay.Type != UnitType.MechBay || !IsSide(bay.team)) return false;
             var F = factions[bay.team];
             if (F.researching < 0) return false;
             var info = MechParts.Upgrade((MechUpgrade)F.researching);

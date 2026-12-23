@@ -372,6 +372,16 @@ Silhouettes repeat whatever the frame: a launcher on a top mount on 82-84% of pi
 *From the World notes (The truce is one flag every gun asks), trimmed 2026-12-01:*
 
 `NightTrials.Truce`: it read 1 in 1 of 7 runs on 2026-11-24, not caught since … `NightTrials.TruceInvasion` (from the menu, the AI playing): the player's army of 10 in their base beside their Sentinel through a 40 s truce: 0 shots, 0 hits, 0 hull; both sides firing 0.1-0.2 s after lauds; 0 errors (3 of 3, 2026-11-24).
+
+### World: Sides and pacts (backlog 32, build 1, 2026-12-23)
+Editor, 6000.7.1f1, map random per play unless named. Up to four sides through `GameBootstrap.trialRules`; the menu still offers two.
+- **`AllyTrials`, on the reviewed code:** `Sides` 19 of 19 checks (four sides at war each with each, neutral ore, kill credit with several foes, a win by the last side up), `Sight` 13 of 13 (allies' fog 0 cells apart, a third pact's 840 and 763), `NoHostile` 11 of 11 (26 men and a Mech a side 14 m apart for 300 s: 0 shots, 0 aims; four enemy Maulers in: 50 and 37 shots, none at the ally; a truce drops every target, 0 shots in 20 s), `Fallen` 19 of 19 (a side without a base fights on, wins and draws by pact, the reckoning when an ally cheated). 0 errors in all four.
+- **The two-side lint** (`Tools/two_sides.py`): 198 lines in 44 files at 71fae1a, 63 in 19 after.
+- **Seed 1000's map as before** (`MathChecks.Run`): 841 plants, 0 mismatches of any kind.
+- **A 1 v 1 plays as before** (player Fulls, exact traces; three of the old code, two of the new): in each of the 20 games the longer-matching new run follows an old one to 83-101 s, old against old to 66-101 s, never more than 2 s sooner. A single pair parts at 4-38 s now and then on either side (a readback or a NavMesh rebuild a step later), so one pair says nothing. Old 18, 19 and 20 of 20 won, new 20 and 18, 0 exceptions. **Editor Full on the final code: 19/20** (Rusher 5, Macro 4, Turtle 5, Harasser 5), 0 exceptions, desertion in 4 of 20 matches. **Speed the same with the Editor idle:** 42.1x (a Quick) against 39.9-41.9x; two runs beside Editor trials read 27x, so a pair needs the same company.
+- **Garbage in `GameWorld.Update`** (300 frames of an AI match, Editor profiler): 247 frames none, about 45 with 240 B, one with 413 KB (two units made and a NavMesh rebuild).
+- **`OrderTrial`, `StallTrial` on map 1000 vary more than the notes say:** the old code on 2026-12-22 (five and seven runs, read back from that session) 0-3 orders dropped and 2-16 stands over 1.5 s; 12-53 stands over 1 s, p90 2.4-5.4 s. This code: 6 dropped, 11 stands; 51 stands, p90 4.4 s, 0 goals cut off of 2,516. Most stand after letting a target go, waiting out the 1.2 s re-path.
+- **The twin house** with the old guild on map 1000: `Hide` PASS, turned out at 30.1 s, out at 31.1 s. Without `WoundTrials.OldGuild` the guild walks the Digger off and it reads FAIL.
 ### AI: Perception
 
 *From the AI notes (A rusher who streams his units is read by the flow, not the peak (Perception.commitFlow ->…):*

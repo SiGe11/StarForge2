@@ -27,9 +27,10 @@ free Map              the map's layout (start positions, size): known to both si
 free MapSize          the map's size
 free NearestReachable NavMesh geometry (the terrain is known to both sides)
 free Reaches          NavMesh geometry
-free CanPlace         the build-placement test the mouse's ghost shows (its side's plans only)
+free CanPlace         the build-placement test the mouse's ghost shows (its own and its allies' plans only)
 free Truce            the Night of the Quenching: both sides know it
 free winner           the match result, public
+free AtWar            who fights whom: known to every side from the start (backlog 32)
 free Event            subscribed (+=/-=) only: a Commander hears its own side's events (OnWorldEvent filters to its team)
 free LegacyGuild      an A/B switch
 free OreFactor        a season constant, known to both sides
@@ -47,6 +48,7 @@ own Staleness        its own last-look grid (the enemy's would say where the pla
 
 # ---- GameWorld members: own team only ----------------------------------------------------------
 own Sees              its side's spotted flag of a unit
+own Owns              whether men are its own to order
 own Visible           its side's fog grid
 own VisibleCell       its side's fog grid
 own Explored          its side's explored grid

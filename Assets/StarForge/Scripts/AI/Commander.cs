@@ -421,7 +421,7 @@ namespace StarForge.AI
                    [System.Runtime.CompilerServices.CallerMemberName] string site = "",
                    [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
         {
-            if (sel.Count == 0) return false;
+            if (sel.Count == 0 || !w.Owns(team, sel)) return false;   // an ally's men are his staff's to order
             float h = 0f;
             foreach (var u in sel) if (u != null) h += u.id & 0xFFFF;
             h += sel.Count * 7919f;
@@ -2419,7 +2419,7 @@ namespace StarForge.AI
                 {
                     // A Wain is prey as a Digger is (backlog 51c, design section 6: a raid target weighed as workers are).
                     bool prey = e != null && ((e.def.harvester && !e.def.Heavy) || e.Type == UnitType.Wain);
-                    if (e == null || e.dying || e.team == team || e.team == 2 || !prey || e.inGrounds) continue;   // the kept twin house
+                    if (e == null || e.dying || !w.AtWar(team, e.team) || !prey || e.inGrounds) continue;   // the kept twin house
                     if (!w.Sees(team, e)) continue;           // must actually see it
                     // ...and for its reaction time: until then it is neither taken nor read as "none in
                     // sight" (the raid was sent on to their base's middle for a pass or two, and back).
@@ -3034,7 +3034,7 @@ namespace StarForge.AI
             foreach (var e in w.units)
             {
                 if (best != null && bestScore < -1e29f) break;
-                if (e == null || e.dying || e.team == team || e.team == 2 || e.def.building || e.Untargetable) continue;   // the kept twin house; a man struck down, a Mech still dropping
+                if (e == null || e.dying || !w.AtWar(team, e.team) || e.def.building || e.Untargetable) continue;   // the kept twin house; a man struck down, a Mech still dropping
                 if (!w.Sees(team, e) || (e == letGo && w.time < letGoUntil)) continue;
                 float d = (e.pos - c).magnitude;
                 if (d > 28f || (!LegacyReflex && !Perception.Reactable(e, reactionDelay))) continue;

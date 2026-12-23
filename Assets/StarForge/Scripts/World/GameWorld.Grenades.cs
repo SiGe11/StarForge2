@@ -179,7 +179,7 @@ namespace StarForge.World
             for (int i = units.Count - 1; i >= 0; i--)
             {
                 var o = units[i];
-                if (o == null || o.dying || o.def.bodyRadius <= 0f || o.team > 1) continue;
+                if (o == null || o.dying || o.def.bodyRadius <= 0f || !IsSide(o.team)) continue;
                 if ((o.pos - c).sqrMagnitude > (TacticalRules.FragReach + 1f) * (TacticalRules.FragReach + 1f)) continue;
                 if (combatRng.F01() < DiveChance) o.DiveFrom(c);
             }
@@ -188,7 +188,7 @@ namespace StarForge.World
         bool FriendWithin(int team, Vector2 c, float reach)
         {
             foreach (var o in units)
-                if (o != null && !o.dying && o.team == team && !o.def.flying && !o.def.building && (o.pos - c).magnitude < reach + o.BodyRadius)
+                if (o != null && !o.dying && Allied(o.team, team) && !o.def.flying && !o.def.building && (o.pos - c).magnitude < reach + o.BodyRadius)
                     return true;
             return false;
         }
@@ -202,8 +202,8 @@ namespace StarForge.World
             for (int i = units.Count - 1; i >= 0; i--)
             {
                 var e = units[i];
-                if (e == null || e.dying || e.team == 2 || e.def.flying || e.Untargetable) continue;
-                bool own = e.team == p.team;
+                if (e == null || e.dying || !IsSide(e.team) || e.def.flying || e.Untargetable) continue;
+                bool own = Allied(e.team, p.team);
                 if (own && e.def.building) continue;
                 float d = (e.pos - c).magnitude;
                 bool soldier = e.def.bodyRadius > 0f;
@@ -234,7 +234,7 @@ namespace StarForge.World
             Vector3 from = at + Vector3.up * 0.5f;
             foreach (var o in units)
             {
-                if (o == null || o.dying || o.def.bodyRadius <= 0f || o.team > 1) continue;
+                if (o == null || o.dying || o.def.bodyRadius <= 0f || !IsSide(o.team)) continue;
                 float d = (o.pos - c).magnitude;
                 if (d > TacticalRules.FlashReach) continue;
                 if (!RoundGets(from, o.Ground + Vector3.up * o.BodyHeight * 0.85f, null, o)) continue;
@@ -293,7 +293,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == s || o.dying || o.team != s.team || o.def.flying || o.def.building) continue;
+                        if (o == null || o == s || o.dying || !Allied(o.team, s.team) || o.def.flying || o.def.building) continue;
                         float need = reach + o.BodyRadius;
                         if ((o.pos - at).sqrMagnitude < need * need) return false;
                         Vector3 v = o.Velocity;
@@ -313,7 +313,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == team || o.team > 1 || o.def.flying || o.def.building) continue;
+                        if (o == null || o.dying || !AtWar(team, o.team) || o.def.flying || o.def.building) continue;
                         if ((o.pos - t.pos).sqrMagnitude < reach * reach && Sees(team, o)) n++;
                     }
             return n;

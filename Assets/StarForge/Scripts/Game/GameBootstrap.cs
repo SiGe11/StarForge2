@@ -96,7 +96,11 @@ namespace StarForge.Game
             if (State == MatchState.Playing) Time.timeScale = on ? 0f : Speed;
         }
 
+        /// <summary>For trials (Editor/AllyTrials): the rules of the next match started here, and of that one only.</summary>
+        [NonSerialized] public MatchRules trialRules;
+
         public event Action MatchStarted;
+        /// <summary>With the world's winner: a pact's number or GameWorld.Draw (ask GameWorld.Won and Drawn).</summary>
         public event Action<int> MatchEnded;
         public event Action<MatchState> StateChanged;
 
@@ -148,7 +152,8 @@ namespace StarForge.Game
             // A campaign mission waiting for this scene, and the match's rules: a mission's own, else the setup's.
             var mission = StarForge.Campaign.Campaign.Take(out var campaign);
             bool deployed = Wings.TakesChoice(StarForge.UI.MenuController.DeployedFromMenu, MatchSettings.fixedSeed);
-            var rules = mission != null ? mission.RulesFor(campaign) : MatchRules.ForMatch(deployed);
+            var rules = mission != null ? mission.RulesFor(campaign) : trialRules ?? MatchRules.ForMatch(deployed);
+            trialRules = null;
             world.SetRules(rules);
             if (mission != null) Mission = new StarForge.Campaign.MissionDirector(this, mission, campaign);
             uint seed = MatchSettings.MatchSeed();
@@ -245,7 +250,7 @@ namespace StarForge.Game
             // Spectated games are not the player's style, so they teach nothing;
             // nor does a match played with the cheat, however it ended.
             if (Mission != null) Mission.End(world.winner);
-            else if (!MatchSettings.spectate && !world.cheated) AI.EndMatch(world.winner == 1);
+            else if (!MatchSettings.spectate && !world.cheated) AI.EndMatch(world.Won(1));
             SetState(MatchState.Ended);
             Time.timeScale = 1f;
             MatchEnded?.Invoke(world.winner);
@@ -257,7 +262,7 @@ namespace StarForge.Game
         public void Surrender()
         {
             if (State != MatchState.Playing && State != MatchState.Paused) return;
-            world.winner = 1;
+            world.GiveUp(GameWorld.LocalSide);
             SetState(MatchState.Playing);
             EndMatch();
         }

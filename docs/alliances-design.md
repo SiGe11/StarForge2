@@ -74,7 +74,7 @@ Session 31's object is the right home: new for every match, never static, and at
 | Deserters | any knight of the pact may judge them (5.6) | |
 | Alarms, odds and threat | counts for us | counts against us |
 
-**Orders.** No `Cmd*` checks who gives it (W32). A check `Owns(side, units)` goes where orders come in: the mouse and the staffs now, the network with 33. New commands (`CmdSignal`, the petition) name the acting side. The [multiplayer audit](multiplayer-audit-1.md#133-advice-for-32) wanted the check inside every `Cmd*`; some 330 Editor calls would change for nothing before 33. Its other advice is followed.
+**Orders.** No `Cmd*` checks who gives it (W32). A check `Owns(side, units)` goes where orders come in: the staffs now (`Commander.Issue`; the mouse's `OwnSelection` already holds only its own side's men), the network with 33. New commands (`CmdSignal`, the petition) name the acting side. The [multiplayer audit](multiplayer-audit-1.md#133-advice-for-32) wanted the check inside every `Cmd*`; some 330 Editor calls would change for nothing before 33. Its other advice is followed.
 
 ### 2.5 Sight
 
@@ -286,9 +286,11 @@ It cannot be proven by replay: Unity's crowd parts two runs of one build after 4
 2. `MathChecks.Run`: 0 mismatches. The seed-1000 map: 841 plants, 125 blocking.
 3. The trials `Tools/which_checks.py` names for the changed files.
 4. Player Quicks in pairs. Then one Editor Full for builds 1, 4 and 8 (last: 18 of 20, 0 lost, b27b5b0, 2026-12-22).
-5. **A two-side lint** (new, `Tools/two_sides.py`): counts `1 - team`, `team < 2`, `> 1`, `== 2`, `& 1` and `t < 2` loops in `Scripts` and `UI`: 194 lines in 46 files at `71fae1a`. The number only goes down, to a short list of allowed lines.
+5. **A two-side lint** (`Tools/two_sides.py`, build 1): counts `1 - team`, `team < 2`, `> 1`, `== 2`, `& 1`, `t < 2` loops and `winner` beside a number in `Scripts` and `UI`: 198 lines in 44 files at `71fae1a`, 63 in 19 after build 1. Its `LIMIT` only goes down, to a short list of allowed lines; each build lowers it.
 
 ### 8.2 New trials (`Editor/AllyTrials.cs`)
+
+Each loads its own scene, hands its rules to `GameBootstrap.trialRules` and puts the bases of sides 2 and 3 down itself until build 3 does.
 
 | Trial | Passes when | Build |
 |---|---|---|

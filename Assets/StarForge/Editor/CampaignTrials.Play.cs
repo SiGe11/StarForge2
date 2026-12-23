@@ -417,7 +417,7 @@ namespace StarForge.EditorTools
         {
             if (late)
             {
-                world.Raise(new GameEvent { kind = GameEventKind.Quenching, index = (int)SkyHour.FirstStar, team = 2, pos = world.Map.Ground(TheWall.Wall) });
+                world.Raise(new GameEvent { kind = GameEventKind.Quenching, index = (int)SkyHour.FirstStar, team = GameWorld.Neutral, pos = world.Map.Ground(TheWall.Wall) });
                 yield return Until(() => Of("obj.dark") != null, 5f);
                 C(Of("obj.dark") != null && Of("opt.vespers").Failed, "02: after the bell the line on the screen changes");
             }

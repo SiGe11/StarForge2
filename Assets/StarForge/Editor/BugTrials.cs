@@ -115,7 +115,7 @@ namespace StarForge.EditorTools
             var reseed = typeof(MechBrain).GetMethod("ReseedPunish");
             if (field == null || brains[1] == null) return "no MechBrain or no punishRng";
             var sb = new StringBuilder();
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < brains.Length; t++)
             {
                 sb.AppendLine($"team {t} (go roll; vs Rusher, Macro, Turtle, Harasser):");
                 for (int g = 0; g < 5; g++)
@@ -2716,7 +2716,7 @@ namespace StarForge.EditorTools
                 if (world.time >= nextCheck)
                 {
                     nextCheck = world.time + 1f;
-                    for (int t = 0; t < 2; t++)
+                    for (int t = 0; t < world.SideCount; t++)
                     {
                         if (world.factions[t].ore < 0) negOre++;
                         if (world.factions[t].supplyUsed < 0 || world.factions[t].supplyCap < 0) negSupply++;
@@ -2800,7 +2800,7 @@ namespace StarForge.EditorTools
 
         void OnEvent(GameEvent e)
         {
-            if (e.kind != GameEventKind.Death || e.team > 1) return;
+            if (e.kind != GameEventKind.Death || !GameWorld.Instance.IsSide(e.team)) return;
             deathsThisMinute++;
             // Every Digger lost: what stood nearest that could have shot it, and how far it was from its
             // ore, its side's nearest Foundry and the enemy's start (ore under the enemy's guns, or a raid).
@@ -2877,14 +2877,14 @@ namespace StarForge.EditorTools
                 worstSimMinute = Mathf.Max(worstSimMinute, GameWorld.SimMs);
                 if (world.time - t0 < nextMinute) continue;
                 nextMinute += 60f; minute++;
-                int[] structs = new int[2], diggers = new int[2], army = new int[2];
+                int[] structs = new int[world.SideCount], diggers = new int[world.SideCount], army = new int[world.SideCount];
                 int oreLeft = 0, units = 0;
                 foreach (var u in world.units)
                 {
                     if (!Unit.Live(u)) continue;
                     units++;
                     if (u.Type == UnitType.Ore) { oreLeft += u.oreLeft; continue; }
-                    if (u.team > 1) continue;
+                    if (!world.IsSide(u.team)) continue;
                     if (u.def.building) structs[u.team]++;
                     else if (u.Type == UnitType.Worker) diggers[u.team]++;
                     else if (!u.deserted) army[u.team]++;
@@ -2923,7 +2923,7 @@ namespace StarForge.EditorTools
     {
         public static bool Tower;
         int deaths;
-        void OnEvent(GameEvent e) { if (e.kind == GameEventKind.Death && e.team < 2) deaths++; }
+        void OnEvent(GameEvent e) { if (e.kind == GameEventKind.Death && world.IsSide(e.team)) deaths++; }
 
         IEnumerator Start()
         {
@@ -2938,18 +2938,18 @@ namespace StarForge.EditorTools
             Time.timeScale = 8f;
             yield return Wait(60f);
             foreach (var u in world.units)
-                if (Unit.Live(u) && u.team < 2 && !u.def.building || Unit.Live(u) && u.team < 2 && u.Type == UnitType.MechBay)
+                if (Unit.Live(u) && world.IsSide(u.team) && (!u.def.building || u.Type == UnitType.MechBay))
                     world.Damage(u, 1e7f, u.pos, null);
             // Nothing left in a queue either, and the ore cut at once: a Digger coming out later
             // restarted an economy (queued in the second the old ore was still there).
             world.factions[0].ore = 30; world.factions[1].ore = 30;
             foreach (var u in world.units)
-                if (Unit.Live(u) && u.team < 2 && u.def.building && u.queue.Count > 0) u.queue.Clear();
+                if (Unit.Live(u) && world.IsSide(u.team) && u.def.building && u.queue.Count > 0) u.queue.Clear();
             yield return Wait(1f);
             foreach (var u in world.units)
-                if (Unit.Live(u) && u.team < 2 && u.def.building && u.queue.Count > 0) u.queue.Clear();
+                if (Unit.Live(u) && world.IsSide(u.team) && u.def.building && u.queue.Count > 0) u.queue.Clear();
             world.factions[0].ore = 30; world.factions[1].ore = 30;
-            int diggersAfter = 0; foreach (var u in world.units) if (Unit.Live(u) && u.team < 2 && u.Type == UnitType.Worker) diggersAfter++;
+            int diggersAfter = 0; foreach (var u in world.units) if (Unit.Live(u) && world.IsSide(u.team) && u.Type == UnitType.Worker) diggersAfter++;
             Vector2 h0 = map.StartPos(0), h1 = map.StartPos(1);
             for (int i = 0; i < 8; i++) world.Spawn(UnitType.Trooper, 1, world.NearestReachable(h1, h1 + (h0 - h1).normalized * 14f + new Vector2((i % 4) * 2f, (i / 4) * 2f)), true);
             for (int i = 0; i < 2; i++) world.Spawn(UnitType.Trooper, 0, world.NearestReachable(h0, h0 + (h1 - h0).normalized * 14f + new Vector2(i * 2f, 0f)), true);
@@ -2990,7 +2990,7 @@ namespace StarForge.EditorTools
             int structs = 0; foreach (var u in world.units) if (Unit.Live(u) && u.team == 0 && u.def.building) structs++;
             Time.timeScale = 1f;
             MatchSettings.spectate = false;
-            int diggersEnd = 0; foreach (var u in world.units) if (Unit.Live(u) && u.team < 2 && u.Type == UnitType.Worker) diggersEnd++;
+            int diggersEnd = 0; foreach (var u in world.units) if (Unit.Live(u) && world.IsSide(u.team) && u.Type == UnitType.Worker) diggersEnd++;
             report = (tower ? $"{towers} Sentinels of ours by our Foundry; team 1 retreated {boot.AI.Retreats - retreats0} times; " : "") + $"(Diggers on the field after the purge {diggersAfter}, at the end {diggersEnd}) both economies dead at 60 s (no Diggers, 30 ore), team 1 given 8 riflemen and team 0 2: over {world.time - t0:0} s team 1 started {boot.AI.Dbg.waves - waves0} waves, " +
                      $"its riflemen got at most {maxAway:0} m from home (their base {(h0 - h1).magnitude:0} m off); team 0 structures {structs0} -> {structs}; deaths {deaths}; winner {world.winner}; trace" + trace;
         }
@@ -4100,10 +4100,10 @@ namespace StarForge.EditorTools
                 if (oreLater.Length == 0 && world.time - t0 >= 60f) oreLater = $"{world.factions[0].ore}/{world.factions[1].ore}";
                 if (firstWave < 0f && ((a0 != null && a0.Dbg.waves > w0) || (a1 != null && a1.Dbg.waves > w1))) firstWave = world.time - t0;
             }
-            int[] army = new int[2], structs = new int[2];
+            int[] army = new int[world.SideCount], structs = new int[world.SideCount];
             foreach (var u in world.units)
             {
-                if (!Unit.Live(u) || u.team > 1) continue;
+                if (!Unit.Live(u) || !world.IsSide(u.team)) continue;
                 if (u.def.building) structs[u.team]++;
                 else if (u.Type != UnitType.Worker && !u.deserted) army[u.team]++;
             }

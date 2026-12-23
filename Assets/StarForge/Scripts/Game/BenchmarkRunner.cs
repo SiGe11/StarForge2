@@ -965,7 +965,7 @@ namespace StarForge.Game
                           (mechFrames.Count > 0 ? $" ({mechScaleSum / mechFrames.Count:0.00} with a Mech in view)" : "") +
                           $" · shadows {(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset ua ? ua.shadowDistance : 0f):0} m");
             sb.AppendLine(AimReport());
-            sb.AppendLine($"game time {(world != null ? world.time : 0f):0}s · winner {(world != null ? world.winner : -1)}");
+            sb.AppendLine($"game time {(world != null ? world.time : 0f):0}s · winner {(world == null ? -1 : world.winner)}{(world != null && world.Drawn ? " (a draw)" : "")}");
             sb.AppendLine($"capes: peak {maxCapes} worn, peak {maxClothCapes} as cloth at once" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfnocapes") >= 0 ? " (-sfnocapes)" : StarForge.View.InfantryCape.All ? " (-sfallcapes)" : ""));
             sb.AppendLine($"simulation p50 {Pct(simFrames, 0.5f):0.0} · p95 {Pct(simFrames, 0.95f):0.0} · p99 {Pct(simFrames, 0.99f):0.0} · max {Pct(simFrames, 1f):0.0} ms " +
                           $"(AIs p99 {Pct(tickFrames, 0.99f):0.0}, Mech brains p99 {Pct(brainFrames, 0.99f):0.0}, max {Pct(brainFrames, 1f):0.0} ms); " +

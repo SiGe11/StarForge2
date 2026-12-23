@@ -57,24 +57,26 @@ namespace StarForge.World
         public readonly List<Squad> Squads = new List<Squad>(32);
         float squadsNext;
         int squadStamp;
-        readonly float[] reportedSide = { -99f, -99f };
+        float[] reportedSide = { -99f, -99f };
         readonly List<(Vector2 at, float t, int team, SquadReportKind kind)> reports = new List<(Vector2, float, int, SquadReportKind)>(16);
         readonly List<Unit> squadScratch = new List<Unit>(32);
         readonly List<Unit> squadThreats = new List<Unit>(32);
         readonly List<Unit> squadLoose = new List<Unit>(32);
         readonly List<Squad> squadsSent = new List<Squad>(8);
         /// <summary>Squads each side has formed (the trials': a match's churn).</summary>
-        public readonly int[] SquadsMade = new int[2];
+        [System.NonSerialized] public int[] SquadsMade = new int[2];
         /// <summary>Reports each side's squads have made (the trials').</summary>
-        public readonly int[] ReportsMade = new int[2];
+        [System.NonSerialized] public int[] ReportsMade = new int[2];
 
         void BeginSquads()
         {
             Squads.Clear();
             reports.Clear();
-            reportedSide[0] = reportedSide[1] = -99f;
-            ReportsMade[0] = ReportsMade[1] = 0;
-            SquadsMade[0] = SquadsMade[1] = 0;
+            for (int t = 0; t < sideCount; t++)
+            {
+                reportedSide[t] = -99f;
+                ReportsMade[t] = SquadsMade[t] = 0;
+            }
             squadsNext = 0f;
         }
 
@@ -146,7 +148,7 @@ namespace StarForge.World
 
         Squad NewSquad(Unit u)
         {
-            int made = SquadsMade[Mathf.Clamp(u.team, 0, 1)]++;
+            int made = SquadsMade[Mathf.Clamp(u.team, 0, sideCount - 1)]++;
             var q = new Squad { team = u.team, centre = u.pos, flankSide = (u.id & 1) == 0 ? 1 : -1, callsign = CallSigns[made % CallSigns.Length] };
             Squads.Add(q);
             return q;
@@ -198,7 +200,7 @@ namespace StarForge.World
             // Who has none: the squad he is near, or one of his own.
             foreach (var u in units)
             {
-                if (u == null || u.dying || u.squad != null || u.def.bodyRadius <= 0f || u.deserted || u.noMind || u.wounded || u.aiding != null || u.team > 1) continue;
+                if (u == null || u.dying || u.squad != null || u.def.bodyRadius <= 0f || u.deserted || u.noMind || u.wounded || u.aiding != null || !IsSide(u.team)) continue;
                 Squad best = null;
                 float bestD = SquadJoin * SquadJoin;
                 foreach (var q in Squads)
@@ -317,7 +319,7 @@ namespace StarForge.World
         // ------------------------------------------------------------ reports
         void Report(Squad q)
         {
-            if (q.men.Count == 0 || q.team > 1 || Truce) return;   // contact needs no shot: nothing to report in the truce
+            if (q.men.Count == 0 || !IsSide(q.team) || Truce) return;   // contact needs no shot: nothing to report in the truce
             for (int i = q.lostAt.Count - 1; i >= 0; i--)
                 if (time - q.lostAt[i] > LossesLast) q.lostAt.RemoveAt(i);
             if (!q.contact || time - q.reportedAt < ReportSquadEvery || time - reportedSide[q.team] < ReportSideEvery) return;
@@ -330,7 +332,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.deserted || o.Untargetable || o.team == q.team || o.team == 2 || !FightsBack(o) || !Sees(q.team, o)) continue;
+                        if (o == null || o.dying || o.deserted || o.Untargetable || !AtWar(q.team, o.team) || !FightsBack(o) || !Sees(q.team, o)) continue;
                         if ((o.pos - q.centre).sqrMagnitude < 45f * 45f) squadThreats.Add(o);
                     }
 
@@ -397,7 +399,7 @@ namespace StarForge.World
         /// <summary>Where a place lies from the side's own base, in words.</summary>
         string Whereabouts(int team, Vector2 at)
         {
-            Vector2 from = at - map.StartPos(Mathf.Clamp(team, 0, 1));
+            Vector2 from = at - map.StartPos(team);
             float away = from.magnitude;
             if (away < 30f) return "at our base";
             float deg = Mathf.Atan2(from.x, from.y) * Mathf.Rad2Deg;

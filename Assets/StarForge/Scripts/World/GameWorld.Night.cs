@@ -184,7 +184,7 @@ namespace StarForge.World
         }
 
         /// <summary>From GameBootstrap's tick: vespers, the darkening and lauds, each raised once as a
-        /// Quenching event (<c>index</c> 0, 1, 2; <c>team</c> 2: both camps).</summary>
+        /// Quenching event (<c>index</c> 0, 1, 2; <c>team</c> Neutral: every camp).</summary>
         public void TickNight()
         {
             if (!Night.night || winner >= 0) return;
@@ -206,7 +206,7 @@ namespace StarForge.World
 
         void RaiseNight(int phase)
         {
-            Vector2 home = Map.StartPos(0);
+            Vector2 home = Map.StartPos(LocalSide);
             // A picket of the player's side reports it (who, where, what: no lore in a soldier's mouth).
             string who = CallSigns[(int)(NightRules.Hash(Map.seed ^ 0x51C4E7u) % (uint)CallSigns.Length)];
             // Soldiers say lampwardens (lore section 4); the game's own voice keeps "celebrant".
@@ -216,7 +216,7 @@ namespace StarForge.World
                         : null;
             Raise(new GameEvent
             {
-                kind = GameEventKind.Quenching, team = 2, index = phase, who = who, text = text,
+                kind = GameEventKind.Quenching, team = Neutral, index = phase, who = who, text = text,
                 pos = new Vector3(home.x, 0f, home.y), scale = phase == 1 ? Night.Span : 0f
             });
         }

@@ -530,9 +530,9 @@ namespace StarForge.EditorTools
             var sb = new StringBuilder();
             sb.AppendLine($"seed 1000, {world.time:0} s, winner {world.winner}, errors {errors.count}" + (errors.first != null ? " first: " + errors.first.Split('\n')[0] : ""));
             sb.AppendLine($"fog episodes {world.FogEpisodes}, blind rounds {world.BlindShots} (hits {world.BlindHits}), roof-gun rounds into the fog {world.GunFogShots} (hits {world.GunFogHits}), defence positions taken {world.BraceMoves}");
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < world.SideCount; t++)
             {
-                var ai = t == 1 ? boot.AI : boot.PlayerProxy;
+                var ai = t == 1 ? boot.AI : t == 0 ? boot.PlayerProxy : null;
                 if (ai == null) { sb.AppendLine($"team {t}: no Commander"); continue; }
                 sb.AppendLine($"team {t}: recon fire orders {ai.ReconOrders}, men sent {ai.ReconUnits}, handed back {ai.ReconHandedBack}; APM {ai.BudgetBySite()}");
             }

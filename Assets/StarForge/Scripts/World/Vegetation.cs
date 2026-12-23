@@ -768,7 +768,7 @@ namespace StarForge.World
                         if (was < 0.3f && s.crush >= 0.3f)
                             world.Raise(new GameEvent
                             {
-                                kind = GameEventKind.PlantCrushed, team = 2, index = i,
+                                kind = GameEventKind.PlantCrushed, team = GameWorld.Neutral, index = i,
                                 pos = new Vector3(u.pos.x, plants[i].pos.y + s.groundShift + tr, u.pos.y),
                                 dir = new Vector3(heading.x, 0f, heading.y), scale = tr
                             });
@@ -832,7 +832,7 @@ namespace StarForge.World
                         if (was < 0.3f && s.crush >= 0.3f)
                             world.Raise(new GameEvent
                             {
-                                kind = GameEventKind.PlantCrushed, team = 2, index = i,
+                                kind = GameEventKind.PlantCrushed, team = GameWorld.Neutral, index = i,
                                 pos = new Vector3(u.pos.x, plants[i].pos.y + s.groundShift + tr, u.pos.y),
                                 dir = new Vector3(heading.x, 0f, heading.y), scale = tr * 1.4f
                             });
@@ -908,7 +908,7 @@ namespace StarForge.World
                     s.fallAngle -= 0.02f;
                     world.Raise(new GameEvent
                     {
-                        kind = GameEventKind.PlantLanded, team = 2, index = i,
+                        kind = GameEventKind.PlantLanded, team = GameWorld.Neutral, index = i,
                         pos = plants[i].pos + Vector3.up * s.groundShift,
                         dir = new Vector3(s.fallDir.x, 0f, s.fallDir.y),
                         scale = plants[i].scale * plants[i].stretch,
@@ -1004,7 +1004,7 @@ namespace StarForge.World
             }
             world.Raise(new GameEvent
             {
-                kind = GameEventKind.PlantFelled, team = 2, index = i,
+                kind = GameEventKind.PlantFelled, team = GameWorld.Neutral, index = i,
                 pos = plants[i].pos + Vector3.up * s.groundShift,
                 dir = new Vector3(s.fallDir.x, 0f, s.fallDir.y), scale = plants[i].scale * plants[i].stretch
             });
@@ -1036,7 +1036,7 @@ namespace StarForge.World
             burned++;
             // Mid-tick, the loop lists it when it reaches it (or next frame).
             if (!ticking) burning.Add(i);
-            world.Raise(new GameEvent { kind = GameEventKind.PlantIgnited, team = 2, index = i, pos = plants[i].pos });
+            world.Raise(new GameEvent { kind = GameEventKind.PlantIgnited, team = GameWorld.Neutral, index = i, pos = plants[i].pos });
         }
 
         /// <summary>How hard a new blaze runs, 0..1: weighted low, so most fires are

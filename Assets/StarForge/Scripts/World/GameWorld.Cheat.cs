@@ -55,7 +55,7 @@ namespace StarForge.World
         uint matchSeed;
 
         /// <summary>How fast a side's training runs.</summary>
-        public float TrainRate(int team) => team < 2 && factions[team].fastTrain ? CheatTrainRate : 1f;
+        public float TrainRate(int team) => IsSide(team) && factions[team].fastTrain ? CheatTrainRate : 1f;
 
         /// <summary>The cheat's key: ore and supply every press; fast training turned on, then off.</summary>
         public void Cheat(int team)

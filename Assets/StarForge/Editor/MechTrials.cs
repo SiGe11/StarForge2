@@ -113,7 +113,7 @@ namespace StarForge.EditorTools
             var boot = GameBootstrap.Instance;
             var sb = new StringBuilder();
             sb.Append($"[{Clock(w.time)}]");
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < w.SideCount; t++)
             {
                 var F = w.factions[t];
                 var bay = w.BayOf(t);
@@ -122,8 +122,8 @@ namespace StarForge.EditorTools
                 string mechS = m == null ? (F.mechLost ? "mech LOST" : F.mechDropAt > 0 ? $"drop in {F.mechDropAt - w.time:0}s" : "no mech")
                     : $"mech {m.hp:0}/{m.MaxHp:0} sh{m.mech.shield:0} k{m.kills} {m.mech.intent} '{m.mech.intentText}' at {m.pos.x:0},{m.pos.y:0}";
                 string ups = string.Join("", F.upgrades);
-                var brain = boot != null ? boot.MechBrains[t] : null;
-                var cmd = boot == null ? null : t == 1 ? boot.AI : boot.PlayerProxy;
+                var brain = boot != null && t < boot.MechBrains.Length ? boot.MechBrains[t] : null;
+                var cmd = boot == null ? null : t == 1 ? boot.AI : t == 0 ? boot.PlayerProxy : null;
                 int army = 0;
                 foreach (var u in w.units) if (u != null && !u.dying && u.team == t && u.def.IsArmy) army++;
                 sb.Append($"\n  T{t}: ore {F.ore} army {army} lost {F.lost} | {bayS} | {mechS} | ups {ups}" +
@@ -1907,7 +1907,7 @@ namespace StarForge.EditorTools
             StarForge.World.Unit best = null; float bestD = 1e9f; int n = 0;
             foreach (var e in world.units)
             {
-                if (e == null || e.dying || e.team == m.team || e.team > 1 || !e.def.Armed || e.Type == StarForge.Sim.UnitType.Worker) continue;
+                if (e == null || e.dying || !world.AtWar(m.team, e.team) || !e.def.Armed || e.Type == StarForge.Sim.UnitType.Worker) continue;
                 float reach = e.mech != null ? e.mech.MaxRange : e.def.range;
                 float d = (e.pos - m.pos).magnitude;
                 if (d > reach + m.def.radius) continue;

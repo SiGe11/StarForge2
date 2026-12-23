@@ -216,7 +216,7 @@ namespace StarForge.World
             if (back)
             {
                 var th = world.NearestThreat(this, def.sight);
-                if (th == null || world.CoversFrom(coverAt, th))
+                if (th == null || world.CoversFrom(coverAt, th, team))
                 {
                     mode = SoldierMode.InCover;
                     rushing = false;
@@ -334,7 +334,7 @@ namespace StarForge.World
                 RiseAndDuck();
                 if (!mayMove) return;
                 // An outcrop he is behind that sparks may burst under him: he looks for other cover, his turn or not.
-                bool flanked = !world.CoversFrom(coverAt, threat) || world.OreSparkingFor(coverAt, threat);
+                bool flanked = !world.CoversFrom(coverAt, threat, team) || world.OreSparkingFor(coverAt, threat, team);
                 bool due = order != Order.Idle && world.time >= coverStayUntil && (order == Order.Move || range > def.range * 0.75f || fireBlocked);
                 // A rash man goes on under fire he should have waited out.
                 bool rash = false;
@@ -424,8 +424,8 @@ namespace StarForge.World
                 }
                 // Already behind something (a wall a few steps in front): he takes it where he stands, and
                 // comes up over it for his rounds rather than stand in the open to fire.
-                else if (mode == SoldierMode.Free && !onward && !Moving && world.CoversFrom(pos, threat) &&
-                         (world.Sight == null || world.Sight.WallUnder(pos, 0f) == null) && !world.OreSparkingFor(pos, threat))
+                else if (mode == SoldierMode.Free && !onward && !Moving && world.CoversFrom(pos, threat, team) &&
+                         (world.Sight == null || world.Sight.WallUnder(pos, 0f) == null) && !world.OreSparkingFor(pos, threat, team))
                 {
                     noCoverLast = false;
                     coverAt = pos;

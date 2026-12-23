@@ -99,7 +99,7 @@ namespace StarForge.World
                         for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                         {
                             var o = i < units.Count ? units[i] : null;
-                            if (o == null || o.dying || o.team > 1 || o.def.flying || o.Untargetable) continue;
+                            if (o == null || o.dying || !IsSide(o.team) || o.def.flying || o.Untargetable) continue;
                             if ((o.pos - at).magnitude - (o.def.bodyRadius > 0f ? o.BodyRadius : o.def.radius) <= r) crashBuf.Add(o);
                         }
                 foreach (var o in crashBuf)
@@ -109,7 +109,7 @@ namespace StarForge.World
                     float k = 1f - 0.8f * Saturate(d / r);
                     float cls = o.def.building ? TacticalRules.CrashVsStructure : o.def.Heavy ? TacticalRules.CrashVsHeavy
                               : o.def.bodyRadius > 0f ? (o.posture == Posture.Prone ? 0.6f : 1f) : TacticalRules.CrashVsLight;
-                    bool own = o.team == c.team;
+                    bool own = Allied(o.team, c.team);
                     CrashHits++;
                     if (own) CrashFriendHits++;
                     CrashDamageDealt += dmg * k * cls;
@@ -222,7 +222,7 @@ namespace StarForge.World
             FlaresPopped++;
             foreach (var p in projectiles)
             {
-                if (!p.alive || p.kind != 5 || p.target != u || p.team == u.team || p.coverStopped) continue;
+                if (!p.alive || p.kind != 5 || p.target != u || Allied(p.team, u.team) || p.coverStopped) continue;
                 if (CombatRoll() < TacticalRules.FlareDecoy) { p.coverStopped = true; MissilesDecoyed++; }
             }
         }
@@ -252,7 +252,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team == 2 || !o.def.fixedWing || !Sees(u.team, o)) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team) || !o.def.fixedWing || !Sees(u.team, o)) continue;
                         Vector2 heading = new Vector2(Mathf.Sin(u.yaw), Mathf.Cos(u.yaw));
                         if (Vector2.Dot(heading, o.pos - u.pos) >= 0f) continue;
                         Vector2 to = u.pos - o.pos;

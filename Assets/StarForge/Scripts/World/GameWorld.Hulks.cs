@@ -32,20 +32,20 @@ namespace StarForge.World
         }
 
         float tanksCountedAt = -1f;
-        readonly int[] tanksAlive = new int[2];
+        int[] tanksAlive = new int[2];
 
-        /// <summary>Live tanks of a side, counted once a tick: most of the time there are none, and every
+        /// <summary>Live tanks of a side and its allies, counted once a tick: most of the time there are none, and every
         /// cover line asks.</summary>
         int TanksAlive(int team)
         {
             if (tanksCountedAt != time)
             {
                 tanksCountedAt = time;
-                tanksAlive[0] = tanksAlive[1] = 0;
+                System.Array.Clear(tanksAlive, 0, tanksAlive.Length);
                 foreach (var o in units)
-                    if (o != null && !o.dying && o.team <= 1 && IsTankLike(o)) tanksAlive[o.team]++;
+                    if (o != null && !o.dying && IsSide(o.team) && IsTankLike(o)) tanksAlive[pactOf[o.team]]++;
             }
-            return tanksAlive[team];
+            return tanksAlive[pactOf[team]];
         }
 
         /// <summary>A tank that can be got behind: a walking Mech has a wreck of its own.</summary>
@@ -107,7 +107,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team > 1) continue;
+                        if (o == null || o.dying || !IsSide(o.team)) continue;
                         if ((o.pos - h.at).sqrMagnitude > HulkFightReach * HulkFightReach) continue;
                         if (time - o.firedAt < HulkFightWithin || time - o.lastDamagedT < HulkFightWithin) return true;
                         if (o.def.bodyRadius > 0f && (o.mode == SoldierMode.ToCover || o.mode == SoldierMode.InCover) &&
@@ -116,10 +116,10 @@ namespace StarForge.World
             return false;
         }
 
-        /// <summary>A live tank of this side on the way from a gun to a man near it: a round would strike the tank.</summary>
+        /// <summary>A live tank of this side or an ally's on the way from a gun to a man near it: a round would strike the tank.</summary>
         bool TankInWay(Vector3 a, Vector3 b, int team)
         {
-            if (team > 1 || TanksAlive(team) == 0) return false;
+            if (!IsSide(team) || TanksAlive(team) == 0) return false;
             float dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y, flat2 = dx * dx + dz * dz;
             if (flat2 < 1e-3f) return false;
             CellRange(new Vector2(b.x, b.z), 6f + LargestRadius, out int x0, out int x1, out int z0, out int z1);
@@ -128,7 +128,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team != team || !IsTankLike(o)) continue;
+                        if (o == null || o.dying || !Allied(o.team, team) || !IsTankLike(o)) continue;
                         float hit = SightMap.RayCircle(a.x, a.z, dx, dz, flat2, o.pos.x, o.pos.y, o.BodyRadius);
                         if (hit <= 1f && a.y + dy * hit < Sight.GroundAt(o.pos.x, o.pos.y) + o.BodyHeight) return true;
                     }

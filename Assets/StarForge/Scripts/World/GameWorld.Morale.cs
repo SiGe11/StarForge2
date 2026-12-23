@@ -112,7 +112,7 @@ namespace StarForge.World
         public const float CampAlarm = 8f;  // seconds the camp fights after an enemy hit
         public const float AlarmReach = 30f; // how near the hit a deserter must be to answer it
 
-        public readonly MoraleState[] morale = { new MoraleState(), new MoraleState() };
+        public MoraleState[] morale = { new MoraleState(), new MoraleState() };
         /// <summary>Morale runs only in a real match: GameBootstrap switches it on each tick
         /// unless the opponent is silenced for a trial (Commander.Suspended). Off, nobody
         /// breaks of their own accord (a trial can still force it with <see cref="Desert"/>),
@@ -126,21 +126,21 @@ namespace StarForge.World
         readonly List<Unit> moraleScratch = new List<Unit>(64);
         readonly List<Unit> routGroup = new List<Unit>(32);
 
-        public MoraleState MoraleOf(int team) => morale[Mathf.Clamp(team, 0, 1)];
+        public MoraleState MoraleOf(int team) => morale[Mathf.Clamp(team, 0, sideCount - 1)];
 
         /// <summary>Its Mech is out to punish its deserters (see <see cref="Hostile"/>).</summary>
-        public bool Purging(int team) => team >= 0 && team < 2 && morale[team].purge;
+        public bool Purging(int team) => IsSide(team) && morale[team].purge;
 
         public void SetPurge(int team, bool on)
         {
-            if (team >= 0 && team < 2) morale[team].purge = on;
+            if (IsSide(team)) morale[team].purge = on;
         }
 
-        /// <summary>Does <paramref name="a"/> shoot at <paramref name="b"/>? The enemy; and a
+        /// <summary>Does <paramref name="a"/> shoot at <paramref name="b"/>? The enemy (<see cref="AtWar"/>); and a
         /// side's own deserters, but only to its Mech, and only while it is out to punish them.</summary>
         /// The Night of the Quenching's truce (GameWorld.Night): nobody, the purge included.
         public bool Hostile(Unit a, Unit b) =>
-            !Truce && (a.team != b.team ? a.team < 2 && b.team < 2 : a.mech != null && b.deserted && Purging(a.team));
+            !Truce && (a.team != b.team ? AtWar(a.team, b.team) : a.mech != null && b.deserted && Purging(a.team));
 
         /// <summary><see cref="EnemiesNear"/>, and for a Mech out to punish its side's
         /// deserters, those of them in reach too.</summary>
@@ -166,7 +166,7 @@ namespace StarForge.World
             moraleOn = false;
             nextMoraleCheck = MoraleFrom;
             losses.Clear();
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < sideCount; t++)
             {
                 var M = morale[t];
                 M.campSet = false;
@@ -192,8 +192,8 @@ namespace StarForge.World
         /// no longer the side's, and one its own side put down is not a loss to the enemy.</summary>
         void NoteLoss(Unit u, bool byOwnSide)
         {
-            if (u.mech != null && u.team < 2) morale[u.team].mechLostAt = time;
-            if (u.team > 1 || u.deserted || byOwnSide) return;
+            if (u.mech != null && IsSide(u.team)) morale[u.team].mechLostAt = time;
+            if (!IsSide(u.team) || u.deserted || byOwnSide) return;
             var d = u.def;
             // A Mech's loss at half its army worth (1,500 when that was 3,200).
             float v = u.mech != null ? 0.5f * Defs.ArmyValue(UnitType.Mech) : d.building ? Mathf.Max(100f, d.cost) : Defs.ArmyValue(d.type);
@@ -202,10 +202,10 @@ namespace StarForge.World
         }
 
         /// <summary>A deserter was hit: by the enemy (or a shell whose firer is gone), the
-        /// camp turns to fight; by its own Mech, it does not -- they do not fire on it.</summary>
+        /// camp turns to fight; by its own Mech or an ally's hand, it does not -- they do not fire on it.</summary>
         void DeserterHit(Unit u, Unit source)
         {
-            if (source != null && source.team == u.team) return;
+            if (source != null && Allied(source.team, u.team)) return;
             morale[u.team].alarmT = time;
             morale[u.team].alarmAt = u.pos;
         }
@@ -215,7 +215,7 @@ namespace StarForge.World
         {
             // Gone without a Kill (destroyed outright) is gone too: the evaluation line read
             // "0 alive at the end" for deserters pruned here.
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < sideCount; t++)
                 if (morale[t].deserters.RemoveAll(d => !Unit.Live(d)) > 0 && morale[t].deserters.Count == 0) morale[t].desertersGoneAt = time;
             // Pruned whether or not morale is on (with it off, in trials, it grew all session).
             for (int i = losses.Count - 1; i >= 0; i--)
@@ -223,7 +223,7 @@ namespace StarForge.World
             if (!moraleOn || time < nextMoraleCheck) return;
             nextMoraleCheck = time + MoraleCheck;
 
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < sideCount; t++)
             {
                 var M = morale[t];
                 if (M.episodes >= MaxEpisodes) continue;
@@ -255,14 +255,16 @@ namespace StarForge.World
             routGroup.Clear();
 
             // The war: its army against theirs, Mechs left out (a side crushed by a lone Mech, its
-            // enemy's army gone, therefore never breaks: a known gap).
-            float own = SideStrength(t), foe = SideStrength(1 - t);
+            // enemy's army gone, therefore never breaks: a known gap). Its pact's against the strongest one foe pact's,
+            // not all of them added up: on a four-way field nearly every side would always be losing.
+            float own = PactStrength(pactOf[t]), foe = 0f;
+            foreach (int p in pacts) if (p != pactOf[t]) foe = Mathf.Max(foe, PactStrength(p));
             if (foe < 600f || own > Losing * foe) { why = $"strength {own:0} vs {foe:0}"; gate = 0; return false; }
 
-            // The last minute: lost much more than it dealt.
+            // The last minute: lost much more than it dealt. An ally's losses are neither.
             float lost = 0f, dealt = 0f;
             foreach (var l in losses)
-                if (l.team == t) lost += l.value; else dealt += l.value;
+                if (l.team == t) lost += l.value; else if (!Allied(l.team, t)) dealt += l.value;
             if (lost < LostMin || lost < BadExchange * dealt) { why = $"exchange {lost:0} lost / {dealt:0} dealt"; gate = 1; return false; }
 
             // A fight going badly: soldiers of its under fire, where it is outgunned and
@@ -288,16 +290,16 @@ namespace StarForge.World
             float mine = 0f, theirs = 0f;
             foreach (var u in UnitsNear(at, 32f))
             {
-                if (u.dying || u.team > 1 || u.Untargetable || u.deserted) continue;
+                if (u.dying || !IsSide(u.team) || u.Untargetable || u.deserted) continue;
                 float v = u.mech != null ? 0.5f * Defs.ArmyValue(UnitType.Mech) * (0.5f + 0.5f * Saturate(u.hp / Mathf.Max(1f, u.MaxHp)))
                         : u.def.building ? (u.def.Armed ? 250f : 0f) : Defs.ArmyValue(u.Type);
                 if (u.def.harvester) v = 0f;
-                if (u.team == t)
+                if (Allied(u.team, t))
                 {
                     mine += v;
-                    if (u.def.IsArmy && u.Complete && (u.pos - at).sqrMagnitude < 28f * 28f) routGroup.Add(u);
+                    if (u.team == t && u.def.IsArmy && u.Complete && (u.pos - at).sqrMagnitude < 28f * 28f) routGroup.Add(u);
                 }
-                else theirs += v;
+                else if (AtWar(u.team, t)) theirs += v;
             }
             if (routGroup.Count < 3 || theirs < Outgunned * Mathf.Max(1f, mine)) { why = $"fight {mine:0} vs {theirs:0}, {routGroup.Count} there"; gate = 3; return false; }
             int fallen = 0;
@@ -309,6 +311,13 @@ namespace StarForge.World
             gate = 5;
             why = $"CRISIS strength {own:0} vs {foe:0}, fight {mine:0} vs {theirs:0}, {fallen} fallen";
             return true;
+        }
+
+        float PactStrength(int pact)
+        {
+            float v = 0f;
+            for (int t = pact; t < sideCount; t++) if (pactOf[t] == pact) v += SideStrength(t);
+            return v;
         }
 
         /// <summary>A side's army, as its soldiers weigh the war: the Mechs are left out (they
@@ -515,12 +524,12 @@ namespace StarForge.World
 
         bool CampFits(int t, Vector2 home, Vector2 q) => InRange(home, q) && Clearance(t, q) >= CampClear;
 
-        /// <summary>How far a point is from the side's nearest structure's footprint (999 with none).</summary>
+        /// <summary>How far a point is from the nearest footprint of the side's structures or its allies' (999 with none).</summary>
         float Clearance(int t, Vector2 p)
         {
             float c = 999f;
             foreach (var u in units)
-                if (u != null && !u.dying && u.team == t && u.def.building) c = Mathf.Min(c, (u.pos - p).magnitude - u.def.radius);
+                if (u != null && !u.dying && u.def.building && Allied(u.team, t)) c = Mathf.Min(c, (u.pos - p).magnitude - u.def.radius);
             return c;
         }
 

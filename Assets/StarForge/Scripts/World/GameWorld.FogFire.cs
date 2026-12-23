@@ -12,7 +12,7 @@ namespace StarForge.World
         /// a roof gun's rounds at a point. Trials read them as differences.</summary>
         public int FogEpisodes, GunFogShots, GunFogHits;
 
-        /// <summary>Smoke the fog fire must respect, as blind fire does: he stands in a cloud, or his own side's lies on the line
+        /// <summary>Smoke the fog fire must respect, as blind fire does: he stands in a cloud, or his own side's or an ally's lies on the line
         /// (firing out of or through it gives away the men it screens).</summary>
         public bool OwnSmokeBlocks(Vector2 from, Vector2 to, int team)
         {
@@ -22,7 +22,7 @@ namespace StarForge.World
                 if (time >= c.until) continue;
                 float inside = c.radius + 1f;
                 if ((c.at - from).sqrMagnitude < inside * inside) return true;
-                if (c.team == team && DistToSegment(c.at, from, to) < c.radius) return true;
+                if (Allied(c.team, team) && DistToSegment(c.at, from, to) < c.radius) return true;
             }
             return false;
         }

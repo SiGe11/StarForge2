@@ -198,7 +198,7 @@ namespace StarForge.EditorTools
             var world = GameWorld.Instance;
             if (!EditorApplication.isPlaying || world == null || !world.running) return "no match running";
             var sb = new StringBuilder($"t {world.time:0}s, map seed {MapInfo.Instance.seed}:");
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < world.SideCount; t++)
             {
                 var M = world.morale[t];
                 if (M.deserted > 0) { sb.Append($" [{t}] has deserters, camp kept at ({M.camp.x:0},{M.camp.y:0});"); continue; }
@@ -259,7 +259,7 @@ namespace StarForge.EditorTools
                 for (int f = 0; f < 3; f++) yield return null;
                 world.Islands?.Build();
                 sb.Append($"\n{seed}:");
-                for (int t = 0; t < 2; t++)
+                for (int t = 0; t < world.SideCount; t++)
                 {
                     Vector2 home = info.StartPos(t), camp = world.DeserterCamp(t, fresh: true);
                     float d = (camp - home).magnitude;
@@ -670,6 +670,7 @@ namespace StarForge.EditorTools
                 yield return Wait(1f);
                 float loyalHp = 0f;
                 foreach (var u in loyal) loyalHp += u.hp;
+                int strays = world.MechFriendHits;
                 int enemyKills = world.factions[1 - side].killed, alarmsBefore = alarms, mechAlarmsBefore = mechAlarms;
                 sb.AppendLine($"team {side}: {mech.mech.design} at {(mech.pos - camp).magnitude:0} m from the camp; {deserters.Count} deserters in it; loyal Troopers {loyal.Count} beside it");
 
@@ -735,7 +736,7 @@ namespace StarForge.EditorTools
                 sb.AppendLine($"verdict: {brain.LastVerdict}");
                 sb.AppendLine($"guns: {string.Join(", ", mech.mech.guns.ConvertAll(g => $"{g.part.name} {g.part.minRange:0}-{mech.mech.Range(g):0} m"))}; stands {MechBrain.PunishStand(mech.mech):0} m off");
                 sb.AppendLine($"first deserter down after {firstHit:0} s; {left} left after {world.time - t0:0} s; punishing now {brain.Punishing}, purge flag {world.Purging(side)}");
-                sb.AppendLine($"loyal Troopers: {loyalAlive}/{loyal.Count} alive, hp {loyalHp:0} -> {loyalAfter:0} (want unchanged)");
+                sb.AppendLine($"loyal Troopers: {loyalAlive}/{loyal.Count} alive, hp {loyalHp:0} -> {loyalAfter:0} (want unchanged but for its own guns' strays: {world.MechFriendHits - strays} struck)");
                 // Killing the Mech here is the trial's own blow, with no shooter: it credits the
                 // enemy one kill and raises one alarm, as any death from nowhere would.
                 // The raiders' hits on the Mech raise alarms of their own; only the rest count here.

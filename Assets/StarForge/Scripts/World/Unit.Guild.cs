@@ -17,7 +17,7 @@ namespace StarForge.World
         /// <summary>The site plan this Digger is walking to (GameWorld.Guild), or null.</summary>
         [System.NonSerialized] public BuildPlan plan;
         /// <summary>Ore nodes: how many of each side's guild workers work this seam (the guild's pass, GameWorld.GuildOre).</summary>
-        [System.NonSerialized] public int guildLoad0, guildLoad1;
+        [System.NonSerialized] public PerSide<int> guildLoad;
         /// <summary>When the guild last walked it clear of a gun or to its Foundry (it is not handed a plan for 8 s after).</summary>
         [System.NonSerialized] public float guildClearedAt = -99f;
         [System.NonSerialized] float guildLookAt;

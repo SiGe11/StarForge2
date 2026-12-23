@@ -58,8 +58,7 @@ namespace StarForge.World
                 MapGenerator.RestoreCleared(Sanct);
                 foreach (var b in Sanct.bouldersCleared) if (b != null && !b.smashed && !boulders.Contains(b)) boulders.Add(b);
             }
-            hidingSince[0] = hidingSince[1] = -1f;
-            turnedOutAt[0] = turnedOutAt[1] = -1f;
+            for (int t = 0; t < hidingSince.Length; t++) hidingSince[t] = turnedOutAt[t] = -1f;
             Sanct = null;
             sanctRuns.Clear();
             MapGenerator.ClearSanctuaryReserve();
@@ -77,10 +76,10 @@ namespace StarForge.World
         // ------------------------------------------------------------ turned out
         /// <summary>How long a side with nothing outside the grounds may stay in them (the user's call, 2026-11-24).</summary>
         public const float TurnOutAfter = 30f;
-        readonly float[] hidingSince = { -1f, -1f }, turnedOutAt = { -1f, -1f };
+        float[] hidingSince = { -1f, -1f }, turnedOutAt = { -1f, -1f };
 
         /// <summary>This side was turned out of the grounds this match: no protection there, no way back in.</summary>
-        public bool TurnedOut(int team) => team >= 0 && team < 2 && turnedOutAt[team] >= 0f;
+        public bool TurnedOut(int team) => IsSide(team) && turnedOutAt[team] >= 0f;
 
         /// <summary>The win check's count of what keeps a side alive (structures and Diggers): those outside the
         /// grounds and those inside. Nothing outside for TurnOutAfter: the side is turned out (walked out, its

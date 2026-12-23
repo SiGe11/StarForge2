@@ -45,8 +45,8 @@ namespace StarForge.World
         public int OreStrikes, OreBursts, OreBroken, OreChipped;
         /// <summary>What bursts did, by side (the evaluation line, OreTrials.Matches): units killed (Diggers of them, and every
         /// worker), hit points dealt; bursts set off by another's burst; ore lost to strikes and bursts.</summary>
-        public readonly int[] OreBurstKills = new int[2], OreBurstWorkerKills = new int[2];
-        public readonly float[] OreBurstHarm = new float[2];
+        [System.NonSerialized] public int[] OreBurstKills = new int[2], OreBurstWorkerKills = new int[2];
+        [System.NonSerialized] public float[] OreBurstHarm = new float[2];
         public int OreChains;
 
         readonly List<Unit> burstsDue = new List<Unit>(16);
@@ -61,8 +61,7 @@ namespace StarForge.World
             burstsDue.Clear();
             oreBursting = null;
             OreStrikes = OreBursts = OreBroken = OreChipped = OreChains = 0;
-            OreBurstKills[0] = OreBurstKills[1] = OreBurstWorkerKills[0] = OreBurstWorkerKills[1] = 0;
-            OreBurstHarm[0] = OreBurstHarm[1] = 0f;
+            for (int t = 0; t < sideCount; t++) { OreBurstKills[t] = OreBurstWorkerKills[t] = 0; OreBurstHarm[t] = 0f; }
             foreach (var u in units)
                 if (u != null && u.Type == UnitType.Ore && !u.dying)
                 {
@@ -103,7 +102,7 @@ namespace StarForge.World
             node.oreLeft -= chip;
             OreChipped += chip;
             node.oreStruckAt = time;
-            Raise(new GameEvent { kind = GameEventKind.OreStruck, unit = node, type = UnitType.Ore, team = 2, pos = at, dir = dir, scale = Mathf.Clamp(damage / 16f, 0.3f, 4f) });
+            Raise(new GameEvent { kind = GameEventKind.OreStruck, unit = node, type = UnitType.Ore, team = Neutral, pos = at, dir = dir, scale = Mathf.Clamp(damage / 16f, 0.3f, 4f) });
             if (node.oreLeft <= 0) { BreakOre(node); return; }
             float chance = chainNear >= 0f ? OreChainChance * (0.5f + 0.5f * chainNear) * brittle
                                            : OreBurstChance * damage / 16f * (blast ? 2f : 1f) * brittle;
@@ -159,7 +158,7 @@ namespace StarForge.World
             for (int i = units.Count - 1; i >= 0; i--)
             {
                 var e = units[i];
-                if (e == null || e.dying || e.team == 2 || e.def.flying || e.Untargetable || e.inGrounds) continue;
+                if (e == null || e.dying || !IsSide(e.team) || e.def.flying || e.Untargetable || e.inGrounds) continue;
                 float d = (e.pos - c).magnitude;
                 bool soldier = e.def.bodyRadius > 0f;
                 if (soldier && d < NearBurst) e.Suppress(NearBurstWeight * (1f - d / NearBurst));
@@ -173,14 +172,14 @@ namespace StarForge.World
                 // No one's: no kill to credit (the animals' way).
                 float hp0 = e.hp;
                 Damage(e, OreBurstDamage * k, c, null, true);
-                if (e.team < 2)
+                if (IsSide(e.team))
                 {
                     OreBurstHarm[e.team] += Mathf.Max(0f, hp0 - Mathf.Max(0f, e.hp));
                     if (e.dying) { OreBurstKills[e.team]++; if (e.def.harvester) OreBurstWorkerKills[e.team]++; }
                 }
                 if (!e.dying && k > 0.2f && e.def.IsMobile) Shove(e, e.pos - c, 3f * k);
             }
-            Raise(new GameEvent { kind = GameEventKind.OreBurst, unit = node, type = UnitType.Ore, team = 2, pos = at, dir = Vector3.up, scale = 1f });
+            Raise(new GameEvent { kind = GameEventKind.OreBurst, unit = node, type = UnitType.Ore, team = Neutral, pos = at, dir = Vector3.up, scale = 1f });
             // Its blast strikes the outcrops beside it (not itself), throws over the plants and breaks rocks near.
             oreBursting = node;
             Blast(at, OreBurstBlast, 0f, 0f, 0.15f);

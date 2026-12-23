@@ -15,21 +15,24 @@ namespace StarForge.World
         public int MechShotsOverFriends, MechFriendHits, MechFriendKills;
         /// <summary>Each side's men within `MechFriendReach` of its Mech, gathered once a tick: its guns' validity tests ask
         /// for them per target and per gun, several times a second.</summary>
-        readonly List<Unit>[] mechFriends = { new List<Unit>(32), new List<Unit>(32) };
-        readonly float[] mechFriendsAt = { -1f, -1f };
+        readonly List<Unit>[] mechFriends = new List<Unit>[MaxSides];
+        readonly float[] mechFriendsAt = new float[MaxSides];
         const float MechFriendReach = 60f;
         /// <summary>What MechFriendsRisked says for a beam with a friend on it: more than any knight risks.</summary>
         public const int BeamBlocked = 99;
 
         /// <summary>A new match forgets the last one's lists (a restart in one scene may meet an equal clock).</summary>
-        void ResetMechFriends() { mechFriendsAt[0] = mechFriendsAt[1] = -1f; mechFriends[0].Clear(); mechFriends[1].Clear(); }
+        void ResetMechFriends()
+        {
+            for (int t = 0; t < MaxSides; t++) { mechFriendsAt[t] = -1f; (mechFriends[t] ??= new List<Unit>(32)).Clear(); }
+        }
 
-        /// <summary>Its side's men on the ground within `MechFriendReach` of <paramref name="m"/> (not itself, not aircraft or
+        /// <summary>Its side's and its allies' men on the ground within `MechFriendReach` of <paramref name="m"/> (not itself, not aircraft or
         /// buildings, not the grounds' guests, not deserters while it is out to punish them: those are its targets).
         /// Kept for the tick: read it, never change it.</summary>
         List<Unit> MechFriendsNear(Unit m)
         {
-            int side = m.team & 1;
+            int side = m.team;
             var into = mechFriends[side];
             if (mechFriendsAt[side] == time) return into;
             mechFriendsAt[side] = time;
@@ -40,8 +43,8 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o == m || o.dying || o.team != m.team || o.def.flying || o.def.building || o.Untargetable) continue;
-                        if (o.deserted && Purging(m.team)) continue;
+                        if (o == null || o == m || o.dying || !Allied(o.team, m.team) || o.def.flying || o.def.building || o.Untargetable) continue;
+                        if (o.deserted && o.team == m.team && Purging(m.team)) continue;
                         if ((o.pos - m.pos).sqrMagnitude <= MechFriendReach * MechFriendReach) into.Add(o);
                     }
             return into;

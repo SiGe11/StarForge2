@@ -62,7 +62,7 @@ namespace StarForge.World
         {
             var d = u.def;
             // A tent is canvas: no slabs off a field hospital, struck or not.
-            if (LegacyRubble || !d.building || u.dismantled || !u.Complete || u.team > 1 || d.type == UnitType.FieldHospital) return;
+            if (LegacyRubble || !d.building || u.dismantled || !u.Complete || !IsSide(u.team) || d.type == UnitType.FieldHospital) return;
             // Its own stream: the match's would shift every draw a seeded match makes after it.
             var rng = new Rng(((ulong)matchSeed << 20) ^ 0x2B8B1Eul ^ ((ulong)(uint)u.id * 2654435761ul));
             float r = d.radius;
@@ -108,7 +108,7 @@ namespace StarForge.World
                     }
             foreach (var o in rubbleNear)
             {
-                if (o == u || o.dying || o.team > 1 || o.def.bodyRadius <= 0f) continue;
+                if (o == u || o.dying || !IsSide(o.team) || o.def.bodyRadius <= 0f) continue;
                 if (!Sees(o.team, u)) continue;
                 if (rng.F01() >= RubbleDiveChance) continue;
                 if (o.DiveFrom(c, outer + 1f)) RubbleDives++;
@@ -146,7 +146,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team > 1 || o.def.flying || o.Untargetable) continue;
+                        if (o == null || o.dying || !IsSide(o.team) || o.def.flying || o.Untargetable) continue;
                         if (o.def.building) { if ((o.pos - at).magnitude - o.def.radius <= f.reach * 0.5f) RubbleStructureHits++; continue; }
                         if (o.mech != null) continue;
                         if ((o.pos - at).magnitude - (o.def.bodyRadius > 0f ? o.BodyRadius : o.def.radius) <= f.reach) rubbleBuf.Add(o);
@@ -158,7 +158,7 @@ namespace StarForge.World
                 float k = 1f - 0.75f * Saturate(dd / f.reach);
                 float cls = o.def.Heavy ? RubbleVsHeavy
                           : o.def.bodyRadius > 0f ? (o.posture == Posture.Prone ? RubbleVsProne : 1f) : RubbleVsLight;
-                bool own = o.team == f.team;
+                bool own = Allied(o.team, f.team);
                 float dmg = f.damage * k * cls;
                 RubbleHits++;
                 if (own) RubbleOwnHits++;

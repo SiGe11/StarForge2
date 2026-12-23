@@ -171,7 +171,7 @@ namespace StarForge.EditorTools
             var names = new List<string>();
             foreach (var u in world.units)
             {
-                if (!Unit.Live(u) || (u.team != 0 && u.team != 1)) continue;
+                if (!Unit.Live(u) || !world.IsSide(u.team)) continue;
                 units++;
                 foreign += WingPaint.Foreign(u.gameObject, u.team, names);
             }

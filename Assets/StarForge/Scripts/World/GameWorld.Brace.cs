@@ -32,12 +32,12 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || o.team == u.team || o.team > 1 || o.def.flying || !FightsBack(o) || !Sees(u.team, o)) continue;
+                        if (o == null || o.dying || !AtWar(u.team, o.team) || o.def.flying || !FightsBack(o) || !Sees(u.team, o)) continue;
                         float d = (o.pos - u.pos).sqrMagnitude;
                         if (d < bestD) { bestD = d; seen = o; }
                     }
             if (seen != null) return Norm(seen.pos - u.pos);
-            Vector2 foe = Norm(map.StartPos(1 - Mathf.Clamp(u.team, 0, 1)) - u.pos);
+            Vector2 foe = Norm(FoeStart(u.team, u.pos) - u.pos);
             Vector2 leg = legTo - legFrom;
             if (!hold && leg.sqrMagnitude > 16f)
             {
@@ -116,7 +116,7 @@ namespace StarForge.World
                         for (int i = gridHead[tz * GRID + tx]; i >= 0; i = gridNext[i])
                         {
                             var o = i < units.Count ? units[i] : null;
-                            if (o == null || o.dying || o.team != u.team || !IsTankLike(o) || braceShelters.Count >= MostShelters) continue;
+                            if (o == null || o.dying || !Allied(o.team, u.team) || !IsTankLike(o) || braceShelters.Count >= MostShelters) continue;
                             if ((o.pos - u.pos).sqrMagnitude < (look + o.BodyRadius) * (look + o.BodyRadius))
                                 braceShelters.Add(new Vector3(o.pos.x, o.pos.y, o.BodyRadius));
                         }

@@ -94,7 +94,7 @@ namespace StarForge.World
         /// <summary>A missile once an enemy aircraft has stood in its nose's cone, 15-45 m off, for a second.</summary>
         void TickMissileLock(float now)
         {
-            if (airMissiles <= 0 || !Live(target) || !target.def.flying || target.team == team || !world.Sees(team, target)) { lockSince = -1f; return; }
+            if (airMissiles <= 0 || !Live(target) || !target.def.flying || !world.AtWar(team, target.team) || !world.Sees(team, target)) { lockSince = -1f; return; }
             Vector2 to = target.pos - pos;
             float d = to.magnitude;
             float off = Mathf.Abs(WrapAngle(Mathf.Atan2(to.x, to.y) - yaw));
@@ -110,7 +110,7 @@ namespace StarForge.World
         /// 10-32 m (not on a plain Move).</summary>
         void TickRockets(float now)
         {
-            if (airRockets < 2 || now < rocketReadyAt || !Live(target) || target.def.flying || target.team == team || target.team > 1) return;
+            if (airRockets < 2 || now < rocketReadyAt || !Live(target) || target.def.flying || !world.AtWar(team, target.team)) return;
             if ((order == Order.Move && !hurry) || !world.Sees(team, target) || world.SanctBlocks(this, target)) return;   // the kept twin house
             Vector2 to = target.pos - pos;
             float d = to.magnitude;

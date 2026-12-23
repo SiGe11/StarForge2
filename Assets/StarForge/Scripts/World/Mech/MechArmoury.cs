@@ -9,7 +9,7 @@
 // coming. A crowd of Troopers calls for flame and splash, a column of Maulers for lasers
 // and railguns, a base full of towers for the siege mortar. It then picks by weighted
 // chance rather than always the best, so two matches against the same army still differ,
-// and it avoids repeating the other side's Mech. The order sees the whole field, as the
+// and it avoids repeating any other side's Mech. The order sees the whole field, as the
 // Mech's own AI does (MechBrain): this is not the opponent AI, which never reads it.
 using System.Collections.Generic;
 using System.Text;
@@ -43,12 +43,13 @@ namespace StarForge.World
         public static Threat Read(GameWorld w, int team)
         {
             var t = new Threat();
+            int fielded = 0;   // a bit for each side with a Mech up
             foreach (var u in w.units)
             {
-                if (u == null || u.dying || u.team == team || u.team > 1) continue;
+                if (u == null || u.dying || !w.AtWar(team, u.team)) continue;
                 switch (u.Type)
                 {
-                    case UnitType.Mech: t.mech += Defs.ArmyValue(UnitType.Mech); t.enemyMech = true; break;
+                    case UnitType.Mech: t.mech += Defs.ArmyValue(UnitType.Mech); t.enemyMech = true; fielded |= 1 << u.team; break;
                     case UnitType.Mauler: t.heavy += u.def.cost; break;
                     case UnitType.Trooper: case UnitType.Skimmer: t.light += u.def.cost; break;
                     case UnitType.Worker: t.light += u.def.cost * 0.4f; break;
@@ -61,12 +62,13 @@ namespace StarForge.World
                         break;
                 }
             }
-            // Their Mech still to come: a bay standing with nothing dropped yet.
-            if (team < 2)
+            // Their Mechs still to come: every bay standing with nothing dropped yet.
+            foreach (int f in w.Foes(team))
             {
-                var foe = w.factions[1 - team];
+                var foe = w.factions[f];
+                if ((fielded >> f & 1) != 0 || !w.AtWar(team, f)) continue;
                 // (Weighed at a little over half a Mech's army worth: 1,800 of 3,200 before the scale round.)
-                if (!t.enemyMech && Unit.Live(foe.bay) && !foe.mechDropped && !foe.mechLost) { t.mech += 0.56f * Defs.ArmyValue(UnitType.Mech); t.enemyMech = true; }
+                if (Unit.Live(foe.bay) && !foe.mechDropped && !foe.mechLost) { t.mech += 0.56f * Defs.ArmyValue(UnitType.Mech); t.enemyMech = true; }
             }
             return t;
         }
@@ -76,6 +78,14 @@ namespace StarForge.World
         /// this one avoids copying; <paramref name="minReserve"/> is how many Extra Hardpoints
         /// its side has already paid for.</summary>
         public static MechDesign Compose(MechDesign identity, Threat threat, MechDesign other, int minReserve, StringBuilder log = null)
+        {
+            var others = new List<MechDesign>(1);
+            if (other != null) others.Add(other);
+            return Compose(identity, threat, others, minReserve, log);
+        }
+
+        /// <summary>The same with several Mechs fitted out already: it avoids copying each of them.</summary>
+        public static MechDesign Compose(MechDesign identity, Threat threat, List<MechDesign> others, int minReserve, StringBuilder log = null)
         {
             uint seed = identity.seed * 2654435761u ^ 0xA2B3C4D5u;
             var r = new Rng(seed == 0 ? 1u : seed);
@@ -101,7 +111,7 @@ namespace StarForge.World
             float best = 0f;
             for (int i = 0; i < cands.Count; i++)
             {
-                scores[i] = Score(cands[i], l, h, st, other);
+                scores[i] = Score(cands[i], l, h, st, others);
                 best = Mathf.Max(best, scores[i]);
             }
             var weights = new float[cands.Count];
@@ -125,8 +135,8 @@ namespace StarForge.World
         /// against that mix (splash and cones count for more against a crowd), weighted by its frame
         /// (1/sqrt(gun slots/4)), times how
         /// long it lasts, less if it has no answer at all to part of it, and less again if it
-        /// is the other side's Mech over again.</summary>
-        public static float Score(MechDesign d, float l, float h, float st, MechDesign other)
+        /// is another side's Mech over again.</summary>
+        public static float Score(MechDesign d, float l, float h, float st, List<MechDesign> others)
         {
             float offense = 0f;
             foreach (var w in d.weapons)
@@ -156,7 +166,7 @@ namespace StarForge.World
             // by guns carried still left Heavy ~36% (backlog 54; the author's card).
             float score = offense / Mathf.Sqrt(frame.hardpoints / 4f) * Mathf.Pow(hp / 2000f, 0.5f);
 
-            if (other != null)
+            foreach (var other in others)
             {
                 if (other.locomotion == d.locomotion && other.frame == d.frame) score *= 0.55f;
                 else if (other.locomotion == d.locomotion) score *= 0.85f;

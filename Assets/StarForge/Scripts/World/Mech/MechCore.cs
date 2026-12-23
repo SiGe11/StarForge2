@@ -360,7 +360,7 @@ namespace StarForge.World
         /// else the target of its heaviest arm gun.</summary>
         Unit PrimaryTarget()
         {
-            if (Unit.Live(focus) && world.Hostile(unit, focus) && (focus.team == unit.team || world.Sees(unit.team, focus)))
+            if (Unit.Live(focus) && world.Hostile(unit, focus) && (world.Allied(focus.team, unit.team) || world.Sees(unit.team, focus)))
                 foreach (var g in guns)
                     if (g.kind == MountKind.Arm && InRange(g, focus)) return focus;
             Unit best = null;
@@ -386,7 +386,7 @@ namespace StarForge.World
             Unit.Live(t) && world.Hostile(unit, t) && !t.Untargetable && !world.SanctBlocks(unit, t) && (!t.def.flying || g.part.HitsAir) && InRange(g, t) &&
             // The new combat: the guns take only what its side knows of (its brain still knows everything), and a gun
             // with a burst holds while friends are by the target. Its own deserters, under the punishment, are its own.
-            (t.team == unit.team ||
+            (world.Allied(t.team, unit.team) ||
              (world.Sees(unit.team, t) && FriendsOk(g, t)));
 
         /// <summary>A burst gun holds while friends are by its target (the flamers' splash is a cone's width, not a
@@ -453,7 +453,7 @@ namespace StarForge.World
             {
                 // The new combat: only what this gun may fire at (unseen, or a burst with friends by it, it was picked
                 // again every frame and never fired at).
-                if (e.team != unit.team && !Valid(g, e)) continue;
+                if (!world.Allied(e.team, unit.team) && !Valid(g, e)) continue;
                 if (e.Untargetable || e.Type == UnitType.Ore) continue;
                 if (e.def.flying && !p.HitsAir) continue;
                 float d = unit.Dist(e) - e.def.radius;

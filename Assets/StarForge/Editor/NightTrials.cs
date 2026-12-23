@@ -233,16 +233,17 @@ namespace StarForge.EditorTools
         public static readonly System.Collections.Generic.List<string> truceWho = new System.Collections.Generic.List<string>();
         float truceCountFrom = float.MaxValue;
         int truceFire, truceHit;
+        bool Side(int team) => w != null && w.IsSide(team);
         void OnShot(GameEvent e)
         {
-            if ((e.kind == GameEventKind.Fire || e.kind == GameEventKind.Beam) && e.team < 2) { shots++; if (e.unit != null) fired.Add(e.unit.id); }
-            if ((e.kind == GameEventKind.Fire || e.kind == GameEventKind.Beam) && e.team < 2 && w != null && w.Truce && truceWho.Count < 12) truceWho.Add($"{e.kind}:{e.type}/{(e.unit != null ? e.unit.Type.ToString() : "-")} pk{e.projectileKind} t{w.time:0.0}");
-            if (e.kind == GameEventKind.UnderAttack && e.team < 2) hits++;
+            if ((e.kind == GameEventKind.Fire || e.kind == GameEventKind.Beam) && Side(e.team)) { shots++; if (e.unit != null) fired.Add(e.unit.id); }
+            if ((e.kind == GameEventKind.Fire || e.kind == GameEventKind.Beam) && Side(e.team) && w.Truce && truceWho.Count < 12) truceWho.Add($"{e.kind}:{e.type}/{(e.unit != null ? e.unit.Type.ToString() : "-")} pk{e.projectileKind} t{w.time:0.0}");
+            if (e.kind == GameEventKind.UnderAttack && Side(e.team)) hits++;
             // Counted by the world's own flag: a shot in the frame that crosses lauds is not a truce shot.
             if (w != null && w.Truce && w.time >= truceCountFrom)
             {
-                if (e.kind == GameEventKind.Fire || e.kind == GameEventKind.Beam) { if (e.team < 2) truceFire++; }
-                else if (e.kind == GameEventKind.UnderAttack && e.team < 2) truceHit++;
+                if (e.kind == GameEventKind.Fire || e.kind == GameEventKind.Beam) { if (Side(e.team)) truceFire++; }
+                else if (e.kind == GameEventKind.UnderAttack && Side(e.team)) truceHit++;
             }   // a hit with an attacker (a fire's burn has none)
         }
         bool wasSuspended, setSuspended, setNight;
@@ -277,7 +278,7 @@ namespace StarForge.EditorTools
             mobile = 0f;
             foreach (var u in w.units)
             {
-                if (u == null || u.team > 1 || u.def.neutral) continue;
+                if (u == null || !w.IsSide(u.team)) continue;
                 if (was.TryGetValue(u.id, out float h) && u.hp < h) { lost += h - u.hp; if (!u.def.building) mobile += h - u.hp; }
                 was[u.id] = u.hp;
             }
@@ -350,7 +351,7 @@ namespace StarForge.EditorTools
             int shots0 = 0, shots1 = 0;
             void After(GameEvent e)
             {
-                if ((e.kind != GameEventKind.Fire && e.kind != GameEventKind.Beam) || e.team > 1 || w.Truce) return;
+                if ((e.kind != GameEventKind.Fire && e.kind != GameEventKind.Beam) || !w.IsSide(e.team) || w.Truce) return;
                 if (e.team == 0) { shots0++; if (first0 < 0f) first0 = w.time - lauds; }
                 else { shots1++; if (first1 < 0f) first1 = w.time - lauds; }
             }
@@ -364,7 +365,7 @@ namespace StarForge.EditorTools
                 string st = Stalled(); if (st != null) { w.Event -= After; NightTrials.report = $"INCOMPLETE ({st}) after lauds"; Destroy(gameObject); yield break; }
                 foreach (var u in w.units)
                 {
-                    if (u == null || u.team > 1) continue;
+                    if (u == null || !w.IsSide(u.team)) continue;
                     float now = Mathf.Max(0f, u.hp);
                     if (was.TryGetValue(u.id, out float h) && now < h) { if (u.team == 0) lost0 += h - now; else lost1 += h - now; }
                     was[u.id] = now;

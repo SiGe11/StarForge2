@@ -443,7 +443,7 @@ namespace StarForge.EditorTools
             {
                 pc.Selection.Clear();
                 foreach (var u in made) if (Unit.Live(u)) { u.queue.Clear(); u.BeginDeath(); }
-                for (int t = 0; t < 2; t++) world.factions[t].cheatSupply = Mathf.Max(0, world.factions[t].cheatSupply - 40);
+                for (int t = 0; t < world.SideCount; t++) world.factions[t].cheatSupply = Mathf.Max(0, world.factions[t].cheatSupply - 40);
                 Wings.Set(was0, was1); WingCreed.Begin(wasActive);
                 creedField?.SetValue(boot.AI, wasCreed);
             }
@@ -465,10 +465,10 @@ namespace StarForge.EditorTools
             spawnErrors?.Dispose();
             spawnErrors = new RosterTrials.ErrorCount();
             spawnedCompanies.Clear();
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < world.SideCount; t++)
             {
                 var home = world.Map.StartPos(t);
-                var toward = (world.Map.StartPos(1 - t) - home).normalized;
+                var toward = (world.FoeStart(t, home) - home).normalized;
                 for (int i = 0; i < Companies4.Length; i++)
                 {
                     var at = world.NearestReachable(home, home + toward * 18f + new Vector2(-toward.y, toward.x) * (i * 4f - 6f));

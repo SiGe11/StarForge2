@@ -2941,10 +2941,10 @@ namespace StarForge.EditorTools
         {
             if (e.kind != StarForge.World.GameEventKind.UnitReady) return;
             var u = e.unit;
-            if (u == null || u.agent == null || !u.agent.enabled || u.team > 1) return;
             var w = StarForge.World.GameWorld.Instance;
+            if (u == null || u.agent == null || !u.agent.enabled || !w.IsSide(u.team)) return;
             int mask = u.agent.areaMask;
-            if (!UnityEngine.AI.NavMesh.SamplePosition(w.Map.Ground(w.Map.StartPos(1 - u.team)), out var goal, 12f, mask)) return;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(w.Map.Ground(w.FoeStart(u.team, u.pos)), out var goal, 12f, mask)) return;
             var path = new UnityEngine.AI.NavMeshPath();
             UnityEngine.AI.NavMesh.CalculatePath(u.transform.position, goal.position, mask, path);
             trained++;
@@ -3137,7 +3137,7 @@ namespace StarForge.EditorTools
                     {
                         standFrames[u.id]++;
                         if (pend) standPendFrames[u.id]++;
-                        if (u.team < 2 && reissueLoop[u.team] && inMain[u.team].Contains(u.id))
+                        if (u.team < reissueLoop.Length && reissueLoop[u.team] && inMain[u.team].Contains(u.id))
                             standLoopFrames[u.id] = (standLoopFrames.TryGetValue(u.id, out int lf) ? lf : 0) + 1;
                     }
                     if (wants && still)

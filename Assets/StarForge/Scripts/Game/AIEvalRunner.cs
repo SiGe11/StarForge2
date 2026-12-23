@@ -607,7 +607,7 @@ namespace StarForge.Game
                 if (u == null || u.dying) continue;
                 uint uh = Fnv(2166136261u, u.id);
                 uh = Fnv(uh, (int)u.Type);
-                uh = Fnv(uh, u.team);
+                uh = Fnv(uh, SumTeam(u));
                 uh = Fnv(uh, System.BitConverter.SingleToInt32Bits(u.pos.x));
                 uh = Fnv(uh, System.BitConverter.SingleToInt32Bits(u.pos.y));
                 uh = Fnv(uh, System.BitConverter.SingleToInt32Bits(u.hp));
@@ -643,6 +643,9 @@ namespace StarForge.Game
         float nextSum = SumEvery;
         readonly StringBuilder sums = new StringBuilder();
 
+        /// <summary>A neutral counts as 2 in the sums, as it did before there could be four sides: runs of either build compare.</summary>
+        static int SumTeam(Unit u) => u.team == GameWorld.Neutral ? 2 : u.team;
+
         /// <summary>FNV-1a over each standing unit's id, type, side, position to 0.1 m and hp, then both sides' ore.</summary>
         uint WorldSum()
         {
@@ -652,7 +655,7 @@ namespace StarForge.Game
                 if (u == null || u.dying) continue;
                 h = Fnv(h, u.id);
                 h = Fnv(h, (int)u.Type);
-                h = Fnv(h, u.team);
+                h = Fnv(h, SumTeam(u));
                 h = Fnv(h, Mathf.RoundToInt(u.pos.x * 10f));
                 h = Fnv(h, Mathf.RoundToInt(u.pos.y * 10f));
                 h = Fnv(h, Mathf.RoundToInt(u.hp));
@@ -754,7 +757,7 @@ namespace StarForge.Game
             // What the run's table adds up, as one record: journalled, so a resumed run adds it up the same way.
             var rec = new GameRecord
             {
-                kind = kind, game = game, won = world.winner == 1, length = world.time,
+                kind = kind, game = game, won = world.Won(1), length = world.time,
                 beliefAcc = samples > 0 ? (float)correct / samples : 0f,
                 flow = samples > 0 ? flowSum / samples : 0f, flowPeak = flowPeak, firstCorrect = firstCorrect,
                 apm = apmN > 0 ? apmSum / apmN : 0f, peakApm = peakApm, switches = ai.Dbg.switches,
@@ -763,7 +766,7 @@ namespace StarForge.Game
             };
 
             string line = ($"[AIEval] vs {(ScriptedOpponent.Kind)kind} game {game + 1}: " +
-                      $"{(world.winner == 1 ? "AI won" : world.winner == 0 ? "AI lost" : world.winner == 2 ? "draw" : "time cap")} at {world.time:0}s, " +
+                      $"{(world.Won(1) ? "AI won" : world.Won(0) ? "AI lost" : world.Drawn ? "draw" : "time cap")} at {world.time:0}s, " +
                       $"combat: {world.ShotsFired} rounds, {world.ShotsHit} struck, {world.SquadsMade[0] + world.SquadsMade[1]} squads formed, reports {world.ReportsMade[0]} and {world.ReportsMade[1]}, heard: fall back {world.SquadFallBacksHeard}, air {world.SquadAirCallsHeard}; " +
                       $"friendly fire: rounds struck friends {world.FriendRoundHits} ({world.FriendRoundKills} killed), held {world.RoundsHeldForFriends} looks, " +
                       $"crashes {world.CrashesLanded} struck {world.CrashHits} ({world.CrashFriendHits} friends, {world.CrashKills} killed), Mech shots over friends {world.MechShotsOverFriends}, friends hit {world.MechFriendHits}; " +

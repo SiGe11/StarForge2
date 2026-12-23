@@ -73,12 +73,14 @@ namespace StarForge.World
         public const float PlanClaimFor = 90f;
 
         struct GuildGun { public Unit u; public Vector2 pos; public float reach; }
-        readonly List<GuildGun>[] guildGuns = { new List<GuildGun>(4), new List<GuildGun>(4) };
-        readonly Vector2[] guildMechAt = new Vector2[2];
-        readonly float[] guildMechSeen = { -1e9f, -1e9f };
-        readonly List<Vector2>[] guildFled = { new List<Vector2>(8), new List<Vector2>(8) };
-        readonly Unit[] guildCore = new Unit[2];
-        readonly bool[] guildCoreCovered = new bool[2];
+        readonly List<GuildGun>[] guildGuns = { new List<GuildGun>(4), new List<GuildGun>(4), new List<GuildGun>(4), new List<GuildGun>(4) };
+        /// <summary>Where and when each side last saw each foe's Mech: at `side + MaxSides * k` for the k-th of its Foes, so a
+        /// 1 v 1 reads by side alone (BugTrials does). An ally's Mech is never noted.</summary>
+        readonly Vector2[] guildMechAt = new Vector2[MaxSides * (MaxSides - 1)];
+        readonly float[] guildMechSeen = new float[MaxSides * (MaxSides - 1)];
+        readonly List<Vector2>[] guildFled = { new List<Vector2>(8), new List<Vector2>(8), new List<Vector2>(8), new List<Vector2>(8) };
+        readonly Unit[] guildCore = new Unit[MaxSides];
+        readonly bool[] guildCoreCovered = new bool[MaxSides];
         float guildNext;
         /// <summary>Counters for trials and the evaluation line: plans claimed, raised, struck for want of room, given up
         /// for men on the footprint; Diggers cleared from a gun; seams changed for a gun.</summary>
@@ -92,10 +94,10 @@ namespace StarForge.World
             Plans.Clear();
             nextPlanId = 0;
             guildNext = 0f;
-            for (int t = 0; t < 2; t++)
+            System.Array.Fill(guildMechSeen, -1e9f);
+            for (int t = 0; t < MaxSides; t++)
             {
                 guildGuns[t].Clear();
-                guildMechSeen[t] = -1e9f;
                 guildFled[t].Clear();
                 guildCore[t] = null;
                 guildCoreCovered[t] = false;
@@ -117,12 +119,12 @@ namespace StarForge.World
             return best;
         }
 
-        /// <summary>A side's plan whose footprint a unit of radius r standing at p would block.</summary>
+        /// <summary>A plan of its side or an ally's whose footprint a unit of radius r standing at p would block.</summary>
         bool PlanNear(int team, Vector2 p, float r)
         {
             foreach (var q in Plans)
             {
-                if (q.team != team) continue;
+                if (!Allied(q.team, team)) continue;
                 float need = q.Def.radius + r;
                 if ((q.pos - p).sqrMagnitude < need * need) return true;
             }
@@ -175,9 +177,9 @@ namespace StarForge.World
         void StrikePlan(BuildPlan p, bool refund)
         {
             Plans.Remove(p);
-            if (refund && p.team < 2) factions[p.team].ore += p.paid;
+            if (refund && IsSide(p.team)) factions[p.team].ore += p.paid;
             // A bay never raised: another may be pegged (the lore row: a bay site no Digger has started on).
-            if (p.type == UnitType.MechBay && p.team < 2 && factions[p.team].bay == null && PlansOf(p.team, UnitType.MechBay) == 0)
+            if (p.type == UnitType.MechBay && IsSide(p.team) && factions[p.team].bay == null && PlansOf(p.team, UnitType.MechBay) == 0)
                 factions[p.team].bayPlaced = false;
             ReleaseClaimers(p);
         }
@@ -249,7 +251,7 @@ namespace StarForge.World
             float r = p.Def.radius;
             foreach (var o in units)
             {
-                if (o == null || o.dying || o.team != p.team || !o.def.IsMobile || o.def.flying || o.def.Autonomous) continue;
+                if (o == null || o.dying || !Allied(o.team, p.team) || !o.def.IsMobile || o.def.flying || o.def.Autonomous) continue;
                 if (o.deserted || o.wounded || o.aiding != null || o.plan != null) continue;
                 bool waiting = o.order == Order.Idle || o.order == Order.Hold ||
                                (o.Guild && o.order == Order.Return && NearestOwnFoundry(o.team, o.pos) == null);
@@ -268,7 +270,7 @@ namespace StarForge.World
         }
         readonly List<Unit> nudgeOne = new List<Unit>(1);
 
-        /// <summary>A seam an own claimed plan hugs (its miners would stand on the footprint): not worked while its Digger
+        /// <summary>A seam a claimed plan of its side or an ally's hugs (its miners would stand on the footprint): not worked while its Digger
         /// comes. An unclaimed plan (a gun near it, resting) leaves the seam worked: nobody is raising it. The ring is
         /// the worker's own: a miner stands about its body off the seam, so a Hauler's is wider than a Digger's.</summary>
         public bool SeamUnderPlan(int team, Unit n, Unit worker)
@@ -276,7 +278,7 @@ namespace StarForge.World
             float body = 2f * worker.def.radius + 1.2f;
             foreach (var q in Plans)
             {
-                if (q.team != team || q.claimers.Count == 0) continue;
+                if (!Allied(q.team, team) || q.claimers.Count == 0) continue;
                 float r = q.Def.radius + n.def.radius + body;
                 if ((q.pos - n.pos).sqrMagnitude < r * r) return true;
             }
@@ -288,7 +290,7 @@ namespace StarForge.World
         /// `GuildMechLinger` s. <paramref name="staticGuns"/> false: their Mech only.</summary>
         public bool GuildDanger(int team, Vector2 p, float margin = 0f, bool staticGuns = true)
         {
-            if (team < 0 || team > 1) return false;
+            if (!IsSide(team)) return false;
             if (staticGuns)
                 foreach (var g in guildGuns[team])
                 {
@@ -298,12 +300,21 @@ namespace StarForge.World
             return MechDanger(team, p, margin, GuildMechLinger);
         }
 
-        /// <summary>Their Mech seen within `within` s, its last spot within its reach (+ margin) of p.</summary>
+        /// <summary>A foe's Mech seen within `within` s, its last spot within its reach (+ margin) of p.</summary>
         public bool MechDanger(int team, Vector2 p, float margin, float within)
         {
-            if (time - guildMechSeen[team] >= within) return false;
             float r = GuildMechReach + margin;
-            return (p - guildMechAt[team]).sqrMagnitude < r * r;
+            for (int k = 0, i = team; k < foesOf[team].Length; k++, i += MaxSides)
+                if (time - guildMechSeen[i] < within && (p - guildMechAt[i]).sqrMagnitude < r * r) return true;
+            return false;
+        }
+
+        /// <summary>When it last saw any foe's Mech.</summary>
+        float MechLastSeen(int team)
+        {
+            float last = -1e9f;
+            for (int k = 0, i = team; k < foesOf[team].Length; k++, i += MaxSides) last = Mathf.Max(last, guildMechSeen[i]);
+            return last;
         }
 
         /// <summary>Whether the straight way a-b passes within reach of a known gun (their Mech: only while it is a gun).</summary>
@@ -312,7 +323,9 @@ namespace StarForge.World
             if (staticGuns)
                 foreach (var g in guildGuns[team])
                     if (DistToSegment(g.pos, a, b) < g.reach) return true;
-            return time - guildMechSeen[team] < GuildMechGun && DistToSegment(guildMechAt[team], a, b) < GuildMechReach;
+            for (int k = 0, i = team; k < foesOf[team].Length; k++, i += MaxSides)
+                if (time - guildMechSeen[i] < GuildMechGun && DistToSegment(guildMechAt[i], a, b) < GuildMechReach) return true;
+            return false;
         }
 
         /// <summary>Their Mech is why a worker at p should leave or pick its seam homeward: its last spot, within the linger,
@@ -327,7 +340,7 @@ namespace StarForge.World
             float extra = OutlyingMargin(team, p);
             if (MechDanger(team, p, margin + extra, GuildMechLinger)) return true;
             // The fled bar holds outlying seams only: home seams are worked to 42 m of it (stood clear there, the base fell).
-            if (extra <= 0f || time - guildMechSeen[team] >= GuildMechBack || (p - guildMechAt[team]).sqrMagnitude >= GuildMechNear * GuildMechNear) return false;
+            if (extra <= 0f || !MechDanger(team, p, GuildMechNear - GuildMechReach, GuildMechBack)) return false;
             foreach (var q in guildFled[team])
                 if ((p - q).sqrMagnitude < GuildLineReach * GuildLineReach) return true;
             return false;
@@ -337,13 +350,14 @@ namespace StarForge.World
         /// their Mech, for a worker lost near it.</summary>
         public string GuildMechProbe(Unit u, Unit mech)
         {
-            int t = u.team;
-            Vector2 last = guildMechAt[t];
+            int t = u.team, at = t;   // the foe's Mech it saw last
+            for (int k = 1; k < foesOf[t].Length; k++) if (guildMechSeen[t + k * MaxSides] > guildMechSeen[at]) at = t + k * MaxSides;
+            Vector2 last = guildMechAt[at];
             var sb = new System.Text.StringBuilder(200);
             sb.Append(u.order).Append(' ').Append(Mathf.RoundToInt(u.carrying)).Append('/').Append(u.def.carry)
               .Append(", Mech ").Append(mech != null ? (mech.pos - u.pos).magnitude.ToString("0") : "-")
               .Append(" m, its last spot ").Append((last - u.pos).magnitude.ToString("0"))
-              .Append(" m seen ").Append((time - guildMechSeen[t]).ToString("0.0")).Append(" s ago, ")
+              .Append(" m seen ").Append((time - guildMechSeen[at]).ToString("0.0")).Append(" s ago, ")
               .Append((u.pos - map.StartPos(t)).magnitude.ToString("0")).Append(" m from home, drives ").Append(MechDrives(t, u.pos) ? 'y' : 'n')
               .Append(", running ").Append(u.WorkerRunning ? 'y' : 'n');
             var n = u.harvestNode;
@@ -390,12 +404,17 @@ namespace StarForge.World
         /// its reach: refused (the Commander's `WayBlocked`). Straight away or round it is allowed.</summary>
         bool WayNearsMech(int team, Vector2 a, Vector2 b)
         {
-            if (LegacyGuildMech || time - guildMechSeen[team] >= GuildMechLinger) return false;
+            if (LegacyGuildMech || time - MechLastSeen(team) >= GuildMechLinger) return false;
             // Within the main base a load still goes in (as home seams are worked): stood off there, the base starved.
             if (AtHome(team, a, b)) return false;
-            Vector2 m = guildMechAt[team];
-            float way = DistToSegment(m, a, b);
-            return way < GuildMechKeep && way < (a - m).magnitude - 1f;
+            for (int k = 0, i = team; k < foesOf[team].Length; k++, i += MaxSides)
+            {
+                if (time - guildMechSeen[i] >= GuildMechLinger) continue;
+                Vector2 m = guildMechAt[i];
+                float way = DistToSegment(m, a, b);
+                if (way < GuildMechKeep && way < (a - m).magnitude - 1f) return true;
+            }
+            return false;
         }
 
         /// <summary>Its nearest finished Foundry to p (any distance), or null.</summary>
@@ -423,11 +442,11 @@ namespace StarForge.World
             return GuildDanger(team, dropoff.pos, 0f, statics) || WayInDanger(team, n.pos, dropoff.pos, statics);
         }
 
-        static int LoadOf(Unit n, int team) => team == 0 ? n.guildLoad0 : n.guildLoad1;
+        static int LoadOf(Unit n, int team) => n.guildLoad[team];
         static void AddLoad(Unit n, int team, int k)
         {
             if (n == null || n.Type != UnitType.Ore) return;
-            if (team == 0) n.guildLoad0 = Mathf.Max(0, n.guildLoad0 + k); else n.guildLoad1 = Mathf.Max(0, n.guildLoad1 + k);
+            n.guildLoad[team] = Mathf.Max(0, n.guildLoad[team] + k);
         }
 
         /// <summary>The seam a guild worker works next: on a line of its side (within `GuildLineReach` of a finished Foundry),
@@ -479,7 +498,7 @@ namespace StarForge.World
                     for (int i = gridHead[z * GRID + x]; i >= 0; i = gridNext[i])
                     {
                         var o = i < units.Count ? units[i] : null;
-                        if (o == null || o.dying || !o.def.building || o.team > 1 || o.team == team || o.Spared) continue;
+                        if (o == null || o.dying || !o.def.building || !AtWar(team, o.team) || o.Spared) continue;
                         if ((o.pos - p).sqrMagnitude < r * r && Sees(team, o)) return true;
                     }
             return false;
@@ -491,27 +510,33 @@ namespace StarForge.World
         {
             if (LegacyGuild || time < guildNext) return;
             guildNext = time + 0.5f;
-            foreach (var n in OreNodes) if (n != null) { n.guildLoad0 = 0; n.guildLoad1 = 0; }
+            foreach (var n in OreNodes) if (n != null) n.guildLoad = default;
             foreach (var u in units)
             {
-                if (u == null || u.dying || u.team > 1) continue;
+                if (u == null || u.dying || !IsSide(u.team)) continue;
                 if (u.def.harvester && !u.deserted && Unit.Live(u.harvestNode) && u.order != Order.Build) AddLoad(u.harvestNode, u.team, 1);
-                // What each side knows of the other's guns: towers and bays seen, finished; their Mech seen.
-                int other = 1 - u.team;
-                if (!u.deserted && Sees(other, u))
+                // What each side knows of its foes' guns: towers and bays seen, finished; their Mechs seen.
+                bool gun = u.def.building && u.Complete && (u.Type == UnitType.Sentinel || u.Type == UnitType.MechBay) && u.def.range > 0f;
+                if (u.deserted || (u.mech == null && !gun)) continue;
+                foreach (int foe in foesOf[u.team])
                 {
-                    if (u.mech != null) { guildMechAt[other] = u.pos; guildMechSeen[other] = time; }
-                    else if (u.def.building && u.Complete && (u.Type == UnitType.Sentinel || u.Type == UnitType.MechBay) && u.def.range > 0f)
-                        NoteGun(other, u);
+                    if (!AtWar(foe, u.team) || !Sees(foe, u)) continue;
+                    if (u.mech != null)
+                    {
+                        int at = foe + MaxSides * System.Array.IndexOf(foesOf[foe], u.team);
+                        guildMechAt[at] = u.pos;
+                        guildMechSeen[at] = time;
+                    }
+                    else NoteGun(foe, u);
                 }
             }
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < sideCount; t++)
             {
-                if (time - guildMechSeen[t] >= GuildMechBack) guildFled[t].Clear();
-                // A gun it saw is believed there until its side sees the spot without it.
+                if (time - MechLastSeen(t) >= GuildMechBack) guildFled[t].Clear();
+                // A gun it saw is believed there until its side sees the spot without it, or makes a truce with its owner.
                 var L = guildGuns[t];
                 for (int i = L.Count - 1; i >= 0; i--)
-                    if (!Unit.Live(L[i].u) && Visible(t, L[i].pos)) L.RemoveAt(i);
+                    if ((!Unit.Live(L[i].u) && Visible(t, L[i].pos)) || !AtWar(t, L[i].u.team)) L.RemoveAt(i);
                 guildCore[t] = NearestOwnFoundry(t, map.StartPos(t));
                 guildCoreCovered[t] = false;
                 if (guildCore[t] != null)
@@ -663,7 +688,7 @@ namespace StarForge.World
         public void GuildJudge(Unit u)
         {
             int team = u.team;
-            if (team > 1) return;
+            if (!IsSide(team)) return;
             switch (u.order)
             {
                 case Order.Build:
@@ -916,11 +941,12 @@ namespace StarForge.World
                 float d = (g.pos - p).sqrMagnitude;
                 if (d < g.reach * g.reach && d < bestD) { bestD = d; best = g.pos; reach = g.reach; }
             }
-            if (time - guildMechSeen[team] < GuildMechLinger)
+            for (int k = 0, i = team; k < foesOf[team].Length; k++, i += MaxSides)
             {
+                if (time - guildMechSeen[i] >= GuildMechLinger) continue;
                 float r = LegacyGuildMech ? GuildMechReach : GuildMechKeep;
-                float d = (guildMechAt[team] - p).sqrMagnitude;
-                if (d < r * r && d < bestD) { best = guildMechAt[team]; reach = r; }
+                float d = (guildMechAt[i] - p).sqrMagnitude;
+                if (d < r * r && d < bestD) { bestD = d; best = guildMechAt[i]; reach = r; }
             }
             return best;
         }

@@ -168,7 +168,7 @@ namespace StarForge.EditorTools
                 yield return Case(at, o, t, false, false);
                 // Needed: nothing else found, and where he stands nothing shelters him (half-hidden in a fold, able to
                 // fire, he keeps his place whatever is near: so he does by a rock).
-                bool exposed = Unit.Live(lastMan) && Unit.Live(lastFoe) && !world.CoversFrom(lastMan.pos, lastFoe);
+                bool exposed = Unit.Live(lastMan) && Unit.Live(lastFoe) && !world.CoversFrom(lastMan.pos, lastFoe, lastMan.team);
                 ClearSpawned();
                 yield return null;
                 if (caseGot || !exposed) continue;
@@ -204,8 +204,8 @@ namespace StarForge.EditorTools
                 yield return Case(s, o, t, true);
                 if (!Unit.Live(lastMan) || !Unit.Live(lastFoe)) { ClearSpawned(); continue; }
                 dFields++;
-                if (world.ShelteredByOre(lastMan.pos, lastFoe)) readOre++;
-                if (world.OreSparkingFor(lastMan.pos, lastFoe)) flankedBy++;
+                if (world.ShelteredByOre(lastMan.pos, lastFoe, lastMan.team)) readOre++;
+                if (world.OreSparkingFor(lastMan.pos, lastFoe, lastMan.team)) flankedBy++;
                 ClearSpawned();
                 yield return null;
             }
@@ -227,13 +227,13 @@ namespace StarForge.EditorTools
 
         /// <summary>Beside the outcrop, or sheltered from the enemy by it.</summary>
         bool ByOre(Vector2 p) => world.OreBeside(p, GameWorld.OreCoverPad, out _) != null ||
-                                 (Unit.Live(lastFoe) && world.ShelteredByOre(p, lastFoe));
+                                 (Unit.Live(lastFoe) && world.ShelteredByOre(p, lastFoe, 1 - lastFoe.team));
 
         bool BehindValid(Vector2 o, Vector2 t)
         {
             if (!Unit.Live(lastNode) || !Unit.Live(lastFoe)) return false;
             var spot = o + (o - t).normalized * (lastNode.def.radius + 0.6f);
-            return world.Walkable(spot, 0.5f) && world.CoversFrom(spot, lastFoe);
+            return world.Walkable(spot, 0.5f) && world.CoversFrom(spot, lastFoe, 1 - lastFoe.team);
         }
 
         /// <summary>What the search sees at the place straight behind the outcrop from the enemy.</summary>
@@ -251,7 +251,7 @@ namespace StarForge.EditorTools
             float bare = world.Sight.FirstStop(gun, body, null, null);
             string where = $"stop {(stop * (body - gun).magnitude):0.0} m from the gun, line {at.y:0.00} ground {world.Sight.GroundAt(at.x, at.z):0.00}, no plants {bare:0.00}; " +
                            $"gun {gun.y - world.Sight.GroundAt(gun.x, gun.z):0.00} over its ground (Ground.y {lastFoe.Ground.y:0.00} vs {world.Sight.GroundAt(gun.x, gun.z):0.00}); ";
-            return where + $"behind it: walkable {world.Walkable(spot, 0.5f)}, covers {world.CoversFrom(spot, lastFoe)}, line stopped at {stop:0.00} by the outcrop {byOre}, " +
+            return where + $"behind it: walkable {world.Walkable(spot, 0.5f)}, covers {world.CoversFrom(spot, lastFoe, 1 - lastFoe.team)}, line stopped at {stop:0.00} by the outcrop {byOre}, " +
                    $"sparking {world.OreSparkingBeside(spot)}, outcrops listed {world.OreNodes.Count}, r {r:0.00} h {GameWorld.OreStopHeight(lastNode):0.00}";
         }
 
@@ -400,14 +400,14 @@ namespace StarForge.EditorTools
         public static string Last, Progress = "no trial running";
         public static int Maps = 4;
         public static float Minutes = 12f;
-        readonly int[] lost = new int[2], diggersLost = new int[2];
+        readonly int[] lost = new int[GameWorld.MaxSides], diggersLost = new int[GameWorld.MaxSides];
         bool held;
         bool wasSpectate, wasMemory, wasSkip;
         uint wasMap;
 
         void OnEvent(GameEvent e)
         {
-            if (e.kind != GameEventKind.Death || e.team > 1 || e.unit == null || e.unit.def.building) return;
+            if (e.kind != GameEventKind.Death || !GameWorld.Instance.IsSide(e.team) || e.unit == null || e.unit.def.building) return;
             lost[e.team]++;
             if (e.unit.def.harvester) diggersLost[e.team]++;
         }
@@ -426,7 +426,7 @@ namespace StarForge.EditorTools
             wasMap = MatchSettings.mapSeed; wasSpectate = MatchSettings.spectate; wasMemory = MatchSettings.aiMemory; wasSkip = MatchSettings.skipMenu;
             var rng = new System.Random(20261126);
             var sb = new StringBuilder($"OreTrials.Matches: AI against AI at 8x, up to {Minutes:0} game minutes, {Maps} random maps\n");
-            int[] sumLost = new int[2], sumDig = new int[2], sumBurstKills = new int[2], sumBurstWorkers = new int[2];
+            int[] sumLost = new int[GameWorld.MaxSides], sumDig = new int[GameWorld.MaxSides], sumBurstKills = new int[GameWorld.MaxSides], sumBurstWorkers = new int[GameWorld.MaxSides];
             int sumBursts = 0, sumStrikes = 0, sumBroken = 0, sumChains = 0; long sumChipped = 0, sumMined = 0; float sumMinutes = 0f;
             for (int m = 0; m < Maps; m++)
             {
@@ -463,7 +463,7 @@ namespace StarForge.EditorTools
                               $"outcrops broken {world.OreBroken}, ore lost to fire {world.OreChipped} against {mined} mined; units lost {lost[0]}/{lost[1]} " +
                               $"(to bursts {world.OreBurstKills[0]}/{world.OreBurstKills[1]}), Diggers and other workers lost {diggersLost[0]}/{diggersLost[1]} " +
                               $"(to bursts {world.OreBurstWorkerKills[0]}/{world.OreBurstWorkerKills[1]}), burst harm {world.OreBurstHarm[0]:0}/{world.OreBurstHarm[1]:0} hp");
-                for (int t = 0; t < 2; t++)
+                for (int t = 0; t < world.SideCount; t++)
                 {
                     sumLost[t] += lost[t]; sumDig[t] += diggersLost[t];
                     sumBurstKills[t] += world.OreBurstKills[t]; sumBurstWorkers[t] += world.OreBurstWorkerKills[t];

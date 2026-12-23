@@ -468,8 +468,8 @@ namespace StarForge.EditorTools
             world.Event += hits;
             while (world.running && world.winner < 0 && world.time < 480f) yield return null;
             world.Event -= hits;
-            int[] alive = new int[2];
-            foreach (var u in world.units) if (u != null && !u.dying && u.team < 2) alive[u.team]++;
+            int[] alive = new int[world.SideCount];
+            foreach (var u in world.units) if (u != null && !u.dying && world.IsSide(u.team)) alive[u.team]++;
             Time.timeScale = 1f;
             StarForge.Game.MatchSettings.spectate = false;
             report = $"match: {world.time:0} s, winner {world.winner}: {world.ShotsFired} rounds, {world.ShotsHit} struck ({100f * world.ShotsHit / Mathf.Max(1, world.ShotsFired):0}%), {hurt:0} under-attack alarms, units left {alive[0]} and {alive[1]}, kills {world.factions[0].killed} and {world.factions[1].killed}; squads now {world.Squads.Count}, {60f * (world.SquadsMade[0] + world.SquadsMade[1]) / Mathf.Max(1f, world.time):0.0} formed a minute, reports {world.ReportsMade[0]} and {world.ReportsMade[1]} ({60f * (world.ReportsMade[0] + world.ReportsMade[1]) / Mathf.Max(1f, world.time):0.0} a minute both sides, target about 2 or fewer a side)";
@@ -1144,10 +1144,10 @@ namespace StarForge.EditorTools
         {
             switch (u.mode)
             {
-                case SoldierMode.Free: return near != null && world.CoversFrom(u.pos, near) ? 1 : 0;
+                case SoldierMode.Free: return near != null && world.CoversFrom(u.pos, near, u.team) ? 1 : 0;
                 case SoldierMode.ToCover: return 2;
                 case SoldierMode.InCover:
-                    if (near != null && !world.CoversFrom(u.coverAt, near)) return 6;
+                    if (near != null && !world.CoversFrom(u.coverAt, near, u.team)) return 6;
                     if (u.risen) return 4;
                     if (u.Ducked || u.hiding) return 3;
                     return 5;

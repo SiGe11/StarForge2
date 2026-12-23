@@ -185,7 +185,7 @@ namespace StarForge.World
                 if (time >= f.until) { Flares.RemoveAt(i); continue; }
                 if (!f.Alight(time)) continue;
                 if (f.cellCount < 0) f.cellCount = Sight.SweepOpen(f.at, TacticalRules.FlareLight, ref f.cells);
-                for (int t = 0; t < 2; t++)
+                foreach (int t in pacts)
                 {
                     var visT = vis[t]; var exploredT = explored[t]; var seenT = lastSeen[t];
                     for (int k = 0; k < f.cellCount; k++) { int c = f.cells[k]; visT[c] = 1; exploredT[c] = 1; seenT[c] = time; }
@@ -286,7 +286,7 @@ namespace StarForge.World
         /// he is on it now (MechBrain.Escort falls back to another mark for a man who is not).</summary>
         public bool KnightMark(Unit y, Unit mark)
         {
-            if (!Unit.Live(y) || !y.KnightsMan || !Unit.Live(mark) || mark.deserted || mark.team == y.team || mark.team > 1 ||
+            if (!Unit.Live(y) || !y.KnightsMan || !Unit.Live(mark) || mark.deserted || !AtWar(y.team, mark.team) ||
                 mark.Untargetable || !CanHit(y, mark) || !Sees(y.team, mark)) return false;
             if ((mark.pos - y.pos).magnitude - mark.def.radius > y.def.range) return false;
             if (y.target == mark) return true;
@@ -299,9 +299,9 @@ namespace StarForge.World
         {
             if (knightSpeaks) return;
             foreach (var u in sel)
-                if (Unit.Live(u) && u.team == 0 && u.KnightsMan)
+                if (Unit.Live(u) && u.team == LocalSide && u.KnightsMan)
                 {
-                    SayWhy(0, WhyCause.KnightsMen, u.pos, "The yeomen are the knight's while he stands: they go where he goes");
+                    SayWhy(LocalSide, WhyCause.KnightsMen, u.pos, "The yeomen are the knight's while he stands: they go where he goes");
                     return;
                 }
         }
