@@ -192,7 +192,7 @@ The numbers are the ones on the mission sheets.
 | R17 | Three sides and a table of who fights whom; a held point; an AI stance set by the player's conduct | backlog 32 (general alliances, not only fixed pairs) | 17, 20 |
 | R18 | The kept house placed by the mission at a chosen spot (its no-fire rule exists) | `MapGenerator.Sanctuary`, `MatchRules` | 12, 18, 21C |
 | R19 | A wave director ordering through the public commands | director | 19 |
-| R20 | Ore accounting by outcrop; a Host survey party (the wing's own unit, which takes orders and must stand a time on an outcrop) | ore rules | 1, 9, 20 |
+| R20 | Ore accounting by outcrop; a Host survey party (the wing's own unit, which takes orders and must stand a time on an outcrop): backlog 34's Surveyor, put down by the mission; no mission hands out research itself (the author, 2026-12-23; [research-design.md](../research-design.md), section 8) | ore rules | 1, 9, 20 |
 | R21 | Finale set-up from the wing and the choice: ally, opponents, the lift on or off | `MatchRules` | 21A-D |
 | R22 | A carried thing that moves in stages when the next stage is clear | director | 21A |
 | R23 | Pickets that turn toward noise | staff orders | 21C |
