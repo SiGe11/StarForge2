@@ -1,0 +1,25 @@
+# The version of each tool this project last settled on: `python3 Tools/upgrade_check.py versions` shows what moved since.
+# name ; version ; date ; what depends on it. Write rows with `upgrade_check.py record NAME`, only after that tool's checks
+# passed (skill: upgrade-dependency). First filled 2026-12-23 with what was installed and in use, not freshly checked.
+unity ; 6000.7.1f1 ; 2026-12-23 ; everything (references/unity.md)
+com.unity.ai.navigation ; 2.0.17 ; 2026-12-23 ; GameWorld reaches its internals by reflection
+com.unity.ide.visualstudio ; 2.0.29 ; 2026-12-23
+com.unity.inputsystem ; 6.7.0 ; 2026-12-23
+com.unity.pipeline ; 1.0.1 ; 2026-12-23 ; `unity command`: the CLI into the open Editor
+com.unity.render-pipelines.universal ; 17.7.0 ; 2026-12-23 ; moves with the Editor
+com.unity.test-framework ; 1.9.0 ; 2026-12-23
+com.unity.ugui ; 2.7.0 ; 2026-12-23
+blender ; 5.3.1 ; 2026-12-23 ; Tools/blender/*: every model
+unity-cli ; 1.4.0 ; 2026-12-23 ; `unity command`, install, releases
+python3 ; 3.15.3 ; 2026-12-23 ; hooks, queue.py, session_commit.py (Homebrew: moves with brew upgrade)
+system-python ; 3.9.6 ; 2026-12-23 ; scripts that need numpy or Pillow (moves with macOS)
+numpy ; 2.0.2 ; 2026-12-23 ; burst and shot comparison, packers
+pillow ; 11.3.0 ; 2026-12-23 ; packers
+sound-venv-python ; 3.11.18 ; 2026-12-23 ; CLAP (sound-judge)
+ffmpeg ; 9.1 ; 2026-12-23 ; sound-judge
+whisper.cpp ; 1.9.6 ; 2026-12-23 ; sound-judge: its measured rates
+git ; 2.98.0 ; 2026-12-23
+git-lfs ; 3.8.1 ; 2026-12-23 ; every committed picture, model and sound
+gh ; 2.108.0 ; 2026-12-23
+uv ; 0.14.0 ; 2026-12-23
+macos ; 27.2.1 ; 2026-12-23 ; Metal, codesign, system-python

@@ -140,4 +140,6 @@ StarForge/(Data/(?!Units/)|Prefabs/|Map/|Art/|Resources/|Audio/|Scenes/) ; 2 ; e
 ^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; each ; player Quick ; 2 ; queue.py player-eval quick
 ^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; end ; Editor Full ; 8 ;
 ^Packages/                                  ; 3 ; each ; player Quick ; 2 ; and a player build
+^ProjectSettings/ProjectVersion             ; 4 ; each ; GroundLook.Run ; log ; an engine upgrade: the upgrade-dependency skill has the whole list; this one shows the physics engine
+^ProjectSettings/ProjectVersion             ; 4 ; each ; player Quick ; 2 ; and a player build
 ^Tools/.*\.(py|sh|cs)$                      ; 2 ; each ; its --selftest, --dry-run or controls ; 1 ;

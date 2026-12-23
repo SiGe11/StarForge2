@@ -74,7 +74,7 @@ def pick(paths):
     level, read, none, need = 1, [], [], {}
     for p in paths:
         if p.endswith(".meta"): continue
-        if p.endswith((".md", ".txt")) or comments_only(p): read.append(p); continue
+        if (p.endswith((".md", ".txt")) and not p.endswith("ProjectVersion.txt")) or comments_only(p): read.append(p); continue
         hit = [r for r in rows if r[0].search(p)]
         if not hit: none.append(p); continue
         for _, lv, when, check, mins, note in hit:

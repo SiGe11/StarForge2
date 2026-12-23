@@ -28,6 +28,8 @@ Tools/**/CLAUDE.md                   touches the area a short file is injected w
   skills/lore/                     which lore file and section to read before any player-facing text
   skills/gemini/                   images and small questions through Google Gemini
   skills/sound-judge/              is this sound what it should be: CLAP, whisper.cpp, spectrograms, hit rates
+  skills/upgrade-dependency/       a new Unity, package, CLI, Blender, Python or tool version: steps and silent traps
+                                     (Tools/upgrade_check.py, Tools/versions.txt)
 .github/workflows/licences.yml     CI: offline licence check on every push to main and every PR
 ```
 Outside the repo: the Unity CLI (`~/.unity/bin/unity`, `unity self-update`) drives the open Editor through the `com.unity.pipeline` package; its MCP server is registered at user scope as `unity-editor-mcp` in `~/.claude.json`. The Blender Lab MCP comes from a Claude Desktop extension.
