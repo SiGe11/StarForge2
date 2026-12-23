@@ -32,8 +32,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {"User-Agent": "StarForge-licence-check/1.0"}
 CC0 = "CC0 1.0"
 # Attribution only (allowed for art and audio since 2026-11-24): a source under it is checked for the
-# licence's own link on its page, and never -SA or -ND. No asset uses it yet; the first one also
-# brings LICENSES/CC-BY-4.0.txt, a row in THIRD-PARTY.md's licence table and the in-game credit.
+# licence's own link on its page, and never -SA or -ND. Each is credited in
+# THIRD-PARTY.md, the README and on the game's Credits page (MenuController.BuildCredits).
 CC_BY = "CC BY 4.0"
 # Noncommercial (2026-12-22), good only while the game earns nothing: a price, donations or ads end it.
 CC_BY_NC = "CC BY-NC 4.0"
@@ -173,6 +173,12 @@ SOURCES = [
     S("Farm Animals Pack", "Quaternius", CC0, "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
       ("oga", "lowpoly-animated-farm-animal-pack"), ["Assets/StarForge/Art/Fauna/Creature_Gorehorn.fbx"],
       ["Farm_Animals_by_Quaternius"]),
+
+    # Two sources of the soldier's own steps and falls, retargeted by Tools/blender/build_soldier_rig.py
+    S("Universal Animation Library", "Quaternius", CC0, "https://opengameart.org/content/universal-animation-library",
+      ("oga", "universal-animation-library"), [M + "SF_TROOPER_RIG.fbx"], ["Universal_Animation_Library"]),
+    S("100STYLE", "Ian Mason", CC_BY, "https://www.ianxmason.com/100style/",
+      ("page", None), [M + "SF_TROOPER_RIG.fbx"], ["100STYLE_Crouched"]),
 
     # KayKit -- the rigged soldier's skeleton and the motion of its legs and trunk (CC0), via itch.io
     S("KayKit Character Animations", "Kay Lousberg", CC0, "https://kaylousberg.itch.io/kaykit-character-animations",
@@ -422,7 +428,7 @@ def verify(src):
     """Ask the source itself what licence it is under. Returns (ok, what it said)."""
     kind, key = src["check"]
     if src["licence"] in (CC_BY, CC_BY_NC):
-        if kind not in ("oga", "itch", "freesound"):
+        if kind not in ("oga", "itch", "freesound", "page"):   # "page": the author's own page, src["url"]
             return (False, f"no {src['licence']} check for {kind}: extend verify()")
         url = {"oga": "https://opengameart.org/content/" + str(key), "freesound": f"https://freesound.org/s/{key}/"}.get(kind, src["url"])
         page = fetch(url)
@@ -532,6 +538,7 @@ def fetched_ids():
     ids |= block("KENNEY", r'"([a-z\-]+)":')
     ids |= block("QUATERNIUS", r'"([A-Za-z0-9_\.]+)":') | block("SFX", r':\s*"([^"]+)"')
     ids |= block("JANGAFX", r'"([A-Za-z0-9_]+)":') | block("ITCH_PACKS", r'"([A-Za-z0-9_]+)":')
+    ids |= block("STYLE100", r'"([A-Za-z0-9_]+)":')
     ids |= block("FREESOUND", r'"([0-9_]+-hq\.mp3)":') | block("BLENDER_BUNDLES", r'"([a-z0-9\-\.]+)":')
     m = re.search(r"MUSIC\s*=\s*\{(.*?)\n\}", src, re.S)
     if m:
@@ -606,10 +613,17 @@ def main():
             print(f"  FAIL THIRD-PARTY.md does not mention {s['name']}")
             bad += 1
     readme = open(os.path.join(ROOT, "README.md")).read()
-    for who in ("Poly Haven", "Kenney", "Quaternius", "KayKit", "JangaFX", "OpenGameArt", "Freesound", "Blender Studio", "Inter", "Roboto Mono", "Cinzel"):
+    for who in ("Poly Haven", "Kenney", "Quaternius", "KayKit", "100STYLE", "Ian Mason", "JangaFX", "OpenGameArt", "Freesound", "Blender Studio", "Inter", "Roboto Mono", "Cinzel"):
         if who not in readme:
             print(f"  FAIL the README credits no {who}")
             bad += 1
+    credits = open(os.path.join(ROOT, "Assets", "StarForge", "UI", "MenuController.cs")).read()
+    for s in SOURCES:                 # attribution is a term of these, not a courtesy
+        if s["licence"] in (CC_BY, CC_BY_NC):
+            for where, text in (("the README", readme), ("the Credits page", credits)):
+                if s["name"] not in text or s["authors"] not in text or s["licence"] not in text:
+                    print(f"  FAIL {where} does not credit {s['name']} by {s['authors']} under {s['licence']}")
+                    bad += 1
     texts = {t for s in SOURCES for t in {**ART_LICENCES, **FONT_LICENCES}.get(s["licence"], [])}
     for lic in sorted(texts | set(OWN_TEXTS)):
         if not os.path.exists(os.path.join(ROOT, "LICENSES", lic)):

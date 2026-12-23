@@ -8,7 +8,7 @@ every CC licence with -SA or -ND, the Unity Asset Store and Fab EULAs, CGTrader'
 licence, Mixamo and "free for personal use", however generous they sound. CC BY and CC BY-NC are for art and
 audio only, never code. Such an asset is credited by author, title, source, licence and what we
 changed, here, in the README and on the game's Credits page. Today the art and audio here are
-all CC0, and the three font families (Inter, Roboto Mono, Cinzel) and the MIT text in the Blender skill carry the only attribution obligations we have.
+CC0 but for one CC BY source (100STYLE, the soldiers' steps); it, the three font families (Inter, Roboto Mono, Cinzel) and the MIT text in the Blender skill carry the only attribution obligations we have.
 
 The project's own code is under PolyForm Noncommercial 1.0.0, and its own art, sound and writing under
 CC BY-NC 4.0 ([LICENSE](LICENSE), © Simon Gergely; versions published before that change were MIT).
@@ -20,6 +20,7 @@ and fails if a committed asset is not on this list.
 | Licence | What it obliges us to do | Text |
 |---|---|---|
 | CC0 1.0 | Nothing. Credit is given here anyway, because the people who made these deserve it. | [LICENSES/CC0-1.0.txt](LICENSES/CC0-1.0.txt) |
+| CC BY 4.0 | Credit the author, name the licence, link the source and say what was changed. | [LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt) |
 | SIL OFL 1.1 | Ship the licence text with the font; don't sell the font on its own; don't release a modified copy under the original name. We do none of those. | [LICENSES/OFL-1.1-Inter.txt](LICENSES/OFL-1.1-Inter.txt), [LICENSES/OFL-1.1-Cinzel.txt](LICENSES/OFL-1.1-Cinzel.txt) |
 | Apache 2.0 | Ship the licence text and keep the copyright notice. | [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) |
 | MIT | Keep the copyright and permission notice with every copy. | [.claude/skills/blender-scripting/references/LICENSE-EL4CTEO.txt](.claude/skills/blender-scripting/references/LICENSE-EL4CTEO.txt), [.claude/skills/blender-scripting/references/LICENSE-aaddrick.txt](.claude/skills/blender-scripting/references/LICENSE-aaddrick.txt) |
@@ -91,7 +92,23 @@ Nothing here does either: this repository holds no copy of the pack, only the cl
 
 | Pack | Becomes |
 |---|---|
-| KayKit Character Animations | `Art/Models/SF_TROOPER_RIG.fbx` (the skeleton and 19 clips); the same skeleton in `SF_MARKSMAN_RIG.fbx`, `SF_THUMPER_RIG.fbx`, `SF_SCORCHER_RIG.fbx`, `SF_ROCKETEER_RIG.fbx`, `SF_GUNNER_RIG.fbx`; the field celebrants' and the vigil-sister's skeleton (refitted to 1.70 m) and the motion of their legs, hips and trunk from Idle_A, Walking_A, Hit_A, Death_A and Crouching in `SF_CELEBRANT_RIG.fbx` (with the clips), `SF_CELEBRANT_B_RIG.fbx`, `SF_CELEBRANT_C_RIG.fbx`, `SF_CELEBRANT_D_RIG.fbx`, `SF_SISTER_RIG.fbx` (`Tools/blender/build_celebrant_rig.py`) |
+| KayKit Character Animations | `Art/Models/SF_TROOPER_RIG.fbx` (the skeleton and most of the clips); the same skeleton in `SF_MARKSMAN_RIG.fbx`, `SF_THUMPER_RIG.fbx`, `SF_SCORCHER_RIG.fbx`, `SF_ROCKETEER_RIG.fbx`, `SF_GUNNER_RIG.fbx`; the field celebrants' and the vigil-sister's skeleton (refitted to 1.70 m) and the motion of their legs, hips and trunk from Idle_A, Walking_A, Hit_A, Death_A and Crouching in `SF_CELEBRANT_RIG.fbx` (with the clips), `SF_CELEBRANT_B_RIG.fbx`, `SF_CELEBRANT_C_RIG.fbx`, `SF_CELEBRANT_D_RIG.fbx`, `SF_SISTER_RIG.fbx` (`Tools/blender/build_celebrant_rig.py`), and the same skeleton in `SF_SHIRT_RIG.fbx`, `SF_SHIRT_B_RIG.fbx`, `SF_SHIRT_C_RIG.fbx` (`Tools/blender/build_shirt_rig.py`) |
+
+## 100STYLE — CC BY 4.0 (<https://www.ianxmason.com/100style/>)
+
+*100STYLE*, a motion-capture dataset of styled walking by **Ian Mason** (with Sebastian Starke and Taku
+Komura, *Real-Time Style Modelling of Human Locomotion via Feature-Wise Transformations and Local Motion
+Phases*, 2022), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) on the author's page and on
+its Zenodo record (<https://zenodo.org/records/8127870>). `Tools/fetch_assets.py --mocap` takes only the
+`Crouched` takes out of the archive; the repository holds no copy of them.
+
+**Changed:** one step cycle cut from each of four takes (forward, backward and sideways), its ends blended into a
+loop, moved to our soldier's skeleton and leg length, its stride lengthened to his pace, and only the legs and hips
+kept; the arms, trunk and rifle are ours (`Tools/blender/soldier_sources.py`, `build_soldier_rig.py`).
+
+| Takes | Becomes |
+|---|---|
+| `Crouched_FR`, `Crouched_BR`, `Crouched_SR` (and their frame cuts) | the legs and hips of the clips CrouchWalk, CrouchBack, CrouchLeft, CrouchRight, WalkBack, WalkLeft, WalkRight, CrouchWalkAim(L/R), LowPistol, LowPistolFire and LowReload in `Art/Models/SF_TROOPER_RIG.fbx` |
 
 ## Quaternius — CC0 1.0 (<https://quaternius.com>)
 
@@ -102,6 +119,7 @@ bird into a flying one and paints it with a palette texture.
 | Pack | Becomes |
 |---|---|
 | [Animals Pack](https://opengameart.org/content/5-low-poly-animals) | `Art/Fauna/Fox.fbx`, `Songbird.fbx`, `Songbird_palette.png` |
+| [Universal Animation Library](https://opengameart.org/content/universal-animation-library) (his own upload; its `License.txt`: CC0 1.0) | the motion of one fall, `Death01`, moved onto the soldier's skeleton: the clip FallBuckle in `Art/Models/SF_TROOPER_RIG.fbx` |
 | [Animal Pack Vol. 2](https://opengameart.org/content/animated-animales-low-poly) | `Art/Fauna/Wolf.fbx`, `Eagle.fbx` |
 | [Easy Animated Enemy Pack](https://quaternius.itch.io/animated-easy-enemies) (itch.io, "CC0 license"; fetched by `Tools/fetch_assets.py` through itch's free-download flow) | the rigs and animation cycles of its spider, frog and wasp, kept under the bodies `Tools/blender/build_creatures.py` builds on them: `Art/Fauna/Creature_Skitter.fbx`, `Creature_Spitter.fbx`, `Creature_Razorwing.fbx`, the Biolab's creatures (since 2026-12-09 the meshes are ours, the animals' own are not in the files; `Editor/PrefabBuilder.cs` colours them per wing) |
 | [Farm Animals Pack](https://opengameart.org/content/lowpoly-animated-farm-animal-pack) (its `License.txt`: CC0 1.0) | the cow's rig and animation cycles, kept under the armoured, tusked body `build_creatures.py` builds on them: `Art/Fauna/Creature_Gorehorn.fbx` (the mesh is ours) |

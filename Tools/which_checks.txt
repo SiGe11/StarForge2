@@ -108,6 +108,11 @@ Scripts/View/(QualityController|AdaptiveResolution|DisplaySettings|RenderTune) ;
 Scripts/View/(MechView|MechBannerCloth|OrderStandards) ; 3 ; each ; BannerClothCheck.Report ; log ;
 Scripts/View/MechWreck                      ; 3 ; each ; MechDeathTrials.Look ; log ;
 Scripts/View/InfantryCape                   ; 3 ; each ; RosterTrials.CapeCloth ; log ;
+Scripts/World/SoldierRigView|Editor/SoldierRigBuilder|_RIG\.fbx|build_soldier_rig ; 3 ; each ; SoldierAnimTrials.Bench ; log ; edit mode, seconds
+Scripts/World/SoldierRigView|Editor/SoldierRigBuilder|_RIG\.fbx|build_soldier_rig ; 3 ; each ; SoldierAnimTrials.Steps ; log ; read Temp/steps_new.png
+Scripts/World/SoldierRigView|Editor/SoldierRigBuilder|Scripts/View/(SoldierFall|SoldierBones|UnitWreck)|_RIG\.fbx|build_soldier_rig ; 3 ; each ; SoldierAnimTrials.Falls ; log ; read Temp/falls_new.png
+Scripts/View/(SoldierFall|SoldierBones|UnitWreck) ; 3 ; each ; SoldierAnimTrials.Rough ; log ;
+Scripts/View/CreatureCorpse                 ; 3 ; each ; SoldierAnimTrials.Creatures ; log ; read Temp/creatures_new.png
 Scripts/View/SantaHat                       ; 3 ; each ; SantaHatTrials.Check ; log ;
 Scripts/View/SantaHat                       ; 3 ; each ; SantaHatTrials.Look ; log ; read Temp/santa_sheet.png
 Scripts/View/Fauna                          ; 3 ; each ; FaunaTrials.Birds ; log ;

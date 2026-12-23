@@ -76,6 +76,17 @@ namespace StarForge.EditorTools
                 var h = w.HullTransform;
                 float faceDown = Vector3.Dot(h.forward, Vector3.down);
                 sb.Append($"\n  tilt {Vector3.Angle(h.up, Vector3.up):0}deg {(faceDown > 0.5f ? "face down" : faceDown < -0.5f ? "on his back" : "on his side")}");
+                if (w.Man != null)
+                {
+                    // On his own rig (SoldierFall): knees and elbows, and the joints, over the whole body.
+                    if (!w.Man.Limp) { sb.Append($", {w.Man.How}, still in the clip"); continue; }
+                    w.Man.Strain(out float wrong, out float gap);
+                    float low = float.MaxValue;
+                    foreach (var rb in w.Man.Bodies)
+                        low = Mathf.Min(low, rb.worldCenterOfMass.y - map.HeightAt(new Vector2(rb.worldCenterOfMass.x, rb.worldCenterOfMass.z)));
+                    sb.Append($", {w.Man.How}, bent the wrong way {wrong:0}deg, joints apart {gap:0.00}m, lowest limb's middle {low:+0.00;-0.00}m{(w.Frozen ? ", frozen" : ", moving")}");
+                    continue;
+                }
                 if (w.Limbs == null) { sb.Append(" NO LIMBS"); continue; }
                 foreach (var leg in w.Limbs)
                 {

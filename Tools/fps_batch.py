@@ -52,6 +52,8 @@ SETS = {
     "smoke": (20, [("plain", [])]),      # does a benchmark still run and report: no fps number
     # its controls: nothing switched must read 0, the scale (0.64 of the pixels) must read a clear cost
     "abscale": (200, [("ab", FAR + ["-sfholdscale", "1.0", "-sfab", "scale"])]),
+    # the soldiers' layered walk and rigged falls against the look before them (backlog 25, 26)
+    "absoldiers": (420, [("ab", ["-sfholdscale", "0.75", "-sfab", "soldiers"])]),
     "abnull": (420, [("ab", FAR + ["-sfholdscale", "1.0", "-sfab", "none"])]),
 }
 ORDER = ["far", "rub", "mech"]

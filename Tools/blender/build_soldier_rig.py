@@ -25,7 +25,13 @@ The wounded and the drag (DragWalk, FallWounded, WoundedLie, WoundedDragged, Wou
 out whole further down (KayKit has neither): `check` prints their numbers after the old clips' (the
 collar's point, the dragged man's root-to-collar distance, the gaits' speed over the ground).
 
-Source: Art/Source/kaykit (KayKit Character Animations, CC0; Tools/fetch_assets.py).
+The crouched gaits, the steps back and aside, and one of the falls come from other skeletons
+(soldier_sources.py: 100STYLE, CC BY 4.0; Universal Animation Library, CC0). A man's upper body may
+aim over them: the *Aim clips are his whole body in the same step, and the game plays their trunk and
+arms alone over the legs (SoldierRigBuilder's layers), so they are baked against the very hips they ride.
+
+Sources: Art/Source/kaykit (KayKit Character Animations, CC0), Art/Source/mocap, Art/Source/quaternius
+(Tools/fetch_assets.py).
 """
 
 import math
@@ -41,6 +47,7 @@ from mathutils import Matrix, Quaternion, Vector
 import build_models as B
 import build_roster as R
 import export_fbx as X
+import soldier_sources as F
 from sf_model import box, sphere
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -70,7 +77,8 @@ FOREARM = 0.40                 # elbow to hand
 # partway through the throw (u), and the world's throw lets go at about the same moment.
 SIDE_ARMS = {'Pistol': (0.31, 1.03, 0.16), 'Knife': (-0.17, 1.36, 0.23), 'Grenade': (0.0, 1.30, 0.0)}
 IN_HAND = {'Stab': 'Knife', 'Throw': 'Grenade', 'PistolAim': 'Pistol', 'PistolFire': 'Pistol',
-           'CrouchPistol': 'Pistol', 'RunPistol': 'Pistol'}
+           'CrouchPistol': 'Pistol', 'RunPistol': 'Pistol', 'MovePistol': 'Pistol', 'MovePistolFire': 'Pistol',
+           'LowPistol': 'Pistol', 'LowPistolFire': 'Pistol'}
 THROW_RELEASE = 0.42
 # The pistol held out, against the chest but level whatever the trunk does (right, up, forward).
 PISTOL_AT = (0.36, 0.24, 0.70)
@@ -128,6 +136,14 @@ CARRY = hold((-0.34, -0.42, 0.16), yaw=-24, pitch=-58, right='mapped', left='gri
 PISTOL = dict(CARRY, right='pistol', recoil=0.0)
 
 
+AIM_SIDE = 60.0                 # degrees the outer aim clips point aside (SoldierRigView.AimSide)
+
+
+def aim_to(yaw):
+    """AIM turned `yaw` degrees to his right over legs that go straight on: the trunk brings it round."""
+    return hold((0.08, 0.10, 0.34), yaw=yaw, follow=0.0, twist=36 + yaw)
+
+
 def fire(u):
     k = max(0.0, 1.0 - u * 2.6)
     return hold((0.08, 0.10 + 0.012 * k, 0.34 - 0.07 * k), pitch=4.0 * k, follow=0.0, twist=36)
@@ -161,7 +177,7 @@ SPECS = [
     ('Walk',       'Walking_A',            READY, None, None, True),
     ('Run',        'Running_A',            PORT,  None, None, True),
     ('Sneak',      'Sneaking',             LOW_READY, None, None, True),
-    ('CrouchWalk', 'Crouching',            LOW_READY, None, None, True),
+    ('CrouchWalk', 'crouch:FR:0',          LOW_READY, None, None, True),
     ('CrouchIdle', 'Crouching',            LOW_READY, 1.0, 'feet', True),
     ('CrouchAim',  'Crouching',            AIM,   1.0,  'feet', True),
     ('Crawl',      'Crawling',             CRAWL, None, None, True),
@@ -183,6 +199,31 @@ SPECS = [
     ('PistolFire',   'Idle_A',             pistol_fire, 0.4, 0.0, False),
     ('CrouchPistol', 'Crouching',          PISTOL, 1.0, 'feet', True),
     ('RunPistol',    'Running_A',          PISTOL, None, None, True),
+    # Legs going another way than he faces, in step with the way ahead (the game blends the four).
+    ('WalkBack',     'walk:BR:180',        READY, None, None, True),
+    ('WalkLeft',     'walk:SR:90',         READY, None, None, True),
+    ('WalkRight',    'walk:SR:-90',        READY, None, None, True),
+    ('CrouchBack',   'crouch:BR:180',      LOW_READY, None, None, True),
+    ('CrouchLeft',   'crouch:SR:90',       LOW_READY, None, None, True),
+    ('CrouchRight',  'crouch:SR:-90',      LOW_READY, None, None, True),
+    # The aim over the step (only the trunk and arms are played): to his left, ahead, to his right.
+    ('WalkAimL',     'Walking_A',          aim_to(-AIM_SIDE), None, None, True),
+    ('WalkAim',      'Walking_A',          aim_to(0.0),       None, None, True),
+    ('WalkAimR',     'Walking_A',          aim_to(AIM_SIDE),  None, None, True),
+    ('CrouchWalkAimL', 'crouch:FR:0',      aim_to(-AIM_SIDE), None, None, True),
+    ('CrouchWalkAim',  'crouch:FR:0',      aim_to(0.0),       None, None, True),
+    ('CrouchWalkAimR', 'crouch:FR:0',      aim_to(AIM_SIDE),  None, None, True),
+    # What the arms do on the move (trunk and arms again), over hips held where the step has them level.
+    ('MovePistol',     'Walking_A',        PISTOL,      1.0, 'level', True),
+    ('MovePistolFire', 'Walking_A',        pistol_fire, 0.4, 'level', False),
+    ('MoveReload',     'Walking_A',        reload_,     2.0, 'level', False),
+    ('LowPistol',      'crouch:FR:0',      PISTOL,      1.0, 'level', True),
+    ('LowPistolFire',  'crouch:FR:0',      pistol_fire, 0.4, 'level', False),
+    ('LowReload',      'crouch:FR:0',      reload_,     2.0, 'level', False),
+    # How he goes down: the game plays the start and lets him go limp from there (UnitWreck).
+    ('FallBack',     'Death_A',            READY, None, None, False),
+    ('FallBuckle',   'ual:Death01',        READY, 1.5,  None, False),
+    ('FallFront',    'Death_B',            READY, 1.2,  lambda u: 0.36 + 0.64 * u, False),
 ]
 
 
@@ -231,6 +272,74 @@ class Clip:
         path = 'pose.bones["%s"].location' % bone
         f = self.start + (self.end - self.start) * u
         return Vector([(self.curves[(path, i)].evaluate(f) if (path, i) in self.curves else 0.0) for i in range(3)])
+
+
+# ------------------------------------------------------------ gaits from motion capture
+# Name of the stance: seconds a cycle, metres a second its feet go at speed 1 (SoldierRigView's
+# WalkFeet and CrouchFeet). 100STYLE's crouch goes at 1.2 m/s, the game's at 2.3 and up: the steps are
+# quicker and drawn out along the way he goes, each foot about its own middle.
+STANCES = {'crouch': (0.64, 2.3), 'walk': (0.70, 2.5)}
+
+
+class GaitClip:
+    """Legs of a 100STYLE cycle (`stance:take:way`), hips and trunk in step with the stance's way ahead, so
+    one aim over them fits every direction."""
+
+    def __init__(self, R, name):
+        self.R = R
+        self.stance, code, way = name.split(':')
+        self.seconds, self.feet = STANCES[self.stance]
+        self.g = F.StyleGait(code, float(way))
+        self.ahead = self.g if (code, way) == ('FR', '0') else F.StyleGait('FR', 0.0)
+        rest = R.rest
+        self.scale = sum((rest[b][0].to_translation() - rest[a][0].to_translation()).length for a, b in (('upperleg.l', 'lowerleg.l'), ('lowerleg.l', 'foot.l'))) / self.g.leg
+        n = 24
+        J = [self.g.at(i / n) for i in range(n)]
+        self.mid = {j: sum((k[j][0] for k in J), Vector()) / n for j in ('Hips', 'LeftAnkle', 'RightAnkle')}
+        r = math.radians(float(way))
+        self.way = Vector((math.sin(r), -math.cos(r), 0.0))
+        natural = self.g.pace * (self.g.b - self.g.a) / 60.0 * self.scale
+        self.stretch = self.feet * self.seconds / natural
+        q = [self.ahead.at(i / n)['Hips'][1] for i in range(n)]
+        m = q[0].copy()
+        for i, k in enumerate(q[1:]):
+            m = m.slerp(k, 1.0 / (i + 2))
+        self.level = m.inverted()
+        crouch = R.clips['Crouching']
+        self.still = {b: crouch.rot(b, R.feet_together(crouch)) for b in ('hips', 'spine', 'chest', 'head')}
+
+    def pose(self, u):
+        rest, J = self.R.rest, self.g.at(u)
+        pose = {b: (Quaternion(), Vector()) for b in BONES}
+        sway = self.scale * (J['Hips'][0] - self.mid['Hips'])
+        if self.stance == 'walk':
+            # Walking_A's own trunk, which the aim over it was solved on; its left foot comes down at WALK_DOWN.
+            walk, at = self.R.clips['Walking_A'], (u + WALK_DOWN) % 1.0
+            for b in ('hips', 'spine', 'chest', 'head'):
+                pose[b] = (walk.rot(b, at), Vector())
+            high = rest['hips'][0].to_translation().z - 0.05
+        else:
+            for b, q in self.still.items():
+                pose[b] = (q, Vector())
+            dev = self.ahead.at(u)['Hips'][1] @ self.level
+            face(rest, pose, 'hips', Quaternion().slerp(dev, 0.6) @ (rest['hips'][0].to_quaternion() @ self.still['hips'] @ rest['hips'][0].to_quaternion().inverted()))
+            high = self.R.crouch
+        move(rest, pose, 'hips', Vector((sway.x, sway.y, high + sway.z)))
+        for n, side in (('l', 'Left'), ('r', 'Right')):
+            foot = J[side + 'Ankle'][0]
+            home = rest['foot.' + n][0].to_translation()
+            off = foot - self.mid[side + 'Ankle']
+            off.z = 0.0
+            along = self.way * off.dot(self.way)
+            at = Vector((home.x, 0.0, home.z)) + self.scale * ((off - along) + along * self.stretch)
+            at.z += self.scale * max(0.0, foot.z - self.g.floor[side + 'Ankle'])
+            knee = J[side + 'Knee'][0] - 0.5 * (J[side + 'Hip'][0] + foot)
+            solve_leg(rest, pose, n, at, knee + Vector((0.0, -0.15, 0.0)))
+            face(rest, pose, 'foot.' + n, J[side + 'Ankle'][1])
+        return pose
+
+
+WALK_DOWN = 0.0
 
 
 # ------------------------------------------------------------ the rig
@@ -587,13 +696,37 @@ class Retarget:
             self.feet[clip] = min((i / 24.0 for i in range(24)), key=apart)
         return self.feet[clip]
 
+    def level(self, clip):
+        """The point of a gait where the hips are turned least from their middle."""
+        key = (id(clip), 'level')
+        if key not in self.feet:
+            hips = [(clip.rot('hips', i / 24.0) if isinstance(clip, Clip) else clip.pose(i / 24.0)['hips'][0]) for i in range(24)]
+            self.feet[key] = min(range(24), key=lambda i: sum(hips[i].rotation_difference(q).angle ** 2 for q in hips)) / 24.0
+        return self.feet[key]
+
+    def clip(self, source):
+        """KayKit's own by name; `stance:take:way` a gait of 100STYLE's, `ual:name` one of the Universal
+        Animation Library's, each made the first time it is asked for."""
+        if source not in self.clips:
+            if source.startswith('ual:'):
+                F.UniversalClip.load()
+                self.clips[source] = F.UniversalClip(source[4:], self.rest)
+                F.UniversalClip.unload()
+            else:
+                self.clips[source] = GaitClip(self, source)
+        return self.clips[source]
+
     def __call__(self, spec, u):
         """The soldier in `spec` at `u` (0-1) of its length: bone -> (rotation, location)."""
         name, source, held, _, freeze, _ = spec
-        clip = self.clips[source]
-        cu = self.feet_together(clip) if freeze == 'feet' else freeze(u) if callable(freeze) else freeze if freeze is not None else u
-        raw = {b: (clip.rot(b, cu), clip.loc(b, cu) if b in ('root', 'hips') else Vector()) for b in BONES}
-        pose = {b: (q, l * LEG_RATIO) for b, (q, l) in raw.items()}
+        clip = self.clip(source)
+        cu = self.feet_together(clip) if freeze == 'feet' else self.level(clip) if freeze == 'level' else freeze(u) if callable(freeze) else freeze if freeze is not None else u
+        if isinstance(clip, Clip):
+            raw = {b: (clip.rot(b, cu), clip.loc(b, cu) if b in ('root', 'hips') else Vector()) for b in BONES}
+            pose = {b: (q, l * LEG_RATIO) for b, (q, l) in raw.items()}
+        else:                           # another skeleton's motion, given on this rig already: only its hands are not used
+            pose = clip.pose(cu)
+            raw = {}
         h = held(u) if callable(held) else held
         if 'author' in h:               # the wounded and the drag are written out whole (see `wounded`)
             return h['author'](self, spec, u, pose)
@@ -861,6 +994,12 @@ def spec_seconds(spec, clips):
     return spec[3] if spec[3] is not None else clips[spec[1]].seconds
 
 
+def load_foreign(retarget):
+    """Every source the specs name that is not KayKit's, before anything asks how long it is."""
+    for spec in SPECS:
+        retarget.clip(spec[1])
+
+
 def write_action(arm, retarget, spec, clips):
     name = spec[0]
     frames = max(2, int(round(spec_seconds(spec, clips) * FPS)))
@@ -1044,16 +1183,17 @@ def stride(retarget, rest, clips):
     """How fast the feet move over the ground in the walking clips, metres a second at the clip's own
     speed: the sole furthest down its cycle, while it is planted (SoldierRigView follows it)."""
     for spec in SPECS:
-        if spec[0] not in ('Walk', 'Run', 'Sneak', 'CrouchWalk', 'Crawl', 'DragWalk'):
+        if spec[0] not in ('Walk', 'Run', 'Sneak', 'CrouchWalk', 'Crawl', 'DragWalk') and not spec[0].endswith(('Back', 'Left', 'Right')) or spec[0].startswith('Fall'):
             continue
         seconds = spec_seconds(spec, clips)
         frames = max(8, int(round(seconds * FPS)))
+        across = spec[0].endswith(('Left', 'Right'))  # the way he goes: his side, or ahead
         path = {'l': [], 'r': []}
         for i in range(frames):
             P = fk(rest, retarget(spec, i / float(frames)))
             for n in ('l', 'r'):
                 f = P['foot.' + n].to_translation()
-                path[n].append((f.y, f.z))
+                path[n].append((f.x if across else f.y, f.z))
         speeds = []
         for n in ('l', 'r'):
             low = min(z for _, z in path[n])
@@ -1192,6 +1332,8 @@ def main():
     rest = capture_rest(arm)
     clips = {name: Clip(a) for name, a in actions.items()}
     retarget = Retarget(rest_src, rest, clips)
+    bpy.context.scene.render.fps = FPS
+    load_foreign(retarget)
     # The type goes last: preview <png> [view] [TYPE], export <dir> [TYPE].
     kind = argv[-1] if argv[-1] in INFANTRY else 'TROOPER'
     soldier, tris = build_soldier(arm, INFANTRY[kind](), kind)

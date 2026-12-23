@@ -1981,6 +1981,10 @@ namespace StarForge.UI
             Head("CHARACTER ANIMATION");
             Name("Kay Lousberg");
             Line("KayKit Character Animations · CC0");
+            Name("Ian Mason");
+            Line("100STYLE motion capture, ianxmason.com/100style · CC BY 4.0 · step cycles cut out, looped and moved onto our soldiers");
+            Name("Quaternius");
+            Line("Universal Animation Library · CC0");
             Head("ANIMALS AND CREATURES");
             Name("Quaternius");
             Line("Animals Pack, Animal Pack Vol. 2, Easy Animated Enemy Pack, Farm Animals Pack · CC0");

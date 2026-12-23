@@ -170,8 +170,9 @@ under which. Versions published before this licence (December 2026) stay under M
 ## Third-party assets
 
 Everything committed here is free to **redistribute**, not merely free to use:
-the repository is public. The third-party art and audio so far are all CC0 (public domain
-dedication — credited here anyway, because the people who made them deserve it);
+the repository is public. The third-party art and audio are CC0 (public domain
+dedication — credited here anyway, because the people who made them deserve it),
+but for one CC BY 4.0 source, 100STYLE's motion capture (credited below);
 the pictures the author made with an image model (each listed in THIRD-PARTY.md)
 are the project's own;
 the three font families are OFL 1.1 and Apache 2.0, whose licence texts travel with
@@ -194,9 +195,13 @@ out of it.
 - **Quaternius** (via opengameart.org): *Animals Pack* and *Animal Pack Vol. 2* (wolf,
   fox, eagle, songbird); (via itch.io) *Easy Animated Enemy Pack* and (via opengameart.org) *Farm Animals Pack*
   (the rigs and animation cycles of its spider, frog, wasp and cow, which the Biolab's Skitter,
-  Spitter, Razorwing and Gorehorn move on; their bodies are our own, built in Blender by script).
+  Spitter, Razorwing and Gorehorn move on; their bodies are our own, built in Blender by script), and
+  *Universal Animation Library* (via opengameart.org), one of the soldiers' falls.
 - **KayKit** (Kay Lousberg, via itch.io): *Character Animations*, the skeleton and the motion of the
   legs and trunk under the rigged soldier.
+- **100STYLE** by **Ian Mason** (<https://www.ianxmason.com/100style/>), motion capture under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the soldiers' crouched, backward and sideways steps.
+  Changed: single step cycles cut out and looped, moved onto our skeleton, the stride lengthened, only legs and hips kept.
 - **Blender Studio** (blender.org): *Human Base Meshes* (its *Body Female - Stylized* by Julien Kaspar), the body
   of the field celebrant on night maps (her alb, sleeves, cord, veil and lamp made in Blender), and its
   *Body Female - Realistic* by Dan Ulrich, whose head and hands, reshaped into five different women, the

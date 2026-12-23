@@ -4,9 +4,10 @@
 // died, so nothing here can change a match.
 //
 //   Trooper   knocked off his feet away from the shot: dropped where he stands by a
-//             rifle round, thrown by a shell bursting beside him. A ragdoll: his legs
-//             are limbs on hip joints that fold, splay and trail as he goes down, and
-//             the rifle flies out of his hands.
+//             rifle round, thrown by a shell bursting beside him. The rigged soldier
+//             starts his fall as a clip and goes limp from it (SoldierFall); a man
+//             with no rig (or -sfoldanim) is a ragdoll of rigid parts: his legs are
+//             limbs on hip joints and the rifle flies out of his hands.
 //   Mauler    the ammunition goes up: the hull is heaved off its tracks and the
 //             turret blown clean off -- or left wrenched round on its ring.
 //   Digger    heaved up and rolled over onto its side, away from the blast.
@@ -56,14 +57,17 @@ namespace StarForge.View
         }
 
         /// <summary>The hull and the piece that came off it (a turret, a rifle), for the checks.</summary>
-        public Transform HullTransform => hull != null ? hull.transform : null;
+        public Transform HullTransform => man != null ? man.Frame : hull != null ? hull.transform : null;
+        /// <summary>The rigged soldier going down (null for anything else), for the checks.</summary>
+        public SoldierFall Man => man;
         public Transform PartTransform => part != null ? part.transform : null;
         /// <summary>A rifleman's legs on their hip joints (null for anything else), for the checks.</summary>
         public Rigidbody[] Limbs => limbs;
         /// <summary>The hull's centre of mass, what a blast's reach is measured to (for the checks).</summary>
-        public Vector3 Centre => hull != null ? hull.worldCenterOfMass : transform.position;
+        public Vector3 Centre => man != null ? man.ChestAt : hull != null ? hull.worldCenterOfMass : transform.position;
         public bool Frozen => frozen;
 
+        SoldierFall man;
         Rigidbody hull, part;
         Collider hullCol, partCol;
         Rigidbody[] limbs;          // a rifleman's legs, on hip joints
@@ -110,6 +114,69 @@ namespace StarForge.View
             w.hulk = unit.hulk;
             w.Build(unit, body, turret, gun, legL, legR, velocity);
             if (!seen) w.HideUntilSeen();
+        }
+
+        /// <summary>A soldier seen to die, on his own rig (SoldierRigView hands it over).</summary>
+        public static void CreateMan(Unit unit, SoldierFall man, Vector3 velocity)
+        {
+            var go = new GameObject("Wreck " + unit.def.displayName);
+            var w = go.AddComponent<UnitWreck>();
+            w.BuildMan(unit, man, velocity);
+        }
+
+        void BuildMan(Unit unit, SoldierFall fall, Vector3 vel)
+        {
+            man = fall;
+            type = UnitType.Trooper;
+            map = unit.World.Map;
+            water = map.waterLevel;
+            if (troopMat == null) troopMat = Friction("Wreck Trooper", 0.9f, 0.75f, 0.05f);
+            if (hullMat == null) hullMat = Friction("Wreck Hull", 0.8f, 0.65f, 0.12f);
+            transform.position = man.Root.position;
+            man.Root.SetParent(transform, true);
+            Vector3 k = new Vector3(unit.killDir.x, 0f, unit.killDir.y);
+            if (k.sqrMagnitude < 1e-4f) k = -man.Root.forward;
+            float force = Mathf.Clamp01(unit.killForce);
+            Size = 0.5f;
+            charTo = 0.1f + 0.45f * force;   // a shell scorches him; a rifle round does not
+            lieFor = Random.Range(7f, 9f);
+            sinkFor = 2.5f;
+            sinkDepth = 1.3f;
+            lieUntil = lieFor + 6f;
+            renderers = GetComponentsInChildren<Renderer>();
+            man.Hit(k.normalized, force, unit.posture, unit.wounded, vel);
+            if (man.Limp) WentLimp();
+            Surface();
+            Enlist();
+        }
+
+        /// <summary>His limbs are bodies now: from here he is a wreck like any other.</summary>
+        void WentLimp()
+        {
+            woke = age;
+            bodies = man.Bodies;
+            cols = man.Colliders;
+            hull = bodies[SoldierBones.Chest];
+            hullCol = cols[SoldierBones.Chest];
+            part = bodies[SoldierBones.Gun];
+            partCol = cols[SoldierBones.Gun];
+            limbs = new Rigidbody[bodies.Length - 2];
+            for (int i = 0, n = 0; i < bodies.Length; i++)
+            {
+                cols[i].sharedMaterial = i == SoldierBones.Gun ? hullMat : troopMat;
+                if (bodies[i] != hull && bodies[i] != part) limbs[n++] = bodies[i];
+            }
+            // The rifle leaves his hands.
+            part.transform.SetParent(transform, true);
+            part.linearVelocity += Vector3.up * Random.Range(0.4f, 1.2f) + Random.insideUnitSphere * 0.5f;
+            part.angularVelocity += Random.insideUnitSphere * 3f;
+            hull.gameObject.AddComponent<ContactRelay>().size = 0.5f;
+            part.gameObject.AddComponent<ContactRelay>().size = 0.3f;
+        }
+
+        void LateUpdate()
+        {
+            if (man != null && !man.Limp && man.Tick(Time.deltaTime)) WentLimp();
         }
 
         /// <summary>The wreck the wider roster leaves, by the original unit it falls like: infantry
@@ -332,7 +399,11 @@ namespace StarForge.View
             renderers = GetComponentsInChildren<Renderer>();
             mpb = new MaterialPropertyBlock();
             Surface();
+            Enlist();
+        }
 
+        void Enlist()
+        {
             Active.Add(this);
             // Too many: the oldest go early.
             // A wreck still standing as cover is passed over, not counted against the cap.
@@ -410,10 +481,12 @@ namespace StarForge.View
         {
             foreach (var w in Active)
                 if (w != null) w.Shove(at, radius, strength);
+            CreatureCorpse.Blast(at, radius, strength);
         }
 
         void Shove(Vector3 at, float radius, float strength)
         {
+            if (man != null && !man.Limp && (man.ChestAt - at).sqrMagnitude <= radius * radius) { man.LimpNow(); WentLimp(); }
             if (hull == null || age >= lieFor) return;   // already going under
             if (hulk != null && !hulk.gone) return;      // cover where the record says it is, not shoved off it
             // Too near its end to be thrown and come to rest before it must sink: left
@@ -451,20 +524,34 @@ namespace StarForge.View
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
             }
             foreach (var c in cols) if (c != null) c.enabled = true;
+            if (man != null) man.OwnLimbsPass();
         }
 
-        void OnDestroy() => Active.Remove(this);
+        void OnDestroy()
+        {
+            Active.Remove(this);
+            if (man != null) man.Destroyed();
+        }
 
         void FixedUpdate()
         {
             if (frozen || hull == null) return;
+            if (man != null)
+            {
+                man.HoldHinges();
+                // On the ground he stiffens: with an arm caught under a heavy kit he twitched, and was kicked about, until
+                // he was frozen. By the clock, not by his speed, or each kick set him loose again; never in the air.
+                var c = hullCol.bounds;
+                bool down = c.min.y < map.HeightAt(new Vector2(c.center.x, c.center.z)) + 0.35f;
+                man.Calm(down ? Mathf.Clamp01((age - woke - 1f) / 1.2f) : 0f);
+            }
             // In deep water it goes under, slowly and stern or nose first, not like a stone.
             float depth = water - hull.worldCenterOfMass.y;
             float drag = depth > 0f ? 2.5f : (type == UnitType.Trooper ? 0.1f : 0.05f);
             foreach (var rb in bodies)
             {
                 if (rb == part) continue;
-                rb.linearDamping = drag;
+                rb.linearDamping = man != null ? Mathf.Max(drag, rb.linearDamping) : drag;
                 if (depth > 0f) rb.angularDamping = 2f;
             }
         }
@@ -498,7 +585,7 @@ namespace StarForge.View
                 legR.localRotation = Quaternion.Slerp(legRFrom, legRTo, f);
             }
 
-            if (!frozen)
+            if (!frozen && bodies != null)
             {
                 // Sliding: moving along with its lowest point on the ground.
                 var sp = SkidPoint;
@@ -525,6 +612,7 @@ namespace StarForge.View
 
         void Freeze()
         {
+            if (bodies == null) { man.LimpNow(); WentLimp(); }
             frozen = true;
             Skid = 0f;
             foreach (var rb in bodies)
@@ -543,6 +631,7 @@ namespace StarForge.View
         {
             float burn = burnFor > 0f ? 0.32f * (1f - Mathf.Clamp01(age / (burnFor * 0.5f))) : 0f;
             // The glowing cracks go out as it cools (they open at char above ~0.5).
+            if (man != null) { man.Char(charTo * Mathf.Clamp01(age / 0.5f)); return; }
             float damage = charTo * Mathf.Clamp01(age / 0.5f) * (burnFor > 0f ? Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(age / (burnFor * 0.6f))) : 1f);
             foreach (var r in renderers)
             {

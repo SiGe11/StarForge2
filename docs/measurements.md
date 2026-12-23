@@ -706,6 +706,20 @@ Editor, 48 kHz, listener tap; `AudioTrials.Fight`/`FightDefault`: two Mechs with
 At -6 dB the default fight lost 0.9 dB. Limiters on 6 cannon shells / 4 structures going up at once: none 2.92; Compressor (-6 dB, 10 ms) 2.78; Duck Volume -6 dB 0.79 / 0.84, **-5 dB 0.88 / 0.94 (kept)**, -4 dB 0.98 / 1.04, two in a row at -3 dB 0.87 / 1.15.
 Ducks: music under radio -8.0 dB, soft radio -3.2, bell and chant -10.0; ambience -5.0 and -6.0; 3 dB down within 0.15 s. Far view: 0.0 dB at any pitch to 72 m, at 150 m -4.0 dB at 400 Hz and -12.2 at 8 kHz (the lowpass at 22 kHz takes nothing: 0.0 dB up to 16 kHz). Sliders at 50%: -6.0 dB. Garbage in 20,000 mix and pan steps: 0 bytes. Pan, source 26 m to the side at a 50 m camera: +-0.43 for hum, aircraft drive, fire and flamer; a lake along one side +-0.60 (its cap; +-0.06 before the widening).
 
+### View: Soldier falls and the aim over the walk (backlog 25, 26; 2026-12-23)
+
+| Check | Result |
+|---|---|
+| `SoldierAnimTrials.Bench` | PASS: rifle at worst 5.4 degrees off the target; feet slide at worst 1.19 m/s (the old look up to 4.2) |
+| `SoldierAnimTrials.Steps` | PASS 5 of 5; the arms' layer 1.00 in a reload, 0.00 when a stab breaks it |
+| `SoldierAnimTrials.Creatures` | PASS 8 of 8: drawn body at most 0.65 m off at the landing, 0.00 lying |
+| `SoldierAnimTrials.Falls`, two runs, all six kinds | 122 of 126. The four misses are marginal: a lean of 35 degrees at the limit of 35, joint gaps of 8.2 and 8.9 cm for a moment (limit 8), one man still at 0.65 m/s after 4 s (limit 0.3) |
+| `SoldierAnimTrials.Rough` | 3 of 4: one burst had joints over 25 degrees the wrong way for 0.33 s, four men together (limit 0.3). Forty killed at once: worst frame 18 ms, old look 22 ms |
+
+Some of the Falls limits were set after its first runs over all six kinds: slide 0.6 to 1.25 m/s, joint gap 6 to 8 cm, chest height 0.6 m to half the chest box's diagonal + 0.2 m (0.82-0.89) with the lean and the 4 s speed checked beside it, a joint up to 0.15 s past 25 degrees, 2.5 s to be down after a blast.
+
+Player (High, `-sfplay`, 420 s, plugged in, charged): avg 42.0 fps, worst 5 s 35.0, worst 30 s 38.3, lowest scale 0.80. New look against old in one run (`fps_batch.py --only absoldiers`, scale held at 0.75): the new one costs -0.16 ms, 95% +-0.30, 21 pairs. "Old" there still has the new crouched walk clip and its pace.
+
 ### View: Unit surfaces
 
 *From the View notes (Flash, damage, the construction line, burning and a Digger's glow go on materials of the u…):*

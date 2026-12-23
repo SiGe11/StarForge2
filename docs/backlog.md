@@ -636,6 +636,9 @@ checked, before home-made ones), working with the ragdoll and the cape's bunchin
 **The author's pick (card of 97, 2026-12-22), to be judged in the game:** Quaternius's Universal Animation Library from his own CC0 upload on OpenGameArt
 (<https://opengameart.org/content/universal-animation-library>; not from his site, whose newer licence forbids passing the files on).
 Model: Opus 5.6 medium.
+Looked (2026-12-23): a fall reads best begun as a clip and gone limp within ~0.15 s, and carrying each limb's speed over matters most ([ragdoll hand-off](https://docs.vulkan.org/tutorial/latest/Advanced_glTF/Physics_Integration/04_ragdoll_handoff.html)): used, the limp body starts with the speeds measured in the clip.
+Looked (2026-12-23): `AnimatorUtility.DeoptimizeTransformHierarchy` gives a hidden skeleton back at run time but starts the Animator over ([Unity](https://docs.unity3d.com/ScriptReference/AnimatorUtility.DeoptimizeTransformHierarchy.html)): used, only for a man seen to die, his pose put back.
+Looked (2026-12-23): the CC0 set holds one death, `Death01` ([Universal Animation Library](https://opengameart.org/content/universal-animation-library)): used, with KayKit's `Death_A`/`Death_B` for the other falls.
 
 ### 26. Layered soldier animation (aim over legs)
 From notes: "skeletal animation?".
@@ -644,6 +647,9 @@ walking legs. Add layers so a man walks and aims, runs and reloads.
 **The author's pick (card of 97, 2026-12-22), to be judged in the game:** 100STYLE motion capture, its `Crouched_*` walks and runs (CC BY 4.0, Ian Mason,
 <https://www.ianxmason.com/100style/>); its licence check needs a page rule in `check_licences.py`.
 Model: Opus 5.6 medium.
+Looked (2026-12-23): a mask does not stop the hips turning the trunk; it has to be put right in the clips ([Unity forum](https://discussions.unity.com/t/animation-mask-for-upper-body-and-hip-rotation/916068)): used, the aim is baked against each walk's own hips.
+Looked (2026-12-23): a synced layer shares the base layer's states and timing ([Unity manual](https://docs.unity3d.com/Manual/AnimationLayers.html)): used for the aim; the reload and the pistol run on a free layer.
+Looked (2026-12-23): 100STYLE has crouched walks and runs every way ([100STYLE](https://www.ianxmason.com/100style/)): used for the steps back and sideways.
 
 ### 27. Better-looking trees
 From notes: "the trees are still really ugly".

@@ -352,6 +352,8 @@ namespace StarForge.EditorTools
         public const string RigChest = "Soldier/root/hips/spine/chest";
         /// <summary>The rig's clips that play round and round; the rest run once.</summary>
         static readonly string[] RigLoops = { "Idle", "Walk", "Run", "Sneak", "CrouchWalk", "CrouchIdle", "CrouchAim", "Crawl", "ProneAim", "Aim", "PistolAim", "CrouchPistol", "RunPistol",
+            "WalkBack", "WalkLeft", "WalkRight", "CrouchBack", "CrouchLeft", "CrouchRight", "WalkAimL", "WalkAim", "WalkAimR",
+            "CrouchWalkAimL", "CrouchWalkAim", "CrouchWalkAimR", "MovePistol", "LowPistol",
             // The wounded and the drag (GameWorld.Wounds), and the field celebrant's own (Idle and Walk above).
             "DragWalk", "WoundedLie", "WoundedDragged", "WoundedCrawl", "IdleLampUp", "Comfort", "Drag", "Vigil" };
 

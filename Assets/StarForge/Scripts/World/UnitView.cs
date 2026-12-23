@@ -99,6 +99,8 @@ namespace StarForge.World
         InfantryCape cape;
         SantaHat hat;   // at Christmas only
         SoldierRigView rig;
+        /// <summary>A soldier's rigged body (null for anything else), for the checks.</summary>
+        public SoldierRigView Rig => rig;
         // The Mech-Hunter's flag: cloth (the Mech's standard's), the rigid one while cloth cannot run.
         Transform banner;
         MechBannerCloth bannerCloth;
@@ -400,13 +402,14 @@ namespace StarForge.World
                 if (cape != null) cape.Freeze();
                 // The wreck keeps the rigid flag: the cloth would go on swinging on a dead hull.
                 if (bannerCloth != null) { bannerCloth.Destroy(); bannerCloth = null; if (banner != null) banner.gameObject.SetActive(true); }
-                if (rig != null && rig.Die(shown)) return;
+                // The cape and the hat ride his chest down.
+                if (rig != null && rig.Die(shown, velocity)) return;
                 // From his feet the rig goes (its root switched off) and the wreck is the rigid body's: the cape with it.
                 if (cape != null && shown) cape.Rehang(body);
                 HandSurfaceOver();
                 if (shown && body != null)
                 {
-                    if (unit.def.organic) CreatureCorpse.Create(unit, body, anim, clipDeath);
+                    if (unit.def.organic) CreatureCorpse.Create(unit, body, anim, clipDeath, velocity);
                     else UnitWreck.Create(unit, body, turret, gun, legL, legR, velocity);
                 }
                 // A tank that died out of sight still leaves its hulk, to be seen when someone gets there.

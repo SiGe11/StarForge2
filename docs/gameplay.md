@@ -394,8 +394,9 @@ So far, for infantry (rules and numbers: `Assets/StarForge/Scripts/World/CLAUDE.
 - **Wrecks and tanks are cover.** A tank's wreck stands where it died, stopping rounds and sight, for at least a minute and for as long as someone is behind it or a fight goes on round it; a friend's tank shelters the men behind it.
 - **Nobody is perfect.** Now and then a man picks poor cover, stays put, pushes on under fire or throws a grenade at a lone target, and a squad's turn goes wrong; a green squad does it about one judgement in four, veterans one in twenty-five, and a green man with a veteran in his squad judges as the veteran.
 - **A report says who and where** ("Juliet: 4 men 150 m north-east of our base"), and pointing at it rings those men on the map.
-- **They have real bodies:** a rigged soldier crouching, crawling, aiming, firing, reloading and drawing a pistol, its 25 clips moving
-  the legs and trunk from KayKit's animations with the rifle in hand-defined poses, one material, so
+- **They have real bodies:** a rigged soldier crouching, crawling, aiming, firing, reloading and drawing a pistol, its 51 clips moving
+  the legs and trunk from KayKit's animations and motion capture. He aims while he walks, whichever way his feet go,
+  and reloads on the run. The clips have the rifle in hand-defined poses, one material, so
   200 of them cost a fight about 3 fps. A real match with all of this ran 41.3 fps on High, at the sharper resolution High now aims for, and stayed above 36 at its worst.
   Every other unit and building now draws the same way, one material a part with its surfaces in a small
   palette texture, which took 896 draws a pass down to 233 across the models and, with no visible change,

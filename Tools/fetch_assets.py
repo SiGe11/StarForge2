@@ -5,12 +5,14 @@
 
     python3 Tools/fetch_assets.py island_tree_01 ...   # just these Poly Haven assets
     python3 Tools/fetch_assets.py --jangafx [name ...] # just the EmberGen simulations
+    python3 Tools/fetch_assets.py --mocap              # just the Quaternius packs, the music and 100STYLE's crouch
 
 Textures, rock scans and scanned trees come from Poly Haven (https://polyhaven.com), sound effects from Kenney
 (https://kenney.nl), and from OpenGameArt (https://opengameart.org) the music,
 the animated animals (by Quaternius) and the recorded gunshots, tree falls and
 wood breaks the weapons and felled trees are built from; all CC0: free to use, modify and
-redistribute, no attribution required (credited in README anyway).
+redistribute, no attribution required (credited in README anyway). One is not: 100STYLE's
+walking (Ian Mason, https://www.ianxmason.com/100style/) is CC BY 4.0 and must be credited.
 Files land in Art/Source/polyhaven/<id>/ outside Assets/, so Unity never imports
 the raw scans; Tools/blender/pack_textures.py and build_rocks.py turn them
 into what the game uses, and those outputs are what the repository keeps.
@@ -127,6 +129,9 @@ QUATERNIUS = {
     "Animal_Pack_Vol.2_by_Quaternius": "https://opengameart.org/sites/default/files/Animal%20Pack%20Vol.2%20by%20%40Quaternius.zip",
     # The cow the Biolab's Gorehorn is made from (Tools/blender/build_creatures.py).
     "Farm_Animals_by_Quaternius": "https://opengameart.org/sites/default/files/Farm%20Animals%20by%20%40Quaternius.zip",
+    # Universal Animation Library, his own CC0 upload (never the copy on his site, whose newer licence forbids
+    # passing the files on): the soldiers' falls (Tools/blender/build_soldier_rig.py).
+    "Universal_Animation_Library": "https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip",
 }
 
 
@@ -334,6 +339,80 @@ FONTS = {
 }
 
 
+# Ian Mason's 100STYLE motion capture, CC BY 4.0 (https://www.ianxmason.com/100style/ and the Zenodo record
+# both state it): only its Crouched style is taken, for the soldiers' legs. The dataset is one 1.5 GB zip, so its
+# directory and these members alone are read over HTTP ranges; each member's CRC is checked by zipfile, and the
+# zip's size stands for the pin (the record is versioned: v1).
+STYLE100 = {
+    "100STYLE_Crouched": ("https://zenodo.org/records/8127870/files/100STYLE.zip?download=1", 1468515354, "Crouched_"),
+}
+
+
+class RangeFile:
+    """A file on a server that answers ranges, as zipfile reads one."""
+    def __init__(self, url):
+        self.url, self.at = url, 0
+        self.size = int(self._get(0, 0).headers["Content-Range"].split("/")[1])
+
+    def _get(self, a, b):
+        req = urllib.request.Request(self.url, headers={"User-Agent": "StarForge-fetch/1.0", "Range": f"bytes={a}-{b}"})
+        r = urllib.request.urlopen(req, timeout=300)
+        if r.status != 206:
+            raise RuntimeError(f"{self.url}: no ranges (HTTP {r.status})")
+        return r
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.at
+
+    def seek(self, to, whence=0):
+        self.at = to if whence == 0 else (self.at + to if whence == 1 else self.size + to)
+        return self.at
+
+    def read(self, n=-1):
+        n = self.size - self.at if n is None or n < 0 else min(n, self.size - self.at)
+        if n <= 0:
+            return b""
+        with self._get(self.at, self.at + n - 1) as r:
+            data = r.read()
+        self.at += len(data)
+        return data
+
+
+def fetch_100style():
+    import io
+    import zipfile
+    out = os.path.join(ROOT, "Art", "Source", "mocap")
+    for name, (url, size, prefix) in STYLE100.items():
+        folder = os.path.join(out, name)
+        if os.path.isdir(folder):
+            continue
+        far = RangeFile(url)
+        if far.size != size:
+            sys.exit(f"{name}: the archive is {far.size} bytes, not {size}: not the version checked")
+        os.makedirs(folder + ".part", exist_ok=True)
+        # Buffered: zipfile reads the directory and a member in small pieces, each else a request.
+        far.readable, far.writable, far.closed = (lambda: True), (lambda: False), False
+        far.readinto = lambda b: _into(far, b)
+        far.flush = far.close = lambda: None
+        with zipfile.ZipFile(io.BufferedReader(far, 1 << 22)) as z:
+            for info in z.infolist():
+                base = os.path.basename(info.filename)
+                if (base.startswith(prefix) and base.endswith(".bvh")) or base in ("Frame_Cuts.csv", "Dataset_List.csv"):
+                    with open(os.path.join(folder + ".part", base), "wb") as f:
+                        f.write(z.read(info))
+                    print(f"  100style {base}  {info.file_size / 1e6:.1f} MB")
+        os.replace(folder + ".part", folder)
+
+
+def _into(far, b):
+    data = far.read(len(b))
+    b[:len(data)] = data
+    return len(data)
+
+
 def fetch_fonts():
     for name, (base, files) in FONTS.items():
         folder = os.path.join(ROOT, "Art", "Source", "fonts", name)
@@ -370,6 +449,7 @@ def fetch_kenney():
 # fetched (trust on first use, 2026-12-08): a fetch whose archive differs is refused before it is unpacked, so a
 # swapped or tampered download cannot slip into Art/Source. An archive with no pin here is reported, not refused.
 PINS = {
+    "Universal_Animation_Library.zip": "18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2",
     "kenney_impact-sounds.zip": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
     "kenney_interface-sounds.zip": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
     "kenney_sci-fi-sounds.zip": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",
@@ -436,6 +516,10 @@ def main():
     if "--jangafx" in sys.argv:
         fetch_jangafx(only)
         return
+    if "--mocap" in sys.argv:
+        fetch_plain()
+        fetch_100style()
+        return
     for aid, role in {**TEXTURES, **MODELS, **FLORA, **HDRIS}.items():
         if only and aid not in only:
             continue
@@ -493,6 +577,7 @@ def main():
     fetch_kenney()
     fetch_sfx()
     fetch_plain()
+    fetch_100style()
     fetch_itch()
     fetch_freesound()
     fetch_blender_bundles()

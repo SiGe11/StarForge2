@@ -99,6 +99,8 @@ namespace StarForge.Game
             // A cost that must show, the method's other control: the held scale against 0.8 of it (0.64 of the pixels).
             ["scale"] = on => { if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset u) u.renderScale = holdScale * (on ? 1f : 0.8f); },
             ["markers"] = on => FXDirector.MarkersForce = on ? -1 : 0,
+            // The soldiers' aim and arms over the walk, and the rigged falls (backlog 25, 26), against the look before them.
+            ["soldiers"] = on => SoldierRigView.OldLook = !on,
         };
         float start;
         readonly List<float> frames = new List<float>(20000);

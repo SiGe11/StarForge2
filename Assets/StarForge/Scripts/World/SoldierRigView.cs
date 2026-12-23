@@ -1,15 +1,44 @@
 // SoldierRigView.cs -- a soldier's body under the new combat: the rigged soldier (Tools/blender/
 // build_soldier_rig.py) in place of the rigid parts. Presentation only: it reads how the Unit stands
-// and moves, and never writes to it. The rigid parts stay under the unit, hidden, for the wreck: a
-// man who falls from his feet still falls as the ragdoll he always did (UnitWreck). One who dies lying
-// flat stays as he lay, then sinks.
+// and moves, and never writes to it. Seen to die, the rig itself goes to the wreck (SoldierFall).
+//
+// Three layers of the Animator (SoldierRigBuilder). The base has the whole man; while he walks its
+// legs go the way he goes, whatever way he faces (MoveX, MoveZ). Over it, trunk and arms alone: Aim,
+// in step with the walk, holds the rifle on his target up to AimSide either way; Act, on a clock of
+// its own, reloads and fires the pistol as he goes.
 using UnityEngine;
 using StarForge.Sim;
+using Unity.Scripting.LifecycleManagement;
 
 namespace StarForge.World
 {
+    [NoAutoStaticsCleanup]
     public sealed class SoldierRigView
     {
+        /// <summary>The A/B (-sfoldanim on the player; a trial that sets it puts it back): no layers over the
+        /// walk, feet always going ahead, and the rigid parts' ragdoll for a man who dies.</summary>
+        public static bool OldLook = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfoldanim") >= 0;
+        public static readonly int MoveX = Animator.StringToHash("MoveX"), MoveZ = Animator.StringToHash("MoveZ"),
+            AimYaw = Animator.StringToHash("AimYaw"), ActSpeed = Animator.StringToHash("ActSpeed");
+        public const int AimLayer = 1, ActLayer = 2;
+        /// <summary>Degrees aside the outer aim clips point (build_soldier_rig.py: AIM_SIDE), and how far past them
+        /// he still holds the outer one before the rifle comes down.</summary>
+        public const float AimSide = 60f, AimGivesUp = 85f;
+        static readonly int MovePistol = Animator.StringToHash("MovePistol"), MovePistolFire = Animator.StringToHash("MovePistolFire"),
+            MoveReload = Animator.StringToHash("MoveReload"), LowPistol = Animator.StringToHash("LowPistol"),
+            LowPistolFire = Animator.StringToHash("LowPistolFire"), LowReload = Animator.StringToHash("LowReload");
+        bool layered;
+        Vector2 going = Vector2.up;
+        float aimYaw, aimShare, actShare, shownX, shownZ = 1f, shownYaw, shownAim, shownAct, actUntil, actClip = 1f;
+        int act;
+        /// <summary>For the checks: how much of the aim and of the act shows, where the rifle is held, and the way
+        /// his feet go against the way he faces (x right, y ahead).</summary>
+        public float AimShare => aimShare;
+        public float ActShare => actShare;
+        public float AimAside => aimYaw;
+        public Vector2 Going => going;
+        public bool Walks => state == Walk || state == CrouchWalk;
+
         static readonly int Idle = Animator.StringToHash("Idle"), Walk = Animator.StringToHash("Walk"), Run = Animator.StringToHash("Run"),
             CrouchWalk = Animator.StringToHash("CrouchWalk"), CrouchIdle = Animator.StringToHash("CrouchIdle"), CrouchAim = Animator.StringToHash("CrouchAim"),
             Crawl = Animator.StringToHash("Crawl"), ProneAim = Animator.StringToHash("ProneAim"), Aim = Animator.StringToHash("Aim"),
@@ -31,7 +60,7 @@ namespace StarForge.World
 
         // Metres a second the clips' feet move at, at their own speed (build_soldier_rig.py -- stride):
         // the Animator's speed follows the ground, or the feet slide.
-        const float WalkFeet = 2.5f, RunFeet = 5.05f, CrouchFeet = 3.9f, CrawlFeet = 1.16f;
+        const float WalkFeet = 2.5f, RunFeet = 5.05f, CrouchFeet = 2.3f, CrawlFeet = 1.16f;
         const float FireLasts = 0.33f, DiveLasts = 0.42f, ThrowLasts = 1.1f, StabLasts = 1.1f;
         // Over a low wall at half pace: about half a second, so the 1.17 s clip plays twice as fast.
         const float VaultLasts = 0.6f, VaultClipLength = 1.17f;
@@ -83,12 +112,13 @@ namespace StarForge.World
             smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
             Renderers = new Renderer[] { smr };
             CapeAnchor = Find(root, "CapeAnchor");
+            layered = anim != null && anim.layerCount > ActLayer;
             state = Idle;
             prevCooldown = u.cooldown;
             prevPosture = u.posture;
         }
 
-        static Transform Find(Transform t, string name)
+        public static Transform Find(Transform t, string name)
         {
             if (t.name == name) return t;
             for (int i = 0; i < t.childCount; i++)
@@ -104,7 +134,9 @@ namespace StarForge.World
             var posture = unit.posture;
             float speed = new Vector2(velocity.x, velocity.z).magnitude;
             float now = Time.time;
-            if (unit.wounded || unit.ShownDragging) { TickHurt(dt, speed, now); return; }
+            if (unit.wounded || unit.ShownDragging) { TickHurt(dt, speed, now); Layers(dt, now, false, false); return; }
+            bool layers = layered && !OldLook;
+            bool low = posture == Posture.Crouch, onFeet = posture != Posture.Prone;
             bool upAgain = woundShown;   // mended: he gets up slowly
             woundShown = false;
 
@@ -147,11 +179,13 @@ namespace StarForge.World
                     state = shot;
                     busyUntil = now + FireLasts;
                 }
+                // The round has left the pistol: whatever his hands were at gives way to it (running, to RunPistol).
+                else if (layers && onFeet && speed > 4.4f) actUntil = now;
+                else if (layers && onFeet && speed >= 0.5f) Act(low ? LowPistolFire : MovePistolFire, now + FireLasts, 1f);
             }
             if (unit.reloadAtT != shownReload)
             {
                 shownReload = unit.reloadAtT;
-                // On the move he does it as he goes: there is no clip for that, and it does not show at this range.
                 if (speed < 0.5f && unit.def.reloadTime > 0.2f)
                 {
                     int clip = posture == Posture.Prone ? ProneReload : posture == Posture.Crouch ? CrouchReload : Reload;
@@ -160,6 +194,9 @@ namespace StarForge.World
                     busyUntil = now + unit.def.reloadTime;
                     busySpeed = 2f / unit.def.reloadTime;   // the clips are two seconds long
                 }
+                // On the move his arms do it over the walk or the run.
+                else if (layers && onFeet && speed >= 0.5f && unit.def.reloadTime > 0.2f)
+                    Act(low ? LowReload : MoveReload, now + unit.def.reloadTime, 2f / unit.def.reloadTime);
             }
             if (unit.thrownAtT != shownThrow)
             {
@@ -178,6 +215,16 @@ namespace StarForge.World
                 anim.Play(Stab, 0, 0f);
                 state = Stab;
                 busyUntil = now + StabLasts;
+            }
+
+            // A stab, a throw, a vault, a shot: the whole man's, arms too. The layer over them lets go.
+            if (now < busyUntil && state != Reload && state != CrouchReload) actUntil = Mathf.Min(actUntil, now);
+            // Called on in the middle of a standing reload he takes it with him: the legs walk, the arms go on.
+            if (layers && onFeet && speed > 0.6f && now < busyUntil && (state == Reload || state == CrouchReload))
+            {
+                float done = 1f - (busyUntil - now) / Mathf.Max(0.2f, unit.def.reloadTime);
+                Act(low ? LowReload : MoveReload, busyUntil, 2f / Mathf.Max(0.2f, unit.def.reloadTime), done);
+                busyUntil = now;
             }
 
             int want;
@@ -200,12 +247,37 @@ namespace StarForge.World
                 else if (want == Run || want == RunPistol) feet = RunFeet;
             }
             if (now >= busyUntil) busySpeed = 0f;
+            if (layers && (want == Walk || want == CrouchWalk)) feet *= Stride(going);
             anim.speed = busySpeed > 0f ? busySpeed : feet > 0f ? Mathf.Clamp(speed / feet, 0.4f, 1.8f) : 1f;
             if (now >= busyUntil && want != state)
             {
                 anim.CrossFadeInFixedTime(want, upAgain ? 0.6f : want == Run || state == Run || want == RunPistol ? 0.12f : 0.2f, 0);
                 state = want;
             }
+            if (layers)
+            {
+                bool walks = Walks;
+                if (speed > 0.3f)
+                {
+                    var v = Quaternion.Inverse(unit.transform.rotation) * velocity;
+                    var way = walks ? new Vector2(v.x, v.z).normalized : Vector2.up;
+                    going = Vector2.MoveTowards(going, way, dt * 7f);
+                }
+                // The pistol stays out over the walk as long as it does standing.
+                if (walks && now < pistolUntil && now >= actUntil) Act(low ? LowPistol : MovePistol, pistolUntil, 1f);
+                float aside = 0f;
+                bool holds = aiming && walks;
+                if (holds && Unit.Live(unit.target))
+                {
+                    var to = unit.target.pos - unit.pos;
+                    aside = Vector3.SignedAngle(unit.transform.forward, new Vector3(to.x, 0f, to.y), Vector3.up);
+                    if (Mathf.Abs(aside) > AimGivesUp) { holds = false; aside = aimYaw; }
+                }
+                else if (!holds) aside = aimYaw;   // where it was, while the rifle comes down
+                aimYaw = Mathf.MoveTowards(aimYaw, Mathf.Clamp(aside, -AimSide, AimSide), dt * 480f);
+                Layers(dt, now, holds, onFeet);
+            }
+            else if (layered) Layers(dt, now, false, false);
 
             var shape = unit.World.GroundShape;
             root.localPosition = shape != null ? Vector3.down * shape.Drop(unit.pos) : Vector3.zero;
@@ -213,6 +285,48 @@ namespace StarForge.World
             float wantLean = posture == Posture.Prone ? 82f : posture == Posture.Crouch ? 28f : 0f;
             CapeDrop = Mathf.MoveTowards(CapeDrop, wantDrop, dt * 3f);
             CapeLean = Mathf.MoveTowards(CapeLean, wantLean, dt * 180f);
+        }
+
+        /// <summary>Something the arms do over the walk, till <paramref name="until"/>, at <paramref name="pace"/> times the clip's own.</summary>
+        void Act(int clip, float until, float pace, float from = 0f)
+        {
+            // Holding the pistol out follows the shot: eased, or the arm snaps.
+            if (act != clip || clip != LowPistol && clip != MovePistol)
+            {
+                if (actShare > 0.5f && act != clip) anim.CrossFadeInFixedTime(clip, 0.1f, ActLayer, 0f);
+                else anim.Play(clip, ActLayer, from);
+            }
+            act = clip;
+            actUntil = until;
+            actClip = pace;
+        }
+
+        /// <summary>The upper layers' shares and what the blends read, each written only when it changed.</summary>
+        void Layers(float dt, float now, bool holds, bool onFeet)
+        {
+            if (!layered) return;
+            aimShare = Mathf.MoveTowards(aimShare, holds ? 1f : 0f, dt * 5f);
+            actShare = Mathf.MoveTowards(actShare, onFeet && now < actUntil ? 1f : 0f, dt * 7f);
+            if (!onFeet) actUntil = Mathf.Min(actUntil, now);
+            if (OldLook) going = Vector2.up;
+            Set(MoveX, going.x, ref shownX);
+            Set(MoveZ, going.y, ref shownZ);
+            Set(AimYaw, aimYaw, ref shownYaw);
+            if (aimShare != shownAim) { shownAim = aimShare; anim.SetLayerWeight(AimLayer, Mathf.SmoothStep(0f, 1f, aimShare)); }
+            if (actShare != shownAct) { shownAct = actShare; anim.SetLayerWeight(ActLayer, Mathf.SmoothStep(0f, 1f, actShare)); }
+            // The Animator's speed follows his feet: the arms' clock is put right again.
+            if (actShare > 0f) anim.SetFloat(ActSpeed, actClip / Mathf.Max(0.1f, anim.speed));
+        }
+
+        /// <summary>How long a step blended this way is against one straight ahead: half ahead and half aside go
+        /// across the corner between them.</summary>
+        public static float Stride(Vector2 way) => way.magnitude / Mathf.Max(0.01f, Mathf.Max(way.magnitude, Mathf.Abs(way.x) + Mathf.Abs(way.y)));
+
+        void Set(int id, float value, ref float shown)
+        {
+            if (Mathf.Abs(value - shown) < 0.002f) return;
+            shown = value;
+            anim.SetFloat(id, value);
         }
 
         /// <summary>Struck down (lying, crawling, dragged) or dragging a comrade (GameWorld.Wounds): the wound and
@@ -276,10 +390,21 @@ namespace StarForge.World
             if (Mathf.Abs(burn - shownBurn) > 0.004f) { shownBurn = burn; surface.SetFloat(BurnId, burn); }
         }
 
-        /// <summary>He is dead. Lying flat he stays as he lay and this keeps him (true); from his feet the
-        /// rigid parts come back for the wreck to take (false).</summary>
-        public bool Die(bool seen)
+        /// <summary>He is dead. Seen, his rig goes to a wreck of its own, cape and hat with it (true). The old
+        /// look, or a prefab with no bones listed: lying flat he stays as he lay (true); from his feet the rigid
+        /// parts come back for the wreck to take (false).</summary>
+        public bool Die(bool seen, Vector3 velocity)
         {
+            if (seen && !OldLook)
+            {
+                var fall = StarForge.View.SoldierFall.Take(root, anim, smr, CapeAnchor, surface, unit.World.Map);
+                if (fall != null)
+                {
+                    surface = null;
+                    StarForge.View.UnitWreck.CreateMan(unit, fall, velocity);
+                    return true;
+                }
+            }
             if (unit.posture == Posture.Prone && seen)
             {
                 anim.enabled = false;
