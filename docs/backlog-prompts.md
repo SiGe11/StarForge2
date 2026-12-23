@@ -79,7 +79,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 91 | Falling trees hurt | Opus 5.6 · high, reviewer xhigh | yes | Quick eval |
 | 92 | The lampwarden's rite for the dead | Opus 5.6 · medium | yes | none |
 | 93 | The Mauler's front: the old shape, enhanced | Opus 5.6 · medium | yes | none |
-| 94 | A lore name for "WING ACROSS" | Opus 5.6 · medium | yes | none |
 | 95 | Nano Banana 3 compared, a few textures made again | Opus 5.6 · medium | yes | none |
 | 96a / 96b | Prologue on Matins: a walk, a drive, a lumen service | Opus 5.6 · xhigh (design) / Opus 5.6 · medium (build) | no / yes | 96b: fps pair |
 | 98 | Signed downloads and installers, macOS and Windows | Opus 5.6 · medium | yes | release build |
@@ -576,7 +575,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 48. Rework the tooltips and add a learn-to-play system
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 9b, 34b, 35, 94, 96b (shared UI files), 111b (menu and UI files); before none.
+Relations: needs none; never beside 9b, 34b, 35, 96b (shared UI files), 111b (menu and UI files); before none.
 ```text
 Backlog item 48 in /Users/sige/starforge: Rework the tooltips and add first-time hints. Read item 48 with python3 Tools/backlog.py show 48 and docs/gameplay.md (Controls).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 48, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1078,20 +1077,7 @@ End with "DONE 93: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 94. A lore name for "WING ACROSS"
-Opus 5.6 · medium.
-
-Relations: needs none; never beside 48 (menu files), 111b (menu and UI files); before none.
-```text
-Backlog item 94 in /Users/sige/starforge: the opponent's wing has a name that belongs to the world. Read item 94 with python3 Tools/backlog.py show 94 (index row, card answers, dependencies).
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 94, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 94's index status to in progress (<this session's title>, <date>).
-Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Scope: three or four candidates from the canon on one card (`lore` skill), then change every player-facing place together. Internal names and the saved preference stay.
-Checks: a grep with 0 old wordings in player-facing text, a capture of the setup row at the smallest window, `LoreTrials`.
-Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
-Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 94 to done (<work sha>, <date>); no push.
-End with "DONE 94: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 94: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (87f39d9): no prompt.
 
 ### 95. Nano Banana 3 compared, a few textures made again
 Opus 5.6 · medium.
@@ -1279,7 +1265,7 @@ Opus 5.6 · high for stage a (an audit, no edits), medium for stage b. The audit
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 111a; never beside 9b, 31c, 34b, 35, 48, 94, 96b (menu and UI files); before none.
+Relations (b): needs 111a; never beside 9b, 31c, 34b, 35, 48, 96b (menu and UI files); before none.
 ```text
 Backlog item 111 in /Users/sige/starforge: find what slows, misleads or escapes a player, then mend what the author picks. Read item 111 with python3 Tools/backlog.py show 111.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 111, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.

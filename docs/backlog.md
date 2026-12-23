@@ -143,7 +143,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 91 | Falling trees hurt | World | open (2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
 | 92 | The lampwarden's rite for the dead | World / Look / Lore | open (2026-12-22) | Opus 5.6 · medium · no |
 | 93 | The Mauler's front: the old shape, enhanced | Look / Models | open (2026-12-22) | Opus 5.6 · medium · no |
-| 94 | A lore name for "WING ACROSS" | UI / Lore | open (2026-12-22) | Opus 5.6 · medium · no |
+| 94 | A lore name for "WING ACROSS" | UI / Lore | done (87f39d9, 2026-12-23) | Opus 5.6 · medium · no |
 | 95 | Nano Banana 3 compared, a few textures made again | Art / Tools | open (2026-12-22) | Opus 5.6 · medium · no |
 | 96 | Prologue on Matins: a walk, a drive, a lumen service | Modes / Campaign | open (2026-12-22; design first; waits for the game changes) | Opus 5.6 xhigh (design), Opus 5.6 medium (build) · no |
 | 97 | A licence that lets only us sell it | Release / Legal | done (91ce483, 2026-12-22): always free, never sold; PolyForm NC + CC BY-NC | Opus 5.5 · high · no |
@@ -926,14 +926,12 @@ Model: Opus max (was Fable) for the design card, Opus 5.5 xhigh for the build, r
 
 ### 94. A lore name for "WING ACROSS"
 From notes (2026-12-22): "wing accros, need to be more lore [friendly]".
-The opponent's row on Operation setup reads WING ACROSS (`UI/MenuController.cs`), and "the staff across", "stands across" follow
-it in the HUD, the Field Manual and docs/gameplay.md. Find a name the Host would use: three or four candidates from the canon
-(`lore` skill; Old Language only from `docs/lore/old-language.md`), short enough for the row, on one card; then change every
-player-facing place at once. The lore uses "the wing across" itself (section 13's table), so a new term there needs his OK.
-Internal names (`acrossWing`, the saved preference) stay.
-Check: a grep finds no old wording in player-facing text, the row fits at the smallest window size (a capture), `LoreTrials` pass.
-Never beside 48 (menu files).
-Model: Opus 5.6 · medium.
+Done (87f39d9, 2026-12-23): the row reads **FACING WING** (the author's card; from the seams' "facing pairs" and the wings that "first faced each other"), and "the facing wing",
+"the facing staff", "the facing officer" follow it in the help, the staff's read, the campaign's words, the docs and the lore file's rows. Not taken: TWIN SEAM, DISPUTING WING, OPPOSING WING.
+"Cousins across" and "the officer across the field" stay. `ResolutionTrials.Sweep` opens Operation setup too: 0 faults at 21 sizes.
+Looked (2026-12-23): a skirmish lobby names its rows by team, faction and AI level, with no word for the enemy ([Dawn of War 4](https://allthings.how/dawn-of-war-4-skirmish-settings/)): used, the colour beside the row carries the meaning.
+Looked (2026-12-23): armies give the other side in an exercise a neutral name ([Opposing force](https://en.wikipedia.org/wiki/Opposing_force)): used, no enemy, foe or rival.
+Looked (2026-12-23): sources gloss the tournament's *tenans* and *venans* in opposite ways ([Saint-Inglevert](https://eprints.whiterose.ac.uk/216373/1/taylor_craig_2024_saint-inglevert.pdf), [courses](https://nightbringer.se/nightbringer/knight_courses.html)): not used, no borrowed term.
 
 ### 96. Prologue on Matins: a walk, a drive, a lumen service
 From notes (2026-12-22), in short (the note names a real town; it stays out of this public repo by the author's wish, and is in the
@@ -1647,7 +1645,7 @@ Out of scope: tooltips and first-time hints (48), the books (35), the tutorial a
 His earlier rulings hold: brief hints, no help screens; star blue, no gold accents; WASD pans, keys named as on a US keyboard; AI internals never shown.
 Looked (2026-12-23), the backlog only; the outside look (RTS interface practice, accessibility guides) is stage a's first step.
 No blocker, but the audit gains from seeing the campaign page (31's slice, in progress) in the game. Check: both walks covered step by step; each pick measured before and after (clicks, seconds or a
-capture); `UXTrials` and `MenuTrials` still pass. b never beside 9, 31, 35, 48, 94, 96.
+capture); `UXTrials` and `MenuTrials` still pass. b never beside 9, 31, 35, 48, 96.
 Model: Opus 5.6 · high for the audit, medium for the picks.
 
 ### 114. Weekly maintenance: tools, backlog, backups, disk, licences
@@ -1786,10 +1784,10 @@ menu and UI files: 9, 35, 48, 96, 111;
 113 never beside 9b (the view from behind the Mech);
 34 never beside 9, 48, 111 (`UI/HUDController.cs`);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
-94 never beside 48; 103 never beside 65 (`View/Fauna.cs`);
+103 never beside 65 (`View/Fauna.cs`);
 107 never beside 65, 103 (`View/Fauna.cs`);
 109a never beside 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
-110b never beside 107 (shaders); 111b never beside 94.
+110b never beside 107 (shaders).
 A change to the seed-1000 map (24, 27 (done)) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 
