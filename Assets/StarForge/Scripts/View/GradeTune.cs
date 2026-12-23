@@ -21,7 +21,7 @@ namespace StarForge.View
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Apply()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             int at = Array.IndexOf(args, "-sfgrade");
             if (at < 0 || at + 1 >= args.Length) return;
             var parts = args[at + 1].Split(',');

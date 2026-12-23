@@ -50,7 +50,7 @@ namespace StarForge.View
 
         static string Arg(string flag, out bool present)
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             int at = Array.IndexOf(args, flag);
             present = at >= 0;
             return present && at + 1 < args.Length && !args[at + 1].StartsWith("-", StringComparison.Ordinal) ? args[at + 1] : null;

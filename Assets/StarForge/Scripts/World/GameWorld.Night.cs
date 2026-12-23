@@ -92,7 +92,7 @@ namespace StarForge.World
             ForceDarkeningAt = -1f;
             GameWorld.SanctuaryForce = GameWorld.CloisterForce = -1;   // the sanctuary's trial switches
             if (Application.isEditor) return;   // the Editor's command line is Unity's own
-            var args = System.Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             int i = System.Array.IndexOf(args, "-sfnight");
             if (i < 0) return;
             Force = 1;
@@ -109,7 +109,7 @@ namespace StarForge.World
         public static bool TestRun()
         {
             if (Application.isEditor) return false;
-            var args = System.Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             foreach (var f in TestFlags) if (System.Array.IndexOf(args, f) >= 0) return true;
             return false;
         }

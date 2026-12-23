@@ -26,7 +26,7 @@ namespace StarForge.View
 
         static string Arg(string flag)
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             int at = Array.IndexOf(args, flag);
             return at >= 0 && at + 1 < args.Length ? args[at + 1] : null;
         }

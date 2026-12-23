@@ -39,7 +39,7 @@ namespace StarForge.Game
         static void Boot()
         {
             if (Application.isEditor) return;
-            var args = System.Environment.GetCommandLineArgs();
+            var args = DevFlags.Args;
             int n = -1;
             bool cost = false, lset = false;
             Vector2 l = default;

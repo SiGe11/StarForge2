@@ -38,7 +38,7 @@ namespace StarForge.View
             On = false;
             TestDate = null;
             if (Application.isEditor) return;   // the Editor's command line is Unity's own
-            var args = Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             int i = Array.IndexOf(args, "-sfdate");
             if (i >= 0 && i + 1 < args.Length && DateTime.TryParse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture,
                                                                    System.Globalization.DateTimeStyles.None, out var d)) TestDate = d;

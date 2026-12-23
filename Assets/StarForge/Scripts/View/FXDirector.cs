@@ -125,7 +125,7 @@ namespace StarForge.View
 
         /// <summary>A/B for backlog 19/20/16 (2026-12-09): the old building fire, light debris and unmarked misses.
         /// `-sfoldfx` on the player; trials set and clear it.</summary>
-        public static bool LegacyFireDebris = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfoldfx") >= 0;
+        public static bool LegacyFireDebris = System.Array.IndexOf(DevFlags.Args, "-sfoldfx") >= 0;
 
         // Missed rounds' marks in the ground (backlog 16): a ring of their own, never the shells' 96 scorches
         // (machine-gun fire would turn those over in seconds), rationed on real time and laid only near the focus.

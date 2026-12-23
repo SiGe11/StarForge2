@@ -49,7 +49,8 @@ The Editor is normally open on this project: drive it, never `-batchmode` (Unity
 | `StarForge/Build/5 Record Shader Variants` | Run *after* playing a match in the editor; rewrites `Settings/SF_ShaderVariants` |
 | `StarForge/Evaluate AI/Quick` or `Full` | Play-mode AI vs four scripted archetypes (720 s / 900 s caps, ~6 / ~8 min pinned); console + `persistentDataPath/starforge_ai_eval.txt`. From the shell: `Tools/editor.sh eval quick\|full` |
 | `StarForge/Evaluate AI/Resume a stopped run` | A Quick/Full stopped part-way goes on at its first unplayed game (refused if the code changed since). Shell: `eval resume` |
-| `StarForge/Build macOS Player (Apple silicon)` | `Builds/Quenchstone.app` (Mono; IL2CPP needs full Xcode). Cached rebuilds ~20 s |
+| `StarForge/Build macOS Player (Apple silicon)` | `Builds/Quenchstone.app` (Mono; IL2CPP needs full Xcode). Cached rebuilds ~20 s. The test build: reads the `-sf` flags, never uploaded |
+| `StarForge/Build macOS Release (for download)` | `Builds/release/`: the public download, without the `-sf` flags (runtime code reads them only through `DevFlags.Args`), version from the newest `CHANGELOG.md` heading. Then `python3 Tools/check_release.py`; steps: `docs/releasing.md` |
 | `StarForge/Debug/AI Internals` | Toggle developer-only AI inspector and memory controls |
 | `StarForge/Debug/Check Map Blocking` | Samples the NavMesh under scenery, boulders, trunks (in play also ore, structures); reports what a ground unit could walk through (`MapChecks.Report`) |
 

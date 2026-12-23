@@ -16,7 +16,7 @@ namespace StarForge.Game
         static void Apply()
         {
             if (Application.isEditor) return;   // the Editor's agent runs: EditorTools.AgentAudio
-            var args = Environment.GetCommandLineArgs();
+            var args = DevFlags.Args;
             bool test = false;
             foreach (var f in TestFlags) test |= Array.IndexOf(args, f) >= 0;
             if (Array.IndexOf(args, "-sfmute") < 0 && (!test || Array.IndexOf(args, "-sfsound") >= 0)) return;

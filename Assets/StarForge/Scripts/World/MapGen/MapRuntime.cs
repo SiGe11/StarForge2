@@ -43,7 +43,7 @@ namespace StarForge.World
 
         static uint ChooseSeed()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = DevFlags.Args;
             bool fixedMap = false;
             for (int i = 0; i < args.Length; i++)
             {

@@ -132,7 +132,7 @@ namespace StarForge.View
                     Screen.SetResolution(s.x, s.y, full ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
                 }
             }
-            foreach (var a in System.Environment.GetCommandLineArgs())
+            foreach (var a in StarForge.Game.DevFlags.Args)
                 if (a == "-sfscreentest") StartCoroutine(SelfTest());
         }
 

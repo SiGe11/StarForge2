@@ -27,7 +27,7 @@ namespace StarForge.View
 
         /// <summary>The A/B: every source straight to the listener (<c>-sfnomixer</c> on the player). It takes away the
         /// limiter, the ducks, the far view's softening and the two bus sliders; the panning stays.</summary>
-        [NoAutoStaticsCleanup] static readonly bool OffByFlag = Array.IndexOf(Environment.GetCommandLineArgs(), "-sfnomixer") >= 0;
+        [NoAutoStaticsCleanup] static readonly bool OffByFlag = Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfnomixer") >= 0;
 
         public AudioMixer Mixer { get; private set; }
         readonly AudioMixerGroup[] groups = new AudioMixerGroup[Buses];

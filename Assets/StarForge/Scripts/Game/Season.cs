@@ -70,7 +70,7 @@ namespace StarForge.Game
         public static bool DevSwitchesOn()
         {
             if (MatchSettings.debugAI) return true;
-            var args = Environment.GetCommandLineArgs();
+            var args = DevFlags.Args;
             return Array.IndexOf(args, "-sfseed") >= 0 || Array.IndexOf(args, "-sffeedbackoff") >= 0;
         }
 

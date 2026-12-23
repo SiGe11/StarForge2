@@ -43,7 +43,7 @@ namespace StarForge.View
             {
                 if (markersCached < 0)
                     markersCached = PlayerPrefs.GetInt(MarkersPref, 1) != 0
-                                    && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfnomarkers") < 0 ? 1 : 0;
+                                    && System.Array.IndexOf(DevFlags.Args, "-sfnomarkers") < 0 ? 1 : 0;
                 return markersCached == 1;
             }
         }

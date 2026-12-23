@@ -101,7 +101,7 @@ namespace StarForge.View
             if (vegetation == null || vegetation.plants.Length == 0) { enabled = false; return; }
             // -sfnograze on the player: SF_Tree's edge-on card fade off, for an fps or burst A/B
             // (on a copy: the material is a generated asset).
-            if (foliageMaterial != null && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfnograze") >= 0)
+            if (foliageMaterial != null && System.Array.IndexOf(DevFlags.Args, "-sfnograze") >= 0)
             {
                 foliageMaterial = new Material(foliageMaterial);
                 foliageMaterial.SetVector("_CardGraze", Vector4.zero);

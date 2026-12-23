@@ -67,7 +67,7 @@ namespace StarForge.Game
                 if (argGames < 0)
                 {
                     argGames = 0;
-                    if (!Application.isEditor) ParseArgs(System.Environment.GetCommandLineArgs());
+                    if (!Application.isEditor) ParseArgs(DevFlags.Args);
                 }
                 return argGames > 0 || argError != null;
             }

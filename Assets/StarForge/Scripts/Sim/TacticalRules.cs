@@ -223,7 +223,7 @@ namespace StarForge.Sim
         static void ResetSwitches()
         {
             // -sffeedbackoff on the player: the round's old rules throughout, so one build measures both (fps A/B).
-            bool old = !Application.isEditor && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sffeedbackoff") >= 0;
+            bool old = !Application.isEditor && System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sffeedbackoff") >= 0;
             LegacyRounds = LegacySmoke = LegacyAir = LegacyMechPower = LegacyMechSensors = LegacyMechReach = LegacyMechArmour = old;
             LegacyAirHeight = LegacyFriendlyFire = old;
         }

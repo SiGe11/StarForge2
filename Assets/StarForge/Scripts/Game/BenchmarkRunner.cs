@@ -115,7 +115,7 @@ namespace StarForge.Game
 
         void Awake()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = DevFlags.Args;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-sfbench")
@@ -267,7 +267,7 @@ namespace StarForge.Game
             // this was done (they ran capped without meaning to).
             // -sfplay runs exactly as a match does -- vsync on and the 60 cap -- which is the
             // frame rate a player sees.
-            var args = Environment.GetCommandLineArgs();
+            var args = DevFlags.Args;
             if (active && System.Array.IndexOf(args, "-sfplay") >= 0)
             {
                 // A test run's plan is the default one (60 with vsync) for this display: vsync 1 at 60 Hz,
@@ -900,7 +900,7 @@ namespace StarForge.Game
         /// <summary>The -sf flags of the run with their values: a report from an A/B flag run must not read as a plain one.</summary>
         static string RunFlags()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = DevFlags.Args;
             var sb = new StringBuilder();
             for (int i = 0; i < args.Length; i++)
             {
@@ -966,7 +966,7 @@ namespace StarForge.Game
                           $" · shadows {(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset ua ? ua.shadowDistance : 0f):0} m");
             sb.AppendLine(AimReport());
             sb.AppendLine($"game time {(world != null ? world.time : 0f):0}s · winner {(world == null ? -1 : world.winner)}{(world != null && world.Drawn ? " (a draw)" : "")}");
-            sb.AppendLine($"capes: peak {maxCapes} worn, peak {maxClothCapes} as cloth at once" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfnocapes") >= 0 ? " (-sfnocapes)" : StarForge.View.InfantryCape.All ? " (-sfallcapes)" : ""));
+            sb.AppendLine($"capes: peak {maxCapes} worn, peak {maxClothCapes} as cloth at once" + (System.Array.IndexOf(DevFlags.Args, "-sfnocapes") >= 0 ? " (-sfnocapes)" : StarForge.View.InfantryCape.All ? " (-sfallcapes)" : ""));
             sb.AppendLine($"simulation p50 {Pct(simFrames, 0.5f):0.0} · p95 {Pct(simFrames, 0.95f):0.0} · p99 {Pct(simFrames, 0.99f):0.0} · max {Pct(simFrames, 1f):0.0} ms " +
                           $"(AIs p99 {Pct(tickFrames, 0.99f):0.0}, Mech brains p99 {Pct(brainFrames, 0.99f):0.0}, max {Pct(brainFrames, 1f):0.0} ms); " +
                           $"{gcTotal} GCs, {islandTotal} NavMesh island builds" +

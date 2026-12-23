@@ -13,7 +13,7 @@ machine can and cannot do.
 - **Hostile save sizes and text are bounded:** a Season save over 1 MB is not read, and names and summaries from a file
   are length-limited and stripped of markup characters before they reach the screen.
 - **A Season cannot be played with developer switches or the cheat key:** a match with `-sfdebug`, `-sfseed`,
-  `-sffeedbackoff` or the cheat code is marked cheated and not recorded.
+  `-sffeedbackoff` (test builds only) or the cheat code is marked cheated and not recorded.
 - **The macOS app is ad-hoc signed with the hardened runtime where the Mono player allows it** (see docs/building.md, "Build and
   security").
 
@@ -21,8 +21,9 @@ machine can and cannot do.
 
 - **The seal is not secret-keyed security.** The key is in this public repository. It only stops hand edits of the JSON; anyone
   who reads `SaveSeal.cs` can write a valid seal for any content. Do not treat a sealed save as proof of anything.
-- **The test and benchmark flags (`-sfbench`, `-sfeval`, `-sfleague`, `-sfseed`, ...) work in every build.** They are part of
-  how the game is measured; a public release should consider gating them (docs/building.md, "Build and security").
+- **The test and benchmark flags (`-sfbench`, `-sfeval`, `-sfleague`, `-sfseed`, ...) work in the builds the game is measured
+  with**, and in any you make yourself from the menu's test build. The public release is compiled without them
+  (docs/releasing.md).
 - **No paid code signing.** The app is not notarised and has no Developer ID or Authenticode certificate, so macOS and
   Windows will warn on first launch. Check the SHA-256 sums published beside a release (`SHA256SUMS.txt`) against your download.
 - Windows builds are not produced or tested from this repository yet.

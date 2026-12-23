@@ -16,7 +16,7 @@ namespace StarForge.World
         /// stop by AgentInbox and per game by AIEvalRunner.</summary>
         /// <summary>The player's `-sfoldrubble` (the eval player's A/B arm: `player_eval.py run --engine -sfoldrubble`).
         /// Declared before LegacyRubble: static initialisers run in textual order (after it, LegacyRubble read false).</summary>
-        public static readonly bool OldRubbleFlag = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfoldrubble") >= 0;
+        public static readonly bool OldRubbleFlag = System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfoldrubble") >= 0;
         public static bool LegacyRubble = OldRubbleFlag;
 
         /// <summary>One heavy chunk on its way down: where and when it lands, how hard. Plain data (no Unit held).</summary>

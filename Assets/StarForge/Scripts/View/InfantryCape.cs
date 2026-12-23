@@ -61,10 +61,10 @@ namespace StarForge.View
         const float BandOut = 0.027f, BandIn = 0.209f, BandU = BandIn - BandOut, Palmette = 0.503f;
         const float Weave = 2f;                  // metres of cape across the fabric texture
 
-        static readonly bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfnocapes") >= 0;
+        static readonly bool Off = System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfnocapes") >= 0;
         /// <summary>For the fps A/B at the full budget: <c>-sfallcapes</c> on the player gives every
         /// soldier a cape from the moment he is trained (so up to 24 are cloth near the camera).</summary>
-        public static readonly bool All = !Off && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfallcapes") >= 0;
+        public static readonly bool All = !Off && System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfallcapes") >= 0;
         static readonly List<InfantryCape> all = new List<InfantryCape>();
         static readonly List<InfantryCape> ranked = new List<InfantryCape>();
         static readonly ByDistance byDistance = new ByDistance();

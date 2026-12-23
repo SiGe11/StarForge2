@@ -17,7 +17,7 @@ namespace StarForge.World
     {
         /// <summary>The A/B (-sfoldanim on the player; a trial that sets it puts it back): no layers over the
         /// walk, feet always going ahead, and the rigid parts' ragdoll for a man who dies.</summary>
-        public static bool OldLook = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfoldanim") >= 0;
+        public static bool OldLook = System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfoldanim") >= 0;
         public static readonly int MoveX = Animator.StringToHash("MoveX"), MoveZ = Animator.StringToHash("MoveZ"),
             AimYaw = Animator.StringToHash("AimYaw"), ActSpeed = Animator.StringToHash("ActSpeed");
         public const int AimLayer = 1, ActLayer = 2;

@@ -47,7 +47,7 @@ namespace StarForge.View
         /// its sibling, so it moves with the torso but not with the rigid banner's swing.</summary>
         /// <summary>For the fps A/B: <c>-sfnocloth</c> on the player's command line keeps the rigid
         /// spring banner, so one build measures both.</summary>
-        static readonly bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfnocloth") >= 0;
+        static readonly bool Off = System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfnocloth") >= 0;
 
         /// <param name="order">The order whose standard is the banner's panel: a knight's
         /// (OrderStandards.IndexOf, from MechView), or <see cref="OwnOrder"/>, the default, for a unit with no

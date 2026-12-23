@@ -108,21 +108,27 @@ See also `SECURITY.md` (what the game protects and what it does not).
   trusted (the game starts that part fresh, one log line, no screen text).
   The flag is per machine and per build (PlayerPrefs), and an older build cannot read a sealed file, so a save written by this version is lost to
   a downgrade (the older build overwrites it at its next save), and an older build's unsealed save is rejected by this one once the flag is set.
-- **macOS release build** (`StarForge/Build macOS Player`, `BuildMac.Harden`): after the build the app is re-signed **ad hoc** (free, no Apple
+- **Two macOS players.** `StarForge/Build macOS Player` makes the **test build**, `Builds/Quenchstone.app`: it reads the `-sf` flags,
+  and every measurement runs on it. `StarForge/Build macOS Release (for download)` (`BuildMac.BuildRelease`) makes the **release**:
+  the same game compiled with `QUENCHSTONE_RELEASE`, where `DevFlags.Args` is empty, so no `-sf` flag exists; packed with
+  its licences, zipped and summed in `Builds/release/` ([releasing.md](releasing.md)). Runtime code reads flags only through
+  `DevFlags.Args`; the release build refuses to run while a script asks for the command line itself. Unity's own arguments
+  (`-screen-width`, `-logFile`) work in both, and so does the cheat key, in a skirmish only.
+- **The version** is the newest heading of `CHANGELOG.md`. Every build is stamped with it, and the menu's footer shows it.
+- **Engine diagnostics** (Unity 6.7 sends crash and error data for a cloud-linked project unless told not to): switched off for the
+  release while it builds, and the project's own setting put back. `python3 Tools/check_release.py` reads it out of the built app.
+- **Both are hardened** (`BuildMac.Harden`): after the build the app is re-signed **ad hoc** (free, no Apple
   Developer account) with the **hardened runtime** and the two entitlements the Mono player needs (`Tools/entitlements.plist`: `allow-jit`,
   `disable-library-validation`; **never `get-task-allow`**; tested 2026-12-08: without `allow-jit` the player hangs, without library
   validation off it does not load `UnityPlayer.dylib`). `Info.plist` gets `NSAllowsArbitraryLoads = false` (the game's own code opens no network
-  connection; Unity's engine analytics setting is separate and unmeasured). The step also writes `Builds/Quenchstone.zip` and `Builds/SHA256SUMS.txt` (a SHA-256 for the zip, and for a `Quenchstone.dmg`
-  beside it if one is made): publish the sums with a release. The app is **not notarised and has no Developer ID**, so macOS warns on first
-  launch (System Settings › Privacy & Security › Open Anyway; unverified on a quarantined copy); that needs a paid Apple account and is not done. The player is a release build (`BuildOptions.None`: no
+  connection). The app is **not notarised and has no Developer ID**, so macOS warns on first
+  launch (System Settings › Privacy & Security › Open Anyway; unverified on a quarantined copy); that needs a paid Apple account and is not done. Both are plain players (`BuildOptions.None`: no
   development build, no script debugging, `boot.config` has no player-connection or debugger lines, only `wait-for-native-debugger=0`).
 - **Windows:** not built or signed from this repository (the Mono player needs a Windows host to build and an Authenticode certificate to
   sign, which is paid). A Windows release would be unsigned and show SmartScreen's warning; publish SHA-256 sums for it the same way.
 - **Fetching assets** (`Tools/fetch_assets.py`): archives with a stable source URL (the Kenney packs, the Quaternius packs, the Blender
   human-base bundle) are checked against pinned SHA-256 hashes (`PINS`, taken from the first fetch) before they are unpacked; an archive
   with no pin prints its hash. CI (`.github/workflows`) pins `actions/checkout` by commit.
-- **The `-sf...` flags** (`-sfbench`, `-sfeval`, `-sfleague`, `-sfseed`, `-sfdebug`, `-sffeedbackoff`, ...) work in every build, on purpose:
-  they are how the game is measured, and the headless evaluation player and the job queue use them. A Season engagement ignores their
-  effect on rules by marking the match cheated. **What a public release build should do later** (not done; it would change what the
-  measurements run): read the flags only in the Editor or a build flagged `STARFORGE_TOOLS`, keeping a separate tools build for
-  `-sfeval`/`-sfleague`; leave `-sfdebug` and `-sfseed` to that build; consider notarisation if the project ever has an Apple account.
+- **The `-sf...` flags** (`-sfbench`, `-sfeval`, `-sfleague`, `-sfseed`, `-sfdebug`, `-sffeedbackoff`, ...) work in the Editor, the test
+  build and the evaluation player: they are how the game is measured. A Season engagement ignores their
+  effect on rules by marking the match cheated. The release has none of them (above). Notarisation is worth another look if the project ever has an Apple account.

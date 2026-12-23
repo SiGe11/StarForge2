@@ -57,7 +57,7 @@ dossier portrait of the officer in the iron for each of its three grades (on Ope
 the field manual and in the after-action report: no cape for a Recruit, bronze trim for a Veteran,
 gold for a Commander): pictures the author made for Quenchstone with an image model (Google Gemini;
 see THIRD-PARTY.md). The built game opens on a ten-second clip of the key art set in motion (made
-the same way; any key or click skips it, and `-sfnointro` leaves it out). Arrows or WASD, Enter and Esc drive every page (Q and E or Tab switch tabs), and so
+the same way; any key or click skips it). Arrows or WASD, Enter and Esc drive every page (Q and E or Tab switch tabs), and so
 does the mouse.
 
 - **Skirmish** opens *Operation setup*: the battlefield from above with both bases and the

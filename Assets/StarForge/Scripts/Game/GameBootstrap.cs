@@ -51,7 +51,7 @@ namespace StarForge.Game
         /// Players never see any of it. On with the <c>-sfdebug</c> launch argument, or
         /// in the editor with StarForge ▸ Debug ▸ AI Internals.</summary>
         public static bool debugAI =
-            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfdebug") >= 0
+            System.Array.IndexOf(DevFlags.Args, "-sfdebug") >= 0
 #if UNITY_EDITOR
             || UnityEditor.EditorPrefs.GetBool("sf_debug_ai", false)
 #endif

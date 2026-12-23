@@ -37,7 +37,7 @@ the title art and the Chronicle's plates were made with an image model for Quenc
 (`UI/MenuController.cs`). It does not mention the portraits, the intro clip, the standards or the
 textures.
 
-No text a player reads, no voice and no music in the game is listed as generated. The Mech's
+Apart from the intro clip, whose sound came from the video model with its picture, no text a player reads, no voice and no music in the game is listed as generated. The Mech's
 lines, the field manual and the Chronicle are written in the repository under the lore's rules
 (`docs/lore/starforge-lore.md`, section 13), with Claude writing at the author's direction, which
 is a judgement call for the disclosure below. Nothing is generated while the game runs.
@@ -77,13 +77,13 @@ content only. By that wording, the code Claude wrote is tooling and outside the 
 
 > Some artwork in Quenchstone was created with the help of generative image tools (mostly Google Gemini) during
 > development: the
-> title key art and the ten-second intro animation made from it, the opponent's three portraits,
+> title key art and the ten-second intro animation made from it (with its sound), the opponent's three portraits,
 > six illustration plates in the in-game Chronicle, the knightly orders' banners, the command-card
 > emblems, and several surface textures (hull plating, ground detail, crater soil, blast marks,
 > the HUD frame and the fog-of-war survey grid). The prompts for the illustrations are published
 > with the game's source.
-> The 3D models, animations, scanned terrain and plants, sound effects and music were not made
-> with AI; they are our own work or CC0 assets credited in the game. No content is generated
+> The 3D models, animations, scanned terrain and plants, the sound effects and music of the game itself were not made
+> with AI; they are our own work or CC0 and CC BY work by others, credited in the game. No content is generated
 > while the game is running.
 
 (If the lines the Mech speaks and the Chronicle's text are counted as AI-assisted narrative, add:

@@ -45,7 +45,7 @@ namespace StarForge.View
                     testRun = 0;
                     if (!Application.isEditor)
                     {
-                        var args = Environment.GetCommandLineArgs();
+                        var args = StarForge.Game.DevFlags.Args;
                         foreach (var f in TestFlags) if (Array.IndexOf(args, f) >= 0) testRun = 1;
                     }
                 }

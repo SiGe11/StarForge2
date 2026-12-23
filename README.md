@@ -1,9 +1,11 @@
 # Quenchstone
 
-A real-time strategy game against an opponent that reads you and remembers you. One
-developer, free and never for sale, its source public ([Licence](#licence)), made LLM-first in Unity 6.
+A real-time strategy game against an opponent that reads you and remembers you. You raise a
+base on a frontier world, send out soldiers who think for themselves, and call one war machine down from
+orbit, across the field from an officer whose staff has studied how you play. For Macs with Apple
+silicon, free and never for sale.
 
-**What is different about it**
+**What sets it apart**
 
 - **The opponent studies you.** It sees only what its units see, gives orders through
   the same commands you do at a capped rate of actions a minute, scouts, decides whether
@@ -26,15 +28,16 @@ developer, free and never for sale, its source public ([Licence](#licence)), mad
 
 **State.** Single player against the AI on macOS (Apple silicon): a skirmish, a Season of
 nine engagements against one officer, a tutorial and the first four fields of the campaign,
-or two AIs to watch. The rest of the campaign, multiplayer and a Windows build are planned ([Scope, honestly](#scope-honestly)). **There is no download yet:** you build it from
-source in Unity (below).
+or two AIs to watch. The rest of the campaign, multiplayer and a Windows build are planned ([Scope, honestly](#scope-honestly)). What each version
+brings is in the [changelog](CHANGELOG.md). **There is no download yet:** version 0.1.0 is being made ready for
+itch.io, and until its page is up you build the game from source (below).
 
 **Try it.** Open the folder in Unity **6000.7.0f1**, open
 `Assets/StarForge/Scenes/Battlefield.unity`, press Play, choose **Skirmish** and
 **Deploy**. For a standalone app, **StarForge ▸ Build macOS Player (Apple silicon)**
 writes `Builds/Quenchstone.app` ([Quick start](#quick-start)).
 
-**How it is made.** Claude writes the code under the author's direction; the author owns
+**How it is made.** One developer makes it, in Unity 6; its source is public ([Licence](#licence)). Claude writes the code under the author's direction; the author owns
 the design calls, the testing and the sign-off. The process, its checks and what went
 wrong along the way: [docs/making-of.md](docs/making-of.md). Some pictures players see
 (the key art, the opponent's portraits, the Chronicle plates, the intro clip and a few
@@ -138,6 +141,7 @@ rebuilt from the **StarForge** menu; **StarForge ▸ Build All** runs every step
 | [Mechs](docs/mechs.md) | The Mech Bay, the Mech's parts, its pilot, how it fights and how it dies. |
 | [The opponent AI](docs/ai.md) | What the opponent sees, how it reads you, how it picks a plan and what it remembers between matches. |
 | [How it is built](docs/building.md) | The project's layout, the generators, the release build and what it protects. |
+| [Making a release](docs/releasing.md) | How a public download is built, checked and put up. |
 | [MacBook Neo tuning](docs/performance.md) | How the game holds its frame rate on the 8 GB MacBook Neo, and what each setting costs. |
 | [Measurement records](docs/measurements.md) | Dated measurements, A/B histories and evaluation tallies behind the rules in the area notes. |
 

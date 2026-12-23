@@ -178,7 +178,7 @@ namespace StarForge.World
         static void ResetStatics()
         {
             // -sfblocks on the player: the old way, for an fps A/B.
-            LegacyBlocks = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfblocks") >= 0;
+            LegacyBlocks = System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfblocks") >= 0;
             OwnSurfaces = 0;
         }
 

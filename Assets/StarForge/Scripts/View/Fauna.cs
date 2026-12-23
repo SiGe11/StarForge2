@@ -139,7 +139,7 @@ namespace StarForge.View
             map = MapInfo.Instance != null ? MapInfo.Instance : FindAnyObjectByType<MapInfo>();
             player = FindAnyObjectByType<PlayerController>();
             // -sfnofauna leaves the animals out (for measuring what they cost).
-            if (map == null || species.Length == 0 || Array.IndexOf(Environment.GetCommandLineArgs(), "-sfnofauna") >= 0) { enabled = false; return; }
+            if (map == null || species.Length == 0 || Array.IndexOf(DevFlags.Args, "-sfnofauna") >= 0) { enabled = false; return; }
             rng = new Rng(map.seed ^ 0xFA0Au);
             foreach (var sp in species)
                 if (sp.prefab != null)

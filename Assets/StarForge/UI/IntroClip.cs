@@ -30,7 +30,7 @@ namespace StarForge.UI
         static readonly float[] heard = new float[256];
         // -sfintrolog: the player's log gets the report once a second while the clip plays (frames, its sound's level),
         // the one way to check it in a built player, where nothing reads Report. Start and end are logged anyway.
-        static readonly bool Loud = Array.IndexOf(Environment.GetCommandLineArgs(), "-sfintrolog") >= 0;
+        static readonly bool Loud = Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfintrolog") >= 0;
 
         readonly VisualElement layer;
         readonly GameObject host;
@@ -76,7 +76,7 @@ namespace StarForge.UI
             }
             else
             {
-                var args = Environment.GetCommandLineArgs();
+                var args = StarForge.Game.DevFlags.Args;
                 foreach (var f in Off)
                     if (Array.IndexOf(args, f) >= 0) { Report = "not started: " + f; return null; }
             }

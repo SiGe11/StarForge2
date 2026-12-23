@@ -87,7 +87,7 @@ namespace StarForge.View
 
         /// <summary>For the fps A/B: <c>-sfnoironcladik</c> on the player's command line leaves the
         /// legs standing at rest and the body on the NavMesh, as other units ride it.</summary>
-        static readonly bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfnoironcladik") >= 0;
+        static readonly bool Off = System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfnoironcladik") >= 0;
 
         /// <summary>The last frame's crouch (metres), for checks.</summary>
         public float Crouch => crouch;

@@ -61,7 +61,7 @@ namespace StarForge.View
             uint h = Hash(seed);
             rainDay = IsRainDay(seed);
             showerOffset = (h >> 10) % 1000u * 0.37f;
-            var args = System.Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             int i = System.Array.IndexOf(args, "-sfweather");
             if (i >= 0 && i + 1 < args.Length)
             {

@@ -10,12 +10,17 @@
 // re-registered with Launch Services, because Unity rebuilds into the same
 // bundle without changing its date and macOS otherwise keeps showing whatever
 // icon it cached the first time it saw the app -- here, none.
+//
+// Three players come out of here. Builds/Quenchstone.app is the test build: it reads the -sf flags, and every
+// measurement runs on it. Builds/eval/ is the evaluation's. Builds/release/ is what the public downloads
+// (BuildRelease, docs/releasing.md): no -sf flags, no engine diagnostics, packed with its licences.
 using System;
 using System.Diagnostics;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.EngineDiagnostics;
 using UnityEngine;
 
 namespace StarForge.EditorTools
@@ -31,8 +36,106 @@ namespace StarForge.EditorTools
         public const string EvalPath = "Builds/eval/StarForge.app";
         public const string IconPath = "Assets/StarForge/Art/AppIcon.png";
 
+        /// <summary>Everything a release makes. Its packed folder and zip are named by <see cref="GameVersion"/>.</summary>
+        public const string ReleaseDir = "Builds/release";
+        /// <summary>Compiled into the release player only: DevFlags.Args is empty there.</summary>
+        public const string ReleaseDefine = "QUENCHSTONE_RELEASE";
+        const string ChangelogPath = "CHANGELOG.md", ReadMePath = "docs/release-readme.txt";
+
         [MenuItem("StarForge/Build macOS Player (Apple silicon)", priority = 60)]
         public static void BuildMenu() => Build(true);
+
+        [MenuItem("StarForge/Build macOS Release (for download)", priority = 61)]
+        static void ReleaseMenu() => UnityEngine.Debug.Log("[StarForge] " + BuildRelease());
+
+        /// <summary>The game's version: the newest heading of CHANGELOG.md ("## 0.1.0 ..."), so the two cannot disagree.
+        /// Every build is stamped with it, and the menu's footer shows it (Application.version).</summary>
+        public static string GameVersion()
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(ChangelogPath), @"^## (\d+\.\d+\.\d+)\b",
+                System.Text.RegularExpressions.RegexOptions.Multiline);
+            if (!m.Success) throw new BuildFailedException(ChangelogPath + " has no \"## x.y.z\" heading");
+            return m.Groups[1].Value;
+        }
+
+        /// <summary>The public download (`editor.sh call StarForge.EditorTools.BuildMac.BuildRelease`): the player without the
+        /// -sf flags, always Mono (what is measured), sending Unity no engine diagnostics; packed with its read-me, changelog
+        /// and licences as Builds/release/Quenchstone-&lt;version&gt;-macos/, the same as a zip, and SHA256SUMS.txt. The app is
+        /// built aside and copied in, because Unity leaves folders beside a build that must not ship. Uploads nothing.</summary>
+        public static string BuildRelease()
+        {
+            string version = GameVersion(), name = $"Quenchstone-{version}-macos", app = ReleaseDir + "/build/Quenchstone.app";
+            // This version's older output must not outlive a failed build: it would be checked, or uploaded, in its place.
+            // Nothing else in the folder is touched.
+            foreach (string d in new[] { ReleaseDir + "/build", $"{ReleaseDir}/{name}" }) if (Directory.Exists(d)) Directory.Delete(d, true);
+            foreach (string f in new[] { $"{ReleaseDir}/{name}.zip", ReleaseDir + "/SHA256SUMS.txt" }) if (File.Exists(f)) File.Delete(f);
+            string stray = FlagReaders();
+            if (stray != "") throw new BuildFailedException("these read the command line past DevFlags.Args: " + stray);
+            object diagnostics = DiagnosticsState();
+            BuildReport report;
+            try
+            {
+                EngineDiagnosticsSettings.enabled = false;
+                if (EngineDiagnosticsSettings.enabled) throw new BuildFailedException("engine diagnostics could not be switched off");
+                report = Build(false, app, true);
+            }
+            finally { DiagnosticsState(diagnostics); }
+            var s = report.summary;
+            if (s.result != BuildResult.Succeeded) throw new BuildFailedException($"release build {s.result}, {s.totalErrors} errors");
+            string packed = Harden(app);
+            if (!packed.Contains("FAILED")) packed += Pack(app, name, version);
+            if (packed.Contains("FAILED")) throw new BuildFailedException("release built but not packed" + packed);
+            return $"Succeeded: {name}, {s.totalTime.TotalSeconds:0}s, engine diagnostics off for it ({diagnostics} otherwise, put back){packed}";
+        }
+
+        /// <summary>The active build profile's engine-diagnostics state (Disabled, Enabled or Default); sets it when given one.
+        /// By reflection: the public `enabled` flattens Default to true and writes only the other two, so putting it back
+        /// through that would leave the profile at Enabled for good. Throws if an engine upgrade moved it.</summary>
+        static object DiagnosticsState(object set = null)
+        {
+            const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var t = typeof(EngineDiagnosticsSettings);
+            System.Reflection.MethodInfo get = t.GetMethod("GetActiveBuildProfileState", any), put = t.GetMethod("SetActiveBuildProfileState", any);
+            if (get == null || put == null) throw new BuildFailedException("EngineDiagnosticsSettings has no three-state accessors any more: BuildMac.DiagnosticsState");
+            if (set != null) put.Invoke(null, new[] { set });
+            return get.Invoke(null, null);
+        }
+
+        /// <summary>Runtime scripts that read the command line themselves, so a release would still obey their flags.
+        /// DisplaySettings reads Unity's own -screen-* arguments, which are the player's to use; it may do so once.</summary>
+        static string FlagReaders()
+        {
+            var bad = new System.Text.StringBuilder();
+            foreach (string dir in new[] { "Assets/StarForge/Scripts", "Assets/StarForge/UI" })
+                foreach (string f in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories))
+                {
+                    string name = Path.GetFileName(f);
+                    if (name == "DevFlags.cs") continue;
+                    int n = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"GetCommandLineArgs|Environment\.CommandLine").Count;
+                    if (n > (name == "DisplaySettings.cs" ? 1 : 0)) bad.Append(bad.Length > 0 ? ", " : "").Append(name);
+                }
+            return bad.ToString();
+        }
+
+        static string Pack(string app, string name, string version)
+        {
+            string dir = Path.GetFullPath(ReleaseDir), folder = Path.Combine(dir, name), zip = folder + ".zip";
+            Directory.CreateDirectory(folder);
+            string packedApp = Path.Combine(folder, "Quenchstone.app");
+            if (!Run("/usr/bin/ditto", $"\"{Path.GetFullPath(app)}\" \"{packedApp}\"")) return ", copy FAILED";
+            File.WriteAllText(Path.Combine(folder, "Read me.txt"), File.ReadAllText(ReadMePath).Replace("{VERSION}", version));
+            foreach (string f in new[] { ChangelogPath, "LICENSE", "THIRD-PARTY.md" }) File.Copy(f, Path.Combine(folder, Path.GetFileName(f)));
+            Directory.CreateDirectory(Path.Combine(folder, "LICENSES"));
+            foreach (string f in Directory.GetFiles("LICENSES"))
+                if (!Path.GetFileName(f).StartsWith(".", StringComparison.Ordinal)) File.Copy(f, Path.Combine(folder, "LICENSES", Path.GetFileName(f)));
+            if (!Run("/usr/bin/codesign", $"--verify --deep --strict \"{packedApp}\"")) return ", signature FAILED";
+            if (!Run("/usr/bin/ditto", $"-c -k --keepParent \"{folder}\" \"{zip}\"")) return ", zip FAILED";
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            using var fs = File.OpenRead(zip);
+            string sum = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
+            File.WriteAllText(Path.Combine(dir, "SHA256SUMS.txt"), $"{sum}  {Path.GetFileName(zip)}\n");
+            return $", {new FileInfo(zip).Length / (1024f * 1024f):0.0} MB zip, sha256 {sum}";
+        }
 
         /// <summary>Builds <see cref="EvalPath"/> (`editor.sh call StarForge.EditorTools.BuildMac.BuildEval`); Mono,
         /// as the Editor runs the evaluation. Returns the result line.</summary>
@@ -86,7 +189,7 @@ namespace StarForge.EditorTools
             catch (Exception e) { return ", bundle id: " + e.Message; }
         }
 
-        public static BuildReport Build(bool preferIl2Cpp, string output = OutputPath)
+        public static BuildReport Build(bool preferIl2Cpp, string output = OutputPath, bool release = false)
         {
             var target = NamedBuildTarget.Standalone;
             bool il2cpp = preferIl2Cpp && Il2CppAvailable();
@@ -94,8 +197,7 @@ namespace StarForge.EditorTools
             if (il2cpp) PlayerSettings.SetIl2CppCodeGeneration(target, Il2CppCodeGeneration.OptimizeSpeed);
             UnityEditor.OSXStandalone.UserBuildSettings.architecture = OSArchitecture.ARM64;
             PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.Low);
-            PlayerSettings.macOS.buildNumber = "1";
-            PlayerSettings.bundleVersion = "1.0";
+            PlayerSettings.bundleVersion = PlayerSettings.macOS.buildNumber = GameVersion();
             PlayerSettings.SetApplicationIdentifier(target, "com.starforge.game");
             // CPU, GPU and present-wait times per frame (FrameTimingManager) for the
             // benchmark: frame times alone could not tell the game's cost from the wait for
@@ -110,12 +212,13 @@ namespace StarForge.EditorTools
                 locationPathName = output,
                 target = BuildTarget.StandaloneOSX,
                 targetGroup = BuildTargetGroup.Standalone,
-                options = BuildOptions.None
+                options = BuildOptions.None,
+                extraScriptingDefines = release ? new[] { ReleaseDefine } : Array.Empty<string>()
             };
             var report = BuildPipeline.BuildPlayer(options);
             var s = report.summary;
             string hardening = "";
-            if (s.result == BuildResult.Succeeded && output == OutputPath) hardening = Harden(output);   // the release app only: the eval copy stays as it was
+            if (s.result == BuildResult.Succeeded && output == OutputPath) hardening = Harden(output);   // not the eval copy: it stays as it was; BuildRelease hardens its own
             if (s.result == BuildResult.Succeeded && output == OutputPath) RefreshIcon(output);   // not the eval copy: one app for Launch Services
             UnityEngine.Debug.Log($"[StarForge] macOS build {s.result}: {s.outputPath}  " +
                       $"{s.totalSize / (1024f * 1024f):0.0} MB, {s.totalTime.TotalSeconds:0}s, " +
@@ -132,10 +235,9 @@ namespace StarForge.EditorTools
 
         public const string EntitlementsPath = "Tools/entitlements.plist";
 
-        /// <summary>The release app's free hardening, after the build: Info.plist says the game makes no insecure network
+        /// <summary>The free hardening of the release and of the test build (so what is measured is what ships), after the build: Info.plist says the game makes no insecure network
         /// connection (NSAllowsArbitraryLoads false; it makes none), the bundle is re-signed ad hoc with the hardened
-        /// runtime and only the two entitlements Mono needs (Tools/entitlements.plist; never get-task-allow), and a SHA-256
-        /// sums file is written for the zip a release would ship. Not notarised, no Developer ID: macOS still warns on
+        /// runtime and only the two entitlements Mono needs (Tools/entitlements.plist; never get-task-allow). Not notarised, no Developer ID: macOS still warns on
         /// first launch. Returns a log suffix; a step that fails is named, never fatal (the build itself stands).</summary>
         static string Harden(string app)
         {
@@ -149,29 +251,9 @@ namespace StarForge.EditorTools
                 bool signed = File.Exists(ent) && Run("/usr/bin/codesign", $"--force --deep --options runtime --entitlements \"{ent}\" --sign - \"{full}\"")
                               && Run("/usr/bin/codesign", $"--verify --deep --strict \"{full}\"");
                 note = $", hardened runtime {(signed ? "ok (ad hoc)" : "FAILED")}, ATS {(ats ? "closed" : "FAILED")}";
-                note += ReleaseSums(full);
             }
-            catch (Exception e) { note = ", hardening: " + e.Message; }
+            catch (Exception e) { note = ", hardening FAILED: " + e.Message; }
             return note;
-        }
-
-        /// <summary>Builds/Quenchstone.zip (ditto, as Finder zips an app) and Builds/SHA256SUMS.txt with its SHA-256 (and a
-        /// Quenchstone.dmg's, if one stands beside it): what a download is checked against.</summary>
-        static string ReleaseSums(string fullApp)
-        {
-            string dir = Path.GetDirectoryName(fullApp), zip = Path.Combine(dir, "Quenchstone.zip"), dmg = Path.Combine(dir, "Quenchstone.dmg");
-            if (File.Exists(zip)) File.Delete(zip);
-            if (!Run("/usr/bin/ditto", $"-c -k --keepParent \"{fullApp}\" \"{zip}\"")) return ", zip FAILED";
-            var lines = new System.Text.StringBuilder();
-            foreach (string f in new[] { zip, dmg })
-            {
-                if (!File.Exists(f)) continue;
-                using var sha = System.Security.Cryptography.SHA256.Create();
-                using var fs = File.OpenRead(f);
-                lines.Append(BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant()).Append("  ").Append(Path.GetFileName(f)).Append('\n');
-            }
-            File.WriteAllText(Path.Combine(dir, "SHA256SUMS.txt"), lines.ToString());
-            return ", Builds/SHA256SUMS.txt written";
         }
 
         static void ConfigureIcon()

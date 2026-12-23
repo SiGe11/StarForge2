@@ -109,7 +109,7 @@ namespace StarForge.View
         {
             if (map == null) map = MapInfo.Instance != null ? MapInfo.Instance : FindAnyObjectByType<MapInfo>();
             if (map == null || map.terrain == null) { enabled = false; return; }
-            var args = System.Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             if (System.Array.IndexOf(args, "-sfgrassold") >= 0) legacyDraw = true;
             if (System.Array.IndexOf(args, "-sfnoflowers") >= 0) flowers = false;
             grassMesh = BuildGrassMesh();

@@ -94,7 +94,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 42 | Full project audit | Audit | open | Opus 5.6 · high, with scouts · no (delta only) |
 | 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.6 · medium reads, Opus 5.6 · high synthesis · no |
 | 44 | GDPR and EU cookie law check | Compliance | open | Opus 5.6 · medium · no |
-| 45 | A normal game, not an experiment | Release | open | Opus 5.6 · medium · no |
+| 45 | A normal game, not an experiment | Release | in progress (Backlog 45, 2026-12-23) | Opus 5.6 · medium · no |
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.6 · medium · no |
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
 | 48 | Rework tooltips and a learn-to-play system | UI | open | Opus 5.6 · medium · no |
@@ -1442,6 +1442,11 @@ Model: Opus 5.6 medium.
 Added 2026-12-22: 97 (licence), 98 (signed installers) and 99 (final legal review) come before the public page goes up.
 **Always free, never sold** (the author, 2026-12-22, 97): no price on the page; donations or ads would need his card first (they end the ground CC BY-NC
 assets stand on). It says "source available", not "open source".
+Looked (2026-12-23): itch.io's "No payments" mode asks for nothing, "$0 or Donate" asks for a donation ([pricing](https://itch.io/docs/creators/pricing)): used, the steps name "No payments".
+Looked (2026-12-23): a Mac archive sent without butler can lose the executable bit, and butler takes `--userversion` and tags a channel named `mac` ([itch, macOS](https://itch.io/docs/itch/integrating/platforms/macos.html), [butler](https://itch.io/docs/butler/pushing.html)): used, a `ditto` zip whose signature is checked after unzipping, and the butler line in `docs/releasing.md`.
+Looked (2026-12-23): itch.io's AI-disclosure rule covers any project's generated material and wants it in the description ([guidelines](https://itch.io/docs/creators/quality-guidelines)): used in the store text.
+Looked (2026-12-23): Unity 6.7 turns engine diagnostics on by default for a cloud-linked project, per build profile ([Unity](https://docs.unity.com/en-us/cloud/developer-data/configure-diagnostics-editor)): used, the release switches it off; its public switch flattens the third state, so the old one is put back by reflection.
+Looked (2026-12-23): an app without a paid signature opens through Privacy & Security, Open Anyway ([Apple](https://support.apple.com/en-us/102445)): used in the read-me and on the page.
 
 ### 46. Guerrilla marketing plan
 From notes: "guerrilla marketing".

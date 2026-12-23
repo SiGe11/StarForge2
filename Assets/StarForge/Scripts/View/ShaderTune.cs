@@ -19,7 +19,7 @@ namespace StarForge.View
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Apply()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = StarForge.Game.DevFlags.Args;
             for (int i = 0; i + 1 < args.Length; i++)
             {
                 if (args[i] != "-sftune") continue;
