@@ -529,6 +529,10 @@ Some ruins exist (farmhouse ruins, the ruined twin cloisters). New: more natural
 soldiers can use (rock outcrops, fallen trunks, hedges, banks) and ruins placed where they make
 sense, never walls scattered at random. Changes go in `MapGenerator`; keep base connectivity
 and the grove check.
+From notes (2026-12-23): "ruins should be more like ruins on the map, not just random walls
+always". Each ruin reads as what was once a building: a footprint, broken corners and gaps where
+walls fell, rubble beside them; no lone wall segment. Ruins are lore friendly: what stood there,
+and how it is built, follows the canon in `docs/lore/` (`lore` skill).
 Model: Opus 5.6 high (MapGen, connectivity).
 
 ### 85. Less smoke, unlocked at the Armory, and playable inside it
