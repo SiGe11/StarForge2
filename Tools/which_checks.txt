@@ -101,6 +101,9 @@ Scripts/View/(FXDirector|DebrisBurst|UnitWreck|CreatureCorpse|ContactRelay|RoofG
 Scripts/View/FXDirector\.(Tactical|MG)      ; 3 ; each ; ReadabilityTrials.WingTags ; log ;
 Scripts/View/AudioDirector                  ; 3 ; each ; AgentPlay.AudioReport ; log ;
 Scripts/View/AudioDirector                  ; 3 ; each ; AgentPlay.RifleCheck ; log ;
+Scripts/View/AudioDirector                  ; 3 ; if ; AudioTrials.Pan ; 1 ; the loops, their places or PanOf changed
+(Scripts/View/AudioDirector|Editor/AudioMixerBuilder|Resources/Audio/) ; 3 ; if ; AudioTrials.Bench ; 2 ; buses, limiter, ducks, zoom or sliders changed
+(Scripts/View/AudioDirector|Editor/AudioMixerBuilder|Resources/Audio/) ; 3 ; if ; AudioTrials.Fight ; 1 ; the limiter or a loud sound's level changed
 Scripts/View/(QualityController|AdaptiveResolution|DisplaySettings|RenderTune) ; 3 ; end ; one fps run a preset it changes (fps_batch.py --only one) ; 8 ; measure-performance skill
 Scripts/View/(MechView|MechBannerCloth|OrderStandards) ; 3 ; each ; BannerClothCheck.Report ; log ;
 Scripts/View/MechWreck                      ; 3 ; each ; MechDeathTrials.Look ; log ;

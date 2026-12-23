@@ -70,7 +70,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 60 | Audio code fixes (audit 1) | Opus 5.6 · medium | yes | none |
 | 61 | UI sounds levelled, HUD clicks | Opus 5.6 · medium | yes | none |
 | 62 | Music loops, levels, calm pool | Sonnet 5.6 · medium | short | none |
-| 63 | Audio mixer, ducking, panning, zoom | Opus 5.6 · medium | yes | burst capture |
 | 64 | Missing cues and creature foley | Opus 5.6 · medium | yes | none |
 | 65 | Rain and night ambience | Opus 5.6 · medium | yes | none |
 | 66 | CI compile check | Opus 5.6 · medium | no | none |
@@ -297,7 +296,7 @@ Done (39e6a76): no prompt.
 ### 55. Unit and Mech voices
 Opus 5.6 · medium. First step is the ~60 key Mech lines in three voices.
 
-Relations: needs none; needs later 63 (its mixer, before the voices reach the game); never beside none; before 59.
+Relations: needs none; needs later none; never beside none; before 59.
 ```text
 Backlog item 55 in /Users/sige/starforge: the Mech's voices, key lines first. Read items 55, 59, 63, 67 with python3 Tools/backlog.py show N (one call each) and the area notes for View (audio playback), Tools and the lore skill (the Mech speaks the core's words).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 55, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -647,7 +646,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 60. Audio code fixes from audit 1
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 61, 63, 64, 65 (the `View/AudioDirector.cs` items); before none.
+Relations: needs none; never beside 61, 64, 65 (the `View/AudioDirector.cs` items); before none.
 ```text
 Backlog item 60 in /Users/sige/starforge: Audio code fixes from audit 1. Read item 60 with python3 Tools/backlog.py show 60, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 60, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -662,7 +661,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 61. UI sounds levelled, HUD clicks heard
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 60, 62, 63, 64, 65 (the `View/AudioDirector.cs` items, and 62's assets); before none.
+Relations: needs none; never beside 60, 62, 64, 65 (the `View/AudioDirector.cs` items, and 62's assets); before none.
 
 Goal: `/goal Backlog item 61 is finished by its prompt (python3 Tools/backlog.py show 61). Proof shown in this conversation as command output on the final files: the cue classes and a spread target of 6 dB or less for each were written into item 61 before any sound changed; a before and after table of every ui_* cue (rms, peak, in-game gain, effective level) has each class within that target; a trial counts a click for each HUD control the item names; MenuTrials and UXTrials pass; git log shows the work commit and the one setting 61 to done. Stop as well when BLOCKED 61 is printed with its reason, or after 20 turns.`
 ```text
@@ -694,25 +693,12 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 63. A mixer: buses, limiter, ducking, panning, zoom
-Opus 5.6 · medium.
-
-Relations: needs none; never beside 60, 61, 64, 65 (the `View/AudioDirector.cs` items); before 55.
-```text
-Backlog item 63 in /Users/sige/starforge: A mixer: buses, limiter, ducking, panning, zoom. Read item 63 with python3 Tools/backlog.py show 63, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 63, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 63's index status to in progress (<this session's title>, <date>).
-Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-The audit is an UNVERIFIED read by a low-tier Gemini model: before acting on a finding, confirm it in the code (Grep, then read a range) or by a fresh measurement, and write into item 63 which findings held, which did not and why. Read the unity:audio-setup-mixers and unity:optimize-audio skills as reference (the queue rules win). The mixer asset must come from a generator or be committed with its .meta; the settings sliders go through MenuData/GameSettings.
-Checks: peak at the listener in a large Mech fight under the limit (burst capture), a loop's pan with its source left and right, ducking depth under mechRadio and the bell, the audio CPU cost in the profiler before and after; reviewer at default effort.
-Work by the project's rules (licences, lore, verify-change, Definition of done; nothing can be listened to from the agent's side: measure); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 63 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 63: <shas>; check: <named check + number>; findings held <k of m>; open: <items or none>" (or "BLOCKED 63: <why>").
-```
+Done (b95fd6f): no prompt.
 
 ### 64. Missing sound cues and creature foley
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 60, 61, 63, 65 (the `View/AudioDirector.cs` items); before none.
+Relations: needs none; never beside 60, 61, 65 (the `View/AudioDirector.cs` items); before none.
 ```text
 Backlog item 64 in /Users/sige/starforge: Missing sound cues and creature foley. Read item 64 with python3 Tools/backlog.py show 64, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 64, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -728,7 +714,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 65. Rain and night ambience
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 60, 61, 63, 64 (the `View/AudioDirector.cs` items), 103 (`View/Fauna.cs`), 107 (`View/Fauna.cs`); before none.
+Relations: needs none; never beside 60, 61, 64 (the `View/AudioDirector.cs` items), 103 (`View/Fauna.cs`), 107 (`View/Fauna.cs`); before none.
 ```text
 Backlog item 65 in /Users/sige/starforge: Rain and night ambience. Read item 65 with python3 Tools/backlog.py show 65, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 65, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.

@@ -112,7 +112,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 60 | Audio code fixes from audit 1 | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 61 | UI sounds levelled, HUD clicks heard | Audio / UI | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 62 | Music loop seams, levels and the calm pool | Audio | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · medium · no |
-| 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
+| 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | done (b95fd6f, 2026-12-23) | Opus 5.6 · medium · no |
 | 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 66 | CI: a compile check on every push | Process / Tools | open (from [project audit](project-audit-gemini-1.md), checked 2026-12-15; feasibility first) | Opus 5.6 · medium · no |
@@ -936,6 +936,9 @@ way `TankVoice` pans the Maulers; let camera height (`rig.distance`) soften far 
 listener in a large Mech fight (burst capture) under the limit, pan of a loop with its source left
 and right, the audio CPU cost in the profiler. **Comes before 55's voices reach the game.** Model: Opus 5.6 medium.
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): code facts hold (no mixer; hover/flamer/hum single unpanned sources; `waterSrc` zoom-attenuated, others not); peak, CPU and ducking need an Editor/player run: **not re-checked**.
+**Findings (2026-12-23): 4 of 6 held, 2 in part.** Held: no mixer, bus limiter, ducking or effects/ambience sliders (code); the music at full level under the chant and the Vespers bell (code); the hover, flamer and hum loops unpanned (code); the water and fire beds unpanned (code). In part: "loudness ignores the zoom" (`Attenuation` does, but the water fades and the wind rises with it already); "clips when 15-20 sounds play" (measured with up to 33 playing: 5-30 samples over full scale in 16 s at the default 0.7 volume, 1,355-2,320 at 100%). Found besides: a point behind the camera was panned to the wrong side.
+Done (b95fd6f, 2026-12-23): six buses under a limiter, scripted ducks, panned loops, a softer far view, EFFECTS and AMBIENCE sliders. The radio plays on the `Voices` bus, ready for the voiced lines. How and checks: View area notes, Audio; numbers: docs/measurements.md, View: Audio mixer.
+Looked (2026-12-23): [Civilization VII](https://www.asoundeffect.com/civilization-vii-game-audio/) (one zoom curve for all sounded wrong: combat loses little, small sounds much; long combat sinks 10 dB over 24 s), [Prototype 2](https://gamedeveloper.com/audio/notes-from-the-mix-i-prototype-2-i-) (stacked mix snapshots gave level bumps: hence scripted ducks, deepest wins), [Unity `SetFloat`](https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/audio/audiomixer/setfloat) (not in Awake; leaves snapshots); search excerpts only: [Halo Wars 2](https://thesoundarchitect.co.uk/?p=17154) (battle size limits minor sounds), [Wwise mastering](https://audiokinetic.com/en/mastering-a-game-with-wwise-part1) (a limiter is for rare peaks). Accepted: the limiter levels a Mech's death with the fight around it (1.2 dB louder without). Ruled out: Unity's Compressor as limiter (10 ms attack), snapshots. Ideas not built: long fights sinking slowly, a voice limit by battle size.
 For the far-view softening: [gun-sound-from-study-game.md](gun-sound-from-study-game.md) keeps the study game's layered gunshot with distance low-pass, delay and echo (2026-12-18; unheard in StarForge; its sub breaks our 45 Hz rule).
 
 ### 64. Missing sound cues and creature foley
@@ -1531,7 +1534,7 @@ slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 85, 87;
-`View/AudioDirector.cs`: 60, 61, 63, 64, 65;
+`View/AudioDirector.cs`: 60, 61, 64, 65;
 menu and UI files: 9, 31b, 35, 45, 48, 96;
 61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
