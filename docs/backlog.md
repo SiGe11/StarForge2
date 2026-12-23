@@ -157,6 +157,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 106 | The commit's compile check reads another session's AI rules table | Tools | open (2026-12-23, from 21's commit) | Opus 5.6 · medium · no |
 | 107 | Wildlife and flowers keep the hours of day and night | Look | open (2026-12-23) | Opus 5.6 · medium · no |
 | 108 | Santa hats at Christmas | Look | done (a7f4784, 2026-12-23) | Opus 5.6 · medium · no |
+| 109 | Fire that burns for real: trees, burnt buildings, men keep out | Look / World | open (2026-12-23) | Opus 5.6 · medium (a, the look), high (b, the rule) · no |
+| 110 | Graphics improvement run: audit, then the picks | Look | open (2026-12-23; audit first) | Opus 5.6 · high (audit), medium (picks) · no |
+| 111 | UX run: audit, then the picks | UI | open (2026-12-23; audit first) | Opus 5.6 · high (audit), medium (picks) · no |
 
 ---
 
@@ -1484,6 +1487,63 @@ Looked (2026-12-23): [ULTRAKILL](https://ultrakill.fandom.com/wiki/Seasonal_Even
 Left open: the Windows calendar call is untested (no Windows PC).
 Model: Opus 5.6 · medium (look and View code with a named check).
 
+### 109. Fire that burns for real: trees, burnt buildings, men keep out
+From notes (2026-12-23): "Szebb eges fizika: pl a fa ne osszemenjen egeskor. Valadi eges. Az epuleteken is egesnyom. Etc. Eges sebzi az infantryt. Az mem
+gyalogool bele. Kiveve scorcher. A tankok mehetnek. Allatok is elfutnak a tuz elol" (nicer burning: a tree must not shrink as it burns; real burning; burn
+marks on buildings too; fire hurts infantry, who do not walk into it, except the Scorcher; tanks may; animals run from fire too).
+**The author's cards (2026-12-23):** men go round a fire; with no way round they stop at its edge until it has burnt out; one caught in it takes damage and
+runs out; Scorchers and vehicles go through unhurt. Buildings: much stronger marks (soot up from where the flames stood, blackened roof and edges, scorched
+ground round the walls) **and lost parts**: burnt-out roof pieces or panels missing after a long fire.
+Looked (2026-12-23), the game: the shrinking has two causes: `SF_Tree.shader` pulls the burning crown toward `_CanopyCenter` (`keep`), and
+`VegetationRenderer.seenCut` cuts slender trees (pine, tall broadleaf) to 35-60% as they char, put in because they stood as bare black poles 10-15 m tall.
+Wildfire hurts structures only (`GameWorld.StructureFires`, `Vegetation.FireNear`); no unit takes heat. Buildings already char (`UnitView.FireSurface`,
+`scorched` 0.44), too weakly for him. Animals already bolt from burning plants (`Fauna.Scan`), not from burning grass alone.
+Looked, outside (search results only, no page opened): [VFire](https://www.cse.unr.edu/~fredh/papers/conf/064-vvfire/paper.pdf) gives each vertex its own ignition
+time, so a plant burns part by part: used as the direction for the crown; [a tree-burn shader](https://jorisar.github.io/portfolio/posts/forestfires) scrolls
+noise as a mask and dithers the leaves out: used as an option (foliage is alpha-tested already);
+[NavMesh volumes](https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/NavMeshModifierVolume.html) take effect only after a rebuild: used as a trap.
+**Stage a, the look (View, shaders, models):** leaves burn away where they are, no shrinking and no cut stem; the fire works through the tree; a burnt tree keeps
+its trunk and limbs, and must not read as a bare pole; the building marks and lost parts; animals run from grass fires too.
+**Stage b, the rule (World):** damage to men in fire, going round, waiting at the edge, running out; both sides and the AI's men by the same rule.
+Open, for a card at the start of b: how much it hurts (shown as seconds to kill a Trooper), and whether creatures, Diggers, the wounded and field celebrants
+count as men (proposed: yes for all).
+Traps: a grass cell burns about 7 s, so no NavMesh rebuild per cell (a rebuild also takes the path from every agent crossing the tile); men going round a fire
+their side cannot see would give it away; waiting must end (no unit stuck for good, "no path" is never arrival); the simulation's fire must not depend on the
+preset; fire randomness stays on its own stream; a changed structure model wants its `RoofOf` row measured again; `UnitView` never writes to the `Unit`.
+Beside 15 (battle damage on buildings: holes, torn plates; burn marks are here) and 7 (a Scorcher's fuel bursting: that fire hurts men too).
+Area notes: World (Fire, Navigation areas), View (Fire on buildings and plants, Kept results, Fauna), Shaders, `Tools/blender`.
+Check a: before/after captures of a burning pine, broadleaf and bush at five moments, with the drawn height of the burnt stem at 100% of the tree's; a building
+before, during and after a long fire (gallery `5b_fire`, `5c_burnt`, `5g`-`5j`); `FireDebrisTrials.Run` within its caps; `FaunaTrials`; a burst; an fps pair while he is away.
+Check b: a new trial with burning ground across an ordered way: 0 Troopers walk in, all arrive once it is out or by the way round, none stuck; men set in a fire
+lose health and are out within a few seconds; a Scorcher and a Mauler cross unhurt; then one Editor Full (heavy).
+a never beside 14, 15, 17, 27, 65, 85, 87, 103, 107; b never beside 32, 88.
+Model: Opus 5.6 · medium for a (look with a named check), high for b (a World rule and NavMesh; reviewer xhigh).
+
+### 110. Graphics improvement run: audit, then the picks
+From notes (2026-12-23): "Altalon grafica es fizika inprovement run" (a general graphics and physics improvement run).
+**The author's card (2026-12-23):** a graphics audit of its own, worked like 87's; physics stays in 87, and the two may share one fps pair.
+Stage a, the audit (no edits): captures of every kind of view (day, night, rain; close, normal and far zoom; base, forest, water, a fight, a Mech, the menus' 3D),
+each weakness named with its picture, what would mend it, its likely cost and which files; ranked by what the author would see. He picks by card. Stage b
+builds the picks. Items that already own a weakness are named, not repeated (15, 17, 24, 103, 104, 107, 109).
+Looked (2026-12-23), the backlog only: already tried and not taken, do not propose again: MetalFX, GTAO, AgX (70), Surface Cache GI (71). The bar is 33 fps on the
+MacBook Neo, with no quality given up for fps. The outside look (how current RTS games are judged on looks) is stage a's first step.
+No blocker, but the audit gains from seeing the new trees (27, in progress) in the game. Check: every view covered by a capture; each pick with a before/after pair; one fps pair for the round, while he is away.
+b never beside 14, 15, 17, 27, 85, 87, 107, 109.
+Model: Opus 5.6 · high for the audit, medium for the picks.
+
+### 111. UX run: audit, then the picks
+From notes (2026-12-23): "UX run".
+**The author's card (2026-12-23):** audit everything, he picks: menus, HUD, controls, alerts and readability, walked through as a new player and as a veteran.
+Stage a, the audit (no edits): each step of both walks (first start to first win; a veteran's match by hotkeys) with what costs time, misleads or is missed, a
+capture or a count (clicks, seconds, text size) as evidence, and a ranked list. He picks by card. Stage b builds the picks.
+Out of scope: tooltips and first-time hints (48), the books (35), the tutorial and campaign screens being built (31). Already there: the RTS UX round
+(groups, camera spots, alerts, idle Diggers) and the readability round (tactical view, far-zoom markers).
+His earlier rulings hold: brief hints, no help screens; star blue, no gold accents; WASD pans, keys named as on a US keyboard; AI internals never shown.
+Looked (2026-12-23), the backlog only; the outside look (RTS interface practice, accessibility guides) is stage a's first step.
+No blocker, but the audit gains from seeing the campaign page (31's slice, in progress) in the game. Check: both walks covered step by step; each pick measured before and after (clicks, seconds or a
+capture); `UXTrials` and `MenuTrials` still pass. b never beside 9, 31, 35, 45, 48, 94, 96.
+Model: Opus 5.6 · high for the audit, medium for the picks.
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1542,14 +1602,16 @@ slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 `AI/MechBrain.cs`: 7, 9, 12, 14, 22, 32, 89;
 roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
-`View/FXDirector.cs`: 14, 15, 17, 85, 87;
+`View/FXDirector.cs`: 14, 15, 17, 85, 87, 109, 110;
 `View/AudioDirector.cs`: 60, 61, 64, 65;
-menu and UI files: 9, 31b, 35, 45, 48, 96;
+menu and UI files: 9, 31b, 35, 45, 48, 96, 111;
 61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
 87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
-107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`).
+107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`);
+109a never beside 27, 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
+110b never beside 27, 107 (shaders); 111b never beside 94.
 A change to the seed-1000 map (24, 27) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 
@@ -1592,4 +1654,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
 105 and 106 added 2026-12-23 (the author's word, what 21 and its Targeting follow-up left open): neither needs another item; a rule change in 105 wants one Editor Full.
 107 and 108 added 2026-12-23 (the author's notes and his cards of that day): neither needs another item; 107 takes the birds seen at night from 65, which keeps the birds heard.
+109, 110 and 111 added 2026-12-23 (the author's notes and his cards of that day): none needs another item. 110 may share one fps pair with 87. 110's audit gains from the new trees (27), 111's from the campaign page (31's slice); neither waits.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.
