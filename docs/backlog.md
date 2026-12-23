@@ -83,7 +83,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 31 | Campaign (27 levels) | Modes | in progress (4da2c14, 2026-12-23; the author plays the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations, levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); left: 32b, eight builds) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
-| 34 | Research: a research house and research points | Rules | open (2026-12-23, the author's card; design first) | Opus 5.6 · xhigh (after a max design card) · no |
+| 34 | Research: a research house and research points | Rules | in progress (34a done 2026-12-23: [design](research-design.md)); next: 34b, three builds | Opus 5.6 · max (design), high (builds 1, 2), medium (build 3) · no |
 | 35 | The books readable in the game | Content | open | Opus 5.6 · medium · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.6 · medium · no |
 | 37 | Own music: LilyPond score, MuseScore 4 render | Audio | parked (experiment, until the author has time to listen) | Opus 5.6 · medium · no |
@@ -768,7 +768,7 @@ plays one). Story from the lore (canon; section 11's questions stay unanswered).
 campaign progress and a cheat gate (no cheat in it). Uses Mech mode (9) and 2 v 2 (32), which
 are built first, and the walks of 28 and 29; the tutorial (30, merged in 2026-12-19) is mission T of phase 2, after phase 1.
 **79 (the third-person view and the walking cutscene, 28 and 29) comes before it** (the author, 2026-12-18); it is done, so the build can start.
-The later acts need other items: Act II needs 9, Act III needs 32.
+The later acts need other items: Act II needs 9, Act III needs 32, mission 20 needs 34 (its survey party is the Surveyor).
 The row was reset from in progress to open on the author's card, 2026-12-20: no build has started.
 **Design (proposal, 2026-12-08): [campaign/campaign-design.md](campaign/campaign-design.md)**
 (structure, rules, technology, production, the author's decisions), with the story bible, the 27
@@ -852,7 +852,20 @@ A research building where researchers produce research points; technology costs 
 ore. Settle how it sits with the Armory's upgrades (replace, extend, or a separate tree) and
 teach the AI to use it.
 **Unparked (the author's card, 2026-12-23):** it changes the campaign's tech gate, so it is designed early.
-Model: Opus 5.6 max for a design card, then Opus 5.6 xhigh (audit 2026-12-09: must settle against the Armory upgrades and the campaign tech gate).
+**Design: [research-design.md](research-design.md)** (3dfb1ef, 2026-12-23), three builds; it settles what was open here. Research belongs to every
+Skirmish and Season match, both sides alike; the campaign hands out none.
+**His answers (cards, 2026-12-23; the design's section 15, not to be asked again):** a small tree of its own, and the Armory stays as it is. Points
+come only from reading ore: a Surveyor stands 15 s at an outcrop and writes one bearing, one an outcrop a side, none once it is mined out. Two steps,
+one of two each, the other gone for that match: **Watch** (outcrops read see 16 m) or **Depth** (they hold a fifth more ore) for 5 bearings and 100 ore;
+then **Gun** (enemy Marksmen, Thumpers, Gunners and Maulers show for 5 s when they fire) or **Stake** (men 15 s in one place shoot a fifth truer) for 8 and
+175. They are the Host's surveyors, at a Survey Post; a Surveyor works by himself on his own half, or goes where you send him. In the campaign only
+mission 20's survey party. One lore text approved as worded, entered by build 3. Builds 1 and 2 at high, build 3 at medium.
+Looked (2026-12-23): upgrades that change what a unit does and rule each other out beat hidden percentages ([Wayward Strategy](https://waywardstrategy.com/2020/06/08/the-tapestry-of-rts-design-upgrades-and-research/)): used, one of two a step, and both sides can see it.
+Looked (2026-12-23): research houses that make points by time let players rush one force far ahead ([Supreme Commander 2](https://www.macworld.com/article/1154173/supreme_commander2.html)): used, points come only from the map's outcrops.
+Looked (2026-12-23): scholars stand on special places, and each unlock costs more than the last ([Northgard](https://www.gamepressure.com/northgard-game-guide/lore/z5ab0b)): used, the work is out at the ore and the second step is dearer.
+Looked (2026-12-23): scholars speed up research by sitting in a building ([Age of Empires IV](https://www.pcgamesn.com/age-of-empires-4/delhi-sultanate-guide)): not used, upkeep the enemy can do nothing about.
+Looked (2026-12-23): posts of 1914-18 crossed bearings on a gun's flash to place it ([flash spotting](https://warfarehistorynetwork.com/article/locating-enemies-on-the-western-front/)): used, the points' name and the Gun Sheet.
+Model: Opus 5.6 max for the design, Opus 5.6 high for builds 1 and 2, Opus 5.6 medium for build 3, reviewer xhigh on 1 and 2 (his card, 2026-12-23).
 
 ### 35. The books readable in the game
 From notes: "the books should be readable in the game".
@@ -1700,8 +1713,8 @@ combat, morale, fire or AI behaviour is done, then the campaign goes on. Held ti
 (31b) finishes and commits. Counted: 2-7, 9, 10, 12, 14, 17, 22-24, 32, 34, 53, 85, 86, 88-91, 105, 109b and 87's rule
 picks. A new item of that kind joins this list; a look, sound, UI or platform item does not.
 
-**Order of work (a guess at the author's taste below rank 5):** 32 (its eight builds); 9 (card, then build); 34 (design
-card early: it settles the campaign's tech gate); 27; 45. Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
+**Order of work (a guess at the author's taste below rank 5):** 32 (its eight builds); 9 (card, then build); 34 (its three
+builds); 27; 45. Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
 morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 105, 109, 87. Then the rest of the campaign: 31c,
 59, 96. Not game changes, so not bound by this: 15, 36, 39, 43, 44, 46 and the others.
 Among the last things (the author, 2026-12-23): 40, and with it what needs a Windows build (98's Windows half).
@@ -1714,12 +1727,13 @@ slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 `AI/MechBrain.cs`: 7, 9, 12, 14, 22, 32, 89;
 roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
-`View/FXDirector.cs`: 14, 15, 17, 85, 87, 109, 110;
+`View/FXDirector.cs`: 14, 15, 17, 34, 85, 87, 109, 110;
 `View/AudioDirector.cs`: 60, 61, 64, 65, 113;
 menu and UI files: 9, 35, 45, 48, 96, 111;
 61 with 62; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
 113 never beside 9b (the view from behind the Mech);
+34 never beside 9, 48, 111 (`UI/HUDController.cs`);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
 107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`);
@@ -1746,7 +1760,7 @@ feasibility note until 32 is done).
 - **22b Wounded Scorchers:** other infantry sometimes carry a wounded Scorcher, but far less than they carry other infantry; lampwardens (celebrants) never; fellow Scorchers do. The reason is dislike, not fear of fire (lore: the flame-troops are called lamplighters, "not kindly": `docs/lore/starforge-lore.md`, the flame-troops line). Build 22a (celebrant steadies soldiers) and 22b to this.
 - **33 Multiplayer:** a feasibility note only, after 32; no build.
 - **37 Own music:** parked until the author has time to listen.
-- **34 Research:** back in the order by his card, 2026-12-23: its design session runs early.
+- **34 Research:** back in the order by his card, 2026-12-23; designed the same day ([design](research-design.md)), three builds left.
 - **40 Windows:** the author has a Windows PC to test on; cross-build here, give him the test steps.
 - **45 A normal game:** an itch.io page, version 0.x.
 - **46 Marketing plan:** after 45.
