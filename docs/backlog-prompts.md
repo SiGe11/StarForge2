@@ -47,7 +47,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 25 | Animation round: 25 + 26 | Opus 5.6 · medium | yes | fps pair |
 | 27 | Trees | Opus 5.6 · medium | yes | fps pair, baselines after |
 | 31a / 31b / 31c | Campaign: foundations + 11 / slice + 30 / levels | Opus 5.6 · high / medium / medium | yes | 31a: Full eval |
-| 32a / 32b | General alliances, 2 v 2: sweep and design / build | Opus 5.6 · high sweep (scouts), then max / Opus 5.6 · xhigh | no / yes | 32b: Full eval, baselines after |
+| 32b | General alliances, 2 v 2: build, eight sessions (32a done) | Opus 5.6 · xhigh | yes | Full eval at builds 1, 4, 8; benchmark at 3, 4 |
 | 33 | Multiplayer feasibility note (parked) | Opus 5.6 · high re-check (scouts), then xhigh | no | none |
 | 34 | Research design card (parked) | Opus 5.6 · max | no | none |
 | 35 | Books readable in the game | Opus 5.6 · medium | yes | none |
@@ -495,31 +495,21 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 32a. General alliances and 2 v 2: scout sweep and design
-Opus 5.6: the sweep at `/effort high` with `scout` subagents, then the design at `/effort max`. No Editor, no code. The author's word to start was given 2026-12-08 (built before the campaign).
+Done (6835c42 sweep, 60d0c20 design): no prompt.
 
-Relations: needs none; never beside none; before none.
+### 32b. General alliances and 2 v 2: build, eight sessions
+Opus 5.6 · xhigh, reviewer xhigh. One prompt for eight sessions: put the build's number for `<n>`, in the order of the design's section 9 (build 2 may run beside build 1).
+
+Relations: needs 32a (done); never beside 2, 3, 4, 5b, 6, 7, 9b, 11, 12, 14, 22, 23b, 24, 31a, 34, 53, 85, 86, 88, 89 (alone on AI, World and MapGen); before 31c, 33.
 ```text
-Backlog item 32 in /Users/sige/starforge, sweep and design stage only: general alliances (2 v 2, three-sided and four-way fields), four-player maps, allied Mechs. Read item 32 with python3 Tools/backlog.py show 32, docs/campaign/campaign-design.md (R10, R17, decision 7), docs/ai.md, docs/mechs.md, docs/two-vs-two-ai.md (the AI concept and technical draft of 2026-12-15: check it against your sweep, and put its section 18 choices on your cards), the lore on the four wings, and the area notes for World, World/MapGen, AI, Game and View.
+Backlog item 32 in /Users/sige/starforge, build <n> of 8: general alliances, as section 9 of docs/alliances-design.md describes that build. Read item 32 with python3 Tools/backlog.py show 32, the whole design, the rows of docs/alliances-sweep.md the design gives build <n>, and for builds 4 to 7 docs/two-vs-two-ai.md as the design amends it.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 32, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 32's index status to in progress (<this session's title>, <date>).
-Decided by the author: general alliances, teams as a per-side setting; allied Mechs coordinate, may be mended at an ally's bay, and each is a little weaker so the player stays the deciding force; base positions are a generator input. Write no code. First a sweep (the author starts this session at `/effort high`: fan its parts out to parallel `scout` subagents) listing every two-team assumption (rules such as u.team < 2, sight and Sees per team, the mirrored map and ore twins, the evaluation and benchmark, the HUD, AI memory, Mech speech line variants, palettes); write it under docs/, then stop and ask the author to switch to `/effort max`. Then a short design under docs/ (teams and shared sight, the four-base map with the ore still mirrored through the centre, allied Mech rules and talk, what the Commander knows of an ally by the AI invariants, the evaluation for four sides, the checks, the split into build sessions) and the open choices to the author on AskUserQuestion cards. Write his answers into item 32's text.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks); the status stays in progress; no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 32 design: <shas>; check: sweep covers <n> touch points; open: <cards unanswered or none>" (or "BLOCKED 32: <why>").
-```
-
-### 32b. General alliances and 2 v 2: build
-Opus 5.6 · xhigh, reviewer xhigh. Changes the seed-1000 map: baselines re-taken once after 24, 27 and 32.
-
-Relations: needs 32a; never beside 2, 3, 4, 5b, 6, 7, 9b, 11, 12, 14, 22, 23b, 24, 31a, 34, 53, 85, 86, 88, 89 (alone on AI, World and MapGen); before 31c, 33.
-```text
-Backlog item 32 in /Users/sige/starforge, build stage <whole | the part the design names>: general alliances, four-player maps, allied Mechs. Read item 32 with python3 Tools/backlog.py show 32, the sweep and design the 32a session wrote, docs/two-vs-two-ai.md (the AI draft, as the design amended it), docs/ai.md, docs/mechs.md and the area notes for World, World/MapGen, World/Mech, AI, Game, View and Editor.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 32, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: confirm 32's index status reads in progress and add this session's title.
-Build to the design, touch point by touch point from the sweep. A 1 v 1 match on the old settings must play exactly as before: that is the first gate. The Commander learns of an ally only by the AI invariants; allied Mechs' new lines follow the lore's writing rules; the ore stays mirrored through the map centre.
-Checks: a Full evaluation of 1 v 1 against the last record before any four-side work is called done (heavy run: only while the author says he is away, or when he starts it), MapChecks.Report, AgentPlay.GroveBatch and IslandBatch on four-base maps, Editor/WingTrials.cs, BayEdgeCases.Run, MathChecks.Run (0 mismatches), a new four-side AI trial played to its end over fixed seeds; reviewer at effort xhigh.
+First step: set 32's index status to in progress (build <n> of 8, <this session's title>, <date>).
+Do build <n> only, row by row, by symbol and not by line. The author's 17 answers (the design's section 11) are decisions: never ask them again. A 1 v 1 match plays as before: that is the gate of every build.
+Checks: the design's 8.1, the trials its 8.2 names for build <n>, and what section 9 says the build ends with (a Full or an fps run only while the author says he is away, or when he starts it); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 32 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 32: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 32: <why>").
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), with a line "Build <n> done (<work sha>, <date>)" in item 32's text; the status is done only after build 8; no push.
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 32 build <n>: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 32: <why>").
 ```
 
 ### 33. Multiplayer: second audit (after 32)
