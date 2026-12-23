@@ -89,7 +89,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 37 | Own music: LilyPond score, MuseScore 4 render | Audio | parked (experiment, until the author has time to listen) | Opus 5.6 · medium · no |
 | 38 | WASD panning sometimes stops (windowed) | Bug | done (d1863bd, ad7f2e1, 2026-12-09; real Cmd+Tab unproven) | Opus 5.5 · medium · no |
 | 39 | More fps without losing quality | Performance | open (ongoing) | Opus 5.6 · high · no |
-| 40 | Windows build | Platform | open | Opus 5.6 · medium · no |
+| 40 | Windows build | Platform | parked (the author, 2026-12-23: among the last things; nothing built yet) | Opus 5.6 · medium · no |
 | 41 | Engine and tool upgrades | Maintenance | done (1e1c012, 2026-12-15): on 6000.7.0f1; follow-ups 69-72 | Sonnet 5.5 · medium · no |
 | 42 | Full project audit | Audit | open | Opus 5.6 · high, with scouts · no (delta only) |
 | 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.6 · medium reads, Opus 5.6 · high synthesis · no |
@@ -1022,6 +1022,22 @@ on by default): ship them in any zip or installer. 6.7 also fixed a Windows x64 
 FSR 1 stays the upscaler there (FSR 3/4 are D3D12-only and temporal: 70).
 Model: Opus 5.6 medium for both parts (audit 2026-12-09: two parts: build from this Mac, then test on a host).
 98 (2026-12-22) signs this build and makes its installer: this item comes before 98.
+Looked (2026-12-23): Unity cross-builds a Windows player from a Mac with Mono only, IL2CPP needs a Windows host
+(https://discussions.unity.com/t/why-is-there-no-windows-il2cpp-build-module-for-macos-installations-of-unity/919172): used, Mono it is.
+On a Mac, DXC could not target D3D ("can only use DXC to target D3D from the Windows Editor", an empty URP project; fixed 6000.0.23f1,
+https://issuetracker.unity3d.com/issues/shader-errors-in-dxc-when-building-for-windows-platform-on-a-macos-machine): used, the build log is
+searched for DXC and shader errors. DirectX ignores an indirect draw's StartInstance, by design
+(https://issuetracker.unity3d.com/issues/indirect-argument-startinstance-is-ignored-on-directx-when-using-rendermeshindirect): used, checked in
+the grass. An unsigned game from a browser-downloaded zip gets SmartScreen; Unblock on the zip before unpacking avoids it
+(https://bugnet.io/blog/how-to-fix-windows-protected-your-pc-smartscreen-warning-for-your-game): used, in the test steps. D3D12 can hitch at first
+use of a pipeline and Unity's warm-up for it needs a development-build trace (https://docs.unity3d.com/Manual/shader-pso-trace-warming.html):
+not used yet, the test compares both APIs first.
+Parked 2026-12-23 (the author's word: among the last things), before any build or code. Known so far: the Editor has no Windows Build
+Support (Mono): `unity install-modules --editor-version 6000.7.1f1 -m windows-mono` (421 MB, 1.06 GB installed) or Unity Hub, **on his
+word only**, and the open Editor probably needs a restart. Read in the code, not tried: `StallCatcher` starts `/usr/bin/sample` with no
+platform guard (a test tool; it catches the failure and stops); `SantaHat` asks each system's calendar in its own `#if`; no Metal-only
+shader pragma; SF_Grass passes its buffer offset itself (`_SF_GrassBase`), so the ignored StartInstance does not touch it;
+`ProjectSettings` lists D3D11 then D3D12 for Windows, no Vulkan.
 
 ### 41. Engine and tool upgrades
 From notes: "Blender update"; "Unity 7?".
@@ -1621,9 +1637,10 @@ combat, morale, fire or AI behaviour is done, then the campaign goes on. Held ti
 picks. A new item of that kind joins this list; a look, sound, UI or platform item does not.
 
 **Order of work (a guess at the author's taste below rank 5):** 32 (its eight builds); 9 (card, then build); 34 (design
-card early: it settles the campaign's tech gate); 27; 45. Then: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one
+card early: it settles the campaign's tech gate); 27; 45. Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
 morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 105, 109, 87. Then the rest of the campaign: 31c,
 59, 96. Not game changes, so not bound by this: 15, 36, 39, 43, 44, 46 and the others.
+Among the last things (the author, 2026-12-23): 40, and with it what needs a Windows build (98's Windows half).
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
