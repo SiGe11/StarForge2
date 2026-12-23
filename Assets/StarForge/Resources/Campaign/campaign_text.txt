@@ -55,7 +55,7 @@ ui.camp.again = FIGHT AGAIN
 ui.camp.next = NEXT FIELD
 ui.camp.back = BACK TO CAMP
 ui.camp.wing = YOUR WING
-ui.camp.across = ACROSS THE FIELD
+ui.camp.across = FACING WING
 ui.camp.difficulty = DIFFICULTY
 ui.camp.story = STORY
 ui.camp.story.desc = The opposing staff stays at Recruit, its attacks are thinner and the bell waits for you.
@@ -97,12 +97,12 @@ ui.pause.skip.body = Leave the prologue here and go on to the first field? It ca
 intro.cerdic.1 = A thousand years ago the fire the Makers worked went out. The record does not say why. It begins on the next morning and has not stopped since.
 intro.cerdic.2 = The Empire has two hands. On the matter of the Starforge neither has spoken. I keep a page for each of them, and both pages are blank.
 intro.cerdic.3 = On Vesper the quenchstone lies in facing seams, and the surveyors say every seam runs back to one place. The Host asked the Muster what should be done there. The Muster answered four ways.
-intro.cerdic.4 = So the Host is four wings on one world. Each sings vespers at the first star, in the same words, sometimes within earshot of the wing across. In law it is called a disputed custody.
-intro.cerdic.5 = You are posted to a company on one seam, for a season. The staff across has your file from before the Division. I keep the other copy. The lift is down, Commander.
+intro.cerdic.4 = So the Host is four wings on one world. Each sings vespers at the first star, in the same words, sometimes within earshot of the facing wing. In law it is called a disputed custody.
+intro.cerdic.5 = You are posted to a company on one seam, for a season. The facing staff has your file from before the Division. I keep the other copy. The lift is down, Commander.
 
 # ==== T. Since the Lift
 mt.title = Since the Lift
-mt.cerdic.brief = The company holds this yard, the old field wall above it and nothing else yet.\n\nThe stream below the yard has one ford a Mauler can use. The wing across knows that as well as we do, and its pickets were on this bank at noon. Put a squad on the ford before full dark. Lark has the most hands, and the newest of them; the mender tells me the iron fits.\n\nVespers is at the first star. The staff across keeps the same hour. I have it on file that they have used it.
+mt.cerdic.brief = The company holds this yard, the old field wall above it and nothing else yet.\n\nThe stream below the yard has one ford a Mauler can use. The facing wing knows that as well as we do, and its pickets were on this bank at noon. Put a squad on the ford before full dark. Lark has the most hands, and the newest of them; the mender tells me the iron fits.\n\nVespers is at the first star. The facing staff keeps the same hour. I have it on file that they have used it.
 # the walk (campaign-scripts.md, section 3)
 mt.maud.eight = Eight.
 mt.maud.lark = Right. You. Lark. Mender's awning, then the wall. The rest, wait for your firsts.
@@ -159,7 +159,7 @@ mt.net.down = Down the lift: {came}.
 
 # ==== 1. Twin Seams
 m01.title = Twin Seams
-m01.cerdic.brief = The seam below this camp has a twin. The surveyors found it in the same week, the same length and the same depth, on the other side of the valley's middle. The wing across has pitched a forward camp on top of it.\n\nThe surveyors hold that the two are one pour. I have given them one page in the ledger, with two columns, and both columns are being filled.\n\nRaise what the company lacks: a Garrison, a Bunkhouse, a Sentinel where you would not like to be surprised. A Hauler carries more than a Digger. Then take the forward camp down. If it still stands when half the twin is drawn, they will have had the better of the seam.
+m01.cerdic.brief = The seam below this camp has a twin. The surveyors found it in the same week, the same length and the same depth, on the other side of the valley's middle. The facing wing has pitched a forward camp on top of it.\n\nThe surveyors hold that the two are one pour. I have given them one page in the ledger, with two columns, and both columns are being filled.\n\nRaise what the company lacks: a Garrison, a Bunkhouse, a Sentinel where you would not like to be surprised. A Hauler carries more than a Digger. Then take the forward camp down. If it still stands when half the twin is drawn, they will have had the better of the seam.
 m01.obj.garrison = Raise a Garrison
 m01.obj.camp = Destroy the forward camp
 m01.opt.half = Before half the twin is drawn
@@ -170,19 +170,19 @@ m01.cerdic.quarter = A quarter of the twin is drawn. Our own column stands at {o
 m01.cerdic.half = Half the twin is drawn. I mention it for the file.
 m01.cerdic.won = The forward camp is struck. There is one column left to fill, and it is ours.
 m01.loss.foundry = The Foundry is lost.
-m01.note.file = File opened on the officer across, after the first engagement on the seam. The officer fielded {soldiers} soldiers and first came to us at {minute} minutes. {habit} Expect the same at the wall. No change to the grade.
-m01.note.never = File opened on the officer across, after the first engagement on the seam. The officer fielded {soldiers} soldiers and did not come to us at all. {habit} Expect patience at the wall. No change to the grade.
+m01.note.file = File opened on the facing officer, after the first engagement on the seam. The officer fielded {soldiers} soldiers and first came to us at {minute} minutes. {habit} Expect the same at the wall. No change to the grade.
+m01.note.never = File opened on the facing officer, after the first engagement on the seam. The officer fielded {soldiers} soldiers and did not come to us at all. {habit} Expect patience at the wall. No change to the grade.
 
 # ==== 2. The Wall
 m02.title = The Wall
-m02.cerdic.brief = The company has moved up the valley and left its wall behind. There is one old field wall on this ground. The wing across is behind it, with two Sentinels.\n\nYou will have no Foundry here and no Workshop. What comes, comes down the lift, every two minutes. I have asked for ten each time. I ask for ten so that the figure is on file.\n\nThe Rocketeers are for the Sentinels. Everyone else should go from wall to wall and stay out of the open. Factor Pim has a pitch for one field hospital, and a price.\n\nA company keeps vespers at its wall, when it has one. The first star is ten minutes off. It would be a pity to hear the bell from the wrong side.
-m02.cerdic.brief.story = The company has moved up the valley and left its wall behind. There is one old field wall on this ground. The wing across is behind it, with two Sentinels.\n\nYou will have no Foundry here and no Workshop. What comes, comes down the lift, every two minutes. I have asked for ten each time. I ask for ten so that the figure is on file.\n\nThe Rocketeers are for the Sentinels. Everyone else should go from wall to wall and stay out of the open. Factor Pim has a pitch for one field hospital, and a price.\n\nA company keeps vespers at its wall, when it has one. The first star is some way off yet. It would be a pity to hear the bell from the wrong side.
+m02.cerdic.brief = The company has moved up the valley and left its wall behind. There is one old field wall on this ground. The facing wing is behind it, with two Sentinels.\n\nYou will have no Foundry here and no Workshop. What comes, comes down the lift, every two minutes. I have asked for ten each time. I ask for ten so that the figure is on file.\n\nThe Rocketeers are for the Sentinels. Everyone else should go from wall to wall and stay out of the open. Factor Pim has a pitch for one field hospital, and a price.\n\nA company keeps vespers at its wall, when it has one. The first star is ten minutes off. It would be a pity to hear the bell from the wrong side.
+m02.cerdic.brief.story = The company has moved up the valley and left its wall behind. There is one old field wall on this ground. The facing wing is behind it, with two Sentinels.\n\nYou will have no Foundry here and no Workshop. What comes, comes down the lift, every two minutes. I have asked for ten each time. I ask for ten so that the figure is on file.\n\nThe Rocketeers are for the Sentinels. Everyone else should go from wall to wall and stay out of the open. Factor Pim has a pitch for one field hospital, and a price.\n\nA company keeps vespers at its wall, when it has one. The first star is some way off yet. It would be a pity to hear the bell from the wrong side.
 m02.obj.wall = Take the old wall
 m02.obj.dark = Take the old wall in the dark
 m02.opt.vespers = Take it before the first star
 m02.hint.pitch = V, then H: a Field Hospital. The credit covers one.
 m02.hint.rockets = Rocketeers wreck Sentinels. Keep them behind the Troopers.
-m02.pim.pitch = One pitch on this bank, Commander, forty stars, and your wing's credit covers it. The wing across paid the same for theirs. I tell every wing so. It saves a great deal of lying.
+m02.pim.pitch = One pitch on this bank, Commander, forty stars, and your wing's credit covers it. The facing wing paid the same for theirs. I tell every wing so. It saves a great deal of lying.
 m02.cerdic.lift = {came}. You asked for ten.
 m02.net.lift = Down the lift: {came}. Asked for: ten.
 m02.maud.go = Lark. Two towers and a full wall. We'll go by halves.
@@ -197,7 +197,7 @@ m02.loss.company = There is less than a squad left standing.
 
 # ==== 3. Long Vespers
 m03.title = Long Vespers
-m03.cerdic.brief = Five Sentinels close the valley here, from one slope to the other. A Mauler shoots a good deal further than a Sentinel does, provided someone can see what it is shooting at.\n\nThe wing has sent you a battery of three. The first of them is called Long Vespers. The crew tell me it is because it is always evening by the time the guns have finished. I have asked them to be punctual, and they were polite about it.\n\nSkimmers see furthest. Put one where it can look at a tower. The wing across has Lancers, which are made for hunting Maulers, and a staff that has read the same tables I have.\n\nKeep the Foundry. Bring Long Vespers home if you can.
+m03.cerdic.brief = Five Sentinels close the valley here, from one slope to the other. A Mauler shoots a good deal further than a Sentinel does, provided someone can see what it is shooting at.\n\nThe wing has sent you a battery of three. The first of them is called Long Vespers. The crew tell me it is because it is always evening by the time the guns have finished. I have asked them to be punctual, and they were polite about it.\n\nSkimmers see furthest. Put one where it can look at a tower. The facing wing has Lancers, which are made for hunting Maulers, and a staff that has read the same tables I have.\n\nKeep the Foundry. Bring Long Vespers home if you can.
 m03.obj.line = Break the line of Sentinels
 m03.opt.vespers = Bring Long Vespers through
 m03.hint.spot = A Mauler hits what a Skimmer can see.
@@ -213,7 +213,7 @@ m03.loss.foundry = The Foundry is lost.
 
 # ==== 4. Seven Minutes
 m04.title = Seven Minutes
-m04.cerdic.brief = The wing has given the company leave to raise a gantry. When it stands, a ship of the High Watch begins its passage over the horizon, and at the end of the passage an order sends down one knight and one core, for this field and no other.\n\nWhich order, and which knight, nobody on this staff will know until the drop. The orders share nothing with us. They are scrupulous about it.\n\nThe wing across has the same arithmetic. A gantry that falls before the drop cancels the summons, and their staff will have written in its file whether you defend what you build. I would prefer it to read that you do.\n\nSeven minutes is four hundred and twenty seconds. I have checked.
+m04.cerdic.brief = The wing has given the company leave to raise a gantry. When it stands, a ship of the High Watch begins its passage over the horizon, and at the end of the passage an order sends down one knight and one core, for this field and no other.\n\nWhich order, and which knight, nobody on this staff will know until the drop. The orders share nothing with us. They are scrupulous about it.\n\nThe facing wing has the same arithmetic. A gantry that falls before the drop cancels the summons, and their staff will have written in its file whether you defend what you build. I would prefer it to read that you do.\n\nSeven minutes is four hundred and twenty seconds. I have checked.
 m04.obj.bay = Raise the Mech Bay
 m04.obj.hold = Hold the bay until the drop
 m04.obj.petition = Petition the knight
@@ -231,7 +231,7 @@ m04.cerdic.won = The field is clear and the company has a knight. I have opened 
 m04.loss.foundry = The Foundry is lost, and there is nobody left to raise a gantry.
 m04.loss.bay = The gantry has fallen. No ship answers a second.
 
-# ---- the officer's habit, as the first intercepted note puts it (by what the staff across read most)
+# ---- the officer's habit, as the first intercepted note puts it (by what the facing staff read most)
 note.habit.none = Our staff saw too little to call anything a habit.
 note.habit.0 = The officer comes early and in strength.
 note.habit.1 = The officer feeds the seam before the guns.

@@ -4,7 +4,7 @@
 // cannot be larger than its panel. The Game view renders at any fixed size, so the sweep puts it
 // at each size in turn (PlayModeWindow.SetCustomRenderingResolution) and reads the layout:
 //   Sweep / SweepReport   (a fresh Play at the menu, ~2 min): main menu, Settings' Display and
-//                         Graphics tabs at every size; elements past the panel, one-line labels wider
+//                         Graphics tabs and Operation setup at every size; elements past the panel, one-line labels wider
 //                         than their box (MenuWalkTrial.Inspect), the panel's logical size; shots at a few.
 //   SweepHud / SweepReport (in a match: MenuTrials.DeployPlayer first): the HUD at every size, also
 //                         the HUD's blocks overlapping one another.
@@ -377,6 +377,17 @@ namespace StarForge.EditorTools
                         Call("SetSettingsTab", tab);
                         yield return Wait(0.4f);
                         bad += Check(tab == 1 ? "display" : "graphics", s);
+                    }
+                    Call("Pop");
+                    yield return Wait(0.3f);
+                    Call("OpenSetup", false);
+                    yield return Wait(0.4f);
+                    bad += Check("setup", s);
+                    if (ResolutionTrials.ShotAt.Contains(s))
+                    {
+                        ScreenCapture.CaptureScreenshot($"Temp/res_setup{(uiSize < 0.999f ? $"_ui{uiSize * 100f:0}" : "")}_{s.x}x{s.y}.png", 1);
+                        yield return null;
+                        yield return null;
                     }
                     Call("Pop");
                     yield return Wait(0.3f);

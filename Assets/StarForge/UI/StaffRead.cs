@@ -99,11 +99,11 @@ namespace StarForge.UI
             if (m == null || m.games <= 0)
                 return HasOfficer(m, wing)
                     ? $"{Given(m, wing)}'s staff has your peacetime papers and no engagement with you on file yet."
-                    : "The staff across the field has your peacetime papers and no engagement with you on file yet.";
+                    : "The facing staff has your peacetime papers and no engagement with you on file yet.";
             int style = Top(m.styleHistogram);
             int last = m.playerOpenings != null && m.playerOpenings.Length > 0 ? m.playerOpenings[m.playerOpenings.Length - 1] : -1;
             var sb = new StringBuilder();
-            sb.Append(HasOfficer(m, wing) ? $"{Given(m, wing)}'s staff has" : "The staff across the field has");
+            sb.Append(HasOfficer(m, wing) ? $"{Given(m, wing)}'s staff has" : "The facing staff has");
             sb.Append($" {Engagements(m.games)} with you on file");
             if (style >= 0) sb.Append($" and expects an officer who {Does[style]}");
             sb.Append('.');
@@ -123,7 +123,7 @@ namespace StarForge.UI
             int plan = f.plan >= 0 && f.plan < (int)Strategy.Count ? f.plan : 0;
 
             // 1. The read of this engagement.
-            string staff = HasOfficer(m, wing) ? $"{given}'s staff" : "The staff across the field";
+            string staff = HasOfficer(m, wing) ? $"{given}'s staff" : "The facing staff";
             if (style >= 0) sb.Append($"{staff} reads you as an officer who {Does[style]}.");
             else sb.Append($"{staff} saw too little of you to say much.");
             // 2. The opening, when it differs from the whole.

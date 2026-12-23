@@ -242,7 +242,7 @@ lean and its habits hold as in section 2. Its knight takes its wing's lean in th
 as the player's, and backlog 52's petitions from the staff are judged with it; how often the
 staff asks does not lean (52's card stands). In Observe both staffs do all of this.
 
-**Against the player's.** The wing across is on the posting, as the opponent's wing is on the
+**Against the player's.** The facing wing is on the posting, as the opponent's wing is on the
 player's setup page, so the staff may know which company can appear and how the other knight is
 asked. What the player does with it the staff learns only by sight (`Snapshot.seen[]`, the fog
 as ever):

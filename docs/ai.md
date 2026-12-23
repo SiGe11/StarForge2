@@ -23,7 +23,7 @@ pause menu) shows the same text under *The opponent*.*
   while your army is away, or a feint. When its picture of you changes, so does
   its plan.
 - **It fights after its wing's doctrine.** When you choose the wings on Operation setup, the
-  staff across leans a little to its wing's way (a standing nudge on its plans, never learnt or
+  facing staff leans a little to its wing's way (a standing nudge on its plans, never learnt or
   saved): the Kindlers (Blue) to raids and the timing push, seldom the wall, and they raid more;
   the Keepers (Red) to the Sentinel wall and the counter-attack, seldom raids, with one Sentinel
   more; the Bearers (Green) to the second ore line and the big economy, seldom the rush, with more
@@ -113,9 +113,9 @@ pause menu) shows the same text under *The opponent*.*
   and which of its plans worked against you, and each new match starts from that.
   It still scouts every game, so if you change how you play, it will notice.
   There is no switch for this in the game: the opponent learning you is the game.
-- **It is one officer, and you can see its file grow.** The staff across the field
+- **It is one officer, and you can see its file grow.** The facing staff
   belongs to one officer, named in the lore's way ("Ilse of House Varen, under the
-  Wren"), drawn once and kept with the memory: one for each wing that stands across, of a
+  Wren"), drawn once and kept with the memory: one for each facing wing, of a
   house that serves that wing, while what the staff has learnt of you is shared by all four. Operation setup names the officer and
   says in one line what its staff expects of you; the after-action report carries an
   intercepted Annalists' note of three or four sentences: how the staff read you, the

@@ -62,7 +62,7 @@ does the mouse.
 
 - **Skirmish** opens *Operation setup*: the battlefield from above with both bases and the
   ore, the opponent (Recruit, Veteran, Commander, with its actions a minute and reaction
-  time), **your wing** and **the wing across** (Blue, Red, Green or Yellow, never the same twice;
+  time), **your wing** and **the facing wing** (Blue, Red, Green or Yellow, never the same twice;
   the same roster and iron for all four but one **company** of its own each, trained only by that wing (the four last rows of the unit table; none in a match with no wing choice), and each brings its **doctrine**: how its staff fights and
   how its captains ask the knight, named on the page while a wing row is chosen; the choice is kept), the
   starting game speed, whether each side may call down a **Mech** (one a side, or none: then nobody
@@ -71,7 +71,7 @@ does the mouse.
   **Observe** is the same page for two AIs.
 - **A Season**: nine engagements on one posting against the same officer, the same page in season
   mode. The opposing staff is a Recruit for the first three, a Veteran for the next three and a
-  Commander for the last three, whatever the Skirmish setting; your wing and the wing across are
+  Commander for the last three, whatever the Skirmish setting; your wing and the facing wing are
   chosen before the first and kept. Before each engagement two **areas of operations** are offered
   (choose one and its map is surveyed onto the page, with whether it is fought by day, by night or on
   the Night of the Quenching, and whether showers are due): the third and sixth are night fields, the
@@ -89,12 +89,12 @@ does the mouse.
   hold `Esc` to skip) and then the tutorial, which teaches by doing: a brief hint stands at the
   control each step needs and goes when the thing is done. At the first start the game offers it
   once. The **camp** has four places: the Annalist's table (the briefing, the seam chart, the
-  wings, the difficulty, and what was intercepted from the staff across), the mender's awning (the
+  wings, the difficulty, and what was intercepted from the facing staff), the mender's awning (the
   company roll, with the names in each iron, and the fallen), the wall (scenes seen before) and
   the gantry (the knight, and one gift to him). Each field has its own ground, its own aim, extras
   to do *if you can*, and its own list of what may be raised: some give you soldiers and no base.
   A won field can be fought again at any difficulty; the prologue can be left out. The cheat does
-  nothing here, and the officer across keeps a memory of you that belongs to this campaign alone.
+  nothing here, and the facing officer keeps a memory of you that belongs to this campaign alone.
 - **Field manual**: every unit and structure from the game's own data (cost, what trains it,
   what it needs, hit points, damage a second, range, speed, sight), how the opponent thinks,
   the keys, the **Chronicle**: the world in twenty-three short entries, six of them with a

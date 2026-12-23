@@ -930,7 +930,7 @@ namespace StarForge.UI
                 MatchSettings.playerWing = v;
                 SaveWings();
             });
-            acrossWingNav = SelectorRow(setup, rows, "WING ACROSS", null, WingOptions, () => MatchSettings.acrossWing, v =>
+            acrossWingNav = SelectorRow(setup, rows, "FACING WING", null, WingOptions, () => MatchSettings.acrossWing, v =>
             {
                 if (SeasonWingsKept) return;
                 if (v == MatchSettings.playerWing)

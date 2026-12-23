@@ -32,7 +32,7 @@ You join a battle that has been going for seven minutes, look at the whole field
 
 ### 3.1 The seven minutes
 
-- **Setup page:** your order (one of the eight), your wing and the wing across, the difficulty, the area. Nothing about parts yet.
+- **Setup page:** your order (one of the eight), your wing and the facing wing, the difficulty, the area. Nothing about parts yet.
 - **The battle:** both sides are played by a `Commander`. Both start with a finished gantry (`GameWorld.Field` with a `MechBay` force), so both drops fall at 7:00 by today's rule and `MechDropDelay` is not touched.
 - **Running it forward:** as `BenchmarkRunner.Skip` does it, cameras off and pinned steps. The built player ran 545 s of match in 42 s, so the 411 s to the drop call should take about half a minute. Your order's page is on screen meanwhile.
 - **A battle you cannot join:** if your gantry or your last Foundry is gone before the call, the next seed is run. How often that happens is not known (check 2).

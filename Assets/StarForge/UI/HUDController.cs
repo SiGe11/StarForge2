@@ -1397,7 +1397,7 @@ namespace StarForge.UI
             "Foundry, your Diggers), come in straight or round a flank, gather before they go in, and sometimes split to hit two " +
             "places at once. About half the time it keeps a pair of Skimmers raiding your Diggers whatever else it is doing. " +
             "A plan that is not paying off is dropped, and a way in that you beat is not tried again soon.\n\n" +
-            "It fights after its wing's doctrine. When you choose the wings on Operation setup, the staff across leans a little to its " +
+            "It fights after its wing's doctrine. When you choose the wings on Operation setup, the facing staff leans a little to its " +
             "wing's way: the Kindlers (Blue) to raids and the timing push, seldom the wall, and they raid more; the Keepers (Red) to the " +
             "Sentinel wall and the counter-attack, seldom raids, with one Sentinel more; the Bearers (Green) to the second ore line and " +
             "the big economy, seldom the rush, with more Haulers and a field hospital sooner; the Returners (Yellow) to the wall until " +
@@ -1433,7 +1433,7 @@ namespace StarForge.UI
             "and a site no Digger has come to in a minute it strikes and pegs again elsewhere.\n\n" +
             "It remembers you. Between matches it keeps a record of how you tend to play and which of its plans worked against " +
             "you, and each new match starts from that. It still scouts every game, so if you change how you play, it will notice. " +
-            "Each wing that stands across sends its own officer, named on Operation setup, and their staffs keep one file on you: before each match setup says what the staff " +
+            "Each facing wing sends its own officer, named on Operation setup, and their staffs keep one file on you: before each match setup says what the staff " +
             "expects of you, and after it the report carries the staff's note on how it read you, what it did about it and whether that paid.";
     }
 }

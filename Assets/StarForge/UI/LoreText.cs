@@ -250,7 +250,7 @@ namespace StarForge.UI
             "The Biolab's creatures swore nothing, so they never desert. Neither do Diggers or aircrews.",
             "Field walls and ruined farmhouses are what the Clearance left on Vesper. Soldiers fight from behind them.",
             "An order answers a gantry once. Lose the Mech Bay before the drop and no knight comes; lose the Mech and none follows.",
-            "The staff across the field kept your file from the last engagement. Open differently.",
+            "The facing staff kept your file from the last engagement. Open differently.",
             "The lance was licensed against knights and their cheap copies: a Mech-Hunter fells an Ironclad in two shots.",
             "Squads on the field net go by birth-star names. Point at a report and its soldiers are ringed on the field.",
             "A knight takes no orders. The Gantry Right owes you his guns, not his obedience.",

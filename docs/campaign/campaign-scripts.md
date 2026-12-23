@@ -22,11 +22,11 @@ On Vesper the quenchstone lies in facing seams, and the surveyors say every seam
 
 **Plate 4.** *The vespers plate, v2 (prompt 4): a company kneeling at its wall, breastplates down, lamps along the coping.*
 
-So the Host is four wings on one world. Each sings vespers at the first star, in the same words, sometimes within earshot of the wing across. In law it is called a disputed custody.
+So the Host is four wings on one world. Each sings vespers at the first star, in the same words, sometimes within earshot of the facing wing. In law it is called a disputed custody.
 
 **Plate 5.** *The lift coming down through cloud toward a yard, an awning, a stack of empty iron.*
 
-You are posted to a company on one seam, for a season. The staff across has your file from before the Division. I keep the other copy. The lift is down, Commander.
+You are posted to a company on one seam, for a season. The facing staff has your file from before the Division. I keep the other copy. The lift is down, Commander.
 
 ## 2. Briefings
 
@@ -36,11 +36,11 @@ You are posted to a company on one seam, for a season. The staff across has your
 
 The company holds this yard, the old field wall above it and nothing else yet.
 
-The stream below the yard has one ford a Mauler can use. The wing across knows that as well as we do, and its pickets were on the far bank at noon. Put a squad on the ford before full dark. Lark has the most hands, and the newest of them; the mender tells me the iron fits.
+The stream below the yard has one ford a Mauler can use. The facing wing knows that as well as we do, and its pickets were on the far bank at noon. Put a squad on the ford before full dark. Lark has the most hands, and the newest of them; the mender tells me the iron fits.
 
 There is an outcrop of quenchstone beside the ford. The Diggers will not work it while a gun reaches it, so if you want it for the Foundry, the ford comes first.
 
-Vespers is at the first star. The staff across keeps the same hour. I have it on file that they have used it.
+Vespers is at the first star. The facing staff keeps the same hour. I have it on file that they have used it.
 
 ### Mission 4: Seven Minutes
 
@@ -50,7 +50,7 @@ The wing has given the company leave to raise a gantry. When it stands, a ship o
 
 Which order, and which knight, nobody on this staff will know until the drop. The orders share nothing with us. They are scrupulous about it.
 
-The wing across has the same arithmetic. A gantry that falls before the drop cancels the summons, and their staff will have written in its file whether you defend what you build. I would prefer it to read that you do.
+The facing wing has the same arithmetic. A gantry that falls before the drop cancels the summons, and their staff will have written in its file whether you defend what you build. I would prefer it to read that you do.
 
 Seven minutes is four hundred and twenty seconds. I have checked.
 
@@ -68,7 +68,7 @@ Letters from home have begun to come down on the lift. They are a season old. Th
 
 *Chart: the head of the valley, both pairs' camps, four gantry sites, a birch wood between, one ford behind the company.*
 
-This is the field the alliance was agreed for. Our cousins of the pair hold the right of the line; the wing across and the fourth hold the far ridge. Four gantries will be raised this morning, and the Gantry Right will answer all four.
+This is the field the alliance was agreed for. Our cousins of the pair hold the right of the line; the facing wing and the fourth hold the far ridge. Four gantries will be raised this morning, and the Gantry Right will answer all four.
 
 The Knight-Warden has walked the ground. He asked me to mark one ford behind the line, so I have marked it. There is no second.
 
@@ -84,7 +84,7 @@ The company holds a core. I have looked for a precedent in the Annals and found 
 
 Serjeant Kell has the order's word by his set. By the orders' use no core changes hands until nine nights have been kept over its knight. A carrying party comes down at the end of the ninth, and until then the company holds it in trust. I asked him what trust requires. He says it requires the company to be here on the ninth night.
 
-There is a second word. While we hold it, the High Watch answers none of our gantries and grants us no lance. The wing across has both, and its knight is now the only Mech against us on this seam.
+There is a second word. While we hold it, the High Watch answers none of our gantries and grants us no lance. The facing wing has both, and its knight is now the only Mech against us on this seam.
 
 The camp moves tonight, north, past their pickets. The awning goes in the middle of the column. Keep the night, Commander.
 
@@ -153,7 +153,7 @@ The company has had nine watches and no sleep. Serjeant Kell has not left the aw
 **Maud** *(sitting against the wall):* Back before the grey.
 
 **Beat 2. The slope.**
-*Between two of the farmers' walls a soldier of the wing across sits sorting a bundle of letters by feel.*
+*Between two of the farmers' walls a soldier of the facing wing sits sorting a bundle of letters by feel.*
 
 **Soldier across:** This one's for a Mauler crew on your side. My brother. He'll know the hand.
 *The player can take the letter. It goes in the shirt.*
@@ -274,7 +274,7 @@ The company has had nine watches and no sleep. Serjeant Kell has not left the aw
 
 **Gervase:** Commander. North rise, five guns. I go now.
 
-**Petition 2** *(the wrong one; the enemy column is coming, unseen, into the gap where Gervase stands):* STAFF · PETITION. Two Maulers of the wing across on the east outcrop. The Diggers have left it. The company asks the Knight-Warden to come back and clear it.
+**Petition 2** *(the wrong one; the enemy column is coming, unseen, into the gap where Gervase stands):* STAFF · PETITION. Two Maulers of the facing wing on the east outcrop. The Diggers have left it. The company asks the Knight-Warden to come back and clear it.
 
 **Gervase** *(the refusal):* No, Commander. I owe the wing service, not obedience. The service is here.
 
@@ -352,9 +352,9 @@ Commander. We stood on one field at the head of the valley and buried our dead o
 - **Pair is the Returners:** We hold that it is the order's and no wing's, and we would see it go back by hands the order has no quarrel with.
 - **Pair is the Keepers:** We hold that no hand may wake it, and we can keep it colder than a company on the march.
 
-### (d) The claim of the wing across, and Hild's line
+### (d) The claim of the facing wing, and Hild's line
 
-*From the wing across, by the hand of the staff of Captain Hild of House {house}, under the Thorn, to the officer across.*
+*From the facing wing, by the hand of the staff of Captain Hild of House {house}, under the Thorn, to the facing officer.*
 
 The knight of the Iron Lantern fell on ground that neither side held at lauds and both have disputed since. What falls on disputed ground is in dispute. {claim clause} The wing enters its claim and asks that it be recorded.
 
@@ -419,7 +419,7 @@ The knight of the Iron Lantern fell on ground that neither side held at lauds an
 2. {He} wore the iron that came down from {previous wearer}, and when a letter came for {previous wearer}, {he} read it out at the wall and wrote the answer.
 3. {He} was hit {wounds} times this season and walked back to the wall after every one.
 4. {He} took {his} cape at {place} before a knight of the {order}, and wore it {days} days.
-5. {He} was the best shot in {squad} this season, and laid the dead of the wing across straight by a wall {himself}, for their own Lamp.
+5. {He} was the best shot in {squad} this season, and laid the dead of the facing wing straight by a wall {himself}, for their own Lamp.
 
 ### The mender's awning
 
@@ -429,17 +429,17 @@ The knight of the Iron Lantern fell on ground that neither side held at lauds an
 
 ## 12. Intercepted notes
 
-*Captain Hild's staff, in its Annalists' hand. The player is "the officer across".*
+*Captain Hild's staff, in its Annalists' hand. The player is "the facing officer".*
 
-**After mission 1.** File amended after the first engagement on the seam. The officer across fielded {squads} squads, fewer than the peacetime file allowed for, and kept the peacetime habits: {habit_1}. First contact at {minute} minutes. Expect the same at the wall. No change to the grade.
+**After mission 1.** File amended after the first engagement on the seam. The facing officer fielded {squads} squads, fewer than the peacetime file allowed for, and kept the peacetime habits: {habit_1}. First contact at {minute} minutes. Expect the same at the wall. No change to the grade.
 
 **After mission 9.** Season closed: {engagements} engagements against the same officer. The peacetime file is now the smaller part. Observed: {habit_1}; {habit_2}; a reserve of {reserve} held until {minute} minutes. Not once observed: {never_habit}. The Captain has asked for the file at her table.
 
-**After mission 17.** The officer across held off a third wing at one awning for {minutes} minutes and left our flank alone, as asked. Entered without comment. Habit unchanged: {habit_1}. The file on the officer across is now thicker than the Captain's own. She has not asked for it amended.
+**After mission 17.** The facing officer held off a third wing at one awning for {minutes} minutes and left our flank alone, as asked. Entered without comment. Habit unchanged: {habit_1}. The file on the facing officer is now thicker than the Captain's own. She has not asked for it amended.
 
 ## 13. Factor Pim
 
-**Pim:** A pitch on the south bank, Commander: forty stars. The wing across paid forty-five for the north bank, but they wanted it by noon.
+**Pim:** A pitch on the south bank, Commander: forty stars. The facing wing paid forty-five for the north bank, but they wanted it by noon.
 
 **Pim:** I sell every wing the same pitches at the same prices and I tell every wing so. It saves a great deal of lying.
 
@@ -464,5 +464,5 @@ The knight of the Iron Lantern fell on ground that neither side held at lauds an
 - **Mission 20's timing** (settled in the story file after this draft): the nine watches of mission 19 are the eighth night's, mission 20 is fought on the ninth day, the ninth night is quiet, and the choice comes at its ninth watch, before lauds on the tenth morning.
 - **Core line 2** ("made before anyone needed a map of Vesper") was cut after the review: it dated a core against the world where the Starforge is sought.
 - **Intro plates 1, 2 and 4** reuse the existing plates in prompts.md; plate 1's hearth is that canon picture, so nothing new about the Starforge is shown.
-- **The claim of the wing across** is one text with four clauses as its doctrine variants.
+- **The claim of the facing wing** is one text with four clauses as its doctrine variants.
 - **No Old Language** is used; the Mother's words stay a stage direction.

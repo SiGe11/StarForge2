@@ -93,7 +93,7 @@ A view is left only for something it cannot show. A scene that could be a briefi
 
 | Place | What is there |
 |---|---|
-| The Annalist's table | The briefing over the seam chart; the file on the officer across; the file on the Commander (the rival staff's real read of the player, as intercepted). |
+| The Annalist's table | The briefing over the seam chart; the file on the facing officer; the file on the Commander (the rival staff's real read of the player, as intercepted). |
 | The mender's awning | The company roll; each soldier's iron and the names inside it. From mission 14, the wrapped core, which cannot be selected. |
 | The wall | The Lamp: letters from home, letters of a death, the scenes list. |
 | The gantry | The knight; the gifts. From mission 14, a fallen cradle. |

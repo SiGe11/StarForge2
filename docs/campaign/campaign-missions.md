@@ -1,6 +1,6 @@
 # KEEP THE NINTH: the 27 mission sheets
 
-> **Status: proposal, 2026-12-08.** Design only. Story: [campaign-story.md](campaign-story.md). Structure, rules, technology and the requirement numbers (R1-R24) used below: [campaign-design.md](campaign-design.md). Wings are given by role (the wing across, the pair, the fourth): see the story file, section 3.
+> **Status: proposal, 2026-12-08.** Design only. Story: [campaign-story.md](campaign-story.md). Structure, rules, technology and the requirement numbers (R1-R24) used below: [campaign-design.md](campaign-design.md). Wings are given by role (the facing wing, the pair, the fourth): see the story file, section 3.
 >
 > Every sheet answers the same question first: **what does this field do that a skirmish cannot?** A mission with no answer is cut or merged, not shipped.
 
@@ -63,7 +63,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 ## Act I. Lauds
 
 ### 1. Twin Seams
-- **Story.** The company's seam has a twin, and the twin lies under the wing across's forward camp.
+- **Story.** The company's seam has a twin, and the twin lies under the facing wing's forward camp.
 - **Play.** A small base battle: Foundry, Bunkhouse, Hauler, Garrison, Sentinel. The opposing staff is the adaptive one at Recruit grade under mission orders (no Workshop, no gantry, build wide), with a small forward camp to destroy. It is the real staff from the first field, so that its file on the player is real too.
 - **Not a skirmish because** the two home seams are shown as one pour: a counter at the top of the screen gives both sides' quenchstone drawn from the pair. The side that draws more can out-build the other; the player sees for the first time that the ore is the fight.
 - **Fail.** Foundry lost.
@@ -72,7 +72,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 - **Needs.** R1, R4 (Lark named), R6, R8 (a staff under mission orders), R20.
 
 ### 2. The Wall
-- **Story.** The company has no wall to keep vespers at. The only old field wall on this ground has the wing across behind it.
+- **Story.** The company has no wall to keep vespers at. The only old field wall on this ground has the facing wing behind it.
 - **Play.** An assault with fixed forces and what comes down the lift every two minutes (seldom as many as were asked for). Rocketeers against two Sentinels; squads moving in halves from wall to wall; the first wounded, the Lamp going out to them, and one Field Hospital pitch bought from Factor Pim.
 - **Not a skirmish because** the deadline is the sky: the first star. Take the wall before the bell and the company keeps vespers there (the lamps are lit along it in the closing shot). Miss the bell and the mission goes on in the dark, harder, with no vespers.
 - **Fail.** The company reduced below one squad.
@@ -81,7 +81,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 
 ### 3. Long Vespers
 - **Story.** A line of Sentinels closes the valley. The company is sent a Mauler battery and its opinion of the Mauler's punctuality.
-- **Play.** A siege. Maulers out-range Sentinels but need eyes: Skimmers scout and spot, the wing across answers with its own guns and with Lancers hunting the battery.
+- **Play.** A siege. Maulers out-range Sentinels but need eyes: Skimmers scout and spot, the facing wing answers with its own guns and with Lancers hunting the battery.
 - **Not a skirmish because** it is a duel of sight and range on a map picked for one long field of fire: the player wins by finding the enemy's guns before they find *Long Vespers*.
 - **Fail.** Foundry lost. (*Long Vespers* may be lost; it is replaced by "the second *Long Vespers*" and the line about it changes.)
 - **Optional.** Bring *Long Vespers* through.
@@ -89,7 +89,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 
 ### 4. Seven Minutes
 - **Story.** The gantry. A High Watch ship is seven minutes below the horizon.
-- **Play.** Peg the Mech Bay; from the moment it stands, 420 seconds. The wing across knows what a lit gantry means and throws everything at it. Then the drop, and three minutes in which Knight-Warden Gervase Heronstar clears the field while the player learns what a petition is by making one.
+- **Play.** Peg the Mech Bay; from the moment it stands, 420 seconds. The facing wing knows what a lit gantry means and throws everything at it. Then the drop, and three minutes in which Knight-Warden Gervase Heronstar clears the field while the player learns what a petition is by making one.
 - **Not a skirmish because** the game's own drop timer is the mission, shown, with a fail state the lore gives for nothing: a fallen gantry cancels the summons.
 - **Fail.** The bay destroyed before the drop.
 - **Optional.** No Sentinel lost.
@@ -109,7 +109,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 - **Needs.** R5 (Mech mode, backlog 9; a staff proxy on the player's side; scripted petitions).
 
 ### 6. The Licensed Lance
-- **Story.** The wing across raises its own gantry. Knight-Warden Caradoc Houndstar of the Wardens lands while Gervase's frame is still on the cradle being mended.
+- **Story.** The facing wing raises its own gantry. Knight-Warden Caradoc Houndstar of the Wardens lands while Gervase's frame is still on the cradle being mended.
 - **Play.** Eight minutes hunted by a Mech with none to answer it: Armory, Gunners and Marksmen holding, the Mech-Hunter Programme petitioned, the lance forged at the Workshop and screened by Gunners from what comes for it. Then the hunt turns. One lance at a time; when it falls, a wait for the new grant.
 - **Not a skirmish because** the order of events is fixed to teach the lance from both ends, and Kell tells the player who its crew are before it is used.
 - **Fail.** Foundry lost.
@@ -118,7 +118,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 
 ### 7. Lamplighters
 - **Story.** A dry birch wood stands between the camps. The company is sent Scorchers. The Lamp keeps her distance.
-- **Play.** Burn a way through, or burn the wing across out of its forward position; fell a break to keep the fire off the Bunkhouses. At a mark the picket reports the wind turning, and it does.
+- **Play.** Burn a way through, or burn the facing wing out of its forward position; fell a break to keep the fire off the Bunkhouses. At a mark the picket reports the wind turning, and it does.
 - **Not a skirmish because** the fire is the clock and the wind is scripted: the same blaze that opens the field comes home. The wounded Scorchers lie where they fall, because no lampwarden goes to a lamplighter.
 - **Fail.** Foundry lost (to guns or to fire).
 - **Seen once.** Late in the field four figures on foot cross the burnt ground carrying something wrapped. The net: four on foot, no shoulders, carrying; hold fire. Both staffs let them through. It teaches, six missions early, what mission 13 will ask of Lark.
@@ -127,15 +127,15 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 
 ### 8. The Reed-Beds
 - **Story.** Soft ground. The Workshop's patterns sink in it. The breeders are sent for.
-- **Play.** No vehicles for either side. The wing across fields creatures in waves; the company's soldiers, shaken since the fire, begin to go quiet when a line breaks. The Biolab's stock never runs. The knight's verdict on the gone-quiet is seen for the first time from the Commander's side.
+- **Play.** No vehicles for either side. The facing wing fields creatures in waves; the company's soldiers, shaken since the fire, begin to go quiet when a line breaks. The Biolab's stock never runs. The knight's verdict on the gone-quiet is seen for the first time from the Commander's side.
 - **Not a skirmish because** the roster is cut to force the Biolab and the morale rules into the open together: the player holds with what cannot desert and attacks with what can.
 - **Fail.** Foundry lost.
 - **Optional.** Nobody goes quiet.
 - **Needs.** R6 (Workshop barred for both staffs).
 
 ### 9. First Star from the Air
-- **Story.** The ninth engagement of the season. The wing across has three outlying Foundries stripping the last outcrops the surveyors had marked.
-- **Play.** An air raid. Kestrels and Swifts from the company's Airfield against three guarded ore camps, each under Aegis cover; the company's own Aegis keeps the wing across's Swifts off the Airfield. The fight is all away from the base.
+- **Story.** The ninth engagement of the season. The facing wing has three outlying Foundries stripping the last outcrops the surveyors had marked.
+- **Play.** An air raid. Kestrels and Swifts from the company's Airfield against three guarded ore camps, each under Aegis cover; the company's own Aegis keeps the facing wing's Swifts off the Airfield. The fight is all away from the base.
 - **Not a skirmish because** the targets are an economy and the measure is the map: each marked outcrop shows what is left of it. It ends at the first star, seen first from the air.
 - **Fail.** The Airfield lost, or all three marked outcrops stripped.
 - **Optional.** Save two of the three outcrops.
@@ -184,7 +184,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 
 ### 14. Four to Carry
 - **Story.** The first of the nine nights. The camp moves along the seam before the claim on the core becomes a raid.
-- **Play.** No base. Two squads, two Skimmers, *Long Vespers* with the core on its deck, and Sefa, a marksman of a Clearance family, whose sight of the old lanes is the player's map. The wing across's pickets watch the lanes and Caradoc's Mech walks a beat between them. It cannot be fought. Stay out of what it sees.
+- **Play.** No base. Two squads, two Skimmers, *Long Vespers* with the core on its deck, and Sefa, a marksman of a Clearance family, whose sight of the old lanes is the player's map. The facing wing's pickets watch the lanes and Caradoc's Mech walks a beat between them. It cannot be fought. Stay out of what it sees.
 - **Not a skirmish because** there is nothing to build and one thing on the field that must not find the column.
 - **Fail.** *Long Vespers* lost, or all carriers down.
 - **Optional.** Reach the new camp unseen by the Mech, with Sefa alive (opens the second tale).
@@ -200,7 +200,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 
 ### 16. Gone Quiet
 - **Story.** The company goes quiet by ones and twos. The pair's knight offers, by custom, to come and judge them.
-- **Play.** A field against the wing across with the pair still allied. No cape has been given since the ford, so desertion runs high. The pair's Mech turns from the fight toward the ground behind the player's base. The Commander has two lawful answers. **Petition the knight to leave it lying:** he may grant it, once, by his own temper. **Send their own squad to bring them in:** a man gone quiet has cut his leads and hears nobody, so someone must walk to him; brought to the wall he stands there unarmed, his oath unloosed, and takes no further part. Or the knight reaches him first.
+- **Play.** A field against the facing wing with the pair still allied. No cape has been given since the ford, so desertion runs high. The pair's Mech turns from the fight toward the ground behind the player's base. The Commander has two lawful answers. **Petition the knight to leave it lying:** he may grant it, once, by his own temper. **Send their own squad to bring them in:** a man gone quiet has cut his leads and hears nobody, so someone must walk to him; brought to the wall he stands there unarmed, his oath unloosed, and takes no further part. Or the knight reaches him first.
 - **Not a skirmish because** the player races an ally to the player's own people, both are within custom, and every squad sent to fetch is a squad off the line.
 - **Fail.** Foundry lost.
 - **Optional.** Bring in every one of them. (No branch hangs on it; the pair's letter in mission 17 changes by a sentence, and the letters of a death at the end are fewer.)
@@ -219,7 +219,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 ## Act V. Vigils
 
 ### 18. The House in the Hills
-- **Story.** Every wing has a party in the hills. The pair and the wing across have joined, so for one night the company stands with the fourth wing, whose lance killed its knight.
+- **Story.** Every wing has a party in the hills. The pair and the facing wing have joined, so for one night the company stands with the fourth wing, whose lance killed its knight.
 - **Play.** 2 v 2 on a map whose centre is the last twin house. It stops every round and no gun will be laid across it (the game's existing rule), so the field is two lanes that cannot support each other by fire. The company takes one; the fourth wing takes the other and reports on the net. Squads sent to help go the long way round and are gone from the player's own lane while they do. The watchmen's bell marks the hours through the night.
 - **Not a skirmish because** the player must judge, from reports alone, when an ally the company has no reason to love needs help more than the company's own line does.
 - **Fail.** Foundry lost. (The fourth wing's lane collapsing is not a failure; it turns the field into one against two.)
@@ -228,7 +228,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 
 ### 19. Nine Watches
 - **Story.** The eighth night, kept in nine watches. Kell does not leave the awning. (The ninth night is the quiet one, after mission 20.)
-- **Play.** The camp is attacked in nine watches of about two and a half minutes, with half a minute between to mend and peg. Each watch is one kind of pressure: pickets; creatures; armour; gunships; the lance against the kettles; a feint on the awning; the seventh, quiet, with only a lost patrol that can be let pass; Caradoc's Mech at the eighth; everything at first light. The attackers are the pair and the wing across.
+- **Play.** The camp is attacked in nine watches of about two and a half minutes, with half a minute between to mend and peg. Each watch is one kind of pressure: pickets; creatures; armour; gunships; the lance against the kettles; a feint on the awning; the seventh, quiet, with only a lost patrol that can be let pass; Caradoc's Mech at the eighth; everything at first light. The attackers are the pair and the facing wing.
 - **Not a skirmish because** it is a known shape played straight once, late, as the examination of every lesson since mission 1. It is the only pure wave defence in the campaign.
 - **Fail.** The awning taken; or Foundry lost.
 - **Optional.** Let the lost patrol of the seventh watch pass unharmed.
@@ -237,7 +237,7 @@ Minutes are targets on Standard for a first play. One playthrough is T + 20 + on
 
 ### 20. The Head of the Seam
 - **Story.** The ninth day. The surveyors ask for an hour on the ground where this valley's twin seams run together.
-- **Play.** The largest field. Four wings: each against all if backlog 32 allows it, otherwise the company and the fourth against the pair and the wing across. The Host's survey party (the wing's own; it takes orders) must stand a set time on each of three marked outcrops. Every Foundry on the field is drawing those outcrops down, the company's among them, and the company's Diggers take no orders: the player cannot tell them to stop. The player can only hold the ground, deny the other wings' Haulers, and win soon enough that something is left to take a bearing from.
+- **Play.** The largest field. Four wings: each against all if backlog 32 allows it, otherwise the company and the fourth against the pair and the facing wing. The Host's survey party (the wing's own; it takes orders) must stand a set time on each of three marked outcrops. Every Foundry on the field is drawing those outcrops down, the company's among them, and the company's Diggers take no orders: the player cannot tell them to stop. The player can only hold the ground, deny the other wings' Haulers, and win soon enough that something is left to take a bearing from.
 - **Not a skirmish because** the player's own economy is the enemy of the objective, by a rule the player has lived with since the tutorial.
 - **Fail.** The survey party lost; all three outcrops stripped; or Foundry lost.
 - **Optional.** All three bearings taken. (The seam chart on the campaign map shows what the whole campaign left of the valley.)
