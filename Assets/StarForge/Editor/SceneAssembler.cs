@@ -384,7 +384,7 @@ namespace StarForge.EditorTools
             (b.musicTension, b.rmsTension) = Mood("tension");
             (b.musicCombat, b.rmsCombat) = Mood("combat");
             if (b.rifle.Length == 0 || b.musicCalm.Length == 0)
-                Debug.LogWarning("[StarForge] Audio/ is incomplete; run python3 Tools/make_audio.py. Missing sounds fall back to synthesis.");
+                Debug.LogWarning("[StarForge] Audio/ is incomplete; run Tools/py Tools/make_audio.py. Missing sounds fall back to synthesis.");
             return b;
         }
 

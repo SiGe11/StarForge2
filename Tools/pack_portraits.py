@@ -1,9 +1,9 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Pack the opponent's three dossier portraits for the menu.
 
-    /usr/bin/python3 Tools/pack_portraits.py [--out DIR]
+    Tools/py Tools/pack_portraits.py [--out DIR]
 
-(/usr/bin/python3: numpy and Pillow.) Sources: Art/Source/llm/portraits/opponent_<grade>_v1.jpg
+(numpy and Pillow: hence Tools/py.) Sources: Art/Source/llm/portraits/opponent_<grade>_v1.jpg
 (git-ignored, not fetchable again: keep a copy), 1376 x 768, the officer across the field in the
 iron, painted, made with Google Gemini on 2026-12-03 from prompt 18 in docs/lore/prompts.md.
 Written to Assets/StarForge/UI/Art/ (or --out) as opponent_<grade>.jpg, 1408 x 768 (the size the

@@ -1,11 +1,11 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Turn six pictures made for this project with an image model into three game textures:
 the marks explosions leave on the ground, the damage a struck hull shows, and the
 pattern drawn over ground the player has never seen.
 
-    /usr/bin/python3 Tools/pack_marks.py [--out DIR]
+    Tools/py Tools/pack_marks.py [--out DIR]
 
-(/usr/bin/python3: it has numpy and Pillow.) Sources, 2048 px, in Art/Source/llm/ (not in
+(numpy and Pillow: hence Tools/py.) Sources, 2048 px, in Art/Source/llm/ (not in
 the repository and not fetchable again, so keep them), made by the author with Google
 Gemini on 2026-11-20: scorch_1.jpg .. scorch_4.jpg (soot on white), damage_mask.jpg
 (white where a steel plate is struck, on black), fog_unknown.jpg (a faint grid and

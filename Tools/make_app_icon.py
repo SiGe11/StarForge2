@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the macOS app icon from the square artwork in Assets/icon.png.
 
-    python3 Tools/make_app_icon.py
+    Tools/py Tools/make_app_icon.py
 
 Assets/icon.png is a painting with its own rounded corners drawn on a white
 background, so macOS showed it as a white-cornered square inside a plate.

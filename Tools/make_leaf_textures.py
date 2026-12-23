@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the foliage surface textures StarForge/Tree maps onto every crown.
 
-    python3 Tools/make_leaf_textures.py
+    Tools/py Tools/make_leaf_textures.py
 
 Writes two tileable 512 px data textures into Assets/StarForge/Art/Textures/:
 

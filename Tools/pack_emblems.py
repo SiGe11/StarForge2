@@ -1,9 +1,9 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Cut the command cards' emblems out of the sheets made with an image model.
 
-    /usr/bin/python3 Tools/pack_emblems.py [--out DIR]
+    Tools/py Tools/pack_emblems.py [--out DIR]
 
-(/usr/bin/python3: numpy and Pillow.) Sources: Art/Source/llm/emblems/sheet_<n>.png
+(numpy and Pillow: hence Tools/py.) Sources: Art/Source/llm/emblems/sheet_<n>.png
 (git-ignored, not fetchable again: keep a copy), seven pictures of four emblems each in a
 2 x 2 grid on black (square gunmetal medallions with a star-blue enamel symbol), made with
 Google Gemini on 2026-12-03 from prompt 19 in docs/lore/prompts.md. Written to

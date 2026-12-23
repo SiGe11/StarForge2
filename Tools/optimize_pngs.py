@@ -14,14 +14,14 @@ hands back ~12% (on the scanned-plant sheets up to 60%) that this takes out agai
 what a bake wrote, before committing. It never changes what Unity imports (the pixels are equal),
 only the file's bytes: Unity reimports the file once.
 
-    /usr/bin/python3 Tools/optimize_pngs.py PATH...                 dry run: report only
-    /usr/bin/python3 Tools/optimize_pngs.py --stage DIR PATH...     write the smaller files under DIR
+    Tools/py Tools/optimize_pngs.py PATH...                 dry run: report only
+    Tools/py Tools/optimize_pngs.py --stage DIR PATH...     write the smaller files under DIR
                                                                     (mirroring the repo path) + manifest.json
-    /usr/bin/python3 Tools/optimize_pngs.py --apply DIR             copy DIR's files over the repo's, but only
+    Tools/py Tools/optimize_pngs.py --apply DIR             copy DIR's files over the repo's, but only
                                                                     those still byte-identical to what was measured
-    /usr/bin/python3 Tools/optimize_pngs.py --in-place PATH...      recompress and replace right away
+    Tools/py Tools/optimize_pngs.py --in-place PATH...      recompress and replace right away
 
-PATH is a file or a folder (searched for *.png). Needs Pillow and numpy: `/usr/bin/python3` has both
+PATH is a file or a folder (searched for *.png). Needs Pillow and numpy: `Tools/py` has both
 (the Homebrew python3 does not). Staging outside Assets/ lets a peer's Editor run on undisturbed;
 `--apply` is the one step that touches Assets/ (and makes Unity reimport), so do it in a window.
 """
@@ -31,7 +31,7 @@ try:
     import numpy as np
     from PIL import Image
 except ImportError:
-    sys.exit("needs Pillow and numpy: run it with /usr/bin/python3")
+    sys.exit("needs Pillow and numpy: run it with Tools/py")
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SIG = b"\x89PNG\r\n\x1a\n"

@@ -36,7 +36,7 @@ Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 420 -sfplay -sfbencho
 ## Flicker / shimmer (built player, camera still; never trust editor captures)
 ```bash
 Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 22 -sfquality high -sfburst /tmp/high.raw -sfburstat 8 -sfburstframes 60
-python3 Tools/analyse_burst.py /tmp/high.raw
+Tools/py Tools/analyse_burst.py /tmp/high.raw
 ```
 `-sfburstzoom 150` zooms out. Prints the share of vibrating pixels (up/down on consecutive frames) and flashes (single-frame bright pops; still ground counted apart from water and moving units) and writes a heatmap BMP.
 

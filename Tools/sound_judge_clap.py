@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CLAP audio-text scores for the sound-judge skill (backlog 67). Runs in the tools venv:
 
-    V=Art/Source/soundjudge/venv/bin/python        # made by: /usr/bin/python3 Tools/sound_judge.py setup
+    V=Art/Source/soundjudge/venv/bin/python        # made by: Tools/py Tools/sound_judge.py setup
     $V -I Tools/sound_judge_clap.py labels FILE... --labels "laser shot" "acid spit" "insect wing buzz"
     $V -I Tools/sound_judge_clap.py compare REF.wav FILE...        # 1.0 = same kind of sound
     $V -I Tools/sound_judge_clap.py mood FILE...                   # calm vs tense vs battle music

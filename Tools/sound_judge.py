@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 """Judge a sound without hearing it (backlog 67; the how-to is the `sound-judge` skill).
 
-    /usr/bin/python3 Tools/sound_judge.py numbers  FILE...          # today's numbers (rms, centroid, <120 Hz)
-    /usr/bin/python3 Tools/sound_judge.py features FILE...          # + envelope, onsets, noisiness, pitch, bands
-    /usr/bin/python3 Tools/sound_judge.py picture  FILE... --out DIR [--seconds 10]   # spectrogram PNGs to Read
-    /usr/bin/python3 Tools/sound_judge.py seam     FILE... [--picture DIR]            # is this loop seamless?
-    /usr/bin/python3 Tools/sound_judge.py say      FILE... [--text "the line" ...]    # whisper.cpp: words + WER
-    /usr/bin/python3 Tools/sound_judge.py setup                                       # fetch the local models
+    Tools/py Tools/sound_judge.py numbers  FILE...          # today's numbers (rms, centroid, <120 Hz)
+    Tools/py Tools/sound_judge.py features FILE...          # + envelope, onsets, noisiness, pitch, bands
+    Tools/py Tools/sound_judge.py picture  FILE... --out DIR [--seconds 10]   # spectrogram PNGs to Read
+    Tools/py Tools/sound_judge.py seam     FILE... [--picture DIR]            # is this loop seamless?
+    Tools/py Tools/sound_judge.py say      FILE... [--text "the line" ...]    # whisper.cpp: words + WER
+    Tools/py Tools/sound_judge.py setup                                       # fetch the local models
     Art/Source/soundjudge/venv/bin/python -I Tools/sound_judge_clap.py ...            # CLAP: sound vs words
 
-numpy and Pillow only (both in /usr/bin/python3; Homebrew's python3 has no numpy); ffmpeg decodes
+numpy and Pillow only (Tools/py has both; Homebrew's python3 has no numpy); ffmpeg decodes
 anything. Read a file's numbers against the tables in the skill, not against your memory.
 """
 import os
 import sys
 
 # Tools/queue.py shadows the stdlib queue (which numpy and PIL may pull in): drop our own folder.
-# (Not -I: that also drops the user site where /usr/bin/python3 keeps numpy.)
 sys.path = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
 import argparse
 import json
@@ -252,7 +251,7 @@ def transcribe(path):
     import tempfile
     model = os.path.join(WORK, "models", WHISPER[0])
     if not os.path.exists(model):
-        sys.exit(f"no {model}: run  /usr/bin/python3 Tools/sound_judge.py setup")
+        sys.exit(f"no {model}: run  Tools/py Tools/sound_judge.py setup")
     with tempfile.TemporaryDirectory() as t:
         w = os.path.join(t, "a.wav")
         subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", w], check=True)

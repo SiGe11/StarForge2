@@ -1,10 +1,10 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Turn the hull-plating picture made with an image model into the plating texture
 every unit and structure is surfaced with (SF_Unit's triplanar panel detail).
 
-    /usr/bin/python3 Tools/pack_plating.py [--out DIR] [--contrast STD]
+    Tools/py Tools/pack_plating.py [--out DIR] [--contrast STD]
 
-(/usr/bin/python3: it has numpy and Pillow.) Source: Art/Source/llm/hull_plating.jpg
+(numpy and Pillow: hence Tools/py.) Source: Art/Source/llm/hull_plating.jpg
 (git-ignored, not fetchable again: keep a copy), 1024 px, a tileable square of painted
 steel plates with seams, rivets, chips and rain streaks, made with Google Gemini on
 2026-12-03 from prompt 15 in docs/lore/prompts.md. Written to

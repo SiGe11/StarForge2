@@ -30,7 +30,7 @@ needs full-screen control). Not in this table until it is measured.
 
 ## Setup (once per machine; ~1.4 GB, all git-ignored)
 ```bash
-/usr/bin/python3 Tools/sound_judge.py setup   # brew whisper-cpp, ggml small.en (sha256-pinned), venv + torch, CLAP (pinned revision)
+Tools/py Tools/sound_judge.py setup   # brew whisper-cpp, ggml small.en (sha256-pinned), venv + torch, CLAP (pinned revision)
 ```
 Everything lands in `Art/Source/soundjudge/` (models, `venv/`) and `~/.cache/huggingface`; runs
 offline afterwards. Licences, checked 2026-12-16 at the source (GitHub/Hugging Face API):
@@ -46,7 +46,7 @@ model at a time. Measured peaks: CLAP `labels` 1.1 GB (21 clips, 15 s), CLAP `mo
 ## Commands
 ```bash
 # functions, not J="..." variables: zsh does not split a variable's words, so "$J features" fails
-J() { /usr/bin/python3 Tools/sound_judge.py "$@"; }    # numpy + Pillow; not Homebrew's python3
+J() { Tools/py Tools/sound_judge.py "$@"; }    # numpy + Pillow (first: Tools/py setup)
 V() { Art/Source/soundjudge/venv/bin/python -I Tools/sound_judge_clap.py "$@"; }  # -I: Tools/queue.py shadows queue
 J features F...                 # numbers + attack, tail, onsets, flatness, pitch, pulse rate, bands
 J picture F... --out Temp/sj    # spectrogram PNG per file; Read it
@@ -98,14 +98,14 @@ Found on the way: `music_tension_1` is **not** seamless (ends dense and loud, st
 ~20 dB step at the wrap), contrary to audio audit 1; `engine_hover` is 21.93 of its 0.228 s
 pulses, so its beat slips ~16 ms each time round (small; caught by the picture judge).
 
-**Does this track feel calm?** `python3 Tools/measure_music.py` (major, minor_share < 0.5,
+**Does this track feel calm?** `Tools/py Tools/measure_music.py` (major, minor_share < 0.5,
 dissonance < 0.05, swell < 3), then `V mood`. Both "calm": calm; both not: not; they differ:
 say it is unsettled and let the author listen (the pool's own labels are disputed: `calm_2`,
 `calm_4` in audit 1; and most of the 9 agreements were plainly not-calm combat/tension tracks,
 the easy cases).
 
 ## Re-measuring
-`/usr/bin/python3 Tools/sound_judge_eval.py build` makes the blind sets in
+`Tools/py Tools/sound_judge_eval.py build` makes the blind sets in
 `Art/Source/soundjudge/` (key in `key/`, apart); `score SET picks.json` scores any method.
 A changed threshold, prompt list (`MOOD` in the CLAP script) or model invalidates the rates
 above: re-run and update this table and backlog item 67.

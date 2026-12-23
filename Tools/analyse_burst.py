@@ -3,7 +3,7 @@
 
     Builds/Quenchstone.app/Contents/MacOS/Quenchstone -sfbench 22 -sfquality high \
         -sfburst /tmp/high.raw -sfburstat 8 -sfburstframes 60 [-sfburstzoom 150]
-    python3 Tools/analyse_burst.py /tmp/high.raw
+    Tools/py Tools/analyse_burst.py /tmp/high.raw
 
 The camera is held still during the burst, so any pixel that changes is either
 something moving (units, wind, water) or flicker. Two kinds of flicker are told

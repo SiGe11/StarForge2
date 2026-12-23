@@ -241,6 +241,15 @@ through them. Licences checked at the source on 2026-12-16:
 | [laion/larger_clap_general](https://huggingface.co/laion/larger_clap_general) (LAION; code [LAION-AI/CLAP](https://github.com/LAION-AI/CLAP), CC0) | Apache 2.0 | revision `ada0c23a` |
 | [transformers](https://github.com/huggingface/transformers), huggingface_hub, [torch](https://github.com/pytorch/pytorch), numpy (venv) | Apache 2.0, Apache 2.0, 3-clause BSD text, 3-clause BSD | — |
 
+`Tools/py setup` fetches two Python packages from PyPI into the git-ignored `Art/Source/toolsvenv/`,
+for the scripts that pack our pictures and sounds; nothing of them is in the repository or the game.
+Licences as the installed packages state them, checked on 2026-12-23:
+
+| Package | Licence | Pinned as |
+|---|---|---|
+| [numpy](https://github.com/numpy/numpy) | 3-clause BSD (parts: 0BSD, MIT, Zlib, CC0) | 2.5.5, hashes in `Tools/requirements.txt` |
+| [Pillow](https://github.com/python-pillow/Pillow) | MIT-CMU | 13.0.0, hashes in `Tools/requirements.txt` |
+
 ## Everything else is made for this project
 
 Not third party, and not on the list above:

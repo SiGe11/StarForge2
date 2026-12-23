@@ -202,15 +202,17 @@ def check_unity():
 
 RECORD = os.path.join(ROOT, 'Tools/versions.txt')
 BLENDER = '/Applications/Blender.app/Contents/MacOS/Blender'
+TOOLS_PY = os.path.join(ROOT, 'Art/Source/toolsvenv/bin/python')   # made by `Tools/py setup`
 PIP = 'from importlib.metadata import version as v; print(v("%s"))'
 # name: command whose first version-like word is the version. The Unity ones are read from the project instead.
 TOOLS = {
     'blender': [BLENDER, '--version'],
     'unity-cli': ['unity', '--version'],
     'python3': ['python3', '--version'],                       # Homebrew's: hooks, queue.py, session_commit.py
-    'system-python': ['/usr/bin/python3', '--version'],        # Apple's: every script that needs numpy or Pillow
-    'numpy': ['/usr/bin/python3', '-c', PIP % 'numpy'],
-    'pillow': ['/usr/bin/python3', '-c', PIP % 'pillow'],
+    'system-python': ['/usr/bin/python3', '--version'],        # Apple's: no numpy or Pillow script since 2026-12-23
+    'tools-venv-python': [TOOLS_PY, '--version'],              # Tools/py: every script that needs numpy or Pillow
+    'numpy': [TOOLS_PY, '-c', PIP % 'numpy'],
+    'pillow': [TOOLS_PY, '-c', PIP % 'pillow'],
     'sound-venv-python': [os.path.join(ROOT, 'Art/Source/soundjudge/venv/bin/python'), '--version'],
     'ffmpeg': ['ffmpeg', '-version'],
     'whisper.cpp': ['whisper-cli', '--version'],

@@ -1,10 +1,10 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Cut the HUD's panel frame out of the picture made with an image model into a
 small, exactly symmetric 9-slice texture.
 
-    /usr/bin/python3 Tools/pack_hud_frame.py [--out DIR]
+    Tools/py Tools/pack_hud_frame.py [--out DIR]
 
-(/usr/bin/python3: numpy and Pillow.) Source: Art/Source/llm/hud_frame.jpg (git-ignored,
+(numpy and Pillow: hence Tools/py.) Source: Art/Source/llm/hud_frame.jpg (git-ignored,
 not fetchable again: keep a copy), 1024 px, one empty square frame of dark blued iron
 with a star-blue enamel line and riveted corner plates on black, made with Google
 Gemini on 2026-12-03 from prompt 17 in docs/lore/prompts.md. Written to

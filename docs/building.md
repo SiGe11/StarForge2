@@ -72,12 +72,13 @@ To rebuild the art from its sources (the outputs are committed, so this is only
 needed after changing a tool):
 
 ```bash
+Tools/py setup      # once: numpy and Pillow in their own environment (needs uv)
 python3 Tools/fetch_assets.py
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python Tools/blender/pack_textures.py
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python Tools/blender/build_rocks.py
 python3 Tools/pack_fauna.py
-python3 Tools/make_leaf_textures.py && python3 Tools/make_flame_sheet.py
-python3 Tools/make_audio.py
+Tools/py Tools/make_leaf_textures.py && Tools/py Tools/make_flame_sheet.py
+Tools/py Tools/make_audio.py
 ```
 
 The pictures made with an image model (THIRD-PARTY.md) are packed by `Tools/pack_marks.py`,
@@ -87,7 +88,7 @@ originals kept outside the repository, so those cannot be re-run from a clone.
 fallback: it overwrites `armor.png` and writes no damage mask, so run `Tools/pack_marks.py`
 after it.
 
-`python3 Tools/measure_music.py <track>` reports what a piece of music is doing
+`Tools/py Tools/measure_music.py <track>` reports what a piece of music is doing
 (key, how much of it is in a minor harmony, dissonance, roughness, note density,
 how far it swells), which is how the calm set was chosen: warm and major, not the
 dark minor loops it started with.

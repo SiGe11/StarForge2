@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compares two folders of PNG shots of the same frames, by name.
 
-    python3 Tools/diff_shots.py <dir_a> <dir_b> [--group] [--top N] [--match TEXT]
+    Tools/py Tools/diff_shots.py <dir_a> <dir_b> [--group] [--top N] [--match TEXT]
 
 For each shot: the mean absolute difference of the 8x box-filtered pictures, in 0-255 steps a
 channel (so a pixel-level shimmer or a shifted edge averages out, and a surface that changed colour
@@ -11,7 +11,7 @@ the comparison has to be read against.
 --group sums a model sheet (Editor/ModelSheet.cs) by model, team and state (names that are not
 <model>_<team>_<state> go under "other"). Shots in one folder only, or of different sizes, are
 counted in the last line and make the exit status 1. Needs numpy; uses Pillow when it is there
-(/usr/bin/python3 has both: much faster, and it reads palette and grey PNGs), else the reader here.
+(Tools/py has both: much faster, and it reads palette and grey PNGs), else the reader here.
 """
 import argparse
 import os
@@ -55,7 +55,7 @@ def read_png(path):
             break
         at += 12 + n
     if kind == 3:
-        sys.exit('%s: palette PNG; run with /usr/bin/python3 (Pillow) to read it' % path)
+        sys.exit('%s: palette PNG; run with Tools/py (Pillow) to read it' % path)
     channels = {0: 1, 2: 3, 4: 2, 6: 4}[kind]
     if depth != 8:
         sys.exit('%s: %d bits a channel' % (path, depth))

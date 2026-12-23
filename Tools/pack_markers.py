@@ -7,7 +7,7 @@ FXDirector.MarkerClass order: infantry, vehicle, aircraft, creature, worker, Mec
 structure, then a plain badge. Channels are masks: R the glyph, G the badge, B its dark
 rim; SF_Billboard kind 3 paints the badge in the side's colour.
 
-Run with /usr/bin/python3 (Pillow). --out DIR writes there instead (staging).
+Run with Tools/py (Pillow). --out DIR (it must exist) writes there instead (staging).
 """
 import argparse
 import os

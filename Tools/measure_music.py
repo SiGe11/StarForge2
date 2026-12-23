@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Measure how calm or how unsettling a piece of music sounds.
 
-    python3 Tools/measure_music.py Assets/StarForge/Audio/Music/music_calm_*.ogg
-    python3 Tools/measure_music.py --segments some_candidate.wav
+    Tools/py Tools/measure_music.py Assets/StarForge/Audio/Music/music_calm_*.ogg
+    Tools/py Tools/measure_music.py --segments some_candidate.wav
 
 Picking the calm music from titles and descriptions does not work: two tracks
 both called "calm" put a dark minor piano loop under a quiet base, and that

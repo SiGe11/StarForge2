@@ -1,0 +1,22 @@
+#!/bin/bash
+# Runs a script that needs numpy or Pillow in the tools' own Python environment:
+#     Tools/py Tools/pack_marks.py --out DIR
+#     Tools/py setup      makes or updates it (uv; needs the network): Tools/requirements.txt, pinned with hashes
+# It lives in Art/Source/toolsvenv (git-ignored). Apple's and Homebrew's Pythons get no packages.
+set -euo pipefail
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+venv=$root/Art/Source/toolsvenv
+pins=$root/Tools/requirements.txt
+
+if [ "${1:-}" = setup ]; then
+    rm -f "$venv/pins.txt"                      # half made reads as out of date
+    uv venv -q --allow-existing -p 3.15 "$venv"
+    uv pip sync -q --require-hashes -p "$venv/bin/python" "$pins"
+    cp "$pins" "$venv/pins.txt"
+    exec "$venv/bin/python" -c 'import sys, numpy, PIL; print("Python", sys.version.split()[0], "numpy", numpy.__version__, "Pillow", PIL.__version__)'
+fi
+if [ ! -x "$venv/bin/python" ] || ! cmp -s "$pins" "$venv/pins.txt"; then
+    echo "Tools/py: the environment is missing or older than Tools/requirements.txt; run: Tools/py setup" >&2
+    exit 69
+fi
+exec "$venv/bin/python" "$@"

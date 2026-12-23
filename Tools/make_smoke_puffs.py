@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the smoke puff atlas StarForge/Smoke draws smoke, dust and mist with.
 
-    python3 Tools/make_smoke_puffs.py
+    Tools/py Tools/make_smoke_puffs.py
 
 Four puffs in a 2x2 atlas (Assets/StarForge/Art/Textures/smoke_puffs.png, 1024
 px). Each is a cauliflower cluster of billows: a large central ball, a ring of

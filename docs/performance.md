@@ -96,7 +96,7 @@ without saving it; the report's `preset:` line names it with the screen mode and
 and its `options:` line every graphics option in force. For visual
 stability, `-sfburst /tmp/high.raw -sfburstat 8 -sfburstframes 60` (optionally
 `-sfburstzoom 150`) holds the camera still and records consecutive final frames,
-and `python3 Tools/analyse_burst.py /tmp/high.raw` reports and maps the pixels
+and `Tools/py Tools/analyse_burst.py /tmp/high.raw` reports and maps the pixels
 that flicker: *vibrating* ones (up and down on consecutive frames) and *flashes*
 (a pixel that turns bright for a frame or two), counting those on otherwise still
 ground separately from water and moving units. On the same scene at *High*, the
@@ -104,7 +104,7 @@ grass fix took flashes on still ground from 137 to 7 in 120 frames (*Battery*,
 without MSAA, had 38).
 
 The app icon is `Assets/StarForge/Art/AppIcon.png`, made from `Assets/icon.png` by
-`python3 Tools/make_app_icon.py` in the shape macOS 26 expects (a different shape
+`Tools/py Tools/make_app_icon.py` in the shape macOS 26 expects (a different shape
 is shown shrunk onto a grey plate). The build re-registers the app with Launch
 Services, since macOS otherwise keeps the icon it cached from the first build.
 

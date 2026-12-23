@@ -2,7 +2,7 @@
 """Build StarForge's sound: recorded effects and music, synthesised ambience.
 
     python3 Tools/fetch_assets.py      # once: downloads the Kenney packs too
-    python3 Tools/make_audio.py
+    Tools/py Tools/make_audio.py
 
 1. Effects. Picks recordings from Kenney's CC0 packs (Sci-Fi Sounds, Impact
    Sounds, Interface Sounds; Art/Source/kenney, fetched by fetch_assets.py) and

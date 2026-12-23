@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """pack_standards.py -- the eight knightly orders' standards, from the author's sheet to the game's atlas.
 
 The sheet (docs/lore/prompts.md, prompt 10 and touch-up 11; made by the author with Google Gemini,
@@ -15,12 +15,12 @@ mip-mapped sample at a panel's edge never takes the neighbouring order's colour.
 plain white: the banner's own cloth, drawn with the same material, samples there and keeps its vertex
 colours. OrderStandards.SourceAspect is the banner's real height over width (the "aspect" this prints).
 
-    /usr/bin/python3 Tools/pack_standards.py                 # writes Assets/StarForge/Resources/MechStandards.png
-    /usr/bin/python3 Tools/pack_standards.py --out DIR       # stages it in DIR instead
-    /usr/bin/python3 Tools/pack_standards.py --sheet FILE    # another sheet, all eight from it (default: the
+    Tools/py Tools/pack_standards.py                 # writes Assets/StarForge/Resources/MechStandards.png
+    Tools/py Tools/pack_standards.py --out DIR       # stages it in DIR instead
+    Tools/py Tools/pack_standards.py --sheet FILE    # another sheet, all eight from it (default: the
                                                              # corrected sheet, KEEP_FIRST's banners from the first)
 
-Needs numpy and Pillow (/usr/bin/python3 has them; the Homebrew python3 does not).
+Needs numpy and Pillow (Tools/py has them; the Homebrew python3 does not).
 """
 import argparse
 import os

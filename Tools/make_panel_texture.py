@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the hull-plating detail texture every unit and structure is surfaced with.
 
-    python3 Tools/make_panel_texture.py [out_dir]
+    Tools/py Tools/make_panel_texture.py [out_dir]
 
 Writes armor.png (the detail albedo SF_Unit multiplies in, grey around its own
 average) and armor_n.png (the plating's height; the importer turns it into a
@@ -19,7 +19,7 @@ armor.png's alpha channel is not made here: it is the damage mask
 Tools/pack_marks.py puts there (where a struck hull shows scorches, bullet
 strikes, gouges and cracks; SF_Unit reads it with the panels). This script
 writes no alpha, and a PNG without one imports as alpha 1, "struck everywhere":
-every hurt hull would char at once. **Run /usr/bin/python3 Tools/pack_marks.py
+every hurt hull would char at once. **Run Tools/py Tools/pack_marks.py
 after this script.**
 """
 import os

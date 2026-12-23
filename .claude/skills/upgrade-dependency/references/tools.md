@@ -4,7 +4,8 @@
 | Interpreter | Runs | Moves with |
 |---|---|---|
 | `python3` (Homebrew) | the hooks on every tool call, `queue.py`, `session_commit.py`, most of `Tools/` | any `brew upgrade` |
-| `/usr/bin/python3` (Apple) | whatever needs numpy or Pillow: packers, `diff_shots.py`, `analyse_burst.py` | macOS and Command Line Tools |
+| `Tools/py` (`Art/Source/toolsvenv`, on Homebrew's `python@3.15`) | whatever needs numpy or Pillow: packers, `diff_shots.py`, `analyse_burst.py`, `sound_judge.py`, the texture and audio makers | `Tools/requirements.txt` for the packages; its Python with `brew upgrade` (patches only) |
+| `/usr/bin/python3` (Apple) | no numpy or Pillow script since 2026-12-23 | macOS and Command Line Tools |
 | `Art/Source/soundjudge/venv` | CLAP (`sound_judge_clap.py`), pinned in `sound_judge.py` (`VENV_PINS`) | nothing; recreated by `setup` |
 | Blender's own | `Tools/blender/` | Blender |
 
@@ -19,7 +20,9 @@
 4. Never `pip install` into Homebrew's or Apple's Python to make something pass. A new need goes in a venv.
 5. A script of ours that is named like a standard module hides it: `Tools/queue.py` hides `queue`, so `ThreadPoolExecutor` fails in anything run from `Tools/` (seen on 3.15.3).
 
-**numpy, Pillow:** repack one committed texture with the old and the new version into a scratch folder and compare pixels, not bytes (a new encoder writes other bytes for the same picture). `diff_shots.py` on one pair of folders must give the same numbers.
+6. When `python@3.15` goes from Homebrew, `Tools/py` says the environment is missing: raise the 3.15 in `Tools/py` and in the head of `Tools/requirements.txt`, make the hashes again, `Tools/py setup`.
+
+**numpy, Pillow:** the new pins go in `Tools/requirements.txt` (the command is in its head), tried in a scratch environment first. Run every packer (`--out`) and texture or audio maker with the old and the new one into two scratch folders and compare pixels and samples, not bytes (a new encoder writes other bytes for the same picture, and an Ogg stream carries a random serial number). Look at Pillow's resize first: the step from 11.3 to 13 changed the order of its two passes for tall crops, ±1 in `hud_frame.png` (2026-12-23). `diff_shots.py` on one pair of folders must give the same numbers.
 
 ## ffmpeg, whisper.cpp, the sound venv
 The `sound-judge` skill's hit rates belong to the versions they were measured with. After a change run `sound_judge.py numbers` on one known sound and `say` on one known voice line, old against new. If they differ, the rates are void until `sound_judge_eval.py` has run again. A broken venv is recreated from its pins (delete it only after the author's yes); a changed pin is an upgrade of its own.
@@ -31,7 +34,7 @@ The `sound-judge` skill's hit rates belong to the versions they were measured wi
 `brew outdated` first and `brew upgrade <one formula>`; a bare `brew upgrade` moves everything at once, Python included. `brew cleanup` deletes the version you would go back to.
 
 ## macOS, Command Line Tools
-Not undoable: the author's own step. Afterwards `upgrade_check.py versions`, then: `/usr/bin/python3` still has numpy and Pillow; the Editor opens and draws (Metal); the player starts and its signature verifies (`codesign --verify --deep --strict Builds/Quenchstone.app`); an fps pair, because the driver moved: old records no longer compare.
+Not undoable: the author's own step. Afterwards `upgrade_check.py versions`, then: `Tools/py -c 'import numpy, PIL'` runs; the Editor opens and draws (Metal); the player starts and its signature verifies (`codesign --verify --deep --strict Builds/Quenchstone.app`); an fps pair, because the driver moved: old records no longer compare.
 
 ## Something not in this list
 Follow the steps in SKILL.md. Then add it: a row in `TOOLS` in `Tools/upgrade_check.py`, `record` it, and two lines here on what to compare.

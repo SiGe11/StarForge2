@@ -50,7 +50,7 @@ Compile first (a queue job). Then obsolete-API warnings, staged as always. Then 
 | `GroundLook.Run` + `Report` (play) | physics works: dead riflemen tilt 85-100 degrees, 0 without an engine | P |
 | a player Quick (`queue.py player-eval quick`) | builds, runs, AI and rules; needs no physics, so it does not show it missing | P |
 | `ReloadHold.State` reads 1, `EditorThrottle.State` reads NoThrottling | per-machine Editor settings and their reflection survived | P |
-| `ModelSheet.SheetC`, then `/usr/bin/python3 Tools/diff_shots.py <a> <c> --group` | light, shaders and materials against the old Editor (old against old is 0 except half-built) | P |
+| `ModelSheet.SheetC`, then `Tools/py Tools/diff_shots.py <a> <c> --group` | light, shaders and materials against the old Editor (old against old is 0 except half-built) | P |
 | `BugTrials.MapSweepCover` (play, ~2.5 min, once) | NavMesh, terrain and generation: 200 seeds, target all zeros | |
 | console and player log: `not found: NavMesh rebuilds stay asynchronous` absent | `GameWorld`'s reach into the NavMesh package | |
 | `SeasonTrials.SaveFile` (edit mode) | saves and serialization: 0 failed | |

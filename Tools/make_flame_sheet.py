@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the flame flipbook burning trees and bushes are drawn with.
 
-    python3 Tools/make_flame_sheet.py
+    Tools/py Tools/make_flame_sheet.py
 
 Writes Assets/StarForge/Art/Textures/flames.png: 16 frames (4x4, 256 px cells)
 of a flame tongue, bright on black like the other additive sheets

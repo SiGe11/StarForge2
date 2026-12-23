@@ -1,9 +1,9 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Pack the realism pass's surface pictures (made with an image model) for SF_Unit and SF_Water.
 
-    /usr/bin/python3 Tools/pack_surfaces.py [--out DIR] [iron|chips|foam ...]     (default: all three)
+    Tools/py Tools/pack_surfaces.py [--out DIR] [iron|chips|foam ...]     (default: all three)
 
-(/usr/bin/python3: it has numpy and Pillow.) Sources, 2048 px, git-ignored, not fetchable again,
+(numpy and Pillow: hence Tools/py.) Sources, 2048 px, git-ignored, not fetchable again,
 made with Google Gemini on 2026-12-15 from prompts 20, 21 and 23 in docs/lore/prompts.md:
 Art/Source/llm/iron_plate.jpg, paint_chips.jpg, water_foam.jpg. Prompt 22's creature_hide.jpg is
 read by blender/build_creatures.py itself. Written to Assets/StarForge/Art/Textures/ (or --out):

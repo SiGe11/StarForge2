@@ -2,9 +2,9 @@
 """Blind test of the sound-judging methods (backlog 67): builds anonymised test sets from our own
 clips, keeps the key apart, scores any method's picks against it.
 
-    /usr/bin/python3 Tools/sound_judge_eval.py build [--dir Art/Source/soundjudge]
-    /usr/bin/python3 Tools/sound_judge_eval.py score SET PICKS.json   # {"c01": "label" | ["top1","top2",..] | true/false}
-    /usr/bin/python3 Tools/sound_judge_eval.py baseline [--dir ...]   # today's numbers as a rule, scored
+    Tools/py Tools/sound_judge_eval.py build [--dir Art/Source/soundjudge]
+    Tools/py Tools/sound_judge_eval.py score SET PICKS.json   # {"c01": "label" | ["top1","top2",..] | true/false}
+    Tools/py Tools/sound_judge_eval.py baseline [--dir ...]   # today's numbers as a rule, scored
 
 Sets (each DIR/<set>/cNN.wav, labels in DIR/<set>/labels.json, key in DIR/key/<set>.json):
   identity  21 effects and beds, one label each out of a shared list with distractors
