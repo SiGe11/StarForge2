@@ -102,7 +102,7 @@ does the mouse.
   *Custom*: render scale, dynamic resolution's floor and aim, the upscaler (FSR 1 or
   bilinear), anti-aliasing (off, 2x, 4x MSAA), shadow distance and detail, ambient
   occlusion, texture quality, anisotropic filtering, grass density and distance. *Audio*:
-  master, music and interface volume. *Controls*: the keys. *Reset to defaults* puts back
+  master, music, effects, ambience and interface volume. *Controls*: the keys. *Reset to defaults* puts back
   how the game came.
 - **Credits**: the people and the free assets behind the game.
 - **Esc** in a match opens the pause menu (resume, settings, field manual, restart,

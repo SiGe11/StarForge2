@@ -27,6 +27,18 @@ namespace StarForge.UI
             get => PlayerPrefs.GetFloat(AudioDirector.MusicKey, 1f);
             set { PlayerPrefs.SetFloat(AudioDirector.MusicKey, Mathf.Clamp01(value)); }
         }
+        /// <summary>Guns, blasts and machines.</summary>
+        public static float EffectsVolume
+        {
+            get => PlayerPrefs.GetFloat(AudioDirector.EffectsKey, 1f);
+            set { PlayerPrefs.SetFloat(AudioDirector.EffectsKey, Mathf.Clamp01(value)); }
+        }
+        /// <summary>Wind, water, fire and birds.</summary>
+        public static float AmbienceVolume
+        {
+            get => PlayerPrefs.GetFloat(AudioDirector.AmbienceKey, 1f);
+            set { PlayerPrefs.SetFloat(AudioDirector.AmbienceKey, Mathf.Clamp01(value)); }
+        }
         /// <summary>The menus' own clicks and hovers.</summary>
         public static float InterfaceVolume
         {
@@ -80,7 +92,7 @@ namespace StarForge.UI
         /// <summary>Puts every key back to the scene's own value.</summary>
         public static void ResetAll()
         {
-            foreach (var k in new[] { AudioDirector.MasterKey, AudioDirector.MusicKey, UiKey, EdgeKey, PanKey, RotateKey, PerfKey, SpeedKey })
+            foreach (var k in new[] { AudioDirector.MasterKey, AudioDirector.MusicKey, AudioDirector.EffectsKey, AudioDirector.AmbienceKey, UiKey, EdgeKey, PanKey, RotateKey, PerfKey, SpeedKey })
                 PlayerPrefs.DeleteKey(k);
             PlayerPrefs.Save();
         }

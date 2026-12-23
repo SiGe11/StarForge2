@@ -692,6 +692,20 @@ Player benchmark on seed 1000, one run, not paired, battery charging: 50.9 fps, 
 *From the View notes (Infantry guns; agent runs muted), trimmed 2026-12-01:*
 
 `RifleCheck` muted, with sound, muted again: every shot on a real voice, 0 virtualised, 15/14/15 voices at the busiest (the shot count follows the fight: 30/18/28); the player's test mute (`AudioListener.volume` 0, `Game/TestAudio.cs`) likewise: 0 virtualised, 16 real voices against 15 at volume 1. … Thumper: a burst of `Explosion` 1.57 against the Mech's 2.2 … `RosterTrials.DuelsRocketeer` 6-9-1, 7-9 before; Quick 4/4 … (every 0.45 m for 2 s came to some 50 live puffs a firing Rocketeer in the `trail` system Mauler exhaust shares, against the review's 2,000 cap) … `RosterTrials.ShotBudget`: peak 3,550 particles, flames 1,274 of 1,400, trail 953 of 2,000, smoke 900, the grass they set alight most of the flames and smoke; frames 16.7 ms mean quiet and firing, the 60 Hz cap, worst 26.9 and 30.1. … Smoke cloud: billows 5-8 m at 0.85 alpha lifted 1-4.5 m off the ground, 34 a second for 2 s then 15: at 0.55 alpha and 8 a second it read as a few pale patches.
+### View: Audio mixer (backlog 63, 2026-12-23)
+
+Editor, 48 kHz, listener tap; `AudioTrials.Fight`/`FightDefault`: two Mechs with tanks and riflemen, camera 60 m, 4 s blocks out-in-in-out, up to 33 sounds playing. Final limiter (Duck Volume -5 dB, ratio 10, attack 0, release 150 ms):
+
+| Master volume | Mixer | Peak | Samples over 1.0 | rms | A Mech's death: peak (over) | Loudest 0.25 s: fight / death | Audio thread load |
+|---|---|---|---|---|---|---|---|
+| 1.0 | without | 1.41 | 2,320 | -10.7 dB | 1.52 (2,343) | -7.9 / -6.7 dB | 3.15% |
+| 1.0 | with | 0.92 | 0 | -13.1 dB | 0.87 (0) | -12.2 / -11.9 dB | 5.07% |
+| 0.7 (default) | without | 1.02 | 5 | -13.7 dB | 1.07 (31) | -11.8 / -10.6 dB | 3.25% |
+| 0.7 (default) | with | 0.75 | 0 | -14.0 dB | 0.74 (0) | -12.7 / -12.7 dB | 4.29% |
+
+At -6 dB the default fight lost 0.9 dB. Limiters on 6 cannon shells / 4 structures going up at once: none 2.92; Compressor (-6 dB, 10 ms) 2.78; Duck Volume -6 dB 0.79 / 0.84, **-5 dB 0.88 / 0.94 (kept)**, -4 dB 0.98 / 1.04, two in a row at -3 dB 0.87 / 1.15.
+Ducks: music under radio -8.0 dB, soft radio -3.2, bell and chant -10.0; ambience -5.0 and -6.0; 3 dB down within 0.15 s. Far view: 0.0 dB at any pitch to 72 m, at 150 m -4.0 dB at 400 Hz and -12.2 at 8 kHz (the lowpass at 22 kHz takes nothing: 0.0 dB up to 16 kHz). Sliders at 50%: -6.0 dB. Garbage in 20,000 mix and pan steps: 0 bytes. Pan, source 26 m to the side at a 50 m camera: +-0.43 for hum, aircraft drive, fire and flamer; a lake along one side +-0.60 (its cap; +-0.06 before the widening).
+
 ### View: Unit surfaces
 
 *From the View notes (Flash, damage, the construction line, burning and a Digger's glow go on materials of the u…):*
@@ -1030,6 +1044,7 @@ Compile with the analyzer (the Editor's response files, `-nowarn` taken out, com
 Editor, seed 1000, muted. `CampaignTrials`: `Save`, `Text`, `Rules`, `Loads`, `Triggers`, `Orders`, `Winnable`, `Idle`, `AllowList`, `NoMechs`, each 0 failed, 0 errors.
 - **No Mechs** (AI against AI, step pinned, 8x; two runs, the second on the final code): won at 842 and 661 s; 0 bays, 0 Mechs; units 119/192 and 98/170, structures 21/26 and 22/24, destroyed 127/147 and 102/126, ore left 13/83 and 35/465; no Ironclad was met in either, so no Mech-Hunter (0, programmes 0).
 - **Ironclads in a match without Mechs** (`CampaignTrials.NoMechsIronclads`, 2026-12-23: side 0 given three at 300 s and three at 480 s, AI against AI): **side 1 never bought the Mech-Hunter Programme, in 4 matches of 4**, two of them with 1,500 ore given to it at 300 s (`NoMechsIroncladsRich`). Not the missing bay: ore. In the two sampled to 660 s it had an Armory and had seen an Ironclad for 230 and 328 s, remembered one for 95 and 154 s, and held 87 and 76 ore on the median; the 510 and 445 it wants first (the programme's 200 and what `BuyResearch` keeps back) for 0 and 1 s. Its troops take the ore as it comes. It killed 5 and 6 of the 6 Ironclads with ordinary arms; in the two earlier matches without the gift it lost at 610 and 580 s, in the one with it it won at 732 s.
+  - **The staff saves for it since then** (`Commander.LancePrice`, the author's card 2026-12-23; no ore given): the programme bought in 4 matches of 4, 61-82 s after the Armory and the first Ironclad seen (370-403 s), a Mech-Hunter fielded in 2 of 4 (441 and 466 s). Two of the four ran before the review's fixes, one each way. In the last without one its base was under attack for 127 s (no saving then), its Workshops fell and it lost at 529 s; units made 107 against 109 there, 160 against 174 in the other.
 - **The two sample missions, a staff in the player's place:** the hold won at 261 s (its clock) both times, the outpost taken at 246 and 96 s; left alone it is undecided at 480 s.
 - **A staff on a list of seven types and no second Foundry**, 900 s: nothing off its list; 79 ore in hand on the median (427 at most), 126 units and 17 structures of 10,972 mined; the free side 162 and 39 of 19,236.
 - **Orders:** told to hold, the army's middle stayed within 14-15 m of its base for 145 s (two runs; the same army with no order went 160 m out); told to guard a place midway, within 30 m of it 100% of the last 35 s; told to strike 25 m before the other base, there after 76 and 87 s.

@@ -287,6 +287,8 @@ namespace StarForge.UI
             {
                 audioDir.masterVolume = GameSettings.MasterVolume;
                 audioDir.musicVolume = GameSettings.MusicVolume;
+                audioDir.effectsVolume = GameSettings.EffectsVolume;
+                audioDir.ambienceVolume = GameSettings.AmbienceVolume;
             }
             if (perfLabel != null) perfLabel.style.display = GameSettings.ShowPerformance ? DisplayStyle.Flex : DisplayStyle.None;
         }
@@ -1405,6 +1407,10 @@ namespace StarForge.UI
                         () => GameSettings.MasterVolume, v => { GameSettings.MasterVolume = v; ApplySettings(); }, v => $"{v * 100f:0}%");
                     SliderRow(p, c, "MUSIC", "The score, under the master volume. Calm while you build, tense when the enemy is near, louder in a fight.",
                         () => GameSettings.MusicVolume, v => { GameSettings.MusicVolume = v; ApplySettings(); }, v => $"{v * 100f:0}%");
+                    SliderRow(p, c, "EFFECTS", "Guns, explosions and machines, under the master volume.",
+                        () => GameSettings.EffectsVolume, v => { GameSettings.EffectsVolume = v; ApplySettings(); }, v => $"{v * 100f:0}%");
+                    SliderRow(p, c, "AMBIENCE", "Wind, water, fire and birds, under the master volume.",
+                        () => GameSettings.AmbienceVolume, v => { GameSettings.AmbienceVolume = v; ApplySettings(); }, v => $"{v * 100f:0}%");
                     SliderRow(p, c, "INTERFACE", "The menus' clicks and sweeps.",
                         () => GameSettings.InterfaceVolume, v => GameSettings.InterfaceVolume = v, v => $"{v * 100f:0}%");
                     break;

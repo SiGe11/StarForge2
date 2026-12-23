@@ -240,6 +240,7 @@ namespace StarForge.EditorTools
         {
             "sf_service_record", "sf_difficulty", "sf_game_speed", "sf_edge_pan", "sf_pan_speed",
             "sf_rotate_speed", "sf_show_perf", "sf_vol_ui", AudioDirector.MasterKey, AudioDirector.MusicKey,
+            AudioDirector.EffectsKey, AudioDirector.AmbienceKey,
         };
         readonly Dictionary<string, string> saved = new Dictionary<string, string>();
 

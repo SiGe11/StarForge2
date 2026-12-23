@@ -14,6 +14,9 @@
 // falls off with distance from the point being looked at, pan follows screen x,
 // and only what the player can see makes a sound.
 //
+// Everything goes out through a mixer (AudioDirector.Mix.cs): a bus a family, a limiter over all, the music
+// and the ambience ducked under the radio, the bells and the chant.
+//
 // Ambience is looped beds whose levels follow the view: wind (stronger zoomed
 // out), water when the view holds a lake, a fire's roar and crackle when plants
 // burn nearby, the drive under moving Skimmers, the knock of Diggers at work, and birdsong over green ground that falls silent for a while after
@@ -155,38 +158,31 @@ namespace StarForge.View
             if (rig == null) rig = FindAnyObjectByType<RTSCamera>();
             masterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterKey, masterVolume));
             musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 1f));
+            LoadMixer();
             Synthesize();
-            for (int i = 0; i < 24; i++)
-            {
-                var s = gameObject.AddComponent<AudioSource>();
-                s.playOnAwake = false;
-                s.spatialBlend = 0f;
-                voices.Add(s);
-            }
-            ui = gameObject.AddComponent<AudioSource>();
-            ui.playOnAwake = false;
-            windSrc = Loop(bank.wind != null ? bank.wind : wind);
-            waterSrc = Loop(bank.water);
-            fireSrc = Loop(bank.fire);
+            for (int i = 0; i < 24; i++) voices.Add(NewSource(Bus.Effects));
+            ui = NewSource(Bus.Interface);
+            comms = NewSource(Bus.Voices);
+            windSrc = Loop(bank.wind != null ? bank.wind : wind, Bus.Ambience);
+            waterSrc = Loop(bank.water, Bus.Ambience);
+            fireSrc = Loop(bank.fire, Bus.Ambience);
             for (int i = 0; i < TankVoices; i++)
                 tanks[i] = new TankVoice { engine = Loop(bank.engineHeavy), tracks = Loop(bank.engineTracks) };
             hoverSrc = Loop(bank.engineHover);
             humSrc = Loop(bank.mechHum);
             coreSrc = Loop(bank.mechHum);
             flamerSrc = Loop(bank.mechFlamer);
-            birdSrc = gameObject.AddComponent<AudioSource>();
-            birdSrc.playOnAwake = false;
+            birdSrc = NewSource(Bus.Ambience);
             StartMusic();
         }
 
-        AudioSource Loop(AudioClip clip)
+        AudioSource Loop(AudioClip clip, Bus bus = Bus.Effects)
         {
             if (clip == null) return null;
-            var s = gameObject.AddComponent<AudioSource>();
+            var s = NewSource(bus);
             s.clip = clip;
             s.loop = true;
             s.volume = 0f;
-            s.playOnAwake = false;
             // Start each bed somewhere different in its loop, so they never line up.
             s.timeSamples = Random.Range(0, Mathf.Max(1, clip.samples - 1));
             s.Play();
@@ -197,8 +193,7 @@ namespace StarForge.View
         {
             for (int i = 0; i < 2; i++)
             {
-                var src = music[i] = gameObject.AddComponent<AudioSource>();
-                src.playOnAwake = false;
+                var src = music[i] = NewSource(Bus.Music);
                 src.volume = 0f;
             }
         }
@@ -292,15 +287,13 @@ namespace StarForge.View
                     break;
                 case GameEventKind.MechAdvice when e.team == me:
                     // A repeat the player has already heard makes no sound; the Mech's flavour a softer one.
-                    if (!e.repeat && bank.mechRadio != null && bank.mechRadio.Length > 0)
-                        PlayUI(bank.mechRadio[Random.Range(0, bank.mechRadio.Length)], e.advice == MechAdviceKind.Morale ? 0.2f : 0.5f, 1f);
+                    if (!e.repeat) PlayRadio(e.advice == MechAdviceKind.Morale ? 0.2f : 0.5f);
                     break;
                 case GameEventKind.Quenching:
                     NightBell(e.index);
                     break;
                 case GameEventKind.SquadReport when e.team == me:
-                    if (bank.mechRadio != null && bank.mechRadio.Length > 0)
-                        PlayUI(bank.mechRadio[Random.Range(0, bank.mechRadio.Length)], 0.3f, 1f);
+                    PlayRadio(0.3f);
                     break;
                 case GameEventKind.UpgradeComplete when e.team == me:
                 case GameEventKind.ArmyUpgradeComplete when e.team == me:
@@ -536,6 +529,7 @@ namespace StarForge.View
             float x = (now - coreFrom) / Mathf.Max(0.1f, coreTo - coreFrom);
             coreSrc.pitch = Mathf.Lerp(0.9f, 2.7f, x * x);
             coreSrc.volume = (0.3f + 0.7f * x) * Attenuation(corePos) * masterVolume;
+            coreSrc.panStereo = PanOf(corePos);
             CoreWhinePitch = coreSrc.pitch;
         }
 
@@ -545,13 +539,12 @@ namespace StarForge.View
             if (lastPlayed.TryGetValue(key, out float t) && Time.unscaledTime - t < minGap) return;
             float att = Attenuation(pos);
             if (att < 0.02f) return;
-            Vector3 vp = rig.cam.WorldToViewportPoint(pos);
             lastPlayed[key] = Time.unscaledTime;
             var s = FreeVoice();
             s.clip = clip;
             s.volume = volume * att * masterVolume;
             s.pitch = pitch > 0f ? pitch * Random.Range(0.97f, 1.03f) : Random.Range(0.92f, 1.08f);
-            s.panStereo = Mathf.Clamp((vp.x - 0.5f) * 1.4f, -0.9f, 0.9f);
+            s.panStereo = PanOf(pos);
             s.Play();
         }
 
@@ -597,25 +590,31 @@ namespace StarForge.View
         {
             if (bank == null) return;
             // Sources of their own: a bell's pitch is not the UI one-shots' to share, and the chant can be stopped.
-            if (bellSrc == null) { bellSrc = gameObject.AddComponent<AudioSource>(); bellSrc.playOnAwake = false; bellSrc.spatialBlend = 0f; }
-            if (chantSrc == null) { chantSrc = gameObject.AddComponent<AudioSource>(); chantSrc.playOnAwake = false; chantSrc.spatialBlend = 0f; }
-            if (phase == 0) { if (bank.bellVespers != null) { bellSrc.pitch = 1f; bellSrc.PlayOneShot(bank.bellVespers, 0.55f * masterVolume); } }
+            if (bellSrc == null) bellSrc = NewSource(Bus.Liturgy);
+            if (chantSrc == null) chantSrc = NewSource(Bus.Liturgy);
+            if (phase == 0) { if (bank.bellVespers != null) { bellSrc.pitch = 1f; Toll(bank.bellVespers, 0.55f); } }
             else if (phase == 1)
             {
-                if (bank.bellVespers != null) { bellSrc.pitch = 0.94f; bellSrc.PlayOneShot(bank.bellVespers, 0.4f * masterVolume); }
+                if (bank.bellVespers != null) { bellSrc.pitch = 0.94f; Toll(bank.bellVespers, 0.4f); }
                 if (bank.chant != null) { chantLevel = 0.35f; chantSrc.clip = bank.chant; chantSrc.volume = chantLevel * masterVolume; chantSrc.Play(); }   // its own fades are in the clip
             }
             else if (phase == 3)
             {
                 // The Taking of the Light (a night map's Great Liturgy): a hand bell as the lamps go out, the chant.
-                if (bank.bellHand != null) { bellSrc.pitch = 0.97f; bellSrc.PlayOneShot(bank.bellHand, 0.35f * masterVolume); }
+                if (bank.bellHand != null) { bellSrc.pitch = 0.97f; Toll(bank.bellHand, 0.35f); }
                 if (bank.chant != null) { chantLevel = 0.3f; chantSrc.clip = bank.chant; chantSrc.volume = chantLevel * masterVolume; chantSrc.Play(); }
             }
             else if (phase == 2)
             {
                 if (chantSrc.isPlaying) chantSrc.Stop();
-                if (bank.bellHand != null) { bellSrc.pitch = 1f; bellSrc.PlayOneShot(bank.bellHand, 0.5f * masterVolume); }
+                if (bank.bellHand != null) { bellSrc.pitch = 1f; Toll(bank.bellHand, 0.5f); }
             }
+        }
+
+        void Toll(AudioClip clip, float volume)
+        {
+            bellSrc.PlayOneShot(clip, volume * masterVolume);
+            DuckForBell(clip, bellSrc.pitch);
         }
 
         void PlayUI(AudioClip clip, float volume, float pitch)
@@ -634,10 +633,12 @@ namespace StarForge.View
             combatHeat = Mathf.Max(0f, combatHeat * Mathf.Exp(-dt / 7f) - dt * 0.01f);
             if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + 0.25f; ScanView(); }
 
+            PanBeds(dt);   // before the fades: a bed still silent starts at its place instead of sliding there
+
             float zoom = rig != null ? Mathf.InverseLerp(rig.minDistance, rig.maxDistance, rig.distance) : 0.5f;
             Fade(windSrc, (0.1f + 0.14f * zoom) * masterVolume, dt, 1.5f);
             Fade(waterSrc, 0.3f * waterNear * (1f - 0.5f * zoom) * masterVolume, dt, 1.5f);
-            Fade(fireSrc, 0.55f * Mathf.Clamp01(fireNear) * masterVolume, dt, 2.5f);
+            Fade(fireSrc, 0.55f * Mathf.Clamp01(fireNear) * (1f - 0.35f * Far) * masterVolume, dt, 2.5f);
             Tanks(dt, paused);
             Fade(hoverSrc, (paused ? 0f : 0.12f * Mathf.Clamp01(hoverMoving)) * masterVolume, dt, 3f);
             Fade(humSrc, (paused ? 0f : 0.22f * Mathf.Clamp01(humNear)) * masterVolume, dt, 2f);
@@ -648,6 +649,7 @@ namespace StarForge.View
             Birds();
             Mining();
             Music(dt);
+            MixTick(dt);
         }
 
         /// <summary>Give the loudest Maulers in earshot a voice each and drive it: the
@@ -704,7 +706,7 @@ namespace StarForge.View
                     thr = Mathf.Clamp01(spd / Mathf.Max(1f, u.Speed));
                     // Full engine and no speed is a tank pushing something out of its way.
                     load = u.Moving && thr < 0.25f ? 0.9f : thr;
-                    if (rig.cam != null) pan = Mathf.Clamp((rig.cam.WorldToViewportPoint(at).x - 0.5f) * 1.4f, -0.9f, 0.9f);
+                    pan = PanOf(at);
                 }
                 v.level = Mathf.MoveTowards(v.level, want, dt * 1.6f);
                 // The engine takes a moment to spool up and down; the tracks follow the
@@ -741,6 +743,7 @@ namespace StarForge.View
             Vector2 f = rig.Focus;
             // Water: the share of a ring of points round the view that is lake.
             int wet = 0, n = 0;
+            waterPlace.Begin(); firePlace.Begin(); hoverPlace.Begin(); humPlace.Begin(); flamerPlace.Begin();
             for (int r = 1; r <= 3; r++)
                 for (int k = 0; k < 8; k++)
                 {
@@ -748,7 +751,7 @@ namespace StarForge.View
                     var p = f + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r * 9f;
                     if (!map.InBounds(p)) continue;
                     n++;
-                    if (map.WaterDepth(p) > 0.05f) wet++;
+                    if (map.WaterDepth(p) > 0.05f) { wet++; waterPlace.Add(map.Ground(p), 1f); }
                 }
             waterNear = n > 0 ? Mathf.Clamp01(wet / (float)n * 2.5f) : 0f;
 
@@ -759,12 +762,18 @@ namespace StarForge.View
                 {
                     var p = veg.plants[i].pos;
                     if (!Seen(p)) continue;
-                    fireNear += veg.live[i].fire * Attenuation(p) * 0.6f;
+                    float heat = veg.live[i].fire * Attenuation(p) * 0.6f;
+                    fireNear += heat;
+                    firePlace.Add(p, heat);
                 }
             // A burning structure roars like a stand of trees.
             foreach (var u in world.units)
                 if (u != null && !u.dying && u.OnFire && (u.visibleToPlayer || u.team == (player != null ? player.team : 0)))
-                    fireNear += u.FireHeat * Attenuation(u.Ground) * 1.2f;
+                {
+                    float heat = u.FireHeat * Attenuation(u.Ground) * 1.2f;
+                    fireNear += heat;
+                    firePlace.Add(u.Ground, heat);
+                }
 
             hoverMoving = enemiesInSight = humNear = flamerNear = 0f;
             int me = player != null ? player.team : 0;
@@ -778,23 +787,32 @@ namespace StarForge.View
                 {
                     float a = Attenuation(u.Ground);
                     if (u.team != me) enemiesInSight += 4f;
+                    // The hum and the flamer are as loud as their nearest: squared, that one leads the place too.
                     humNear = Mathf.Max(humNear, a);
+                    humPlace.Add(u.Ground, a * a);
                     foreach (var g in u.mech.guns)
-                        if (g.part.Flame && g.firing > 0.3f) flamerNear = Mathf.Max(flamerNear, a * 1.4f);
+                        if (g.part.Flame && g.firing > 0.3f) { flamerNear = Mathf.Max(flamerNear, a * 1.4f); flamerPlace.Add(u.Ground, a * a * 2f); }
                     if (u.mech.design.locomotion == MechLocomotion.Hover && u.agent != null && u.agent.enabled)
-                        hoverMoving += a * (0.5f + Mathf.Clamp01(u.agent.velocity.magnitude / 4f));
+                        Hovering(u.Ground, a * (0.5f + Mathf.Clamp01(u.agent.velocity.magnitude / 4f)));
                 }
                 // A Scorcher's jet is the Mech flamer's roar, smaller.
                 if (u.Type == UnitType.Scorcher && Unit.Live(u.target) && u.cooldown > 0f && u.Dist(u.target) - u.target.def.radius <= u.def.range)
-                    flamerNear = Mathf.Max(flamerNear, Attenuation(u.Ground) * 0.7f);
+                {
+                    float a = Attenuation(u.Ground);
+                    flamerNear = Mathf.Max(flamerNear, a * 0.7f);
+                    flamerPlace.Add(u.Ground, a * a * 0.5f);
+                }
                 // Aircraft hum like a Skimmer, a little louder.
-                if (u.def.flying) { hoverMoving += Attenuation(u.Ground) * 0.5f; continue; }
+                if (u.def.flying) { Hovering(u.Ground, Attenuation(u.Ground) * 0.5f); continue; }
                 if (u.agent == null || !u.agent.enabled || u.agent.velocity.sqrMagnitude < 0.5f) continue;
                 float att = Attenuation(u.Ground);
-                if (u.Type == UnitType.Skimmer) hoverMoving += att * 0.4f;
+                if (u.Type == UnitType.Skimmer) Hovering(u.Ground, att * 0.4f);
             }
             if (MatchSettings.spectate) enemiesInSight *= 0.5f;
+            waterPlace.End(); firePlace.End(); hoverPlace.End(); humPlace.End(); flamerPlace.End();
         }
+
+        void Hovering(Vector3 at, float level) { hoverMoving += level; hoverPlace.Add(at, level); }
 
         void Birds()
         {
