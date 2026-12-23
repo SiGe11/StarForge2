@@ -4,7 +4,7 @@ Teams as a per-side setting: 2 v 2, three-sided and four-way fields, maps with f
 
 - **State read:** `71fae1a` for line numbers (go by the symbol), plus session 31's `MatchRules.cs` and `GameWorld.Rules.cs` as they stood in the working tree on 2026-12-23, not yet committed.
 - **Nothing here is built.** The map numbers in section 4 are measured (4.5 says how). Anything about frame rate, AI strength or fun is not.
-- **The author's 17 answers (cards, 2026-12-23)** are in section 11, and the text follows them. They are not to be asked again.
+- **The author's 18 answers (cards, 2026-12-23)** are in section 11, and the text follows them. They are not to be asked again.
 
 ## 1. In short
 
@@ -256,7 +256,7 @@ The [draft of 2026-12-15](two-vs-two-ai.md) stands as the plan for the AI, with 
 `CmdSignal(side, kind, at, about, when)`: Attack, Help, Coming, Cannot, FallBack, Taking. Each costs one action, one every 3 s a side at most, and only allies hear it.
 
 - **Every grade uses all of it:** timed arrival, the answer by striking the attacker's base, the pair's rules. A grade still sets how fast a staff acts (about 90, 180 or 330 actions a minute), so a Recruit does the same things later.
-- **A human ally's call weighs as any ally's.** The staff answers every Attack and Help with Coming or Cannot, and joins from 0.6 of its own wave threshold. There is no switch. The player never commands an ally's men.
+- **A human ally's call weighs as any ally's.** The staff answers every Attack and Help with Coming or Cannot, and joins from 0.6 of its own wave threshold. There is no switch. The player never commands an ally's men. The player's FallBack is a request too: the ally answers Coming (it breaks off) or Cannot.
 - Every call shows as a ping and one line from that side's officer: who, then where.
 
 ## 7. On screen
@@ -267,7 +267,7 @@ The [draft of 2026-12-15](two-vs-two-ai.md) stands as the plan for the AI, with 
 | Friend or foe | Wing colours stay. An ally's health bar and minimap dot carry a mark of their own, and only a foe's bar is tinted red. A switch in the settings shows own, ally and foe colours on bars, minimap and far markers |
 | Fog | "Not side 1" becomes "not at war with me, or seen" (V5 to V9, H1) |
 | Ally strip | Officer and wing, ore, supply, the Mech's state, the last call |
-| Player's calls | Alt-click (Option on a Mac; with the mouse it is free, with a number it is a camera spot) on the field or the minimap: a foe's ground is Attack, own or allied ground is Help, ore is Taking. A second click on the same call takes it back. The same click on an ally's ping answers Coming |
+| Player's calls | Alt-click (Option on a Mac; with the mouse it is free, with a number it is a camera spot) on the field or the minimap: a foe's ground is Attack, own or allied ground is Help, ore is Taking. A second click on the same call takes it back. The same click on an ally's ping answers Coming. **Fall back** is a call of the player's too (answer 18); its gesture is settled in build 6 |
 | Alarms | "Ally under attack" as one line and a ping, at most every 30 s |
 | Setup | A row for the field (1 v 1, 2 v 2, three, four ways), which fills in the teams, and a row a side for team and wing. One difficulty for all. No wing twice. Default pairs by the lore: Kindlers with Bearers, Keepers with Returners |
 | After the match | One officer line a hostile side. The Annalists' note comes from the staff that watched the player longest |
@@ -375,6 +375,7 @@ Cards of 2026-12-23. In bold where he chose something else than was recommended.
 | 15 | What allies share on the field | **Everything**: hospitals, celebrants, rearming, smoke, morale | 2.4, 2.7 |
 | 16 | How an ally looks | Wing colours plus a mark, a setting for friend-and-foe colours | 7 |
 | 17 | Service record and AI memory | Counted, kept apart from 1 v 1 | 7 |
+| 18 | May the player call Fall back (asked after the web research, backlog 32's Looked) | Yes, as a request: the ally answers and judges for itself | 6.4, 7 |
 
 ## 12. Not known yet
 
