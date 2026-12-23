@@ -20,8 +20,8 @@ namespace StarForge.World
         /// <summary>Editor A/B only (BugTrials.Targeting): keep a target picked up on its own
         /// until it dies, as units did before they let go of one out of their reach.</summary>
         public static bool StickyTargets;
-        /// <summary>Editor A/B only (BugTrials.GiveWay): a tower or bay gun keeps to a wall in its reach whoever
-        /// shoots it, as before 2026-12-22.</summary>
+        /// <summary>Editor A/B only (BugTrials.GiveWayTower, GiveWayRifle): a tower, a bay gun or a rifle on Hold keeps to
+        /// a wall in its reach whoever shoots it, as before 2026-12-22 (the rifle: 2026-12-23).</summary>
         public static bool KeepsToWalls;
 
         [Header("Identity")]
@@ -575,6 +575,9 @@ namespace StarForge.World
             transform.rotation = Quaternion.Euler(0f, yaw * Mathf.Rad2Deg, 0f);
         }
 
+        /// <summary>A soldier on Hold with a gun whose rounds are decided when fired (no rocket, no mortar, no flame).</summary>
+        bool HoldsWithSmallArms => order == Order.Hold && def.bodyRadius > 0f && def.shotSpread > 0f;
+
         void UpdateCombat(float dt)
         {
             if (!def.Armed || !Complete) return;
@@ -645,15 +648,18 @@ namespace StarForge.World
                 else if (Dist(target) - target.def.radius > def.sight) target = world.NearestEnemy(this, def.sight);
                 targetOrdered = false;
             }
-            else if (def.building && !StickyTargets && !KeepsToWalls && acquires && !(order == Order.Attack && targetOrdered) &&
+            else if ((def.building || (HoldsWithSmallArms && !fireBlocked)) && !StickyTargets && !KeepsToWalls && acquires && !(order == Order.Attack && targetOrdered) &&
                      target.def.building && !GameWorld.FightsBack(target) && world.time >= shootableLookAt)
             {
                 // For a tower or a bay's gun a wall in reach gives way too: seen a moment before the rifleman beside it, a
-                // Garrison held a tower's gun while he shot the tower. Not for what walks: one scout at the edge of
-                // reach would draw a razing army off.
+                // Garrison held a tower's gun while he shot the tower. So for small arms on Hold (a rifleman fired at the
+                // wall until the man beside it had shot him down). Not for what walks: one scout at the edge of reach
+                // would draw a razing army off. While his wall is blocked the look is FireBlocked's (one clock for both: taken
+                // here, he never got to another wall and stood silent), and a man with a friend before him is left: his
+                // rounds would stay in the gun.
                 shootableLookAt = world.time + 0.5f;
-                var foe = world.TowerFoe(this);
-                if (foe != null) { target = foe; targetOrdered = false; }
+                var foe = def.building ? world.TowerFoe(this) : world.NearestShootable(this, true);
+                if (foe != null && (def.building || foe.def.flying || TacticalRules.LegacyFriendlyFire || world.FriendInLane(this, foe) == null)) { target = foe; targetOrdered = false; }
             }
             // Nothing to shoot at: into the smoke an enemy was just lost in, if there is one.
             if (target == null)

@@ -36,7 +36,9 @@ Scripts/World/GameWorld\.(Sides|Friends|Tactical|Vehicles|Air|FogFire|Grenades)|
 Scripts/World/GameWorld\.(Sides|Cheat)|Scripts/World/GameWorld\.cs|Scripts/Game/GameBootstrap ; 3 ; each ; AllyTrials.Fallen ; 1 ; the end by pact
 ^Assets/StarForge/(Scripts|UI)/.*\.cs$ ; 2 ; each ; Tools/two_sides.py ; 0.1 ; no new code for two sides only
 Scripts/World/Unit(\.Tactical|\.Guild|)\.cs ; 3 ; each ; BugTrials.Targeting ; log ; on a held map (WoundTrials.Seed1000)
-Scripts/World/Unit(\.Tactical|)\.cs        ; 3 ; if ; BugTrials.GiveWay ; log ; which enemy a unit takes or lets go changed (UpdateCombat, ReviewTarget); a tower on a wall alone, under a minute: GiveWayTower
+Scripts/World/Unit(\.Tactical|)\.cs        ; 3 ; if ; BugTrials.GiveWay ; log ; which enemy a unit takes or lets go changed (UpdateCombat, ReviewTarget); towers and bays on a wall alone, ~2.5 min: GiveWayTower
+Scripts/World/Unit(\.Tactical|)\.cs        ; 3 ; if ; BugTrials.GiveWayRifle ; 4 ; what a rifle on Hold takes, or FireBlocked, changed (held map)
+Scripts/World/GameWorld\.(Vehicles|Tactical) ; 3 ; if ; BugTrials.TowerLines ; 4 ; how often a tower stands on what its round may not reach (a count, no pass line)
 Scripts/World/Unit(\.Guild|)\.cs            ; 3 ; each ; BugTrials.Harvest ; log ;
 Scripts/World/GameWorld\.cs                 ; 3 ; each ; MathChecks.Run ; 1 ;
 Scripts/World/GameWorld\.cs                 ; 3 ; if ; BugTrials.Fuzz ; log ; an order (Cmd*) or a check of its input changed

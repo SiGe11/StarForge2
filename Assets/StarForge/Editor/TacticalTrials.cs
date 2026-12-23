@@ -108,6 +108,16 @@ namespace StarForge.EditorTools
             return s;
         }
 
+        /// <summary>The fight's control: no field at all, as FightWalls on a map with no wall site. Target: its report
+        /// starts NOT JUDGED, not "won 0 of 0". Seconds.</summary>
+        public static string FightNone()
+        {
+            TacticalFightTrial.Fields = 0;
+            var s = FightWalls();
+            if (!s.StartsWith("staging")) TacticalFightTrial.Fields = 5;
+            return s;
+        }
+
         /// <summary>FightWalls' both-thinking pass alone, saying where the six were and where they were hurt
         /// (one field or none a map: replay on fresh maps; Art/Source/staged/combat/fightdiag_*.txt).</summary>
         public static string FightWallsDiag()
@@ -1306,8 +1316,10 @@ namespace StarForge.EditorTools
         {
             // Read first: a trial that stops at staging must not leave the next plain Fight at walls.
             bool atWalls = AtWalls, bothOnly = BothOnly;
+            int fields = Fields;
             diag = Diag;
             AtWalls = Diag = BothOnly = false;
+            Fields = 5;
             yield return TacticalMatch();
             if (!Ready) { if (report == "staging") report = "no match running"; yield break; }
             var sb = new StringBuilder();
@@ -1315,7 +1327,7 @@ namespace StarForge.EditorTools
             HoldStatics();
             Time.timeScale = 4f;
             var sites = new List<(Vector2 c, Vector2 d)>();
-            for (int f = 0; f < Fields; f++)
+            for (int f = 0; f < fields; f++)
             {
                 Vector2 c, d;
                 if (atWalls ? FindWallSite(rng, sites, out c, out d) : FindCoverSite(rng, out c, out d)) sites.Add((c, d));
@@ -1324,10 +1336,11 @@ namespace StarForge.EditorTools
             var thinking = new int[2]; var plain = new int[2]; var both = new int[2];
             foreach (var (c, d) in sites) yield return OneFight(sb, "both thinking", c, d, true, true, both);
             if (!bothOnly) foreach (var (c, d) in sites) yield return OneFight(sb, "plain six, plain eight", c, d, false, false, plain);
-            if (Fields <= 5 && !bothOnly) foreach (var (c, d) in sites) yield return OneFight(sb, "thinking six, plain eight", c, d, true, false, thinking);
-            Fields = 5;
+            if (fields <= 5 && !bothOnly) foreach (var (c, d) in sites) yield return OneFight(sb, "thinking six, plain eight", c, d, true, false, thinking);
             sb.AppendLine($"  thrown in all: {world.ThrownCount[1]} frags, {world.ThrownCount[2]} smoke, {world.ThrownCount[3]} flash; {world.FragFriendAtLanding} frags landed with a friend in reach, {world.FriendHurt} friends hurt, {world.Stunned} men stunned, {world.PistolShots} pistol rounds, {world.Stabs} stabs");
-            sb.Insert(0, $"map {map.seed}, {sites.Count} fields, the same ones each time: six {(atWalls ? "behind a wall" : "among cover")} against eight coming over open ground, both thinking, won {both[0]} of {sites.Count} (target 4 of 5)" + (bothOnly ? "\n" : $"; plain six against plain eight {plain[0]}; thinking six against plain eight, who feel no fire at all, {thinking[0]}\n"));
+            // Nothing fought, or no fight decided, is no result ("won 0 of 0" read as one).
+            string unjudged = sites.Count == 0 ? "NOT JUDGED: no field found, nothing was fought\n" : both[0] + both[1] == 0 ? "NOT JUDGED: no fight was decided\n" : "";
+            sb.Insert(0, unjudged + $"map {map.seed}, {sites.Count} fields, the same ones each time: six {(atWalls ? "behind a wall" : "among cover")} against eight coming over open ground, both thinking, won {both[0]} of {sites.Count} (target 4 of 5)" + (bothOnly ? "\n" : $"; plain six against plain eight {plain[0]}; thinking six against plain eight, who feel no fire at all, {thinking[0]}\n"));
             report = sb.ToString();
             ReleaseStatics();
         }
