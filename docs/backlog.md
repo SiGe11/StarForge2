@@ -81,7 +81,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
 | 31 | Campaign (27 levels) | Modes | open (design decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); not built; 79 done) | Opus 5.6 · xhigh (design), high (phase 1 foundations), medium (levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | open (AI concept and technical draft 2026-12-15: [two-vs-two-ai.md](two-vs-two-ai.md); sweep, design and build not started) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (build) · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (General alliances sweep and design, 2026-12-23; [sweep](alliances-sweep.md) done, design next) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (build) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | parked (the author, 2026-12-09) | Opus 5.6 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Opus 5.6 · medium · no |
@@ -751,6 +751,8 @@ rules (never one against two, one mends at a time, an ally's bay) and say what t
 from the world (its section 7), the AI's two-side assumptions by `file:line` (8), evaluation formats and named trials (15),
 build stages A0 to A7 (17) and **twelve choices for the author with the defaults it assumed (18), none answered yet**.
 Nothing in it is built or decided.
+**Sweep (2026-12-23): [alliances-sweep.md](alliances-sweep.md).** 351 touch points at `71fae1a`, what must be settled first (its section 2),
+the hard parts (3), the four-base map (4) and what in the AI draft is wrong or missing (5). Seed 1000's two-base map can stay as it is.
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
