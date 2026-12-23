@@ -94,6 +94,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 110a / 110b | Graphics run: audit, then the picks | Opus 5.6 · high (audit), medium (picks) | yes | 110b: fps pair |
 | 111a / 111b | UX run: audit, then the picks | Opus 5.6 · high (audit), medium (picks) | yes | none |
 | 112 | Linux build (Ubuntu at least) | Opus 5.6 · medium | yes | player build |
+| 113 | Third-person-only effects | Opus 5.6 · medium | yes | none |
 
 ---
 
@@ -235,7 +236,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 9b. Mech mode: build, three sessions
 Opus 5.6 · high, reviewer xhigh. One prompt for three sessions, one after the other: put the build's number for `<n>`, in the order of the design's section 9.
 
-Relations: needs 9a (done); never beside 7, 12, 14, 22, 32b, 35, 45, 48, 53, 89, 96b (`AI/MechBrain.cs`, camera and menu files), 111b (menu and UI files); before 10, 31c.
+Relations: needs 9a (done); never beside 7, 12, 14, 22, 32b, 35, 45, 48, 53, 89, 96b (`AI/MechBrain.cs`, camera and menu files), 111b (menu and UI files), 113 (third-person effects); before 10, 31c.
 ```text
 Backlog item 9 in /Users/sige/starforge, build <n> of 3: Mech mode, as section 9 of docs/mech-mode-design.md describes that build. Read item 9 with python3 Tools/backlog.py show 9, the whole design, docs/mechs.md and the area notes for AI, World/Mech, View and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 9, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -622,7 +623,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 60. Audio code fixes from audit 1
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 61, 64, 65 (the `View/AudioDirector.cs` items); before none.
+Relations: needs none; never beside 61, 64, 65 (the `View/AudioDirector.cs` items), 113 (third-person effects); before none.
 ```text
 Backlog item 60 in /Users/sige/starforge: Audio code fixes from audit 1. Read item 60 with python3 Tools/backlog.py show 60, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 60, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -637,7 +638,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 61. UI sounds levelled, HUD clicks heard
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 60, 62, 64, 65 (the `View/AudioDirector.cs` items, and 62's assets); before none.
+Relations: needs none; never beside 60, 62, 64, 65 (the `View/AudioDirector.cs` items, and 62's assets), 113 (third-person effects); before none.
 
 Goal: `/goal Backlog item 61 is finished by its prompt (python3 Tools/backlog.py show 61). Proof shown in this conversation as command output on the final files: the cue classes and a spread target of 6 dB or less for each were written into item 61 before any sound changed; a before and after table of every ui_* cue (rms, peak, in-game gain, effective level) has each class within that target; a trial counts a click for each HUD control the item names; MenuTrials and UXTrials pass; git log shows the work commit and the one setting 61 to done. Stop as well when BLOCKED 61 is printed with its reason, or after 20 turns.`
 ```text
@@ -674,7 +675,7 @@ Done (b95fd6f): no prompt.
 ### 64. Missing sound cues and creature foley
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 60, 61, 65 (the `View/AudioDirector.cs` items); before none.
+Relations: needs none; never beside 60, 61, 65 (the `View/AudioDirector.cs` items), 113 (third-person effects); before none.
 ```text
 Backlog item 64 in /Users/sige/starforge: Missing sound cues and creature foley. Read item 64 with python3 Tools/backlog.py show 64, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 64, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -690,7 +691,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 65. Rain and night ambience
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 60, 61, 64 (the `View/AudioDirector.cs` items), 103 (`View/Fauna.cs`), 107 (`View/Fauna.cs`), 109a (`View/Fauna.cs`); before none.
+Relations: needs none; never beside 60, 61, 64 (the `View/AudioDirector.cs` items), 103 (`View/Fauna.cs`), 107 (`View/Fauna.cs`), 109a (`View/Fauna.cs`), 113 (third-person effects); before none.
 ```text
 Backlog item 65 in /Users/sige/starforge: Rain and night ambience. Read item 65 with python3 Tools/backlog.py show 65, the "Audio (audit 1)" section head of docs/backlog.md, docs/audio-audit-1.md (the sections the item names) and the area notes for View (audio playback) and Tools (audio build, music measuring).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 65, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1305,4 +1306,21 @@ Checks: both walks covered step by step with a capture or a count; each pick mea
 Rules: lore for any player-facing text, AI internals never shown, verify-change; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 111 to done (<work sha>, <date>), or name the finished stage; no push.
 End with "DONE 111: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 111: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 113. Third-person-only effects (ringing ears after a blast)
+Opus 5.6 · medium.
+
+Relations: needs 28 (done); never beside 9b, 60, 61, 64, 65 (`View/AudioDirector.cs`, the third-person camera); before none.
+```text
+Backlog item 113 in /Users/sige/starforge: effects heard and seen only in the third-person view, first a ringing and muffled hearing after a nearby blast. Read item 113 with python3 Tools/backlog.py show 113.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 113, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 113's index status to in progress (<this session's title>, <date>).
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Then one card for the item's open questions (which effects besides the ringing, cutscene and Mech view, default on or off), before building.
+Scope: view and audio only; no rule, order or AI change; the RTS view stays exactly as now. The ringing has its own setting. Anything from outside is licence checked and registered.
+Checks: the trial item 113 describes, with its numbers; ThirdPersonTrials.Run and AudioTrials.Fight still pass; sound-judge for the tone; reviewer by CLAUDE.md's rule.
+Work by the project's rules (licences, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then a follow-up commit setting 113 to done (<work sha>, <date>); no push.
+End with "DONE 113: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 113: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

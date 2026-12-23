@@ -161,6 +161,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 110 | Graphics improvement run: audit, then the picks | Look | open (2026-12-23; audit first) | Opus 5.6 · high (audit), medium (picks) · no |
 | 111 | UX run: audit, then the picks | UI | open (2026-12-23; audit first) | Opus 5.6 · high (audit), medium (picks) · no |
 | 112 | Linux build (Ubuntu at least) | Platform | parked (the author, 2026-12-23: among the last things) | Opus 5.6 · medium · no |
+| 113 | Third-person-only effects (ringing ears after a blast) | Audio / View | open (2026-12-23; a card first) | Opus 5.6 · medium · no |
 
 ---
 
@@ -733,6 +734,22 @@ it before building on this; the study game will be deleted).
 real unit walks by `CmdMove`, a Mauler beside it); check `ThirdPersonTrials.Run` PASS. Open: fps in that view; trees and
 structures have no colliders, so the camera can pass into a crown or wall; nothing in the game calls a cutscene yet (31's).
 Model: Opus 5.5 high.
+
+### 113. Third-person-only effects (ringing ears after a blast)
+From notes (2026-12-23): "Tps only efrects: for example ringi g ear when there is explosion" (effects only in the third-person view, e.g. ringing ears at an explosion).
+Effects that make the third-person view (28, `View/FollowCamera.cs`) feel close to the followed unit, played there and never from the RTS camera: the
+named one is a ringing and muffled hearing after a blast near that unit, fading back. View and audio only: no rule, order or AI change (`GameWorld` is only
+read), and the RTS view sounds and looks exactly as now, including after leaving the view mid-ring.
+**Open (the session's first card):** which other effects, if any (candidates: stronger shake, a brief dimming of the edges, dirt on the lens,
+near misses); whether they also run in 29's walking cutscene and in Mech mode's view from behind (9b); whether the setting is on or off by default.
+Already there: the camera shake (`RTSCamera.Shake`, quieter in this view), the mixer with an effects low-pass (`EffectsCutoff`, 63), the far view's softening.
+Looked (2026-12-23, search summaries only): games with a ringing effect give it its own switch or slider ([Modern Warfare 2](https://primagames.com/tips/how-does-the-tinnitus-setting-work-in-cod-modern-warfare-2-answered), [Battlefield 6](https://www.ea.com/games/battlefield/battlefield-6/accessibility)): used, a setting that takes the tone away.
+Looked (2026-12-23, search summaries only): players complained that such a switch changed nothing they could hear ([Battlefield 6 beta](https://forums.ea.com/discussions/battlefield-6-beta-technical-issues-en/sound-design-and-tinnitus/12438337)): used, the check measures the switch off against on.
+Looked (2026-12-23, search summaries only): shake reads best short, decaying and scaled to the event, with an option to lower it ([bugnet](https://bugnet.io/blog/how-to-implement-camera-shake-that-feels-good)): used if shake is picked.
+Read the View area notes (Audio; Third-person view). Check: a trial with a blast near and far of the followed unit: near, the mix is muffled and the tone
+sounds, then both are back to their values within a few seconds; far, and in the RTS view, nothing changes; leaving the view or the followed unit's death
+clears it; peak under the limiter; the setting off gives no tone. The tone is judged with `sound-judge` (nothing can be heard from the agent's side).
+Model: Opus 5.6 medium (look, View and audio code with a named check).
 
 ### 30. Tutorial as the first mission
 **Merged into 31 (the author's card, 2026-12-19):** it is campaign mission T, built in phase 2; the text below stays as its brief.
@@ -1672,10 +1689,11 @@ slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 85, 87, 109, 110;
-`View/AudioDirector.cs`: 60, 61, 64, 65;
+`View/AudioDirector.cs`: 60, 61, 64, 65, 113;
 menu and UI files: 9, 35, 45, 48, 96, 111;
 61 with 62; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
+113 never beside 9b (the view from behind the Mech);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
 107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`);
@@ -1725,4 +1743,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 107 and 108 added 2026-12-23 (the author's notes and his cards of that day): neither needs another item; 107 takes the birds seen at night from 65, which keeps the birds heard.
 109, 110 and 111 added 2026-12-23 (the author's notes and his cards of that day): none needs another item. 110 may share one fps pair with 87. 110's audit gains from the new trees (27), 111's from the campaign page (31's slice); neither waits.
 112 added 2026-12-23 (the author): a planned Linux build, Ubuntu at least; needs 40's cross-build; among the last things (the author, the same day).
+113 added 2026-12-23 (the author): effects only in the third-person view (ringing ears after a blast); needs 28 (done); a card first. A look and sound item, not a game change.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.
