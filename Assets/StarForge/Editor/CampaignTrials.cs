@@ -67,6 +67,12 @@ namespace StarForge.EditorTools
         public static string AllowListReport() => Report<AllowListMatch>();
         public static string NoMechs() => Stage<NoMechsMatch>("NoMechs");
         public static string NoMechsReport() => Report<NoMechsMatch>();
+        /// <summary>The same with Ironclads put down for side 0: does the staff across still answer with the lance, no bay needed?</summary>
+        public static string NoMechsIronclads() => Stage<NoMechsIroncladMatch>("NoMechsIronclads");
+        public static string NoMechsIroncladsReport() => Report<NoMechsIroncladMatch>();
+        /// <summary>And with 1,500 ore given to the staff across at the same moment: what it does when it can pay.</summary>
+        public static string NoMechsIroncladsRich() => Stage<NoMechsIroncladRich>("NoMechsIroncladsRich");
+        public static string NoMechsIroncladsRichReport() => Report<NoMechsIroncladRich>();
 
         // ---------------------------------------------------------------- edit mode
         public static string Save()
@@ -834,6 +840,93 @@ namespace StarForge.EditorTools
             C(bays == 0 && mechs == 0 && !F[0].bayPlaced && !F[1].bayPlaced && F[0].mechDropAt < 0f && F[1].mechDropAt < 0f, $"{bays} bays and {mechs} Mechs seen, none on order");
             C(world.winner >= 0, $"played to its end: winner {world.winner} at {world.time:0} s");
             C(F[0].unitsProduced > 30 && F[1].unitsProduced > 30, $"units {F[0].unitsProduced}/{F[1].unitsProduced}, structures {F[0].structuresBuilt}/{F[1].structuresBuilt}, destroyed {F[0].killed}/{F[1].killed}, Mech-Hunters {hunters}, programmes {programmes}, ore left {F[0].ore}/{F[1].ore}");
+            MenuController.DeployedFromMenu = false;
+            Finish();
+        }
+        protected override void OnDestroy() { base.OnDestroy(); MenuController.DeployedFromMenu = false; }
+    }
+
+    /// <summary>A match without Mechs in which side 0 is given Ironclads (three at 300 s, three more at 480): side 1's staff
+    /// must buy the Mech-Hunter Programme once it has seen one, and field Mech-Hunters. To 660 s, the end or the first Mech-Hunter.</summary>
+    public sealed class NoMechsIroncladRich : NoMechsIroncladMatch { protected override int Gift => 1500; }
+
+    public class NoMechsIroncladMatch : CampaignTrial
+    {
+        protected virtual int Gift => 0;
+        /// <summary>The programme's price (what the staff keeps back besides: Commander.BuyResearch, by its temper).</summary>
+        const int Price = 200;
+
+        IEnumerator Start()
+        {
+            Prepare();
+            report = "running: loading";
+            var old = GameWorld.Instance;
+            if (GameBootstrap.Instance == null) { report = "needs the match scene"; yield break; }
+            MatchSettings.mapSeed = 1000u;
+            MatchSettings.spectate = true;
+            MatchSettings.noMechs = true;
+            MenuController.DeployedFromMenu = true;
+            Wings.TrialTakesChoice = true;
+            GameBootstrap.Instance.LoadForMatch();
+            yield return Loaded(old);
+            if (incomplete != null) { MenuController.DeployedFromMenu = false; Finish(); yield break; }
+            Fast();
+            var given = new List<Unit>();
+            float seenAt = -1f, armoryAt = -1f, boughtAt = -1f, firstAt = -1f, next = 0f;
+            int hunters = 0, wave = 0, mechs = 0, asked = 0, busy = 0, knows = 0, pays = 0, both = 0, free = 0;
+            int keep = 0;
+            var purse = new List<int>();
+            void Watch(GameEvent e)
+            {
+                if (e.kind != GameEventKind.UnitReady || e.unit == null || e.unit.team != 1 || e.unit.Type != UnitType.MechHunter) return;
+                hunters++;
+                if (firstAt < 0f) firstAt = world.time;
+            }
+            world.Event += Watch;
+            while (world.winner < 0 && world.time < 660f && firstAt < 0f)   // the first Mech-Hunter answers it
+            {
+                if (wave == 0 && world.time >= 300f) world.factions[1].ore += Gift;
+                if (wave < 2 && world.time >= 300f + 180f * wave)
+                {
+                    wave++;
+                    var from = world.Map.StartPos(0);
+                    var way = (world.Map.StartPos(1) - from).normalized;
+                    for (int i = 0; i < 3; i++) given.Add(world.Spawn(UnitType.Ironclad, 0, world.NearestReachable(from + way * 24f, from + way * 24f + new Vector2(-way.y, way.x) * (i - 1) * 6f)));
+                }
+                if (world.time >= next)
+                {
+                    next = world.time + 1f;
+                    foreach (var u in world.units) if (Unit.Live(u) && (u.Type == UnitType.MechBay || u.Type == UnitType.Mech)) mechs++;
+                    if (seenAt < 0f && given.Any(u => Unit.Live(u) && world.Sees(1, u))) seenAt = world.time;
+                    if (armoryAt < 0f && world.HasComplete(1, UnitType.Armory)) armoryAt = world.time;
+                    if (boughtAt < 0f && world.factions[1].armyUpgrades[(int)ArmyUpgrade.MechHunterProgramme] > 0) boughtAt = world.time;
+                    if (seenAt >= 0f && boughtAt < 0f && world.HasComplete(1, UnitType.Armory))
+                    {
+                        int ore = world.factions[1].ore;
+                        asked++; purse.Add(ore);
+                        var ai = GameBootstrap.Instance.AI;
+                        keep = (int)Mathf.Lerp(450f, 200f, ai.Personality.researchTaste);
+                        bool idle = !world.units.Any(u => Unit.Live(u) && u.team == 1 && u.Type == UnitType.Armory && u.researchLine >= 0);
+                        bool known = ai.Perception.Snap.seen[(int)UnitType.Ironclad] > 0, rich = ore >= Price + keep;
+                        if (!idle) busy++;
+                        if (known) knows++;
+                        if (rich) pays++;
+                        if (known && rich) both++;
+                        if (known && rich && idle) free++;
+                    }
+                    report = $"running: {world.time:0} s";
+                }
+                yield return null;
+            }
+            world.Event -= Watch;
+            Slow();
+            purse.Sort();
+            C(true, $"{asked} s with an Armory, an Ironclad once seen and no programme: ore {(purse.Count > 0 ? purse[purse.Count / 2] : 0)} on the median, {(purse.Count > 0 ? purse[purse.Count - 1] : 0)} at most; it remembered an Ironclad for {knows} s, had the {Price + keep} ore it wants for {pays} s, both for {both} s, both with the Armory free for {free} s (Armory at other research {busy} s, research orders {GameBootstrap.Instance.AI.Dbg.researchBought})");
+            C(mechs == 0, "no bay and no Mech");
+            C(seenAt >= 0f, $"side 1 saw an Ironclad at {seenAt:0} s (its Armory up at {armoryAt:0})");
+            C(boughtAt >= 0f, $"it had the Mech-Hunter Programme at {boughtAt:0} s");
+            C(hunters > 0, $"{hunters} Mech-Hunters fielded, the first at {firstAt:0} s");
+            C(world.time > 0f, $"Ironclads given {given.Count}, down {given.Count(u => !Unit.Live(u))}; winner {world.winner} at {world.time:0} s");
             MenuController.DeployedFromMenu = false;
             Finish();
         }

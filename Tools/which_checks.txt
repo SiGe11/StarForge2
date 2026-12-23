@@ -87,6 +87,7 @@ Scripts/Game/MatchRules|World/GameWorld\.Rules ; 3 ; each ; CampaignTrials.Rules
 Scripts/Game/MatchRules|World/GameWorld\.Rules ; 3 ; each ; CampaignTrials.Loads ; log ;
 Scripts/Game/MatchRules|World/GameWorld\.Rules ; 3 ; if ; CampaignTrials.AllowList ; log ; what a side may make, or how the staff plans round it, changed
 Scripts/Game/MatchRules|World/GameWorld\.Rules ; 3 ; if ; CampaignTrials.NoMechs ; log ; what a match without Mechs does changed
+Scripts/AI/Commander\. ; 2 ; if ; CampaignTrials.NoMechsIronclads ; log ; when the staff buys research or Mech-Hunters changed (2 failed since 2026-12-23: it never has the ore)
 Scripts/Campaign/                           ; 3 ; each ; CampaignTrials.Triggers ; log ;
 Scripts/Campaign/                           ; 3 ; each ; CampaignTrials.Loads ; log ;
 Scripts/Campaign/CampaignData               ; 3 ; each ; CampaignTrials.Save ; log ; edit mode
