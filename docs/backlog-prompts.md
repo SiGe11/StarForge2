@@ -47,8 +47,8 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 23a / 23b | Walls and AI base layout: design / build | Opus 5.6 · xhigh / Opus 5.6 · high | no / yes | 23b: Full eval |
 | 24 | Natural cover and ruins | Opus 5.6 · high | yes | baselines after |
 | 27 | Trees | Opus 5.6 · medium | yes | fps pair, baselines after |
-| 31b / 31c | Campaign: slice + 30 / levels (31a done) | Opus 5.6 · medium / medium | yes | none |
-| 32b | General alliances, 2 v 2: build, eight sessions (32a done) | Opus 5.6 · xhigh | yes | Full eval at builds 1, 4, 8; benchmark at 3, 4 |
+| 31b / 31c | Campaign: slice + 30 / levels (31a done) | Opus 5.6 · high / high | yes | none |
+| 32b | General alliances, 2 v 2: build, eight sessions (32a done) | Opus 5.6 · xhigh (builds 1, 3, 4), high (2, 5-8) | yes | Full eval at builds 1, 4, 8; benchmark at 3, 4 |
 | 33 | Multiplayer feasibility note (parked) | Opus 5.6 · high re-check (scouts), then xhigh | no | none |
 | 34 | Research design card (parked) | Opus 5.6 · max | no | none |
 | 35 | Books readable in the game | Opus 5.6 · medium | yes | none |
@@ -68,13 +68,13 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 59 | Campaign voices (waits for text) | Opus 5.6 · medium | yes | none |
 | 60 | Audio code fixes (audit 1) | Opus 5.6 · medium | yes | none |
 | 61 | UI sounds levelled, HUD clicks | Opus 5.6 · medium | yes | none |
-| 62 | Music loops, levels, calm pool | Sonnet 5.6 · medium | short | none |
+| 62 | Music loops, levels, calm pool | Opus 5.6 · medium | short | none |
 | 64 | Missing cues and creature foley | Opus 5.6 · medium | yes | none |
 | 65 | Rain and night ambience | Opus 5.6 · medium | yes | none |
 | 66 | CI compile check | Opus 5.6 · medium | no | none |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
 | 86 | Artillery | Opus 5.6 · high | yes | Full eval |
-| 87a / 87b | Physics realism: audit, then the picks | Opus 5.6 · medium, high for a pick that changes a rule | yes | 87b: fps pair |
+| 87a / 87b | Physics realism: audit, then the picks | Opus 5.6 · high (audit, a pick that changes a rule), medium (look picks) | yes | 87b: fps pair |
 | 88 | Squads sometimes do something clever | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
 | 89 | A disrespected knight may leave the field | Opus 5.6 · high, reviewer xhigh | yes | Quick eval |
 | 90 | Flight spreads: those who run embolden others | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
@@ -461,7 +461,7 @@ No own session: it is campaign mission T, built in [31b](#31b-campaign-phase-2-t
 Done (1d266b9): no prompt.
 
 ### 31b. Campaign phase 2: the slice, with the tutorial (30)
-Opus 5.6 · medium. Ends with the author playing the slice.
+Opus 5.6 · high. Ends with the author playing the slice.
 
 Relations: needs 31a (done); never beside 9b, 35, 45, 48, 96b (menu and UI files); before none.
 ```text
@@ -477,7 +477,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 31c. Campaign: further levels (one act a session)
-Opus 5.6 · medium. Only after the author has played the slice and said go on.
+Opus 5.6 · high. Only after the author has played the slice and said go on.
 
 Relations: needs 31b, 9 (Act II), 32 (Act III); never beside none; before none.
 ```text
@@ -496,7 +496,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 Done (6835c42 sweep, 60d0c20 design): no prompt.
 
 ### 32b. General alliances and 2 v 2: build, eight sessions
-Opus 5.6 · xhigh, reviewer xhigh. One prompt for eight sessions: put the build's number for `<n>`, in the order of the design's section 9 (build 2 may run beside build 1).
+Opus 5.6 · xhigh for builds 1, 3 and 4, high for 2 and 5 to 8; reviewer xhigh on all. One prompt for eight sessions: put the build's number for `<n>`, in the order of the design's section 9 (build 2 may run beside build 1).
 
 Relations: needs 32a (done); never beside 2, 3, 4, 5b, 6, 7, 9b, 12, 14, 22, 23b, 24, 34, 53, 85, 86, 88, 89 (alone on AI, World and MapGen); before 31c, 33.
 ```text
@@ -662,7 +662,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 62. Music loop seams, levels and the calm pool
-Sonnet 5.6 · medium.
+Opus 5.6 · medium.
 
 Relations: needs none; never beside 61 (free beside the other audio items); before none.
 
@@ -977,7 +977,7 @@ End with "DONE 86: <shas>; check: <named check + number>; open: <items or none>"
 ```
 
 ### 87. Physics realism: audit, then the picks
-Opus 5.6 · medium. Stage a is read-only on the code. A pick of stage b that changes a rule: high, reviewer xhigh.
+Opus 5.6 · high for stage a (an audit, read-only on the code). Stage b: medium for a look pick; high, reviewer xhigh, for one that changes a rule.
 
 Relations (a): needs none; never beside none; before none.
 
@@ -1188,7 +1188,7 @@ Relations: needs none; never beside none; before none.
 Backlog item 102 in /Users/sige/starforge: decide from numbers whether the "look before you make" rule stays. Read item 102 with python3 Tools/backlog.py show 102.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 102, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: run python3 Tools/look_first.py; under 10 sessions since the rule, stop and say BLOCKED. Else set 102's index status to in progress (<this session's title>, <date>).
-Scope: its two halves against the baseline (docs/measurements.md, Process), with and without --strong, --list for outliers, --asks and the `Looked` lines since (git log -p: messages and docs/backlog.md's history) read by hand: how many findings were used, and what they changed. Then one card: keep, reword or drop the CLAUDE.md line, with the numbers. Do only what he picks.
+Scope: its two halves against the baseline (docs/measurements.md, Process), with and without --strong, --list for outliers, --asks and the `Looked` lines since (git log -p: messages and docs/backlog.md's history) read by hand: how many findings were used, and what they changed. From the same sessions' transcripts, the item's one line per session on model, effort, cost and the reviewer's worst finding. Then one card: keep, reword or drop the CLAUDE.md line, with the numbers, and any model or effort row the lines speak against. Do only what he picks.
 Checks: the numbers recorded beside the baseline; python3 Tools/backlog.py lint.
 Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 102 to done (<work sha>, <date>); no push.
 End by updating your SESSION_TABLE.md line and closing your message with "DONE 102: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 102: <why>").

@@ -62,9 +62,9 @@ First question when a session did badly: did it not know enough (a stronger mode
 | Work | Model · effort |
 |---|---|
 | Mechanical, fully specified work that changes no game code: bookkeeping, gardening, asset and level passes with a numeric check, read-only harvests and re-checks | Sonnet 5.6 · medium |
-| Scoped single-area code with a named check; look, View, UI, audio code, tools, docs needing judgement, campaign levels; legal research | Opus 5.6 · medium |
-| World rules, AI, Perception, NavMesh, balance, cross-file gameplay, Full-eval gates; audits and syntheses | Opus 5.6 · high, reviewer by CLAUDE.md's rule |
-| A design stage that ends in a card, not code; a build that reworks a system-wide assumption (32b) | Opus 5.6 · xhigh |
+| Scoped single-area code with a named check; look, View, UI, audio code, tools, docs needing judgement; legal research | Opus 5.6 · medium |
+| World rules, AI, Perception, NavMesh, balance, cross-file gameplay, campaign levels, Full-eval gates; audits and syntheses | Opus 5.6 · high, reviewer by CLAUDE.md's rule |
+| A design stage that ends in a card, not code; a build that reworks a system-wide assumption (32b's builds 1, 3 and 4) | Opus 5.6 · xhigh |
 | 32's and 34's design (his card) | Opus 5.6 · max |
 
 - **Why (the chart data in Anthropic's 5.6 announcement, read 2026-12-22; not measured here).** FrontierCode 2.0 score at cost per rollout, then the Artificial Analysis index at cost per task:
@@ -80,8 +80,8 @@ First question when a session did badly: did it not know enough (a stronger mode
   - **Sonnet above medium never pays:** Opus medium scores more than Sonnet xhigh for less, and 5-6.5 points more than Sonnet high for 19-40% more.
   - **Sonnet medium pays only where it seldom fails:** at 44% of Opus medium's price, redoing its failures on Opus costs the same as Opus from the start ($1.31 against $1.35), before a reviewer run or the author's time. On 5.5, 3 of 6 reviews of Sonnet medium work here had a high-severity finding (Opus high 2 of 11, xhigh 6 of 26; few, and not equal tasks).
   - **Opus high over medium** gains nothing on coding and 2 index points for a third more: kept for World rules and AI, where a miss costs a Full evaluation. **xhigh** doubles the price for 1.6-3 points: design stages, whose mistakes run through every build after them. **max** gains only on open reasoning, at 6-9 times medium.
-- **In this project's transcripts (12-08..12-22, list prices)** output is 8-20% of a main session's cost, the rest is context re-read and re-written at every call, so a lower effort saves only as far as it makes fewer calls. Sonnet costs about half of Opus a call. What saves most: short sessions, and none resumed after an hour's pause (the whole context is written to the cache again).
-- **Raise a row, one level,** when its named check fails twice or the reviewer finds a high-severity defect, in a fresh session (a mid-session model or effort switch re-writes the cache). Sonnet medium not enough: Opus medium, not Sonnet xhigh. Say so in the report: he starts that session, and the row changes on his card.
+- **In this project's transcripts (12-08..12-22, list prices)** output is 8-20% of a main session's cost, the rest is context re-read and re-written at every call, so a lower effort saves only as far as it makes fewer calls. Sonnet costs about half of Opus a call. What saves most: short sessions, and none resumed after an hour's pause (the whole context is written to the cache again). On 5.6 (12-22 and 23) an Opus call cost $0.17-0.21 at every effort, at ~260k tokens of context. Serious findings by the builder's effort: medium 1 of 3 reviews, high 2 of 6, xhigh 1 of 2: too few, on unequal tasks, to rank the levels (102 looks again).
+- **Raise a row, one level,** when its named check fails twice or the reviewer finds a high-severity defect. More effort can go on in the same session: on Opus and Sonnet 5.6 an effort switch keeps the cache ([docs](https://code.claude.com/docs/en/prompt-caching); measured 2026-12-23, high to max: 362k tokens read, 4 written). A model switch re-writes it, so that starts a fresh session. Sonnet medium not enough: Opus medium, not Sonnet xhigh. Say so in the report: he starts that session, and the row changes on his card.
 - **Fable is not used** (the author, 2026-12-22): never in a row or prompt; `lint` warns.
 - Split an item with open design questions into a design stage (ends in cards) and a build stage, each with its own row: the design gets the most effort, the build steady effort with a reviewer.
 - Haiku 5.5: not for backlog sessions (in long agent prompts at low effort it skips checks).

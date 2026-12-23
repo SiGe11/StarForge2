@@ -23,9 +23,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
   later item. The `scout` agent lists every touch point for a new unit.
 - **Model column**: the suggested Claude model and reasoning effort for the session that does
   the work (re-set for 5.6 on 2026-12-22, the author's card): Sonnet 5.6 medium for mechanical work
-  that changes no game code; Opus 5.6 medium for look, UI, audio code, tools, docs and campaign
-  levels; Opus 5.6 high for World rules, AI, Perception, NavMesh and balance; xhigh for design stages
-  and 32's build; max only for 32's and 34's design. The column's last part is **ultracode**
+  that changes no game code; Opus 5.6 medium for look, UI, audio code, tools and docs;
+  Opus 5.6 high for World rules, AI, Perception, NavMesh, balance, audits and campaign levels; xhigh for
+  design stages and 32's builds 1, 3 and 4; max only for 32's and 34's design. The column's last part is **ultracode**
   (`/effort ultracode`: xhigh plus automatic parallel subagents, very costly): `no` on every live row,
   since a read-only sweep runs at its row's effort with `scout` subagents. Choosing or raising a row:
   the `backlog` skill, section 4.
@@ -80,8 +80,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 28 | Third-person cinematic view (beta) | Modes | done (c7d57ac, 2026-12-20, through 79) | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
-| 31 | Campaign (27 levels) | Modes | in progress (phase 1 done 1d266b9, 2026-12-23; next: phase 2, the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations), medium (levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); left: 32b, eight builds) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (build) · no |
+| 31 | Campaign (27 levels) | Modes | in progress (phase 1 done 1d266b9, 2026-12-23; next: phase 2, the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations, levels) · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); left: 32b, eight builds) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | parked (the author, 2026-12-09) | Opus 5.6 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Opus 5.6 · medium · no |
@@ -111,7 +111,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 59 | Campaign voices and narration | Campaign / audio | open (waits for campaign text) | Opus 5.6 · medium · no |
 | 60 | Audio code fixes from audit 1 | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 61 | UI sounds levelled, HUD clicks heard | Audio / UI | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
-| 62 | Music loop seams, levels and the calm pool | Audio | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Sonnet 5.6 · medium · no |
+| 62 | Music loop seams, levels and the calm pool | Audio | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 63 | A mixer: buses, limiter, ducking, panning, zoom | Audio / View | done (b95fd6f, 2026-12-23) | Opus 5.6 · medium · no |
 | 64 | Missing sound cues and creature foley | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
 | 65 | Rain and night ambience | Audio / View | open (from [audio audit 1](audio-audit-1.md), re-checked by 76: [report](audio-recheck-76.md); verify what the item marks not re-checked) | Opus 5.6 · medium · no |
@@ -136,7 +136,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 84 | Remove 4 unused stdlib imports in `Tools/*.py` | Maintenance / Tools | done (2026-12-21; done by Gemini, needs review) | Sonnet 5.5 · medium · no |
 | 85 | Less smoke, unlocked at the Armory, and playable inside it | Combat / AI / UI | open (2026-12-22; design card first) | Opus 5.6 · high, reviewer xhigh · no |
 | 86 | Artillery | Units | open (2026-12-22; design card first) | Opus 5.6 · high · no |
-| 87 | Physics realism: audit, then the picks | World / View | open (2026-12-22; audit first) | Opus 5.6 · medium, high for a pick that changes a rule · no |
+| 87 | Physics realism: audit, then the picks | World / View | open (2026-12-22; audit first) | Opus 5.6 · high (audit, a pick that changes a rule), medium (look picks) · no |
 | 88 | Squads sometimes do something clever | Combat / AI | open (2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
 | 89 | A disrespected knight may leave the field | Mech / AI | open (2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
 | 90 | Flight spreads: those who run embolden others | World | open (2026-12-22) | Opus 5.6 · high, reviewer xhigh · no |
@@ -558,7 +558,7 @@ rods on their stumps, crashing aircraft. Overlaps 25 and 26 (soldier falls), 15 
 `UnitView` never writes to the `Unit`. Check: the audit names every moving class once with evidence; each pick has a trial with
 its number before and after, and one fps pair for the round.
 Stage b never beside 15, 17, 25, 26 or 85.
-Model: Opus 5.6 · medium, high for a pick that changes a rule.
+Model: Opus 5.6 · high for the audit and for a pick that changes a rule, medium for a look pick.
 
 ### 88. Squads sometimes do something clever
 From notes (2026-12-22): "Infantry kreativ neha" (infantry creative at times). **The author's card (2026-12-22): unexpected tactics.**
@@ -737,7 +737,7 @@ The row was reset from in progress to open on the author's card, 2026-12-20: no 
 (structure, rules, technology, production, the author's decisions), with the story bible, the 27
 mission sheets, sample scripts and the research record beside it. Its fourteen decisions were
 answered and its lore additions approved on 2026-12-09 (cards); the lines are in the lore.
-Model: Opus 5.6 xhigh for design, high for phase 1 foundations, medium for levels (audit 2026-12-09: the campaign design (section 10) says so).
+Model: Opus 5.6 xhigh for design, high for phase 1 foundations and for levels (levels were medium until 2026-12-23: the slice's review found two high-severity defects in mission state and endings).
 **96 (2026-12-22): a prologue on Matins before mission T**, designed on its own, built in phase 2; phase 1 comes before 96's build.
 
 **Phase 1 done (1d266b9, 2026-12-23)**, with 11 in it: rules a match can set, the mission director, objectives and dialogue panels, the text table, the sealed save, the staff's orders, the cheat gate, the seed search and the trials ([campaign/where-it-stands.md](campaign/where-it-stands.md)). **The author's word (card, 2026-12-23): not every unit need be available in every mission, and some have units only, no buildings.** Next: phase 2, the slice.
@@ -750,7 +750,7 @@ one notch weaker, so the player still matters"; "not only blue and red, because 
 Four sides on a bigger map, two allied pairs. Allied Mechs coordinate and may be mended at an
 ally's bay (the "one notch weaker" is dropped: his card, 2026-12-23). The four wing
 colours exist. Was set aside as "not to be started unasked": start only on the author's word.
-Model: Opus 5.6 high for the sweep (read-only scouts), Opus 5.6 max for the design, Opus 5.6 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
+Model: Opus 5.6 high for the sweep (read-only scouts), Opus 5.6 max for the design, Opus 5.6 xhigh for builds 1, 3 and 4 (they rework the two-side assumption), Opus 5.6 high for builds 2 and 5 to 8, reviewer xhigh on all (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
 
 **The author's word (2026-12-08): built before the campaign (31), which uses it from its third
 act.** The campaign asks whether this delivers general alliances (three-sided and four-way fields)
@@ -929,7 +929,7 @@ at the loop and a 7.4 dynamic swell; the `.mp3` tracks are not edge-trimmed (`ma
 1.0; `calm_4` (synthwave) and `calm_2`'s 40 s minor opening fit the calm pool badly. Also: a menu
 distinct from base-building, and music ducked under the night chant and Vespers bell (or with 63).
 Replacement tracks go through item 36 and the licence rules. Check: `measure_music.py` before and
-after, edge silence 0 on every loop. Model: Sonnet 5.6 medium.
+after, edge silence 0 on every loop. Model: Opus 5.6 medium (disputed judgements, and `make_audio.py` changes).
 Re-checked by 76 ([audio-recheck-76.md](audio-recheck-76.md), 2026-12-16): `tension_0` silence is 1.55 s (**changed** from 1.28; swell 7.4 confirmed); `.mp3` untrimmed **confirmed** (`calm_4` 0.66/1.92 s, `combat_0` 0.19/0.39 s plus a ~0.6 s dark gap, `calm_2` 0.1 s). Loops: only tension and combat tracks loop (calm plays through). **`tension_1` (20 dB), `tension_2` (28 dB) and `combat_3` (37 dB) are NOT seamless** (decay, then restart at full level), `combat_0` has a gap, `combat_1` a soft seam, `combat_2` is seamless: the audit's "seamless" is **wrong** for three. Levels: only `calm_2` is under 0.05; the peaks are scaled down by the gain: **changed**/harmless. Calm pool: `calm_1` and `calm_5` calm by both tools; `calm_2` unsettled (0-40 s minor 0.96/0.63, CLAP tense); `calm_3` (audit's cleanest) reads tense to CLAP, numbers pass: disputed; `calm_4` passes the numbers, CLAP weak calm, issue is palette and 2.6 s silence. Menu music and ducking: not re-checked.
 
 ### 63. A mixer: buses, limiter, ducking, panning, zoom
@@ -1438,6 +1438,9 @@ the share of `Looked` findings marked `used`, and what they changed. Compare
 its two halves (docs/measurements.md, Process, holds the baseline) and read by hand `--asks` and the `Looked` lines since (`git log -p`: commit messages and
 `docs/backlog.md`'s history, since closing an item shortens them away): context before the first write, whole-session context, repair commits, how often the author had to ask for research. The rule goes if the
 first, with subagents, rises over 25% in both readings (above 13.0M; `--strong` above 18.3M) and nothing else improves; 10 sessions are a hint, not proof. Ends in a card: keep, reword or drop.
+**Also, from the same sessions (the author's word, 2026-12-23): do the model and effort rows hold?** One line per finished backlog session: item, model, effort, calls, cost at list prices, and the reviewer's worst finding
+and effort. All of it is in the transcripts (`~/.claude/projects/-Users-sige-starforge/*.jsonl` and each one's `subagents/`): the `effort`, `message.model` and `message.usage` fields, each `message.id` counted once. The first look (the
+`backlog` skill, section 4) had 8 reviewed builds, too few to rank the levels. A row that the lines speak against goes on the same card.
 Check: the numbers beside the baseline in docs/measurements.md. Docs only.
 Model: Sonnet 5.6 · medium (a read-only harvest and one card).
 
@@ -1589,4 +1592,4 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
 105 and 106 added 2026-12-23 (the author's word, what 21 and its Targeting follow-up left open): neither needs another item; a rule change in 105 wants one Editor Full.
 107 and 108 added 2026-12-23 (the author's notes and his cards of that day): neither needs another item; 107 takes the birds seen at night from 65, which keeps the birds heard.
-Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day).
+Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.
