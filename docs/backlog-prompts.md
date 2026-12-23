@@ -86,6 +86,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 99 | Final licence and legal review before release | Opus 5.6 · high | yes | release build |
 | 102 | Does "look before you make" pay? Re-check | Sonnet 5.6 · medium | no | none |
 | 103 | Doe, elk and bear in the wildlife | Opus 5.6 · medium | yes | fps pair |
+| 104 | Own models for the wing units | Opus 5.6 xhigh (design), then medium | no | none |
 | 105 | Guns on a wall: what is left | Opus 5.6 · high | yes | Editor Full if a rule changes |
 | 107 | Wildlife and flowers keep day and night | Opus 5.6 · medium | yes | fps pair |
 | 109a / 109b | Fire: the look, then men and fire | Opus 5.6 · medium (a, the look), high (b, the rule) | yes | 109a: fps pair; 109b: Editor Full |
@@ -106,7 +107,7 @@ Done: no prompt.
 ### 2. Heavy bomber
 Opus 5.6 · high, reviewer xhigh. May share one roster round with 3 and 4 (one Build 2-4, one Full eval).
 
-Relations: needs none; never beside 3, 4, 5b, 10, 17, 23b, 32b, 34, 53, 85, 86, 88 (roster and `AI/Commander.cs` items); before none.
+Relations: needs none; never beside 3, 4, 5b, 10, 17, 23b, 32b, 34, 53, 85, 86, 88, 104 (roster and `AI/Commander.cs` items); before none.
 ```text
 Backlog item 2 in /Users/sige/starforge: Heavy bomber. Read item 2 with python3 Tools/backlog.py show 2 and the area notes for World, World/Mech (balance), AI, View and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 2, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -122,7 +123,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 3. Light tank
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs none; never beside 2, 4, 5b, 10, 23b, 32b, 34, 53, 85, 86, 88 (roster and `AI/Commander.cs` items); before none.
+Relations: needs none; never beside 2, 4, 5b, 10, 23b, 32b, 34, 53, 85, 86, 88, 104 (roster and `AI/Commander.cs` items); before none.
 ```text
 Backlog item 3 in /Users/sige/starforge: Light tank. Read item 3 with python3 Tools/backlog.py show 3 and the area notes for World, World/Mech (balance), AI, View, Editor and Tools/blender.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 3, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -138,7 +139,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 4. Engineer: repairs vehicles and structures
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs none; never beside 2, 3, 5b, 10, 23b, 32b, 34, 53, 85, 86, 88 (roster and `AI/Commander.cs` items); before 5a.
+Relations: needs none; never beside 2, 3, 5b, 10, 23b, 32b, 34, 53, 85, 86, 88, 104 (roster and `AI/Commander.cs` items); before 5a.
 ```text
 Backlog item 4 in /Users/sige/starforge: Engineer, a unit that repairs vehicles and structures. Read item 4 with python3 Tools/backlog.py show 4 and the area notes for World, AI, View and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 4, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -252,7 +253,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 9c / 10. Many more Mech parts
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs 9b (its fitting screen); never beside 2, 3, 4, 5b, 34, 85, 86 (roster items); before none.
+Relations: needs 9b (its fitting screen); never beside 2, 3, 4, 5b, 34, 85, 86, 104 (roster items); before none.
 ```text
 Backlog item 10 in /Users/sige/starforge: Many more Mech parts (weapons, utilities, locomotion, frames) for the draw and for Mech mode. Read items 10, 9 with python3 Tools/backlog.py show N (one call each), docs/mechs.md, docs/mech-mode-design.md (3.2 names the three parts to build first), and the area notes for World/Mech, AI, View and Tools/blender.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 9 10, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -511,7 +512,7 @@ Done (3dfb1ef): no prompt.
 ### 34b. Research: build, three sessions
 Opus 5.6 · high for builds 1 and 2, medium for 3; reviewer xhigh on 1 and 2. One prompt for three sessions, one after the other: put the build's number for `<n>`, in the order of the design's section 12.
 
-Relations: needs 34a (done); never beside 2, 3, 4, 5b, 9b, 10, 14, 15, 17, 23b, 32b, 48, 53, 85, 86, 87b, 88, 109a, 110b, 111b (roster, `AI/Commander.cs`, `UI/HUDController.cs` and `FXDirector` items); before 31c.
+Relations: needs 34a (done); never beside 2, 3, 4, 5b, 9b, 10, 14, 15, 17, 23b, 32b, 48, 53, 85, 86, 87b, 88, 104, 109a, 110b, 111b (roster, `AI/Commander.cs`, `UI/HUDController.cs` and `FXDirector` items); before 31c.
 ```text
 Backlog item 34 in /Users/sige/starforge, build <n> of 3: Research, as section 12 of docs/research-design.md describes that build. Read item 34 with python3 Tools/backlog.py show 34 and the whole design; for build 1 also docs/gameplay.md (the Armory's upgrades), for build 2 docs/ai.md.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 34, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -949,7 +950,7 @@ End with "DONE 85: <shas>; check: <named check + number>; open: <items or none>"
 ### 86. Artillery
 Opus 5.6 · high.
 
-Relations: needs none; never beside 2, 3, 4, 5b, 10, 23b, 32b, 34, 53, 85, 88 (roster and `AI/Commander.cs` items); before none.
+Relations: needs none; never beside 2, 3, 4, 5b, 10, 23b, 32b, 34, 53, 85, 88, 104 (roster and `AI/Commander.cs` items); before none.
 ```text
 Backlog item 86 in /Users/sige/starforge: the game has artillery that fires from behind the line at what others spot. Read item 86 with python3 Tools/backlog.py show 86 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 86, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1194,6 +1195,22 @@ Checks: FaunaTrials with the new kinds; check_licences.py online with the new CC
 Rules: licences (register, README, Credits, LICENSES/CC-BY-4.0.txt in the same change), blender-scripting, verify-change, measure-performance; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 103 to done (<work sha>, <date>); no push.
 End with "DONE 103: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 103: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 104. Own models for the wing units: Pathfinder, Yeoman, Douser, Wain
+Design first: the author picks which get a model and approves the look by card; the build follows it.
+
+Relations: needs none; never beside 2, 3, 4, 10, 34, 86 (one roster round, `build_roster.py`); before none.
+```text
+Backlog item 104 in /Users/sige/starforge: the wing units Pathfinder, Yeoman, Douser and Wain get their own models (or the author decides they keep the nearest kit). Read item 104 with python3 Tools/backlog.py show 104.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 104, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 104's index status to in progress (<this session's title>, <date>), then do the look: the lore section for the wings, the four units in PrefabBuilder and build_roster, and record it in the item as Looked.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: the design stage ends in an AskUserQuestion card (which units get a model, the wing colour and the look of each, with sheets and prompts from docs/lore/prompts.md) and writes no model code. The build comes in a second session after the card. Shared parts and the infantry armour layer stay as they are.
+Checks: check_parts.py against a committed copy with no new flag; ModelSheet A against C (untouched models read 0); preview_model.py for each unit; triangle counts in docs/measurements.md.
+Rules: lore (section 13 first), licences (any generated art is ours through the gemini skill, no outside asset), blender-scripting, lore, Editor only through queue.py; cards for the author's word.
+Commit: checkpoint skill, docs/backlog.md and docs/backlog-prompts.md with only their hunks; no push.
+End with "DONE 104: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 104: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
 
 ### 105. Guns on a wall: what is left, and two trials that test nothing

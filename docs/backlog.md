@@ -153,6 +153,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 101 | Every task starts with research (a skill?) | Process / Tools | done (d10b3b6, 2026-12-22): one CLAUDE.md line, measured by 102 | Opus 5.5 · high · no |
 | 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.6 · medium · no |
 | 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · medium · no |
+| 104 | Own models for the wing units: Pathfinder, Yeoman, Douser, Wain | Units / Look | open (2026-12-22; design first: a card) | Opus 5.6 xhigh (design), Opus 5.6 · medium (build) · no |
 | 105 | Guns on a wall: what is left, and two trials that test nothing | World / Tools | open (2026-12-23, from 21's follow-up) | Opus 5.6 · high · no |
 | 106 | The commit's compile check reads another session's AI rules table | Tools | done (b112940, 2026-12-23) | Opus 5.6 · medium · no |
 | 107 | Wildlife and flowers keep the hours of day and night | Look | open (2026-12-23) | Opus 5.6 · medium · no |
@@ -1563,6 +1564,15 @@ First a rig test in Blender (doe first) and a picture for his card, then the bui
 Check: `FaunaTrials` with the new kinds, `check_licences.py` online, an fps pair while he is away. Never beside 65 (`View/Fauna.cs`).
 Model: Opus 5.6 · medium.
 
+### 104. Own models for the wing units: Pathfinder, Yeoman, Douser, Wain
+From the review of unfinished work (2026-12-22, the author's word "add the item"): `Editor/PrefabBuilder.cs:288-290` gives the Pathfinder and the Yeoman the Trooper's model, the Douser the Thumper's and the Wain the Hauler's, with the comment "own models: a follow-up". The wings' companies (item 51) are done; their look is not.
+Looked (2026-12-22): the four are defined in `PrefabBuilder` (the `Def` rows, lines 121-127) and have no builder in `Tools/blender/build_roster.py`; the Kestrel and the Swift each have one, built from a concept sheet (2026-12-15). No concept sheet for these four exists in `Art/Source/llm/ConceptArt/`, and `docs/lore/prompts.md` has no prompt for them. Item 51 covers their doctrines and companies, not their models.
+Open, for the design card: which of the four get a model of their own (the Pathfinder and the Yeoman are infantry: their own parts on the Trooper frame, or a type of their own); the wing colour and the lore of each (lore section 13 first); whether a Build 2-4 round is worth it for four models that differ from the Trooper, Thumper and Hauler by a few parts.
+Design first: the lore read, a prompt for each in `docs/lore/prompts.md`, a sheet per unit (the `gemini` skill, into `Art/Source/llm/`), then a card on which get a model. Build: `build_roster.py` builders after the concept-sheet detail, Build step 2, the frames and the unit icons re-rendered. The shared parts and the infantry's second armour layer stay as they are.
+Check: `check_parts.py -- <names> --against <a committed copy>` with no new flag or flush face; `ModelSheet` A against C, every model not re-materialled reads exactly 0; a picture of each unit on the author's card; `preview_model.py` for each. Triangle counts recorded in `docs/measurements.md`; an fps pair only if a unit's count rises by more than a fifth (while the author is away).
+Area notes: `Tools/blender/CLAUDE.md`, `Assets/StarForge/Editor/CLAUDE.md`, `Assets/StarForge/Scripts/World/CLAUDE.md`. Never beside 2, 3, 4, 10, 34, 86 (the roster round: `build_roster.py`, one Build 2-4).
+Model: Opus 5.6 xhigh (the design card), Opus 5.6 · medium (the build, after the card).
+
 ### 107. Wildlife and flowers keep the hours of day and night
 From notes (2026-12-23): "Eszaka ninxsnek madarak my dude. So flora and fauna should repsect day cicle" (there are no birds at night).
 **The author's cards (2026-12-23):** songbirds and eagles are gone from sky and ground at night (songbirds roost, back at dawn); wolves and foxes
@@ -1760,7 +1770,7 @@ slice; 9 before 10 and campaign Act II; 32 before 33 and Act III.
 **Never in parallel (same files; one list, the prompts' `Relations:` lines repeat it):**
 `AI/Commander.cs`: 2, 3, 4, 23, 32, 34, 53, 85, 86, 88;
 `AI/MechBrain.cs`: 7, 9, 12, 14, 22, 32, 89;
-roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
+roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86, 104;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 34, 85, 87, 109, 110;
 `View/AudioDirector.cs`: 60, 61, 64, 65, 113;
@@ -1814,6 +1824,7 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 101 added 2026-12-22 (the author): every task starts with research; docs and skills only, free beside game-code items. 97 and 101 (both done) were his priorities of that day.
 102 added 2026-12-22 (101's session, from the author's card): the re-check of 101's rule after 10 sessions; docs only, free beside game-code items.
 103 added 2026-12-22 (the author's pick on 97's card): new wild animals under CC BY 4.0; opens on his download of the models.
+104 added 2026-12-22 (the author's word, from the review of unfinished work): own models for the wing units (Pathfinder, Yeoman, Douser, Wain) instead of the Trooper, Thumper and Hauler kits; design first (a card), then the build. Never beside the roster round (2, 3, 4, 8, 10, 34, 86).
 105 and 106 added 2026-12-23 (the author's word, what 21 and its Targeting follow-up left open): neither needs another item; a rule change in 105 wants one Editor Full.
 107 and 108 added 2026-12-23 (the author's notes and his cards of that day): neither needs another item; 107 takes the birds seen at night from 65, which keeps the birds heard.
 109, 110 and 111 added 2026-12-23 (the author's notes and his cards of that day): none needs another item. 110 may share one fps pair with 87. 110's audit gains from the new trees (27), 111's from the campaign page (31's slice); neither waits.
