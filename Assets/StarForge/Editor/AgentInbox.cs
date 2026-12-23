@@ -68,6 +68,7 @@ namespace StarForge.EditorTools
             StarForge.AI.Commander.RepositionOff = false;
             StarForge.AI.Commander.LegacyNoMaxOut = false;
             StarForge.AI.Commander.LegacySweep = false;
+            StarForge.AI.Commander.LegacyLance = false;
             StarForge.AI.Commander.LegacyDiggerSafety = false;
             StarForge.AI.Commander.LegacyWayHome = false;
             StarForge.AI.Perception.LegacyMechMemory = false;

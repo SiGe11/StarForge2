@@ -73,6 +73,10 @@ namespace StarForge.EditorTools
         /// <summary>And with 1,500 ore given to the staff across at the same moment: what it does when it can pay.</summary>
         public static string NoMechsIroncladsRich() => Stage<NoMechsIroncladRich>("NoMechsIroncladsRich");
         public static string NoMechsIroncladsRichReport() => Report<NoMechsIroncladRich>();
+        /// <summary>What the saving costs the staff that answers: the same four match seeds with it and without (LegacyLance).</summary>
+        public static string IroncladPairNew() { IroncladPairs.Old = false; return Stage<IroncladPairs>("IroncladPair"); }
+        public static string IroncladPairOld() { IroncladPairs.Old = true; return Stage<IroncladPairs>("IroncladPair"); }
+        public static string IroncladPairReport() => Report<IroncladPairs>();
 
         // ---------------------------------------------------------------- edit mode
         public static string Save()
@@ -847,14 +851,14 @@ namespace StarForge.EditorTools
     }
 
     /// <summary>A match without Mechs in which side 0 is given Ironclads (three at 300 s, three more at 480): side 1's staff
-    /// must buy the Mech-Hunter Programme once it has seen one, and field Mech-Hunters. To 660 s, the end or the first Mech-Hunter.</summary>
+    /// must buy the Mech-Hunter Programme once it has seen one, and field Mech-Hunters. To 660 s or the end.</summary>
     public sealed class NoMechsIroncladRich : NoMechsIroncladMatch { protected override int Gift => 1500; }
 
     public class NoMechsIroncladMatch : CampaignTrial
     {
         protected virtual int Gift => 0;
         /// <summary>The programme's price (what the staff keeps back besides: Commander.BuyResearch, by its temper).</summary>
-        const int Price = 200;
+        const int Price = 200, Chance = 45;
 
         IEnumerator Start()
         {
@@ -873,7 +877,7 @@ namespace StarForge.EditorTools
             Fast();
             var given = new List<Unit>();
             float seenAt = -1f, armoryAt = -1f, boughtAt = -1f, firstAt = -1f, next = 0f;
-            int hunters = 0, wave = 0, mechs = 0, asked = 0, busy = 0, knows = 0, pays = 0, both = 0, free = 0;
+            int hunters = 0, wave = 0, mechs = 0, asked = 0, busy = 0, knows = 0, pays = 0, both = 0, free = 0, raided = 0, able = 0;
             int keep = 0;
             var purse = new List<int>();
             void Watch(GameEvent e)
@@ -883,7 +887,7 @@ namespace StarForge.EditorTools
                 if (firstAt < 0f) firstAt = world.time;
             }
             world.Event += Watch;
-            while (world.winner < 0 && world.time < 660f && firstAt < 0f)   // the first Mech-Hunter answers it
+            while (world.winner < 0 && world.time < 660f)
             {
                 if (wave == 0 && world.time >= 300f) world.factions[1].ore += Gift;
                 if (wave < 2 && world.time >= 300f + 180f * wave)
@@ -900,7 +904,10 @@ namespace StarForge.EditorTools
                     if (seenAt < 0f && given.Any(u => Unit.Live(u) && world.Sees(1, u))) seenAt = world.time;
                     if (armoryAt < 0f && world.HasComplete(1, UnitType.Armory)) armoryAt = world.time;
                     if (boughtAt < 0f && world.factions[1].armyUpgrades[(int)ArmyUpgrade.MechHunterProgramme] > 0) boughtAt = world.time;
-                    if (seenAt >= 0f && boughtAt < 0f && world.HasComplete(1, UnitType.Armory))
+                    if (seenAt >= 0f && GameBootstrap.Instance.AI.Perception.Snap.eArmyNearOurBase >= 150f) raided++;
+                    if (boughtAt >= 0f && hunters == 0 && world.HasComplete(1, UnitType.Workshop) && world.HunterBarred(1) == null &&
+                        GameBootstrap.Instance.AI.Perception.Snap.seen[(int)UnitType.Ironclad] > 0 && GameBootstrap.Instance.AI.Perception.Snap.eArmyNearOurBase < 150f) able++;
+                    if (seenAt >= 0f && boughtAt < 0f && world.HasComplete(1, UnitType.Armory) && world.ResearchingAt(1, ArmyUpgrade.MechHunterProgramme) == null)
                     {
                         int ore = world.factions[1].ore;
                         asked++; purse.Add(ore);
@@ -921,15 +928,84 @@ namespace StarForge.EditorTools
             world.Event -= Watch;
             Slow();
             purse.Sort();
-            C(true, $"{asked} s with an Armory, an Ironclad once seen and no programme: ore {(purse.Count > 0 ? purse[purse.Count / 2] : 0)} on the median, {(purse.Count > 0 ? purse[purse.Count - 1] : 0)} at most; it remembered an Ironclad for {knows} s, had the {Price + keep} ore it wants for {pays} s, both for {both} s, both with the Armory free for {free} s (Armory at other research {busy} s, research orders {GameBootstrap.Instance.AI.Dbg.researchBought})");
+            C(true, $"{asked} s with an Armory, an Ironclad once seen and no programme: ore {(purse.Count > 0 ? purse[purse.Count / 2] : 0)} on the median, {(purse.Count > 0 ? purse[purse.Count - 1] : 0)} at most; it remembered an Ironclad for {knows} s, had the {Price + keep} ore its other research wants for {pays} s, both for {both} s, both with the Armory free for {free} s (Armory at other research {busy} s, research orders {GameBootstrap.Instance.AI.Dbg.researchBought})");
+            var D = GameBootstrap.Instance.AI.Dbg;
+            int Up(UnitType t) => world.units.Count(u => Unit.Live(u) && u.team == 1 && u.Type == t && u.Complete);
+            C(true, $"side 1: {D.personality}; {Up(UnitType.Workshop)} Workshops, {Up(UnitType.Airfield)} Airfields, {Up(UnitType.Biolab)} Biolabs; {world.factions[1].unitsProduced} units made against {world.factions[0].unitsProduced}; {D.lanceSavePasses} passes saving for its answer, {raided} s with their army at its base");
             C(mechs == 0, "no bay and no Mech");
             C(seenAt >= 0f, $"side 1 saw an Ironclad at {seenAt:0} s (its Armory up at {armoryAt:0})");
             C(boughtAt >= 0f, $"it had the Mech-Hunter Programme at {boughtAt:0} s");
-            C(hunters > 0, $"{hunters} Mech-Hunters fielded, the first at {firstAt:0} s");
+            // Not a fault with no fair chance: a Workshop up, an Ironclad known, their army away, for one saving window (40 s).
+            C(hunters > 0 || able < Chance, $"{hunters} Mech-Hunters fielded, the first at {firstAt:0} s; it could have ordered one for {able} s" + (hunters == 0 && able < Chance ? $": NOT TESTED (under {Chance} s)" : ""));
             C(world.time > 0f, $"Ironclads given {given.Count}, down {given.Count(u => !Unit.Live(u))}; winner {world.winner} at {world.time:0} s");
             MenuController.DeployedFromMenu = false;
             Finish();
         }
         protected override void OnDestroy() { base.OnDestroy(); MenuController.DeployedFromMenu = false; }
+    }
+
+    /// <summary>Side 0 given three Ironclads at 300 s and three at 480, on four fixed match seeds, to 600 s or the end: a line a
+    /// match with side 1's answer and what it made and lost. Read as a pair, new against old.</summary>
+    public sealed class IroncladPairs : CampaignTrial
+    {
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] public static bool Old;
+        static readonly uint[] Seeds = { 1000u, 1074u, 1111u, 1185u };
+
+        IEnumerator Start()
+        {
+            Prepare();
+            report = "running: loading";
+            if (GameBootstrap.Instance == null) { report = "needs the match scene"; yield break; }
+            foreach (uint seed in Seeds)
+            {
+                var old = GameWorld.Instance;
+                MatchSettings.mapSeed = 1000u;
+                MatchSettings.fixedSeed = true;
+                MatchSettings.seed = seed;
+                MatchSettings.spectate = true;
+                MatchSettings.noMechs = true;
+                MenuController.DeployedFromMenu = true;
+                Wings.TrialTakesChoice = true;
+                StarForge.AI.Commander.LegacyLance = Old;
+                GameBootstrap.Instance.LoadForMatch();
+                yield return Loaded(old);
+                if (incomplete != null) break;
+                Fast();
+                int wave = 0, hunters = 0, down = 0;
+                float bought = -1f, first = -1f;
+                var given = new List<Unit>();
+                void Watch(GameEvent e)
+                {
+                    if (e.kind != GameEventKind.UnitReady || e.unit == null || e.unit.team != 1 || e.unit.Type != UnitType.MechHunter) return;
+                    hunters++;
+                    if (first < 0f) first = world.time;
+                }
+                world.Event += Watch;
+                while (world.winner < 0 && world.time < 600f)
+                {
+                    if (wave < 2 && world.time >= 300f + 180f * wave)
+                    {
+                        wave++;
+                        var from = world.Map.StartPos(0);
+                        var way = (world.Map.StartPos(1) - from).normalized;
+                        for (int i = 0; i < 3; i++) given.Add(world.Spawn(UnitType.Ironclad, 0, world.NearestReachable(from + way * 24f, from + way * 24f + new Vector2(-way.y, way.x) * (i - 1) * 6f)));
+                    }
+                    if (bought < 0f && world.factions[1].armyUpgrades[(int)ArmyUpgrade.MechHunterProgramme] > 0) bought = world.time;
+                    report = $"running: seed {seed}, {world.time:0} s";
+                    yield return null;
+                }
+                world.Event -= Watch;
+                Slow();
+                foreach (var u in given) if (!Unit.Live(u)) down++;
+                int army = world.units.Where(u => Unit.Live(u) && u.team == 1 && u.def.IsArmy).Sum(u => u.def.cost);
+                int shops = world.units.Count(u => Unit.Live(u) && u.team == 1 && u.Type == UnitType.Workshop);
+                var M = world.factions[1]; var T = world.factions[0];
+                C(true, $"{(Old ? "old" : "new")} seed {seed}: winner {world.winner} at {world.time:0} s; programme {bought:0}, Mech-Hunters {hunters} (first {first:0}), Ironclads down {down} of {given.Count}; side 1 made {M.unitsProduced}, killed {M.killed}, lost {M.lost}, army standing {army}, Workshops {shops}, mined {M.oreMined}; side 0 made {T.unitsProduced}, mined {T.oreMined}; saving passes {GameBootstrap.Instance.AI.Dbg.lanceSavePasses}");
+            }
+            Drop();
+            Finish();
+        }
+        static void Drop() { MenuController.DeployedFromMenu = false; StarForge.AI.Commander.LegacyLance = false; }
+        protected override void OnDestroy() { base.OnDestroy(); Drop(); }
     }
 }

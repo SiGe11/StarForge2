@@ -1409,7 +1409,8 @@ namespace StarForge.UI
             "your line, Scorchers against massed infantry, " +
             "Thumpers and Maulers against your towers, and gunships or Razorwings where little of yours can shoot up. It adds " +
             "Haulers to its ore lines from four minutes, and Prospectors -- armed ore trucks -- while you raid them. Once it knows of " +
-            "your Mech, its bay or your Ironclads it buys the Armory's Mech-Hunter Programme and keeps a Mech-Hunter in the field. " +
+            "your Mech, its bay or your Ironclads it buys the Armory's Mech-Hunter Programme and trains Mech-Hunters as it can afford them. " +
+            "Against Ironclads it saves for both, holding back its next troops for up to 40 seconds at a time, unless your army is at its base. " +
             "It also trains Gunners once its Armory stands.\n\n" +
             "It has a Mech too, unless the match is set to none: then it plans no bay, buys no Mech upgrades and spends that ore on its army. It raises a Mech Bay early (its Mech lands seven minutes later), buys its Mech upgrades from spare " +
             "ore once that Mech is two minutes from landing -- guns and hardpoints when it means to attack, armour when it means to hold -- " +

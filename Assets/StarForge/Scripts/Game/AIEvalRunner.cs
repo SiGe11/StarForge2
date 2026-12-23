@@ -369,6 +369,7 @@ namespace StarForge.Game
             MechBrain.LegacyCommit = false;
             Commander.LegacyNoMaxOut = false;
             Commander.LegacySweep = false;
+            Commander.LegacyLance = false;
             Commander.LegacyDiggerSafety = false;
             Commander.LegacyWayHome = false;
             SetAuditSwitches(auditMask);   // the audit's switches: off, or held on for this run's A/B

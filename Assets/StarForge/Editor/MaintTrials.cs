@@ -63,6 +63,7 @@ namespace StarForge.EditorTools
             ("Commander.RepositionOff", () => Commander.RepositionOff, v => Commander.RepositionOff = v),
             ("Commander.LegacyNoMaxOut", () => Commander.LegacyNoMaxOut, v => Commander.LegacyNoMaxOut = v),
             ("Commander.LegacySweep", () => Commander.LegacySweep, v => Commander.LegacySweep = v),
+            ("Commander.LegacyLance", () => Commander.LegacyLance, v => Commander.LegacyLance = v),
             ("Commander.LegacyDiggerSafety", () => Commander.LegacyDiggerSafety, v => Commander.LegacyDiggerSafety = v),
             ("Commander.LegacyWayHome", () => Commander.LegacyWayHome, v => Commander.LegacyWayHome = v),
             ("Commander.LegacyPetition", () => Commander.LegacyPetition, v => Commander.LegacyPetition = v),

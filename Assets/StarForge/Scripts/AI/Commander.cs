@@ -1017,6 +1017,9 @@ namespace StarForge.AI
             // `TechSaveRest` s between (a building it never finds room for must not starve the army).
             bool mayHoard = !saving && s.eArmyNearOurBase < 150f && w.time >= techRestUntil;
             int techReserve = mayHoard && s.pending < 2 && techWant != UnitType.None && F.ore < Need(techWant) ? Need(techWant) : 0;
+            // The answer to their Ironclads waits on ore the same way (2026-12-23: the staff knew of them for 95-154 s with
+            // 76-87 ore in hand, its troops taking the rest, and never bought the programme).
+            int lance = LancePrice(s, out bool hunterNext);
             if (issued < MaxPerPass && !saving && s.pending < 2)
             {
                 UnitType want = techWant;
@@ -1105,6 +1108,19 @@ namespace StarForge.AI
                     }
             }
 
+            // 4c. The Mech-Hunter against Ironclads it knows of, before the army takes the ore saved for it.
+            if (issued < MaxPerPass && !saving && hunterNext && F.ore >= lance && Budget.Can(2))
+                foreach (var e in w.units)
+                {
+                    if (e == null || e.dying || e.team != team || e.Type != UnitType.Workshop || !e.Complete || e.queue.Count >= 2) continue;
+                    if (Train(e, UnitType.MechHunter)) { issued++; lance = 0; }
+                    break;
+                }
+            // Held until that step is ordered, not only until the price is there: let go on the pass it was reached (every
+            // Workshop's queue full), step 5 spent it all and the clock began again with no rest.
+            int held = mayHoard ? lance : 0;
+            if (held > 0) { techReserve = Mathf.Max(techReserve, held); Dbg.lanceSavePasses++; }
+
             // 5. Army from every idle production structure. Floating ore is the
             //    single most common way for an RTS bot to lose a game it should win.
             bool rich = F.ore > 400;
@@ -1146,8 +1162,9 @@ namespace StarForge.AI
                 else if (e.Type == UnitType.Airfield || e.Type == UnitType.Biolab)
                 {
                     var pick = e.Type == UnitType.Airfield ? PickAircraft(s) : PickCreature(s);
-                    if (F.ore < Need(pick)) pick = e.Type == UnitType.Airfield ? UnitType.Kestrel : UnitType.Skitter;
-                    if (F.ore >= Need(pick) && Train(e, pick)) issued++;
+                    // (Not from the ore held against Ironclads: a Skitter at 85 a time ate it.)
+                    if (F.ore - held < Need(pick)) pick = e.Type == UnitType.Airfield ? UnitType.Kestrel : UnitType.Skitter;
+                    if (F.ore - held >= Need(pick) && Train(e, pick)) issued++;
                     // Idle and short: the army below waits for this pick's ore (the reserve above).
                     else if (mayHoard && e.queue.Count == 0 && F.ore < Need(pick)) techReserve = Mathf.Max(techReserve, Need(pick));
                 }
@@ -1689,7 +1706,8 @@ namespace StarForge.AI
 
         // ------------------------------------------------------------ the wider roster
         /// <summary>Every tech path raises an Airfield by this (s); the army holds back ore for a tech building or its first
-        /// pick at most `TechSaveFor` s at a time, `TechSaveRest` s apart (RunMacro 2c, 5).</summary>
+        /// pick, or for its answer to Ironclads (LancePrice), at most `TechSaveFor` s at a time, `TechSaveRest` s apart
+        /// (RunMacro 2c, 5).</summary>
         const float LateAirfield = 540f, TechSaveFor = 40f, TechSaveRest = 30f;
         float techSaveSince = -1f, techRestUntil;
         /// <summary>The tech building it raises next, or None: the Armory once established; then
@@ -1716,6 +1734,36 @@ namespace StarForge.AI
             if (path == 2 && Have(UnitType.Biolab) == 1 && F.ore > 600 && w.time > 480f) return UnitType.Biolab;
             if (path == 1 && Have(UnitType.Airfield) == 1 && F.ore > 700 && w.time > 540f) return UnitType.Airfield;
             return UnitType.None;
+        }
+
+        /// <summary>Editor A/B only: no saving for the answer to Ironclads, as before 2026-12-23. The evaluation runner resets it.</summary>
+        public static bool LegacyLance;
+        /// <summary>What the next step of its answer to Ironclads costs, the Diggers' reserve with it: the Armory's programme,
+        /// then (`hunter`) the Mech-Hunter itself; 0 while it knows of none, or that step cannot be ordered now (no Workshop
+        /// up or coming, so step 2 has the ore to raise one; no room for it in supply).</summary>
+        int LancePrice(Snapshot s, out bool hunter)
+        {
+            hunter = false;
+            if (LegacyLance || s.seen[(int)UnitType.Ironclad] == 0 || s.own[(int)UnitType.Armory] == 0 || w.time < 240f || Barred(UnitType.MechHunter)) return 0;
+            int programme = w.ArmyUpgradeCost(team, ArmyUpgrade.MechHunterProgramme);
+            if (programme >= 0)
+            {
+                if (s.workshops + s.pendingType[(int)UnitType.Workshop] == 0) return 0;
+                bool idle = false;
+                foreach (var u in w.units)
+                    if (u != null && !u.dying && u.team == team && u.Type == UnitType.Armory && u.Complete)
+                    {
+                        if (u.researchLine == (int)ArmyUpgrade.MechHunterProgramme) return 0;
+                        idle |= u.researchLine < 0;
+                    }
+                return idle ? programme + DiggerReserve(UnitType.MechHunter) : 0;
+            }
+            var F = w.factions[team];
+            // The wait is asked first: HunterBarred words its answer, a string a pass.
+            if (s.workshops == 0 || w.time < F.hunterReadyAt || F.supplyUsed + Defs.Get(UnitType.MechHunter).supplyCost > w.SupplyCap(team) ||
+                w.HunterBarred(team) != null) return 0;
+            hunter = true;
+            return Need(UnitType.MechHunter);
         }
 
         /// <summary>Their army as it has seen it, by what answers it: shares of aircraft, armour
@@ -1830,11 +1878,13 @@ namespace StarForge.AI
                 if (u != null && !u.dying && u.team == team && u.Type == UnitType.Armory && u.Complete && u.researchLine < 0) { armory = u; break; }
             if (armory == null) return false;
             int spare = F.ore - (int)Mathf.Lerp(450f, 200f, Personality.researchTaste);
-            if (spare <= 0) return false;
-            // The Mech-Hunter Programme first, once it knows of a Mech (or its bay) or Ironclads of theirs.
+            // The Mech-Hunter Programme first, once it knows of a Mech (or its bay) or Ironclads of theirs; against
+            // Ironclads from all it has but the Diggers' reserve (it saved for this: LancePrice), not with their army at its base.
             var hunt = ArmyUpgrade.MechHunterProgramme;
-            if ((s.eMech || s.eMechBay || s.seen[(int)UnitType.Ironclad] > 0) && !Barred(UnitType.MechHunter) && w.ArmyUpgradeCost(team, hunt) is int hc &&
-                hc >= 0 && hc <= spare && w.ResearchingAt(team, hunt) == null)
+            bool iron = s.seen[(int)UnitType.Ironclad] > 0;
+            int purse = iron && s.eArmyNearOurBase < 150f && LancePrice(s, out _) > 0 ? Mathf.Max(spare, F.ore - DiggerReserve(UnitType.MechHunter)) : spare;
+            if ((s.eMech || s.eMechBay || iron) && !Barred(UnitType.MechHunter) && w.ArmyUpgradeCost(team, hunt) is int hc &&
+                hc >= 0 && hc <= purse && w.ResearchingAt(team, hunt) == null)
             {
                 if (!Pay(2, "Research")) return false;
                 Budget.Note(w.time);
@@ -1843,6 +1893,7 @@ namespace StarForge.AI
                 Dbg.researchBought++;
                 return true;
             }
+            if (spare <= 0) return false;
             float inf = 0f, veh = 0f, bio = 0f;
             for (int i = 0; i < (int)UnitType.Count; i++)
             {

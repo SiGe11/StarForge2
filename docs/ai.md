@@ -43,7 +43,9 @@ pause menu) shows the same text under *The opponent*.*
   stands). It adds Haulers to its
   ore lines from four minutes, and Prospectors -- armed ore trucks -- while you raid
   them. Once it knows of your Mech, its bay or your Ironclads it buys the Armory's
-  Mech-Hunter Programme and keeps a Mech-Hunter in the field.
+  Mech-Hunter Programme and trains Mech-Hunters as it can afford them. Against Ironclads it
+  saves for both, holding back its next troops for up to 40 seconds at a time, unless your
+  army is at its base.
 - **It fights like a player.** It focuses fire on the weakest target that can
   shoot back and lets one that runs go rather than chase it across the map, pulls its
   army home when a fight turns against it and gathers it again before going back in,

@@ -223,6 +223,7 @@ namespace StarForge.Game
             AI.MechBrain.LegacyCommit = false;
             AI.Commander.LegacyNoMaxOut = false;
             AI.Commander.LegacySweep = false;
+            AI.Commander.LegacyLance = false;
             AI.Commander.LegacyDiggerSafety = false;
             AI.Commander.LegacyWayHome = false;
             AI.Commander.LegacyPetition = false;

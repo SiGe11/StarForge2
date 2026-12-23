@@ -288,6 +288,8 @@ namespace StarForge.AI
         public int airfieldWanted, airfieldSaving, airfieldPending, airfieldBusy, airfieldNoOre, airfieldNoSpot, airfieldRaised;
         /// <summary>Macro passes in which the army held ore back for a tech building or a tech building's first pick.</summary>
         public int techSavePasses;
+        /// <summary>Macro passes in which it held ore for its answer to Ironclads (Commander.LancePrice).</summary>
+        public int lanceSavePasses;
         /// <summary>Waves sent while their Mech was away, and waves gathered on its own Mech.</summary>
         public int mechWindows, stagedWithMech;
         /// <summary>Waves sent at their Mech seen badly hurt, before its bay could mend it.</summary>
