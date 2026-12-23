@@ -1784,7 +1784,7 @@ menu and UI files: 9, 35, 48, 96, 111;
 107 never beside 65, 103 (`View/Fauna.cs`);
 109a never beside 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
 110b never beside 107 (shaders); 111b never beside 94.
-A change to the seed-1000 map (24, 27) invalidates fps and evaluation baselines: re-take
+A change to the seed-1000 map (24, 27 (done)) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 
 **Merges and drops:** 30 is merged into 31 (campaign phase 2); 11 is built in 31 phase 1's session as a `MatchRules`
