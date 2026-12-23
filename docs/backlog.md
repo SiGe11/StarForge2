@@ -156,7 +156,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 105 | Guns on a wall: what is left, and two trials that test nothing | World / Tools | open (2026-12-23, from 21's follow-up) | Opus 5.6 · high · no |
 | 106 | The commit's compile check reads another session's AI rules table | Tools | open (2026-12-23, from 21's commit) | Opus 5.6 · medium · no |
 | 107 | Wildlife and flowers keep the hours of day and night | Look | open (2026-12-23) | Opus 5.6 · medium · no |
-| 108 | Santa hats at Christmas | Look | open (2026-12-23; shows 24 Dec 18:00 to 1 Jan) | Opus 5.6 · medium · no |
+| 108 | Santa hats at Christmas | Look | done (a7f4784, 2026-12-23) | Opus 5.6 · medium · no |
 
 ---
 
@@ -1462,19 +1462,14 @@ Model: Opus 5.6 · medium (look and View code with a named check).
 
 ### 108. Santa hats at Christmas
 From notes (2026-12-23): "If user is gregorian calendar: between dec 24 18:00 and end of octave of christmas: 12% of infatty wears a santa claus hat. Kust estathic change".
-From 24 December 18:00 to the end of 1 January (the octave's last day), by the computer's local clock and only where its calendar is Gregorian, 12% of
-infantry wear a Santa hat. Look only: no rule, AI or balance reads it.
 **The author's cards (2026-12-23):** Skirmish only, both sides, never in a Season or the campaign; no setting to turn it off.
-Taken as default, not asked: Observe counts as Skirmish; infantry means the soldiers who may wear a cape (`InfantryCape.Eligible`: no Diggers), no creatures;
-the date is read once, at the match's start; nothing in the game's text mentions it (it is outside the lore).
-Looked (2026-12-23): no calendar or holiday code exists. The gate is `NightRules.RealMatch` with `Season.InMatch` and `Campaign.InMatch` false (no benchmark,
-evaluation or trial). The cape is the pattern: a hash of the unit's id, never the match's stream; made and ticked by `UnitView`, following its visibility,
-handed to the wreck at death. It rides an exposed chest bone (`SFAssetPostprocessor.RigChest`); the head needs the same, so the rigs are reimported. Unclear:
-whether Unity's Mono reports the system's calendar (`CultureInfo.CurrentCulture.Calendar`) on macOS and Windows: test it first; if it cannot be known, a card.
-Hat model: a third-party one with a checked licence first, else our own.
-Area notes: View (`InfantryCape`), Editor (rig import), `Tools/blender`. Check: the date rule at its edges (24 Dec 17:59 no, 18:00 yes, 1 Jan 23:59 yes,
-2 Jan 00:00 no, a non-Gregorian calendar no); over 1,000 unit ids 12% +-3; 0 hats in a Season, a mission and a test run; a picture of each soldier type standing, prone
-and dead, the hat on the head; hidden enemies' hats not drawn; `check_licences.py`. Never beside 25, 26 (soldier rigs).
+Done (a7f4784, 2026-12-23): `View/SantaHat.cs`, on the cape's chest anchor; Observe counts as Skirmish, Diggers and creatures wear none; `-sfdate 2026-12-25T12:00` on the player previews it.
+Looked (2026-12-23): [ULTRAKILL](https://ultrakill.fandom.com/wiki/Seasonal_Events) (enemies in Santa hats by the system clock, look only): used;
+[MiSide](https://steamcommunity.com/app/2527500/discussions/0/604143843941646003) (a date change broke its menu): used, the date is read once a match;
+[MiSide's players want a switch](https://steamcommunity.com/app/2527500/discussions/0/604144025816085245): not used, his card;
+[Unity's Mono reads en-US on macOS](https://issuetracker.unity3d.com/issues/en-us-is-always-returned-when-calling-globalization-dot-cultureinfo-dot-currentculture-even-though-the-system-language-is-different): used, the system is asked for its calendar;
+[a CC-BY hat](https://dustythefuzzydragon.itch.io/santa-hat): not used, an 80 MB zip; the hat is our own mesh.
+Left open: the Windows calendar call is untested (no Windows PC).
 Model: Opus 5.6 · medium (look and View code with a named check).
 
 ## Not listed: already in the game
@@ -1542,7 +1537,7 @@ menu and UI files: 9, 31b, 35, 45, 48, 96;
 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
 87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
-107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`); 108 never beside 25, 26 (soldier rigs).
+107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`).
 A change to the seed-1000 map (24, 27) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 

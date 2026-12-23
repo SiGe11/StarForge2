@@ -93,7 +93,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 105 | Guns on a wall: what is left | Opus 5.6 · high | yes | Editor Full if a rule changes |
 | 106 | The commit check's AI rules table | Opus 5.6 · medium | no | none |
 | 107 | Wildlife and flowers keep day and night | Opus 5.6 · medium | yes | fps pair |
-| 108 | Santa hats at Christmas | Opus 5.6 · medium | yes | none |
 
 ---
 
@@ -430,7 +429,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 25. Animation round: better deaths (25), layered soldier animation (26)
 Opus 5.6 · medium. One session for both (one rig change).
 
-Relations: needs none; never beside 87b, 108 (soldier rigs); before none.
+Relations: needs none; never beside 87b (soldier rigs); before none.
 ```text
 Backlog items 25 and 26 in /Users/sige/starforge, one animation round: better death animations (25) and layered soldier animation, the upper body aiming over walking legs (26). Read items 25, 26 with python3 Tools/backlog.py show N (one call each) and the area notes for View, Tools/blender, Tools and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 25 26, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1286,17 +1285,4 @@ End with "DONE 107: <shas>; check: <named check + number>; open: <items or none>
 ```
 
 ### 108. Santa hats at Christmas
-Opus 5.6 · medium.
-
-Relations: needs none; never beside 25, 26 (soldier rigs); before none.
-```text
-Backlog item 108 in /Users/sige/starforge: 12% of infantry wear a Santa hat in Skirmish from 24 December 18:00 to the end of 1 January. Read item 108 with python3 Tools/backlog.py show 108.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 108, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 108's index status to in progress (<this session's title>, <date>); then test that the built player can tell a Gregorian system calendar from another; if it cannot, a card.
-Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Scope: as the author's cards in the item say (2026-12-23, do not ask again): Skirmish only, both sides, no setting. View only, the cape as the pattern; the date comes through one function a trial can set. No game text mentions it.
-Checks: the item's date edges, the 12% share, 0 hats in a Season, a mission and a test run, pictures of each soldier type; check_licences.py; reviewer.
-Rules: licences, blender-scripting, verify-change; Editor only through queue.py; cards for the author's word.
-Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 108 to done (<work sha>, <date>); no push.
-End with "DONE 108: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 108: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (a7f4784): no prompt.
