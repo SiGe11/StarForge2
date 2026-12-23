@@ -1560,7 +1560,7 @@ Traps: a cheater's reckoning enlists every animal, so roosting birds must still 
 animals and lights too; no new alpha test, and a glow of a few pixels flickers. Birds **heard** at night stay with 65.
 Area notes: View, Shaders, Editor, `Tools/blender`. Check: a trial on forced day, night and Quenching maps (`NightRules.Force`): 0 birds out at full night,
 birds back after lauds, more wolves and foxes moving by night than by day, a night reckoning still enlists all; day captures of flowers unchanged against
-before; a burst with no new flicker; `check_licences.py`; an fps pair while he is away. Never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`).
+before; a burst with no new flicker; `check_licences.py`; an fps pair while he is away. Never beside 65, 103 (`View/Fauna.cs`).
 Model: Opus 5.6 · medium (look and View code with a named check).
 
 ### 108. Santa hats at Christmas
@@ -1604,7 +1604,7 @@ Check a: before/after captures of a burning pine, broadleaf and bush at five mom
 before, during and after a long fire (gallery `5b_fire`, `5c_burnt`, `5g`-`5j`); `FireDebrisTrials.Run` within its caps; `FaunaTrials`; a burst; an fps pair while he is away.
 Check b: a new trial with burning ground across an ordered way: 0 Troopers walk in, all arrive once it is out or by the way round, none stuck; men set in a fire
 lose health and are out within a few seconds; a Scorcher and a Mauler cross unhurt; then one Editor Full (heavy).
-a never beside 14, 15, 17, 27, 65, 85, 87, 103, 107; b never beside 32, 88.
+a never beside 14, 15, 17, 65, 85, 87, 103, 107; b never beside 32, 88.
 Model: Opus 5.6 · medium for a (look with a named check), high for b (a World rule and NavMesh; reviewer xhigh).
 
 ### 110. Graphics improvement run: audit, then the picks
@@ -1615,8 +1615,8 @@ each weakness named with its picture, what would mend it, its likely cost and wh
 builds the picks. Items that already own a weakness are named, not repeated (15, 17, 24, 103, 104, 107, 109).
 Looked (2026-12-23), the backlog only: already tried and not taken, do not propose again: MetalFX, GTAO, AgX (70), Surface Cache GI (71). The bar is 33 fps on the
 MacBook Neo, with no quality given up for fps. The outside look (how current RTS games are judged on looks) is stage a's first step.
-No blocker, but the audit gains from seeing the new trees (27, in progress) in the game. Check: every view covered by a capture; each pick with a before/after pair; one fps pair for the round, while he is away.
-b never beside 14, 15, 17, 27, 85, 87, 107, 109.
+No blocker, but the audit gains from seeing the new trees (27, done) in the game. Check: every view covered by a capture; each pick with a before/after pair; one fps pair for the round, while he is away.
+b never beside 14, 15, 17, 85, 87, 107, 109.
 Model: Opus 5.6 · high for the audit, medium for the picks.
 
 ### 111. UX run: audit, then the picks
@@ -1719,7 +1719,7 @@ combat, morale, fire or AI behaviour is done, then the campaign goes on. Held ti
 picks. A new item of that kind joins this list; a look, sound, UI or platform item does not.
 
 **Order of work (a guess at the author's taste below rank 5):** 32 (its eight builds); 9 (card, then build); 34 (its three
-builds); 27; 45. Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
+builds); 45. Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
 morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 105, 109, 87. Then the rest of the campaign: 31c,
 59, 96. Not game changes, so not bound by this: 15, 36, 39, 43, 44, 46 and the others.
 Among the last things (the author, 2026-12-23): 40, and with it what needs a Windows build (98's Windows half).
@@ -1741,9 +1741,9 @@ menu and UI files: 9, 35, 45, 48, 96, 111;
 34 never beside 9, 48, 111 (`UI/HUDController.cs`);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`);
-107 never beside 65, 103 (`View/Fauna.cs`), 27 (`SF_Tree`);
-109a never beside 27, 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
-110b never beside 27, 107 (shaders); 111b never beside 94.
+107 never beside 65, 103 (`View/Fauna.cs`);
+109a never beside 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
+110b never beside 107 (shaders); 111b never beside 94.
 A change to the seed-1000 map (24, 27) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 

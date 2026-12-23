@@ -46,7 +46,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 17 | Air dogfights | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
 | 23a / 23b | Walls and AI base layout: design / build | Opus 5.6 · xhigh / Opus 5.6 · high | no / yes | 23b: Full eval |
 | 24 | Natural cover and ruins | Opus 5.6 · high | yes | baselines after |
-| 27 | Trees | Opus 5.6 · medium | yes | fps pair, baselines after |
 | 31c | Campaign: levels (31a, 31b done) | Opus 5.6 · high | yes | none |
 | 32b | General alliances, 2 v 2: build, eight sessions (32a done) | Opus 5.6 · xhigh (builds 1, 3, 4), high (2, 5-8) | yes | Full eval at builds 1, 4, 8; benchmark at 3, 4 |
 | 33 | Multiplayer feasibility note (parked) | Opus 5.6 · high re-check (scouts), then xhigh | no | none |
@@ -436,20 +435,7 @@ Done (2026f61): no prompt.
 Done (2026f61): no prompt.
 
 ### 27. Better-looking trees
-Opus 5.6 · medium. Changes the seed-1000 look: baselines re-taken once after 24, 27 and 32.
-
-Relations: needs none; never beside 107 (`SF_Tree`), 109a, 110b (`SF_Tree`, shaders); before none.
-```text
-Backlog item 27 in /Users/sige/starforge: Better-looking trees. Read item 27 with python3 Tools/backlog.py show 27 and the area notes for View, Shaders, World (vegetation, felling, fire), Tools and Tools/blender (scanned plants).
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 27, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 27's index status to in progress (<this session's title>, <date>).
-Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Better tree models and look: third-party scans first (licence checked and recorded), within the leaf-card and alpha-test rules (alpha test only on tree foliage; no shader writes motion vectors) and the fps budget. Felling, fire and wind must keep working on the new trees. Show the author before-and-after captures on a card before the full swap; his eye decides.
-Checks: Editor/TreeTrials.cs, AgentPlay.FellTrial and FireTrial, captures read as PNGs, python3 Tools/check_licences.py, Build step 5 after a played match if keywords change, then the measure-performance skill: a player fps pair and the shimmer burst before and after (heavy run: only while the author says he is away, or when he starts it; the bar is 33 fps); reviewer at default effort.
-Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 27 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 27: <shas>; check: <named check + number>; open: baselines to re-take, <other items or none>" (or "BLOCKED 27: <why>").
-```
+Done (91910c1): no prompt.
 
 ## Modes and content
 
@@ -1244,7 +1230,7 @@ Done (b112940): no prompt.
 ### 107. Wildlife and flowers keep the hours of day and night
 Opus 5.6 · medium.
 
-Relations: needs none; never beside 27 (`SF_Tree`), 65, 103 (`View/Fauna.cs`), 109a, 110b (`SF_Tree`, shaders); before none.
+Relations: needs none; never beside 65, 103 (`View/Fauna.cs`), 109a, 110b (`SF_Tree`, shaders); before none.
 ```text
 Backlog item 107 in /Users/sige/starforge: animals and flowers follow the hour: no birds at night, night animals out, flowers closed. Read item 107 with python3 Tools/backlog.py show 107.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 107, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1263,7 +1249,7 @@ Done (a7f4784): no prompt.
 ### 109. Fire that burns for real: trees, burnt buildings, men keep out
 Opus 5.6 · medium for stage a (the look); high, reviewer xhigh, for stage b (a World rule). One stage a session.
 
-Relations (a): needs none; never beside 14, 15, 17, 34b, 85, 87b, 110b (the `FXDirector` set), 27 (`SF_Tree`), 65, 103 (`View/Fauna.cs`), 107 (both); before none.
+Relations (a): needs none; never beside 14, 15, 17, 34b, 85, 87b, 110b (the `FXDirector` set), 65, 103 (`View/Fauna.cs`), 107 (both); before none.
 
 Relations (b): needs none; never beside 32b, 88 (World rules); before none.
 ```text
@@ -1283,7 +1269,7 @@ Opus 5.6 · high for stage a (an audit, no edits), medium for stage b. The audit
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 110a; never beside 14, 15, 17, 34b, 85, 87b, 109a (the `FXDirector` set), 27, 107 (shaders); before none.
+Relations (b): needs 110a; never beside 14, 15, 17, 34b, 85, 87b, 109a (the `FXDirector` set), 107 (shaders); before none.
 ```text
 Backlog item 110 in /Users/sige/starforge: find what looks weakest in the game, then mend what the author picks. Read item 110 with python3 Tools/backlog.py show 110.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 110, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
