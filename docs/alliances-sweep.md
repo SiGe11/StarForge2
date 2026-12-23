@@ -1,6 +1,6 @@
 # General alliances: the two-side sweep (backlog 32)
 
-Every place that assumes exactly two sides, one enemy, or a local player who is side 0. This is the first half of 32a. The design (to be `docs/alliances-design.md`, not written yet) builds on it, and the build sessions (32b) work it off row by row.
+Every place that assumes exactly two sides, one enemy, or a local player who is side 0. This is the first half of 32a. The [design](alliances-design.md) builds on it, and the build sessions (32b) work it off row by row.
 
 - **State read:** commit `71fae1a`, 2026-12-23, from a frozen copy. The campaign foundations session (31 and 11) is changing `Game`, `World`, `AI` and the HUD, so line numbers will move: **go by the symbol, use the line as a hint**.
 - **Method:** a pattern search over the C#, shader and UI files gave 1,747 lines (1,133 of them in Editor trials). Nine read-only scouts classified them, an area each, then looked for what a pattern cannot see. The session then checked every `team ==` and `team !=` comparison in `World` against the list, and 42 random citations against the source (none pointed at the wrong code; two bad line numbers found by other checks are corrected).
@@ -31,7 +31,7 @@ Most of it is mechanical once two questions have one answer each: "are these two
 3. **The name `Hostile` is in use.** `GameWorld.Hostile(Unit a, Unit b)` (`GameWorld.Morale.cs:142`) carries the truce and the punishment of deserters. The side-level question needs its own name or a clear overload.
 4. **`factions` must stay indexed by side.** About 100 trial lines and every trace checksum read it. A fixed array of four would change every checksum of a 1 v 1, so it is sized by the match.
 5. **`AI`, `PlayerProxy` and `MechBrains[0]`, `[1]` must stay as names.** 343 Editor lines use the first two.
-6. **`MatchRules` is being written for two sides now** (session 31, staged): `SideRules[] sides` holds exactly two, `Bars` lets a side above 1 raise anything, `wings` is a pair and `grade` is one value. Its header leaves the table of who fights whom to this item. It is the right home for sides, teams, controllers and start places.
+6. **`MatchRules` is being written for two sides now** (session 31, in the working tree, not committed): `SideRules[] sides` holds exactly two, `Bars` lets a side above 1 raise anything, `wings` is a pair and `grade` is one value. Its header leaves the table of who fights whom to this item. It is the right home for sides, teams, controllers and start places.
 
 ## 3. The hard parts
 
@@ -50,8 +50,8 @@ Most of it is mechanical once two questions have one answer each: "are these two
 ## 4. The map
 
 - **The twin rule survives four bases.** Only the ore is mirrored, never the terrain. Two pairs of bases, each mirrored through the centre, need no change to the rule: `PlaceHomeSeams` runs once a pair, and every scattered deposit is already laid as twins.
-- **Three bases do not fit it.** With three evenly spread bases the mirror of a base is not a base. The clean answer is four places with one left empty: its ore becomes a free field, and the side opposite it is flanked by both others, so the field is uneven by nature. One untested alternative is a base in the middle, which is its own mirror.
-- **Distances.** Today's bases stand 189 m apart on a 256 m map. Two more at a quarter turn put neighbours 134 m apart. Keeping 189 m between neighbours needs a map of about 360 m.
+- **Three bases fit it on a triangle** (found in the design, 4.1; the sweep first thought they did not). The mirror of a base is then not a base but free ground, which takes the twin of its ore and becomes a field to expand to.
+- **Distances.** Today's bases stand 189 m apart on a 256 m map. Two more at a quarter turn put neighbours 134 m apart. Keeping 189 m between neighbours needs a map of about 360 m if they stay as near the edge; the design measured several sizes and takes 320 m (4.3).
 - **Size is a constant today** (`HeightfieldGenerator.N` 128, `CELL` 2). A larger map also coarsens the grids with a fixed count: sight cells from 4 m to 6 m at 384 m, the fog picture from 2 m to 3 m a texel, and the AI's influence field with them. Fixed object counts (rocks, groves, cover, ditches) would spread thinner. No hard-coded map size was found in the shaders.
 - **The layout must be known before the scene loads.** `MapRuntime` builds the map in `Awake`, before the menu has asked anything, so a change of field means a scene reload, as choosing a Season's area already does.
 - **Seed 1000 can stay as it is.** Base positions draw no random numbers. With two bases and size 256 the map stays identical if new draws happen only for four bases; `SpawnOre` draws from the same stream as the layout, so a second pair's seams must not be laid between the first pair's and the scattered ore. The proof is cheap: 841 plants, 125 blocking. **This corrects the backlog, which lists 32 as a change to the seed-1000 map.**
@@ -89,11 +89,13 @@ Most of it is mechanical once two questions have one answer each: "are these two
 ## 7. Checks
 
 - **Nothing today tests more than two sides,** allied hostility, or the win rule itself.
-- **"1 v 1 unchanged" cannot be proven by replay.** Two runs of one seed part after 34 to 120 s because of Unity's crowd steering. The proof is a set: the seed-1000 map counts, `MathChecks.Run` (0 mismatches), the named trials in `Tools/which_checks.txt`, player Quicks in pairs, then one Editor Full (last: 18 of 20, 0 lost, 2026-12-23).
+- **"1 v 1 unchanged" cannot be proven by replay.** Two runs of one seed part after 4 to 120 s (median 84 s) because of Unity's crowd steering. The proof is a set: the seed-1000 map counts, `MathChecks.Run` (0 mismatches), the named trials in `Tools/which_checks.txt`, player Quicks in pairs, then one Editor Full (last: 18 of 20, 0 lost, 2026-12-22).
 - **Trials stay valid**: 1,050 of 1,133 Editor lines stage a 1 v 1 and need nothing. 83 would leave out or misread a third side (E7 to E18).
 - **Closest trials to build on:** `BugTrials.Sight` (shared sight), `FriendFireTrials.Rounds`, `.Mech`, `.Knight` (no hostility), `MechPlayerFlow` and `BayEdgeCases` (mending), `PetitionTrials` (two brains), `MapSweep`, `GroveBatch` and `MapChecks.Report` (maps), `WingTrials.Paint` (four colours).
 
 ## 8. Decisions this leaves
+
+**All answered on 2026-12-23:** [design, section 11](alliances-design.md#11-the-authors-answers).
 
 The design settles the technical ones. These are the author's, on top of the twelve in the draft's section 18:
 
@@ -210,7 +212,7 @@ In the Symbol column `W123` is line 123 of `GameWorld.cs`, `T123` of `GameWorld.
 | U9 | `BeginCelebrants` (W.Celebrants:84) [1] | L | 2 sides x 3 | loop sides (12 in a four-way) |
 | U10 | `StampFlares` (W.Companies:188) [1] | L | flare reveals to 2 sides | all sides or teams |
 | U12 | `TickAid` `sent0/sent1` (W.Wounds:347,352,376) [3] | L | one aid per tick per side, two flags | mask or array |
-| U17 | `Hostile` (W.Morale:143) [1] | H N | different team is hostile | `!Allied(a,b)`. Purge clause stays own-side |
+| U17 | `Hostile` (W.Morale:143) [1] | H N | different team is hostile | `!Allied(a,b)`. Purge clause: any knight of the team (the author's card, design 5.6) |
 | U18 | `NearestEnemyInBand`, glaive bounce (W.Roster:70,627) [2] | H | `o.team==u.team \|\| 2` | hostile test |
 | U19 | flame cone, salvo splash (W.Roster:431,584) [2] | H | `EnemiesNear` includes allies at full damage | hostile test; allies under friendly-fire rule |
 | U20 | cone friend lookup (W.Roster:278) [1] | A | friend = same team, so fire is not held for an ally | allied |
@@ -236,7 +238,7 @@ In the Symbol column `W123` is line 123 of `GameWorld.cs`, `T123` of `GameWorld.
 | U41 | `TellKnightsMen` (W.Companies:302,304) [2] | P | `u.team == 0` | local side |
 | U42 | LaneHeld `SayWhy` (Unit.cs:712) [1] | P | `team == 0` | local side |
 | U43 | `MechBayRepairs` (W.Mech:244) [1] | A required | only `factions[m.team].bay` | nearest allied complete bay within reach. Callers choosing where to go: AI/MechBrain.cs:209,283; MechBrain.Night.cs:79; MechBrain.Petition.cs:202,231,301; Commander.cs:1864; Commander.Petition.cs:125; FXDirector.Mech.cs:809 (arcs) |
-| U44 | Mech strength (MechCore:112 `MaxHp`,130 `DamageMul`,211 `Init`) [3] | A required | one scale for all | per-side factor, passed like `levels` at `Init` (DropMech, TrialMech) |
+| U44 | Mech strength (MechCore:112 `MaxHp`,130 `DamageMul`,211 `Init`) [3] | A required | one scale for all | nothing: the author dropped the weaker allied Mech (design 5.1) |
 | U45 | hospitals: `AfterShock`, `NearOwnWorks`, `HospitalFor`, celebrant drag (W.Wounds:138,151,241; Celebrants:338,354) [5] | A choice | own side only | decide whether allies share tents and Wains |
 | U46 | comrade aid (W.Wounds:356,368) [2] | A choice | own men only fetch; other side's celebrant relieved | decide |
 | U47 | celebrants `PickPatient`, `Relieves`, count (W.Celebrants:246,253,255,283,321) [5] | A choice | `w.team != c.team` is "other side" (20 s `EnemyGrace`, `CelebrantTendsEnemy`) | allies as own, probably |

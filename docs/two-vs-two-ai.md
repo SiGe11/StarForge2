@@ -6,6 +6,11 @@ session (32a in [backlog-prompts.md](backlog-prompts.md)), which still owes the 
 (rules, map, HUD, palettes) and the author's cards. Section 18 holds the choices this draft
 leaves to the author, each with the default it assumes.
 
+**Since 2026-12-23 the [design](alliances-design.md) is the plan.** It keeps this draft except where its
+section 6.3 says otherwise, and its section 11 has the author's answers to section 18. Three ideas below
+are dropped by those answers: the weaker allied Mech (13.5), calls of the player that come first (10.3)
+and less teamwork at lower difficulties (10.4).
+
 How the facts were taken: greps and reads of the working tree at `d35e8ff` on 2026-12-15. Every
 `file:line` is from that tree. No play mode, no measurement: the numbers in sections 10 to 16
 are starting values to tune, not results.
@@ -41,7 +46,7 @@ Related: [the opponent AI](ai.md), [Mechs](mechs.md), [wing doctrines](wing-doct
 |---|---|
 | General alliances: teams are a per-side setting, so three-sided and four-way fields work as well as 2 v 2 | backlog 32, card 2026-12-09 |
 | Built before the campaign, which uses it from its third act | backlog 32, 2026-12-08 |
-| Allied Mechs coordinate ("talk to each other"), may be mended at an ally's bay, and each is a little weaker so the player stays the deciding force | backlog 32, the author's notes |
+| Allied Mechs coordinate ("talk to each other"), may be mended at an ally's bay (that each is a little weaker was dropped by the author, 2026-12-23) | backlog 32, the author's notes |
 | Base positions are a generator input | campaign design, R10 and decision 7 |
 | One Mech Bay and one Mech a side | lore (the Gantry Right), `docs/mechs.md` |
 | Every ore outcrop keeps its twin through the map centre | lore; fit the game to it |
@@ -292,7 +297,7 @@ answer, instead of a rule that forbids the pair.
 - The player's signals are the same six, from a ping key (not W, A, S or D) or the minimap.
 - The AI ally answers every `Attack` and `Help` from the player with `Coming` or `Cannot`, in one
   line of text. Text only, as the game's reports are.
-- **Follow my calls** (default on): the player's `Attack` is joined at 0.45 of the threshold
+- *Dropped by the author's card, 2026-12-23: a player's call weighs as any ally's.* **Follow my calls** (default on): the player's `Attack` is joined at 0.45 of the threshold
   instead of 0.6 and overrides the ally's own focus.
 - The AI ally sends its own `Attack` calls at most every 45 s and never calls `Help` for a raid
   home defence is winning.
@@ -300,6 +305,8 @@ answer, instead of a rule that forbids the pair.
   rules (section 13 of the lore) and take no side.
 
 ### 10.4 By difficulty
+
+*Dropped by the author's card, 2026-12-23: full teamwork at every difficulty.*
 
 | Difficulty | Hears and sends |
 |---|---|
@@ -388,6 +395,8 @@ as a signal an allied human can read. That is "Mechs talk to each other" as the 
 - The accepted rule "a healthy bayless Mech is not chased" stays.
 
 ### 13.5 A notch weaker
+
+*Dropped by the author's card, 2026-12-23: an allied Mech is as strong as any.*
 One scale in the Mech rules (hull and guns), applied a team. The AI must not carry the Mech's
 worth as a constant: `Defs.ArmyValue(UnitType.Mech) * (750f / 950f)` (`MechBrain.cs:1166`) and
 the Commander's `MechNeed` (`Commander.cs:96-99`, from `TacticalRules.MechTrooperWorth` and the
@@ -502,7 +511,7 @@ A1 to A3 are refactors with a 1 v 1 that must not move. A4 and A5 are where the 
 
 ## 18. Open choices for the author
 
-For 32a's cards. The default is what this draft assumed.
+Answered on 2026-12-23: [design, section 11](alliances-design.md#11-the-authors-answers). The default is what this draft assumed.
 
 | # | Choice | Default assumed | Other answers |
 |---|---|---|---|

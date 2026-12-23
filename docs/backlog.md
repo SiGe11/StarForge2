@@ -81,7 +81,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
 | 31 | Campaign (27 levels) | Modes | open (design decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); not built; 79 done) | Opus 5.6 · xhigh (design), high (phase 1 foundations), medium (levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (General alliances sweep and design, 2026-12-23; [sweep](alliances-sweep.md) done, design next) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (build) · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); left: 32b, eight builds) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (build) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | parked (the author, 2026-12-09) | Opus 5.6 · xhigh (after a max design card) · no |
 | 35 | The books readable in the game | Content | open | Opus 5.6 · medium · no |
@@ -733,8 +733,8 @@ Model: Opus 5.6 xhigh for design, high for phase 1 foundations, medium for level
 ### 32. 2 v 2 and four-player maps, allied Mechs
 From notes: "4-player map, friendly (2v2): Mechs talk to each other, can use an ally's Mech Bay;
 one notch weaker, so the player still matters"; "not only blue and red, because coop 4 is coming".
-Four sides on a bigger map, two allied pairs. Allied Mechs coordinate, may be mended at an
-ally's bay, and each is a little weaker so the player stays the deciding force. The four wing
+Four sides on a bigger map, two allied pairs. Allied Mechs coordinate and may be mended at an
+ally's bay (the "one notch weaker" is dropped: his card, 2026-12-23). The four wing
 colours exist. Was set aside as "not to be started unasked": start only on the author's word.
 Model: Opus 5.6 high for the sweep (read-only scouts), Opus 5.6 max for the design, Opus 5.6 xhigh for the build (audit 2026-12-09: two-team assumptions sit in the rules (GameWorld.cs u.team < 2), map, eval and HUD).
 
@@ -749,10 +749,26 @@ through six public signals (attack, help, coming, cannot, fall back, taking) tha
 single-enemy picture becomes a view a foe with one focus foe, so a 1 v 1 plays as before. The allied Mechs are a pair with
 rules (never one against two, one mends at a time, an ally's bay) and say what they do. With it: the contract the AI needs
 from the world (its section 7), the AI's two-side assumptions by `file:line` (8), evaluation formats and named trials (15),
-build stages A0 to A7 (17) and **twelve choices for the author with the defaults it assumed (18), none answered yet**.
+build stages A0 to A7 (17) and twelve choices for the author with the defaults it assumed (18), all answered below.
 Nothing in it is built or decided.
 **Sweep (2026-12-23): [alliances-sweep.md](alliances-sweep.md).** 351 touch points at `71fae1a`, what must be settled first (its section 2),
 the hard parts (3), the four-base map (4) and what in the AI draft is wrong or missing (5). Seed 1000's two-base map can stay as it is.
+**Design (2026-12-23): [alliances-design.md](alliances-design.md).** A side keeps its number, and sides that fight together form a pact; sight is held per pact;
+a staff gets a view of each foe and reads its allies through one checked file. Ore is laid in rings round the map's centre, so every outcrop keeps its
+twin and three or four bases get like shares (measured on 1,040 maps, terrain and ore only). Its section 9 splits the work into **eight build
+sessions** and gives each of the sweep's 351 rows to one. Free-for-all can be played after the fourth, 2 v 2 after the fifth.
+**The author's answers (17 cards, 2026-12-23; do not ask again).**
+- *Field:* four bases on a 320 m map; three sides on an even triangle with free ore fields between them.
+- *Allies:* sight is always shared, and so is every help on the field (hospitals, celebrants, rearming, smoke, morale). Ore, supply, orders and
+  research stay a side's own; no gifts of ore in the first version. Fire hurts an ally and is held back for him as for own men. A fallen side's
+  men fight on under their own command while an ally stands.
+- *Allied Mechs:* **full strength** ("no, dont need to be weaker, why they should"). A petition to an ally's knight is heard, more strictly, never
+  "come home". **Any knight of the team may judge the team's deserters.** The player hears an ally's landing, fall, mending and joint actions, and an
+  attack on its base.
+- *AI allies:* the match's difficulty. **Full teamwork at every difficulty. They judge for themselves:** a player's call weighs as any ally's. Ore and supply are
+  shown to allies, and so known to them.
+- *Look:* wing colours plus a mark for allies, and a setting for friend-and-foe colours.
+- *Record and AI memory:* counted, kept apart from 1 v 1.
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."
@@ -1456,7 +1472,7 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (scout sweep first); 9 (card, then build); the campaign slice; 25 with 26; 27; 45. Later: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (its eight builds); 9 (card, then build); the campaign slice; 25 with 26; 27; 45. Later: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
@@ -1473,8 +1489,8 @@ menu and UI files: 9, 31a, 31b, 35, 45, 48, 96;
 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
 87 never beside 25, 26; 94 never beside 45, 48; 103 never beside 65 (`View/Fauna.cs`).
-A change to the seed-1000 map (24, 27, 32) invalidates fps and evaluation baselines: re-take
-them once after all three.
+A change to the seed-1000 map (24, 27) invalidates fps and evaluation baselines: re-take
+them once after both. The design of the alliances keeps that map as it is.
 
 **Merges and drops:** 30 is merged into 31 (campaign phase 2); 11 is built in 31 phase 1's session as a `MatchRules`
 switch (still shown on the setup screen); 13 into 8; 10 into 9's round;
