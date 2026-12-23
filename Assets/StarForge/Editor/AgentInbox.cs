@@ -615,6 +615,14 @@ namespace StarForge.EditorTools
             if (!EditorApplication.isPlaying) return "not playing";
             var world = StarForge.World.GameWorld.Instance;
             if (world == null || world.Plants == null) return "no world";
+            // At the menu the world does not tick: every fire sat out its time limit with one plant lit.
+            var boot = StarForge.Game.GameBootstrap.Instance;
+            if (!world.running && boot != null)
+            {
+                StarForge.Game.MatchSettings.aiMemory = false;
+                boot.StartMatch();
+            }
+            if (!world.running) return "the match did not start; call again in a moment";
             var go = new GameObject("FireTrial");
             var run = go.AddComponent<FireTrialRunner>();
             run.world = world;
@@ -2439,9 +2447,15 @@ namespace StarForge.EditorTools
     {
         public StarForge.World.GameWorld world;
         public string report = "running";
+        bool held;
+
+        void OnDestroy() { if (held) StarForge.AI.Commander.Suspended = false; }
 
         System.Collections.IEnumerator Start()
         {
+            // No armies: a base falling part-way ends the match, and the fires with it.
+            held = !StarForge.AI.Commander.Suspended;
+            StarForge.AI.Commander.Suspended = true;
             var veg = world.Plants;
             float scale = Time.timeScale;
             Time.timeScale = 8f;
@@ -2469,6 +2483,7 @@ namespace StarForge.EditorTools
                 yield return new WaitForSeconds(2f);
                 while ((veg.burning.Count > 0 || veg.burningGrass.Count > 0) && Time.time < until)
                     yield return new WaitForSeconds(0.5f);
+                if (!world.running) { Time.timeScale = scale; report = $"INCOMPLETE (the match ended after {sizes.Count} fires. Plants not counted)"; yield break; }
                 sizes.Add(Lit(veg) - before);
                 cells.Add(Burnt(veg) - beforeCells);
                 report = $"{sizes.Count}/30 fires so far";

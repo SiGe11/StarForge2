@@ -991,6 +991,26 @@ So a player Quick alone runs 1.5-1.9x the Editor's game speed (P2 20.2x against 
 
 **The rule written before the runs fails** (written before the runs: wins per opponent the same, and 90% of player lengths inside the Editor Full's range): Macro 4/5 in the Editor (one game to the cap) against 5/5 twice, and 23 of 40 player lengths inside. **The same range test fails between the two player runs** (13 of 20 of run 2 inside run 1's range), and a rank test finds no opponent apart (Editor against the ten player games p 0.59-0.84; player against player 0.22-1.00); means per opponent Editor / player 1 / player 2: Rusher 409 / 424 / 421, Macro 674 (cap counted 900) / 588 / 602, Turtle 323 / 318 / 332, Harasser 354 / 349 / 397. Every game parts from its twin 40-120 s in (Unity's crowd, as before). So the rule measures the spread of five games rather than the player; by it Fulls stayed in the Editor, and the author kept them there (card, 2026-12-16). **Wall time:** an Editor Full now takes ~8 min at 19.1x (27-35 min was the unpinned 7-8x of before 2026-12-03), a player Full ~5 min at 30.5-30.8x, both on an idle Mac.
 
+### Shaders: The new trees (backlog 27, 2026-12-23)
+
+High, 2408x1506, AC, the old trees' build against the new trees', the camera held over the fir wood of map 1000 (`-sflook 193,75,30`). The author took them over the bars asked for (near flicker under 6%, under 1 ms).
+
+| Trees | Vibrating, zoom 26 | Vibrating, zoom 55 | Still wood, scale 1, ms a frame |
+|---|---|---|---|
+| Old | 2.7, 2.1, 1.6% | 1.0, 0.6, 0.3% | mean 22.6 of 11 runs (21.1-24.7) |
+| First bake, cards 0.7 of a mip sharper | 15.6% | 3.6% | 25.4, 25.5 |
+| Bias -0.35 | 13.2% | 1.8% | 24.2, 24.1 |
+| Bias 0 | 8.7% | 3.4% | 24.1, 24.0 |
+| Bias 0, calmer leaf tones and normals | 5.7% | 1.6% | - |
+| Same, cards with the least sky dropped | 5.8% | 1.5% | 23.8, 24.2 |
+| Same, bias 0.5 | 4.8% | 0.8% | 23.2, 23.3 |
+| **Taken: calmer tones, bias 0.5, every card** | 6.4% | 0.9% | 26.0, 24.0 |
+| Taken, larger leaves on the leaning tree | 6.3% | 2.2% | 23.6, 23.8, 23.4 |
+
+- Nearly all that is left near is one `TREE_TALL` whose crown hangs next to the camera. Single runs of one build differ by up to 3.6 ms, so the cost of the taken trees is about 1.5 ms, give or take 1.
+- **Match** (420 s, the first bake, before the tuning): 43.2 fps, worst 5 s 32.8, worst 30 s 39.7, average render scale 0.84 (old trees the same day, another match: 42.0, 35.0, 38.3, 0.93). The taken trees have not run a match: fps baselines are to be re-taken.
+- **Rules unchanged** (seed 1000, before and after): every `PlantKind` value and the layout of 841 plants (125 blocking) identical; `FellTrial` identical (77/37/13/9% by distance, 23% in all); `PushLook` down 1.0 s after contact before, 1.1-1.4 s after (target under 2 s). `FireTrial` after: median 3 plants, largest 101, 67% of plants and 78% of the grass burnt after 30 (its run before was void).
+
 ### Shaders: Leaf-card fade and meadow
 
 *From the Shaders notes (A leaf card seen edge-on fades out (SF_Tree CardFacing, material vector _CardGraze 0.10..0…):*

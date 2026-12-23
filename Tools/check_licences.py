@@ -112,13 +112,15 @@ SOURCES = [
       ["kloofendal_48d_partly_cloudy_puresky"]),
 
     # Poly Haven -- scanned plants, baked into the game's trees by
-    # Tools/blender/bake_scanned_flora.py (CC0, https://polyhaven.com/license)
+    # Tools/blender/bake_tree_sprays.py, the fern by bake_scanned_flora.py
+    # (CC0, https://polyhaven.com/license)
     S("Island Tree 01", "Rob Tuytel, Rico Cilliers", CC0, "https://polyhaven.com/a/island_tree_01",
       ("polyhaven", "island_tree_01"),
-      [T + "Leaves/scan_TREE_BROAD_*", M + "SF_TREE_BROAD.fbx", M + "SF_TREE_BROAD_LOD1.fbx"], ["island_tree_01"]),
-    S("Fir Tree 01", "Rob Tuytel, Rico Cilliers", CC0, "https://polyhaven.com/a/fir_tree_01",
-      ("polyhaven", "fir_tree_01"),
-      [T + "Leaves/scan_TREE_PINE_*", M + "SF_TREE_PINE.fbx", M + "SF_TREE_PINE_LOD1.fbx"], ["fir_tree_01"]),
+      [T + "Leaves/scan_TREE_BROAD_*", M + "SF_TREE_BROAD.fbx", M + "SF_TREE_BROAD_LOD1.fbx",
+       T + "Leaves/scan_BUSH_col*", T + "Leaves/scan_BUSH_nrm*"], ["island_tree_01"]),
+    S("Fir Sapling Medium", "Rob Tuytel, Rico Cilliers", CC0, "https://polyhaven.com/a/fir_sapling_medium",
+      ("polyhaven", "fir_sapling_medium"),
+      [T + "Leaves/scan_TREE_PINE_*", M + "SF_TREE_PINE.fbx", M + "SF_TREE_PINE_LOD1.fbx"], ["fir_sapling_medium"]),
     S("Tree Small 02", "Rico Cilliers", CC0, "https://polyhaven.com/a/tree_small_02",
       ("polyhaven", "tree_small_02"),
       [T + "Leaves/scan_TREE_TALL_*", M + "SF_TREE_TALL.fbx", M + "SF_TREE_TALL_LOD1.fbx"], ["tree_small_02"]),

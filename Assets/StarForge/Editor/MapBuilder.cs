@@ -407,6 +407,19 @@ namespace StarForge.EditorTools
                             bloom = new Color(0.95f, 0.78f, 0.88f, 0.34f), drawDistance = 140f, cardTint = new Color(0.5f, 0.56f, 0.42f) },
         };
 
+        /// <summary>Height, crown centre and crown radii the rules use for a scanned kind, whatever its
+        /// model measures: they decide how a tree falls, hangs up and comes to rest, and how far
+        /// fire and blasts reach. A re-baked model must not move them (backlog 27).</summary>
+        static readonly Dictionary<string, (float height, Vector3 center, Vector3 radii)> Physique = new Dictionary<string, (float, Vector3, Vector3)>
+        {
+            { "TREE_PINE", (10.486f, new Vector3(-0.014f, 5.863f, 0.145f), new Vector3(1.781f, 4.581f, 1.781f)) },
+            { "TREE_BROAD", (8.042f, new Vector3(0.198f, 4.571f, 0.18f), new Vector3(4.004f, 3.351f, 4.004f)) },
+            { "TREE_TALL", (10.871f, new Vector3(0.521f, 7.095f, -1.895f), new Vector3(5.074f, 3.638f, 5.074f)) },
+            { "TREE_BIRCH", (9.074f, new Vector3(-0.247f, 4.999f, -0.12f), new Vector3(5.527f, 3.997f, 5.527f)) },
+            { "BUSH", (1.864f, new Vector3(0.067f, 0.843f, -0.142f), new Vector3(1.413f, 0.935f, 1.413f)) },
+            { "BUSH_FLOWER", (2.025f, new Vector3(-0.028f, 0.998f, 0.128f), new Vector3(0.814f, 0.985f, 0.814f)) },
+        };
+
         /// <summary>The mean leaf albedo (linear) each scanned kind's cards are tinted to.
         /// The scans were photographed in their own light and season -- the island tree
         /// olive, the searsia a dusty grey -- so each atlas's measured mean (models.json
@@ -417,7 +430,7 @@ namespace StarForge.EditorTools
             { "TREE_BROAD", new Color(0.080f, 0.130f, 0.020f) },
             { "TREE_TALL", new Color(0.070f, 0.125f, 0.022f) },
             { "TREE_BIRCH", new Color(0.085f, 0.140f, 0.024f) },
-            { "TREE_PINE", new Color(0.035f, 0.075f, 0.022f) },
+            { "TREE_PINE", new Color(0.048f, 0.100f, 0.029f) },
             { "BUSH", new Color(0.070f, 0.130f, 0.025f) },
             { "BUSH_FLOWER", new Color(0.080f, 0.140f, 0.028f) },
             { "FERN", new Color(0.060f, 0.120f, 0.016f) },
@@ -436,8 +449,8 @@ namespace StarForge.EditorTools
                     needles = d.needles, bloom = d.bloom, birchBark = d.birchBark, leafTiling = d.leafTiling, burns = d.burns,
                     drawDistance = d.drawDistance, castShadows = d.castShadows, cardTint = d.cardTint,
                 };
-                // A scanned tree (Tools/blender/bake_scanned_flora.py) brings its own
-                // atlas of baked leaf clusters and its own bark.
+                // A scanned tree (Tools/blender/bake_tree_sprays.py) brings its own
+                // sheet of leaf sprays and its own bark.
                 string scan = $"{SFAssetPostprocessor.TextureDir}Leaves/scan_{d.name}";
                 var scanCol = AssetDatabase.LoadAssetAtPath<Texture2D>(scan + "_col.png");
                 if (scanCol != null)
@@ -449,7 +462,7 @@ namespace StarForge.EditorTools
                     kind.cardTint = Color.white;
                 }
                 else if (d.name != "TREE_DEAD")
-                    Debug.LogWarning($"[StarForge] {d.name} has no scanned leaf cards ({scan}_col.png): run Tools/blender/bake_scanned_flora.py");
+                    Debug.LogWarning($"[StarForge] {d.name} has no scanned leaf cards ({scan}_col.png): run Tools/blender/bake_tree_sprays.py");
                 string path = $"{SFAssetPostprocessor.ModelDir}SF_{d.name}.fbx";
                 foreach (var a in AssetDatabase.LoadAllAssetsAtPath(path))
                     if (a is Mesh m) { kind.mesh = m; break; }
@@ -476,6 +489,12 @@ namespace StarForge.EditorTools
                     kind.crownRadii = ParseVec(fol.Groups[2].Value);
                 }
                 else kind.crownRadii = Vector3.zero;
+                if (Physique.TryGetValue(d.name, out var body))
+                {
+                    kind.height = body.height;
+                    kind.crownCenter = body.center;
+                    kind.crownRadii = body.radii;
+                }
                 // A scanned kind's tint: its target albedo over the atlas's measured one,
                 // in linear terms (the renderer's SetColor converts from gamma, hence .gamma).
                 var albedo = System.Text.RegularExpressions.Regex.Match(entry, "\"leaf_albedo\":\\s*\\[([^\\]]*)\\]");

@@ -76,7 +76,7 @@ MonoBehaviour:
     bark: {r: 0.3, g: 0.22, b: 0.16, a: 1}
     cardTex: {fileID: 2800000, guid: a021646711ca542958528a9bb2af927c, type: 3}
     cardNormal: {fileID: 2800000, guid: ad5a152d864eb46e483ab2d23dd72c5b, type: 3}
-    cardTint: {r: 0.65351146, g: 0.8178454, b: 0.79644895, a: 1}
+    cardTint: {r: 0.9049997, g: 1.1221808, b: 1.0877693, a: 1}
     needles: 1
     bloom: {r: 1, g: 1, b: 1, a: 0}
     birchBark: 0
@@ -101,7 +101,7 @@ MonoBehaviour:
     bark: {r: 0.3, g: 0.24, b: 0.18, a: 1}
     cardTex: {fileID: 2800000, guid: b562dd7f3266f4ce4846a8f7c9252fb8, type: 3}
     cardNormal: {fileID: 2800000, guid: ce843a2b9c28545f9b9ca025b9190325, type: 3}
-    cardTint: {r: 0.91445816, g: 1.102903, b: 0.9194477, a: 1}
+    cardTint: {r: 0.9513405, g: 1.1365256, b: 0.98082715, a: 1}
     needles: 0
     bloom: {r: 1, g: 1, b: 1, a: 0}
     birchBark: 0
@@ -126,7 +126,7 @@ MonoBehaviour:
     bark: {r: 0.5, g: 0.48, b: 0.43, a: 1}
     cardTex: {fileID: 2800000, guid: 2c770caf0ba65486584def857d3c4ccb, type: 3}
     cardNormal: {fileID: 2800000, guid: 44992c1d3a59f4548bc1bd579b14f14e, type: 3}
-    cardTint: {r: 0.91944766, g: 0.9802496, b: 0.7573092, a: 1}
+    cardTint: {r: 0.8813826, g: 0.91877735, b: 0.73460966, a: 1}
     needles: 0
     bloom: {r: 1, g: 1, b: 1, a: 0}
     birchBark: 0
@@ -176,7 +176,7 @@ MonoBehaviour:
     bark: {r: 0.3, g: 0.24, b: 0.18, a: 1}
     cardTex: {fileID: 2800000, guid: 551d7410b05a744929c7637b889c13cc, type: 3}
     cardNormal: {fileID: 2800000, guid: c02ce8cbd6dda453e987947cec7aa860, type: 3}
-    cardTint: {r: 0.81626785, g: 1.1200635, b: 0.74339753, a: 1}
+    cardTint: {r: 0.88054657, g: 1.117061, b: 1.0598274, a: 1}
     needles: 0
     bloom: {r: 1, g: 1, b: 1, a: 0}
     birchBark: 0
@@ -201,7 +201,7 @@ MonoBehaviour:
     bark: {r: 0.8, g: 0.78, b: 0.73, a: 1}
     cardTex: {fileID: 2800000, guid: 642fac4423bb94b5a88a75d2c756191d, type: 3}
     cardNormal: {fileID: 2800000, guid: 918cb20d17d9343528458004b8c5e41f, type: 3}
-    cardTint: {r: 0.87014085, g: 0.9910256, b: 0.89713705, a: 1}
+    cardTint: {r: 0.7944158, g: 0.89270484, b: 0.76145244, a: 1}
     needles: 0
     bloom: {r: 1, g: 1, b: 1, a: 0}
     birchBark: 1
@@ -276,7 +276,7 @@ MonoBehaviour:
     bark: {r: 0.3, g: 0.24, b: 0.18, a: 1}
     cardTex: {fileID: 2800000, guid: 6531d9525872c44c5aaeb4413931f5b0, type: 3}
     cardNormal: {fileID: 2800000, guid: d2c2322d0c3d9463f8759ea88278dca1, type: 3}
-    cardTint: {r: 0.74373853, g: 0.9272217, b: 0.67528045, a: 1}
+    cardTint: {r: 0.8152052, g: 1.021497, b: 0.74496084, a: 1}
     needles: 0
     bloom: {r: 0.95, g: 0.78, b: 0.88, a: 0.34}
     birchBark: 0

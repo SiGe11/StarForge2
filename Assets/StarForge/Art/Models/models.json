@@ -259,93 +259,93 @@
     "lod1_triangles": 0
   },
   "TREE_PINE": {
-    "radius": 1.974,
-    "height": 10.486,
-    "triangles": 1020,
+    "radius": 2.237,
+    "height": 10.21,
+    "triangles": 2008,
     "materials": [
       "bark",
       "needle"
     ],
     "groups": {},
     "chunks": 0,
-    "lod1_triangles": 529,
+    "lod1_triangles": 1018,
     "foliage": {
       "center": [
-        -0.014,
-        5.863,
-        0.145
+        0.047,
+        5.443,
+        0.062
       ],
       "radii": [
-        1.781,
-        4.581,
-        1.781
+        1.66,
+        4.68,
+        1.66
       ]
     },
-    "scanned": "fir_tree_01",
+    "scanned": "fir_sapling_medium",
     "leaf_albedo": [
-      0.091,
-      0.1182,
-      0.0368
+      0.0602,
+      0.0776,
+      0.0241
     ]
   },
   "TREE_BROAD": {
-    "radius": 4.782,
-    "height": 8.042,
-    "triangles": 1900,
+    "radius": 4.705,
+    "height": 8.129,
+    "triangles": 2480,
     "materials": [
       "bark",
       "leaf"
     ],
     "groups": {},
     "chunks": 0,
-    "lod1_triangles": 780,
+    "lod1_triangles": 1360,
     "foliage": {
       "center": [
-        0.198,
-        4.571,
-        0.18
+        0.021,
+        4.461,
+        0.247
       ],
       "radii": [
-        4.004,
-        3.351,
-        4.004
+        3.874,
+        3.465,
+        3.874
       ]
     },
     "scanned": "island_tree_01",
     "leaf_albedo": [
-      0.098,
-      0.1048,
-      0.0242
+      0.0896,
+      0.0981,
+      0.0209
     ]
   },
   "TREE_TALL": {
-    "radius": 7.234,
-    "height": 10.871,
-    "triangles": 1680,
+    "radius": 6.975,
+    "height": 10.724,
+    "triangles": 2280,
     "materials": [
       "bark",
       "leaf"
     ],
     "groups": {},
     "chunks": 0,
-    "lod1_triangles": 699,
+    "lod1_triangles": 1299,
     "foliage": {
       "center": [
-        0.521,
-        7.095,
-        -1.895
+        0.298,
+        7.078,
+        -1.775
       ],
       "radii": [
-        5.074,
-        3.638,
-        5.074
+        5.0,
+        3.605,
+        5.0
       ]
     },
     "scanned": "tree_small_02",
     "leaf_albedo": [
-      0.0847,
-      0.1308,
-      0.0412
+      0.0932,
+      0.1515,
+      0.0441
     ]
   },
   "TREE_DEAD": {
@@ -360,62 +360,62 @@
     "lod1_triangles": 135
   },
   "BUSH": {
-    "radius": 1.742,
-    "height": 1.864,
-    "triangles": 80,
+    "radius": 1.737,
+    "height": 1.708,
+    "triangles": 220,
     "materials": [
       "leaf"
     ],
     "groups": {},
     "chunks": 0,
-    "lod1_triangles": 80,
+    "lod1_triangles": 220,
     "foliage": {
       "center": [
-        0.067,
-        0.843,
-        -0.142
+        0.062,
+        0.86,
+        -0.215
       ],
       "radii": [
-        1.413,
-        0.935,
-        1.413
+        1.374,
+        0.907,
+        1.374
       ]
     },
     "scanned": "searsia_burchellii",
     "leaf_albedo": [
-      0.1108,
-      0.1013,
-      0.0488
+      0.0934,
+      0.1019,
+      0.022
     ]
   },
   "TREE_BIRCH": {
-    "radius": 5.961,
-    "height": 9.074,
-    "triangles": 1240,
+    "radius": 6.24,
+    "height": 9.069,
+    "triangles": 1576,
     "materials": [
       "bark",
       "leaf"
     ],
     "groups": {},
     "chunks": 0,
-    "lod1_triangles": 610,
+    "lod1_triangles": 946,
     "foliage": {
       "center": [
-        -0.247,
-        4.999,
-        -0.12
+        -0.271,
+        5.046,
+        -0.143
       ],
       "radii": [
-        5.527,
-        3.997,
-        5.527
+        5.545,
+        4.0,
+        5.545
       ]
     },
     "scanned": "jacaranda_tree",
     "leaf_albedo": [
-      0.1165,
-      0.1429,
-      0.0307
+      0.143,
+      0.1811,
+      0.0444
     ]
   },
   "FERN": {
@@ -472,32 +472,32 @@
     }
   },
   "BUSH_FLOWER": {
-    "radius": 1.083,
-    "height": 2.025,
-    "triangles": 64,
+    "radius": 0.978,
+    "height": 1.978,
+    "triangles": 68,
     "materials": [
       "leaf"
     ],
     "groups": {},
     "chunks": 0,
-    "lod1_triangles": 64,
+    "lod1_triangles": 68,
     "foliage": {
       "center": [
-        -0.028,
-        0.998,
-        0.128
+        -0.036,
+        0.999,
+        0.11
       ],
       "radii": [
-        0.814,
-        0.985,
-        0.814
+        0.741,
+        0.944,
+        0.741
       ]
     },
     "scanned": "searsia_lucida",
     "leaf_albedo": [
-      0.156,
-      0.1662,
-      0.0677
+      0.127,
+      0.1336,
+      0.0544
     ]
   },
   "_mounts": {

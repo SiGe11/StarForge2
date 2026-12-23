@@ -54,12 +54,13 @@ MODELS = {
 
 
 # Scanned trees, shrubs and a fern, as .blend with 1k textures (smaller than the
-# glTF for the big ones: the fir's .bin alone is 470 MB). Millions of triangles
-# each, of individual leaves; Tools/blender/build_scanned_flora.py keeps their
-# trunks and branches, decimated, and renders their leaves into leaf cards.
+# glTF for the big ones: the .bin of a fir alone can be 470 MB). Millions of triangles
+# each, of individual leaves; Tools/blender/bake_tree_sprays.py (the fern:
+# bake_scanned_flora.py) keeps their trunks and branches, decimated, and renders
+# their leaves into leaf cards.
 FLORA = {
-    "island_tree_01": "TREE_BROAD: a gnarled broadleaf with a full crown",
-    "fir_tree_01": "TREE_PINE: three firs",
+    "island_tree_01": "TREE_BROAD: a gnarled broadleaf with a full crown (its twigs also on BUSH)",
+    "fir_sapling_medium": "TREE_PINE: young firs, boughs to the ground",
     "tree_small_02": "TREE_TALL: a slender broadleaf",
     "jacaranda_tree": "TREE_BIRCH: a light, feathery crown (drawn with birch bark)",
     "searsia_burchellii": "BUSH: dense, rounded shrubs",

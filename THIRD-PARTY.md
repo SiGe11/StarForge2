@@ -53,9 +53,10 @@ which scan each rock came from.
 ## Poly Haven plants — CC0 1.0 (<https://polyhaven.com/license>)
 
 Scanned trees, shrubs and a fern, baked into the game's plants by
-`Tools/blender/bake_scanned_flora.py`: each scan's trunk decimated with its own
-UVs and bark photograph, and its leaves and twigs rendered in clusters into an
-atlas of leaf cards (`Art/Textures/Leaves/scan_<KIND>_col.png`, `_nrm.png`,
+`Tools/blender/bake_tree_sprays.py` (the fern by `bake_scanned_flora.py`): each
+scan's trunk decimated with its own UVs and bark photograph (the fir's stem made
+thicker), and its twigs composed into nine leaf sprays rendered onto a sheet (the
+fern's fronds one to a tile) (`Art/Textures/Leaves/scan_<KIND>_col.png`, `_nrm.png`,
 `_bark.jpg`) plus a card layout (`Tools/blender/scanned/<KIND>.json`, also
 derived from the scan), which `Tools/blender/scanned_flora.py` turns into the
 models. The procedural plants in `build_flora.py` remain as the fallback.
@@ -63,10 +64,10 @@ models. The procedural plants in `build_flora.py` remain as the fallback.
 | Asset | Author(s) | Becomes |
 |---|---|---|
 | [Island Tree 01](https://polyhaven.com/a/island_tree_01) | Rob Tuytel, Rico Cilliers | `TREE_BROAD`: `Art/Models/SF_TREE_BROAD.fbx`, `SF_TREE_BROAD_LOD1.fbx`, `Art/Textures/Leaves/scan_TREE_BROAD_*` |
-| [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | Rob Tuytel, Rico Cilliers | `TREE_PINE` (the tallest of the three firs): `SF_TREE_PINE*.fbx`, `scan_TREE_PINE_*` |
+| [Fir Sapling Medium](https://polyhaven.com/a/fir_sapling_medium) | Rob Tuytel, Rico Cilliers | `TREE_PINE` (fir "a", made slimmer): `SF_TREE_PINE*.fbx`, `scan_TREE_PINE_*` |
 | [Tree Small 02](https://polyhaven.com/a/tree_small_02) | Rico Cilliers | `TREE_TALL`: `SF_TREE_TALL*.fbx`, `scan_TREE_TALL_*` |
 | [Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree) | Rob Tuytel, Rico Cilliers | `TREE_BIRCH` (the kind keeps its old name): `SF_TREE_BIRCH*.fbx`, `scan_TREE_BIRCH_*` |
-| [Searsia Burchellii](https://polyhaven.com/a/searsia_burchellii) | James Ray Cock, Jenelle van Heerden | `BUSH` (the large shrub): `SF_BUSH.fbx`, `SF_BUSH_LOD1.fbx`, `scan_BUSH_col.png`, `scan_BUSH_nrm.png` |
+| [Searsia Burchellii](https://polyhaven.com/a/searsia_burchellii) | James Ray Cock, Jenelle van Heerden | `BUSH` (the large shrub's shape; the twigs on it are Island Tree 01's): `SF_BUSH.fbx`, `SF_BUSH_LOD1.fbx`, `scan_BUSH_col.png`, `scan_BUSH_nrm.png` |
 | [Searsia Lucida](https://polyhaven.com/a/searsia_lucida) | James Ray Cock, Jenelle van Heerden | `BUSH_FLOWER` (shrub "b"): `SF_BUSH_FLOWER*.fbx`, `scan_BUSH_FLOWER_*` |
 | [Fern 02](https://polyhaven.com/a/fern_02) | Rob Tuytel, Rico Cilliers | `FERN` (fern "b"): `SF_FERN*.fbx`, `scan_FERN_*` |
 

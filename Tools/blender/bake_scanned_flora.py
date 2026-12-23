@@ -1,4 +1,7 @@
-"""bake_scanned_flora.py -- turn Poly Haven's scanned trees into game trees.
+"""bake_scanned_flora.py -- turn a Poly Haven scan into a game plant, a tile of its own per card.
+
+The fern alone since 2026-12-23: the trees and shrubs are baked by bake_tree_sprays.py, which
+uses this module's parts (a card showing everything in a sphere read as one giant leaf).
 
     Blender --background --factory-startup --python Tools/blender/bake_scanned_flora.py -- [KIND ...]
 
@@ -60,30 +63,6 @@ OUT_TEX = os.path.join(ROOT, "Assets", "StarForge", "Art", "Textures", "Leaves")
 # blocking and the crown data stay as they were), how many cards, the trunk's
 # triangle budget, and whether the cards are needles (the shader's leaf style).
 KINDS = {
-    "TREE_BROAD": dict(src="island_tree_01", obj="island_tree_01_LOD0",
-                       bark=["island_tree_01"], foliage=["island_tree_01_leaves", "island_tree_01_branches"],
-                       height=8.0, cards=150, trunk_tris=1600),
-    # The tallest of the three firs; its boughs (the 'bark' material) and dead
-    # twigs go into the cards with the needles, the stem stays geometry.
-    "TREE_PINE": dict(src="fir_tree_01", obj="fir_tree_01_a_LOD0", bark_tex="trunk_a",
-                      bark=["fir_tree_01_trunk_a"],
-                      foliage=["fir_tree_01_twig", "fir_tree_01_bark", "fir_tree_01_dead_branches"],
-                      height=10.5, cards=160, trunk_tris=700, needles=True),
-    "TREE_TALL": dict(src="tree_small_02", obj="tree_small_02_LOD0",
-                      bark=["tree_small_02_trunk"], foliage=["tree_small_02_leaves", "tree_small_02_branches"],
-                      height=10.6, cards=140, trunk_tris=1400),
-    "TREE_BIRCH": dict(src="jacaranda_tree", obj="jacaranda_tree_LOD0",
-                       bark=["jacaranda_tree_trunk"], foliage=["jacaranda_tree_leaves", "jacaranda_tree_branches"],
-                       height=9.0, cards=170, trunk_tris=1800),
-    # Shrubs and the fern are all cards: their stems are twig-thin.
-    # A shrub's cards show more of their neighbours (sphere): at this size a card
-    # showing only its own cluster left the bush a see-through sprig.
-    "BUSH": dict(src="searsia_burchellii", obj="searsia_burchellii_large_LOD0", bark=[],
-                 foliage=["searsia_burchellii_leaves", "searsia_burchellii", "searsia_burchellii_twigs"],
-                 height=1.75, cards=40, trunk_tris=0, sphere=1.85),
-    "BUSH_FLOWER": dict(src="searsia_lucida", obj="searsia_lucida_b_LOD0", bark=[],
-                        foliage=["searsia_lucida", "searsia_lucida_leaves", "searsia_lucida_twigs"],
-                        height=1.95, cards=32, trunk_tris=0, sphere=1.85),
     "FERN": dict(src="fern_02", obj="fern_02_b", bark=[], foliage=["fern_02"],
                  height=0.46, cards=14, trunk_tris=0),
 }

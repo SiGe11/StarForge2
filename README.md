@@ -183,7 +183,7 @@ out of it.
 - **Poly Haven** (polyhaven.com): the ground scans *Coast Sand Rocks 02*, *Forest
   Ground 04*, *Aerial Rocks 02* and *Coast Sand 01*; the rock scans *Rock Moss
   Set 01*, *Rock Moss Set 02* and *Boulder 01*; and the plant scans *Island Tree
-  01*, *Fir Tree 01*, *Jacaranda Tree* and *Fern 02* by Rob Tuytel and Rico
+  01*, *Fir Sapling Medium*, *Jacaranda Tree* and *Fern 02* by Rob Tuytel and Rico
   Cilliers, *Tree Small 02* by Rico Cilliers, and *Searsia Burchellii* and
   *Searsia Lucida* by James Ray Cock and Jenelle van Heerden; and the day sky,
   *Kloofendal 48d Partly Cloudy (Pure Sky)* by Greg Zaal with sky edits by

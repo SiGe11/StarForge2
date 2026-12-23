@@ -1,4 +1,4 @@
-"""scanned_flora.py -- flora models from the scanned trees baked by bake_scanned_flora.py.
+"""scanned_flora.py -- flora models from the scans baked by bake_tree_sprays.py (the fern: bake_scanned_flora.py).
 
 build_flora.py asks this first for each kind that has a bake in scanned/: a
 Model of the scan's own trunk and limbs (material 'bark', the scan's UVs in a
@@ -44,6 +44,11 @@ def build(mesh_id, name, lod=False):
     # The crown, from the cards themselves: centred over the foliage, not the
     # trunk, since a scanned tree can lean (the shader bends the leaf normals
     # out from it and the flames stand in it).
+    # A spray's card (bake_tree_sprays.py) has two half sizes and its own corners' occlusion;
+    # a cluster's (bake_scanned_flora.py) one half size, and the crown's depth stands for it.
+    for c in d["cards"]:
+        c["hu"], c["hv"] = c["half"] if isinstance(c["half"], list) else (c["half"], c["half"])
+        c["half"] = max(c["hu"], c["hv"])
     lo = [min(c["c"][a] - 0.6 * c["half"] for c in d["cards"]) for a in range(3)]
     hi = [max(c["c"][a] + 0.6 * c["half"] for c in d["cards"]) for a in range(3)]
     half = [(hi[a] - lo[a]) * 0.5 for a in range(3)]
@@ -64,9 +69,16 @@ def build(mesh_id, name, lod=False):
     t = d.get("trunk")
     if t:
         bm = S.new_bm()
+        limbs = None
+        tris, uvs = t["tris"], t["uvs"]
+        if lod and t.get("rings"):
+            # Thin limbs decimated with the stem fold into wedges: the far copy decimates the stem
+            # alone and draws each limb as one tube from its first ring to its last.
+            limbs = _limbs(t)
+            tris, uvs = tris[:t["stem"][1]], uvs[:t["stem"][1]]
         vs = [bm.verts.new(Vector(p)) for p in t["verts"]]
         uv = bm.loops.layers.uv.new("CardUV")
-        for tri, tuv in zip(t["tris"], t["uvs"]):
+        for tri, tuv in zip(tris, uvs):
             try:
                 # Game space is a reflection of Blender's: reverse the winding.
                 f = bm.faces.new((vs[tri[0]], vs[tri[2]], vs[tri[1]]))
@@ -79,7 +91,16 @@ def build(mesh_id, name, lod=False):
         if loose:
             bmesh.ops.delete(bm, geom=loose, context="VERTS")
         if lod:
-            _decimate(bm, 0.3)
+            _decimate(bm, 0.5 if limbs else 0.3)
+        if limbs:
+            uv = bm.loops.layers.uv["CardUV"]
+            for ring in limbs:
+                vs = [bm.verts.new(Vector(p)) for p in ring]
+                for i in range(3):
+                    j = (i + 1) % 3
+                    f = bm.faces.new((vs[i], vs[3 + i], vs[3 + j], vs[j]))
+                    for loop, k in zip(f.loops, ((0, 0), (0, 0.3), (0.05, 0.3), (0.05, 0))):
+                        loop[uv].uv = k
         bm.normal_update()
         S.set_mat(bm, bm.faces[:], "bark")
         S.set_vdata(bm, g=0.5, b=lambda co: sway(co, True), a=0.0)
@@ -92,15 +113,16 @@ def build(mesh_id, name, lod=False):
     rng = random.Random(len(d["cards"]) * 7 + int(height * 10))
     for c in d["cards"]:
         centre, u, v, n = Vector(c["c"]), Vector(c["u"]), Vector(c["v"]), Vector(c["n"])
-        h = c["half"]
+        u, v = u * c["hu"], v * c["hv"]
+        ao = c.get("ao", (None,) * 4)
         u0, v0, u1, v1 = c["uv"]
-        corners = [(centre - u * h - v * h, (u0, v0)), (centre + u * h - v * h, (u1, v0)),
-                   (centre + u * h + v * h, (u1, v1)), (centre - u * h + v * h, (u0, v1))]
+        corners = [(centre - u - v, (u0, v0), ao[0]), (centre + u - v, (u1, v0), ao[1]),
+                   (centre + u + v, (u1, v1), ao[2]), (centre - u + v, (u0, v1), ao[3])]
         # Wind the quad so its face normal is the way it was rendered from.
         if (corners[1][0] - corners[0][0]).cross(corners[2][0] - corners[0][0]).dot(n) < 0:
             corners = [corners[0], corners[3], corners[2], corners[1]]
         bm = S.new_bm()
-        verts = [bm.verts.new(p) for p, _ in corners]
+        verts = [bm.verts.new(p) for p, _, _ in corners]
         f = bm.faces.new(verts)
         uvl = bm.loops.layers.uv.new("CardUV")
         for loop in f.loops:
@@ -113,7 +135,10 @@ def build(mesh_id, name, lod=False):
         # Occlusion by depth in the crown: the outer cards in the open, the inner
         # ones and the underside in the crown's shade (SF_Tree adds the height term).
         lay = bm.verts.layers.float.new("sf_ao")
-        for vert in bm.verts:
+        for vert, (_, _, measured) in zip(bm.verts, corners):   # (a new layer voids `verts`)
+            if measured is not None:
+                vert[lay] = measured
+                continue
             q = vert.co - cc
             r = math.sqrt((q.x / rx) ** 2 + (q.y / ry) ** 2 + (q.z / rx) ** 2)
             vert[lay] = 0.35 + 0.65 * _clamp01((r - 0.2) / 0.8)
@@ -125,6 +150,15 @@ def build(mesh_id, name, lod=False):
     if albedo:
         m.meta["leaf_albedo"] = albedo
     return m
+
+
+def _limbs(t):
+    """The six corners of each limb's tube, its first ring and its last."""
+    out, at = [], t["stem"][0]
+    for n in t["rings"]:
+        out.append(t["verts"][at:at + 3] + t["verts"][at + 3 * (n - 1):at + 3 * n])
+        at += 3 * n
+    return out
 
 
 def _atlas_albedo(name):

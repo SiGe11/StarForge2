@@ -76,7 +76,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 24 | More natural cover and ruins on the map | Map | open | Opus 5.6 · high · no |
 | 25 | Better death animations | Look | done (2026f61, 2026-12-23) | Opus 5.6 · medium · no |
 | 26 | Layered soldier animation (aim over legs) | Look | done (2026f61, 2026-12-23) | Opus 5.6 · medium · no |
-| 27 | Better-looking trees | Look | open | Opus 5.6 · medium · no |
+| 27 | Better-looking trees | Look | in progress (Backlog 27, 2026-12-23) | Opus 5.6 · medium · no |
 | 28 | Third-person cinematic view (beta) | Modes | done (c7d57ac, 2026-12-20, through 79) | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
@@ -676,6 +676,11 @@ Looked (2026-12-23): 100STYLE has crouched walks and runs every way ([100STYLE](
 From notes: "the trees are still really ugly".
 Better tree models and their look (third-party scans first, licence checked), within the
 leaf-card and alpha-test rules and the fps budget.
+Looked (2026-12-23): SpeedTree builds a crown from a few reused sprays, and an overfull one goes solid ([clusters](https://docs.unity3d.com/speedtree-modeler/manual/clusters.html)): used, nine sprays a kind in place of a tile per card, each a filled disc that read as one giant leaf.
+Looked (2026-12-23): coverage-keeping mips still close the gaps between small leaves ([lisyarus](https://lisyarus.github.io/blog/posts/exploring-ways-to-mipmap-alpha-tested-textures.html)): used, fewer and larger leaves a spray, cards sampled softer, not sharper (sharper flickered in the player).
+Looked (2026-12-23): Crysis bakes occlusion into the vertices ([GPU Gems 3, ch. 16](https://developer.nvidia.com/gpugems/GPUGems3/gpugems3_ch16.html)): used, each card corner by how much of the scan's foliage lies above it.
+Looked (2026-12-23): Airborn puts a solid shape inside the crown and takes its normals ([Schreibt](https://simonschreibt.de/gat/airborn-trees/)): normals kept as they were, the solid core not used (kept in reserve against overdraw).
+Looked (2026-12-23): Poly Haven's `fir_sapling_medium` (CC0) has real boughs where the old fir was a bare pole ([source](https://polyhaven.com/a/fir_sapling_medium)): used in the candidates.
 Model: Opus 5.6 medium (assets, shaders, performance).
 
 ### 93. The Mauler's front: the old shape, enhanced

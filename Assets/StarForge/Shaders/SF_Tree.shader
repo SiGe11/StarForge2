@@ -11,9 +11,9 @@
 // _CanopyRadii, per kind), so a crown lights as one soft mass rather than as a
 // pile of lumps, and light through the leaves when the camera looks toward the
 // sun. A crown is leaf cards (vertex alpha 1), cut out on their alpha and drawn
-// from both sides. The scanned plants (Tools/blender/bake_scanned_flora.py) are
-// all cards: each one a cluster of a Poly Haven scan's own leaves and twigs,
-// rendered into a tile of the kind's atlas (_CardTex, _CardNormal), over the
+// from both sides. The scanned plants (Tools/blender/bake_tree_sprays.py) are
+// all cards: each one a spray of a Poly Haven scan's own leaves and twigs, one of
+// nine on the kind's sheet (_CardTex, _CardNormal), over the
 // scan's trunk with its bark photograph on its own UVs (_BarkStyle 2, _BarkTex).
 // The procedural fallback (build_flora.py) sets photographed sprays (made by
 // Tools/blender/make_leaf_cards.py from ambientCG's leaf atlases) over a solid
@@ -83,11 +83,16 @@ Shader "StarForge/Tree"
         TEXTURE2D(_BarkTex); SAMPLER(sampler_BarkTex);
         TEXTURE2D(_CardNormal);
 
+        // Softer than the hardware picks: leaves are 1-3 pixels, and in the player URP already
+        // sharpens every sample by log2(render scale) (_GlobalMipBias). Sharper, a crown
+        // flickers and costs more (docs/measurements.md, Shaders: The new trees).
+        #define CARD_MIP_BIAS 0.5
+
         // Card coverage; everything that is not a card (vertex alpha 0) is solid.
         half CardAlpha(float2 uv, half isCard)
         {
             if (isCard < 0.5) return 1.0;
-            return SAMPLE_TEXTURE2D(_CardTex, sampler_CardTex, uv).a;
+            return SAMPLE_TEXTURE2D_BIAS(_CardTex, sampler_CardTex, uv, CARD_MIP_BIAS).a;
         }
 
         // How much of a card is left by the angle it is seen at: 1 face on, 0 edge on.
@@ -311,12 +316,12 @@ Shader "StarForge/Tree"
                 if (_Foliage > 0.5 && i.color.a > 0.5)
                 {
                     // A leaf card: the photographed spray, cut out on its coverage.
-                    half4 tex = SAMPLE_TEXTURE2D(_CardTex, sampler_CardTex, i.uv);
+                    half4 tex = SAMPLE_TEXTURE2D_BIAS(_CardTex, sampler_CardTex, i.uv, CARD_MIP_BIAS);
                     clip(tex.a * CardFacing(i.positionWS) - _Cutoff);
                     // The spray's own normals, in a frame from the screen-space
                     // derivatives of position and UV (the cards carry no tangents),
                     // tilted gently off the crown normal the card was given.
-                    half3 nt = UnpackNormal(SAMPLE_TEXTURE2D(_CardNormal, sampler_CardTex, i.uv));
+                    half3 nt = UnpackNormal(SAMPLE_TEXTURE2D_BIAS(_CardNormal, sampler_CardTex, i.uv, CARD_MIP_BIAS + 0.5));
                     float3 dp1 = ddx(i.positionWS), dp2 = ddy(i.positionWS);
                     float2 du1 = ddx(i.uv), du2 = ddy(i.uv);
                     float3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
@@ -341,7 +346,7 @@ Shader "StarForge/Tree"
                     albedo = c;
                     if (_Bloom.a > 0.001)   // only the kinds that flower pay for the noise
                     {
-                        half bn = TreeNoise3(float3(i.uv * 64.0, i.color.g * 5.0));
+                        half bn = TreeNoise3(float3(i.uv * 26.0, i.color.g * 5.0));
                         half bloom = smoothstep(1.0 - _Bloom.a * 0.85, 1.0 - _Bloom.a * 0.85 + 0.06, bn);
                         albedo = lerp(c, _Bloom.rgb * (0.55 + 0.45 * saturate(tex.g * 3.0)), bloom * 0.9);
                     }
@@ -375,7 +380,7 @@ Shader "StarForge/Tree"
                 }
                 else if (_BarkStyle > 1.5)
                 {
-                    // A scanned trunk (Tools/blender/bake_scanned_flora.py): the scan's
+                    // A scanned trunk (Tools/blender/bake_tree_sprays.py): the scan's
                     // own bark photograph on its own UVs, a little darker toward the foot.
                     albedo = SAMPLE_TEXTURE2D(_BarkTex, sampler_BarkTex, i.uv).rgb;
                     albedo *= lerp(0.8, 1.0, saturate(p.y * 0.6));
