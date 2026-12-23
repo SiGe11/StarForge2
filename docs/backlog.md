@@ -162,6 +162,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 111 | UX run: audit, then the picks | UI | open (2026-12-23; audit first) | Opus 5.6 · high (audit), medium (picks) · no |
 | 112 | Linux build (Ubuntu at least) | Platform | parked (the author, 2026-12-23: among the last things) | Opus 5.6 · medium · no |
 | 113 | Third-person-only effects (ringing ears after a blast) | Audio / View | open (2026-12-23; a card first) | Opus 5.6 · medium · no |
+| 114 | Weekly maintenance: tools, backlog, backups, disk, licences | Process / Tools | open (weekly; last run: never) | Opus 5.6 · medium · no |
 
 ---
 
@@ -1621,6 +1622,29 @@ No blocker, but the audit gains from seeing the campaign page (31's slice, in pr
 capture); `UXTrials` and `MenuTrials` still pass. b never beside 9, 31, 35, 45, 48, 94, 96.
 Model: Opus 5.6 · high for the audit, medium for the picks.
 
+### 114. Weekly maintenance: tools, backlog, backups, disk, licences
+From notes (2026-12-23): "maintenence: Checking updatws of deependencies or our development ambient. Grooming the backlog: check for elements that stake, broken dependencies etc." (once a week; stale items).
+**A repeating item: it never becomes `done`.** The author pastes the prompt once a week (his card, 2026-12-23: not a scheduled task). Each run ends in a commit whose subject starts `Weekly maintenance:`; `backlog.py deps` and `lint` say
+`maintenance due` when the last one is 7 or more days old. It finds and reports; only mechanical fixes are made in the run.
+1. **Updates:** `upgrade_check.py versions` (what moved here unasked), then what is newly out for each row of `Tools/versions.txt`, from the vendors' own pages: Unity patch and packages, Unity CLI, Blender, the Homebrew tools, macOS, the
+   action pinned in `.github/workflows/`. A verdict each: stay, or upgrade and why. A release under 7 days old waits, unless it fixes a security hole that reaches us. Nothing is installed here: an upgrade he picks is its own session (`upgrade-dependency`).
+2. **Backlog:** the garden pass (`backlog` skill, section 7): `lint` and `deps`, stale `in progress` rows, broken or finished dependencies, long-idle items, "parked until" conditions that have come true, SESSION_TABLE lines still RUNNING for a session that ended.
+3. **Backup and push:** commits not on origin and their age, uncommitted files no running session owns, whether a Time Machine destination exists, what lives only on this Mac (`Art/Source`, `docs/lore/auxiliary`, the project memory). A push is his word.
+4. **Disk:** free space, then the largest of `Builds/`, `Art/Source/staged/`, `Temp/`, `Logs/` and session scratch, each with size and owner. Deleting is his card, by name. Never `Library/` as routine: Unity calls that a last resort and the reimport is long.
+5. **Security and licences:** Unity's advisory page, each new entry judged against our Editor version and what the game uses; `check_licences.py` with its network half (the push check runs `--offline` only).
+6. **Claude's notes, when the last audit is 4 or more weeks old:** CLAUDE.md, area notes, skills and memory for rules that are stale, contradict each other or name files that are gone (`/doctor prompt-audit` if the session can run it, else by hand). Proposals only.
+**Out:** game code, upgrades, fps runs and evaluations. A finding that is real work becomes a backlog item.
+**Last run:** never. **Last notes audit:** never (the setup audit of 2026-12-23 was not one).
+Looked (2026-12-23): a week is the usual wait before taking a new release ([Datadog](https://securitylabs.datadoghq.com/articles/dependency-cooldowns/)): used, the 7 days; the page gives no exception for security fixes, that part is ours.
+Looked (2026-12-23): Unity's Brotli and eMudhra advisories of October name 6000.7.0b7 as fixed ([Brotli](https://unity.com/en/security/unity-brotli-decoder-vulnerability), [eMudhra](https://unity.com/en/security/unity-emudhra-compromise)), so 6000.7.1f1
+should have both; neither page names it. No feed was found: used, a look every week.
+Looked (2026-12-23): Claude Code's docs advise reviewing CLAUDE.md periodically and have `/doctor prompt-audit` ([memory](https://code.claude.com/docs/en/memory.md)); Addy Osmani runs his every few weeks to monthly ([post](https://addyosmani.com/blog/audit-your-agent-files/)): used, every 4 weeks.
+Looked (2026-12-23): scheduled reviews get forgotten ([Unabyss](https://unabyss.com/blog/keep-claude-md-fresh), which sells a memory product): used, the due note. Closing tickets with no activity for 90 days ([checklist](https://app.manifest.ly/public/checklists/7028c04d857f83b725259738917b91be?modal=true)): not used, dropping is his card.
+Looked (2026-12-23): a local scheduled task runs only with the app open and the Mac awake, and stalls on a permission prompt ([docs](https://code.claude.com/docs/en/desktop-scheduled-tasks)): not used, he starts it.
+State on 2026-12-23, to compare with: 0 tools moved, lint 0/0, 119 commits not pushed (oldest 12-19), no Time Machine destination, 14 GB free (94% full), `Builds/` 3.4 GB, `Art/Source/` 8.7 GB of which `staged/` 2.2 GB.
+Check: the report has a line with a number for each part, beside the last run's; `lint` 0 errors and 0 warnings; `check_licences.py` exits 0; nothing installed, pushed or deleted without his card.
+Model: Opus 5.6 medium (tools and docs needing judgement, no game code).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1744,4 +1768,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 109, 110 and 111 added 2026-12-23 (the author's notes and his cards of that day): none needs another item. 110 may share one fps pair with 87. 110's audit gains from the new trees (27), 111's from the campaign page (31's slice); neither waits.
 112 added 2026-12-23 (the author): a planned Linux build, Ubuntu at least; needs 40's cross-build; among the last things (the author, the same day).
 113 added 2026-12-23 (the author): effects only in the third-person view (ringing ears after a blast); needs 28 (done); a card first. A look and sound item, not a game change.
+114 added 2026-12-23 (the author): weekly maintenance, a repeating item that is never `done`; needs nothing, blocks nothing; docs and checks only, free beside game-code items.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.

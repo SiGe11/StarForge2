@@ -38,6 +38,7 @@ import datetime
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,6 +65,8 @@ ENTRY_RE = re.compile(r'(\d{1,3})([a-d])?(?:\s*\((.*)\))?$')
 NUMS = r'(\d{1,3}[a-d]?(?:(?:\s*,\s*and\s+|\s*,\s*|\s+and\s+)\d{1,3}[a-d]?)*)(?!\w|\.\d)'
 # Items closed since the last "Backlog garden:" commit that make a pass due.
 GARDEN_CLOSED = 10
+# Days since the last "Weekly maintenance:" commit that make item 114's weekly run due.
+MAINTENANCE_DAYS = 7
 
 
 # ---------------------------------------------------------------- parsing
@@ -734,6 +737,9 @@ def cmd_deps(bl, args):
     rank = {n: i for i, n in enumerate(order)}
     live = [it for it in bl.items.values() if not it.finished]
     prog = [it for it in live if it.state in ('in progress', 'partly done')]
+    due = maintenance_due()
+    if due:
+        p(due + '\n')
     p('== In progress (finish these first: "start finishing, stop starting")')
     for it in sorted(prog, key=lambda x: x.num):
         p(f'{it.num:>3} {it.title} -- {it.status[:120]}')
@@ -1000,6 +1006,9 @@ def cmd_lint(bl, args):
     closed = closed_since_garden(bl)
     if closed and len(closed[0]) >= GARDEN_CLOSED:
         I(f'garden pass due: {len(closed[0])} items closed since "{closed[1]}" (backlog skill, section 7)')
+    due = maintenance_due()
+    if due:
+        I(due)
     for a, b, src in sorted(bl.needs):
         if a in items and b in items and items[b].state == 'dropped' and not items[a].finished:
             E(f'{a}: needs {b}, which is dropped [{src}]')
@@ -1189,6 +1198,19 @@ def closed_since_garden(bl):
                 then[int(m.group(1))] = ' | '.join(cells[3:-1]).lower()
     done = ('done', 'dropped', 'merged into')
     return [n for n, it in bl.items.items() if it.finished and not then.get(n, '').startswith(done)], line
+
+
+def maintenance_due():
+    """A line when item 114's weekly run is due (its commits start "Weekly maintenance:"), else None."""
+    r = subprocess.run(['git', '-C', str(ROOT), 'log', '-1', '--format=%ct %cs', '--grep=^Weekly maintenance:'],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return None
+    if not r.stdout.strip():
+        return 'maintenance due: item 114 has never run'
+    stamp, day = r.stdout.split()
+    days = int((time.time() - int(stamp)) // 86400)
+    return f'maintenance due: item 114 last ran {day}, {days} days ago' if days >= MAINTENANCE_DAYS else None
 
 
 def fenced_raw(bl, rec):

@@ -95,6 +95,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 111a / 111b | UX run: audit, then the picks | Opus 5.6 · high (audit), medium (picks) | yes | none |
 | 112 | Linux build (Ubuntu at least) | Opus 5.6 · medium | yes | player build |
 | 113 | Third-person-only effects | Opus 5.6 · medium | yes | none |
+| 114 | Weekly maintenance | Opus 5.6 · medium | no | none |
 
 ---
 
@@ -1323,4 +1324,19 @@ Checks: the trial item 113 describes, with its numbers; ThirdPersonTrials.Run an
 Work by the project's rules (licences, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then a follow-up commit setting 113 to done (<work sha>, <date>); no push.
 End with "DONE 113: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 113: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 114. Weekly maintenance: tools, backlog, backups, disk, licences
+Opus 5.6 · medium. Repeats every week: the prompt stays, the item is never `done`.
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 114 in /Users/sige/starforge: this week's maintenance run, a report on the six parts and the mechanical fixes. Read item 114 with python3 Tools/backlog.py show 114 (the parts, what is out, the last run's numbers).
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 114, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 114's index status to in progress (<this session's title>, <date>).
+Scope: parts 1-5 every run, part 6 when its last audit is 4 or more weeks old. Versions and advisories come from the vendors' pages, not from memory. Fix only what the backlog skill calls safe without asking. Install, push and delete nothing without his word.
+Then one round of cards: upgrades worth a session, stale items (keep, park, drop), what to delete (names and sizes), whether to push. Do what he picks; an upgrade gets its own session.
+Checks: item 114's Check line, each number beside the last run's.
+Commit: checkpoint skill, only your hunks; subject "Weekly maintenance: <date>, <main result>", and a body line "Backlog garden: <what>" if you did a garden pass. In the same commit set 114 back to open (weekly; last run <date>) and rewrite its Last run, Last notes audit and State lines; no push unless he said so.
+End with "DONE 114: <sha>; check: <the numbers>; open: <items or none>" (or "BLOCKED 114: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

@@ -114,7 +114,7 @@ Kinds: **needs** (the item builds on another's code); **order** (a baseline firs
 ## 7. Gardening (maintenance)
 Run `lint`, fix what is mechanical, and put every decision on **one** card (the author's rule: cards, 2-4 options, recommended first).
 
-**A pass is due** when `lint` shows a warning nobody is about to fix, or notes `garden pass due` (10 items closed since the last `Backlog garden:` commit). Commit it `Backlog garden: ...`, which restarts the count.
+**A pass is due** when `lint` shows a warning nobody is about to fix, or notes `garden pass due` (10 items closed since the last `Backlog garden:` commit). Commit it `Backlog garden: ...`, which restarts the count. Item 114, the weekly maintenance run, includes a pass; `deps` and `lint` note `maintenance due` 7 days after its last `Weekly maintenance:` commit.
 
 **At close, every session tidies what it finished**, in the follow-up commit that sets `done`:
 1. Its prompt becomes `Done (<sha>): no prompt.` (a finished stage of a one-prompt item: delete its `Relations (a):` line).
