@@ -58,7 +58,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 6 | Hover units cross deep water | Units / World | open | Opus 5.6 · high · no |
 | 7 | A Scorcher's fuel can burst when hit | Units | open | Opus 5.6 · high · no |
 | 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | done (7611236, 2026-12-22): not taken, an Armory is enough (the author); 13 tried, no clear gain | Opus 5.6 · high · no |
-| 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.6 xhigh (design), Opus 5.6 high (build) · no |
+| 9 | Mech mode: fit your own Mech | Modes | in progress (9a design done 2026-12-23); next: 9b, three builds | Opus 5.6 xhigh (design), Opus 5.6 high (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.6 · high · no |
 | 11 | Matches without Mechs | Mech | done (1d266b9, 2026-12-23) | Opus 5.6 · high · no |
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.6 · high, reviewer xhigh · no |
@@ -243,10 +243,7 @@ From notes: "Mech can be put together on the start screen: weapons, body, drive,
 crew it"; "Mech mode: choose the order, then hide the scene so you can customise the Mech".
 A fitting screen before the match: pick the knightly order, locomotion, frame, weapons and
 utility within the 100-point budget, the battlefield hidden behind it.
-**Conflicts to settle first**: today the Mech is an ally, not a unit, and its order picks the
-parts at the drop against what the enemy fields; the lore has one knight a Mech, so "how many
-men crew it" is a lore change (needs the author's OK). Still to design: what the Mech mode is
-(who you play against, whether you command the Mech in it, how a match is won).
+**Design: [mech-mode-design.md](mech-mode-design.md)** (2026-12-23), three builds; it settles what was open here. Crew: one knight, as the lore has it.
 Model: Opus 5.6 xhigh for the design, Opus 5.6 high for the build (audit 2026-12-09: hands the Mech from MechBrain to the player mid-match; AI area).
 **10 comes after 9's fitting screen** (new parts are picked there).
 
@@ -254,6 +251,20 @@ Model: Opus 5.6 xhigh for the design, Opus 5.6 high for the build (audit 2026-12
 picks the order and the parts.** The campaign also needs the Mech steered by the player inside an
 ordinary field with a staff beside him, and nothing in the saddle that makes the core's lines an
 "inner voice" (campaign design, R5, R25). **Decided 2026-12-09 (cards):** the Mech can be steered also inside an ordinary field, entered and left mid-match with the staff commanding the rest; one knight to one Mech and core, as the lore has it; in the campaign the knight's order is fixed (the Iron Lantern), not chosen.
+**The author's picture of it (2026-12-23, in his words, tidied):** you choose Mech mode and deploy into a battle that has already been
+going for seven minutes; you can assess the situation and pick the parts on points; then you control only the Mech; you can
+also ping and suggest, as a Mech does.
+**His answers (cards, 2026-12-23; the design's section 10, not to be asked again):** steer with the mouse, from above or from behind the
+Mech; at the fitting you see the whole field, both sides; when the Mech falls, the battle decides. **Never mixed with skirmish** ("We don't
+mix Mech mode with normal mode"), which replaces the 2026-12-09 word that it can be entered and left in an ordinary field; the campaign may
+(missions 13, 21D). Sayings reach you with no speaker named and you decide whether to say them to the field in English; at most one a match
+carries an Old Language phrase, as the rule stands; saying one may steady the men near you, depending on mood and losses. Two lore lines
+approved as worded there, entered by the builds.
+Looked (2026-12-23): steering a unit yourself seldom beats the AI ([Executive Assault](https://imperium.news/?p=5660)): used, the first check asks whether the seat matters.
+Looked (2026-12-23): a machine left by its pilot guards or follows ([Titanfall](https://news.xbox.com/en-us/2014/02/18/games-titanfall-ai/)): used for the campaign's hand-over only.
+Looked (2026-12-23): a human commander made no difference to the player below ([Silica](https://www.gamepressure.com/editorials/silica-early-access-preview/zc62d)): used, staff and knight answer each other.
+Looked (2026-12-23): look point and gun drawn apart ([World of Tanks](https://worldoftanks.com/en/content/guide/newcomers-guide/game_controls/)): used, the HUD shows which guns bear on the mark.
+Looked (2026-12-23): a simple fitting view helps new players ([MechWarrior 5](https://www.sarna.net/news/mechwarrior-5-mercenaries-has-arrived-heres-what-you-can-expect/amp/)): used, the screen opens on a complete fit.
 
 ### 10. Many more Mech parts
 From notes: "much more Mech parts".

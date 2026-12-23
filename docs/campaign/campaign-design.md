@@ -319,7 +319,7 @@ All fourteen were put to the author as cards; none is open.
 4. **The names** of section 4 of the story file stand.
 5. **No mid-match save.** The four long missions keep their phase restarts; no backlog item for saving a running match.
 6. **Difficulty:** three settings named Story, Standard and Hard, Standard the default.
-7. **What the two prerequisites deliver.** Backlog 32 delivers **general alliances** (teams as a per-side setting: three-sided and four-way fields as well as 2 v 2), so missions 17 and 20 play as written. Backlog 9 lets the player steer the Mech **also inside an ordinary field**, with a staff beside him, so the saddle passages of missions 5, 13 and 21D play as written.
+7. **What the two prerequisites deliver.** Backlog 32 delivers **general alliances** (teams as a per-side setting: three-sided and four-way fields as well as 2 v 2), so missions 17 and 20 play as written. Backlog 9 delivers the saddle for a whole field, with a staff commanding beside the player: enough for mission 5 with its petitions scripted. It is never mixed with skirmish (the author, 2026-12-23), so entering the saddle partway through a field (R25, missions 13 and 21D) is built with those missions; the switch is one way ([mech-mode-design.md](../mech-mode-design.md), section 6).
 8. **"The Ninth Watch"** stays instrumental: a licence-checked piece, the lore's refrain shown as text, no sung recording.
 9. **Mech mode's crew:** one knight to one Mech and core, as the lore has it.
 10. **The spares** (The other side of the file; Twins) stay in the mission file as spares: replacements if one of the 27 fails its playtest, not scheduled.

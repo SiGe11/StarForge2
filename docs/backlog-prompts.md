@@ -40,7 +40,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 5a / 5b | Field works: design / build | Opus 5.6 · xhigh / Opus 5.6 · high | no / yes | 5b: Full eval |
 | 6 | Hover units over deep water | Opus 5.6 · high | yes | Full eval |
 | 7 | Morale round: 7 + 12 + 22 | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
-| 9a / 9b / 9c | Mech mode: design / build / parts (10) | Opus 5.6 · xhigh / Opus 5.6 · high / Opus 5.6 · high | no / yes / yes | 9b: Full eval |
+| 9a / 9b / 9c | Mech mode: design (done) / build, three sessions / parts (10) | Opus 5.6 · xhigh / Opus 5.6 · high / Opus 5.6 · high | no / yes / yes | 9b: Full eval after build 3, fps after build 1 |
 | 14 | Mech spots through smoke (part b) | Opus 5.6 · high | yes | Quick eval |
 | 15 | Visible damage | Opus 5.6 · medium | yes | fps pair |
 | 17 | Air dogfights | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
@@ -231,20 +231,20 @@ Commit only your files (checkpoint skill; docs/backlog.md with only your hunks);
 End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 9 design: <shas>; check: design read against docs/mechs.md and the lore; open: <cards unanswered or none>" (or "BLOCKED 9: <why>").
 ```
 
-### 9b. Mech mode: build
-Opus 5.6 · high, reviewer xhigh.
+### 9b. Mech mode: build, three sessions
+Opus 5.6 · high, reviewer xhigh. One prompt for three sessions, one after the other: put the build's number for `<n>`, in the order of the design's section 9.
 
-Relations: needs 9a; never beside 7, 12, 14, 22, 32b, 35, 45, 48, 53, 89, 96b (`AI/MechBrain.cs`, camera and menu files), 111b (menu and UI files); before 10, 31c.
+Relations: needs 9a (done); never beside 7, 12, 14, 22, 32b, 35, 45, 48, 53, 89, 96b (`AI/MechBrain.cs`, camera and menu files), 111b (menu and UI files); before 10, 31c.
 ```text
-Backlog item 9 in /Users/sige/starforge, build stage: Mech mode. Read item 9 with python3 Tools/backlog.py show 9, the design the 9a session wrote, docs/mechs.md and the area notes for AI, World/Mech, View and Editor.
+Backlog item 9 in /Users/sige/starforge, build <n> of 3: Mech mode, as section 9 of docs/mech-mode-design.md describes that build. Read item 9 with python3 Tools/backlog.py show 9, the whole design, docs/mechs.md and the area notes for AI, World/Mech, View and Editor.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 9, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: confirm 9's index status reads in progress and add this session's title.
+First step: set 9's index status to in progress (build <n> of 3, <this session's title>, <date>).
 Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Build to the design: the fitting screen (order, locomotion, frame, weapons, utility within the budget), the player steering the Mech in a full match, entering and leaving mid-match with MechBrain taking over cleanly, the staff commanding the rest. Command hotkeys never use W, A, S or D. The cheat must not work in this mode if the design makes it a session mode.
-Checks: MechDuel.Run*Fresh*, MechDesigns.ArmourySurvey, BayEdgeCases.Run, MechTrials.Watch, a new trial for the hand-over (take, leave, Mech dies while steered), Editor/MenuTrials.cs for the screen, a Quick evaluation, then a Full as the gate (heavy run: only while the author says he is away, or when he starts it); reviewer at effort xhigh.
+Do build <n> only. The author's answers (the design's section 10) are decisions: never ask them again. Build 1 starts with check 1, whether the seat matters: if the knight's own brain does not clearly beat a Mech left standing, stop and ask the author. Command hotkeys never use W, A, S or D. The cheat does not work in this mode. A skirmish plays as before: that is the gate of every build. Builds 2 and 3 read the lore skill first and enter the lore line approved for them.
+Checks: the rows of the design's section 8 that belong to build <n>, always row 4 (skirmish unchanged) and a Quick evaluation; after build 3 a Full as the gate, and the frame rate from behind the Mech after build 1 (heavy runs: only while the author says he is away, or when he starts them); reviewer at effort xhigh.
 Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 9 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 9: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 9: <why>").
+Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), with a line "Build <n> done (<work sha>, <date>)" in item 9's text; the status is done only after build 3; no push.
+End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 9 build <n>: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 9: <why>").
 ```
 
 ### 9c / 10. Many more Mech parts
@@ -252,7 +252,7 @@ Opus 5.6 · high, reviewer xhigh.
 
 Relations: needs 9b (its fitting screen); never beside 2, 3, 4, 5b, 34, 85, 86 (roster items); before none.
 ```text
-Backlog item 10 in /Users/sige/starforge: Many more Mech parts (weapons, utilities, locomotion, frames) for the draw and for Mech mode. Read items 10, 9 with python3 Tools/backlog.py show N (one call each), docs/mechs.md, the Mech mode design, and the area notes for World/Mech, AI, View and Tools/blender.
+Backlog item 10 in /Users/sige/starforge: Many more Mech parts (weapons, utilities, locomotion, frames) for the draw and for Mech mode. Read items 10, 9 with python3 Tools/backlog.py show N (one call each), docs/mechs.md, docs/mech-mode-design.md (3.2 names the three parts to build first), and the area notes for World/Mech, AI, View and Tools/blender.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 9 10, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 10's index status to in progress (<this session's title>, <date>).
 Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
