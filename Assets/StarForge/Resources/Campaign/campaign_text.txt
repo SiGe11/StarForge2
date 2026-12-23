@@ -1,0 +1,26 @@
+# The campaign's words (Scripts/Campaign/CampaignText.cs reads this; docs/campaign/campaign-design.md, section 8.6).
+#   key = text             "\n" is a line break
+#   key@red = text         the same line as one wing says it (blue, red, green, yellow)
+#   {slot}                 filled by the mission
+#   # ...                  a note
+# who.<speaker>: a speaker's name. ui.*: the panels' own words. m<id>.*: a mission's lines, with its phase of the work.
+
+# ---- the panels
+ui.objective = OBJECTIVE
+ui.optional = IF YOU CAN
+ui.continue = ENTER
+
+# ---- who speaks (campaign-story.md, section 4)
+who.cerdic = Annalist Cerdic
+who.averil = Averil, the Lamp
+who.gisa = Gisa
+who.maud = Maud, Lark's first
+who.cade = Cade
+who.godwin = Godwin, Long Vespers
+who.gervase = Knight-Warden Gervase Heronstar
+who.kell = Serjeant Kell
+who.hild = Captain Hild
+who.caradoc = Knight-Warden Caradoc Houndstar
+who.agnes = Agnes, elder rider
+who.sefa = Sefa
+who.pim = Factor Pim

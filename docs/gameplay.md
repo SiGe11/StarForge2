@@ -65,7 +65,9 @@ does the mouse.
   time), **your wing** and **the wing across** (Blue, Red, Green or Yellow, never the same twice;
   the same roster and iron for all four but one **company** of its own each, trained only by that wing (the four last rows of the unit table; none in a match with no wing choice), and each brings its **doctrine**: how its staff fights and
   how its captains ask the knight, named on the page while a wing row is chosen; the choice is kept), the
-  starting game speed, and **New map** for another battlefield.
+  starting game speed, whether each side may call down a **Mech** (one a side, or none: then nobody
+  raises a Mech Bay, and an Ironclad is answered with a Mech-Hunter, massed fire or one's own), and
+  **New map** for another battlefield.
   **Observe** is the same page for two AIs.
 - **A Season**: nine engagements on one posting against the same officer, the same page in season
   mode. The opposing staff is a Recruit for the first three, a Veteran for the next three and a

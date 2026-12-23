@@ -131,6 +131,7 @@ namespace StarForge.World
         public string HunterBarred(int team)
         {
             if (team < 0 || team > 1) return "No";
+            if (TechBarred(team, UnitType.MechHunter)) return BarredHere;
             var F = factions[team];
             if (F.armyUpgrades[(int)ArmyUpgrade.MechHunterProgramme] < 1) return "Needs the Armory's Mech-Hunter Programme";
             if (time < F.hunterReadyAt) return $"Next Mech-Hunter ready in {Mathf.CeilToInt(F.hunterReadyAt - time)}s";
@@ -147,7 +148,7 @@ namespace StarForge.World
         /// <summary>Why this side cannot train this type for its wing (null: it may, or the type is the common roster's):
         /// a wing's own company (backlog 51c, World/WingCreed) only by that wing, only in a match that took a wing choice,
         /// and no more than its cap fielded and on order. Asks WingCreed.Active before any read, so a default run reads
-        /// nothing. Shaped so a campaign's allow-list can ask here too.</summary>
+        /// nothing. What the match's own rules bar is TechBarred (GameWorld.Rules).</summary>
         public string TrainBarred(int team, UnitType type)
         {
             int wing = WingCreed.WingOf(type);
@@ -168,9 +169,10 @@ namespace StarForge.World
             return n >= cap ? $"{cap} {name}s at most in the field and on order" : null;
         }
 
-        /// <summary>Hidden, not greyed: a wing's company is shown only to its own wing (the other three never see the card).</summary>
+        /// <summary>Hidden, not greyed: what this match bars, and a wing's company but to its own wing (the other three never see the card).</summary>
         public bool CompanyHidden(int team, UnitType type)
         {
+            if (TechBarred(team, type)) return true;
             int wing = WingCreed.WingOf(type);
             return wing >= 0 && (!WingCreed.Active || Wings.Of(team) != wing || !WingCreed.Raised(type));
         }
@@ -217,6 +219,7 @@ namespace StarForge.World
             if (!Unit.Live(armory) || armory.Type != UnitType.Armory || !armory.Complete || armory.team > 1) return false;
             if (up < 0 || up >= ArmyUpgrade.Count) return false;
             int team = armory.team;
+            if (up == ArmyUpgrade.MechHunterProgramme && TechBarred(team, UnitType.MechHunter)) return Refuse(team, BarredHere);
             var F = factions[team];
             int cost = ArmyUpgradeCost(team, up);
             if (cost < 0) return Refuse(team, "That upgrade is complete");

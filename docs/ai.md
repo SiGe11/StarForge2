@@ -74,7 +74,8 @@ pause menu) shows the same text under *The opponent*.*
   go in, and sometimes split to hit two places at once. About half the time it keeps
   a pair of Skimmers raiding your Diggers whatever else it is doing. A plan that is not
   paying off is dropped, and a way in that you beat is not tried again soon.
-- **It has a Mech too.** It raises a Mech Bay early (its Mech lands seven minutes
+- **It has a Mech too**, unless the match is set to none: then it plans no bay, buys no Mech
+  upgrades, and spends that ore on its army. It raises a Mech Bay early (its Mech lands seven minutes
   later), buys its Mech upgrades from spare ore once that Mech is two minutes from
   landing -- guns and hardpoints when it means to attack, armour when it means to
   hold -- and goes for your Mech Bay while your Mech has not yet landed. Its Mech is

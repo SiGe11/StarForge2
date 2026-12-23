@@ -262,6 +262,7 @@ namespace StarForge.AI
             main.Clear(); harass.Clear(); scouts.Clear(); prong.Clear(); reserve.Clear(); trooperRoll.Clear(); waveHigh = 0f; reissueWave = false; idleOrderAt = prongIdleAt = -1e9f; fallingBack = false; massedWave = false;
             barredSites.Clear(); fieldsTried.Clear(); oreAtStart.Clear(); explorer = null; missSince = -1f; clearedAt.Clear(); stuckUntil.Clear(); movedForMech.Clear(); mechGunAt = -1e9f; minedOut = false; minedOutCheckAt = 0f; incomeCheckAt = 0f; incomeGoneSince = -1f;
             rally = Perception.Home;
+            OrderFree();
             committed = false;
             waveOn = staging = prongOn = false;
             lastFailedApproach = (Approach)(-1);
@@ -472,8 +473,29 @@ namespace StarForge.AI
         /// (the evaluation line, after the budget's sites).</summary>
         public int TrainsRefused, TrainsNoRoom;
 
+        bool Barred(UnitType what) => w.TechBarred(team, what);   // the match's own rules (Game/MatchRules); false in every ordinary match
+
+        /// <summary>What an army structure makes instead of a pick this match bars: the cheapest it may and can; None if nothing.</summary>
+        UnitType OpenPick(Unit building, UnitType what)
+        {
+            if (!Barred(what)) return what;
+            if (what == UnitType.None || Defs.IsWorkerType(what)) return UnitType.None;
+            var best = UnitType.None;
+            for (int i = 0; i < (int)UnitType.Count; i++)
+            {
+                var d = Defs.Get((UnitType)i);
+                if (d == null || d.producer != building.Type || !d.IsArmy || Barred(d.type)) continue;
+                if (d.requires != UnitType.None && !w.HasComplete(team, d.requires)) continue;
+                if (d.type == UnitType.MechHunter ? w.HunterBarred(team) != null : w.TrainBarred(team, d.type) != null) continue;
+                if (best == UnitType.None || d.cost < Defs.Get(best).cost) best = d.type;
+            }
+            return best;
+        }
+
         bool Train(Unit building, UnitType what)
         {
+            what = OpenPick(building, what);
+            if (what == UnitType.None) return false;
             if (what != UnitType.None && what < UnitType.Count && w.factions[team].ore - Defs.Get(what).cost < DiggerReserve(what)) return false;
             // What the world would refuse is not asked: at the supply cap every idle building asked again each pass, and
             // the paid refusals drained the budget the tactics live on.
@@ -494,6 +516,7 @@ namespace StarForge.AI
 
         bool Build(Unit worker, UnitType what, Vector2 where)
         {
+            if (Barred(what)) return false;
             if (what != UnitType.None && what < UnitType.Count && w.factions[team].ore - Defs.Get(what).cost < DiggerReserve(what)) return false;
             if (!Pay(3, "Build")) return false;            // select Digger + hotkey + click (under the guild: menu + hotkey + click)
             Budget.Note(w.time);
@@ -828,7 +851,7 @@ namespace StarForge.AI
             // 0. No Foundry: nothing trains Diggers or takes their ore in. Raise one first,
             //    whatever the plan -- only the expanding plans built Foundries, so a side whose
             //    Foundry fell stood with its Diggers idle and its ore unspent on one.
-            if (s.foundries + s.pendingType[(int)UnitType.Foundry] == 0 && F.ore >= Defs.Get(UnitType.Foundry).cost)
+            if (s.foundries + s.pendingType[(int)UnitType.Foundry] == 0 && F.ore >= Defs.Get(UnitType.Foundry).cost && !Barred(UnitType.Foundry))
             {
                 var b = Builder();
                 if (b != null && (PlaceNear(UnitType.Foundry, home, 0f, 14f, out var spot) || PlaceNear(UnitType.Foundry, home, 14f, 32f, out spot)) &&
@@ -848,14 +871,14 @@ namespace StarForge.AI
             // Running dry, other sites going up do not hold it back (nor its saving, which lapsed with it: the Foundry's ore
             // went on a Workshop and Bunkhouses); one Foundry on its way at a time then.
             bool roomForSite = s.pending < 2 || (dryingUp && s.pendingType[(int)UnitType.Foundry] == 0);
-            bool expand = (plan.wantExpand || dryingUp) && foundriesUp < (dryingUp ? 4 : 2) && roomForSite &&
+            bool expand = !Barred(UnitType.Foundry) && (plan.wantExpand || dryingUp) && foundriesUp < (dryingUp ? 4 : 2) && roomForSite &&
                           (F.ore >= foundryCost || dryingUp) && ExpansionSite(home, out site);
             // Running dry with no field it has seen to go to: a Digger walks to the nearest one it
             // has not (the fields are on the map for anyone to read; whether one is free is not).
             // Each field once, so one lost there is not followed by another; it then mines on as any
             // idle Digger (step 6). Without it, a side that never looked 26-110 m out ran dry with
             // nowhere to go (1 in 6 runs with the home seams cut at 240 s).
-            if (dryingUp && !expand && foundriesUp < 4 && roomForSite && !(Unit.Live(explorer) && explorer.order == Order.Move))
+            if (dryingUp && !expand && !Barred(UnitType.Foundry) && foundriesUp < 4 && roomForSite && !(Unit.Live(explorer) && explorer.order == Order.Move))
                 SendExplorer(home, guild ? ExplorerHands() : freeWorkers);
             // Running dry, the ore goes to that Foundry first -- not while it is under attack.
             // Spent as it came in (nine Bunkhouses, four Garrisons), it had 17-151 ore when its
@@ -867,7 +890,7 @@ namespace StarForge.AI
 
             // 1. Supply, gated on bunkhouses specifically.
             if (issued < MaxPerPass && !saving && s.supplyCap - s.supplyUsed < 6 && s.supplyCap < GameWorld.MaxSupply &&
-                F.ore >= Need(UnitType.Bunkhouse) && s.pendingType[(int)UnitType.Bunkhouse] < 2)
+                F.ore >= Need(UnitType.Bunkhouse) && s.pendingType[(int)UnitType.Bunkhouse] < 2 && !Barred(UnitType.Bunkhouse))
             {
                 var b = Builder();
                 if (b != null && PlaceNear(UnitType.Bunkhouse, home, 10f, 26f, out var spot) && Raise(b, UnitType.Bunkhouse, spot)) issued++;
@@ -907,7 +930,8 @@ namespace StarForge.AI
 
             // 1b. The Mech Bay: cheap, needs nothing, and calls down a Mech worth an army.
             //     Tucked in behind the Foundry, away from where the enemy comes from.
-            if (issued < MaxPerPass && !saving && !F.bayPlaced && w.time >= Personality.mechBayAt &&
+            //     (Not in a match without Mechs: asked before a spot is looked for, which draws.)
+            if (issued < MaxPerPass && !saving && !F.bayPlaced && !Barred(UnitType.MechBay) && w.time >= Personality.mechBayAt &&
                 F.ore >= Need(UnitType.MechBay) && s.pending < 2)
             {
                 Vector2 face = s.enemyBaseKnown ? s.enemyBase : Perception.BaseGuesses[0];
@@ -929,7 +953,7 @@ namespace StarForge.AI
             int extraProd = F.ore > 550 ? 2 : (F.ore > 320 ? 1 : 0);
             int wantRax = Mathf.Min(5, plan.garrisons + extraProd);
             int wantFac = Mathf.Min(3, plan.workshops + (plan.workshops > 0 ? extraProd : 0));
-            bool moreRax = s.garrisons + s.pendingType[(int)UnitType.Garrison] < wantRax;
+            bool moreRax = !Barred(UnitType.Garrison) && s.garrisons + s.pendingType[(int)UnitType.Garrison] < wantRax;
             if (issued < MaxPerPass && !saving && moreRax && F.ore >= Need(UnitType.Garrison) && s.pending < 2)
             {
                 var b = Builder();
@@ -940,7 +964,7 @@ namespace StarForge.AI
                 Held(0, placed ? ProdRaised : b == null ? ProdNoBuilder : !hands ? ProdBudget : ProdNoSpot);
             }
             else if (moreRax) Held(0, ProdGate(issued >= MaxPerPass, saving, F.ore < Need(UnitType.Garrison), s.pending));
-            bool moreFac = s.garrisons >= 1 && s.workshops + s.pendingType[(int)UnitType.Workshop] < wantFac;
+            bool moreFac = !Barred(UnitType.Workshop) && s.garrisons >= 1 && s.workshops + s.pendingType[(int)UnitType.Workshop] < wantFac;
             if (issued < MaxPerPass && !saving && moreFac && F.ore >= Need(UnitType.Workshop) && s.pending < 2)
             {
                 var b = Builder();
@@ -963,7 +987,7 @@ namespace StarForge.AI
             //     whenever the model smells early aggression.
             int wantSent = plan.sentinels + (Opponent.ThreatOfEarlyAggression > 0.55f ? 1 : 0) + (creed != null ? creed.extraSentinels : 0);
             if (issued < MaxPerPass && !saving && s.garrisons >= 1 && s.sentinels + s.pendingType[(int)UnitType.Sentinel] < wantSent &&
-                F.ore >= Need(UnitType.Sentinel) && s.pending < 2)
+                F.ore >= Need(UnitType.Sentinel) && s.pending < 2 && !Barred(UnitType.Sentinel))
             {
                 Vector2 face = s.enemyBaseKnown ? s.enemyBase : Perception.BaseGuesses[0];
                 Vector2 around = home + Norm(face - home) * 17f;
@@ -1100,7 +1124,7 @@ namespace StarForge.AI
                 if (e.Type == UnitType.Garrison)
                 {
                     int skimHave = s.skimmers + s.queuedType[(int)UnitType.Skimmer];
-                    if (skimHave < plan.skimmers && F.ore - techReserve >= Need(UnitType.Skimmer))
+                    if (skimHave < plan.skimmers && !Barred(UnitType.Skimmer) && F.ore - techReserve >= Need(UnitType.Skimmer))
                     {
                         if (Train(e, UnitType.Skimmer)) { issued++; s.queuedType[(int)UnitType.Skimmer]++; }
                     }
@@ -1675,7 +1699,7 @@ namespace StarForge.AI
         {
             // (LateAirfield, TechSaveFor/TechSaveRest and the reserve: RunMacro 2c and 5.)
             if (s.garrisons < 1) return UnitType.None;
-            int Have(UnitType t) => s.own[(int)t] + s.pendingType[(int)t];
+            int Have(UnitType t) => Barred(t) ? 99 : s.own[(int)t] + s.pendingType[(int)t];   // barred: never wanted
             if (Have(UnitType.Armory) == 0 && w.time >= Personality.armoryAt) return UnitType.Armory;
             float theirs = s.eLightValue + s.eHeavyValue + s.eAirValue;
             float aa = theirs > 1f ? s.eAntiAirValue / theirs : 0.5f;
@@ -1709,12 +1733,12 @@ namespace StarForge.AI
         UnitType Weighted(params (UnitType t, float w)[] options)
         {
             float sum = 0f;
-            foreach (var o in options) if (o.w > 0f) sum += o.w;
+            foreach (var o in options) if (o.w > 0f && !Barred(o.t)) sum += o.w;
             if (sum <= 0f) return options[0].t;
             float r = mixRng.F01() * sum;
             foreach (var o in options)
             {
-                if (o.w <= 0f) continue;
+                if (o.w <= 0f || Barred(o.t)) continue;
                 r -= o.w;
                 if (r <= 0f) return o.t;
             }
@@ -1809,7 +1833,7 @@ namespace StarForge.AI
             if (spare <= 0) return false;
             // The Mech-Hunter Programme first, once it knows of a Mech (or its bay) or Ironclads of theirs.
             var hunt = ArmyUpgrade.MechHunterProgramme;
-            if ((s.eMech || s.eMechBay || s.seen[(int)UnitType.Ironclad] > 0) && w.ArmyUpgradeCost(team, hunt) is int hc &&
+            if ((s.eMech || s.eMechBay || s.seen[(int)UnitType.Ironclad] > 0) && !Barred(UnitType.MechHunter) && w.ArmyUpgradeCost(team, hunt) is int hc &&
                 hc >= 0 && hc <= spare && w.ResearchingAt(team, hunt) == null)
             {
                 if (!Pay(2, "Research")) return false;
@@ -2088,6 +2112,7 @@ namespace StarForge.AI
             var s = Perception.Snap;
             var plan = Plan(Selector.Current);
             var st = Selector.Current;
+            LapseOrders();   // a mission's orders (Commander.Orders): none in every other match
             // (For the mop-up below: set before any return, as a scout often sees their Foundry before
             // it has an army.)
             if (s.eFoundries > 0) sawFoundry = true;
@@ -2106,8 +2131,8 @@ namespace StarForge.AI
             // with a taste for raids (about half of them) keeps a pair of Skimmers at their Diggers
             // whatever the plan: against the scripted players the plan was never Harass, so the
             // Skimmers only ever scouted or walked with the army, and every match went the same way.
-            bool sideRaid = st != Strategy.Harass && Personality.raidTaste > 0.5f && w.time > 180f && s.skimmers >= 2;
-            int harassWant = st == Strategy.Harass ? 4 : sideRaid ? 2 : 0;
+            bool sideRaid = !Kept && st != Strategy.Harass && Personality.raidTaste > 0.5f && w.time > 180f && s.skimmers >= 2;
+            int harassWant = Kept ? 0 : st == Strategy.Harass ? 4 : sideRaid ? 2 : 0;
             foreach (var t in SquadTypes)
                 foreach (var h in OwnOfInto(ownScratch, t))
                 {
@@ -2502,13 +2527,15 @@ namespace StarForge.AI
             if (wantAttack && !advised && !window && !waveOn && s.eMech && s.mechAlive && s.mechHpFrac < 0.6f) wantAttack = false;
             // Regrouping after a retreat: no new wave yet, whatever calls for one.
             if (w.time < regroupUntil && s.armyValue < regroupArmy) wantAttack = false;
+            wantAttack = UnderOrders(wantAttack, s.armyValue);
+            NoteStrike(mainCentre);
 
             if (wantAttack)
             {
                 fallingBack = false;
                 if (!committed) { committed = true; commitT = w.time; }
                 // (Not a mop-up: there is nothing to feint at, and it would stand at an empty base.)
-                if (st == Strategy.Feint && !mopUp && !mopUpWave)
+                if (st == Strategy.Feint && !mopUp && !mopUpWave && staffOrder != StaffOrder.Strike)
                 {
                     // The feint does its own positioning (above); a wave still on is called off
                     // first, its prong back with the rest (left on, the prong was never ordered again).
@@ -2541,7 +2568,7 @@ namespace StarForge.AI
                     StartWave(s, st, plan, mainCentre);
                     mopUpWave = mopUp;
                 }
-                if (advised && !adviceWave)
+                if (advised && !adviceWave && !StrikeOnWay)
                 {
                     // Aim the wave at what the Mech named, and skip the staging: the moment is now.
                     adviceWave = true;
@@ -2570,7 +2597,7 @@ namespace StarForge.AI
                 // Hold a defensible spot between home and the likely approach.
                 Vector2 face = s.enemyBaseKnown ? s.enemyBase : Perception.BaseGuesses[0];
                 Vector2 guard = home + Norm(face - home) * 16f;
-                guard = w.NearestReachable(home, Influence.SafestNear(w.NearestReachable(home, guard), 14f));
+                guard = staffOrder == StaffOrder.Guard ? staffAt : w.NearestReachable(home, Influence.SafestNear(w.NearestReachable(home, guard), 14f));
                 bool anyIdle = false;
                 foreach (var h in main)
                     // A plane circles its spot, now and then past 14 m: called back only well outside its circle.
@@ -2606,7 +2633,7 @@ namespace StarForge.AI
             waveTarget = roll < rBase ? WaveTarget.Base : roll < rBase + rProd ? WaveTarget.Production
                        : roll < rBase + rProd + rExp ? WaveTarget.Expansion
                        : roll < rBase + rProd + rExp + rWork ? WaveTarget.Workers : WaveTarget.MechBay;
-            waveAt = TargetOf(waveTarget, s, from);
+            waveAt = StrikeOnWay ? staffAt : TargetOf(waveTarget, s, from);
 
             // How to go in: score each approach by the enemy influence along it (the
             // lower the better), the personality's taste for flanks, and never the way
@@ -2649,7 +2676,7 @@ namespace StarForge.AI
             // to spare and the style likes it.
             // (Not a massed wave at a Mech-held base: it masses to go in together.)
             prongOn = false;
-            if (!MaxingOut(s) && s.armyValue > plan.pushThreshold * 1.6f && rng.F01() < 0.25f + Personality.raidTaste * 0.5f)
+            if (!MaxingOut(s) && s.armyValue > plan.pushThreshold * 1.6f && rng.F01() < 0.25f + Personality.raidTaste * 0.5f && !StrikeOnWay)
             {
                 var other = waveTarget == WaveTarget.Workers ? WaveTarget.Expansion : WaveTarget.Workers;
                 if (other == WaveTarget.Expansion && !OutlyingFoundry(s, out _)) other = WaveTarget.Production;
@@ -2698,7 +2725,7 @@ namespace StarForge.AI
             Reinforce();
             // Once the target is gone, go on to the nearest structure it remembers -- or, none
             // left, to Diggers it saw lately (a side stands while it has either).
-            if (!StillStanding(waveAt))
+            if (!StrikeOnWay && !StillStanding(waveAt))
             {
                 float bestD = 1e30f;
                 foreach (var r in Perception.Enemies)

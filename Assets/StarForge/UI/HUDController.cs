@@ -310,6 +310,7 @@ namespace StarForge.UI
             UpdateSelectionPanel();
             UpdateMechStrip();
             UpdateUX(dt);
+            UpdateMission(dt);
             if ((cardT -= dt) <= 0f || selectionChanged || selectionDirty) { cardT = 0.2f; RefreshCommandCard(); }
             if ((minimapT -= dt) <= 0f) { minimapT = 0.1f; UpdateMinimap(); }
             if (inspector.ClassListContains("inspector--visible") && (inspT -= dt) <= 0f) { inspT = 0.25f; UpdateInspector(); }
@@ -1410,7 +1411,7 @@ namespace StarForge.UI
             "Haulers to its ore lines from four minutes, and Prospectors -- armed ore trucks -- while you raid them. Once it knows of " +
             "your Mech, its bay or your Ironclads it buys the Armory's Mech-Hunter Programme and keeps a Mech-Hunter in the field. " +
             "It also trains Gunners once its Armory stands.\n\n" +
-            "It has a Mech too. It raises a Mech Bay early (its Mech lands seven minutes later), buys its Mech upgrades from spare " +
+            "It has a Mech too, unless the match is set to none: then it plans no bay, buys no Mech upgrades and spends that ore on its army. It raises a Mech Bay early (its Mech lands seven minutes later), buys its Mech upgrades from spare " +
             "ore once that Mech is two minutes from landing -- guns and hardpoints when it means to attack, armour when it means to hold -- " +
             "and goes for your Mech Bay while your Mech has not yet landed. " +
             "Its Mech is not under its command any more than yours is under yours: it listens to what its Mech tells it and " +

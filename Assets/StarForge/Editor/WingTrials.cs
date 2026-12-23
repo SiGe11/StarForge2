@@ -117,6 +117,7 @@ namespace StarForge.EditorTools
             MatchSettings.playerWing = Wings.Green;
             MatchSettings.acrossWing = Wings.Yellow;
             Wings.TrialTakesChoice = true;   // an agent's deploy otherwise plays Blue against Red
+            MatchSettings.noMechs = false;   // the choice kept from the setup page
             string open = MenuTrials.DeployPlayer();   // opens setup (its legend, its rows), then Deploy
             var root = mc.GetComponent<UIDocument>().rootVisualElement;
             var legend = root.Q<Label>("legendAcross")?.text;

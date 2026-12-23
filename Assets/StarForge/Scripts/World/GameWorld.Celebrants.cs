@@ -80,7 +80,7 @@ namespace StarForge.World
             celebrantIds = 0;
             celebrantLookNext = 0f;
             CelebrantTends = CelebrantTendsEnemy = CelebrantDragsDone = CelebrantHits = CelebrantsFell = 0;
-            if (LegacyWounds || map == null) return;
+            if (LegacyWounds || !rules.celebrants || map == null) return;
             for (int t = 0; t < 2; t++)
                 for (int k = 0; k < CelebrantsPerSide; k++)
                     SpawnCelebrant(t, k);

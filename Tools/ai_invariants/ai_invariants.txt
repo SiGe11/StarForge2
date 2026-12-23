@@ -52,6 +52,7 @@ own VisibleCell       its side's fog grid
 own Explored          its side's explored grid
 own factions          its own faction (ore, supply)
 own SupplyCap         its own supply cap
+own TechBarred        what the match's rules keep from its own side (MatchRules): on its cards for a player
 own UpgradeCost       its own Mech upgrade price
 own ArmyUpgradeCost   its own research price
 own ResearchingAt     its own Armory

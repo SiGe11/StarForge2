@@ -23,7 +23,7 @@ namespace StarForge.Game
     /// <summary>A caped veteran carried from one engagement to the next (the user's card, 2026-12-08: the opposing staff
     /// fields as many, at the same ranks).</summary>
     [Serializable]
-    public sealed class SeasonVeteran
+    public class SeasonVeteran   // the campaign's roll keeps more of each (Campaign/CampaignData)
     {
         public int type;              // UnitType
         public int rank;              // 2 or 3
@@ -169,10 +169,10 @@ namespace StarForge.Game
         }
 
         /// <summary>Sets every outcrop to the area's size, after BeginMatch placed them (GameBootstrap.StartMatch). Only in a
-        /// season engagement (or under TestOreScale, cleared at play stop by AgentInbox), so every other match keeps its 1,500. Returns the factor applied.</summary>
+        /// season engagement, a mission that asks (MatchRules.oreScale) (or under TestOreScale, cleared at play stop by AgentInbox), so every other match keeps its 1,500. Returns the factor applied.</summary>
         public static float ApplyOre(GameWorld world)
         {
-            float f = TestOreScale > 0f ? TestOreScale : InMatch && world.Map != null ? OreScaleOf(world.Map.seed) : 1f;
+            float f = TestOreScale > 0f ? TestOreScale : InMatch && world.Map != null ? OreScaleOf(world.Map.seed) : world.Rules.oreScale;
             if (f == 1f) return 1f;
             int cap = Mathf.Max(1, Mathf.RoundToInt(Unit.NodeCapacity * f));
             GameWorld.OreCapacity = cap;
@@ -401,6 +401,13 @@ namespace StarForge.Game
             }
         }
 
+        /// <summary>The names in the iron of a soldier a mission puts on the field (Campaign/MissionDirector); after SpawnCarried,
+        /// which clears the last match's.</summary>
+        public static void GiveIron(int unitId, SeasonVeteran v)
+        {
+            if (v?.names != null && v.names.Length > 0) carriedIrons[unitId] = v;
+        }
+
         /// <summary>" Going on with you: Ilse, Wend." for the after-action line: the carried veterans by their own names.</summary>
         public static string GoingOn(SeasonData d)
         {
@@ -446,9 +453,10 @@ namespace StarForge.Game
         }
 
         // The cape the view gave him: carried in with one, or earned at a promotion (UnitView's rule, a hash of id and rank).
-        static bool WearsCape(Unit u)
+        public static bool WearsCape(Unit u)
         {
             if (u.carriedCape || InfantryCape.All) return true;
+            if (u.World != null && !u.World.Rules.capes) return false;
             for (int r = 2; r <= u.rank; r++) if (InfantryCape.Earned(u.id, r)) return true;
             return false;
         }

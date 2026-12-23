@@ -1,4 +1,5 @@
-// SaveSeal.cs -- an integrity seal on the saves a player could hand-edit: the Season file (Game/Season), the service
+// SaveSeal.cs -- an integrity seal on the saves a player could hand-edit: the Season file (Game/Season), the campaign's
+// (Campaign/CampaignData), the service
 // record in PlayerPrefs (UI/MenuData) and the AI memory file (AI/AIMemory).
 //
 // HONESTY NOTE: the key below is in this PUBLIC source. The seal only stops casual hand edits of the JSON (a changed
@@ -106,7 +107,7 @@ namespace StarForge.Game
         /// <summary>Heal: every store back to "never sealed here" (its real file, if unsealed, loads as legacy again).</summary>
         public static string ForgetAll()
         {
-            foreach (var t in new[] { "season", "record", "memory" }) { PlayerPrefs.DeleteKey(FlagKey(t)); }
+            foreach (var t in new[] { "season", "record", "memory", "campaign" }) { PlayerPrefs.DeleteKey(FlagKey(t)); }
             PlayerPrefs.Save();
             told.Clear();
             return "seal flags cleared";

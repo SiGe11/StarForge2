@@ -4,7 +4,8 @@
 
 ## Mechs
 
-Each side may raise one **Mech Bay** (Digger, `Y`; 100 ore, no prerequisites). Seven
+A match can be played without any of this: *Mechs: none* on Operation setup (Skirmish and Observe).
+Otherwise each side may raise one **Mech Bay** (Digger, `Y`; 100 ore, no prerequisites). Seven
 minutes after it stands (it was two until 2026-11-04), a **Mech** comes down from orbit beside it on its retro-rockets:
 a seven-to-nine-metre war machine worth a company of tanks -- enough to turn a fight, not to
 win the war alone. Each side gets **one Mech and one

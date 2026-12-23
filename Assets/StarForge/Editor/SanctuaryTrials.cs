@@ -122,7 +122,13 @@ namespace StarForge.EditorTools
             if (e.unit != null && e.unit.inGrounds) shotsInside++;
             if (e.unit != null) shotsBy[e.unit.id] = (shotsBy.TryGetValue(e.unit.id, out int n) ? n : 0) + 1;
         }
-        void OnLog(string m, string st, LogType t) { if (t == LogType.Exception || t == LogType.Error) errors++; }
+        string firstError;
+        void OnLog(string m, string st, LogType t)
+        {
+            if (t != LogType.Exception && t != LogType.Error) return;
+            errors++;
+            firstError ??= m.Length > 120 ? m.Substring(0, 120) : m;   // Unity's own licence client logs errors too
+        }
 
         void OnEnable() { Application.logMessageReceived += OnLog; }
         void OnDisable()
@@ -238,10 +244,18 @@ namespace StarForge.EditorTools
                                            w.Spawn(UnitType.Mauler, 0, At(-30f, -20f, 6f)), w.Spawn(UnitType.Hauler, 0, At(-34f, -20f, 6f)) };
             yield return null;
             foreach (var u in walkers) w.CmdMove(new List<Unit> { u }, s.ToWorld(6f, -2f), false);
-            yield return Until(w.time + 40f, "walking out and in");
+            // Reached at any time: an idle man goes on to cover near by, so where he stands at 40 s says little.
+            var reached = new HashSet<Unit>();
+            yield return Until(w.time + 40f, "walking out and in", () =>
+            {
+                foreach (var u in outers) if (Unit.Live(u) && (u.pos - goal).magnitude < 6f && !s.Contains(u.pos)) reached.Add(u);
+            });
             if (stalled != null) { SanctuaryTrials.report = stalled; yield break; }
-            int arrived = 0;
-            foreach (var u in outers) if (Unit.Live(u) && (u.pos - goal).magnitude < 6f && !s.Contains(u.pos)) arrived++;
+            int arrived = reached.Count, still = 0;
+            string left = "";
+            foreach (var u in outers)
+                if (Unit.Live(u) && (u.pos - goal).magnitude < 6f && !s.Contains(u.pos)) still++;
+                else left += $" [{(reached.Contains(u) ? "reached it, then" : "never there:")} {Where(u)}, wounded {u != null && u.wounded}]";
             bool footIn = Unit.Live(walkers[0]) && walkers[0].inGrounds && Unit.Live(walkers[1]) && walkers[1].inGrounds;
             bool heavyOut = Unit.Live(walkers[2]) && !s.Contains(walkers[2].pos) && Unit.Live(walkers[3]) && !s.Contains(walkers[3].pos);
             string walked = $"{Where(walkers[0])}, {Where(walkers[1])} (want inside), {Where(walkers[2])}, {Where(walkers[3])} (want outside)";
@@ -284,9 +298,9 @@ namespace StarForge.EditorTools
                         lostInsideAll <= 0f && shotsInside == 0 && errs == 0;
             SanctuaryTrials.report = $"{(pass ? "PASS" : "FAIL")} Sanctuary at {s.centre} yaw {s.yawDeg:0}: inside {insideAtStart}/{ins.Count} at start, " +
                 $"hull lost inside {lostIn:0} (want 0), shots from inside {inside1} (want 0), behind the house {lostBehind:0} (want 0); the fight outside: shots {shots1} (want > 0), hull lost {lostOut:0}; " +
-                $"sent in: {walked}; walked out to local {s.Local(goal).x:0},{s.Local(goal).y:0}: {arrived}/{outers.Count} there in 40 s (want all){(arrived < outers.Count && outers.Count > 0 ? " [" + Where(outers[0]) + "]" : "")}; " +
+                $"sent in: {walked}; walked out to local {s.Local(goal).x:0},{s.Local(goal).y:0}: {arrived}/{outers.Count} got there in 40 s (want all), {still} there at its end{left}; " +
                 $"the sky: our Kestrel over the house fired {kestrelShots} and lost {kestrelLost:0}, their rifleman behind it fired {themShots} and lost {themLost:0} ({rifleState}) ; the line between them open both ways {skyOpen} (want true, and the Kestrel firing), frames a ground gun held a target across the house {across} of {frames} (want 0){(acrossWho.Count > 0 ? " [" + string.Join("; ", acrossWho) + "]" : "")}, shots {shotsAll - shots2}; " +
-                $"over the whole run hull lost by anyone inside {lostInsideAll:0}, shots from inside {shotsInside} (want 0, 0); errors {errs} (want 0)";
+                $"over the whole run hull lost by anyone inside {lostInsideAll:0}, shots from inside {shotsInside} (want 0, 0); errors {errs} (want 0){(errs > 0 ? ": " + firstError : "")}";
         }
 
         /// <summary>Their side cut to one Digger hiding in court 0: still there and the match on until the turn-out
@@ -339,7 +353,7 @@ namespace StarForge.EditorTools
             SanctuaryTrials.report = $"{(pass ? "PASS" : "FAIL")} Hide: their last Digger in court 0: inside and alive for 25 s {aliveInside}, match over early {endedEarly} (want true, false); " +
                 $"turned out at {turnedAt:0.0} s (want 29-33), out of the grounds at {outAt:0.0} s (want within 20 s of it); at 60 s on the NavMesh {onMesh}, {toGoal:0.0} m from its goal (want true, under 3); " +
                 $"sent 20 m on, there {further} (want true); sent back in, got in {back} (want false); " +
-                $"winner {w.winner} (want 0) {(w.winner >= 0 ? "" : "still on")}; errors {errs} (want 0)";
+                $"winner {w.winner} (want 0) {(w.winner >= 0 ? "" : "still on")}; errors {errs} (want 0){(errs > 0 ? ": " + firstError : "")}";
         }
 
         /// <summary>Rounds already in flight when their target steps into the grounds: a Mauler's shell, a Rocketeer's
@@ -386,7 +400,7 @@ namespace StarForge.EditorTools
             int errs = errors - errors0;
             bool pass = inside == 0 && lostInsideAll <= 0f && errs == 0;
             SanctuaryTrials.report = $"{(pass ? "PASS" : "FAIL")} Backstop: 5 volleys of shell, rocket, bomb and Kestrel fire at a man put inside after they left: " +
-                $"impacts {impacts}, inside the grounds {inside} (want 0), hull lost inside {lostInsideAll:0} (want 0); errors {errs} (want 0)";
+                $"impacts {impacts}, inside the grounds {inside} (want 0), hull lost inside {lostInsideAll:0} (want 0); errors {errs} (want 0){(errs > 0 ? ": " + firstError : "")}";
         }
 
         /// <summary>AI against AI at 8x with the house, 300 s: nothing fired from inside, no hull lost inside, 0 errors.</summary>
@@ -405,7 +419,7 @@ namespace StarForge.EditorTools
             int errs = errors - errors0;
             bool pass = shotsInside == 0 && lostInsideAll <= 0f && errs == 0;
             SanctuaryTrials.report = $"{(pass ? "PASS" : "FAIL")} Match: 300 s AI against AI at 8x with the house at {s.centre}: units that went in {unitsInside} ({unitFramesInside} unit-frames), " +
-                $"shots from inside {shotsInside}, hull lost inside {lostInsideAll:0} (want 0, 0), shots in all {shotsAll}, winner {w.winner}; errors {errs} (want 0)";
+                $"shots from inside {shotsInside}, hull lost inside {lostInsideAll:0} (want 0, 0), shots in all {shotsAll}, winner {w.winner}; errors {errs} (want 0){(errs > 0 ? ": " + firstError : "")}";
         }
     }
 

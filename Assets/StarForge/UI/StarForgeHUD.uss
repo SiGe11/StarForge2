@@ -276,6 +276,121 @@
     flex-shrink: 0;
 }
 
+/* ------------------------------------------------------------ a mission: objectives and the dialogue strip */
+/* (HUDController.Mission; built in code at a mission's first word) */
+.objectives {
+    position: absolute;
+    top: 52px;
+    right: 10px;
+    width: 320px;
+    padding: 9px 14px 10px 14px;
+}
+
+.objectives-head {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Cinzel-Bold.ttf");
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--star);
+    margin-bottom: 4px;
+}
+
+.objectives-head--optional { color: var(--muted); margin-top: 9px; }
+
+.objective {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 3px;
+}
+
+.objective-mark {
+    width: 11px;
+    height: 11px;
+    margin-top: 4px;
+    margin-right: 9px;
+    flex-shrink: 0;
+}
+
+.objective-text {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Inter-SemiBold.ttf");
+    font-size: 15px;
+    color: var(--text);
+    white-space: normal;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.objective--optional .objective-text { font-size: 14px; color: #c4ccd4; }
+.objective--done .objective-text { color: var(--muted); }
+.objective--lost .objective-text { color: #f29a82; }
+
+.objective-side {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/RobotoMono-Bold.ttf");
+    font-size: 13px;
+    color: var(--star);
+    margin-left: 10px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.objective-side--late { color: var(--ember); }
+
+.speech {
+    position: absolute;
+    left: 50%;
+    bottom: 262px;
+    width: 640px;
+    margin-left: -320px;
+    min-height: 92px;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 16px 11px 12px;
+}
+
+.speech-portrait {
+    width: 70px;
+    height: 70px;
+    margin-right: 14px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--star-faint);
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.speech-star { width: 30px; height: 30px; }
+.speech-body { flex-grow: 1; flex-shrink: 1; }
+
+.speech-who {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Cinzel-Bold.ttf");
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    color: var(--star);
+    margin-bottom: 2px;
+}
+
+.speech-text {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/Inter-SemiBold.ttf");
+    font-size: 16px;
+    color: var(--text);
+    white-space: normal;
+}
+
+.speech-go {
+    -unity-font: url("project://database/Assets/StarForge/UI/Fonts/RobotoMono-Bold.ttf");
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-left: 14px;
+    padding: 1px 5px;
+    border-width: 1px;
+    border-radius: 2px;
+    border-color: rgba(150, 158, 168, 0.45);
+    align-self: flex-end;
+    flex-shrink: 0;
+}
+
+.speech--hold .speech-go { color: var(--star); border-color: var(--star-dim); }
+
 /* ------------------------------------------------------------ the Mech: status strip and comms */
 .comms {
     position: absolute;

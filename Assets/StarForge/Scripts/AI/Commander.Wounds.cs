@@ -20,7 +20,7 @@ namespace StarForge.AI
 
         bool WantsHospital(Snapshot s)
         {
-            if (s.garrisons < 1 || s.own[(int)UnitType.Armory] < 1 || GameWorld.LegacyWounds) return false;
+            if (s.garrisons < 1 || s.own[(int)UnitType.Armory] < 1 || GameWorld.LegacyWounds || w.TechBarred(team, UnitType.FieldHospital)) return false;
             if (s.own[(int)UnitType.FieldHospital] + s.pendingType[(int)UnitType.FieldHospital] > 0) return false;
             int men = 0;
             foreach (var t in HospitalSoldiers) men += s.own[(int)t];

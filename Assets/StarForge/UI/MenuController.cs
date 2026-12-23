@@ -188,6 +188,7 @@ namespace StarForge.UI
                 wingsRestored = true;
                 int pw = PlayerPrefs.GetInt(WingPrefPlayer, Wings.Blue), aw = PlayerPrefs.GetInt(WingPrefAcross, Wings.Red);
                 if (Wings.Valid(pw, aw)) { MatchSettings.playerWing = pw; MatchSettings.acrossWing = aw; }
+                MatchSettings.noMechs = PlayerPrefs.GetInt(NoMechsPref, 0) == 1;
             }
 
             BuildMain();
@@ -299,6 +300,7 @@ namespace StarForge.UI
                 case MatchState.Menu:
                     MatchFromMenu = DeployedFromMenu = false;   // only Deploy (and its rematches) sets them
                     Season.InMatch = false;
+                    StarForge.Campaign.Campaign.Clear();
                     SetRoot(main);
                     if (!splashSeen) ShowSplash();
                     StartAttract();
@@ -877,7 +879,7 @@ namespace StarForge.UI
         Button deployButton;
         bool setupSpectate, setupSeason;
         SeasonData season;          // the run on file while setup is in season mode
-        Nav newMapRow, areaRow, abandonRow;
+        Nav newMapRow, mechsRow, areaRow, abandonRow;
         VisualElement areaThumbs;
         readonly VisualElement[] areaThumb = new VisualElement[2];
         readonly Label[] areaCaption = new Label[2];
@@ -928,6 +930,10 @@ namespace StarForge.UI
             });
             SelectorRow(setup, rows, "GAME SPEED", null, GameSettings.SpeedNames,
                 () => GameSettings.StartSpeed, v => GameSettings.StartSpeed = v);
+            // Skirmish and Observe (a season's field always has its Mechs): Game/MatchRules.mechs.
+            mechsRow = SelectorRow(setup, rows, "MECHS", null, new[] { "ONE A SIDE", "NONE" },
+                () => MatchSettings.noMechs ? 1 : 0,
+                v => { MatchSettings.noMechs = v == 1; PlayerPrefs.SetInt(NoMechsPref, v); });
             newMapRow = ActionRow(setup, rows, "BATTLEFIELD", "NEW MAP  ›", null,
                 () => { MatchSettings.mapSeed = 0; Reload(() => bootstrap.ReturnToMenu(), "SURVEYING A NEW SECTOR", "setup"); });
             // A season's rows (OpenSetup hides them outside one): the two areas offered, and leaving the run.
@@ -992,7 +998,7 @@ namespace StarForge.UI
             wingCreedLine.text = c != null ? $"{WingOptions[w]} WING · {c.host.ToUpperInvariant()}\n{c.line}" : "";
             wingCreedLine.style.display = c != null ? DisplayStyle.Flex : DisplayStyle.None;
         }
-        const string WingPrefPlayer = "sf_wing_player", WingPrefAcross = "sf_wing_across";
+        const string WingPrefPlayer = "sf_wing_player", WingPrefAcross = "sf_wing_across", NoMechsPref = "sf_no_mechs";
         static bool wingsRestored;
 
         void SaveWings()
@@ -1078,6 +1084,7 @@ namespace StarForge.UI
         void SeasonRows(bool on)
         {
             if (newMapRow != null) newMapRow.el.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+            if (mechsRow != null) mechsRow.el.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
             if (areaRow != null) areaRow.el.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
             if (abandonRow != null) abandonRow.el.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
             if (areaThumbs != null) areaThumbs.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
@@ -2013,7 +2020,9 @@ namespace StarForge.UI
             NavItem(pause, nav, "", "RESUME", null, () => bootstrap.TogglePause(), "resumeButton");
             NavItem(pause, nav, "", "SETTINGS", null, () => Push(settings), "pauseSettingsButton");
             NavItem(pause, nav, "", "FIELD MANUAL", null, () => Push(manual), "pauseManualButton");
-            NavItem(pause, nav, "", "RESTART", null, () => Ask("RESTART", "Start the match again from the beginning, on a new battlefield? This one will not count.",
+            NavItem(pause, nav, "", "RESTART", null, () => Ask("RESTART", StarForge.Campaign.Campaign.InMatch
+                    ? "Fight this field again from its start?"
+                    : "Start the match again from the beginning, on a new battlefield? This one will not count.",
                 () => Rematch()), "restartButton");
             NavItem(pause, nav, "", "SURRENDER", null, () => Ask("SURRENDER", "Concede the match? It counts as a defeat.",
                 () => { if (!MatchSettings.spectate) bootstrap.Surrender(); }), "surrenderButton", true);
@@ -2195,6 +2204,7 @@ namespace StarForge.UI
             if (world.ReckoningTeam == me) endSubtitle.text += " · cheat mode: the animals had the last word";
             else if (!MatchSettings.spectate && result == 0) endSubtitle.text += " · <i>Lighttheinto gangen</i> — gone into the light";
             ((Button)rematchNav.el).text = MatchSettings.spectate ? "WATCH AGAIN" : "REMATCH";
+            if (bootstrap.Mission?.LossText != null) endSubtitle.text += " · " + bootstrap.Mission.LossText;
             string seasonLine = Season.InMatch && !world.cheated ? SeasonResult(result) : null;
             root.Q<Label>("vsLeft").text = MatchSettings.spectate ? Wings.NameOf(0).ToUpperInvariant() : "YOU";
             root.Q<Label>("vsRight").text = MatchSettings.spectate ? Wings.NameOf(1).ToUpperInvariant() : "OPPONENT";

@@ -63,6 +63,8 @@ namespace StarForge.View
         public Vector2 DragStart { get; private set; }
         public Vector2 DragEnd { get; private set; }
         public bool CanCommand => !MatchSettings.spectate;
+        /// <summary>The testing key works in Skirmish only: never watching, never in a season or the campaign.</summary>
+        public static bool CheatAllowed => !MatchSettings.spectate && !Season.InMatch && !StarForge.Campaign.Campaign.InMatch;
         /// <summary>Orders go in only while the match is played: the command card's buttons
         /// and the minimap still take clicks while it is paused and behind the end screen,
         /// and orders went in through them.</summary>
@@ -244,7 +246,7 @@ namespace StarForge.View
 
             // Testing cheat, documented only in the README: Ctrl (or Cmd) + Shift + M (GameWorld.Cheat).
             // Not while watching AI against AI: it would mark a side nobody is playing.
-            if (ctrl && shift && kb.mKey.wasPressedThisFrame && !MatchSettings.spectate && !Season.InMatch) world.Cheat(team);   // never in a season (the user's rule, 2026-12-08: no cheat in sessions, campaigns or multiplayer)
+            if (ctrl && shift && kb.mKey.wasPressedThisFrame && CheatAllowed) world.Cheat(team);   // never in a season (the user's rule, 2026-12-08: no cheat in sessions, campaigns or multiplayer)
 
             // The card's hotkeys act only on a key pressed this frame: built every frame to look,
             // the card cost 200-500 B of garbage a frame (BugTrials.CardAlloc).
@@ -704,17 +706,28 @@ namespace StarForge.View
         void BuildMenuCards(List<CardAction> into)
         {
             // A structure's own icon fills the slot like every other card (a glyph came out a few pixels across).
-            into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Basic, hotkey = 'B', title = "Basic structures", icon = Defs.Get(UnitType.Garrison).icon, caption = "BASIC", enabled = true,
-                body = "Foundry, Bunkhouse, Garrison, Sentinel and Workshop: the economy and the core army." });
-            into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Advanced, hotkey = 'V', title = "Advanced structures", icon = Defs.Get(UnitType.Armory).icon, caption = "ADV", enabled = true,
-                body = "Armory, Airfield, Biolab, Mech Bay and Field Hospital: research, aircraft, creatures, your Mech and the wounded." });
+            // A menu this match bars whole is left out (Game/MatchRules).
+            if (Open(Defs.BasicBuildings) > 0) into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Basic, hotkey = 'B', title = "Basic structures", icon = Defs.Get(UnitType.Garrison).icon, caption = "BASIC", enabled = true,
+                body = Open(Defs.BasicBuildings) == Defs.BasicBuildings.Length ? "Foundry, Bunkhouse, Garrison, Sentinel and Workshop: the economy and the core army." : "What may be raised here." });
+            if (Open(Defs.AdvancedBuildings) > 0) into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Advanced, hotkey = 'V', title = "Advanced structures", icon = Defs.Get(UnitType.Armory).icon, caption = "ADV", enabled = true,
+                body = Open(Defs.AdvancedBuildings) < Defs.AdvancedBuildings.Length - (world.TechBarred(team, UnitType.MechBay) ? 1 : 0) ? "What may be raised here."
+                    : world.TechBarred(team, UnitType.MechBay)
+                    ? "Armory, Airfield, Biolab and Field Hospital: research, aircraft, creatures and the wounded."
+                    : "Armory, Airfield, Biolab, Mech Bay and Field Hospital: research, aircraft, creatures, your Mech and the wounded." });
+        }
+
+        int Open(UnitType[] types)
+        {
+            int n = 0;
+            foreach (var t in types) if (!world.TechBarred(team, t)) n++;
+            return n;
         }
 
         /// <summary>An open build menu: its structures and the way back.</summary>
         void MenuCards(List<CardAction> into, Faction F)
         {
             foreach (var t in Menu == BuildMenu.Basic ? Defs.BasicBuildings : Defs.AdvancedBuildings)
-                into.Add(BuildAction(t, F));
+                if (!world.TechBarred(team, t)) into.Add(BuildAction(t, F));
             into.Add(new CardAction { kind = CardKind.MenuBack, hotkey = 'X', title = "Back", body = "Back (Esc also goes back).",
                                       glyph = "↩", icon = Emblems.Get("back"), enabled = true });
         }
@@ -798,6 +811,7 @@ namespace StarForge.View
             for (int i = 0; i < (int)ArmyUpgrade.Count; i++)
             {
                 var up = (ArmyUpgrade)i;
+                if (up == ArmyUpgrade.MechHunterProgramme && world.TechBarred(team, UnitType.MechHunter)) continue;
                 var info = GameWorld.ArmyUpgradeOf(up);
                 int lvl = F.armyUpgrades[i];
                 int cost = world.ArmyUpgradeCost(team, up);
@@ -873,7 +887,8 @@ namespace StarForge.View
                     // used to start placement, refused only at the final click); texts as CmdBuild's.
                     var d = Defs.Get(c.type);
                     var F = world.factions[team];
-                    string why = d.requires != UnitType.None && !world.HasComplete(team, d.requires) ? $"Requires a {Defs.Get(d.requires).displayName}"
+                    string why = world.TechBarred(team, c.type) ? GameWorld.BarredHere
+                        : d.requires != UnitType.None && !world.HasComplete(team, d.requires) ? $"Requires a {Defs.Get(d.requires).displayName}"
                         : c.type == UnitType.MechBay && F.bayPlaced ? (F.bayLost ? "The Mech Bay is lost and cannot be raised again" : "Only one Mech Bay can be raised")
                         : c.type == UnitType.FieldHospital && world.HospitalsOf(team) >= GameWorld.HospitalsMax ? "Two field hospitals stand already: dismantle one first"
                         : F.ore < d.cost ? "Not enough ore" : null;

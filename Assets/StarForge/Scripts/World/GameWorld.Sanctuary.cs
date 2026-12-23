@@ -5,6 +5,7 @@
 // One pair test every gun asks (SanctBlocks), one flag on the unit (Unit.inGrounds, folded into Untargetable),
 // a stop in the sight map's line test (SightMap.sanct) and a backstop for rounds and shells in flight
 // (UpdateProjectiles). Real matches only, like the night maps: measurement never meets it.
+using StarForge.Game;
 using System.Collections.Generic;
 using StarForge.Sim;
 using UnityEngine;
@@ -34,8 +35,10 @@ namespace StarForge.World
         {
             Sanct = null;
             sanctRuns.Clear();
-            bool want = SanctuaryForce >= 0 ? SanctuaryForce == 1 : SanctuaryAllowed && MapGenerator.SanctuaryDrawn(mapSeed);
-            if (want) Sanct = MapGenerator.PlaceSanctuary(map, kit, mapSeed, sanctRuns);
+            bool want = SanctuaryForce >= 0 ? SanctuaryForce == 1
+                : rules.house != HouseRule.Drawn ? rules.house == HouseRule.Always   // a mission's word (Game/MatchRules)
+                : SanctuaryAllowed && MapGenerator.SanctuaryDrawn(mapSeed);
+            if (want) Sanct = MapGenerator.PlaceSanctuary(map, kit, mapSeed, sanctRuns, rules.houseAt);
             else MapGenerator.ClearSanctuaryReserve();
             // The rocks cleared off its ground leave the world's list (the NavMesh is rebuilt after the cover).
             if (Sanct != null && Sanct.bouldersCleared.Count > 0) boulders.RemoveAll(b => b == null || b.smashed);
@@ -91,7 +94,8 @@ namespace StarForge.World
                 else if (turnedOutAt[team] < 0f && time >= hidingSince[team] + TurnOutAfter) TurnOut(team);
             }
             else hidingSince[team] = -1f;
-            if (outside == 0 && turnedOutAt[team] >= 0f && time >= turnedOutAt[team] + TurnOutAfter) return 0;
+            // A side of soldiers alone (MatchRules) is turned out like any and then fought, but never lost for standing there.
+            if (outside == 0 && turnedOutAt[team] >= 0f && time >= turnedOutAt[team] + TurnOutAfter && rules.Side(team).stands == SideStands.Works) return 0;
             return outside + inside;
         }
 
@@ -125,7 +129,7 @@ namespace StarForge.World
 
         /// <summary>How many ruined cloisters this match's cover takes (0 off real matches).</summary>
         int CloistersWanted(uint mapSeed) =>
-            CloisterForce >= 0 ? CloisterForce : SanctuaryAllowed ? MapGenerator.CloistersDrawn(mapSeed) : 0;
+            CloisterForce >= 0 ? CloisterForce : rules.cloisters >= 0 ? rules.cloisters : SanctuaryAllowed ? MapGenerator.CloistersDrawn(mapSeed) : 0;
 
         /// <summary>What the sight map stops at: the cover, and the house's runs when it stands.</summary>
         List<CoverWall> SightRuns()

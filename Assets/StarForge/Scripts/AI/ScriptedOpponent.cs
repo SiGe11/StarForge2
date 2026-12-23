@@ -106,7 +106,7 @@ namespace StarForge.AI
             }
             // Every archetype raises its Mech Bay (it is cheap and needs nothing); only the
             // macro player spends on the Mech's upgrades, and only from spare ore.
-            if (!F.bayPlaced && w.time > 75f && F.ore >= 100 && pending == 0) { PlaceAndBuild(UnitType.MechBay); return; }
+            if (!F.bayPlaced && !w.TechBarred(team, UnitType.MechBay) && w.time > 75f && F.ore >= 100 && pending == 0) { PlaceAndBuild(UnitType.MechBay); return; }
             if (kind == Kind.Macro && F.ore > 450 && F.researching < 0)
             {
                 var bay = w.BayOf(team);

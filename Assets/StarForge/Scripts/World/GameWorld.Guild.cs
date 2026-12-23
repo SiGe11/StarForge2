@@ -144,6 +144,7 @@ namespace StarForge.World
         {
             var D = Defs.Get(what);
             if (!D.building || D.neutral) return Refuse(team, "Cannot build that");
+            if (TechBarred(team, what)) return Refuse(team, BarredHere);
             if (what == UnitType.MechBay && factions[team].bayPlaced)
                 return Refuse(team, factions[team].bayLost ? "The Mech Bay is lost and cannot be raised again" : "Only one Mech Bay can be raised");
             if (D.requires != UnitType.None && !HasComplete(team, D.requires))

@@ -35,8 +35,9 @@ namespace StarForge.World
 
         /// <summary>Places the house on open ground beside the line between the bases, its gates toward that
         /// line, clear of ore, rocks, trees and scenery, with its NavMesh volumes and its runs for sight
-        /// (<paramref name="sightRuns"/>). Null when the kit has no house or no spot fits.</summary>
-        public static Sanctuary PlaceSanctuary(MapInfo info, MapKit kit, uint mapSeed, List<CoverWall> sightRuns)
+        /// (<paramref name="sightRuns"/>). Null when the kit has no house or no spot fits. <paramref name="near"/>: a mission's
+        /// chosen place, tried outwards from it to 24 m, under the same checks.</summary>
+        public static Sanctuary PlaceSanctuary(MapInfo info, MapKit kit, uint mapSeed, List<CoverWall> sightRuns, Vector2? near = null)
         {
             sightRuns.Clear();
             reserved.Clear();
@@ -65,6 +66,12 @@ namespace StarForge.World
             {
                 float side = rng.F01() < 0.5f ? -1f : 1f;
                 Vector2 c = mid + axis * (rng.Range(-0.3f, 0.3f) * span) + perp * (side * rng.Range(22f, 110f));
+                if (near.HasValue)
+                {
+                    float a = tries * 2.399963f, r = 24f * Mathf.Sqrt(tries / 800f);
+                    c = near.Value + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                    side = Vector2.Dot(c - mid, perp) < 0f ? -1f : 1f;
+                }
                 if ((c - A).magnitude < 62f || (c - B).magnitude < 62f) { SanctFails[0]++; continue; }
                 bool bad = false;
                 foreach (var o in ore) if ((o - c).magnitude < HouseFromOre) { bad = true; break; }

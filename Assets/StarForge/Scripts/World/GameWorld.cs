@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
+using StarForge.Game;
 using StarForge.Sim;
 using static StarForge.SFMath;
 
@@ -796,13 +797,18 @@ namespace StarForge.World
                     if (u.dying || u.team > 1 || u.deserted) continue;
                     if (Sanct != null) KeepTurnedOut(u);
                     // A field hospital keeps no side alive: nobody may aim at it (GameWorld.Wounds).
-                    if ((!u.def.building && !u.def.builder) || u.Spared) continue;
+                    if (u.Spared) continue;
+                    // A structure or a Digger; for a side that came with no base (MatchRules), anyone still up.
+                    if (!u.def.building && !u.def.builder && (u.wounded || rules.Side(u.team).stands != SideStands.Anyone)) continue;
                     // A Digger in the kept twin house's grounds counts apart: a side with nothing else is turned out.
                     bool inside = Sanct != null && !u.def.building && Sanct.Contains(u.pos);
                     if (u.team == 0) { if (inside) in0++; else a0++; } else { if (inside) in1++; else a1++; }
                 }
                 a0 = KeepsAlive(0, a0, in0);
                 a1 = KeepsAlive(1, a1, in1);
+                // The mission says when it is over (Campaign/MissionRun).
+                if (rules.Side(0).stands == SideStands.Mission) a0 = Mathf.Max(1, a0);
+                if (rules.Side(1).stands == SideStands.Mission) a1 = Mathf.Max(1, a1);
                 // Both sides' last structure and Digger gone in the same moment is a draw
                 // (2): left at -1, the match never ended.
                 if (Reckoning) { if ((ReckoningTeam == 0 ? a0 : a1) == 0) winner = 1 - ReckoningTeam; }
@@ -836,7 +842,8 @@ namespace StarForge.World
             PlaceSanctuary(rt.kit, mapSeed);
             // Ditches first: dug into the match's ground before the NavMesh is rebuilt over them.
             MapGenerator.DigDitches(map, GroundShape, mapSeed, Ditches);
-            CoverPlaced = MapGenerator.PlaceCover(map, rt.kit, mapSeed, Walls, Ditches, CloistersWanted(mapSeed), Sanct != null ? Sanct.piece : null);
+            CoverPlaced = MapGenerator.PlaceCover(map, rt.kit, mapSeed, Walls, Ditches, CloistersWanted(mapSeed), Sanct != null ? Sanct.piece : null,
+                                                  rules.fieldWalls.Count > 0 ? rules.fieldWalls : null);
             MapGenerator.ClearSanctuaryReserve();
             CoverPlaced.ditches = Ditches.Count;
             if (Walls.Count > 0 || Ditches.Count > 0 || Sanct != null)
@@ -1932,6 +1939,7 @@ namespace StarForge.World
             if (worker == null) return Refuse(-1, "Select a Digger to build");
             int team = worker.team;
             if (!D.building) return Refuse(team, "Cannot build that");
+            if (TechBarred(team, what)) return Refuse(team, BarredHere);
             if (what == UnitType.MechBay && factions[team].bayPlaced)
                 return Refuse(team, factions[team].bayLost ? "The Mech Bay is lost and cannot be raised again" : "Only one Mech Bay can be raised");
             if (D.requires != UnitType.None && !HasComplete(team, D.requires))
@@ -1983,6 +1991,7 @@ namespace StarForge.World
             var D = Defs.Get(what);
             int team = building.team;
             if (D.producer != building.Type) return Refuse(team, $"{building.def.displayName} cannot train that");
+            if (TechBarred(team, what)) return Refuse(team, BarredHere);
             if (D.requires != UnitType.None && !HasComplete(team, D.requires))
                 return Refuse(team, $"Requires a {Defs.Get(D.requires).displayName}");
             if (what == UnitType.MechHunter)

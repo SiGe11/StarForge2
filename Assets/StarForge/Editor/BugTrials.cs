@@ -658,7 +658,8 @@ namespace StarForge.EditorTools
             $"Commander.Suspended={Commander.Suspended} Unit.StickyTargets={Unit.StickyTargets || Unit.KeepsToWalls}{(Unit.KeepsToWalls ? " (KeepsToWalls)" : "")} timeScale={Time.timeScale:0.##} " +
             $"captureDeltaTime={Time.captureDeltaTime:0.####} AIEvalRunner.HoldUnpinned={AIEvalRunner.HoldUnpinned} Undrawn.Keep={StarForge.Game.Undrawn.Keep} GameWorld.Repeatable={GameWorld.Repeatable} Season.TestOreScale={StarForge.Game.Season.TestOreScale} " +
             $"trials running {Object.FindObjectsByType<BugTrial>().Length} playing={EditorApplication.isPlaying}; " +
-            $"match settings: {AgentInbox.HeldSettings()}; night force={StarForge.World.NightRules.Force} darkening at={StarForge.World.NightRules.ForceDarkeningAt:0.#}";
+            $"match settings: {AgentInbox.HeldSettings()}; night force={StarForge.World.NightRules.Force} darkening at={StarForge.World.NightRules.ForceDarkeningAt:0.#}; " +
+            $"noMechs={MatchSettings.noMechs} campaign waiting={StarForge.Campaign.Campaign.Waiting} in match={StarForge.Campaign.Campaign.InMatch} test folder={StarForge.Campaign.CampaignStore.TestFolder != null}";
 
         /// <summary>The game speed survives a pause: x2, pause, resume.</summary>
         public static string PauseSpeed()
@@ -880,7 +881,7 @@ namespace StarForge.EditorTools
         {
             var boot = GameBootstrap.Instance;
             if (boot == null) return Time.timeScale;
-            return boot.State == MatchState.Playing ? boot.Speed : boot.State == MatchState.Paused ? 0f : 1f;
+            return boot.State == MatchState.Playing ? (boot.Held ? 0f : boot.Speed) : boot.State == MatchState.Paused ? 0f : 1f;
         }
 
         /// <summary>Listen to the world's events until <see cref="ReleaseStatics"/> (or ListenWhileHeld(null)).</summary>

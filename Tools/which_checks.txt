@@ -22,6 +22,7 @@ Scripts/AI/(MechBrain|MechDoctrine)        ; 4 ; if ; MechTrials.Watch ; log ; w
 Scripts/AI/.*Petition                      ; 4 ; each ; PetitionTrials.Run ; log ;
 Scripts/AI/Commander\.(ReconFire|Wounds)   ; 4 ; each ; DefenceTrials.StruckMemory ; log ;
 Scripts/AI/.*(Truce|Night)                 ; 4 ; each ; NightTrials.Truce ; log ;
+Scripts/AI/Commander\.Orders                ; 4 ; each ; CampaignTrials.Orders ; log ;
 Scripts/AI/MechBrain\.Friends              ; 4 ; each ; FriendFire.SpendTable ; log ;
 Scripts/AI/MechBrain\.Escort               ; 4 ; each ; CreedTrials.Yeomen ; log ;
 
@@ -82,6 +83,16 @@ Scripts/Game/Undrawn                        ; 3 ; each ; BayEdgeCases.RunJustOut
 Scripts/Game/(BenchmarkRunner|StallCatcher|.*Probe|TestAudio) ; 2 ; each ; a 20 s -sfbench player run ; 2 ; measure-performance skill
 Scripts/Game/(Season|SaveSeal)              ; 3 ; each ; SeasonTrials.SaveFile ; log ; edit mode
 Scripts/Game/SaveFolder                     ; 3 ; each ; SaveFolderTrials.Check ; log ; edit mode
+Scripts/Game/MatchRules|World/GameWorld\.Rules ; 3 ; each ; CampaignTrials.Rules ; log ; edit mode
+Scripts/Game/MatchRules|World/GameWorld\.Rules ; 3 ; each ; CampaignTrials.Loads ; log ;
+Scripts/Game/MatchRules|World/GameWorld\.Rules ; 3 ; if ; CampaignTrials.AllowList ; log ; what a side may make, or how the staff plans round it, changed
+Scripts/Game/MatchRules|World/GameWorld\.Rules ; 3 ; if ; CampaignTrials.NoMechs ; log ; what a match without Mechs does changed
+Scripts/Campaign/                           ; 3 ; each ; CampaignTrials.Triggers ; log ;
+Scripts/Campaign/                           ; 3 ; each ; CampaignTrials.Loads ; log ;
+Scripts/Campaign/CampaignData               ; 3 ; each ; CampaignTrials.Save ; log ; edit mode
+Scripts/Campaign/CampaignText|Resources/Campaign/ ; 2 ; each ; CampaignTrials.Text ; log ; edit mode
+Scripts/Campaign/                           ; 3 ; if ; CampaignTrials.Winnable ; log ; a mission or its forces changed; then Idle
+UI/HUDController\.Mission                   ; 3 ; each ; CampaignTrials.Triggers ; log ; read Temp/campaign_*.png
 Scripts/Game/GameBootstrap                  ; 3 ; each ; MenuTrials.Walk ; log ;
 Scripts/View/                               ; 3 ; if ; one fps run (fps_batch.py --only one) ; 8 ; it adds work every frame
 Scripts/View/(AdaptiveResolution|Display|QualityController|RenderTune) ; 3 ; each ; ResolutionTrials.AdaptiveClimb ; log ;

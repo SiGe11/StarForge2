@@ -35,6 +35,9 @@ namespace StarForge.Game
         /// <summary>The wings chosen on Operation setup (World/Wings), the player's and the one across; worn only by a
         /// match deployed from the menu (MenuController.DeployedFromMenu), never by the benchmark, evaluation or trials.</summary>
         public static int playerWing = Wings.Blue, acrossWing = Wings.Red;
+        /// <summary>Operation setup's "no Mechs": no Mech Bay and no Mech for either side (MatchRules.mechs). Read like the
+        /// wings, only by a match deployed from the menu; a season and a mission set their own.</summary>
+        public static bool noMechs;
 
         public static uint MatchSeed()
         {
@@ -81,7 +84,16 @@ namespace StarForge.Game
         public void SetSpeed(float s)
         {
             Speed = Mathf.Clamp(s, 0.5f, 3f);
-            if (State == MatchState.Playing) Time.timeScale = Speed;
+            if (State == MatchState.Playing && !Held) Time.timeScale = Speed;
+        }
+
+        /// <summary>A mission's line has the game wait on it (HUDController.Mission): the clock stands, the state stays
+        /// Playing, and a pause over it comes back to it.</summary>
+        public bool Held { get; private set; }
+        public void Hold(bool on)
+        {
+            Held = on;
+            if (State == MatchState.Playing) Time.timeScale = on ? 0f : Speed;
         }
 
         public event Action MatchStarted;
@@ -90,6 +102,8 @@ namespace StarForge.Game
 
         InfluenceComputeBackend gpu;
         bool aiDormant;   // a league game's scripted team 1 (EvalOverrides)
+        /// <summary>The campaign mission on the field (Campaign/MissionDirector), kept to the next match; null in every other match.</summary>
+        public StarForge.Campaign.MissionDirector Mission { get; private set; }
 
         void Awake()
         {
@@ -113,7 +127,7 @@ namespace StarForge.Game
         void SetState(MatchState s)
         {
             State = s;
-            Time.timeScale = s == MatchState.Playing ? Speed : (s == MatchState.Menu ? 1f : 0f);
+            Time.timeScale = s == MatchState.Playing ? (Held ? 0f : Speed) : (s == MatchState.Menu ? 1f : 0f);
             StateChanged?.Invoke(s);
         }
 
@@ -128,32 +142,45 @@ namespace StarForge.Game
             PlayerProxy?.Dispose();
             PlayerProxy = null;
             gpu?.Dispose();
+            Mission?.Dispose();
+            Mission = null;
+            Held = false;
+            // A campaign mission waiting for this scene, and the match's rules: a mission's own, else the setup's.
+            var mission = StarForge.Campaign.Campaign.Take(out var campaign);
+            bool deployed = Wings.TakesChoice(StarForge.UI.MenuController.DeployedFromMenu, MatchSettings.fixedSeed);
+            var rules = mission != null ? mission.RulesFor(campaign) : MatchRules.ForMatch(deployed);
+            world.SetRules(rules);
+            if (mission != null) Mission = new StarForge.Campaign.MissionDirector(this, mission, campaign);
             uint seed = MatchSettings.MatchSeed();
             // Night maps (World/GameWorld.Night), the core's counsel (AI/MechSpeech.Counsel), the kept twin house and
             // the ruined cloisters (World/GameWorld.Sanctuary, placed in BeginMatch): real matches only.
-            bool realMatch = NightRules.RealMatch(StarForge.UI.MenuController.MatchFromMenu, MatchSettings.fixedSeed);
+            // A mission is one whoever starts it, or its trials would play another field than the player's.
+            bool realMatch = mission != null || NightRules.RealMatch(StarForge.UI.MenuController.MatchFromMenu, MatchSettings.fixedSeed);
             GameWorld.SanctuaryAllowed = realMatch;
             // The wings before anything spawns: the setup's pair for a match deployed from the menu (played or
             // observed), Blue against Red for everything else, so benchmark, evaluation and trials draw as ever.
             // A wing chosen brings its doctrine (World/WingCreed, backlog 51): only then; a league game given wings (-sfwing0/1)
             // is the one other way in. Everything else reads no creed and draws nothing, so its seeded match is the same match.
-            bool chosen = Wings.TakesChoice(StarForge.UI.MenuController.DeployedFromMenu, MatchSettings.fixedSeed);
-            if (chosen) Wings.Set(MatchSettings.playerWing, MatchSettings.acrossWing);
+            bool chosen = deployed;
+            if (rules.wings is (int player, int across) pair) { Wings.Set(pair.player, pair.across); chosen = true; }
+            else if (chosen) Wings.Set(MatchSettings.playerWing, MatchSettings.acrossWing);
             else if (EvalOverrides.Wings(out int w0, out int w1)) { Wings.Set(w0, w1); chosen = true; }
             else Wings.Reset();
             WingCreed.Begin(chosen);
             Wings.TrialTakesChoice = false;
             world.BeginMatch(seed);
             MechSpeech.CounselAllowed = realMatch;
-            world.SetNight(NightRules.ForMatch(world.Map.seed, realMatch));
+            world.SetNight(rules.TrySky(out var sky) ? sky : NightRules.ForMatch(world.Map.seed, realMatch));
 
             for (int t = 0; t < 2; t++)
             {
                 Vector2 basePos = world.Map.StartPos(t);
-                world.Spawn(UnitType.Foundry, t, basePos, true, t == 0 ? 0f : PI);
-                for (int i = 0; i < 5; i++)
+                var side = rules.Side(t);
+                if (side.ore >= 0) world.factions[t].ore = side.ore;
+                if (side.foundry) world.Spawn(UnitType.Foundry, t, basePos, true, t == 0 ? 0f : PI);
+                for (int i = 0; i < side.diggers; i++)
                 {
-                    float a = TAU * i / 5f + 0.4f;
+                    float a = TAU * i / (float)side.diggers + 0.4f;
                     Vector2 p = world.NearestWalkable(basePos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 8f, 6f);
                     var wkr = world.Spawn(UnitType.Worker, t, p);
                     wkr.order = Order.Harvest;
@@ -166,18 +193,22 @@ namespace StarForge.Game
             Season.SpawnCarried(world);
             // A season area's rich or lean seams (one factor for every outcrop: the twins stay equal).
             Season.ApplyOre(world);
-            if (Season.InMatch && Season.DevSwitchesOn()) world.cheated = true;   // no developer switches in a season
+            if ((Season.InMatch || mission != null) && Season.DevSwitchesOn()) world.cheated = true;   // no developer switches in a season or the campaign
+            Mission?.PlaceForces();   // after SpawnCarried, which clears the last match's irons
+            var grade = rules.grade ?? MatchSettings.difficulty;
 
             gpu = InfluenceComputeBackend.TryCreate();
             AI = new Commander();
-            AI.Init(world, 1, seed, MatchSettings.difficulty, MatchSettings.aiMemory, gpu);
+            // A mission's staff neither reads nor writes the Skirmish memory; the campaign's rival gets a file of her own with
+            // the first mission she commands (campaign-design.md, section 9).
+            AI.Init(world, 1, seed, grade, MatchSettings.aiMemory && mission == null, gpu);
             // The self-play league (AIEvalRunner -sfleague; EvalOverrides, null in every match) may give team 1 to a scripted
             // player (its Commander stays made, for what reads it, but is never ticked) and team 0 to a Commander.
             aiDormant = !EvalOverrides.Commands(1, true);
             if (MatchSettings.spectate || EvalOverrides.Commands(0, false))
             {
                 PlayerProxy = new Commander();
-                PlayerProxy.Init(world, 0, seed ^ 0xABCDu, MatchSettings.difficulty, false, null);
+                PlayerProxy.Init(world, 0, seed ^ 0xABCDu, grade, false, null);
             }
             for (int t = 0; t < 2; t++)
             {
@@ -187,14 +218,16 @@ namespace StarForge.Game
             MechBrains[1].Listener = AI;   // it says nothing aloud: its calls go to its Commander
             world.Ticked += OnTick;
             SetState(MatchState.Playing);
+            Mission?.Begin();
             MatchStarted?.Invoke();
         }
 
         void OnTick(float dt)
         {
             // A trial that silences the opponent silences morale too (GameWorld.Morale).
-            world.moraleOn = !Commander.Suspended;
+            world.moraleOn = !Commander.Suspended && world.Rules.morale;
             world.TickNight();
+            Mission?.Tick();
             if (!aiDormant) AI?.Update(dt);
             PlayerProxy?.Update(dt);
             brainWatch.Restart();
@@ -207,10 +240,14 @@ namespace StarForge.Game
         {
             // Spectated games are not the player's style, so they teach nothing;
             // nor does a match played with the cheat, however it ended.
-            if (!MatchSettings.spectate && !world.cheated) AI.EndMatch(world.winner == 1);
+            if (Mission != null) Mission.End(world.winner);
+            else if (!MatchSettings.spectate && !world.cheated) AI.EndMatch(world.winner == 1);
             SetState(MatchState.Ended);
             Time.timeScale = 1f;
             MatchEnded?.Invoke(world.winner);
+            // The rules stay for what still plays behind the report; StartMatch sets every match's own (the evaluation's next
+            // game starts in this scene).
+            StarForge.Campaign.Campaign.MatchOver();
         }
 
         public void Surrender()
@@ -229,6 +266,13 @@ namespace StarForge.Game
 
         public void Restart()
         {
+            StarForge.Campaign.Campaign.Again();   // a mission is fought again on its own field
+            LoadForMatch();
+        }
+
+        /// <summary>The scene anew (MatchSettings.mapSeed's map, or a new one) and straight into a match.</summary>
+        public void LoadForMatch()
+        {
             MatchSettings.skipMenu = true;
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -244,6 +288,7 @@ namespace StarForge.Game
         void OnDestroy()
         {
             if (world != null) world.Ticked -= OnTick;
+            Mission?.Dispose();
             foreach (var b in MechBrains) b?.Dispose();
             AI?.Dispose();
             PlayerProxy?.Dispose();

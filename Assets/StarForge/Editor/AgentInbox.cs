@@ -103,6 +103,8 @@ namespace StarForge.EditorTools
             StarForge.World.NightRules.ForceDarkeningAt = -1f;
             StarForge.AI.MechSpeech.ForceCounsel = false;     // NightTrials.ForceCounsel
             StarForge.World.GameWorld.SanctuaryForce = StarForge.World.GameWorld.CloisterForce = -1;   // SanctuaryTrials
+            StarForge.Campaign.Campaign.Clear();                       // a mission waiting or on the field (CampaignTrials)
+            StarForge.Campaign.CampaignStore.TestFolder = null;
         }
 
         /// <summary>A map held for every later Play on purpose (TacticalTrials.UseSeed1000, TacticalVehicles.UseLineBudgetSeed;
@@ -113,7 +115,7 @@ namespace StarForge.EditorTools
             if (settingsSaved) sMapSeed = seed;
         }
 
-        static bool settingsSaved, sSpectate, sFixedSeed, sMemory, sSkipMenu;
+        static bool settingsSaved, sSpectate, sFixedSeed, sMemory, sSkipMenu, sNoMechs;
         static uint sSeed, sMapSeed;
         static int sPlayerWing, sAcrossWing;
         static StarForge.AI.AIDifficulty sDifficulty;
@@ -128,6 +130,7 @@ namespace StarForge.EditorTools
             sSkipMenu = MatchSettings.skipMenu; sSeed = MatchSettings.seed; sMapSeed = MatchSettings.mapSeed;
             sDifficulty = MatchSettings.difficulty;
             sPlayerWing = MatchSettings.playerWing; sAcrossWing = MatchSettings.acrossWing;
+            sNoMechs = MatchSettings.noMechs;
         }
 
         static void RestoreSettings()
@@ -138,6 +141,7 @@ namespace StarForge.EditorTools
             MatchSettings.skipMenu = sSkipMenu; MatchSettings.seed = sSeed; MatchSettings.difficulty = sDifficulty;
             MatchSettings.mapSeed = sMapSeed;
             MatchSettings.playerWing = sPlayerWing; MatchSettings.acrossWing = sAcrossWing;
+            MatchSettings.noMechs = sNoMechs;
         }
 
         /// <summary>For checks: what an agent's play session will be put back to.</summary>

@@ -144,7 +144,7 @@ namespace StarForge.World
         /// <summary>The map's cover, from <paramref name="seed"/> (its own stream). Walls go into
         /// <paramref name="into"/>; their pieces under the Map's "Cover" child, each run of wall on Rubble.
         /// The NavMesh is not rebuilt here.</summary>
-        public static CoverResult PlaceCover(MapInfo info, MapKit kit, uint seed, List<CoverWall> into, List<(Vector2 a, Vector2 b)> ditches = null, int cloisters = 0, GameObject keep = null)
+        public static CoverResult PlaceCover(MapInfo info, MapKit kit, uint seed, List<CoverWall> into, List<(Vector2 a, Vector2 b)> ditches = null, int cloisters = 0, GameObject keep = null, List<Vector3> fieldWalls = null)
         {
             into.Clear();
             var res = new CoverResult();
@@ -290,6 +290,27 @@ namespace StarForge.World
                 cloistersPlaced++;
                 cloisters--;
             }
+            // A mission's own lines of field wall (Game/MatchRules.fieldWalls: x, z, yaw): four lengths with a tank's gap
+            // between, each where it fits; no number drawn.
+            if (fieldWalls != null)
+                foreach (var fw in fieldWalls)
+                {
+                    var p = new Vector2(fw.x, fw.y);
+                    var rot = Quaternion.Euler(0f, fw.z, 0f);
+                    float len = PieceLength(low), step = len + 3.8f;
+                    int stood = 0;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var pl = new Plan { piece = low, at = p + Flat(rot * new Vector3((i - 1.5f) * step, 0f, 0f)), yaw = fw.z };
+                        if (!Fits(pl.piece, pl.at, pl.yaw)) continue;
+                        PlacePiece(info, root, pl, clusters.Count, into);
+                        stood++;
+                    }
+                    if (stood == 0) continue;
+                    clusters.Add(p);
+                    res.clusters++;
+                    res.pieces += stood;
+                }
             int wantLines = CoverLines, wantRuins = corner != null ? Mathf.Max(0, CoverRuins - cloistersPlaced) : 0;
             for (int tries = 0; tries < CoverTries && (wantLines > 0 || wantRuins > 0); tries++)
             {

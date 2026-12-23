@@ -86,7 +86,7 @@ namespace StarForge.World
         /// <summary>Lethal damage on a soldier: struck down instead? (Damage, before the kill.)</summary>
         bool TryWound(Unit u, float dmg, Unit source, bool splash)
         {
-            if (LegacyWounds || woundRng == null || u.wounded) return false;
+            if (LegacyWounds || !rules.wounds || woundRng == null || u.wounded) return false;
             if (u.def.bodyRadius <= 0f || u.def.upgradeClass != UnitClass.Infantry || u.deserted || u.mech != null) { CountOutright(u); return false; }
             float chance = splash ? WoundBurst : WoundRound;
             if (source != null && (source.mech != null || source.def.weapon == WeaponKind.Flamer)) chance = 0f;

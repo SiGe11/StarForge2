@@ -274,6 +274,7 @@ namespace StarForge.EditorTools
             MatchSettings.playerWing = Wings.Blue;
             MatchSettings.acrossWing = Wings.Red;
             Wings.TrialTakesChoice = true;   // an agent's deploy otherwise takes no choice
+            MatchSettings.noMechs = false;   // the one kept from the setup page
             return MenuTrials.DeployPlayer() + $"; reads before {WingCreed.Reads}";
         }
 
