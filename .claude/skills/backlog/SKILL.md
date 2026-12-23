@@ -1,11 +1,11 @@
 ---
 name: backlog
-description: Read, add to and maintain Quenchstone's feature backlog (docs/backlog.md, docs/backlog-prompts.md) with Tools/backlog.py instead of reading 270 KB - show one item with its card answers, relations and prompt; check whether an idea is already listed or already in the game; add a new item the right way; write or refresh an item's session prompt; choose its model and effort; check dependencies and blockers; find what may run side by side and what can share a gate run; garden the list (shrink done items and bloated rows, fix drift between the index, item text, session map and prompts, ask the author about dropping or merging). Use whenever a task reads or edits either backlog file or asks "is X on the backlog", "add this idea", "write the prompt for N", "which model for N", "what blocks N", "what can run beside N", "what next", or asks to clean up, prune or audit the backlog. Handing items to live sessions, START/DONE reports and the session cap belong to the pm-session skill.
+description: Read, add to and maintain Quenchstone's feature backlog (docs/backlog.md, docs/backlog-prompts.md) with Tools/backlog.py instead of reading 350 KB - show one item with its card answers, relations and prompt; check whether an idea is already listed or already in the game; add a new item the right way; write or refresh an item's session prompt; choose its model and effort; check dependencies and blockers; find what may run side by side and what can share a gate run; garden the list (shrink done items and bloated rows, fix drift between the index, item text, session map and prompts, ask the author about dropping or merging). Use whenever a task reads or edits either backlog file or asks "is X on the backlog", "add this idea", "write the prompt for N", "which model for N", "what blocks N", "what can run beside N", "what next", or asks to clean up, prune or audit the backlog. Handing items to live sessions, START/DONE reports and the session cap belong to the pm-session skill.
 ---
 
 # Backlog: read, add, prompt, garden
 
-`docs/backlog.md` (~115 KB) and `docs/backlog-prompts.md` (~155 KB) are far past a plain Read and cost ~70k tokens together. **Never read either whole: run `python3 Tools/backlog.py`** (read-only, stdlib):
+`docs/backlog.md` (~189 KB) and `docs/backlog-prompts.md` (~164 KB) are far past a plain Read and cost ~90k tokens together. **Never read either whole: run `python3 Tools/backlog.py`** (read-only, stdlib):
 
 | Command | Gives |
 |---|---|

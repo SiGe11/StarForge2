@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read and check Quenchstone's feature backlog without loading it whole.
 
-docs/backlog.md (~115 KB) and docs/backlog-prompts.md (~155 KB) are far past a
+docs/backlog.md (~189 KB) and docs/backlog-prompts.md (~164 KB) are far past a
 plain Read. This prints the part a task needs. Read-only: it never edits either
 file. Stdlib only. Procedure around it: the `backlog` skill (.claude/skills/backlog/).
 
