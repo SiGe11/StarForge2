@@ -60,7 +60,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 8 | Mech-Hunter Programme needs a Mech Bay and an Armory (13 merged in) | Units | done (7611236, 2026-12-22): not taken, an Armory is enough (the author); 13 tried, no clear gain | Opus 5.6 · high · no |
 | 9 | Mech mode: fit your own Mech | Modes | open | Opus 5.6 xhigh (design), Opus 5.6 high (build) · no |
 | 10 | Many more Mech parts | Mech | open | Opus 5.6 · high · no |
-| 11 | Matches without Mechs | Mech | open | Opus 5.6 · high · no |
+| 11 | Matches without Mechs | Mech | done (1d266b9, 2026-12-23) | Opus 5.6 · high · no |
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.6 · high, reviewer xhigh · no |
 | 13 | Mech and opponent weigh enemy Mech-Hunters | AI | merged into 8 (the author's card, 2026-12-19) | - |
 | 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.6 · high · no |
@@ -80,7 +80,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 28 | Third-person cinematic view (beta) | Modes | done (c7d57ac, 2026-12-20, through 79) | Opus 5.5 · high · no |
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
-| 31 | Campaign (27 levels) | Modes | open (design decided 2026-12-09: [docs/campaign/](campaign/campaign-design.md); not built; 79 done) | Opus 5.6 · xhigh (design), high (phase 1 foundations), medium (levels) · no |
+| 31 | Campaign (27 levels) | Modes | in progress (phase 1 done 1d266b9, 2026-12-23; next: phase 2, the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations), medium (levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); left: 32b, eight builds) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (build) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | parked (the author, 2026-12-09) | Opus 5.6 · xhigh (after a max design card) · no |
@@ -262,7 +262,8 @@ From notes (2026-12-22): "More mech part[s]". The same wish again.
 From notes: "Mech switch-off".
 A setting on Operation setup (and for Observe) that plays a match with no Mech Bay and no Mech.
 The AI's bay, upgrade and "their Mech" logic must stand down cleanly.
-**Built in 31's phase 1** as a `MatchRules` switch (31 comes first or with it); what counters Ironclads without a bay is decided later, with the campaign setup screen (the author's card).
+**Built in 31's phase 1** as a `MatchRules` switch: the MECHS row on Operation setup (One a side / None; Skirmish and Observe, not a season).
+**What counters Ironclads without a bay (the author's card, 2026-12-23): the Mech-Hunter stays**, as in any match. His word with it: not every unit need be available in every mission, and some missions have units only, no buildings (31: `SideRules.Allow`, `UnitsOnly`; the lance has its own switch).
 Model: Opus 5.6 high, built as a MatchRules switch (audit 2026-12-09: no switch exists, 14 files reference MechBay; fold into campaign phase 1 (MatchRules)).
 
 ### 12. Deserters answer the Mech
@@ -730,6 +731,8 @@ answered and its lore additions approved on 2026-12-09 (cards); the lines are in
 Model: Opus 5.6 xhigh for design, high for phase 1 foundations, medium for levels (audit 2026-12-09: the campaign design (section 10) says so).
 **96 (2026-12-22): a prologue on Matins before mission T**, designed on its own, built in phase 2; phase 1 comes before 96's build.
 
+**Phase 1 done (1d266b9, 2026-12-23)**, with 11 in it: rules a match can set, the mission director, objectives and dialogue panels, the text table, the sealed save, the staff's orders, the cheat gate, the seed search and the trials ([campaign/where-it-stands.md](campaign/where-it-stands.md)). **The author's word (card, 2026-12-23): not every unit need be available in every mission, and some have units only, no buildings.** Next: phase 2, the slice.
+Looked: `Season` (carry, seal), `NightRules`, `EvalOverrides`, `HUDController.UX` (alerts), `LoreText`; no mission, objective or text-table code existed, and no package was taken.
 ### 32. 2 v 2 and four-player maps, allied Mechs
 From notes: "4-player map, friendly (2v2): Mechs talk to each other, can use an ally's Mech Bay;
 one notch weaker, so the player still matters"; "not only blue and red, because coop 4 is coming".
@@ -1472,19 +1475,19 @@ note meant something more.
 Result of a read-only audit of this file (model and effort changes are applied above; the full
 report with file lists is in `Art/Source/staged/backlog_audit_2026-12-09.md`, not tracked).
 
-**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 31 phase 1 with 11; 32 (its eight builds); 9 (card, then build); the campaign slice; 25 with 26; 27; 45. Later: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
+**Order of work (top 12, a guess at the author's taste for ranks 9-11):** 32 (its eight builds); 9 (card, then build); the campaign slice; 25 with 26; 27; 45. Later: 40 cross-build, 2, 3, 4, then 5, 6; 7, 12, 22 as one morale round; 10 with 9; 23, 34; 15, 17, 24; 36, 39, 43, 44, 46.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III; 45 before 46.
 
 **Never in parallel (same files; one list, the prompts' `Relations:` lines repeat it):**
-`AI/Commander.cs`: 2, 3, 4, 11, 23, 31a, 32, 34, 53, 85, 86, 88;
-`AI/MechBrain.cs`: 7, 9, 11, 12, 14, 22, 32, 89;
+`AI/Commander.cs`: 2, 3, 4, 23, 32, 34, 53, 85, 86, 88;
+`AI/MechBrain.cs`: 7, 9, 12, 14, 22, 32, 89;
 roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86;
 MapGen and NavMesh: 5, 6, 24, 32;
 `View/FXDirector.cs`: 14, 15, 17, 85, 87;
 `View/AudioDirector.cs`: 60, 61, 63, 64, 65;
-menu and UI files: 9, 31a, 31b, 35, 45, 48, 96;
+menu and UI files: 9, 31b, 35, 45, 48, 96;
 61 with 62; 25 with 26 unless one session; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
 88 with 90 (combat and morale files);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;

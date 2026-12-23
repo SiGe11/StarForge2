@@ -12,6 +12,7 @@ This file holds only cross-cutting rules. **Lessons for an area are in that fold
 | Rules, nav areas, vegetation, fire, felling, wind, morale | `Assets/StarForge/Scripts/World/CLAUDE.md` |
 | Map generation, grove check, base connectivity | `Assets/StarForge/Scripts/World/MapGen/CLAUDE.md` |
 | Mech rules, parts, armoury, tracks, balance | `Assets/StarForge/Scripts/World/Mech/CLAUDE.md` |
+| Campaign: missions, director, save, text; `MatchRules` | `Assets/StarForge/Scripts/Campaign/CLAUDE.md` |
 | FX, smoke, audio playback, wrecks, fauna, pressure | `Assets/StarForge/Scripts/View/CLAUDE.md` |
 | Benchmark/evaluation lore, fps baselines, adaptive resolution | `Assets/StarForge/Scripts/Game/CLAUDE.md` |
 | Shader and rendering constraints | `Assets/StarForge/Shaders/CLAUDE.md` |
@@ -103,7 +104,7 @@ When compacting, keep: the task and what is done/left; files changed and whether
 
 ## Architecture map
 
-Namespaces map to folders under `Assets/StarForge`: `Sim` (UnitDef ScriptableObjects, `Defs`), `World` (rules; `GameWorld` owns all match state and ticks every `Unit`), `AI` (Perception → OpponentModel → StrategySelector → Commander; MechBrain), `Game` (match lifecycle, evaluation, benchmark), `View` (camera, input, FX, audio, rendering helpers), `UI` (UI Toolkit HUD), `EditorTools` (generators). Mechs: one Mech Bay and one autonomous Mech a side per match (`docs/mechs.md`; `World/GameWorld.Mech.cs`, `World/Mech/`, `AI/MechBrain.cs`).
+Namespaces map to folders under `Assets/StarForge`: `Sim` (UnitDef ScriptableObjects, `Defs`), `World` (rules; `GameWorld` owns all match state and ticks every `Unit`), `AI` (Perception → OpponentModel → StrategySelector → Commander; MechBrain), `Game` (match lifecycle, `MatchRules`, evaluation, benchmark), `Campaign` (missions as real matches: director, triggers, sealed save, text table), `View` (camera, input, FX, audio, rendering helpers), `UI` (UI Toolkit HUD), `EditorTools` (generators). Mechs: one Mech Bay and one autonomous Mech a side per match (`docs/mechs.md`; `World/GameWorld.Mech.cs`, `World/Mech/`, `AI/MechBrain.cs`).
 
 ## Working through the Unity CLI
 
