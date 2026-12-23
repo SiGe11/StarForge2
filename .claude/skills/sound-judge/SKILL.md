@@ -1,6 +1,6 @@
 ---
 name: sound-judge
-description: Judge a sound you cannot hear - is this clip the sound I meant (laser or acid spit, wing buzz, a new take like the old one), does this voice line say its text, is this loop seamless, does this music track feel calm. Local tools only (CLAP audio-text model, whisper.cpp, spectrogram pictures, numeric features), with their measured blind hit rates. Use for any audio work in Quenchstone - new or replaced sound effects and foley (backlog 64, 65), voice lines (55, 59), music loops and the calm pool (62, 36), UI cue levels (61), checking an audit's claim about a sound - and whenever a sound would otherwise be judged only by loudness, centroid or the under-120 Hz share.
+description: Judge a sound you cannot hear, with local tools and their measured hit rates (CLAP, whisper.cpp, spectrograms). Use for any audio work in Quenchstone - a new or replaced effect, foley, voice line, music loop, calm track or UI cue, a check of an audit's claim about a sound, or whenever loudness and centroid alone would decide.
 ---
 
 # Judging sounds without hearing them (backlog 67, measured 2026-12-16)

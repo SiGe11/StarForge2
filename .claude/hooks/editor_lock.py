@@ -24,8 +24,11 @@ command, and `/bin/bash -x Tools/editor.sh play` as one; backslash-newline joins
 and a segment may start with VAR=value and wrappers (caffeinate, nohup, time, timeout, env, nice, exec, command,
 sudo, xargs, if, elif, while, until, then, do, else, !) followed only by flags, numbers or VAR=value. Not looked
 into: what a script or `python -c` runs. This guards against mistakes, not against a session set on getting round it.
+Git: settings.json's deny/ask rules match a command from its first word, so `git -C . reset --hard` or `git push
+origin main --force` got past them (audit 2026-12-23). Refused here, on this repository only: a guarded subcommand
+behind a global option or a path to git (run plain, the settings rule answers), a forced push in any spelling.
 Fails open: any error = allow (exit 0). Block = exit 2 + message on stderr."""
-import json, os, re, sys, time
+import json, os, re, shlex, sys, time
 
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 TEMP = os.path.join(ROOT, "Temp")
@@ -46,6 +49,37 @@ TOKEN = re.compile(r"'Q(\d+)'")
 SIMPLE = re.compile(r"[^\s;&|()<>{}`'\"\\]+")   # a quoted word with nothing the shell splits at: "$DIR/Tools/editor.sh"
 MCP_IDLE = {"console", "capture", "diagnostics", "job_status"}     # harmless while a job runs
 MCP_PLAY = {"editor_playmode", "test", "build"}                    # drive the Editor like editor.sh play
+
+
+GIT = re.compile(r"^" + WRAP + r"((?:\S+/)?git\s.*)$", re.S)
+GIT_GUARDED = {"reset", "clean", "checkout", "switch", "restore", "stash", "rebase", "merge", "push"}
+GIT_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
+
+
+def git_refused(seg):
+    """Why this git command may not run, or None."""
+    m = GIT.match(seg)
+    if not m:
+        return None
+    w = shlex.split(m.group(1))
+    i, where = 1, None
+    while i < len(w) and w[i].startswith("-"):
+        if w[i] == "-C" and i + 1 < len(w):
+            where = os.path.join(where or os.getcwd(), os.path.expanduser(w[i + 1]))
+        i += 2 if w[i] in GIT_VALUE else 1
+    if i >= len(w):
+        return None
+    root = os.path.realpath(ROOT)
+    if where and "$" not in where and os.path.commonpath([os.path.realpath(where), root]) != root:
+        return None     # another repository (a temp one): not ours to guard
+    sub, args = w[i], w[i + 1:]
+    if sub == "push" and any(a == "--force" or re.match(r"-[a-zA-Z]*f", a) or (a.startswith("+") and len(a) > 1) for a in args):
+        return "a forced push rewrites the public branch; it is the user's to run"
+    sweeping = (sub == "commit" and any(a in ("--all", "--amend") or re.match(r"-[b-zA-Z]*a", a) for a in args)) or \
+               (sub == "add" and any(a in ("-A", "--all", "-u", "--update", ".") for a in args))
+    if (sub in GIT_GUARDED or sweeping) and (i > 1 or w[0] != "git"):
+        return f"write it as plain `git {sub} ...`, so the project's deny/ask rules for it apply"
+    return None
 
 
 def read_lock(name):
@@ -197,6 +231,13 @@ def main():
     if tool != "Bash":
         return 0
     for seg, full in segments(ti.get("command") or ""):
+        try:
+            why = git_refused(seg)
+        except ValueError:      # an unbalanced quote: nothing to read
+            why = None
+        if why:
+            print(f"StarForge git guard: '{seg[:60]}' refused: {why}.", file=sys.stderr)
+            return 2
         script = SCRIPT.search(seg)
         ed = EDITOR.search(seg) or (script and PLAYS.search(full))
         qo = QUIET_ONLY.search(seg)
@@ -204,7 +245,7 @@ def main():
             continue
         if quiet_on and not mine and (ed or qo):
             print(f"StarForge QUIET window (Temp/QUIET): '{seg[:60]}' refused; only the owner "
-                  f"({owner_id or 'none set'}) may compile/play/build/commit. Ask the orchestrator or the user.",
+                  f"({owner_id or 'none set'}) may compile/play/build/commit. Ask that session or the user.",
                   file=sys.stderr)
             return 2
         if ed and owner_id and not mine:

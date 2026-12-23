@@ -6,11 +6,14 @@ session, so this makes it deterministic: on Read/Edit/Write/Grep calls on a file
 area, Bash commands that read, run or edit something there (`unity command` included), and Unity MCP calls, the
 area's notes are added to the context, once per session and once per subagent (again
 after a compaction or /clear; not after a resume, whose transcript still holds them).
-A subagent gets only the area's preamble and section index (INDEX_FOR_SUBAGENTS), and running
-or naming a workflow script (INFRA: queue.py, backlog.py, ...) brings no Tools notes.
-Each additionalContext is capped at 10,000 chars, so long files go out in chunks, one
-chunk per hook call (Pre and Post both run, so two per tool call). Never blocks: any
-error = no output.
+Running or naming a workflow script (INFRA: queue.py, backlog.py, ...) brings no Tools notes.
+Each additionalContext is capped at 10,000 chars, and Pre and Post both run, so a tool call
+carries two. A short area file (WHOLE_MAIN, WHOLE_SUB) goes out whole; a long one as an index:
+every section and paragraph with its line number and lead, and the paragraphs that name the
+touched file; the session Reads those before it edits. (Until 2026-12-23 main sessions got long
+files whole, in 14-16 chunks: World arrived complete in 2 of 10 sessions, View in 2 of 12.)
+A later edit of another file there, a staged copy included, gets a one-line pointer to its
+paragraphs. Never blocks: any error = no output.
 
 What does not trigger (each cost ~50k tokens of notes a review needed none of,
 2026-11-23): a path only listed, counted, moved or committed (ls, wc, stat, find, git
@@ -54,10 +57,11 @@ PATH_IN_TEXT = re.compile(r"(?:Assets/StarForge|Tools)/[\w./\-]+")
 INFRA = re.compile(r"Tools/(queue|backlog|session_commit|preflight|offline_compile|player_eval|fps_batch|league|"
                    r"diff_shots|plan_\w+|sound_judge\w*|doctrine_search|analyse_burst)\.py$|Tools/(editor|lock)\.sh$")
 RUNS = re.compile(r"editor\.sh|\bunity\s+command\b|StarForge\.app|Quenchstone\.app|Tools/[\w/]+\.py")
-# Subagents (reviewer, scout) get each area's section index, not the whole notes: a reviewer took
-# 6-40 chunks (~55k tokens median) and re-read them on every call, 29% of a week's spend (audit
-# 2026-12-20). The headings name their files, so it Reads only the sections the diff touches.
-INDEX_FOR_SUBAGENTS = True
+# Longest area file sent whole. Over it the index goes out: whole files cost a reviewer ~55k tokens
+# median, re-read on every call (audit 2026-12-20), and reached main sessions in pieces.
+WHOLE_MAIN, WHOLE_SUB = 2 * CAP, 6000
+STAGED = re.compile(r"(?:^|/)Art/Source/staged/.*/([\w.]+\.(?:cs|shader|hlsl))$")
+CODE_DIRS = ("Scripts", "Editor", "Shaders", "UI")
 # Commands that only list, count or record files: the paths they name were not read or written.
 # (cp, mv, rm and a redirect write into an area, so they still bring its notes: copying a staged
 # file into Assets/ is how a change lands.)
@@ -95,21 +99,70 @@ def bash_text(cmd):
     return "\n".join(keep)
 
 
-def index(a, text):
-    """A subagent's view of an area file: its preamble and a line-numbered section list."""
-    lines = text.split("\n")
-    heads = [i for i, l in enumerate(lines) if l.startswith("## ")]
-    pre = "\n".join(lines[:heads[0]] if heads else lines).strip()
-    if len(pre) > 1500:
-        pre = pre[:1500].rsplit("\n", 1)[0] + "\n..."
+def lead(line):
+    """What a paragraph is about: its first bold words, else its first words."""
+    m = re.match(r"\s*(?:[-*]\s+)?\*\*(.+?)\*\*", line)
+    t = m.group(1) if m else line.strip().lstrip("-* ")
+    return t if len(t) <= 90 else t[:90].rsplit(" ", 1)[0] + " ..."
+
+
+def naming(text, rel):
+    """Numbers of the lines that name this file, the ones that name it most first, ten at most."""
+    stem = os.path.splitext(os.path.basename(rel))[0]
+    if len(stem) < 4 or stem == "CLAUDE":
+        return []
+    rx = re.compile(rf"(?<![\w.]){re.escape(stem)}(?!\w)")
+    hits = [(len(rx.findall(l)), i + 1) for i, l in enumerate(text.split("\n"))]
+    return sorted(i for n, i in sorted((h for h in hits if h[0]), key=lambda h: (-h[0], h[1]))[:10])
+
+
+def pointer(a, text, rel):
+    lines = naming(text, rel)
+    return f"{a}/CLAUDE.md names {os.path.basename(rel)} most at lines {', '.join(map(str, lines))}." if lines else ""
+
+
+def index(text):
+    """A long area file as a list: line number, size and lead of every section and paragraph."""
     rows = []
-    for k, i in enumerate(heads):
-        end = heads[k + 1] if k + 1 < len(heads) else len(lines)
-        rows.append(f"- line {i + 1} ({end - i} lines): {lines[i][3:]}")
-    return (f"[StarForge area notes: {a}/CLAUDE.md, section index; injected by .claude/hooks/area_notes.py because "
-            f"this call touches that area. Subagents get the index, not the whole file: Read {a}/CLAUDE.md with "
-            f"offset/limit for every section whose files or subject your task touches, before judging; they hold "
-            f"rules and measured targets the change must keep.]\n{pre}\n\nSections:\n" + "\n".join(rows))
+    for i, l in enumerate(text.split("\n")):
+        if l.startswith("#"):
+            rows.append(f"{i + 1}: {l}")
+        elif len(l) >= 200:
+            rows.append(f"{i + 1} ({len(l) / 1000:.1f}k): {lead(l)}")
+    return "\n".join(rows)
+
+
+def chunks(text):
+    """The text in pieces of at most CAP chars, cut at sections, else blank lines, else line ends."""
+    parts, cur = [], ""
+    for sec in re.split(r"\n(?=## )", text):
+        if len(sec) > CAP and cur:  # send what came before first, or a huge section's slices jump it
+            parts.append(cur); cur = ""
+        while len(sec) > CAP:
+            cut = sec.rfind("\n\n", 0, CAP)
+            if cut <= 0:  # paragraphs here are one per line: a cut at CAP fell mid-sentence
+                cut = sec.rfind("\n", 0, CAP)
+            cut = cut if cut > 0 else CAP
+            parts.append(sec[:cut]); sec = sec[cut:].lstrip("\n")
+        if len(cur) + len(sec) + 2 > CAP and cur:
+            parts.append(cur); cur = sec
+        else:
+            cur = (cur + "\n\n" + sec) if cur else sec
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+def staged_target(root, rel):
+    """The Assets/ file a staged copy stands for, by its name (the area's notes are due while the copy is
+    written, not at the submit)."""
+    m = STAGED.search(rel)
+    if m:
+        for d in CODE_DIRS:
+            for at, _, files in os.walk(os.path.join(root, "Assets/StarForge", d)):
+                if m.group(1) in files:
+                    return os.path.relpath(os.path.join(at, m.group(1)), root)
+    return rel
 
 
 def full_read(ti, path):
@@ -165,7 +218,9 @@ def main():
         rels += [m for m in PATH_IN_TEXT.findall(t)
                  if not m.endswith("CLAUDE.md") and not INFRA.search(m)]
 
-    areas = []
+    if tool == "Bash" and "--stage" in str(ti.get("command", "")):
+        editing = True
+    areas, touched = [], []
 
     def add(a):
         if a not in areas and os.path.isfile(os.path.join(root, a, "CLAUDE.md")):
@@ -176,6 +231,9 @@ def main():
         rel = os.path.relpath(p, root)
         if rel.startswith(".."):
             continue
+        rel = staged_target(root, rel)
+        p = os.path.join(root, rel)
+        touched.append(rel)
         cur = rel if os.path.isdir(p) else os.path.dirname(rel)
         while cur and cur != ".":
             add(cur)
@@ -221,38 +279,47 @@ def main():
             marked = state.get(read_area) != 10**6
             state[read_area] = 10**6
 
+        out = []
+
+        def fits(piece):  # several short pieces share one call's 10,000 chars
+            if out and sum(map(len, out)) + len(piece) > CAP:
+                return False
+            out.append(piece)
+            return True
+
         for a in areas:
-            text = open(os.path.join(root, a, "CLAUDE.md"), encoding="utf-8").read().strip()
-            if aid and INDEX_FOR_SUBAGENTS:
-                if state.get(a, 0) >= 1:
-                    continue
-                state[a] = 1
-                save()
-                print(json.dumps({"hookSpecificOutput": {"hookEventName": ev, "additionalContext": index(a, text)}}))
-                return
-            parts, cur = [], ""
-            for sec in re.split(r"\n(?=## )", text):
-                if len(sec) > CAP and cur:  # send what came before first, or a huge section's slices jump it
-                    parts.append(cur); cur = ""
-                while len(sec) > CAP:  # a single huge section: split on blank lines, else at a paragraph's end
-                    cut = sec.rfind("\n\n", 0, CAP)
-                    if cut <= 0:  # paragraphs here are one per line: a cut at CAP fell mid-sentence
-                        cut = sec.rfind("\n", 0, CAP)
-                    cut = cut if cut > 0 else CAP
-                    parts.append(sec[:cut]); sec = sec[cut:].lstrip("\n")
-                if len(cur) + len(sec) + 2 > CAP and cur:
-                    parts.append(cur); cur = sec
-                else:
-                    cur = (cur + "\n\n" + sec) if cur else sec
-            if cur:
-                parts.append(cur)
-            i = state.get(a, 0)
-            if i >= len(parts):
+            if state.get(a) == 10**6:  # Read whole
                 continue
-            state[a] = i + 1
-            head = f"[StarForge area notes: {a}/CLAUDE.md, part {i + 1}/{len(parts)}; injected by .claude/hooks/area_notes.py because this call touches that area. Follow them.]\n"
+            path = os.path.join(root, a, "CLAUDE.md")
+            text = open(path, encoding="utf-8").read().rstrip()
+            whole = len(text) <= (WHOLE_SUB if aid else WHOLE_MAIN)
+            parts = chunks(text if whole else index(text))
+            key = f"{'whole' if whole else 'index'}:{a}"  # its own key: a chunk count of the old scheme is no index
+            i = state.get(key, 0)
+            names = [] if whole else [x for x in (pointer(a, text, r) for r in touched
+                                                  if f"{a}|{r}" not in state and (editing or i == 0)) if x]
+            if i < len(parts):
+                part = f"part {i + 1}/{len(parts)}; injected by .claude/hooks/area_notes.py because this call touches that area."
+                if whole:
+                    head = f"[StarForge area notes: {a}/CLAUDE.md, {part} Follow them.]\n"
+                elif i == 0:
+                    head = (f"[StarForge area notes: {a}/CLAUDE.md, INDEX, {part} This is not the notes: before your first "
+                            f"edit, trial or verdict here, Read (offset = line, limit = 1; neighbours in one Read) every "
+                            f"paragraph whose files or subject your task touches. They hold rules and measured targets the "
+                            f"change must keep.{' ' + ' '.join(names) if names else ''}]\n")
+                else:
+                    head = f"[StarForge area notes: {a}/CLAUDE.md, INDEX, {part}]\n"
+                if not fits(head + parts[i]):
+                    break
+                state[key] = i + 1
+            elif names and not fits(f"[StarForge area notes: {' '.join(names)} Read those you have not yet read before editing it.]"):
+                break
+            if names or (i == 0 and not whole):
+                for r in touched:
+                    state[f"{a}|{r}"] = 1
+        if out:
             save()
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": ev, "additionalContext": head + parts[i]}}))
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": ev, "additionalContext": "\n\n".join(out)}}))
             return
         if marked:
             save()
