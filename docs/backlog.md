@@ -262,6 +262,7 @@ From notes (2026-12-22): "More mech part[s]". The same wish again.
 
 ### 11. Matches without Mechs
 From notes: "Mech switch-off".
+From notes (2026-12-23): "on casual play (and maybe skirmush) mech could be turned off": the MECHS row covers it (his card), no new item.
 A setting on Operation setup (and for Observe) that plays a match with no Mech Bay and no Mech.
 The AI's bay, upgrade and "their Mech" logic must stand down cleanly.
 **Built in 31's phase 1** as a `MatchRules` switch: the MECHS row on Operation setup (One a side / None; Skirmish and Observe, not a season).

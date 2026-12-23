@@ -97,6 +97,7 @@ namespace StarForge.World
         // A soldier's cape (InfantryCape), earned at a promotion: whether this unit can wear
         // one, how far back its torso and pack reach, and the last rank looked at.
         InfantryCape cape;
+        SantaHat hat;   // at Christmas only
         SoldierRigView rig;
         // The Mech-Hunter's flag: cloth (the Mech's standard's), the rigid one while cloth cannot run.
         Transform banner;
@@ -354,6 +355,7 @@ namespace StarForge.World
             }
             // After the rig: a cape rides its chest.
             if (capeable && InfantryCape.All && cape == null) cape = InfantryCape.Make(body, rig != null ? rig.CapeAnchor : null, capeBackZ, u.team, u.rank, u.id);
+            if (hat == null && SantaHat.Wears(u)) hat = SantaHat.Make(body, rig != null ? rig.CapeAnchor : null);
             // The exporter writes nested groups side by side (Tools/blender/export_fbx.py):
             // the cutter rides the arm.
             if (cutter != null && arm != null && cutter.parent != arm)
@@ -409,6 +411,7 @@ namespace StarForge.World
                 }
                 // A tank that died out of sight still leaves its hulk, to be seen when someone gets there.
                 else if (unit.hulk != null && body != null) UnitWreck.Create(unit, body, turret, gun, legL, legR, velocity, false);
+                if (hat != null && shown && body != null) hat.Rehang(body);
                 return;
             }
             float step = Time.deltaTime;
@@ -427,6 +430,7 @@ namespace StarForge.World
                 foreach (var r in renderers) if (r != null) r.enabled = visible;
                 if (visible && bannerCloth != null) bannerCloth.Resume();
             }
+            if (hat != null) hat.Show(visible);
             if (capeable)
             {
                 // Each promotion to rank 2 or above, a soldier without a cape has its chance of one;

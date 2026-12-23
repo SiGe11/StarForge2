@@ -157,6 +157,9 @@ namespace StarForge.Game
             // A mission is one whoever starts it, or its trials would play another field than the player's.
             bool realMatch = mission != null || NightRules.RealMatch(StarForge.UI.MenuController.MatchFromMenu, MatchSettings.fixedSeed);
             GameWorld.SanctuaryAllowed = realMatch;
+            // Santa hats at Christmas: Skirmish only, played or observed (DeployedFromMenu holds for both).
+            StarForge.View.SantaHat.BeginMatch(StarForge.View.SantaHat.Skirmish(
+                NightRules.RealMatch(StarForge.UI.MenuController.DeployedFromMenu, MatchSettings.fixedSeed), Season.InMatch, mission != null));
             // The wings before anything spawns: the setup's pair for a match deployed from the menu (played or
             // observed), Blue against Red for everything else, so benchmark, evaluation and trials draw as ever.
             // A wing chosen brings its doctrine (World/WingCreed, backlog 51): only then; a league game given wings (-sfwing0/1)
