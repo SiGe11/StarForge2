@@ -787,6 +787,15 @@ waves tied partly to the player's progress ([Opening Gambit](https://strategywik
 **Phase 2 done (4da2c14, 2026-12-23)**, with 30 in it: mission T, missions 1-4, walk 1 (67-68 s walked straight), the camp, the first start's offer. Left: the author plays the slice; fps, a built player and Windows are not measured for it.
 **The author's cards on phase 2's text (2026-12-23), all kept as written:** walk 1's four inventions (Maud's slate, "Long Vespers, in white, by hand", the mender's breastplate let down for the name, "New hand. Once."); missions 1-4's lines and names (Pim's credit, "I ask for ten so that the figure is on file.", the second *Long Vespers*, THIRD LANTERN); the sentences the rival's note ends with; the first start's offer and the Annalist's five plates; two lines in the lore's section 13 lists.
 **A gap:** the four long missions restart from a phase, but `CampaignData` keeps no phase, so quitting loses it. Used: his card, 2026-12-23: the phase reached is saved (`CampaignData.Version` and `Upgrade`), built in 31c with the first of them.
+**The author's playtest, 2026-12-24 (the prologue and mission T only): fix these first when campaign work restarts, before any new level.** Noted only, on his word; no cause looked up yet. His words, then what they ask for:
+- Prologue (walk 1), music: "tutu tene idegesito" (read as "tutu zene idegesítő"): the tooting music is annoying. Ask him which sound he means if it is not plain.
+- Prologue, the boy's look: "Srac ronda": the boy is ugly; a better model.
+- Prologue, movement: "Legyen tps mozgas jobb. Kovesse a kamera a hatat ne kelljenegerrel forgatni": better third-person movement; the camera follows his back by itself, with no need to turn it by mouse.
+- Prologue, collision: "A srac atmegy objectene pl tank": the boy walks through objects, a tank for one.
+- Infantry model: "Infatry smodell vallai furak atclippelnek": the shoulders look odd and clip through. Perhaps not only in the campaign: check the soldiers in a skirmish too.
+- "Take your plqce, left of maud: mi? Hova alljak? Nem egyertelmu.": the objective does not say where to stand; show the spot.
+- Mission T teaches nothing: "nem magyaráz el semmit. pl h sz egységeink h mozognak, dupla clicc szaladás etc. el kell mindent szépen magyarázni": explain everything properly, how units are moved and double-click to run among it. This outweighs the 2026-12-23 finding above, "not every key taught up front", as far as T goes.
+- Mission T is too hard: "meg nehéz megcsinálni, legyilkoltak egyből": he was killed at once.
 ### 32. 2 v 2 and four-player maps, allied Mechs
 From notes: "4-player map, friendly (2v2): Mechs talk to each other, can use an ally's Mech Bay;
 one notch weaker, so the player still matters"; "not only blue and red, because coop 4 is coming".
