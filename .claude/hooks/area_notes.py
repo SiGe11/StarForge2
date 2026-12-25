@@ -179,10 +179,10 @@ def full_read(ti, path):
 
 def due_notices(root):
     """What is due and falls to a session as it starts (the author's words, 2026-12-25): to tell him of the monthly full-screen test,
-    to keep this week's build. Silent when nothing is, and when a tool fails."""
+    to keep this week's build, to ask what a closed session could not. Silent when nothing is, and when a tool fails."""
     import subprocess
     said, asked = [], []
-    for tool in ("monthly_run.py", "quiet_cost.py"):
+    for tool in ("monthly_run.py", "quiet_cost.py", "presence.py"):
         try: asked.append(subprocess.Popen([sys.executable, os.path.join(root, "Tools", tool), "due"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True))
         except OSError: pass
     for p in asked:

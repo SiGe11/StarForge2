@@ -652,8 +652,8 @@ def selftest():
         thin(); left = names()
         check(len(left) == WEEKS + 1 and left[0] == ANCHOR and left[-1] == "week-00000008", f"six weeks without a monthly run: {WEEKS} stay, the newest among them")
         thin(); check(names() == left, "and no more go")
-        drop(ANCHOR); build(ANCHOR, 20); thin()
-        check(names() == [ANCHOR, "week-00000015", "week-00000008"], "a new anchor clears those before it")
+        drop(ANCHOR); build(ANCHOR, 20); thin()          # which one went above is a tie, decided by microseconds: it may be 15
+        check(names() == [ANCHOR] + [n for n in left if n in ("week-00000015", "week-00000008")], "a new anchor clears those before it")
         tree, KEEP = real, keep
     a, b = {"head": "h", "files": {"A": "1", "B": "1"}}, {"head": "h", "files": {"A": "1", "B": "2", "C": "gone"}}
     check(differ(a, b) == ["B", "C"] and differ(a, a) == [], "what two builds differ in")
