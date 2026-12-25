@@ -120,7 +120,7 @@ namespace StarForge.World
 
         static readonly int FlashId = Shader.PropertyToID("_FlashColor");
         static readonly int DamageId = Shader.PropertyToID("_Damage");
-        static readonly int TornId = Shader.PropertyToID("_Torn"), WreckId = Shader.PropertyToID("_Wreck");
+        static readonly int TornId = Shader.PropertyToID("_Torn");
         static readonly int DamageSeedId = Shader.PropertyToID("_DamageSeed");
         static readonly int BuildLevelId = Shader.PropertyToID("_BuildLevel");
         static readonly int BurnId = Shader.PropertyToID("_Burn");
@@ -282,9 +282,9 @@ namespace StarForge.World
             // the killing hit has just set that to full).
             // One that wore nothing (killed outright) still hands on where it is marked: its wreck shows the damage.
             wore &= ownDamage >= 0f;
-            // Blown up, it is torn at least this far, and stays so while its char cools (the wreck writes _Damage and _Burn only).
+            // Blown up, it is torn at least this far, and stays so while its char cools (the wreck writes _Damage, _Wreck and _Burn only).
             torn = Mathf.Max(torn, 0.85f);
-            WriteBlocks(wore ? ownFlashAmount : 0f, wore ? ownDamage : 0f, false, 0f, 1f);
+            WriteBlocks(wore ? ownFlashAmount : 0f, wore ? ownDamage : 0f, false, 0f);
         }
 
         public void Bind(Unit u)
@@ -969,7 +969,7 @@ namespace StarForge.World
 
         /// <summary>The same surface state through one property block per renderer: the old way
         /// (LegacyBlocks), and what a wreck or a corpse is handed (HandSurfaceOver).</summary>
-        void WriteBlocks(float flash, float damage, bool constructing, float burn, float wreck = 0f)
+        void WriteBlocks(float flash, float damage, bool constructing, float burn)
         {
             Color teamGlow = TeamGlow;
             float level = unit.buildProgress * (unit.def.visualHeight + 0.2f);
@@ -982,7 +982,6 @@ namespace StarForge.World
                 mpb.SetFloat(DamageId, damage);
                 mpb.SetVector(DamageSeedId, DamageSeed);
                 mpb.SetFloat(TornId, torn);
-                mpb.SetFloat(WreckId, wreck);
                 mpb.SetFloat(BuildLevelId, constructing ? level - rendererBaseY[i] : BuildOff);
                 mpb.SetFloat(BurnId, burn);
                 mpb.SetColor(TeamGlowId, teamGlow);

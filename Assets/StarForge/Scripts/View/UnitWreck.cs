@@ -14,7 +14,7 @@
 //   Skimmer   the lift dies and it drops out of its hover still going: it noses in,
 //             slews round and skids to a stop, or goes under in deep water.
 //
-// Machines burn -- glowing at first, charring as they cool (SF_Unit _Burn/_Damage) --
+// Machines burn -- glowing at first (SF_Unit _Burn/_Damage), black for good (_Wreck) --
 // and FXDirector gives them flames and smoke while they do. A wreck lies a while,
 // then sinks into the ground. Presentation only.
 using System.Collections.Generic;
@@ -100,6 +100,7 @@ namespace StarForge.View
 
         static readonly int BurnId = Shader.PropertyToID("_Burn");
         static readonly int DamageId = Shader.PropertyToID("_Damage");
+        static readonly int WreckId = Shader.PropertyToID("_Wreck");
         static readonly int FlashId = Shader.PropertyToID("_FlashColor");
         static PhysicsMaterial troopMat, hullMat, slideMat;
 
@@ -632,13 +633,16 @@ namespace StarForge.View
             float burn = burnFor > 0f ? 0.32f * (1f - Mathf.Clamp01(age / (burnFor * 0.5f))) : 0f;
             // The glowing cracks go out as it cools (they open at char above ~0.5).
             if (man != null) { man.Char(charTo * Mathf.Clamp01(age / 0.5f)); return; }
-            float damage = charTo * Mathf.Clamp01(age / 0.5f) * (burnFor > 0f ? Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(age / (burnFor * 0.6f))) : 1f);
+            // The hull stays as black as it burnt (_Wreck): by _Damage alone it went pale within ten seconds.
+            float burnt = charTo * Mathf.Clamp01(age / 0.5f);
+            float damage = burnt * (burnFor > 0f ? Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(age / (burnFor * 0.6f))) : 1f);
             foreach (var r in renderers)
             {
                 if (r == null) continue;
                 r.GetPropertyBlock(mpb);
                 mpb.SetFloat(BurnId, burn);
                 mpb.SetFloat(DamageId, damage);
+                mpb.SetFloat(WreckId, burnFor > 0f ? burnt : 0f);
                 mpb.SetColor(FlashId, Color.black);
                 r.SetPropertyBlock(mpb);
             }

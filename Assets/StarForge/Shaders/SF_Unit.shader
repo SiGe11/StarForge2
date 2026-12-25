@@ -57,7 +57,7 @@ Shader "StarForge/Unit"
         [HideInInspector] _Damage("Damage", Range(0, 1)) = 0
         [HideInInspector] _DamageSeed("Where this unit is marked (xyz), marks per metre (w, 0: char alone)", Vector) = (0, 0, 0, 0)
         [HideInInspector] _Torn("Torn: dents, holes, parts lost; never cools as the char does", Range(0, 1)) = 0
-        [HideInInspector] _Wreck("A wreck: burnt, not sooted, however far its char has cooled", Range(0, 1)) = 0
+        [HideInInspector] _Wreck("A wreck: how black it burnt, kept while its glow (_Damage) cools", Range(0, 1)) = 0
         [HideInInspector] _Blood("Blood (soldiers)", Range(0, 1)) = 0
         [HideInInspector] _BuildLevel("Construction line, object-space metres", Float) = 100000
         [HideInInspector] _FlashColor("Hit flash", Color) = (0, 0, 0, 0)
@@ -490,11 +490,13 @@ Shader "StarForge/Unit"
                     // Where the holes are drawn too, what the fighting chars is soft soot in broad patches: by
                     // the mask, with its hard edge, a hull at half health wore camouflage. What fire chars (more
                     // than is torn: a burnt house has lost little health) and a wreck keep the mask: a
-                    // wreck's char cools below its _Torn, and by that alone it went pale (_Wreck).
+                    // wreck's _Damage cools below its _Torn. A wreck stays as black as it burnt (_Wreck, the
+                    // author's card): d alone let it go pale, and held up it would have glowed for good.
+                    half burnt = max(d, _Wreck);
                     bool holed = _DamageSeed.w > 0.0;
-                    half soften = holed ? 1.0 - saturate(max(max((d - _Torn) * 4.0, (d - 0.75) * 7.0), _Wreck)) : 0.0;
+                    half soften = holed ? 1.0 - saturate(max(max((d - _Torn) * 4.0, (d - 0.75) * 7.0), _Wreck * 8.0)) : 0.0;
                     nse = lerp(nse, grow * 0.85 + struck * 0.15, soften);
-                    half charred = smoothstep(1.0 - d, 1.0 - d + lerp(0.12, 0.45, soften), nse);
+                    half charred = smoothstep(1.0 - burnt, 1.0 - burnt + lerp(0.12, 0.45, soften), nse);
                     albedo = lerp(albedo, half3(0.02, 0.018, 0.016), charred * 0.85);
                     smooth *= 1.0 - charred * 0.8;
                     metallic *= 1.0 - charred * 0.5;
@@ -549,7 +551,7 @@ Shader "StarForge/Unit"
                     // has got furthest, and burning units glow all over. (It was a bright line
                     // along the charred patches' outline, pulsing: a rash of orange rings.)
                     // Kept near bloom's threshold of 1 (with a fresh wreck's burn on top the red
-                    // reaches about 1.16): a wreck holds its damage at 0.9 and up to 36 of them
+                    // reaches about 1.16): a fresh wreck's damage is 0.9 and up to 36 of them
                     // lie about, and a glow well over the threshold made each a yellow lump.
                     half hot = charred * struck * smoothstep(0.62, 0.85, grow) * smoothstep(0.45, 0.8, d);
                     half flicker = 0.75 + 0.25 * sin(_Time.y * 3.1 + i.positionOS.x * 3.0 + i.positionOS.z * 2.3);

@@ -63,14 +63,14 @@ namespace StarForge.EditorTools
             return (grows ? "PASS: every model's marks grow at each step\n" : "FAIL: a model's marks do not grow\n") + sb;
         }
 
-        /// <summary>A burnt-out wreck once its char has cooled (UnitWreck ends at 0.9 x 0.6): whole, the look before
-        /// backlog 15, sooted as the living are, and as a wreck is drawn. Target: a wreck no brighter than the old look.</summary>
+        /// <summary>A burnt-out wreck once its glow has cooled (UnitWreck ends at 0.9 x 0.6): whole, cooled by _Damage alone (the
+        /// look until 2026-12-26), just burnt, and cooled as a wreck is drawn. Target: cooled no brighter than just burnt.</summary>
         public static string Wrecks()
         {
             if (EditorApplication.isPlaying) return "edit mode only";
             var sb = new StringBuilder();
             bool dark = Shoot("wrecks", new[] { "MAULER_HULL", "MAULER_TURRET", "LANCER_HULL", "SWIFT", "SKIMMER", "WORKER" }, 2.6f, sb, null, true);
-            return (dark ? "PASS: no wreck brighter than the old look\n" : "FAIL: a wreck brighter than the old look\n") + sb;
+            return (dark ? "PASS: every wreck stays as black as it burnt\n" : "FAIL: a wreck goes pale as it cools\n") + sb;
         }
 
         static bool Shoot(string name, string[] models, float fine, StringBuilder sb, float[] radii = null, bool wrecks = false)
@@ -125,9 +125,9 @@ namespace StarForge.EditorTools
                             mpb.SetVector("_DamageSeed", new Vector4(3.1f + m * 2.3f, 5.7f + m, 1.9f + m * 1.7f, fine));
                             if (wrecks)
                             {
-                                mpb.SetFloat("_Damage", k == 0 ? 0f : 0.54f);
+                                mpb.SetFloat("_Damage", k == 0 ? 0f : k == 2 ? 0.9f : 0.54f);
                                 mpb.SetFloat("_Torn", k < 2 ? 0f : 0.85f);
-                                mpb.SetFloat("_Wreck", k == 3 ? 1f : 0f);
+                                mpb.SetFloat("_Wreck", k < 2 ? 0f : 0.9f);
                                 if (k < 2) mpb.SetVector("_DamageSeed", Vector4.zero);
                             }
                             r.SetPropertyBlock(mpb);
@@ -143,8 +143,8 @@ namespace StarForge.EditorTools
                             long sum = 0; int on = 0;
                             for (int i = 0; i < px.Length; i++) if (whole[i].a >= 128) { on++; sum += px[i].r + px[i].g + px[i].b; }
                             float light = sum / (3f * Mathf.Max(1, on));
-                            sb.Append($" {(k == 0 ? "whole" : k == 1 ? "old wreck" : k == 2 ? "sooted" : "wreck")} {light:0.0}{(k < 3 ? "," : "")}");
-                            if (k == 1) before = light;
+                            sb.Append($" {(k == 0 ? "whole" : k == 1 ? "old cooled" : k == 2 ? "just burnt" : "cooled")} {light:0.0}{(k < 3 ? "," : "")}");
+                            if (k == 2) before = light;
                             if (k == 3) grows &= light <= before * 1.02f;
                             continue;
                         }
@@ -285,7 +285,7 @@ namespace StarForge.EditorTools
                 yield return new WaitForSecondsRealtime(1f);
                 tank.BeginDeath();
                 var mpb = new MaterialPropertyBlock();
-                float least = 1f, waited = 0f, lowChar = 1f;
+                float least = 1f, waited = 0f, lowChar = 1f, black = 1f;
                 int read = 0;
                 foreach (float at in new[] { 0.1f, 0.6f, 4f, 10f })
                 {
@@ -297,11 +297,13 @@ namespace StarForge.EditorTools
                             r.GetPropertyBlock(mpb);
                             if (!mpb.HasFloat("_Torn")) continue;
                             read++; least = Mathf.Min(least, mpb.GetFloat("_Torn")); lowChar = Mathf.Min(lowChar, mpb.GetFloat("_Damage"));
+                            if (at > 0.5f) black = Mathf.Min(black, mpb.GetFloat("_Wreck"));
                         }
                     ScreenCapture.CaptureScreenshot(Path.GetFullPath($"Temp/damage_look_wreck_{at:0.0}.png"), 1);
                 }
-                ok &= read > 0 && least >= 0.85f;
-                sb.AppendLine($"wreck: {read} renderers read over 10 s, torn never under {least:0.00} (target 0.85) while the char fell to {lowChar:0.00}");
+                yield return new WaitForSecondsRealtime(0.5f);   // a picture is taken at the frame's end: the next tank, put on the same spot, stood in the last
+                ok &= read > 0 && least >= 0.85f && black >= 0.85f;
+                sb.AppendLine($"wreck: {read} renderers read over 10 s, torn never under {least:0.00} (target 0.85), black never under {black:0.00} (target 0.85) while the glow fell to {lowChar:0.00}");
             }
             // A small repair brings nothing back, a real one does; and what is struck out of sight is not told.
             {
