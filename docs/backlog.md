@@ -164,7 +164,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 112 | Linux build (Ubuntu at least) | Platform | parked (the author, 2026-12-23: among the last things) | Opus 5.6 · medium · no |
 | 113 | Third-person-only effects (ringing ears after a blast) | Audio / View | open (2026-12-23; a card first) | Opus 5.6 · medium · no |
 | 114 | Weekly maintenance: tools, backlog, backups, disk, licences | Process / Tools | open (weekly; last run 2026-12-23) | Opus 5.6 · medium · no |
-| 115 | An order dropped when the NavMesh is rebuilt | World | open (2026-12-23, found by 32 build 1) | Opus 5.6 · medium · no |
+| 115 | An order dropped when the NavMesh is rebuilt | World | done (e11e503, 2026-12-25) | Opus 5.6 · medium · no |
 | 116 | Hills stop tower shells | World | open (2026-12-23, the author's card) | Opus 5.6 · high · no |
 
 ---
@@ -1713,6 +1713,11 @@ of about 57 orders in five runs of the old code and 6, 1 and 3 in three of the n
 ([Unity](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AI.NavMeshAgent-destination.html)). A rebuild takes the path, so the test passes at once, and the four retries written for this case never run.
 Looked (2026-12-23): the way out is to judge by the goal `MoveTo` last asked for, not by the agent: used, to try first. `KeepGoing`'s own note says "no path" is never arrival, so the rule stays and its test changes.
 Second, smaller: a man who lets a target go waits up to 1.2 s for his next path (`StallTrial`: 12-53 stands over 1 s, p90 2.4-5.4 s). Measure how much of that the first fix takes away before touching it.
+Looked (2026-12-23): Recast's crowd keeps the target and replans when a path goes invalid ([DetourCrowd](https://raw.githubusercontent.com/recastnavigation/recastnavigation/main/DetourCrowd/Source/DetourCrowd.cpp)): used. 0 A.D. judges by distance to the goal and caps failures ([CCmpUnitMotion](https://docs.wildfiregames.com/pyrogenesis/CCmpUnitMotion_8h_source.html)): used. Units retrying for ever slowed 0 A.D. ([1200](https://trac.wildfiregames.com/ticket/1200)): the cap stays.
+**Cause shown (2026-12-23, `NavTrials.Rebuild`, map 1000):** a rebuild landing on a path request still being worked out throws the request away (a man already on his way Unity re-paths itself: 0 taken in 20 rebuilds). Old code: 13 taken, 13 orders dropped, `agent.destination` at the man himself in all 13; every one had a goal cut off from him.
+**Done (2026-12-25).** A Move ends at its goal; where the ground stops short of it, once two answers 2 s apart gave no other end; or when no way comes at all. Answers are counted, never requests: one thrown away by a rebuild is none, and one Unity refuses (up to ~1.3 s after a rebuild) is asked again. A man jostled at such an end ends his order too: he stayed in Move and held his fire. The author's card (2026-12-25): with no rally point set a new unit goes to ground it can reach.
+Checks on the final code, map 1000: `NavTrials.Rebuild` 31 paths taken in 2 runs, 0 dropped (old code: every one); `OrderTrial` 0 dropped in 3 runs (219 orders); `StallTrial` 0 of 2,448 goals cut off, 0 dropped; Editor Full 19 of 20, 0 exceptions. Many of the old "drops" were men struck down, now counted apart.
+The 1.2 s wait after a target is let go stays: the stands did not ask for it. Not seen in any trial: a new order refused while the man still walks his old way (handled in `NoteWay`).
 Decided: nothing. Out of 32 on purpose: every build of 32 must leave a 1 v 1 as it was, and this changes one (for both sides alike).
 Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Navigation areas).
 Check: a staged rebuild under walking men (the old code drops orders, the new none); `AgentPlay.OrderTrial` on map 1000, 0 dropped in 3 runs; `StallTrial` 0 goals cut off; one Editor Full.
