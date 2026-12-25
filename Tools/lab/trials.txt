@@ -19,20 +19,20 @@ BugTrials.MemoryFile ; fast ; - ; 6 s: ok, in the run's own home folder
 BugTrials.Targeting ; fast ; - ; 21 s: PASS
 CheatTrials.Late ; fast ; - ; 54 s: errors 0
 CreedTrials.State ; fast ; - ; 7 s: ok
-DefenceTrials.BraceFight ; fast ; - ; 51 s: errors 0
+DefenceTrials.BraceFight ; fast ; - ; 51-172 s: standing after 45 s, three runs in all: defenders 25 of 90 by the old rule, 32 of 90 by the new, attackers 65 and 62 of 120; one run says little (defenders 12 to 16, 7 to 3, 6 to 13); errors 0
 FaunaTrials.Birds ; fast ; - ; 60 s: 0 outward frames while soaring; its pictures are of the screen: Editor
-FriendFire.Rounds ; fast ; - ; 39 s: ok
+FriendFire.Rounds ; fast ; - ; 70-125 s: 0 into friends in both sets of fights; lost in three fights, attackers / holders, 6 / 12 by the old rule, 7 / 9 by the new (a man struck down is lost, since 2026-12-25)
 FriendFire.SpendTable ; fast ; - ; 5 s: ok
 FxLook.Run ; fast ; - ; 32 s: its numbers; its pictures are of the screen: Editor
 GuildTrials.Run ; fast@1000 ; - ; 13 s (75 by the clock): the Trooper over the peg 0.0 m, the Prospector's target 87-98 % of its hull lost; on other maps the Trooper may be sent round the peg (2.8 m, 9.3 m), the same fast and by the clock
 MapChecks.Report ; fast ; - ; 10 s: as in the Editor
 MathChecks.Run ; clock ; - ; 55 s: 0 mismatches
 MechSpeech.Check ; fast ; - ; 7 s: ok
-MoraleTrials.Desert ; fast ; - ; 15 s: 0 alarms from deserters
+MoraleTrials.Desert ; fast ; - ; 15-38 s: 0 alarms from deserters; 2 deserters and 0 raiders left after 40 s
 NightTrials.Truce ; fast ; - ; 13 s: 0 shots and 0 hits in the truce, 140 shots in 15 s after lauds
 OreTrials.Reach ; fast ; - ; 6 s: ok
 PetitionTrials.Run ; fast ; - ; 47 s: 0 failed; sensible 24/24 granted, reckless 0/12, both sides
-RosterTrials.Plane ; fast ; - ; 18 s: both down at 44.6 s, 0 errors
+RosterTrials.Plane ; fast ; - ; 18-38 s: both down at 32.0 s, 0 errors (44.6 and 45.3 s while a Trooper struck down counted as up)
 RosterTrials.Smoke ; fast ; - ; 42 s: ok
 SanctuaryTrials.SweepHouseFour ; fast ; the house placed on ; 370 s: 94 % placed, 188 of 189 from every base; its report is SanctuaryTrials.SweepHouseReport
 SanctuaryTrials.SweepHouseThree ; fast ; the house placed on ; 332 s: 82 % placed, 164 of 164
@@ -44,3 +44,13 @@ TacticalTrials.Fight ; fast@1000 ; thrown in all ; 249 s (another run beside it)
 TacticalTrials.FightNone ; fast@1000 ; thrown in all ; 28 s: NOT JUDGED: no field found, as it should
 TacticalTrials.FightWalls ; fast@1000 ; - ; 132 s: 5 fields, 15 of 15 fights decided; both thinking, the six won 1 of 5, and 2 of 5 in FightWallsDiag (target about half; over six maps 7 of 18, 2 undecided). Before 2026-12-25 a wounded man counted as live: 2 of 15 decided, NOT JUDGED
 TacticalTrials.FightWallsDiag ; fast ; thrown in all ; 30-72 s: the both-thinking pass alone, none to five fields a map; seeds 1000-1005: the six won 6 of 13, 2 undecided at 120 s (1003 has no field: NOT JUDGED)
+TacticalTrials.Squads ; fast ; four held by a Mauler ; 71 s: over half moving 0.3-3.7 % of the contact frames (target under 5 %), the click selects as many as still stand; four men against ten sent no report in 2 runs of 5 (all down first; three of four still up)
+RosterTrials.Duels ; fast ; equal-ore duels ; 491 s (--seconds 1500): 136 fights, none ends 16-0, 0 errors; docs/measurements.md, Wider roster
+RosterTrials.DuelsRocketeer ; fast ; equal-ore duels ; 49 s: 16 fights, the Rocketeer 10-6, no fight run to the 80 s cap (5 of 16 while the struck down counted as up)
+RosterTrials.Hunter ; fast ; allowed again ; 47-75 s: Ironclad down in 2 shots, a bare Mech in 9; the fair fight lost, the Mech at 27-34 %
+RosterTrials.TruckGun ; fast ; mining \( ; 10-14 s: 15-16 shots, turret 0.1-0.4 degrees off on average, 4.9 at most
+Feedback.SwiftStrike ; fast ; swift strikes done ; 22 s: at six riflemen 1 down and 76-77 hull with rockets, 0 and 5 without; at a Mauler 180 and 146
+OreTrials.Fire ; fast ; a full outcrop bursting ; 49 s: first man off a sparking outcrop 0.0 s after, a burst takes 16-38 hp of the rule's 34-36
+MoraleTrials.PunishInterrupted ; fast ; Mech (now|destroyed) ; 28 s: attacked twice, 1 turn-back line, 0 attackers left; its picture is of the screen: Editor
+MoraleTrials.Stranded ; fast ; from deserters ; 21-41 s: MISSES its target now and then: the lone deserter fired 1, 0, 0 and 1 shots (want > 0), down after 3-6 s
+AudioTrials.Fight ; editor ; - ; it reads the Editor's own counters; there 55 s: PASS, 0 samples over full scale with the mixer

@@ -995,7 +995,7 @@ namespace StarForge.EditorTools
                     foreach (var u in eight)
                     {
                         sent++;
-                        if (!Unit.Live(u)) continue;
+                        if (Out(u)) continue;
                         gained += startOff - (u.pos - goal).magnitude;
                         if ((u.pos - goal).magnitude < 8f) there++;
                         float wide = Mathf.Abs(Vector2.Dot(u.pos - c, side));
@@ -1028,7 +1028,7 @@ namespace StarForge.EditorTools
                     foreach (var u in four) if (Unit.Live(u) && (u.mode == SoldierMode.Pinned || u.mode == SoldierMode.Panic)) pinned++;
                     foreach (var e in ten) if (Unit.Live(e) && world.Sees(0, e)) seen++;
                     mostPinned = Mathf.Max(mostPinned, pinned); mostSeen = Mathf.Max(mostSeen, seen);
-                    var q = four.Find(Unit.Live)?.squad;
+                    var q = four.Find(u => !Out(u))?.squad;
                     if (q != null) { squadOf4 = true; if (q.contact) contactFor += Time.deltaTime; }
                 }
                 while (menHeard == null && world.time - t0 < 25f) { Sample(); yield return null; }
@@ -1052,7 +1052,7 @@ namespace StarForge.EditorTools
                     yield return null;
                     yield return null;
                     int alive = 0;
-                    foreach (var u in menHeard) if (Unit.Live(u)) alive++;
+                    foreach (var u in menHeard) if (!Out(u)) alive++;
                     picked = player.Selection.Count;
                     int ringed = -1;
                     if (line != null)
@@ -1073,13 +1073,13 @@ namespace StarForge.EditorTools
                         yield return null;
                         yield return null;
                     }
-                    sb.AppendLine($"  pointed at, the line rings {ringed}, then {player.Highlighted.Count} when the pointer leaves (target those alive, then 0)");
-                    sb.AppendLine($"  first report after {firstAt:0.0} s; the line in the feed {(line != null ? "found" : "NOT FOUND")}; a click selects {picked}, {alive} of the {menHeard.Length} who reported are alive (target the same)");
+                    sb.AppendLine($"  pointed at, the line rings {ringed}, then {player.Highlighted.Count} when the pointer leaves (target those still standing, then 0)");
+                    sb.AppendLine($"  first report after {firstAt:0.0} s; the line in the feed {(line != null ? "found" : "NOT FOUND")}; a click selects {picked}, {alive} of the {menHeard.Length} who reported still stand (target the same)");
                     player.Selection.Clear();
                 }
                 while (world.time - t0 < 25f) { Sample(); yield return null; }
-                int alive4 = four.FindAll(Unit.Live).Count;
-                sb.AppendLine($"  four against ten, 25 s: {heard.Count} reports (target 1){(heard.Count > 0 ? ": " + heard[0] : "")} [squad {squadOf4}, contact {contactFor:0} s, most pinned {mostPinned}, most of the ten seen {mostSeen}, {alive4} of 4 alive, {world.ShotsFired - shots0} rounds]");
+                int alive4 = four.FindAll(u => !Out(u)).Count;
+                sb.AppendLine($"  four against ten, 25 s: {heard.Count} reports (target 1){(heard.Count > 0 ? ": " + heard[0] : "")} [squad {squadOf4}, contact {contactFor:0} s, most pinned {mostPinned}, most of the ten seen {mostSeen}, {alive4} of 4 standing, {world.ShotsFired - shots0} rounds]");
                 ClearSpawned();
                 yield return Wait(2f);
             }

@@ -395,8 +395,8 @@ namespace StarForge.EditorTools
                     world.CmdMove(att, goal, true);
                     yield return Wait(45f);
                     int d = 0, a = 0;
-                    foreach (var u in def) if (Unit.Live(u)) d++;
-                    foreach (var u in att) if (Unit.Live(u)) a++;
+                    foreach (var u in def) if (!Out(u)) d++;
+                    foreach (var u in att) if (!Out(u)) a++;
                     defLeft[pass] += d; attLeft[pass] += a;
                     lines.Append($" f{f}{(pass == 0 ? "old" : "new")} {d}-{a}");
                     ClearSpawned();

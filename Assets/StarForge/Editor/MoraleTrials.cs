@@ -455,7 +455,7 @@ namespace StarForge.EditorTools
                     yield return null;
                 }
                 int raidersLeft = 0, desertersLeft = 0;
-                foreach (var r in raiders) if (Unit.Live(r)) raidersLeft++;
+                foreach (var r in raiders) if (!Out(r)) raidersLeft++;
                 foreach (var u in deserters) if (Unit.Live(u)) desertersLeft++;
                 sb.AppendLine($"attacked by 3 Troopers: {shotsBack} shots back, farthest {far:0.0} m from the camp (leash {GameWorld.CampLeash:0} m + spread), " +
                               $"{desertersLeft} deserters and {raidersLeft} raiders left after 40 s");
@@ -699,7 +699,7 @@ namespace StarForge.EditorTools
                     // dealt with them and set off again, two more (it must say it turns back once).
                     if (raided && !world.Purging(side)) offAfterRaid = true;
                     if (interrupt && raids < 2 && world.Purging(side) && Unit.Live(mech) &&
-                        (raids == 0 || (offAfterRaid && !raiders.Exists(r => Unit.Live(r)))))
+                        (raids == 0 || (offAfterRaid && !raiders.Exists(r => !Out(r)))))
                     {
                         raided = true;
                         offAfterRaid = false;
@@ -712,7 +712,7 @@ namespace StarForge.EditorTools
                             world.CmdAttack(new List<Unit> { r }, mech);
                         }
                     }
-                    if (raided && raiders.Exists(r => Unit.Live(r)) && world.time - mech.lastDamagedT < 1f && world.Purging(side)) purgeWhileRaided++;
+                    if (raided && raiders.Exists(r => !Out(r)) && world.time - mech.lastDamagedT < 1f && world.Purging(side)) purgeWhileRaided++;
                     if (killMech && mechKilledAt < 0f && firstHit >= 0f && Unit.Live(mech))
                     {
                         mechKilledAt = world.time - t0;
@@ -729,7 +729,7 @@ namespace StarForge.EditorTools
                 {
                     for (int i = saidBefore; i < said.Count; i++) if (said[i].Contains("will keep") || said[i].Contains("turning back")) turnBacks++;
                     int raidersLeft = 0;
-                    foreach (var r in raiders) if (Unit.Live(r)) raidersLeft++;
+                    foreach (var r in raiders) if (!Out(r)) raidersLeft++;
                     sb.AppendLine($"interrupted: {(raided ? $"attacked {raids} time(s) once it had set off (want 2)" : "NEVER SET OFF")}; {turnBacks} turn-back line(s) (want 1); frames with the purge on just after a hit {purgeWhileRaided} (want 0 or a few); {raidersLeft} attackers left");
                     foreach (var r in raiders) Remove(r);
                 }
@@ -1018,7 +1018,7 @@ namespace StarForge.EditorTools
                     yield return null;
                 }
                 int raidersLeft = 0;
-                foreach (var r in raiders) if (Unit.Live(r)) raidersLeft++;
+                foreach (var r in raiders) if (!Out(r)) raidersLeft++;
                 sb.AppendLine($"raiders from {(from - spot).magnitude:0} m: the lone deserter fired {loneShots} shots (want > 0), went at most {far:0.0} m from its spot (leash {GameWorld.CampLeash:0}), " +
                               $"{(died >= 0f ? $"died after {died:0} s" : "alive after 40 s")}; {raidersLeft} raiders left");
                 sb.AppendLine($"the camp, {(spot - camp).magnitude:0} m off: {campShots} shots (want 0: the alarm is only for those within {GameWorld.AlarmReach:0} m)");

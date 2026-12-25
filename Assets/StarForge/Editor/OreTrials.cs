@@ -323,14 +323,14 @@ namespace StarForge.EditorTools
                     if (sparkingNow && firstSpark < 0f) firstSpark = world.time - t0;
                     foreach (var m in men)
                     {
-                        if (!Unit.Live(m)) continue;
+                        if (Out(m)) continue;
                         bool beside = Unit.Live(node) && (m.pos - node.pos).magnitude < GameWorld.OreStopRadius(node) + GameWorld.OreCoverPad + 0.3f;
                         if (beside) { byOre += dt; if (sparkingNow) bySparking += dt; }
                         else offIt += dt;
                         if (!beside && firstSpark >= 0f && leftAfter < 0f) leftAfter = world.time - t0 - firstSpark;
                     }
                 }
-                int dead = 0; foreach (var m in men) if (!Unit.Live(m)) dead++;
+                int dead = 0; foreach (var m in men) if (Out(m)) dead++;
                 sb.AppendLine($"  fight {fights + 1}: {world.ShotsFired - shots0} rounds, outcrop struck {world.OreStrikes - strikes0}x, " +
                               $"{left0} -> {(Unit.Live(node) ? node.oreLeft : 0)} ore ({world.OreChipped - chipped0} chipped), bursts {world.OreBursts - bursts0}, " +
                               $"men down {dead} of 3; man-seconds beside it {byOre:0.0} ({bySparking:0.0} sparking), away {offIt:0.0}; " +

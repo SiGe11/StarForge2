@@ -313,7 +313,7 @@ namespace StarForge.EditorTools
             var men = new List<Unit>();
             void Fill()
             {
-                men.RemoveAll(u => !Unit.Live(u));
+                men.RemoveAll(Out);   // the struck down fire no more: the fight is topped up for them too
                 for (int t = 0; t < 2; t++)
                     foreach (var (type, want) in new[] { (UnitType.Mauler, 8), (UnitType.Trooper, 10), (UnitType.Gunner, 4) })
                         for (int have = men.Count(u => u.team == t && u.Type == type); have < want; have++)

@@ -833,10 +833,10 @@ namespace StarForge.EditorTools
                         float foeHp = foe.hp;
                         ListenWhileHeld(e => { if (e.kind == GameEventKind.Fire && e.unit == truck) shots++; });
                         float t0 = world.time;
-                        while (world.time - t0 < 20f && Unit.Live(foe) && Unit.Live(truck)) { truck.hp = truck.MaxHp; yield return null; }
+                        while (world.time - t0 < 20f && !Out(foe) && Unit.Live(truck)) { truck.hp = truck.MaxHp; yield return null; }
                         ListenWhileHeld(null);
                         sb.AppendLine($"prospector: {working} 5 s after it was set down (target Harvest or Return), {shots} shots at a Trooper " +
-                                      $"behind it (target some), the Trooper {(Unit.Live(foe) ? $"standing, {100f * (1f - foe.hp / foeHp):0}% of its hull lost" : "down")}, the truck now {truck.order}");
+                                      $"behind it (target some), the Trooper {(!Out(foe) ? $"standing, {100f * (1f - foe.hp / foeHp):0}% of its hull lost" : "down")}, the truck now {truck.order}");
                     }
                 }
                 sb.Append($"counters: claims {world.GuildClaims}, raised {world.GuildRaised}, struck for room {world.GuildStruck}, " +

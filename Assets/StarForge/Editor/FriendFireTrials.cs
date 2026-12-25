@@ -422,8 +422,8 @@ namespace StarForge.EditorTools
                     while (world.time - t0 < 30f)
                     {
                         int aliveA = 0, aliveB = 0;
-                        foreach (var u in us) if (Unit.Live(u)) aliveA++;
-                        foreach (var u in them) if (Unit.Live(u)) aliveB++;
+                        foreach (var u in us) if (!Out(u)) aliveA++;
+                        foreach (var u in them) if (!Out(u)) aliveB++;
                         if (aliveA == 0 || aliveB == 0) break;
                         yield return null;
                     }
@@ -432,8 +432,8 @@ namespace StarForge.EditorTools
                     fKills += world.FriendRoundKills - kk0;
                     held += world.RoundsHeldForFriends - hl0;
                     burstFriends += world.FriendHurt - b0;
-                    foreach (var u in us) if (!Unit.Live(u)) lostA++;
-                    foreach (var u in them) if (!Unit.Live(u)) lostB++;
+                    foreach (var u in us) if (Out(u)) lostA++;
+                    foreach (var u in them) if (Out(u)) lostB++;
                     ClearSpawned();
                     yield return Wait(1f);
                 }

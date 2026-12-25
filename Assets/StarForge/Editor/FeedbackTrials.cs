@@ -591,13 +591,13 @@ namespace StarForge.EditorTools
                     while (world.time - t0 < 35f && Unit.Live(swift))
                     {
                         bool any = false;
-                        foreach (var f in foes) if (Unit.Live(f)) { any = true; if (!Unit.Live(swift.target)) world.CmdAttack(new List<Unit> { swift }, f); break; }
+                        foreach (var f in foes) if (!Out(f)) { any = true; if (!Unit.Live(swift.target)) world.CmdAttack(new List<Unit> { swift }, f); break; }
                         if (!any) break;
                         yield return null;
                     }
                     float hp1 = 0f;
                     int down = 0;
-                    foreach (var f in foes) { if (Unit.Live(f)) hp1 += f.hp; else down++; }
+                    foreach (var f in foes) { if (!Out(f)) hp1 += f.hp; else down++; }
                     sb.AppendLine($"  {(legacy ? "old" : "new")}: a Swift at {(tank ? "a Mauler" : "six riflemen")}: {down} down, {hp0 - hp1:0} hull dealt, {world.SwiftRocketsFired - r0} rockets, the Swift {(Unit.Live(swift) ? $"alive at {swift.hp:0}" : "down")} after {world.time - t0:0} s");
                     ClearSpawned();
                     yield return null;

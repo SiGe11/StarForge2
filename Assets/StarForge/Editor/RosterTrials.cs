@@ -484,7 +484,7 @@ namespace StarForge.EditorTools
         static float Worth(List<Unit> l)
         {
             float w = 0f;
-            foreach (var u in l) if (Unit.Live(u)) w += u.def.cost * Mathf.Clamp01(u.hp / Mathf.Max(1f, u.MaxHp));
+            foreach (var u in l) if (!Out(u)) w += u.def.cost * Mathf.Clamp01(u.hp / Mathf.Max(1f, u.MaxHp));
             return w;
         }
 
@@ -493,7 +493,7 @@ namespace StarForge.EditorTools
         static Vector2 Centre(List<Unit> l)
         {
             Vector2 c = Vector2.zero; int k = 0;
-            foreach (var u in l) if (Unit.Live(u)) { c += u.pos; k++; }
+            foreach (var u in l) if (!Out(u)) { c += u.pos; k++; }
             return k > 0 ? c / k : Vector2.zero;
         }
 
@@ -501,7 +501,7 @@ namespace StarForge.EditorTools
         {
             if (enemy == Vector2.zero) return;
             var idle = new List<Unit>();
-            foreach (var u in l) if (Unit.Live(u) && u.order == Order.Idle) idle.Add(u);
+            foreach (var u in l) if (!Out(u) && u.order == Order.Idle) idle.Add(u);
             if (idle.Count > 0) world.CmdMove(idle, enemy, true);
         }
     }
@@ -1066,18 +1066,18 @@ namespace StarForge.EditorTools
                     int mechShots = 0;
                     ListenWhileHeld(e => { if ((e.kind == GameEventKind.Fire || e.kind == GameEventKind.Beam) && e.unit == mech) mechShots++; });
                     t0 = world.time;
-                    while (Unit.Live(mech) && squad.Exists(Unit.Live) && world.time - t0 < 90f)
+                    while (Unit.Live(mech) && squad.Exists(u => !Out(u)) && world.time - t0 < 90f)
                     {
-                        if (hunterDied < 0f && !Unit.Live(hunter)) hunterDied = world.time - t0;
+                        if (hunterDied < 0f && Out(hunter)) hunterDied = world.time - t0;
                         yield return null;
                     }
                     ListenWhileHeld(null);
                     float hpLeft = 0f;
-                    foreach (var u in squad) if (Unit.Live(u)) hpLeft += u.hp;
+                    foreach (var u in squad) if (!Out(u)) hpLeft += u.hp;
                     sb.AppendLine($"  the Mech ({mech.mech?.design}) fired {mechShots} times, took {squadHp - hpLeft:0} of the squad's {squadHp:0} hp");
-                    int alive = squad.FindAll(Unit.Live).Count;
+                    int alive = squad.FindAll(u => !Out(u)).Count;
                     sb.AppendLine($"fair fight, a Mech-Hunter and 4 Troopers (450 ore) against a bare Mech: Mech {(Unit.Live(mech) ? "STANDING at " + (mech.hp / mech.MaxHp * 100f).ToString("0") + "%" : "down")} " +
-                                  $"after {world.time - t0:0} s, {alive} of 5 left, the Mech-Hunter {(hunterDied >= 0f ? $"lost at {hunterDied:0} s" : Unit.Live(hunter) ? "alive" : "lost")}");
+                                  $"after {world.time - t0:0} s, {alive} of 5 left, the Mech-Hunter {(hunterDied >= 0f ? $"lost at {hunterDied:0} s" : Out(hunter) ? "lost" : "alive")}");
                     if (Unit.Live(mech)) world.Damage(mech, 1e6f, mech.pos, null);
                 }
                 if (Unit.Live(hunter)) world.Damage(hunter, 1e6f, hunter.pos, null);
@@ -1124,19 +1124,19 @@ namespace StarForge.EditorTools
                 ListenWhileHeld(e => { if (e.kind == GameEventKind.Fire && e.unit == swift) shots++; });
                 world.CmdMove(new List<Unit> { swift }, b, true);
                 float t0 = world.time;
-                while ((Unit.Live(kestrel) || Unit.Live(rifle)) && Unit.Live(swift) && world.time - t0 < 60f)
+                while ((Unit.Live(kestrel) || !Out(rifle)) && Unit.Live(swift) && world.time - t0 < 60f)
                 {
                     kestrel.cooldown = rifle.cooldown = 1f;   // they do not shoot back: the runs are what is measured
                     slowest = Mathf.Min(slowest, swift.Velocity.magnitude);
                     lowest = Mathf.Min(lowest, swift.def.altitude - swift.dip);
                     if (swift.runOut > 0f && !wasOut) runs++;
                     wasOut = swift.runOut > 0f;
-                    if (firstKill < 0f && (!Unit.Live(kestrel) || !Unit.Live(rifle))) firstKill = world.time - t0;
+                    if (firstKill < 0f && (!Unit.Live(kestrel) || Out(rifle))) firstKill = world.time - t0;
                     yield return null;
                 }
                 ListenWhileHeld(null);
                 sb.AppendLine($"against a hovering Kestrel and a Trooper (neither firing): slowest {slowest:0.0} m/s (top {swift.def.speed:0.0}), {runs} runs, {shots} shots, " +
-                              $"first kill {firstKill:0.0} s, both down {(Unit.Live(kestrel) || Unit.Live(rifle) ? "NO" : "yes")} at {world.time - t0:0.0} s, lowest {lowest:0.0} m up (cruise {swift.def.altitude:0.0})");
+                              $"first kill {firstKill:0.0} s, both down {(Unit.Live(kestrel) || !Out(rifle) ? "NO" : "yes")} at {world.time - t0:0.0} s, lowest {lowest:0.0} m up (cruise {swift.def.altitude:0.0})");
                 // Nothing left: it circles where it was sent.
                 world.CmdMove(new List<Unit> { swift }, b + d * 12f, false);
                 yield return Wait(8f);
@@ -1701,9 +1701,9 @@ namespace StarForge.EditorTools
                     shots++; sum += off; worst = Mathf.Max(worst, off);
                 });
                 float t0 = world.time;
-                while (world.time - t0 < 20f && Unit.Live(foe) && Unit.Live(truck)) { truck.hp = truck.MaxHp; yield return null; }
+                while (world.time - t0 < 20f && !Out(foe) && Unit.Live(truck)) { truck.hp = truck.MaxHp; yield return null; }
                 ListenWhileHeld(null);
-                sb.AppendLine($"mining ({truck.order}) with a Trooper behind it: {shots} shots, turret off the Trooper {(shots > 0 ? sum / shots : 0f):0.0} degrees on average, {worst:0.0} at most; the Trooper {(Unit.Live(foe) ? "standing" : "down")}");
+                sb.AppendLine($"mining ({truck.order}) with a Trooper behind it: {shots} shots, turret off the Trooper {(shots > 0 ? sum / shots : 0f):0.0} degrees on average, {worst:0.0} at most; the Trooper {(Out(foe) ? "down" : "standing")}");
                 sb.Append($"errors {errors.count}" + (errors.first != null ? " first: " + errors.first.Split('\n')[0] : ""));
             }
             ClearSpawned();
