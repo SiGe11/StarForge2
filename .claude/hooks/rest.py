@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 """A word of rest when a lot comes in from the phone within the hour. UserPromptSubmit, and PostToolUse for what is written while a
 session works. From the phone = after the Mac's keys and mouse were last touched. State in .git/sf_rest.json. Any failure is silent."""
-import base64, calendar, glob, json, os, sys, time, zlib
+import calendar, glob, json, os, sys, time
 
 MANY, WITHIN, REST, LOOK = 8, 3600, 3600, 120     # messages, in s; s until the next advice; s between two looks while a session works
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STATE = os.path.join(ROOT, ".git", "sf_rest.json")
-# [text, source] pairs, base64 of zlib of JSON. Modern English only: a public domain text, checked at its source, or our own wording of an old one.
-LINES = json.loads(zlib.decompress(base64.b64decode(
-    "eNqNVMtuGzEM/BXCl14Whl9NAN/yamugQQrkEBRBDvQu1xIsS67Ireq/LyXZRoqiRk9eLeUZcma4r6+ju7AjwD1GAeslAEJHTFGog73DlhpA30EkFsBkrKPx"
-    "qIHRI8YtXC3n0wZeQnQdPPiNs2zg1q4djd4aeB29mEA/KYJlyL+HZChSPvlQHgvQM3lqsYHHENHBVxKhyDCrCM9W4MdgSdxBm4NDGCK05FztSYvJOgdC2Jpc"
-    "rDRirN8U7Jv1GhWYiRsIniD0IIbgvswHn1APkSvTbSHOzSEYBe8HJUlWTOX3xIohWgFJ4XSD6w2H6xBLR61BVnLAPoMl67vSx0PbOmKLLMSwWF5d0OxmH5wL"
-    "0AXKMqnkLuGBYUu0B6PdrUOCLmLyBfiLipYdelLLYDaeTirIk8pkqDjKxTllZxi8WJdFy2/4qGf1ANV5uBk2A4v1incXfK9/scEzTMfTk0Sg5ZP4WzUxCyKw"
-    "AtzB51BH/cbodrC4Wk4nl6bUwfwBdho9Jc7OtSaoT019VpWzsHnOmslsPJPrC/Na41qHOCWxHVi7j+TsoC49UmcFpTS/GM8r4/ccHZZIfqOOldgojmpwtrdG"
-    "ykOrs9uOfFvzuWK0aGA+WU4/XphI8SHleOfGFWV33JsVJGQIg7Bi1ldS1mAFrA61Rtes1/T8nxWT8ez6qCCI1b1VbUo0WPfSn3YVzzXeE27/juB8eX1hlPvg"
-    "P0hR2f+yQaXN/UnYhRhDav44nYV8f9VKturojei0KX8oFv9gfPsNJ8+DyQ==")))
+# Modern English only: a public domain text, checked at its source, or our own wording of an old one.
+LINES = [
+    ("Come apart into a deserted place, and rest awhile.", "Mark 6:31, World English Bible"),
+    ("Whoever is everywhere is nowhere.", "Seneca, Moral Letters 2"),
+    ("Sit quietly in your cell, and it will teach you everything.", "Abba Moses, one of the Desert Fathers"),
+    ("Better is a handful, with quietness, than two handfuls with labor and chasing after wind.", "Ecclesiastes 4:6, World English Bible"),
+    ("Apollo does not always keep his bow drawn.", "Horace, Odes 2.10"),
+    ("Our heart is restless until it rests in you.", "Saint Augustine, Confessions 1.1"),
+    ("Be still, and know that I am God.", "Psalm 46:10, World English Bible"),
+    ("At any moment you choose, you can withdraw into yourself and be at rest.", "Marcus Aurelius, Meditations 4.3"),
+    ("Your strength will be in quietness and in confidence.", "Isaiah 30:15, World English Bible"),
+    ("You were within me, and I was outside, and there I searched for you.", "Saint Augustine, Confessions 10.27"),
+    ("A time to keep silence, and a time to speak.", "Ecclesiastes 3:7, World English Bible"),
+    ("Don't be anxious for tomorrow, for tomorrow will be anxious for itself.", "Matthew 6:34, World English Bible"),
+]
 
 
 def human(r):
