@@ -73,6 +73,7 @@ Scripts/World/(Vegetation|Wind)             ; 3 ; each ; AgentPlay.FellTrial ; l
 Scripts/World/(Vegetation|Wind)             ; 3 ; each ; MathChecks.Run ; 1 ;
 Scripts/World/GroundDeformer                ; 3 ; each ; ReloadGuardTrials.Deformer ; log ;
 Scripts/World/(UnitView|SoldierRigView)     ; 3 ; each ; SurfaceTrials.Live ; log ;
+(View/(LooseParts|FXDirector.Damage)|World/UnitView|SF_Unit|DamageTrials|SFAssetPostprocessor) ; 3 ; each ; DamageTrials.Look ; 1 ; read Temp/damage_look_*.png; Check and Sheet in edit mode first, Reimport after a change of LooseParts
 Scripts/World/MapGen/                       ; 3 ; each ; MapChecks.Report ; log ;
 Scripts/World/MapGen/                       ; 3 ; each ; AgentPlay.GroveBatch ; log ;
 Scripts/World/(Mech/|GameWorld\.Mech)       ; 3 ; each ; BayEdgeCases.RunJustOutside ; 1 ; a change of the bay or the drop

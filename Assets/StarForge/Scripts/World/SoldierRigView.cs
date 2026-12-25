@@ -56,7 +56,8 @@ namespace StarForge.World
         const float DragWalkFeet = 0.91f, WoundedCrawlFeet = 0.39f, FallWoundedLasts = 1.0f, DraggedPlay = 1.2f;
         bool woundShown;
         int hasWoundClips = -1;
-        static readonly int FlashId = Shader.PropertyToID("_FlashColor"), DamageId = Shader.PropertyToID("_Damage"), BurnId = Shader.PropertyToID("_Burn");
+        static readonly int FlashId = Shader.PropertyToID("_FlashColor"), DamageId = Shader.PropertyToID("_Damage"), BurnId = Shader.PropertyToID("_Burn"),
+            BloodId = Shader.PropertyToID("_Blood"), DamageSeedId = Shader.PropertyToID("_DamageSeed");
 
         // Metres a second the clips' feet move at, at their own speed (build_soldier_rig.py -- stride):
         // the Animator's speed follows the ground, or the feet slide.
@@ -71,7 +72,7 @@ namespace StarForge.World
         readonly SkinnedMeshRenderer smr;
         readonly Renderer[] rigidParts;
         Material surface;
-        float shownFlash, shownDamage, shownBurn;
+        float shownFlash, shownDamage, shownBurn, shownBlood;
         int state;
         float busyUntil;
         float prevCooldown;
@@ -375,12 +376,25 @@ namespace StarForge.World
             CapeLean = Mathf.MoveTowards(CapeLean, unit.wounded ? 82f : 20f, dt * 180f);
         }
 
+        void OwnSurface()
+        {
+            surface = smr.material;
+            // xyz alone: his marks sit in his own places; w stays 0 (no holes in a man, no parts to lose).
+            if (!UnitView.LegacyDamage) surface.SetVector(DamageSeedId, new Vector4((unit.id & 63) * 0.71f, (unit.id & 63) * 0.37f, (unit.id & 31) * 0.53f, 0f));
+        }
+
         /// <summary>The hit flash, damage and burning, on a material of his own: a property block would take
         /// him out of the SRP Batcher, and most soldiers in a fight are hurt. Written only when it changes.</summary>
         public void ApplySurface(float flash, float damage, float burn)
         {
             if (surface == null && flash <= 0.01f && damage <= 0.01f && burn <= 0.01f) return;
-            if (surface == null) surface = smr.material;
+            if (surface == null) OwnSurface();
+            // His wounds bleed (the author's card, 2026-12-24: dark and restrained); his iron chars less than a hull.
+            if (!UnitView.LegacyDamage)
+            {
+                if (Mathf.Abs(damage - shownBlood) > 0.004f) { shownBlood = damage; surface.SetFloat(BloodId, damage); }
+                damage *= 0.6f;
+            }
             if (!Mathf.Approximately(flash, shownFlash))
             {
                 shownFlash = flash;
@@ -395,6 +409,13 @@ namespace StarForge.World
         /// parts come back for the wreck to take (false).</summary>
         public bool Die(bool seen, Vector3 velocity)
         {
+            if (seen && !UnitView.LegacyDamage && shownBlood < 0.6f)
+            {
+                // Shot dead from full health he bled too; the wreck chars him by the blow, never washes him.
+                if (surface == null) OwnSurface();
+                shownBlood = 0.6f;
+                surface.SetFloat(BloodId, shownBlood);
+            }
             if (seen && !OldLook)
             {
                 var fall = StarForge.View.SoldierFall.Take(root, anim, smr, CapeAnchor, surface, unit.World.Map);

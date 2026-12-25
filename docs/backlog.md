@@ -64,7 +64,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.6 · high, reviewer xhigh · no |
 | 13 | Mech and opponent weigh enemy Mech-Hunters | AI | merged into 8 (the author's card, 2026-12-19) | - |
 | 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.6 · high · no |
-| 15 | Visible damage on structures, vehicles, soldiers | Look | open | Opus 5.6 · medium · no |
+| 15 | Visible damage on structures, vehicles, soldiers | Look | in progress (Backlog 15, 2026-12-24) | Opus 5.6 · medium · no |
 | 16 | Missed rounds mark the ground | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · medium · no |
 | 17 | Better air dogfights | Combat | open | Opus 5.6 · high, reviewer xhigh · no |
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
@@ -479,6 +479,12 @@ Model: Opus 5.6 high, scope cut to part (b) (audit 2026-12-09: parts (a) blind f
 From notes: "hits on buildings, tanks, infantry: visible wounds or elements".
 Damage shows: scorch and holes on buildings, dents, torn plates and lost parts on vehicles,
 wounds on soldiers, growing with lost health. Presentation only (UnitView never writes).
+Looked (2026-12-24): Company of Heroes 3 shows damage by region instead of one worn look a model ([NME](https://www.nme.com/news/company-of-heroes-3-tanks-will-show-accurate-dirt-and-damage-3210943)): used in part, each unit's marks sit in their own places.
+Looked (2026-12-24): Steel Hunters bends vehicles in the vertex shader from one damage value ([80.lv](https://80.lv/articles/setting-up-destructuible-cars-for-steel-hunters-pvpve-shooter)): the idea of one value driving it all used (`_Torn`); bending the mesh not used, our vehicles have too few vertices: dents are lit normals, and the vertex shader only takes lost parts away.
+Looked (2026-12-24): Left 4 Dead 2 cuts wounds by pixel discard and had to mend its shadow passes ([slides](https://es.slideshare.net/alexvlachos/gdc-2010-left4dead2-wounds)): discard not used (tile GPU); lost parts collapse in the vertex shader, in every pass.
+Looked (2026-12-24): fire or smoke on a building only damaged reads as burning ([0 A.D. ticket](https://trac.wildfiregames.com/ticket/131?version=14)): used, damage alone adds no flames.
+Looked (2026-12-24): ambientCG and Poly Haven (CC0) hold cracked concrete and rust, no bullet, torn-plate or wound decals: not used; the author's own damage mask is.
+**The author's picks (cards, 2026-12-24):** vehicles first if a round cannot hold all, then structures, then soldiers; wounds are dark, restrained blood, no gore; the fps pair waited until the author said they were away (2026-12-25; by then `quiet_cost.py` had taken the pair's place, the full screen is the monthly run's).
 Model: Opus 5.6 medium.
 
 ### 16. Missed rounds mark the ground

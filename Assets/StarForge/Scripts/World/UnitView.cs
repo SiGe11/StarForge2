@@ -120,6 +120,8 @@ namespace StarForge.World
 
         static readonly int FlashId = Shader.PropertyToID("_FlashColor");
         static readonly int DamageId = Shader.PropertyToID("_Damage");
+        static readonly int TornId = Shader.PropertyToID("_Torn"), WreckId = Shader.PropertyToID("_Wreck");
+        static readonly int DamageSeedId = Shader.PropertyToID("_DamageSeed");
         static readonly int BuildLevelId = Shader.PropertyToID("_BuildLevel");
         static readonly int BurnId = Shader.PropertyToID("_Burn");
         static readonly int TeamGlowId = Shader.PropertyToID("_TeamGlow");
@@ -180,6 +182,7 @@ namespace StarForge.World
             // -sfblocks on the player: the old way, for an fps A/B.
             LegacyBlocks = System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfblocks") >= 0;
             OwnSurfaces = 0;
+            LegacyDamage = System.Array.IndexOf(StarForge.Game.DevFlags.Args, "-sfolddamage") >= 0;
         }
 
         void CollectRenderers()
@@ -272,12 +275,16 @@ namespace StarForge.World
         /// materials (the copies are this view's, and go with it).</summary>
         void HandSurfaceOver()
         {
-            if (!ownActive) return;
+            bool wore = ownActive;
             WearOwn(false);
-            if (rig != null || unit == null) return;
+            if (rig != null || unit == null || unit.def.organic) return;
             // What it showed on its last frame, as the old block held it (not this frame's flash:
             // the killing hit has just set that to full).
-            WriteBlocks(ownDamage < 0f ? 0f : ownFlashAmount, ownDamage < 0f ? 0f : ownDamage, false, 0f);
+            // One that wore nothing (killed outright) still hands on where it is marked: its wreck shows the damage.
+            wore &= ownDamage >= 0f;
+            // Blown up, it is torn at least this far, and stays so while its char cools (the wreck writes _Damage and _Burn only).
+            torn = Mathf.Max(torn, 0.85f);
+            WriteBlocks(wore ? ownFlashAmount : 0f, wore ? ownDamage : 0f, false, 0f, 1f);
         }
 
         public void Bind(Unit u)
@@ -742,8 +749,7 @@ namespace StarForge.World
             if (!unit.def.building || unit.dying) return;
             // Only a fire the player can see: an enemy building remembered in the fog is
             // drawn as it was, and must not start to glow because it is burning now.
-            bool seen = unit.team != 1 || unit.visibleToPlayer || StarForge.Game.MatchSettings.spectate;
-            float heat = seen ? unit.FireHeat : 0f;
+            float heat = SeenNow ? unit.FireHeat : 0f;
             if (heat > 0.01f)
             {
                 if (keep) scorched = Mathf.Max(scorched, heat * 0.44f);
@@ -752,16 +758,93 @@ namespace StarForge.World
             damage = Mathf.Max(damage, scorched);
         }
 
+        /// <summary>The A/B of backlog 15 (-sfolddamage on the player): soot alone, from a quarter of the health lost.</summary>
+        public static bool LegacyDamage;
+
+        /// <summary>Whether the player sees it now, not only remembers it (an enemy structure in the fog).</summary>
+        bool SeenNow => unit.team != 1 || unit.visibleToPlayer || StarForge.Game.MatchSettings.spectate;
+
+        /// <summary>The damage a unit shows, 0..1: from a tenth of its health lost, so the first hits already mark it.</summary>
+        public static float HurtOf(Unit u)
+        {
+            if (!u.Complete || u.def.neutral) return 0f;
+            float lost = 1f - u.hp / Mathf.Max(1f, u.MaxHp);
+            return LegacyDamage ? Mathf.Clamp01((lost - 0.25f) / 0.75f) : Mathf.Clamp01((lost - 0.1f) / 0.9f);
+        }
+
+        float hurtSeen;
+        /// <summary>HurtOf as last seen: a structure remembered in the fog keeps the damage it had.</summary>
+        float Hurt(bool keep)
+        {
+            float now = SeenNow ? HurtOf(unit) : hurtSeen;
+            if (keep) hurtSeen = now;
+            return now;
+        }
+
+        /// <summary>How fine a kind is marked, marks a metre: a wall's holes are larger than a hull's, a small post's lie closer than a hall's (a Sentinel had next to none).</summary>
+        public static float MarksPerMetre(bool building, float radius) => building ? Mathf.Clamp(4.6f / Mathf.Max(radius, 0.1f), 1.1f, 1.9f) : 2.6f;
+
+        // Where this unit is marked, by its id.
+        Vector4 DamageSeed
+        {
+            get
+            {
+                if (LegacyDamage || unit.def.neutral) return Vector4.zero;
+                int id = unit.id & 1023;
+                return new Vector4(Mathf.Repeat(id * 0.618f, 1f) * 19f, Mathf.Repeat(id * 0.414f, 1f) * 17f, Mathf.Repeat(id * 0.732f, 1f) * 23f,
+                                   MarksPerMetre(unit.def.building, unit.def.radius));
+            }
+        }
+
+        StarForge.View.LooseParts.Hung[] hung;
+        bool hungRead;
+        // What stays broken (_Torn): it follows the damage up at once and down only for a real repair, so a veteran's
+        // own healing or a promotion does not put a skirt back in the field to be shot off again.
+        float torn, ownTorn;
+        int tornFrame = -2;
+        /// <summary>Tear with the damage. SF_Unit stops drawing the parts gone at `torn` by itself; here each is thrown as
+        /// it goes, unless it went unseen (a first sight, or a tank come back out of the fog). A mended machine has them again.</summary>
+        void Tear(float damage)
+        {
+            if (LegacyDamage || unit.dying) return;
+            if (damage > torn + 0.004f || damage < torn - 0.12f || (damage <= 0f && torn > 0f)) torn = damage;
+            bool first = !hungRead || Time.frameCount - tornFrame > 1;
+            tornFrame = Time.frameCount;
+            if (!hungRead) { hungRead = true; if (!unit.def.building) hung = StarForge.View.LooseParts.On(renderers, DamageSeed.x); }
+            if (hung == null) return;
+            for (int i = 0; i < hung.Length; i++)
+            {
+                bool lost = torn > hung[i].lostAt;
+                if (lost == hung[i].lost) continue;
+                hung[i].lost = lost;
+                if (!lost || first || !shown || hung[i].on == null || StarForge.View.FXDirector.Current == null) continue;
+                Vector3 at = hung[i].on.TransformPoint(hung[i].at), away = at - transform.position;
+                away.y = 0f;
+                StarForge.View.FXDirector.Current.PartTornOff(at, away.normalized, velocity, hung[i].size);
+            }
+        }
+        /// <summary>Parts this unit has lost, and carries in all (for checks).</summary>
+        /// <summary>How broken it is drawn (trials).</summary>
+        public float Torn => torn;
+
+        public Vector2Int PartsLost()
+        {
+            int n = 0;
+            if (hung != null) foreach (var h in hung) if (h.lost) n++;
+            return new Vector2Int(n, hung != null ? hung.Length : 0);
+        }
+
         void ApplySurface(float t)
         {
             float flash = unit.damageFlash;
-            float damage = unit.Complete && !unit.def.neutral ? Mathf.Clamp01((1f - unit.hp / unit.MaxHp - 0.25f) / 0.75f) : 0f;
+            float damage = Hurt(true);
             bool constructing = !unit.Complete && unit.def.building;
             float burn = unit.dying && !unit.dismantled ? Mathf.Clamp01(unit.deathTimer / 0.8f) : 0f;
             if (rig != null) { rig.ApplySurface(flash, damage, burn); return; }
             FireSurface(true, ref damage, ref burn);
+            Tear(hurtSeen);
 
-            bool showing = flash > 0.01f || damage > 0.01f || burn > 0.001f || constructing || unit.dying || loadFill > 0.001f || OreGlow > 0.001f;
+            bool showing = flash > 0.01f || damage > 0.01f || burn > 0.001f || torn > 0f || constructing || unit.dying || loadFill > 0.001f || OreGlow > 0.001f;
             if (LegacyBlocks)
             {
                 WearOwn(false);
@@ -784,7 +867,8 @@ namespace StarForge.World
             bool setBurn = first || Mathf.Abs(burn - ownBurn) > 0.004f;
             bool setGlow = first || Mathf.Abs(glow - ownGlow) > 0.002f;
             bool setLevel = first || level != ownLevel;
-            if (!(setFlash || setDamage || setBurn || setGlow || setLevel)) return;
+            bool setTorn = first || torn != ownTorn;
+            if (!(setTorn || setFlash || setDamage || setBurn || setGlow || setLevel)) return;
             Color teamGlow = TeamGlow;
             for (int i = 0; i < renderers.Length; i++)
             {
@@ -800,14 +884,16 @@ namespace StarForge.World
                     if (m == null || ReferenceEquals(m, shared[k])) continue;
                     if (setFlash) m.SetColor(FlashId, flashColor);
                     if (setDamage) m.SetFloat(DamageId, damage);
+                    if (setTorn) m.SetFloat(TornId, torn);
                     if (setBurn) m.SetFloat(BurnId, burn);
                     if (setGlow) m.SetFloat(OreGlowId, glow);
                     if (setLevel) m.SetFloat(BuildLevelId, constructing ? level - rendererBaseY[i] : BuildOff);
-                    if (first) m.SetColor(TeamGlowId, teamGlow);
+                    if (first) { m.SetColor(TeamGlowId, teamGlow); m.SetVector(DamageSeedId, DamageSeed); }
                 }
             }
             if (setFlash) { ownFlash = flashColor; ownFlashAmount = flash; }
             if (setDamage) ownDamage = damage;
+            if (setTorn) ownTorn = torn;
             if (setBurn) ownBurn = burn;
             if (setGlow) ownGlow = glow;
             if (setLevel) ownLevel = level;
@@ -848,11 +934,11 @@ namespace StarForge.World
             }
             if (!shown) return null;      // not kept up while the fog hides it
             float flash = unit.damageFlash;
-            float damage = unit.Complete && !unit.def.neutral ? Mathf.Clamp01((1f - unit.hp / unit.MaxHp - 0.25f) / 0.75f) : 0f;
+            float damage = Hurt(false);
             bool constructing = !unit.Complete && unit.def.building;
             float burn = unit.dying && !unit.dismantled ? Mathf.Clamp01(unit.deathTimer / 0.8f) : 0f;
             FireSurface(false, ref damage, ref burn);
-            bool showing = flash > 0.01f || damage > 0.01f || burn > 0.001f || constructing || unit.dying || loadFill > 0.001f || OreGlow > 0.001f;
+            bool showing = flash > 0.01f || damage > 0.01f || burn > 0.001f || torn > 0f || constructing || unit.dying || loadFill > 0.001f || OreGlow > 0.001f;
             if (showing != ownActive) return $"{unit.Type}: showing {showing} but wearing own {ownActive}";
             if (!ownActive) return null;
             float level = constructing ? unit.buildProgress * (unit.def.visualHeight + 0.2f) : BuildOff;
@@ -864,6 +950,8 @@ namespace StarForge.World
                     if (m == null || !m.name.EndsWith(OwnSuffix)) continue;
                     if (Mathf.Abs(m.GetColor(FlashId).r - FlashColor(flash).r) > 0.006f) return $"{unit.Type}: flash {m.GetColor(FlashId).r:0.000}, should be {FlashColor(flash).r:0.000}";
                     if (Mathf.Abs(m.GetFloat(DamageId) - damage) > 0.008f) return $"{unit.Type}: damage {m.GetFloat(DamageId):0.000}, should be {damage:0.000}";
+                    if (m.GetFloat(TornId) != torn) return $"{unit.Type}: torn {m.GetFloat(TornId):0.000}, should be {torn:0.000}";
+                    if (m.GetVector(DamageSeedId) != DamageSeed) return $"{unit.Type}: marked in another unit's places";
                     if (Mathf.Abs(m.GetFloat(BurnId) - burn) > 0.008f) return $"{unit.Type}: burn {m.GetFloat(BurnId):0.000}, should be {burn:0.000}";
                     if (Mathf.Abs(m.GetFloat(OreGlowId) - Glow) > 0.006f) return $"{unit.Type}: glow {m.GetFloat(OreGlowId):0.000}, should be {Glow:0.000}";
                     float wantLevel = constructing ? level - rendererBaseY[i] : BuildOff;
@@ -881,7 +969,7 @@ namespace StarForge.World
 
         /// <summary>The same surface state through one property block per renderer: the old way
         /// (LegacyBlocks), and what a wreck or a corpse is handed (HandSurfaceOver).</summary>
-        void WriteBlocks(float flash, float damage, bool constructing, float burn)
+        void WriteBlocks(float flash, float damage, bool constructing, float burn, float wreck = 0f)
         {
             Color teamGlow = TeamGlow;
             float level = unit.buildProgress * (unit.def.visualHeight + 0.2f);
@@ -892,6 +980,9 @@ namespace StarForge.World
                 r.GetPropertyBlock(mpb);
                 mpb.SetColor(FlashId, FlashColor(flash));
                 mpb.SetFloat(DamageId, damage);
+                mpb.SetVector(DamageSeedId, DamageSeed);
+                mpb.SetFloat(TornId, torn);
+                mpb.SetFloat(WreckId, wreck);
                 mpb.SetFloat(BuildLevelId, constructing ? level - rendererBaseY[i] : BuildOff);
                 mpb.SetFloat(BurnId, burn);
                 mpb.SetColor(TeamGlowId, teamGlow);

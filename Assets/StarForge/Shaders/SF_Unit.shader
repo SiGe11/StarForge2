@@ -18,7 +18,9 @@
 // (a wreck's and the Mech's still go through a property block): _Damage chars
 // the surface and, when heavy, opens glowing seams; _BuildLevel shows the
 // unbuilt part of a structure above that line as a team-coloured hologram with
-// a bright weld line; _FlashColor is the hit flash; _Burn scorches a dying
+// a bright weld line; _Torn (UnitView) is what stays broken: dents, holes torn
+// through to a dark inside, and bolted-on parts gone (vertex colour A, View/LooseParts); _Blood is a
+// soldier's. _FlashColor is the hit flash; _Burn scorches a dying
 // unit or glowing debris. None of it uses discard, which would switch
 // off early depth testing on Apple GPUs for every unit using the shader.
 //
@@ -53,6 +55,10 @@ Shader "StarForge/Unit"
         _RimColor("Rim light", Color) = (0.30, 0.40, 0.55, 1)
 
         [HideInInspector] _Damage("Damage", Range(0, 1)) = 0
+        [HideInInspector] _DamageSeed("Where this unit is marked (xyz), marks per metre (w, 0: char alone)", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _Torn("Torn: dents, holes, parts lost; never cools as the char does", Range(0, 1)) = 0
+        [HideInInspector] _Wreck("A wreck: burnt, not sooted, however far its char has cooled", Range(0, 1)) = 0
+        [HideInInspector] _Blood("Blood (soldiers)", Range(0, 1)) = 0
         [HideInInspector] _BuildLevel("Construction line, object-space metres", Float) = 100000
         [HideInInspector] _FlashColor("Hit flash", Color) = (0, 0, 0, 0)
         [HideInInspector] _Burn("Burn", Range(0, 1)) = 0
@@ -92,6 +98,10 @@ Shader "StarForge/Unit"
             half _AOStrength;
             half4 _RimColor;
             half _Damage;
+            float4 _DamageSeed;
+            half _Torn;
+            half _Wreck;
+            half _Blood;
             float _BuildLevel;
             half4 _FlashColor;
             half _Burn;
@@ -111,6 +121,17 @@ Shader "StarForge/Unit"
         // which the grading tints; 3: the heights, with w the ground's world y), w stretches the rest
         // channel in that check (its planted defect).
         float4 _SF_UnitTune;
+
+        // A bolted-on part this unit has lost: vertex colour A holds the damage it goes at (1 on all that stays;
+        // SFAssetPostprocessor from View/LooseParts), moved by the unit's own share (LooseParts.LostAt).
+        bool SFPartLost(float a)
+        {
+            if (_DamageSeed.w <= 0.0 || a < 0.02 || a > 0.98) return false;
+            a = round(a * 255.0) / 255.0;   // Metal's half colour is a hair off the byte: frac() then parted from the C# side
+            return _Torn > a + (frac(a * 13.7 + _DamageSeed.x) - 0.5) * 0.2;
+        }
+        // Every corner of a lost part on one point off the screen: its triangles have no area, and nothing is discarded.
+        #define SF_GONE float4(2.0, 2.0, 2.0, 1.0)
         ENDHLSL
 
         Pass
@@ -183,6 +204,32 @@ Shader "StarForge/Unit"
                                  lerp(SFHash3(i + float3(0, 1, 1)), SFHash3(i + float3(1, 1, 1)), f.x), f.y), f.z);
             }
 
+            // Hits: one at most in each cell of q, at its own place, struck at its own damage and
+            // growing from there, so they come one by one and never move. xyz points from the nearest
+            // hit's middle, w is the way to its edge (under 0: inside; 1: none near). A middle keeps
+            // to its cell's inner half, so the eight cells round q hold every hit within 0.75; its reach
+            // is ended before that, or a big one's soot is cut off straight at a cell's side.
+            float4 SFHit(float3 q, half torn)
+            {
+                float4 best = float4(0, 1, 0, 1);
+                float3 base = floor(q - 0.5);
+                for (int k = 0; k < 8; k++)
+                {
+                    float3 c = base + float3(k & 1, (k >> 1) & 1, k >> 2);
+                    float a = SFHash3(c);
+                    float3 r3 = frac(a * float3(17.3, 43.7, 91.1));
+                    // Half the cells are never hit: with a hole in each, a wreck was spotted like a leopard.
+                    float u = frac(a * 7.9) * 2.0;
+                    float age = torn - u * u;
+                    if (u > 1.0 || age <= 0.0) continue;
+                    float3 to = q - (c + 0.25 + r3 * 0.5);
+                    float l = length(to);
+                    float e = l - lerp(0.26, 0.44, saturate(age * 1.6)) * (0.4 + 0.6 * r3.x) + smoothstep(0.55, 0.75, l) * 0.6;
+                    if (e < best.w) best = float4(to / max(l, 1e-3), e);
+                }
+                return best;
+            }
+
             // v out of a rest frame into the posed one, from two steps along the surface in each (ra, rb
             // go to pa, pb, and their normal to its own). Not normalised: |ra x rb|^2 long.
             float3 SFTurnToPose(float3 ra, float3 rb, float3 pa, float3 pb, float3 v)
@@ -195,7 +242,7 @@ Shader "StarForge/Unit"
             {
                 Varyings o;
                 VertexPositionInputs p = GetVertexPositionInputs(v.positionOS.xyz);
-                o.positionCS = p.positionCS;
+                o.positionCS = SFPartLost(v.color.a) ? SF_GONE : p.positionCS;
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.positionOS = v.positionOS.xyz;
@@ -423,7 +470,7 @@ Shader "StarForge/Unit"
                     smooth = 0.6;
                 }
 
-                if (_Damage > 0.001 || _Burn > 0.001)
+                if (_Damage > 0.001 || _Burn > 0.001 || _Torn > 0.001 || _Blood > 0.001)
                 {
                     // Damage shows first where the plate's mask says it was struck, and the
                     // broad noise says how far over the hull it has got: by the noise alone
@@ -435,13 +482,68 @@ Shader "StarForge/Unit"
                     // height or nothing, and keep the noise and their own grain as before.
                     bool plated = _UsePalette > 0.5;
                     half struck = plated ? detail4.a : detailLum;
-                    half grow = SFNoise3(rp * 1.9);
+                    // The unit's own places: two hurt tanks are not marked alike (0 on the Mech, as it was).
+                    float3 dp = rp + _DamageSeed.xyz;
+                    half grow = SFNoise3(dp * 1.9);
                     half nse = plated ? grow * 0.55 + struck * 0.45 : grow * 0.65 + struck * 0.35;
                     half d = saturate(max(_Damage, _Burn));
-                    half charred = smoothstep(1.0 - d, 1.0 - d + 0.12, nse);
+                    // Where the holes are drawn too, what the fighting chars is soft soot in broad patches: by
+                    // the mask, with its hard edge, a hull at half health wore camouflage. What fire chars (more
+                    // than is torn: a burnt house has lost little health) and a wreck keep the mask: a
+                    // wreck's char cools below its _Torn, and by that alone it went pale (_Wreck).
+                    bool holed = _DamageSeed.w > 0.0;
+                    half soften = holed ? 1.0 - saturate(max(max((d - _Torn) * 4.0, (d - 0.75) * 7.0), _Wreck)) : 0.0;
+                    nse = lerp(nse, grow * 0.85 + struck * 0.15, soften);
+                    half charred = smoothstep(1.0 - d, 1.0 - d + lerp(0.12, 0.45, soften), nse);
                     albedo = lerp(albedo, half3(0.02, 0.018, 0.016), charred * 0.85);
                     smooth *= 1.0 - charred * 0.8;
                     metallic *= 1.0 - charred * 0.5;
+                    if (holed)
+                    {
+                        // Dents: the plate's light pushed about by a slow noise, only in the parts hit and
+                        // stronger with the damage. Its slope is taken in the model's frame, not from the
+                        // screen's steps (those break into 2 x 2 blocks and swim at the match's camera).
+                        float3 q = dp * _DamageSeed.w;
+                        half h = SFNoise3(q);
+                        half3 slope = half3(SFNoise3(q + float3(0.3, 0, 0)), SFNoise3(q + float3(0, 0.3, 0)), SFNoise3(q + float3(0, 0, 0.3))) - h;
+                        slope -= nOS * dot(slope, nOS);
+                        half dent = smoothstep(0.05, 0.6, _Torn) * smoothstep(0.38, 0.62, grow);
+                        // Holes, hit by hit: a ragged edge, soot round it, a lip of bare steel bent outward, and a
+                        // dark inside with a few ribs seen some way behind the plate, so it shifts as the
+                        // camera moves. Painted, never clipped. The edge is as wide as a pixel is, or it would
+                        // crawl when small. (A slow noise cut at a height, frayed by the plating, drew
+                        // camouflage patches instead of holes.)
+                        float4 hit = SFHit(q, _Torn);
+                        half edge = hit.w + (SFNoise3(q * 4.5) - 0.5) * 0.26 + (0.3 - struck) * 0.05;
+                        half soft = min(0.015 + length(fwidth(i.positionWS)) * _DamageSeed.w * 1.2, 0.3);   // edge-on and far it passed 1: steel where nothing struck
+                        half hole = 1.0 - smoothstep(-soft, soft, edge);
+                        half lip = (1.0 - smoothstep(0.05, 0.05 + soft, edge)) * (1.0 - hole);
+                        half soot = 1.0 - smoothstep(0.0, 0.30, edge);
+                        half3 away = hit.xyz - nOS * dot(hit.xyz, nOS);
+                        nDetail = normalize(nDetail - slope * (3.2 * dent) + away * (lip * 0.9 - soot * (1.0 - lip) * 0.35));
+                        n = TransformObjectToWorldNormal(nDetail);
+                        albedo = lerp(albedo, half3(0.02, 0.018, 0.016), soot * 0.75);
+                        albedo = lerp(albedo, _WearColor.rgb * 0.85, lip * 0.8);
+                        metallic = lerp(metallic, 0.6, lip);
+                        smooth = lerp(smooth, 0.45, lip);
+                        float3 inward = rp + normalize(TransformWorldToObjectDir(-viewWS)) * (0.45 / _DamageSeed.w);
+                        half2 rib = smoothstep(0.74, 0.80, frac(inward.xy * _DamageSeed.w * 1.3 + inward.z * 0.7));
+                        albedo = lerp(albedo, lerp(half3(0.004, 0.004, 0.004), half3(0.045, 0.04, 0.036), max(rib.x, rib.y)), hole);
+                        metallic *= 1.0 - hole;
+                        smooth *= 1.0 - hole;
+                        ao *= 1.0 - hole * 0.8;
+                        emission *= 1.0 - max(hole, soot * 0.7);
+                    }
+                    if (_Blood > 0.001)
+                    {
+                        // Dark, soaked in, longer down than across; dull on cloth and a little wet on plate.
+                        float3 b = dp * float3(6.0, 3.6, 6.0);
+                        half soak = SFNoise3(b) * 0.7 + SFNoise3(b * 2.7) * 0.3 + (struck - 0.3) * 0.12;
+                        half wet = smoothstep(0.0, 0.07, soak - lerp(0.71, 0.52, _Blood));
+                        albedo = lerp(albedo, half3(0.075, 0.007, 0.005), wet * 0.88);
+                        smooth = lerp(smooth, 0.42, wet);
+                        metallic *= 1.0 - wet * 0.8;
+                    }
                     // Under heavy damage something still smoulders inside a few of the worst
                     // wounds: a dull, slow glow in the heart of a struck place where the damage
                     // has got furthest, and burning units glow all over. (It was a bright line
@@ -530,10 +632,18 @@ Shader "StarForge/Unit"
 
             HLSLPROGRAM
             #pragma target 3.5
-            #pragma vertex SFShadowVert
+            #pragma vertex UnitShadowVert
             #pragma fragment SFShadowFrag
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "SFPasses.hlsl"
+            struct UnitAttributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
+            SFShadowVaryings UnitShadowVert(UnitAttributes v)
+            {
+                SFSimpleAttributes s; s.positionOS = v.positionOS; s.normalOS = v.normalOS;
+                SFShadowVaryings o = SFShadowVert(s);
+                if (SFPartLost(v.color.a)) o.positionCS = SF_GONE;
+                return o;
+            }
             ENDHLSL
         }
 
@@ -545,9 +655,17 @@ Shader "StarForge/Unit"
 
             HLSLPROGRAM
             #pragma target 3.5
-            #pragma vertex SFDepthVert
+            #pragma vertex UnitDepthVert
             #pragma fragment SFDepthFrag
             #include "SFPasses.hlsl"
+            struct UnitAttributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
+            SFDepthVaryings UnitDepthVert(UnitAttributes v)
+            {
+                SFSimpleAttributes s; s.positionOS = v.positionOS; s.normalOS = v.normalOS;
+                SFDepthVaryings o = SFDepthVert(s);
+                if (SFPartLost(v.color.a)) o.positionCS = SF_GONE;
+                return o;
+            }
             ENDHLSL
         }
 
@@ -559,10 +677,18 @@ Shader "StarForge/Unit"
 
             HLSLPROGRAM
             #pragma target 3.5
-            #pragma vertex SFDepthVert
+            #pragma vertex UnitDepthVert
             #pragma fragment SFDepthNormalsFrag
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
             #include "SFPasses.hlsl"
+            struct UnitAttributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
+            SFDepthVaryings UnitDepthVert(UnitAttributes v)
+            {
+                SFSimpleAttributes s; s.positionOS = v.positionOS; s.normalOS = v.normalOS;
+                SFDepthVaryings o = SFDepthVert(s);
+                if (SFPartLost(v.color.a)) o.positionCS = SF_GONE;
+                return o;
+            }
             ENDHLSL
         }
     }

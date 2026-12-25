@@ -259,6 +259,11 @@ speed, Skimmers skim over it at full speed, and deeper water stops everyone.
 Boulders block everything except Maulers, which crush them and open the ground
 for all.
 
+**Damage shows** *(new)*: what is hurt looks it, more with every loss. Structures are holed and
+sooted, vehicles are dented, holed and lose skirts, bins and aerials, and soldiers bleed. Repairs
+close the holes and bring the lost parts back. A structure you last saw through the fog keeps the
+damage you saw.
+
 **Veterancy** *(new)*: units rank up at 2, 5 and 10 kills (+15% damage and +10%
 health per rank) and slowly repair once out of combat. **A soldier may earn a cape**: at
 each promotion from the second stripe on, a Trooper, Thumper, Scorcher, Marksman, Rocketeer or

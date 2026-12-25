@@ -326,7 +326,8 @@ namespace StarForge.EditorTools
         /// has no channel and draws as it did: RigRestTrials.Reimport brings it in, .Check proves it.</summary>
         void OnPostprocessModel(GameObject root)
         {
-            if (!assetPath.StartsWith(ModelDir) || !assetPath.EndsWith(RigSuffix)) return;
+            if (!assetPath.StartsWith(ModelDir)) return;
+            if (!assetPath.EndsWith(RigSuffix)) { MarkLooseParts(root); return; }
             foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 var mesh = smr.sharedMesh;
@@ -343,6 +344,57 @@ namespace StarForge.EditorTools
                 }
                 mesh.SetUVs(1, rest);
                 mesh.SetUVs(2, restNormal);
+            }
+        }
+
+        /// <summary>Vertex colour A: the damage each part of View/LooseParts goes at, 1 on all that stays. A part is a
+        /// shell of its own in the mesh, found by its middle and size; whatever lies wholly within its box (straps,
+        /// rivets, a sight's glass) goes with it.</summary>
+        void MarkLooseParts(GameObject root)
+        {
+            string model = Path.GetFileNameWithoutExtension(assetPath);
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = mf.sharedMesh;
+                if (mesh == null) continue;
+                var rows = System.Array.FindAll(StarForge.View.LooseParts.All, p => p.model == model && p.mesh == StarForge.View.LooseParts.MeshName(mesh));
+                if (rows.Length == 0) continue;
+                var at = mesh.vertices;
+                var colours = mesh.colors32;
+                if (colours.Length != at.Length) { Debug.LogError($"LooseParts: {model} has no vertex colours"); continue; }
+                // Shells: triangles joined through corners at the same place (hard edges split the vertices).
+                var up = new int[at.Length];
+                var byPlace = new System.Collections.Generic.Dictionary<Vector3Int, int>();
+                int Top(int i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; }
+                for (int i = 0; i < at.Length; i++)
+                {
+                    up[i] = i;
+                    var cell = Vector3Int.RoundToInt(at[i] * 5000f);
+                    if (byPlace.TryGetValue(cell, out int same)) up[i] = Top(same); else byPlace[cell] = i;
+                }
+                var tris = mesh.triangles;
+                for (int k = 0; k < tris.Length; k += 3) { up[Top(tris[k])] = Top(tris[k + 1]); up[Top(tris[k + 1])] = Top(tris[k + 2]); }
+                var box = new System.Collections.Generic.Dictionary<int, Bounds>();
+                for (int i = 0; i < at.Length; i++)
+                {
+                    int s = Top(i);
+                    if (box.TryGetValue(s, out var b)) { b.Encapsulate(at[i]); box[s] = b; } else box[s] = new Bounds(at[i], Vector3.zero);
+                }
+                var goes = new System.Collections.Generic.Dictionary<int, float>();
+                int found = 0;
+                foreach (var row in rows)
+                {
+                    bool hit = false;
+                    foreach (var b in box.Values) hit |= (b.center - row.at).magnitude < 0.04f && (b.size - row.size).magnitude < 0.06f;
+                    if (!hit) { Debug.LogError($"LooseParts: no shell in {model} at {row.at} of size {row.size}: measure the part again"); continue; }
+                    found++;
+                    var whole = new Bounds(row.at, row.size + Vector3.one * 0.12f);
+                    foreach (var kv in box)
+                        if (whole.Contains(kv.Value.min) && whole.Contains(kv.Value.max)) goes[kv.Key] = row.lostAt;
+                }
+                for (int i = 0; i < at.Length; i++) colours[i].a = goes.TryGetValue(Top(i), out float when) ? (byte)Mathf.RoundToInt(when * 255f) : (byte)255;
+                mesh.colors32 = colours;
+                Debug.Log($"LooseParts: {model}/{mesh.name}: {found} of {rows.Length} parts found, {goes.Count} shells of {box.Count} marked");
             }
         }
 
