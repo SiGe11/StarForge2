@@ -8,14 +8,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 STATE = os.path.join(ROOT, ".git", "sf_rest.json")
 # [text, source] pairs, base64 of zlib of JSON. Public domain, each wording checked at its source; add none from memory.
 LINES = json.loads(zlib.decompress(base64.b64decode(
-    "eNqNVEtr20AQ/iuDTy0IYcdpAr45oSRumyaQ3kIOI2lkLV7vKvuw43/fb3ft9pAaCjrsMNLM91q9vExu7VbogMdG50XvxBOP7AIpEywxdeIF1ai5lYrYdOTE"
-    "BzT2g9JSTyqaPLDb0NViPqvouzJr+sZbTLlRjZbJa0Uvk5/Rv0XeUvrwLSqKjXqLksqaPt0LRllSnmQn7rAfxEmqjM3H+nNa8SxGWq7owTrW9ENCEOfpoox/"
-    "VoF8UFoDM4XhQK3gnKCmxsAognA7oCdCuRyA02fwy6axAXO9+Ip+DUJ3VndisGMtpqsouJpu+T1YU5bd5N0JIBsasKSPmvYqDImZBCMecwIahLl5ZX7LE947"
-    "vhgc71gVhDt556CsIduTH5VTIaP62rZavGIfoOTl4uqsspKE9LIdgYldG7egajrwXo5Wawt9y4E6K0lTOKf3fPC0ERlpAI3G7qlzvDdF6XsonJx+hPF0Uc+m"
-    "ZdFjdDRIzoXPCdCZaDTQPcnsZISEyQBoWGLxzIgQLeM6whyDkbfW9PgKbD3N6lnR9il6OZykLTaWmG0QgCRkoBUhO3e2y1OfPOstXV4tZtNzoiwDEoXvgkK0"
-    "vU2xwiAbob4OVUILDseojHafuhYEgkrBS6lHA1ehLzhQN0hNyKxPeW+jBzMnWkWo8CBQPNsIs+r5KTSeY3OKzcr8zUeJpqEWeihkrZVjSptyDaGCE7MOQ962"
-    "8qx4oPl0MftyjvGvzC7d0xQwZQpy6NY4y92RR75YK4QF8AfpqLfuf82a1hfXH+xaFoGhT86Sx+/AnP4R/KfnR+HNx0zPF9fnyDzHvletEuCJxQ2hjg/JtHSU"
-    "ndKFjO2PdgSU+/QHuvzXzNffHumhyg==")))
+    "eNqNVE1v2zAM/StEThtgGE3TtUBuaTG02da1QHYrepBtOhaiSK5EJc2/35OUbIcuwIAczFAm35f88jK5c1umA34u+sBmx4HUqLyQtuJIUceBUY1GtVyRsh15"
+    "DoLGftCG60lFk0flN3Q9n00r+q7tmr6pLabc6sbw5LWil8nPGN6i2lJ68S1qio1+i5zKmj49MEY50oF4x/6wH9hzqqzLj/XntGLFlltV0aPzytAPFmEf6LKM"
+    "X2mhINoYYCYZDtQynhPU1BgUCmHVDugxUy4H4AwZ/KJpnGBu4FDRr4Hp3pmOLXas2XYVia/pTr2Ls2XZbd6dACpLA5b00dBey5CYsVgOmCNoEObmlflUIJw7"
+    "HhSvdkoXhDt+V6KdJddTGLXXklF9bVvDQasgUPJqfn1O2cXojHEUYKLo1PMugkleG+CPFTIHr1va4u+KLGM/0HcOZ4akxV4dAjVgSgMoNW6f1z9A5mT3E9yn"
+    "y3p6UXRYbRGMsvgpegzIOQk5ESYTjxY+JNk9j5A0GQJNS0xWCpGiRVxHmGUx/c7ZHm+BfaBpPS07ngH0cJK62Fpit0EgkrBCS0KW7l2Xpz4HZbZ0dT1PIM+I"
+    "JEgY3ksKQaoUMwxyEW4YqRJacDhGZ3T71HUgIDoFMd0CNHA1+oIDdQPlJLM+5b+NAcw8Gx2hwiN3WrKtMK+enUIUVGxOMVrav3kpUbXUQg+N7LV8TG1TriVU"
+    "8GzXMuRty6C0Gmh2MZ9+Ocf4V2aX7m0KnLYFOXRrvFPdkUe+aEsKcLEduKPe+f8166K+vPlg16IIDH02zGOJ3+mbof70wshq8zHjs/nNOTKr2Pe61SnLsbjB"
+    "1KlDMi098k6bQsb1RzsE5T59ka7+NfP1NzI2p/Q=")))
 
 
 def human(r):
