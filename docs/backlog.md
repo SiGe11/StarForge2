@@ -166,6 +166,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 114 | Weekly maintenance: tools, backlog, backups, disk, licences | Process / Tools | open (weekly; last run 2026-12-23) | Opus 5.6 · medium · no |
 | 115 | An order dropped when the NavMesh is rebuilt | World | done (e11e503, 2026-12-25) | Opus 5.6 · medium · no |
 | 116 | Hills stop tower shells | World | open (2026-12-23, the author's card) | Opus 5.6 · high · no |
+| 117 | The Mech-Hunter strong enough for today's Mech | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
+| 118 | Scorcher and Thumper: weak in battle too? | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
 
 ---
 
@@ -1739,6 +1741,26 @@ Check: `BugTrials.GiveWayTower`'s rise scene, whose target turns round (now each
 `BugTrials.Targeting` 4 of 4; one Editor Full.
 Model: Opus 5.6 · high (a World rule and balance).
 
+### 117. The Mech-Hunter strong enough for today's Mech
+The author's card, 2026-12-26: "Make it stronger" (asked because a bare Mech now takes 9 of its shots, target about 6, and it loses the fight with four Troopers beside it, which it used to win). The Mech gets a bit more vulnerable: he accepted that.
+Why it fell behind: the Mech's hull grew x1.45 on 2026-11-25 (his "a bit more stronger") and the lance did not follow. `RosterTrials.Hunter` now: a bare Mech in 9 shots, the fair fight (Mech-Hunter and 4 Troopers) lost with the Mech at 27-34 %; recorded before it: 6 shots at `vsMech` 8, 7 at 7, the Mech down in 11-14 s with 4-5 of 5 left.
+Decided: its damage, not its price, reach or number (one a side, 75 s wait stay). Open: `vsMech` (7 in `PrefabBuilder`) also applies to the Ironclad (`UnitDef.MechLike`), which is down in 2 shots and should stay there: a factor for the Mech alone, or a number that leaves the Ironclad at 2.
+What leans on it: `MechBrain` keeps out of the lance's reach and weighs `vsMech` (`EnemyDps`, `MechCore`'s target score at `vsMech > 2`); the Commander sends soldiers at a Mech-Hunter near its Mech.
+Looked (2026-12-26): Company of Heroes 2 has no single unit beat its heaviest tanks, several together do ([Prima guide](https://primagames.com/eguides/company-of-heroes-2-eguide/advanced-tactics/unit-tactics/vehicles)): used, the target is the fight with four Troopers, not a duel.
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (The Mech-Hunter), `Assets/StarForge/Scripts/World/Mech/CLAUDE.md`.
+Check: `RosterTrials.Hunter` (a bare Mech in about 6 shots, down with 4 Troopers beside it, an Ironclad still in 2, 0 errors); `AuditTrials.HunterOdds`; one Editor Full, which 118 may share.
+Model: Opus 5.6 · high (balance, and the Mech's brain reads the number).
+
+### 118. Scorcher and Thumper: weak in battle too?
+The author's card, 2026-12-26: "Put it on the list": first whether they are also weak in real battles, then tune if needed.
+`RosterTrials.Duels` (all 136 equal-ore pairs, one run, 2026-12-25): Scorcher 2-14, Thumper 1-13-2; in the round before the tactical combat 9-7 and 6-9. The target (every type wins some, none all) still holds.
+Looked (2026-12-26): equal-cost duels are a poor measure of a unit's worth in a real fight ([Spring forum](https://springrts.com/phpbb/viewtopic.php?p=465346)): used, hence battles first. Hard counters trade best by design ([Game Developer](https://www.gamedeveloper.com/design/in-defense-of-hard-counters-in-real-time-strategy-games)): used, each is judged against what it is for.
+First step, no tuning: mixed armies of equal ore, with and without the unit, against infantry in cover (the Thumper's and the Scorcher's prey), several maps; whether the AI's armies that hold them win less. Then a card with the numbers: leave, or what to raise.
+Trap: the Thumper throws over cover and the Scorcher must get close; since the tactical combat a duel in the open suits neither.
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (The other four types; Balance is measured, not guessed), `docs/measurements.md` (Wider roster).
+Check: the mixed fights, before and after; `RosterTrials.Duels` once at the end; one Editor Full, which 117 may share, only when a number changed.
+Model: Opus 5.6 · high (balance).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1867,4 +1889,6 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 114 added 2026-12-23 (the author): weekly maintenance, a repeating item that is never `done`; needs nothing, blocks nothing; docs and checks only, free beside game-code items.
 115 added 2026-12-23 (found by 32 build 1): an order dropped at a NavMesh rebuild; needs nothing, blocks nothing; wants one Editor Full.
 116 added 2026-12-23 (the author's card, from 105): hills stop tower shells; needs nothing, blocks nothing; wants one Editor Full, which 115 may share.
+117 added 2026-12-26 (the author's card): the Mech-Hunter's lance raised to match the stronger Mech; needs nothing, blocks nothing; may share one Editor Full with 118.
+118 added 2026-12-26 (the author's card): whether the Scorcher and the Thumper are weak in battle, then tuning; needs nothing, blocks nothing; may share one Editor Full with 117.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.

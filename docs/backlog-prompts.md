@@ -95,6 +95,8 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 114 | Weekly maintenance | Opus 5.6 · medium | no | none |
 | 115 | An order dropped at a NavMesh rebuild | Opus 5.6 · medium | yes | Editor Full |
 | 116 | Hills stop tower shells | Opus 5.6 · high | yes | Editor Full |
+| 117 | The Mech-Hunter strong enough for today's Mech | Opus 5.6 · high | yes | Editor Full |
+| 118 | Scorcher and Thumper: weak in battle too? | Opus 5.6 · high | yes | Editor Full, if tuned |
 
 ---
 
@@ -1340,4 +1342,36 @@ Checks: BugTrials.GiveWayTower with the turned scene; BugTrials.TowerLines on ma
 Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 116 to done (<work sha>, <date>); no push.
 End with "DONE 116: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 116: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 117. The Mech-Hunter strong enough for today's Mech
+Opus 5.6 · high, reviewer by CLAUDE.md's rule. May share its Editor Full with 118.
+
+Relations: needs none; never beside 118 (`Editor/PrefabBuilder.cs`); before none.
+```text
+Backlog item 117 in /Users/sige/starforge: a Mech-Hunter with four Troopers beats a bare Mech again. Read item 117 with python3 Tools/backlog.py show 117.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 117, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 117's index status to in progress (<this session's title>, <date>); then run RosterTrials.Hunter on the unchanged rules.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: the lance's damage against the Mech (the author, 2026-12-26: stronger, the Mech a bit more vulnerable). The Ironclad stays down in 2 shots. Out: its price, reach, the one-a-side rule, the Mech's hull.
+Checks: RosterTrials.Hunter (about 6 shots, the fair fight won, 0 errors) and AuditTrials.HunterOdds, before and after, with Tools/lab.py; one Editor Full at the end; reviewer.
+Rules: verify-change, editor-queue; AI invariants; docs/gameplay.md and docs/mechs.md where they give the number; lore section 13's rules table.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 117 to done (<work sha>, <date>); no push.
+End with "DONE 117: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 117: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 118. Scorcher and Thumper: weak in battle too?
+Opus 5.6 · high, reviewer by CLAUDE.md's rule. May share its Editor Full with 117.
+
+Relations: needs none; never beside 117 (`Editor/PrefabBuilder.cs`); before none.
+```text
+Backlog item 118 in /Users/sige/starforge: say with numbers whether the Scorcher and the Thumper are weak in real battles, then raise them if the author wants it. Read item 118 with python3 Tools/backlog.py show 118.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 118, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 118's index status to in progress (<this session's title>, <date>); then measure, no tuning.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: mixed armies of equal ore with and without each unit, against infantry in cover, on several maps; then a card with the numbers (leave, or what to raise). Out: other units' numbers, new abilities.
+Checks: those fights with Tools/lab.py, before and after a change; RosterTrials.Duels once at the end; one Editor Full only when a number changed; reviewer.
+Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 118 to done (<work sha>, <date>); no push.
+End with "DONE 118: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 118: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
