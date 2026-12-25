@@ -18,7 +18,13 @@ Reasons, baselines and the adaptive-resolution rules: `Assets/StarForge/Scripts/
 - It does not see the HUD, frame pacing, stutters, heat, loading or Mech fights. **Those are the monthly full-screen run's** (`Tools/monthly_run.py`, below); name in the report what waits for it.
 
 ## The monthly full-screen run (`Tools/monthly_run.py`; the only test that needs the Mac to itself)
-He gives a few hours a month and types nothing: **when he says he leaves the Mac for about two hours, the session he tells does all of it.** The last run (newest folder in `Builds/monthly/`) is under 30 days old: no run. Else `ready` at once (builds the player, checks what a run needs) and tell him in one line what only he can do: leave the Mac on the charger and the screen unlocked; then the run in the background (~75 min, two hours at most), `report`, and on a pass `accept` (today's build becomes the `anchor`); a miss goes to him as a card. He is back before it ends: stop the run (your own process), it goes on next time with its `--dir`. Never ask him to leave for it. **No other fps, burst or gallery run in a window or full screen, unless he asks for that one**: such a run takes his screen. Everything from here to "AI evaluation" is about those runs.
+He gives a few hours a month and types nothing. **He is told when it takes place, and never finds it on his screen by surprise** (the author's word 2026-12-25):
+1. **Due** (30 days after the last whole run, or one stands part-way): the hook at a session's start hands one session the notice (`monthly_run.py due`). It answers his request first, then asks him by one card when he will be away, and writes his answer down with `told DAYS`. Never press him to leave.
+2. **He says he is leaving for 20 minutes or more**, and a run is due or part-way (`due` is silent once he was told: look at the newest folder in `Builds/monthly/`, a `whole` file in it is a finished run): the session he tells runs `ready` at once (builds the player, checks what a run needs) and says in one line how long it takes and what only he can do: charger in, screen unlocked. Then the run in the background with `--budget-min` = the time he gave. It begins a minute after his last touch.
+3. **He is back:** the run stops by itself within seconds of keys or mouse (75) and loses at most one pair (16 min). **It goes on with the same command** in his next absence, up to 14 days later; `ready` then keeps its build. Shorter absences add up.
+4. **Tell him** each time it ended: how far it got and what is left, or the `report`. A pass: `accept` (today's build becomes the `anchor`); a miss goes to him as a card.
+
+ **No other fps, burst or gallery run in a window or full screen, unless he asks for that one**: such a run takes his screen. Everything from here to "AI evaluation" is about those runs.
 
 ## Before any run
 1. `pmset -g batt` — record it with the number (a charging battery costs ~3 fps; Low Power Mode on battery).

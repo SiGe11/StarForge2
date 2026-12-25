@@ -177,6 +177,18 @@ def full_read(ti, path):
     return (off or 1) <= 1 and (lim is None or lim >= n)
 
 
+def monthly_notice(root):
+    """The monthly full-screen test is due: this session tells the author (Tools/monthly_run.py due; he asked to be told,
+    2026-12-25). Silent when it is not, and when the tool fails."""
+    import subprocess
+    try:
+        r = subprocess.run([sys.executable, os.path.join(root, "Tools", "monthly_run.py"), "due"], capture_output=True, text=True, timeout=8)
+    except (OSError, subprocess.SubprocessError):
+        return
+    if r.returncode == 0 and r.stdout.strip():
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "[StarForge] " + r.stdout.strip()}}))
+
+
 def main():
     d = json.load(sys.stdin)
     root = os.environ.get("CLAUDE_PROJECT_DIR") or d.get("cwd") or os.getcwd()
@@ -187,6 +199,8 @@ def main():
     state_path = os.path.join(root, "Temp", f"sf_area_notes_{sid}{'_' + aid if aid else ''}.json")
     ev = d.get("hook_event_name", "")
     if ev in ("SessionStart", "PostCompact"):
+        if ev == "SessionStart" and d.get("source") != "compact":
+            monthly_notice(root)
         # A resumed session's transcript still holds the notes it was given; only a new
         # context (startup, /clear, compaction) needs them again.
         if ev == "SessionStart" and d.get("source") == "resume":
