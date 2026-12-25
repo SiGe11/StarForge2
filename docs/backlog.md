@@ -859,7 +859,7 @@ What the next builds stand on: World notes, "Sides and pacts"; `GameBootstrap.tr
 - AoE II stops a fallen player's units (summary): not used, his answer has them fight on.
 
 **Build 2 done (fe31037, 2026-12-25): the field.** Map layouts for three and four bases on 320 m, ore in rings, the fair draw, grids and previews by the map's size; the menu still offers only the 1 v 1 field, whose maps are the same to the bit.
-What build 3 stands on: MapGen notes, "Layouts". **For build 3:** whatever sets `mapSeed` must set `mapLayout` too (`Campaign.cs`, the Season's start and the setup in `MenuController`); a ground order over ~440 m of winding way can end short (`Unit.KeepGoing`): fix it in build 3 (the author's card, 2026-12-25), a 1 v 1 compared before and after. The kept house on 82% of `Three` maps is enough (his card, the same day). Numbers: docs/measurements.md, "The field".
+What build 3 stands on: MapGen notes, "Layouts". **For build 3:** whatever sets `mapSeed` must set `mapLayout` too (`Campaign.cs`, the Season's start and the setup in `MenuController`); a ground order over ~440 m of winding way can end short (`Unit.KeepGoing`): fix it in build 3 (the author's card, 2026-12-25), a 1 v 1 compared before and after. The kept house on 82% of `Three` maps is enough, and a pass under three cells wide joins nothing on the bigger fields (his cards, the same day). Numbers: docs/measurements.md, "The field".
 
 **Looked (2026-12-23, build 2):**
 - 0 A.D. [player.js](https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/maps/random/rmgen-common/player.js) has an arrangement with allies closest: used, allies are neighbours.
