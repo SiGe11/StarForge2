@@ -858,7 +858,7 @@ What the next builds stand on: World notes, "Sides and pacts"; `GameBootstrap.tr
 - Return to the Roots shared the fog between allies but not what stood in it ([643064](https://bugs.launchpad.net/bugs/643064)): used, the grids and the spotted flags moved to pacts together, `Sight` tests both.
 - AoE II stops a fallen player's units (summary): not used, his answer has them fight on.
 
-**Build 2 done (WORKSHA, 2026-12-25): the field.** Map layouts for three and four bases on 320 m, ore in rings, the fair draw, grids and previews by the map's size; the menu still offers only the 1 v 1 field, whose maps are the same to the bit.
+**Build 2 done (fe31037, 2026-12-25): the field.** Map layouts for three and four bases on 320 m, ore in rings, the fair draw, grids and previews by the map's size; the menu still offers only the 1 v 1 field, whose maps are the same to the bit.
 What build 3 stands on: MapGen notes, "Layouts". **For build 3:** whatever sets `mapSeed` must set `mapLayout` too (`Campaign.cs`, the Season's start and the setup in `MenuController`); a ground order over ~440 m of winding way can end short (`Unit.KeepGoing`). Numbers: docs/measurements.md, "The field".
 
 **Looked (2026-12-23, build 2):**
