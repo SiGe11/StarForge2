@@ -64,7 +64,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 12 | Deserters answer the Mech | Mech | open | Opus 5.6 · high, reviewer xhigh · no |
 | 13 | Mech and opponent weigh enemy Mech-Hunters | AI | merged into 8 (the author's card, 2026-12-19) | - |
 | 14 | Smoke: counterplay and less of it | Combat | open | Opus 5.6 · high · no |
-| 15 | Visible damage on structures, vehicles, soldiers | Look | in progress (Backlog 15, 2026-12-24) | Opus 5.6 · medium · no |
+| 15 | Visible damage on structures, vehicles, soldiers | Look | done (8021e54, 2026-12-25) | Opus 5.6 · medium · no |
 | 16 | Missed rounds mark the ground | Look | done (258751c, 2026-12-09; fps b0d0cab: no cost) | Sonnet 5.5 · medium · no |
 | 17 | Better air dogfights | Combat | open | Opus 5.6 · high, reviewer xhigh · no |
 | 18 | Fire starts less often, spreads the same | World | done (already in the game, per the author 2026-12-08) | Sonnet 5.5 · medium · no |
