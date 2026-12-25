@@ -6,16 +6,15 @@ import base64, calendar, glob, json, os, sys, time, zlib
 MANY, WITHIN, REST, LOOK = 8, 3600, 3600, 120     # messages, in s; s until the next advice; s between two looks while a session works
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STATE = os.path.join(ROOT, ".git", "sf_rest.json")
-# [text, source] pairs, base64 of zlib of JSON. Public domain, each wording checked at its source; add none from memory.
+# [text, source] pairs, base64 of zlib of JSON. Modern English only: a public domain text, checked at its source, or our own wording of an old one.
 LINES = json.loads(zlib.decompress(base64.b64decode(
-    "eNqNVE1v2zAM/StEThtgGE3TtUBuaTG02da1QHYrepBtOhaiSK5EJc2/35OUbIcuwIAczFAm35f88jK5c1umA34u+sBmx4HUqLyQtuJIUceBUY1GtVyRsh15"
-    "DoLGftCG60lFk0flN3Q9n00r+q7tmr6pLabc6sbw5LWil8nPGN6i2lJ68S1qio1+i5zKmj49MEY50oF4x/6wH9hzqqzLj/XntGLFlltV0aPzytAPFmEf6LKM"
-    "X2mhINoYYCYZDtQynhPU1BgUCmHVDugxUy4H4AwZ/KJpnGBu4FDRr4Hp3pmOLXas2XYVia/pTr2Ls2XZbd6dACpLA5b00dBey5CYsVgOmCNoEObmlflUIJw7"
-    "HhSvdkoXhDt+V6KdJddTGLXXklF9bVvDQasgUPJqfn1O2cXojHEUYKLo1PMugkleG+CPFTIHr1va4u+KLGM/0HcOZ4akxV4dAjVgSgMoNW6f1z9A5mT3E9yn"
-    "y3p6UXRYbRGMsvgpegzIOQk5ESYTjxY+JNk9j5A0GQJNS0xWCpGiRVxHmGUx/c7ZHm+BfaBpPS07ngH0cJK62Fpit0EgkrBCS0KW7l2Xpz4HZbZ0dT1PIM+I"
-    "JEgY3ksKQaoUMwxyEW4YqRJacDhGZ3T71HUgIDoFMd0CNHA1+oIDdQPlJLM+5b+NAcw8Gx2hwiN3WrKtMK+enUIUVGxOMVrav3kpUbXUQg+N7LV8TG1TriVU"
-    "8GzXMuRty6C0Gmh2MZ9+Ocf4V2aX7m0KnLYFOXRrvFPdkUe+aEsKcLEduKPe+f8166K+vPlg16IIDH02zGOJ3+mbof70wshq8zHjs/nNOTKr2Pe61SnLsbjB"
-    "1KlDMi098k6bQsb1RzsE5T59ka7+NfP1NzI2p/Q=")))
+    "eNqNVMtuGzEM/BXCl14Whl9NAN/yamugQQrkEBRBDvQu1xIsS67Ireq/LyXZRoqiRk9eLeUZcma4r6+ju7AjwD1GAeslAEJHTFGog73DlhpA30EkFsBkrKPx"
+    "qIHRI8YtXC3n0wZeQnQdPPiNs2zg1q4djd4aeB29mEA/KYJlyL+HZChSPvlQHgvQM3lqsYHHENHBVxKhyDCrCM9W4MdgSdxBm4NDGCK05FztSYvJOgdC2Jpc"
+    "rDRirN8U7Jv1GhWYiRsIniD0IIbgvswHn1APkSvTbSHOzSEYBe8HJUlWTOX3xIohWgFJ4XSD6w2H6xBLR61BVnLAPoMl67vSx0PbOmKLLMSwWF5d0OxmH5wL"
+    "0AXKMqnkLuGBYUu0B6PdrUOCLmLyBfiLipYdelLLYDaeTirIk8pkqDjKxTllZxi8WJdFy2/4qGf1ANV5uBk2A4v1incXfK9/scEzTMfTk0Sg5ZP4WzUxCyKw"
+    "AtzB51BH/cbodrC4Wk4nl6bUwfwBdho9Jc7OtSaoT019VpWzsHnOmslsPJPrC/Na41qHOCWxHVi7j+TsoC49UmcFpTS/GM8r4/ccHZZIfqOOldgojmpwtrdG"
+    "ykOrs9uOfFvzuWK0aGA+WU4/XphI8SHleOfGFWV33JsVJGQIg7Bi1ldS1mAFrA61Rtes1/T8nxWT8ez6qCCI1b1VbUo0WPfSn3YVzzXeE27/juB8eX1hlPvg"
+    "P0hR2f+yQaXN/UnYhRhDav44nYV8f9VKturojei0KX8oFv9gfPsNJ8+DyQ==")))
 
 
 def human(r):
