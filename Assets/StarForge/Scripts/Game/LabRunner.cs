@@ -1,11 +1,12 @@
 // LabRunner.cs — an Editor trial in a player with no window, so that it needs neither the Editor nor the screen:
 //
 //     Quenchstone -batchmode -sflab <Type.Method> -sflabdir <folder> -sflabout <abs file> [-sflabreport <Type.Method>]
-//                 [-sflabuntil <regex>] [-sflabfast]
+//                 [-sflabuntil <regex>] [-sflabfast] [-sflabbare]
 //
 // The file gets the exit code, then what was said; <file>.now how far it is. Without -sflabreport the report is the method
 // the first answer names, else <Method>Report or the type's Report. -sflabfast: every frame counts as 1/60 s however soon
 // it is done, so a trial is over in a fraction of its time (one that times something by the real clock must not use it).
+// -sflabbare: the display parts and the cameras are off, as in an evaluation (Undrawn.cs), for a trial that reads only rules.
 // The folder holds the trials as the Editor compiles them (Assembly-CSharp-Editor.dll) and a stand-in for the few Editor
 // calls they make (Tools/lab/EditorStandIn.cs); a trial that needs more of the Editor ends with exit 3 and says of what.
 // The method is called once the match scene is up, as `editor.sh play` + `call`; then its report every half second until it
@@ -48,7 +49,9 @@ namespace StarForge.Game
         RenderTexture target;
         int errors, pictures, same;
         float next;
-        bool started, fast, known, editors;
+        bool started, fast, bare, known, editors;
+        GameWorld shown;      // the world whose scene was last seen: a restarted match brings its display parts anew
+        int bareAt = -1, bareParts;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Wanted()
@@ -63,7 +66,7 @@ namespace StarForge.Game
         {
             var args = DevFlags.Args;
             string Value(string flag) { int i = Array.IndexOf(args, flag); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
-            run = Value("-sflab"); report = Value("-sflabreport"); until = Value("-sflabuntil"); folder = Value("-sflabdir"); outPath = Value("-sflabout"); fast = Array.IndexOf(args, "-sflabfast") >= 0; known = Array.IndexOf(args, "-sflabknown") >= 0;
+            run = Value("-sflab"); report = Value("-sflabreport"); until = Value("-sflabuntil"); folder = Value("-sflabdir"); outPath = Value("-sflabout"); bare = Array.IndexOf(args, "-sflabbare") >= 0; fast = Array.IndexOf(args, "-sflabfast") >= 0; known = Array.IndexOf(args, "-sflabknown") >= 0;
             Application.logMessageReceived += Heard;
             QualitySettings.vSyncCount = 0;
             // Its batches are brought up to date after the engine's own drawing, which no window means none of: a trial that
@@ -90,6 +93,7 @@ namespace StarForge.Game
             int cap = Time.captureDeltaTime > 0f ? -1 : Fps;   // no cap on a pinned step (its trial's or -sflabfast); the game sets its own at a scene's start
             if (Application.targetFrameRate != cap) Application.targetFrameRate = cap;
             pump?.Invoke();
+            if (bare) Strip();
             if (!started)
             {
                 if (Time.frameCount < 5 || GameBootstrap.Instance == null || GameWorld.Instance == null || MapInfo.Instance == null) return;
@@ -127,6 +131,17 @@ namespace StarForge.Game
                 if (works.Length == 0) End(0, now);
                 else End(4, now + $"\nIt has read so for {StillUnknown / 2} s with {string.Join(", ", works)} still there: its last word, or a step it stands at? Read it; then --until REGEX, or a row in Tools/lab/trials.txt.");
             }
+        }
+
+        /// <summary>The display parts off, some frames into every scene (one switched off before its Start never runs it).</summary>
+        void Strip()
+        {
+            var w = GameWorld.Instance;
+            if (w == null) return;
+            if (w != shown) { shown = w; bareAt = Time.frameCount + 5; }
+            if (bareAt < 0 || Time.frameCount < bareAt) return;
+            bareAt = -1;
+            bareParts = Undrawn.Apply();
         }
 
         /// <summary>The trials' own components in the scene.</summary>
@@ -206,6 +221,7 @@ namespace StarForge.Game
         void End(int code, string last)
         {
             if (last != null) said.AppendLine(last);
+            if (bare) said.AppendLine($"display parts off: {bareParts}");
             if (pictures > 0) said.AppendLine($"{pictures} picture(s) of the screen not taken, there is none here: for them run it in the Editor");
             File.WriteAllText(outPath + ".tmp", code + "\n" + said);
             File.Move(outPath + ".tmp", outPath);

@@ -3,6 +3,7 @@
 
   python3 Tools/lab.py run GuildTrials.Run [REPORT] [--until REGEX] [--seconds 540]     in the background; prints what `editor.sh wait` would
   python3 Tools/lab.py run X.Run --use Assets/StarForge/Editor/X.cs=<copy>              a trial still staged (--add for a new file)
+  python3 Tools/lab.py run X.Run --bare                                                 the display parts off (effects, plants, cameras ...)
   python3 Tools/lab.py build | list | --selftest
 
 The report's method is found by name (RunReport, or the type's Report); give it when it is called otherwise. The trials are
@@ -10,7 +11,8 @@ compiled as the Editor compiles them (Tools/offline_compile.py) and loaded into 
 (Scripts/Game/LabRunner.cs). When anything of the game itself changed since that player was built, it is built again
 through the Editor queue (about 20 s of the Editor), so a rule still staged goes into the tree first (`queue.py submit
 --stage`). A run has its own home folder and preferences, both empty: nothing of his is read or written, and no static
-is left behind for the next run. Relative paths (Temp/...) are the repository's, as in the Editor.
+is left behind for the next run. A trial the table calls `bare` reads only rules: with --fast its display parts are off as
+in an evaluation (about 40 % less time), unless --drawn. Relative paths (Temp/...) are the repository's, as in the Editor.
 Exit 0 finished (read the numbers), 1 it did not start, INCOMPLETE or an exception, 2 nothing ran or no report was found
 for it, 3 the trial needs the Editor (assets, imports, windows: run it as a queue job), 4 it cannot tell whether the report
 is the last one, 124 out of time. `queue.py pause` holds it. A report is taken for the last when it no longer says that it is
@@ -34,7 +36,7 @@ SLOTS = 2         # trials at once: 0.2-0.4 GB each beside the Editor and the se
 
 
 def known():
-    """The table's rows: name -> (how: fast | clock | editor, map seed or None, done-pattern or None, note)."""
+    """The table's rows: name -> (how: bare | fast | clock | editor, map seed or None, done-pattern or None, note)."""
     rows = {}
     with open(TABLE) as f:
         for line in f:
@@ -191,12 +193,13 @@ def tidy():
     for old in runs[:-KEEP_RUNS]: shutil.rmtree(os.path.join(HOME, "runs", old), ignore_errors=True)
 
 
-def run(name, report, until, seconds, use, add, fast=False, seed=None):
+def run(name, report, until, seconds, use, add, fast=False, seed=None, bare=None):
     if not re.fullmatch(r"[\w.]+\.\w+", name): print(f"not Type.Method: {name}"); return 2
     how, its_seed, pattern, note = known().get(name.replace("StarForge.EditorTools.", ""), ("", None, None, ""))
     until, seed = until or pattern, seed or its_seed
     if how == "editor": print(f"{name} needs the Editor ({note}): run it as a queue job"); return 3
     if how == "clock" and fast: print(f"{name} times itself by the real clock ({note}): run without --fast"); fast = False
+    if bare is None: bare = fast and how == "bare"
     for x in use + add:
         if not x.startswith("Assets/StarForge/Editor/"):
             print(f"{x.split('=')[0]} is the game's own: it goes into the tree first (queue.py submit --stage), then the lab player is built with it"); return 2
@@ -212,6 +215,7 @@ def run(name, report, until, seconds, use, add, fast=False, seed=None):
     if name.replace("StarForge.EditorTools.", "") in known(): argv += ["-sflabknown"]
     if seed: argv += ["-sfseed", str(seed)]
     if fast: argv += ["-sflabfast"]
+    if bare: argv += ["-sflabbare"]
     with place() as i:
         if not current(k) and not compile_trials(d, use, add): return 2       # compiled against other rules than the player has
         app, bundle = own_app(i)
@@ -257,7 +261,7 @@ def selftest():
     check(re.search(r"busy='([^']+)'", sh)[1] == re.search(r'Busy = new Regex\(@"([^"]+)"', cs)[1], "the player tells a running trial as editor.sh does")
     check(run("x.y", None, None, 1, ["Assets/StarForge/Scripts/A.cs=b"], []) == 2, "a staged rule is refused")
     source = "".join(open(os.path.join(d, f), errors="replace").read() for t in ("Editor", "Scripts") for d, _, fs in os.walk(os.path.join(ROOT, "Assets/StarForge", t)) for f in fs if f.endswith(".cs"))
-    gone = [n for n, (how, *_) in known().items() if how not in ("fast", "clock", "editor") or not all(re.search(p, source) for p in (rf"class {n.split('.')[0]}\b", rf"static string {n.split('.')[1]}\("))]
+    gone = [n for n, (how, *_) in known().items() if how not in ("bare", "fast", "clock", "editor") or not all(re.search(p, source) for p in (rf"class {n.split('.')[0]}\b", rf"static string {n.split('.')[1]}\("))]
     check(not gone, f"every trial in the table exists ({', '.join(gone) or len(known())})")
     print(f"{len(failed)} failed")
     return 1 if failed else 0
@@ -270,11 +274,12 @@ def main():
     ap.add_argument("--until"); ap.add_argument("--seconds", type=float, default=540)
     ap.add_argument("--use", action="append", default=[]); ap.add_argument("--add", action="append", default=[])
     ap.add_argument("--fast", action="store_true"); ap.add_argument("--seed", type=int)
+    ap.add_argument("--bare", action="store_true", default=None); ap.add_argument("--drawn", dest="bare", action="store_false")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest: return selftest()
     for sig in (signal.SIGTERM, signal.SIGHUP): signal.signal(sig, lambda s, _: sys.exit(128 + s))
-    if a.cmd == "run" and a.name: return run(a.name, a.report, a.until, a.seconds, a.use, a.add, a.fast, a.seed)
+    if a.cmd == "run" and a.name: return run(a.name, a.report, a.until, a.seconds, a.use, a.add, a.fast, a.seed, a.bare)
     if a.cmd == "build":
         with place(): pass
         print("the lab player is up to date"); return 0

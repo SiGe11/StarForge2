@@ -10,6 +10,8 @@ from statistics import median
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLE = os.path.join(ROOT, "Tools/which_checks.txt")
 LOG = os.path.join(ROOT, ".git/sf_queue/log.tsv")
+LAB = os.path.join(ROOT, "Tools/lab/trials.txt")
+LONG = 3.0          # min: longer than this runs once, at the end (the author's card, 2026-12-26)
 TYPICAL = 1.0       # min: a trial the log does not name (the log's median trial is half a minute, plus the compile)
 CODE = (".cs", ".shader", ".hlsl", ".compute", ".py", ".sh")
 WHEN = {"each": "WHILE WORKING, and on the final code", "end": "ONCE, on the final code after the review", "if": "ONLY IF"}
@@ -36,7 +38,18 @@ def labels():
     return out
 
 
+def lab(check, notes={}):
+    """Minutes the check takes without the Editor (Tools/lab.py --fast), by its row's reading; None when it has none."""
+    if not notes:
+        for l in open(LAB):
+            c = l.split(" ; ", 3)
+            if len(c) == 4 and c[1].split("@")[0] in ("fast", "bare"): notes[c[0]] = c[3]
+    m = re.match(r"(?:\d+-)?(\d+) s\b", notes.get(check, ""))
+    return max(0.5, int(m[1]) / 60) if m else None
+
+
 def minutes(check, given, log):
+    if lab(check): return lab(check)
     if given != "log": return float(given)
     t, _, m = check.lower().partition(".")
     hits = [x for l, x in log if m and re.search(rf"\b{re.escape(t)}\W+{re.escape(m)}\b", l)]
@@ -69,6 +82,11 @@ def only_comments(lines, mark):
     return bool(lines) and all(not l or l.startswith(mark) for l in lines)
 
 
+def once(when, check, t):
+    """A trial that takes long waits for the final code; a Build step is work, not a check to put off."""
+    return "end" if when == "each" and t > LONG and re.fullmatch(r"\w+\.\w+", check) else when
+
+
 def pick(paths):
     rows, log = table(), labels()
     level, read, none, need = 1, [], [], {}
@@ -79,14 +97,15 @@ def pick(paths):
         if not hit: none.append(p); continue
         for _, lv, when, check, mins, note in hit:
             level = max(level, lv)
-            need.setdefault((when, check), (minutes(check, mins, log), note, []))[2].append(os.path.basename(p))
+            t = minutes(check, mins, log)
+            need.setdefault((once(when, check, t), check), (t, note, []))[2].append(os.path.basename(p))
     if none: level = max(level, 2)
     print(f"{len(paths)} file(s), level {level}{' or more' if none else ''} (verify-change): " + ("read the diff" if level == 1 else "compile" + (" + reviewer" if level >= 3 else "")))
     for when, head in WHEN.items():
         got = [(c, *v) for (w, c), v in need.items() if w == when and not (w == "if" and any((o, c) in need for o in ("each", "end")))]
         if not got: continue
         print(f"\n{head}: " + (f"~{sum(g[1] for g in got):.0f} min" if when != "if" else "the condition holds"))
-        for c, m, note, files in got: print(f"  ~{m:.0f} min  {c}" + (f"  ({note})" if note else "") + f"  <- {', '.join(sorted(set(files))[:3])}")
+        for c, m, note, files in got: print(f"  ~{m:.0f} min  {c}" + ("  [lab.py --fast]" if lab(c) else "") + (f"  ({note})" if note else "") + f"  <- {', '.join(sorted(set(files))[:3])}")
     if read: print(f"\nREAD THE DIFF ONLY (docs or comments): {', '.join(read)}")
     if none: print(f"\nNO ROW, choose by the area notes: {', '.join(none)}")
     if level > 1 and not none and not any(w == "end" for w, _ in need): print("\nNo Full" + (" unless a condition above holds" if any(w == "if" for w, _ in need) else "") + ".")
@@ -113,6 +132,8 @@ def selftest():
     bad += [f"in verify-change's table, not here: {c}" for c in set(re.findall(r"`(\w+\.\w+)`?", skill)) & have if c not in known]
     own, free = parse_status("session x\n  whole   A/a.cs\n          note one\n  replay  B/b c.cs\n          note\n  refuse  C.md\n\n1 changed path(s) no ledger claims (x):\n  D/d.py\n")
     if (own, free) != (["A/a.cs", "B/b c.cs", "C.md"], ["D/d.py"]): bad.append(f"session_commit's status misread: {own} {free}")
+    if [once("each", "A.B", 4), once("each", "A.B", 2), once("each", "its Build step", 5), once("if", "A.B", 9)] != ["end", "each", "each", "if"]: bad.append("a long trial is not put off to the end")
+    if not lab("AgentPlay.OrderTrial") or lab("BugTrials.Statics"): bad.append("the lab's times are misread")
     if only_comments(["* (1f + HullPerLevel * n)"], "//") or not only_comments(["/// why", ""], "//"): bad.append("only_comments misreads a line")
     print("\n".join(sorted(set(bad))) or f"ok: {len(rows)} rows, {len(files)} scripts, every named check exists")
     return 1 if bad else 0

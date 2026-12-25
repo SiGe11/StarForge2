@@ -52,6 +52,22 @@ From 1e1c012 (2026-12-15) to 4f72c9e the project ran on Unity's placeholder back
 | 8 | down 19 s | 32 s |
 | 9 | down 29 s | 28 s |
 
+*Rule trials without the Editor and with the display parts off* (2026-12-26, `lab.py run X --fast`, `--bare` against `--drawn`, map 1000, two at a time, memory at its warning level; wall seconds from the player's start):
+
+| trial | Editor | display on | display off | read, on / off |
+|---|---|---|---|---|
+| `OrderTrial` | 228 | 60, 41 | 34, 25 | orders 58, 82 / 62, 82; dropped 0, 0 / 0, 0; stands over 1.5 s 14, 19 / 16, 10 |
+| `StallTrial` | 264 | 78, 81, 83 | 46, 39, 59, 60 | goals cut off 0 in all seven; stands over 1 s 63, 79, 38 / 73, 27, 78, 69; path waits p99 0.18, 0.20, 0.12 / 0.22, 0.17, 0.35, 0.17 s |
+| `NavTrials.Rebuild` | ~60 | 40 | 33, 23 | PASS both; paths taken 18 / 23, dropped 0 / 0 |
+| `FriendFire.Rounds` | | 38 | 19 | rounds into friends 0 of 429 / 0 of 414 |
+| `DefenceTrials.BraceFight` | | 49 | 33 | too noisy for one run each: attackers left by the old rule 13 / 22 of 40 |
+| `TacticalTrials.FightWalls` | | 132 (a run beside it) | 36 | 15 of 15 fights decided both ways; both thinking, the six won 1 / 2 of 5 |
+| `BugTrials.Targeting` | | 21 | 18 | PASS / PASS, 4 of 4 fields |
+| `WoundTrials.Field` | | 33 | 23 | frames aimed at a wounded man or a hospital 0 / 0 |
+
+`StallTrial`'s "orders dropped" (2, 2, 4 on; 0, 0, 1, 1 off) are its Mech halting by its own judgement (`CmdMechHalt`; read in the code, seen both ways) but for one Thumper settled in cover 5.7 m short: none is backlog 115's. A step of 1/40 s in place of 1/60 was tried and dropped: 32-36 s for `OrderTrial`, with one order dropped and one start 3.1 s late.
+Where the time went, 2026-12-23 to 25, four sessions: 392 min waiting for tests in the background, 72 min for commands in front, 114 min their own work. `StallTrial` and `OrderTrial` (18 runs) held the Editor 74 of its 142 busy minutes; the same queue replayed without them: 68 min busy, the jobs' waiting 52 -> 15 min.
+
 *Where an evaluation's step goes* (pinned Quick in the Editor, `diagnostics profiler_*`, 300 frames early and 300 late, AC; ms a step, early / late): the whole step 4.9 / 7.3 (mean; median 4.6 / 6.9). `GameWorld.Update` 1.07 / 2.14, every script's Update together 1.38 / 2.53, the NavMesh manager 0.24 / 0.51, jobs waited for 0.39 / 0.54. For the eye alone: the ground marks 0.51 / 0.56, effects 0.21 / 0.44, fog 0.21 / 0.21, plants 0.17 / 0.16, animals 0.17 / 0.19, ground scatter 0.03 / 0.03, cameras 0.44 / 0.49, UI about 0.16 / 0.24; without the UI 1.7 / 2.1, about a third.
 
 *Those parts switched off in evaluations* (`Undrawn`), three Quicks each way in the player, one build (728f1226), seed 1000, other Editor jobs beside them:

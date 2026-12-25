@@ -1,12 +1,13 @@
 # lab.py's table of trials that have run in the player with no window, checked against the trial's own targets.
 # name ; how ; done-pattern ; what it read there (2026-12-25, tree 1bb8ccb; s = wall time)
-# how: fast = with --fast; clock = without (it times something by the real clock); editor = only in the Editor (refused, exit 3).
+# how: fast = with --fast; bare = the same, and its display parts are off then (it reads only rules: compared both ways; never one that reads FXDirector, as RosterTrials.Hunter's beams); clock = without (it times something by the real clock); editor = only in the Editor (refused, exit 3).
 #      fast@1000 = the trial wants that map (else --seed, else random as in the Editor).
 # done-pattern: a regex for a report whose progress texts lab.py cannot tell from its last (lab.py --help), else -
 # A trial not here simply runs; add it with its reading once its numbers were checked.
 AgentPlay.BuildingFireTrial ; fast ; ^Expected share caught ; 59 s: 9 buildings reached by the fire, 4 caught (44 %, expected 39 % from the heat at the walls); its progress text can stand still for 11 s
 AgentPlay.FireTrial ; fast ; fires\. Plants ; 27 s: median 2 plants, mean 17.7, 59 % burnt
-AgentPlay.OrderTrial ; fast ; orders dropped far from goal ; target 0 dropped on map 1000 (--seed 1000), men struck down or deserting counted apart
+AgentPlay.OrderTrial ; bare ; orders dropped far from goal ; 34 s (60 with the display parts on, 228 in the Editor): target 0 dropped on map 1000 (--seed 1000), men struck down or deserting counted apart
+AgentPlay.StallTrial ; bare ; cut off ; 39-60 s (78-81 with the display parts on, 264 in the Editor): target 0 goals cut off; its Mech halting by itself reads as an order dropped (0-4); stands over 1 s 27-79 here with either display (the notes' 12-53 are the Editor's): docs/measurements.md, Game: Faster tests
 AllyTrials.Sides ; fast ; - ; 13 s: all ok
 AllyTrials.Sight ; fast ; - ; 6 s: all ok
 AuditTrials.Conceal ; fast ; - ; 11 s: forgotten after 8.0 s, reaction 0.90 s, as recorded from the Editor
@@ -16,12 +17,12 @@ BugTrials.Harvest ; fast ; - ; 14 s: its old target needs the LegacyGuild switch
 BugTrials.MapSweepCoverFour ; fast ; random map seeds ; 350-820 s (--seconds 2400): 0 not joined, 0 ore out of reach, 0 clusters dropped, ore short 0; its report is BugTrials.MapSweepReport
 BugTrials.MapSweepCoverThree ; fast ; random map seeds ; the same: 0, 0, 0, ore short 2
 BugTrials.MemoryFile ; fast ; - ; 6 s: ok, in the run's own home folder
-BugTrials.Targeting ; fast ; - ; 21 s: PASS
+BugTrials.Targeting ; bare ; - ; 18 s: PASS
 CheatTrials.Late ; fast ; - ; 54 s: errors 0
 CreedTrials.State ; fast ; - ; 7 s: ok
 DefenceTrials.BraceFight ; fast ; - ; 51-172 s: standing after 45 s, three runs in all: defenders 25 of 90 by the old rule, 32 of 90 by the new, attackers 65 and 62 of 120; one run says little (defenders 12 to 16, 7 to 3, 6 to 13); errors 0
 FaunaTrials.Birds ; fast ; - ; 60 s: 0 outward frames while soaring; its pictures are of the screen: Editor
-FriendFire.Rounds ; fast ; - ; 70-125 s: 0 into friends in both sets of fights; lost in three fights, attackers / holders, 6 / 12 by the old rule, 7 / 9 by the new (a man struck down is lost, since 2026-12-25)
+FriendFire.Rounds ; bare ; - ; 19 s (38 with the display parts on): 0 into friends in both sets of fights; lost in three fights, attackers / holders, 6 / 12 by the old rule, 7 / 9 by the new (a man struck down is lost, since 2026-12-25)
 FriendFire.SpendTable ; fast ; - ; 5 s: ok
 FxLook.Run ; fast ; - ; 32 s: its numbers; its pictures are of the screen: Editor
 GuildTrials.Run ; fast@1000 ; - ; 13 s (75 by the clock): the Trooper over the peg 0.0 m, the Prospector's target 87-98 % of its hull lost; on other maps the Trooper may be sent round the peg (2.8 m, 9.3 m), the same fast and by the clock
@@ -29,6 +30,7 @@ MapChecks.Report ; fast ; - ; 10 s: as in the Editor
 MathChecks.Run ; clock ; - ; 55 s: 0 mismatches
 MechSpeech.Check ; fast ; - ; 7 s: ok
 MoraleTrials.Desert ; fast ; - ; 15-38 s: 0 alarms from deserters; 2 deserters and 0 raiders left after 40 s
+NavTrials.Rebuild ; bare@1000 ; ^(PASS|FAIL|NOT JUDGED) ; 23 s (about 60 in the Editor): PASS, 0 orders dropped, 23 paths taken, 96 ended at their goal
 NightTrials.Truce ; fast ; - ; 13 s: 0 shots and 0 hits in the truce, 140 shots in 15 s after lauds
 OreTrials.Reach ; fast ; - ; 6 s: ok
 PetitionTrials.Run ; fast ; - ; 47 s: 0 failed; sensible 24/24 granted, reckless 0/12, both sides
@@ -38,12 +40,13 @@ SanctuaryTrials.SweepHouseFour ; fast ; the house placed on ; 370 s: 94 % placed
 SanctuaryTrials.SweepHouseThree ; fast ; the house placed on ; 332 s: 82 % placed, 164 of 164
 SayWhyTrials.Run ; fast ; - ; 16 s: ok
 SeasonTrials.SaveFile ; fast ; - ; 4 s: 0 failed
+TacticalTrials.Restart ; bare ; match 2: ; 18 s: three matches in a row, squads, rounds and reports in each
 SurfaceTrials.Live ; fast ; - ; 36 s: 0 faults
-WoundTrials.Field ; fast ; - ; 33 s: 0 target frames
+WoundTrials.Field ; bare ; both parts: ; 23 s: 0 target frames (its report says "so far" to the end, which reads as busy without the pattern)
 TacticalTrials.Fight ; fast@1000 ; thrown in all ; 249 s (another run beside it): 5 fields, 15 of 15 fights decided; both thinking, the six won 3 of 5
 TacticalTrials.FightNone ; fast@1000 ; thrown in all ; 28 s: NOT JUDGED: no field found, as it should
-TacticalTrials.FightWalls ; fast@1000 ; - ; 132 s: 5 fields, 15 of 15 fights decided; both thinking, the six won 1 of 5, and 2 of 5 in FightWallsDiag (target about half; over six maps 7 of 18, 2 undecided). Before 2026-12-25 a wounded man counted as live: 2 of 15 decided, NOT JUDGED
-TacticalTrials.FightWallsDiag ; fast ; thrown in all ; 30-72 s: the both-thinking pass alone, none to five fields a map; seeds 1000-1005: the six won 6 of 13, 2 undecided at 120 s (1003 has no field: NOT JUDGED)
+TacticalTrials.FightWalls ; bare@1000 ; - ; 36 s (132 with the display parts on, a run beside it): 5 fields, 15 of 15 fights decided; both thinking, the six won 2 of 5 and 1 of 5, and 2 of 5 in FightWallsDiag (target about half; over six maps 7 of 18, 2 undecided). Before 2026-12-25 a wounded man counted as live: 2 of 15 decided, NOT JUDGED
+TacticalTrials.FightWallsDiag ; bare ; thrown in all ; 30-72 s: the both-thinking pass alone, none to five fields a map; seeds 1000-1005: the six won 6 of 13, 2 undecided at 120 s (1003 has no field: NOT JUDGED)
 TacticalTrials.Squads ; fast ; four held by a Mauler ; 71 s: over half moving 0.3-3.7 % of the contact frames (target under 5 %), the click selects as many as still stand; four men against ten sent no report in 2 runs of 5 (all down first; three of four still up)
 RosterTrials.Duels ; fast ; equal-ore duels ; 491 s (--seconds 1500): 136 fights, none ends 16-0, 0 errors; docs/measurements.md, Wider roster
 RosterTrials.DuelsRocketeer ; fast ; equal-ore duels ; 49 s: 16 fights, the Rocketeer 10-6, no fight run to the 80 s cap (5 of 16 while the struck down counted as up)

@@ -1,6 +1,7 @@
 # which_checks.py's table: path regex (under the repo) ; level ; when ; check ; minutes ; note
 # when: each = while working and on the final code; end = once, on the final code after review; if = only when the note holds.
-# minutes: a number, or log = the median of the queue log's jobs naming it. Every row that matches counts.
+#      A trial over 3 minutes counts as end whatever is written here (the author's card, 2026-12-26).
+# minutes: a number, or log = the median of the queue log's jobs naming it; the reading in lab/trials.txt goes before both. Every row that matches counts.
 # After an edit: python3 Tools/which_checks.py --selftest
 
 # --- AI
@@ -148,7 +149,7 @@ StarForge/UI/(StaffRead|LoreText|IronLedger) ; 3 ; each ; LoreTrials.StaffReadCh
 StarForge/Shaders/                          ; 3 ; each ; ModelSheet.SheetC ; log ; edit mode; units only, else the shader's Look trial
 StarForge/Shaders/                          ; 3 ; if ; quiet_cost.py (switch, or builds before after) ; 2 ; it costs more a pixel or a vertex
 StarForge/Editor/(\w*(Builder|Factory|Library|Assembler|Setup|Postprocessor)|ShaderWarmup) ; 3 ; each ; its Build step and every later one ; 5 ; then the check of what it makes
-StarForge/Editor/                           ; 2 ; each ; the changed trial or helper itself ; log ;
+StarForge/Editor/                           ; 2 ; end ; the changed trial or helper itself ; log ; once, on the final code: no run of the old trial beside it, its reading stands in lab/trials.txt or measurements.md
 StarForge/(Data/(?!Units/)|Prefabs/|Map/|Art/|Resources/|Audio/|Scenes/) ; 2 ; each ; the generator's own check (area notes) ; 1 ; a new asset: check_licences.py
 (^ProjectSettings/(Quality|Graphics|URP)|^Assets/Settings/|StarForge/Settings/) ; 3 ; end ; quiet_cost.py builds before after ; 2 ; and look at its pictures (-sfquietshots)
 ^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; each ; player Quick ; 2 ; queue.py player-eval quick

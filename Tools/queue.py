@@ -513,6 +513,29 @@ def show_result(r):
 
 
 # ---------------------------------------------------------------- session commands
+def lab_hint(steps):
+    """How the job's trial runs without the Editor (Tools/lab.py's table), or None. A job that calls anything else than the
+    held map before its trial gets none: what such a call sets does not reach the lab's player."""
+    try:
+        with open(os.path.join(REPO, "Tools", "lab", "trials.txt")) as f:
+            rows = [l.split(" ; ") for l in f if " ; " in l and not l.startswith("#")]
+    except OSError:
+        return None
+    known, seed = {r[0] for r in rows if r[1].split("@")[0] in ("fast", "bare")}, ""
+    if "play" not in steps:
+        return None
+    for s in steps:
+        if not s.startswith("call "):
+            continue
+        name = s.split()[1].replace("StarForge.EditorTools.", "")
+        if name == "TacticalTrials.UseSeed1000":
+            seed = " --seed 1000"
+        elif name in known:
+            return f"{name} needs no Editor: python3 Tools/lab.py run {name} --fast{seed} (here only for its pictures or the Editor's own numbers)"
+        else:
+            return None
+
+
 def cmd_submit(a):
     steps, minutes, notes = [], a.minutes, []
     for s in a.steps:
@@ -527,6 +550,9 @@ def cmd_submit(a):
     if minutes_problem(minutes):
         print(f"refused: {minutes_problem(minutes)}", file=sys.stderr)
         return 2
+    hint = lab_hint(a.steps)
+    if hint:
+        notes.append(hint)
     stage, dels = [], []
     for it in a.stage or []:
         dest, eq, src = it.partition("=")
@@ -2204,6 +2230,10 @@ def cmd_selftest(a):
         c, out = q("submit", "--label", "ev", "--minutes", "1", "--", "eval quick-unpinned")
         check(c == 0 and "raised to 10 min" in out, "eval quick-unpinned is a step (the step pin's A/B), 10 min at least")
         q("cancel", out.split()[0])
+        order, held = "call StarForge.EditorTools.AgentPlay.OrderTrial", "call StarForge.EditorTools.TacticalTrials.UseSeed1000"
+        check("OrderTrial --fast --seed 1000 (" in (lab_hint([held, "play", order, "stop"]) or ""), "a job the lab could run gets the hint, its held map with it")
+        check(lab_hint(["play", "call StarForge.X.Switch", order]) is None and lab_hint([order]) is None and lab_hint(["play", "call StarForge.X.Y"]) is None,
+              "no hint after another call, without a play, for an unknown trial")
         # the user's pause: a player stops where it stands, no job starts, and both go on after `resume`
         napper = subprocess.Popen(["sleep", "60"])
         procs.append(napper)
