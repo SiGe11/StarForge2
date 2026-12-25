@@ -6,7 +6,7 @@
 // Faithful port of the original generator: fractal field, renormalised (value
 // noise never reaches its own extremes, so skipping this gives a map with no
 // low ground and no water), terraced into plateaus, rim mountains, flattened
-// base plateaus, and a carved corridor whenever the bases are disconnected --
+// base plateaus, and a carved corridor whenever two bases are disconnected --
 // so every generated map is playable. (MapGenerator carves more through Reconnect
 // when the smoothed ground it builds from these corners joins them only by a crack.)
 //
@@ -22,19 +22,32 @@ namespace StarForge.World
 {
     public sealed class HeightfieldGenerator
     {
-        public const int N = 128;              // cells per side
         public const float CELL = 2f;          // world units per cell
-        public const float SIZE = N * CELL;    // 256 world units
+        public readonly MapLayout Layout;
+        readonly int N;                        // cells per side
+        readonly int VN;                       // corner samples per side
         public const float HSCALE = 26f;       // peak elevation
         public const float WATER = 2.4f;       // sea level
-        public const int VN = N + 1;           // corner samples per side
 
         // A cell is walkable when no corner pair differs by more than this. At
         // CELL=2 this permits roughly a 39-degree incline: ramps pass, cliffs do not.
         const float MAX_STEP = 1.60f;
 
-        readonly float[] h = new float[VN * VN];
-        readonly byte[] pass = new byte[N * N];
+        // The rim's mountains and the shore's distance from it are the same in metres on every field: they were set in
+        // shares of the 256 m one's 129 corners.
+        const float RimShare = 129f;
+
+        readonly float[] h;
+        readonly byte[] pass;
+
+        public HeightfieldGenerator(MapLayout layout)
+        {
+            Layout = layout;
+            N = Mathf.RoundToInt(layout.size / CELL);
+            VN = N + 1;
+            h = new float[VN * VN];
+            pass = new byte[N * N];
+        }
 
         public float CornerHeight(int x, int z)
         {
@@ -51,8 +64,6 @@ namespace StarForge.World
 
         public bool PassableWorld(float x, float z) =>
             PassableCell((int)Math.Floor(x / CELL), (int)Math.Floor(z / CELL));
-
-        public static bool InBoundsWorld(float x, float z) => x >= 0f && z >= 0f && x < SIZE && z < SIZE;
 
         public float HeightAt(float x, float z)
         {
@@ -269,7 +280,7 @@ namespace StarForge.World
         // and the lake floor up into one long slope (about 20 degrees at most, so
         // units can walk down into the water). Bases and the rim are left alone,
         // and so is the middle of each lake, which stays deep.
-        void ShapeShores(Vector2 baseA, Vector2 baseB, float ox, float oz)
+        void ShapeShores(float ox, float oz)
         {
             var toWater = new float[VN * VN];
             for (int i = 0; i < toWater.Length; i++) toWater[i] = h[i] < WATER - 0.2f ? 0f : 1e6f;
@@ -284,8 +295,8 @@ namespace StarForge.World
                     float wx = x * CELL, wz = z * CELL;
                     float beach = Smoothstep(0.47f, 0.58f, Noise.Fbm(wx * 0.021f + ox * 0.37f + 11.7f, wz * 0.021f + oz * 0.37f - 5.1f, 3));
                     float near = 1f - Smoothstep(5f, 12f, toWater[i]);
-                    float dBase = Mathf.Min((new Vector2(wx, wz) - baseA).magnitude, (new Vector2(wx, wz) - baseB).magnitude);
-                    float ex = Mathf.Min(x, VN - 1 - x) / (float)VN, ez = Mathf.Min(z, VN - 1 - z) / (float)VN;
+                    float dBase = Layout.Nearest(new Vector2(wx, wz));
+                    float ex = Mathf.Min(x, VN - 1 - x) / RimShare, ez = Mathf.Min(z, VN - 1 - z) / RimShare;
                     mask[i] = beach * near * Smoothstep(36f, 48f, dBase) * Smoothstep(0.10f, 0.17f, Mathf.Min(ex, ez));
                     if (mask[i] > 0.5f && toWater[i] < 4f && h[i] > WATER) BeachCorners++;
                 }
@@ -310,7 +321,7 @@ namespace StarForge.World
 
         /// <summary>Two-pass chamfer distance transform, in corner units, over
         /// seeds already set to 0 (everything else large).</summary>
-        static void ChamferDistance(float[] d)
+        void ChamferDistance(float[] d)
         {
             const float D = 1.4142f;
             for (int z = 0; z < VN; z++)
@@ -343,7 +354,7 @@ namespace StarForge.World
                 }
         }
 
-        public void Generate(uint seed, Vector2 baseA, Vector2 baseB)
+        public void Generate(uint seed)
         {
             Array.Clear(h, 0, h.Length);
             var rng = new Rng(seed);
@@ -376,8 +387,8 @@ namespace StarForge.World
                     float hv = Lerp(terr, r, 0.13f);
                     hv = 0.02f + hv * 0.98f;
 
-                    float ex = Mathf.Min(x, VN - 1 - x) / (float)VN;
-                    float ez = Mathf.Min(z, VN - 1 - z) / (float)VN;
+                    float ex = Mathf.Min(x, VN - 1 - x) / RimShare;
+                    float ez = Mathf.Min(z, VN - 1 - z) / RimShare;
                     float rim = 1f - Smoothstep(0.025f, 0.15f, Mathf.Min(ex, ez));
                     float rimH = 1.00f + 0.44f * Noise.Ridge(x * 0.085f + 55.3f, z * 0.085f - 23.7f, 3);
                     hv = Lerp(hv, rimH, rim * rim);
@@ -391,16 +402,18 @@ namespace StarForge.World
                 float q = Mathf.Round(y / HSCALE * L) / L * HSCALE;
                 return Mathf.Max(q, WATER + 3f);
             }
-            FlattenDisc(baseA, 17f, 33f, PlateauFor(baseA));
-            FlattenDisc(baseB, 17f, 33f, PlateauFor(baseB));
-            ShapeShores(baseA, baseB, ox, oz);
+            foreach (var at in Layout.places) FlattenDisc(at, 17f, 33f, PlateauFor(at));
+            ShapeShores(ox, oz);
 
             ComputePassability();
-            for (int attempt = 0; attempt < 8 && !Connected(baseA, baseB); attempt++)
-            {
-                CarveCorridor(baseA, baseB);
-                ComputePassability();
-            }
+            // Every place to the first. A corridor for one can close another's way: MapGenerator tests them all again on
+            // the ground and carves in passes until they hold.
+            for (int i = 1; i < Layout.places.Length; i++)
+                for (int attempt = 0; attempt < 8 && !Connected(Layout.places[0], Layout.places[i]); attempt++)
+                {
+                    CarveCorridor(Layout.places[0], Layout.places[i]);
+                    ComputePassability();
+                }
         }
     }
 }

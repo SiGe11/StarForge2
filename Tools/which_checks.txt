@@ -76,6 +76,11 @@ Scripts/World/(UnitView|SoldierRigView)     ; 3 ; each ; SurfaceTrials.Live ; lo
 (View/(LooseParts|FXDirector.Damage)|World/UnitView|SF_Unit|DamageTrials|SFAssetPostprocessor) ; 3 ; each ; DamageTrials.Look ; 1 ; read Temp/damage_look_*.png; Check and Sheet in edit mode first, Reimport after a change of LooseParts
 Scripts/World/MapGen/                       ; 3 ; each ; MapChecks.Report ; log ;
 Scripts/World/MapGen/                       ; 3 ; each ; AgentPlay.GroveBatch ; log ;
+Scripts/World/MapGen/                       ; 3 ; each ; MapPrint.Pair ; 1 ; the 1 v 1 field the same as before, where it should be: compare the two answers
+Scripts/World/MapGen/                       ; 3 ; end  ; AllyTrials.Rings ; 6 ; every layout: twins, joined places, fair ore
+Scripts/World/MapGen/                       ; 3 ; end  ; BugTrials.MapSweepCover ; 3 ; and MapSweepCoverThree, MapSweepCoverFour
+Scripts/World/MapGen/                       ; 3 ; if   ; AgentPlay.GroveBatchFour ; log ; and GroveBatchThree: rocks, scenery or plants changed
+Scripts/World/MapGen/MapGenerator\.Sanctuary ; 3 ; each ; SanctuaryTrials.SweepHouse ; 4 ; and SweepHouseThree, SweepHouseFour
 Scripts/World/(Mech/|GameWorld\.Mech)       ; 3 ; each ; BayEdgeCases.RunJustOutside ; 1 ; a change of the bay or the drop
 Scripts/View/(MechView|IroncladLegs)        ; 3 ; if ; MechTrackRide.Run ; log ; how a tracked Mech rides changed
 Scripts/World/Mech/Mech(Core|Parts)         ; 4 ; end  ; MechDuel.RunBaseFreshAll ; 8 ; hull, damage or reach changed

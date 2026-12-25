@@ -8,7 +8,7 @@ namespace StarForge.World
     public sealed class MapInfo : MonoBehaviour
     {
         public Terrain terrain;
-        [Tooltip("Index 0 is the player, 1 the AI.")]
+        [Tooltip("One for each side that starts on this map: 0 is the player.")]
         public Transform[] startLocations = new Transform[2];
 
         [Header("Built by MapGenerator")]
@@ -22,12 +22,18 @@ namespace StarForge.World
         public float waterLevel = 2.4f;
         public uint seed;
 
+        /// <summary>Where this map's places are, bases and free ones. Set by MapGenerator; the scene's saved map is a Pair.</summary>
+        public MapLayout Layout { get => layout ?? MapLayout.Pair; set => layout = value; }
+        [System.NonSerialized] MapLayout layout;
+
+        /// <summary>How far the nearest base (or free base ground) is.</summary>
+        public float BaseDistance(Vector2 p) => Layout.Nearest(p);
+
         public static MapInfo Instance { get; private set; }
 
         void Awake() => Instance = this;
 
-        /// <summary>Where a side starts. The map has two places so far; a third or fourth side (trials) shares them in turn
-        /// until the layouts come (backlog 32, build 2).</summary>
+        /// <summary>Where a side starts. On a map of fewer bases than sides (trials on the 1 v 1 field) they share them in turn.</summary>
         public Vector2 StartPos(int team)
         {
             var at = startLocations[team < startLocations.Length ? team : team % startLocations.Length].position;

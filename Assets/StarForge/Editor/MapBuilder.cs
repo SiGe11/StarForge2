@@ -40,9 +40,6 @@ namespace StarForge.EditorTools
         /// <summary>Deeper than this, water stops units; shallower, they wade in.</summary>
         public const float WadeDepth = MapGenerator.WadeDepth;
 
-        const float Size = MapGenerator.Size;
-        static readonly Vector2 BaseA = MapGenerator.BaseA;
-
         [MenuItem("StarForge/Build/3 Map Scene (regenerates)", priority = 3)]
         public static void BuildMenu() => Build(DefaultSeed);
 
@@ -736,7 +733,8 @@ namespace StarForge.EditorTools
             data.antialiasing = AntialiasingMode.None;
             camGo.AddComponent<AudioListener>();
 
-            Vector3 focus = new Vector3(BaseA.x, terrain.SampleHeight(new Vector3(BaseA.x, 0, BaseA.y)), BaseA.y);
+            Vector2 home = MapLayout.Pair.places[0];   // the saved scene's map is a Pair
+            Vector3 focus = new Vector3(home.x, terrain.SampleHeight(new Vector3(home.x, 0, home.y)), home.y);
             var rot = Quaternion.Euler(48f, 45f, 0f);
             camGo.transform.SetPositionAndRotation(focus - rot * Vector3.forward * 80f, rot);
         }

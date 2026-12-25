@@ -32,7 +32,7 @@ namespace StarForge.View
             var map = world.Map;
             var p = new Vector2(at.x, at.z);
             // Splat weights: lichen (the meadows), gravel, cliff, ash (sand and dry ground).
-            var w = MapGenerator.SplatAt(at.x, at.z, map.HeightAt(p), map.NormalAt(p));
+            var w = MapGenerator.SplatAt(map.Layout, at.x, at.z, map.HeightAt(p), map.NormalAt(p));
             var g = new Ground
             {
                 dust = MeadowDust * w.x + GravelDust * w.y + RockDust * w.z + SandDust * w.w,

@@ -44,18 +44,19 @@ namespace StarForge.EditorTools
                 MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false);
                 var ores = new List<Transform>();
                 foreach (Transform o in info.oreRoot) ores.Add(o);
-                bool aOn = UnityEngine.AI.NavMesh.SamplePosition(info.Ground(info.StartPos(0)), out var ha, 8f, mask);
-                bool bOn = UnityEngine.AI.NavMesh.SamplePosition(info.Ground(info.StartPos(1)), out var hb, 8f, mask);
+                var bases = MapSweepTrial.PlacesOn(info, mask);
                 sb.Append($"\n{seed}: {ores.Count} outcrops");
                 for (int i = 0; i < ores.Count; i++)
                 {
                     var g = new Vector2(ores[i].position.x, ores[i].position.z);
                     bool Joined(Vector3 to)
                     {
-                        UnityEngine.AI.NavMesh.CalculatePath(ha.position, to, mask, path);
-                        if (path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) return true;
-                        UnityEngine.AI.NavMesh.CalculatePath(hb.position, to, mask, path);
-                        return path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+                        foreach (var from in bases)
+                        {
+                            UnityEngine.AI.NavMesh.CalculatePath(from, to, mask, path);
+                            if (path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) return true;
+                        }
+                        return false;
                     }
                     if (!UnityEngine.AI.NavMesh.SamplePosition(info.Ground(g), out var ho, 8f, mask)) { sb.Append($"\n  #{i} no NavMesh within 8 m"); continue; }
                     if (Joined(ho.position)) continue;
@@ -72,7 +73,7 @@ namespace StarForge.EditorTools
                     float rock = float.MaxValue;
                     foreach (var b in info.boulderRoot.GetComponentsInChildren<Boulder>()) rock = Mathf.Min(rock, (b.Pos - g).magnitude);
                     float sampled = (new Vector2(ho.position.x, ho.position.z) - g).magnitude;
-                    sb.Append($"\n  #{i} {(i < 14 ? "home" : "scattered")} at ({g.x:0},{g.y:0}): nearest NavMesh {sampled:0.0} m off, {ho.position.y - info.HeightAt(g):0.0} m up; " +
+                    sb.Append($"\n  #{i} {(i < info.Layout.places.Length * 7 ? "home" : "scattered")} at ({g.x:0},{g.y:0}): nearest NavMesh {sampled:0.0} m off, {ho.position.y - info.HeightAt(g):0.0} m up; " +
                               $"sides joined within reach {sides} of 12; next outcrop {near:0.0} m, rock {rock:0.0} m");
                 }
             }
@@ -196,7 +197,7 @@ namespace StarForge.EditorTools
             foreach (var r in rocks)
             {
                 if (dFields >= 10) break;
-                if (r == null || r.smashed || (r.Pos - map.StartPos(0)).magnitude < 45f || (r.Pos - map.StartPos(1)).magnitude < 45f || map.WaterDepth(r.Pos) > -0.3f) continue;
+                if (r == null || r.smashed || map.BaseDistance(r.Pos) < 45f || map.WaterDepth(r.Pos) > -0.3f) continue;
                 float ang = (float)rng.NextDouble() * Mathf.PI * 2f;
                 var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
                 Vector2 s = r.Pos - dir * (r.Radius + 0.9f), t = r.Pos + dir * 20f, o = t - dir * 2.4f;
@@ -297,7 +298,7 @@ namespace StarForge.EditorTools
             for (int tries = 0; tries < 300 && fights < 3; tries++)
             {
                 Boulder r = rocks[rng.Next(rocks.Count)];
-                if (r == null || r.smashed || (r.Pos - map.StartPos(0)).magnitude < 45f || (r.Pos - map.StartPos(1)).magnitude < 45f || map.WaterDepth(r.Pos) > -0.3f) continue;
+                if (r == null || r.smashed || map.BaseDistance(r.Pos) < 45f || map.WaterDepth(r.Pos) > -0.3f) continue;
                 float ang = (float)rng.NextDouble() * Mathf.PI * 2f;
                 var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
                 var side = new Vector2(-dir.y, dir.x);

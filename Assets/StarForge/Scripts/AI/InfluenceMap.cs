@@ -1,5 +1,5 @@
 // InfluenceMap.cs — spatial influence fields: friendly strength, believed enemy
-// strength, threat and information age on a 64x64 grid.
+// strength, threat and information age on a grid of 4 m cells (64x64 on the 1 v 1 field).
 //
 // The field is the one AI workload that is genuinely wide parallel arithmetic
 // (every cell accumulates a falloff term from every unit), so it has a GPU
@@ -34,14 +34,16 @@ namespace StarForge.AI
     [NoAutoStaticsCleanup]
     public sealed class InfluenceMap
     {
-        public const int N = 64;
+        const float CellMetres = 4f;
+        /// <summary>Cells a side, by the field's size.</summary>
+        int N = 64;
         public const int CHANNELS = 4;   // 0 friendly, 1 enemy, 2 threat, 3 unseen
 
         IInfluenceBackend backend;
         InfluenceUnit[] units = new InfluenceUnit[512];
         int count;
-        readonly float[] field = new float[N * N * CHANNELS];
-        float cell = 4f;
+        float[] field = new float[64 * 64 * CHANNELS];   // read as empty before the first Build
+        float cell = CellMetres;
         readonly Stopwatch sw = new Stopwatch();
 
         public float CpuMs { get; private set; }
@@ -58,9 +60,16 @@ namespace StarForge.AI
             units[count++] = new InfluenceUnit { x = p.x, z = p.y, strength = strength, range = range, team = team };
         }
 
+        void Size(float mapSize)
+        {
+            N = Mathf.RoundToInt(mapSize / CellMetres);
+            cell = mapSize / N;
+            if (field.Length != N * N * CHANNELS) field = new float[N * N * CHANNELS];
+        }
+
         public void Build(Perception p, GameWorld w, int team)
         {
-            cell = w.MapSize / N;
+            Size(w.MapSize);
             count = 0;
             foreach (var e in w.units)
             {
@@ -119,9 +128,9 @@ namespace StarForge.AI
         public static uint FieldPrint = 2166136261u;
         public static int FieldPrints;
 
-        public void ComputeCPU() => ComputeCPU(units, count, cell, field);
+        public void ComputeCPU() => ComputeCPU(units, count, N, cell, field);
 
-        public static void ComputeCPU(InfluenceUnit[] u, int n, float cell, float[] field)
+        public static void ComputeCPU(InfluenceUnit[] u, int n, int N, float cell, float[] field)
         {
             System.Array.Clear(field, 0, field.Length);
             for (int i = 0; i < n; i++)

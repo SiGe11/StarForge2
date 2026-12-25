@@ -230,7 +230,7 @@ namespace StarForge.EditorTools
                     {
                         var c = basePos + new Vector2(Mathf.Cos(a * Mathf.PI / 12f), Mathf.Sin(a * Mathf.PI / 12f)) * (12f + ring * 6f);
                         if (map.WaterDepth(c) > -0.8f) continue;
-                        var wgt = MapGenerator.SplatAt(c.x, c.y, map.HeightAt(c), map.NormalAt(c));
+                        var wgt = MapGenerator.SplatAt(map.Layout, c.x, c.y, map.HeightAt(c), map.NormalAt(c));
                         if (wgt[k.layer] >= k.min) { found = c; ok = true; }
                     }
                 if (!ok) { sb.Append($" {k.name}: none near the base;"); continue; }
@@ -317,7 +317,7 @@ namespace StarForge.EditorTools
                 {
                     var c = basePos + new Vector2(Mathf.Cos(a * Mathf.PI / 12f), Mathf.Sin(a * Mathf.PI / 12f)) * (14f + ring * 6f);
                     if (map.WaterDepth(c) > -1f) continue;
-                    var wgt = MapGenerator.SplatAt(c.x, c.y, map.HeightAt(c), map.NormalAt(c));
+                    var wgt = MapGenerator.SplatAt(map.Layout, c.x, c.y, map.HeightAt(c), map.NormalAt(c));
                     if (wgt.y + wgt.w > 0.85f) { dry = c; hit = true; break; }
                 }
                 if (hit) break;

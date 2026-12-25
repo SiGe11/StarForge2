@@ -37,6 +37,7 @@ namespace StarForge.World
         /// on: ducked he is 1.0 m (Unit.Ducked), and a round coming down at him from 5 m or more clears a top
         /// under 1.02 before it reaches him. 1.04 left a ruin's low run 2-5 cm of rise at its places.</summary>
         public const float DuckedClear = 1.02f;
+        // Counts and tries are the 1 v 1 field's; a bigger one has more by its area (MapLayout.Count).
         const int CoverLines = 11, CoverRuins = 6, CoverTries = 700;
         // From ore 10 m (16 while ore stood in a ring and four fields; sprinkled outcrops at 16 shut out a
         // third of the map).
@@ -103,7 +104,9 @@ namespace StarForge.World
             var stands = new List<Vector3>(1024);
             var ore = new List<Vector2>(64);
             Standing(info, stands, ore);
-            Vector2 baseA = info.StartPos(0), baseB = info.StartPos(1);
+            var on = info.Layout;
+            float size = on.size;
+            int wanted = on.Count(DitchCount), most = on.Count(400);
             bool OnGround(Vector2 p)
             {
                 if (!info.InBounds(p, 8f) || info.WaterDepth(p) > -1.4f) return false;
@@ -111,13 +114,13 @@ namespace StarForge.World
                 return new Vector2(hit.position.x - p.x, hit.position.z - p.y).sqrMagnitude < 0.35f * 0.35f;
             }
             float outer = DitchFlat + DitchSlope;
-            for (int tries = 0; tries < 400 && into.Count < DitchCount; tries++)
+            for (int tries = 0; tries < most && into.Count < wanted; tries++)
             {
-                var p = new Vector2(rng.Range(26f, Size - 26f), rng.Range(26f, Size - 26f));
+                var p = new Vector2(rng.Range(26f, size - 26f), rng.Range(26f, size - 26f));
                 float ang = rng.Range(0f, TAU), len = rng.Range(10f, 16f);
                 var d = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
                 Vector2 a = p - d * len * 0.5f, b = p + d * len * 0.5f, n = new Vector2(-d.y, d.x);
-                if ((p - baseA).magnitude < DitchFromBase || (p - baseB).magnitude < DitchFromBase) continue;
+                if (on.Nearest(p) < DitchFromBase) continue;
                 bool bad = false;
                 foreach (var o in ore) if ((o - p).magnitude < CoverFromOre + len * 0.5f) { bad = true; break; }
                 foreach (var q in into) if (SegmentDistance(p, q.a, q.b) < CoverApart) { bad = true; break; }
@@ -167,7 +170,8 @@ namespace StarForge.World
 
             var rng = new Rng(seed ^ 0xC07E5u);
             int mask = GameWorld.GroundAreas;
-            Vector2 baseA = info.StartPos(0), baseB = info.StartPos(1);
+            var on = info.Layout;
+            float size = on.size;
 
             // What is there already, as (x, z, radius): the ditches too, sampled along them.
             var stands = new List<Vector3>(1024);
@@ -238,11 +242,11 @@ namespace StarForge.World
             // (whose draws are untouched where none is drawn); each one placed takes the place of a plain ruin.
             int cloistersPlaced = 0;
             var crng = new Rng(seed ^ 0xC1015Eu ^ 0x9u);
-            for (int tries = 0; tries < CloisterTries && cloisters > 0 && corner != null; tries++)
+            for (int tries = 0, most = on.Count(CloisterTries); tries < most && cloisters > 0 && corner != null; tries++)
             {
-                var p = new Vector2(crng.Range(30f, Size - 30f), crng.Range(30f, Size - 30f));
+                var p = new Vector2(crng.Range(30f, size - 30f), crng.Range(30f, size - 30f));
                 float yaw = crng.Range(0f, 360f);
-                if ((p - baseA).magnitude < CoverFromBase + 6f || (p - baseB).magnitude < CoverFromBase + 6f) { CloisterFails[0]++; continue; }
+                if (on.Nearest(p) < CoverFromBase + 6f) { CloisterFails[0]++; continue; }
                 bool near = false;
                 foreach (var c in clusters) if ((c - p).magnitude < CoverApart + 6f) { near = true; break; }
                 foreach (var o in ore) if ((o - p).magnitude < CoverFromOre + 6f) { near = true; break; }
@@ -311,13 +315,13 @@ namespace StarForge.World
                     res.clusters++;
                     res.pieces += stood;
                 }
-            int wantLines = CoverLines, wantRuins = corner != null ? Mathf.Max(0, CoverRuins - cloistersPlaced) : 0;
-            for (int tries = 0; tries < CoverTries && (wantLines > 0 || wantRuins > 0); tries++)
+            int wantLines = on.Count(CoverLines), wantRuins = corner != null ? Mathf.Max(0, on.Count(CoverRuins) - cloistersPlaced) : 0;
+            for (int tries = 0, most = on.Count(CoverTries); tries < most && (wantLines > 0 || wantRuins > 0); tries++)
             {
                 bool ruin = wantRuins > 0 && (wantLines == 0 || rng.F01() < 0.4f);
-                var p = new Vector2(rng.Range(24f, Size - 24f), rng.Range(24f, Size - 24f));
+                var p = new Vector2(rng.Range(24f, size - 24f), rng.Range(24f, size - 24f));
                 float yaw = rng.Range(0f, 360f);
-                if ((p - baseA).magnitude < CoverFromBase || (p - baseB).magnitude < CoverFromBase) continue;
+                if (on.Nearest(p) < CoverFromBase) continue;
                 bool near = false;
                 foreach (var c in clusters) if ((c - p).magnitude < CoverApart) { near = true; break; }
                 foreach (var o in ore) if ((o - p).magnitude < CoverFromOre) { near = true; break; }
@@ -481,32 +485,40 @@ namespace StarForge.World
             }
         }
 
-        /// <summary>On the NavMesh as it stands: false if a ground unit still gets from either base to the
-        /// other and to every ore seam; else true, with <paramref name="where"/> where the way it was
+        /// <summary>On the NavMesh as it stands: false if a ground unit still gets from the first place to every
+        /// other and from one of them to every ore seam; else true, with <paramref name="where"/> where the way it was
         /// trying for ended.</summary>
         public static bool CoverCut(MapInfo info, out Vector2 where)
         {
             where = default;
             int mask = GameWorld.GroundAreas;
             var path = new NavMeshPath();
-            if (!NavMesh.SamplePosition(info.Ground(info.StartPos(0)), out var ha, 8f, mask) ||
-                !NavMesh.SamplePosition(info.Ground(info.StartPos(1)), out var hb, 8f, mask)) return false;
+            // A place with no NavMesh by it is no wall's doing: it is left out, not taken for a map with nothing cut.
+            var places = new List<Vector3>(6);
+            foreach (var at in info.Layout.places)
+                if (NavMesh.SamplePosition(info.Ground(at), out var hit, 8f, mask)) places.Add(hit.position);
+            if (places.Count < 2) return false;
             Vector2 end = default;
             bool Joined(Vector3 from, Vector3 to)
             {
-                NavMesh.CalculatePath(from, to, mask, path);
-                if (path.status == NavMeshPathStatus.PathComplete) return true;
+                if (WayThere(info.Layout, path, from, to, mask)) return true;
                 var c = path.corners.Length > 0 ? path.corners[path.corners.Length - 1] : from;
                 end = new Vector2(c.x, c.z);
                 return false;
             }
-            bool cut = !Joined(ha.position, hb.position);
+            bool cut = false;
+            for (int i = 1; i < places.Count && !cut; i++) cut = !Joined(places[0], places[i]);
+            bool FromAny(Vector3 to)
+            {
+                foreach (var from in places) if (Joined(from, to)) return true;
+                return false;
+            }
             if (!cut && info.oreRoot != null)
                 foreach (Transform o in info.oreRoot)
                 {
                     var g = new Vector2(o.position.x, o.position.z);
                     if (!NavMesh.SamplePosition(info.Ground(g), out _, 8f, mask)) continue;
-                    if (OreReached(info, g, to => Joined(ha.position, to) || Joined(hb.position, to))) continue;
+                    if (OreReached(info, g, FromAny)) continue;
                     cut = true;
                     break;
                 }

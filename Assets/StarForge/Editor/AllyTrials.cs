@@ -10,6 +10,7 @@ using System.Text;
 using StarForge.Game;
 using StarForge.Sim;
 using StarForge.World;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -38,11 +39,28 @@ namespace StarForge.EditorTools
         public static string Fallen() => Stage<AllyFallen>("Fallen");
         public static string FallenReport() => Report<AllyFallen>();
 
+        /// <summary>The same on the field for four, sides 2 and 3 at their own starts: the fog, sight and unit grids of a 320 m map.</summary>
+        public static string SightFour()
+        {
+            AllyTrial.On = MapLayout.Four;
+            var s = Stage<AllySight>("Sight");
+            if (!s.StartsWith("staging")) AllyTrial.On = null;
+            return s;
+        }
+
+        /// <summary>The generator alone, 200 maps a layout (no NavMesh: BugTrials.MapSweepThree and Four bake it): every outcrop
+        /// has its own twin through the centre, home ore its whole ring, every place is joined on the ground with its rocks and
+        /// trees; how fair the ore is, and what the fair draw makes of it.</summary>
+        public static string Rings() => Stage<AllyRings>("Rings");
+        public static string RingsReport() => AllyRings.Last ?? Report<AllyRings>();
+
         static string Stage<T>(string name) where T : AllyTrial
         {
             if (!EditorApplication.isPlaying) return "not playing";
+            if (typeof(T) == typeof(AllyRings)) AllyRings.Last = null;
             var old = Object.FindAnyObjectByType<T>();
-            if (old != null) Object.Destroy(old.gameObject);
+            // Put back now: Destroy waits, and the new one's Awake would keep the old one's field as the user's.
+            if (old != null) { old.PutBack(); Object.Destroy(old.gameObject); }
             new GameObject("Ally" + name).AddComponent<T>();
             return $"staging; call {name}Report in about a minute";
         }
@@ -65,13 +83,17 @@ namespace StarForge.EditorTools
         protected readonly Unit[] foundry = new Unit[GameWorld.MaxSides];
         readonly List<Vector2> taken = new List<Vector2>();
         int errors; string firstError;
-        bool saved, wasSpectate, wasMemory; uint wasMap;
+        bool saved, wasSpectate, wasMemory; uint wasMap; MapLayout wasLayout;
+        /// <summary>The field of the next trial staged; the 1 v 1 one if none is set.</summary>
+        internal static MapLayout On;
+        MapLayout layout;
 
         void Awake()
         {
             DontDestroyOnLoad(gameObject);
             rng = new System.Random(20261223);
             wasSpectate = MatchSettings.spectate; wasMemory = MatchSettings.aiMemory; wasMap = MatchSettings.mapSeed;
+            wasLayout = MatchSettings.mapLayout; layout = On ?? MapLayout.Pair; On = null;
             saved = true;
             Application.logMessageReceived += OnLog;
         }
@@ -87,8 +109,16 @@ namespace StarForge.EditorTools
         {
             base.OnDestroy();
             Application.logMessageReceived -= OnLog;
+            PutBack();
+        }
+
+        /// <summary>The match settings as this trial found them, once.</summary>
+        internal void PutBack()
+        {
             if (!saved) return;
+            saved = false;
             MatchSettings.spectate = wasSpectate; MatchSettings.aiMemory = wasMemory; MatchSettings.mapSeed = wasMap;
+            MatchSettings.mapLayout = wasLayout;
         }
 
         protected void C(bool ok, string what)
@@ -106,6 +136,7 @@ namespace StarForge.EditorTools
             ReleaseStatics();
             ListenWhileHeld(null);
             spawned.Clear();
+            PutBack();   // before the load: the menu's map is the next trial's field
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             report = $"{(failed == 0 ? "PASS" : "FAIL")} {name}: {checks - failed} of {checks} checks\n{sb}";
         }
@@ -118,6 +149,7 @@ namespace StarForge.EditorTools
             ListenWhileHeld(null);
             spawned.Clear(); taken.Clear();
             System.Array.Clear(foundry, 0, foundry.Length);
+            MatchSettings.mapLayout = layout;
             MatchSettings.mapSeed = 1000; MatchSettings.spectate = false; MatchSettings.aiMemory = false; MatchSettings.skipMenu = false;
             Time.timeScale = 1f;
             var before = GameWorld.Instance;
@@ -141,7 +173,8 @@ namespace StarForge.EditorTools
                 for (int t = 2; t < pacts.Length; t++)
                 {
                     if (t == bare) continue;
-                    if (!FoundrySpot(out var at)) { incomplete = "no place for a Foundry"; return; }
+                    Vector2 at = map.StartPos(t);
+                    if (t >= map.startLocations.Length && !FoundrySpot(out at)) { incomplete = "no place for a Foundry"; return; }
                     foundry[t] = world.Spawn(UnitType.Foundry, t, at, true, 0f);
                 }
             }
@@ -171,7 +204,7 @@ namespace StarForge.EditorTools
         }
 
         bool Clear(Vector2 at, float far) =>
-            (at - map.StartPos(0)).magnitude >= far && (at - map.StartPos(1)).magnitude >= far && taken.All(o => (o - at).magnitude >= far);
+            map.BaseDistance(at) >= far && taken.All(o => (o - at).magnitude >= far);
 
         /// <summary>Open ground no other fight or base is near.</summary>
         protected bool Field(out Vector2 at, out Vector2 dir, float far = 55f)
@@ -290,8 +323,8 @@ namespace StarForge.EditorTools
         int Differ(int a, int b, bool explored)
         {
             int n = 0;
-            for (int z = 0; z < GameWorld.VIS; z++)
-                for (int x = 0; x < GameWorld.VIS; x++)
+            for (int z = 0; z < world.VIS; z++)
+                for (int x = 0; x < world.VIS; x++)
                     if (explored ? world.ExploredCell(a, x, z) != world.ExploredCell(b, x, z) : world.VisibleCell(a, x, z) > 0 != world.VisibleCell(b, x, z) > 0) n++;
             return n;
         }
@@ -534,6 +567,116 @@ namespace StarForge.EditorTools
             yield return Wait(0.5f);
             C(world.Drawn && ends == 1, $"both in one tick: a draw (winner {world.winner})");
             Done("Fallen");
+        }
+    }
+
+    [NoAutoStaticsCleanup]
+    public sealed class AllyRings : AllyTrial
+    {
+        const int Count = 200;
+        /// <summary>The finished report: the scene load at the end takes this trial's map with it.</summary>
+        public static string Last;
+
+        /// <summary>Outcrops left over when each is given one of its own within 5 m of the point across (each may stand 2.5 m
+        /// from where it was drawn). A matching, not the nearest one: a seam's steps are 2.7 m, so beside an outcrop moved
+        /// 2 m its neighbour's twin can be the nearer. worst: the farthest a point across is from any outcrop.</summary>
+        static int Twinless(MapLayout on, List<Vector2> ore, out float worst)
+        {
+            int n = ore.Count, bad = 0; worst = 0f;
+            var twinOf = new int[n];
+            for (int i = 0; i < n; i++) twinOf[i] = -1;
+            bool Give(int i, bool[] seen)
+            {
+                for (int o = 0; o < n; o++)
+                {
+                    if (o == i || seen[o] || (ore[o] - on.Twin(ore[i])).magnitude > 5f) continue;
+                    seen[o] = true;
+                    if (twinOf[o] >= 0 && !Give(twinOf[o], seen)) continue;
+                    twinOf[o] = i;
+                    return true;
+                }
+                return false;
+            }
+            for (int i = 0; i < n; i++)
+            {
+                if (!Give(i, new bool[n])) bad++;
+                float near = float.MaxValue;
+                for (int o = 0; o < n; o++) near = Mathf.Min(near, (ore[o] - on.Twin(ore[i])).magnitude);
+                worst = Mathf.Max(worst, near);
+            }
+            return bad;
+        }
+
+        IEnumerator Start()
+        {
+            var info = MapInfo.Instance;
+            var rt = info != null ? info.GetComponent<MapRuntime>() : null;
+            if (rt == null || rt.kit == null) { report = "no map runtime"; yield break; }
+            if (GameBootstrap.Instance == null || GameBootstrap.Instance.State != MatchState.Menu) { report = "a match is running: call it from the menu"; yield break; }
+            foreach (var on in MapLayout.All)
+            {
+                var draw = new System.Random(20261224);
+                int twinless = 0, ringless = 0, apart = 0, usedUp = 0, unreached = 0, forced = 0, scatterShort = 0, sitesShort = 0, plain = 0, carved = 0, unfair = 0, stillUnfair = 0, redraws = 0, wrongCount = 0;
+                float worst = 0f;
+                var shares = new List<float>();
+                for (int k = 0; k < Count; k++)
+                {
+                    uint seed = (uint)draw.Next(1, int.MaxValue);
+                    MapGenerator.recordGroveGrid = true;
+                    var r = MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: false, sharedMaterials: false, on);
+                    var ore = new List<Vector2>();
+                    foreach (Transform o in info.oreRoot) if (o.gameObject.activeInHierarchy) ore.Add(new Vector2(o.position.x, o.position.z));
+                    if (r.seed != seed || ore.Count != r.homeOre + r.scatteredOre || info.startLocations.Length != on.starts) wrongCount++;
+                    if (Twinless(on, ore, out float off) > 0) twinless++;
+                    worst = Mathf.Max(worst, off);
+                    // The home seams come first, all of one place before the next: outcrop i of each is outcrop i of the first, turned.
+                    int home = r.homeOre / on.places.Length;
+                    bool ring = r.homeForced || r.homeOre == home * on.ring;
+                    for (int i = 0; i < home && !r.homeForced; i++)
+                        for (int t = 1; t < on.ring && ring; t++) ring = (on.Turn(ore[i], t) - ore[t * home + i]).magnitude <= 5f;
+                    if (!ring) ringless++;
+                    var cells = MapGenerator.groveGrid;
+                    int n = (int)on.size;
+                    foreach (var p in on.places)
+                    {
+                        byte c = cells[(int)p.y * n + (int)p.x];
+                        if (c != MapGenerator.CellReached && c != MapGenerator.CellLink) { apart++; break; }
+                    }
+                    if (r.corridorsUsedUp) usedUp++;
+                    if (r.corridors > 0) carved++;
+                    if (r.unreachable.Count > 0) unreached++;
+                    if (r.homeForced) forced++;
+                    if (r.scatteredOre < on.scattered) scatterShort++;
+                    if (r.oreSites < on.ring * on.bigRings) sitesShort++;
+                    plain += r.scatteredOre - r.scatteredRings;
+                    if (on.starts > 2)
+                    {
+                        shares.Add(r.oreShare);
+                        if (r.oreShare < MapGenerator.FairShare)
+                        {
+                            unfair++;
+                            var again = MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: false, sharedMaterials: false, on, fairDraw: true);
+                            redraws += again.redraws;
+                            if (again.oreShare < MapGenerator.FairShare) stillUnfair++;
+                            if (again.redraws == 0 || info.seed != again.seed) wrongCount++;
+                        }
+                    }
+                    report = $"running: {on.name} {k + 1} of {Count}";
+                    // A map leaves its terrain data, textures and meshes behind (about 9 MB): 600 of them filled an 8 GB Mac.
+                    if (k % 20 == 19) yield return Resources.UnloadUnusedAssets();
+                    yield return null;
+                }
+                shares.Sort();
+                C(twinless == 0, $"{on.name}: maps with an outcrop without its twin {twinless} of {Count} (the farthest twin {worst:0.0} m from the point across)");
+                C(ringless == 0, $"{on.name}: maps whose home ore is not the first place's, turned {ringless}");
+                C(apart == 0 && usedUp == 0 && unreached == 0, $"{on.name}: a place not joined to the first {apart}, corridor limit used up {usedUp}, something no unit reaches {unreached} (carved: {carved})");
+                C(wrongCount == 0, $"{on.name}: maps with the wrong seed, starts or number of outcrops {wrongCount}");
+                sb.AppendLine($"     {on.name}: home ore forced {forced}, scattered short of {on.scattered} {scatterShort}, under {on.ring * on.bigRings} Foundry sites {sitesShort}; {plain / (float)Count:0.0} outcrops a map in plain pairs");
+                if (on.starts > 2)
+                    C(stillUnfair <= Count / 50, $"{on.name}: the poorest base's ore {shares[shares.Count / 2]:0.00} of the richest's (median; least {shares[0]:0.00}); under {MapGenerator.FairShare} {unfair} of {Count}, after the fair draw {stillUnfair} ({redraws} redraws)");
+            }
+            Done("Rings");
+            Last = report;
         }
     }
 }

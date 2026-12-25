@@ -575,6 +575,18 @@ namespace StarForge.EditorTools
         /// every ore seam. A seed failing any of these is a match a player could get that cannot be won,
         /// or an ore field nobody can mine. One seed a frame; the scene is reloaded at the end.</summary>
         public static string MapSweep() { MapSweepTrial.Count = 200; MapSweepTrial.Last = null; return Stage<MapSweepTrial>("MapSweep"); }
+        /// <summary>The same on the field for three bases, and for four (backlog 32).</summary>
+        public static string MapSweepThree() => On(MapLayout.Three, MapSweep);
+        public static string MapSweepFour() => On(MapLayout.Four, MapSweep);
+        public static string MapSweepCoverThree() => On(MapLayout.Three, MapSweepCover);
+        public static string MapSweepCoverFour() => On(MapLayout.Four, MapSweepCover);
+        static string On(MapLayout layout, System.Func<string> sweep)
+        {
+            MapSweepTrial.On = layout;
+            var s = sweep();
+            if (!s.StartsWith("staging")) MapSweepTrial.On = null;
+            return s;
+        }
         public static string MapSweepReport() => MapSweepTrial.Last ?? Report<MapSweepTrial>();
         /// <summary>The same 200 seeds with the new combat's walls on each (phase 5): placed, the NavMesh rebuilt,
         /// the cut ways reopened, then the same checks. Target: as without, and no wall a unit walks through.</summary>
@@ -987,7 +999,7 @@ namespace StarForge.EditorTools
             {
                 var b = new Vector2((float)rng.NextDouble() * world.MapSize, (float)rng.NextDouble() * world.MapSize);
                 if (!map.InBounds(b, 40f) || map.WaterDepth(b) > -0.3f) continue;
-                if ((b - map.StartPos(0)).magnitude < 60f || (b - map.StartPos(1)).magnitude < 60f) continue;
+                if (map.BaseDistance(b) < 60f) continue;
                 if (!world.CanPlace(UnitType.Sentinel, b)) continue;
                 float a = (float)rng.NextDouble() * Mathf.PI * 2f;
                 var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
@@ -1456,7 +1468,7 @@ namespace StarForge.EditorTools
             {
                 var b = new Vector2((float)rng.NextDouble() * world.MapSize, (float)rng.NextDouble() * world.MapSize);
                 float a0 = (float)rng.NextDouble() * Mathf.PI * 2f, r = 18f + 12f * (float)rng.NextDouble();
-                if (!map.InBounds(b, 40f) || map.WaterDepth(b) > -0.3f || (b - map.StartPos(0)).magnitude < 60f || (b - map.StartPos(1)).magnitude < 60f) continue;
+                if (!map.InBounds(b, 40f) || map.WaterDepth(b) > -0.3f || map.BaseDistance(b) < 60f) continue;
                 var c = b + Off(a0, r);
                 if (map.WaterDepth(c) > -0.3f || !world.Walkable(c, 1f)) continue;
                 under = UnderGround(TowerMuzzle(UnitType.Sentinel, b, c), map.Ground(c) + Vector3.up * tankR * 0.6f, tankR + 0.7f);
@@ -4181,13 +4193,13 @@ namespace StarForge.EditorTools
                 var grid = typeof(GameWorld).GetField("explored", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(world) as byte[][];
                 if (grid == null) { report = "could not reach the explored grid"; yield break; }
                 float cell = world.VisCell;
-                for (int z = 0; z < GameWorld.VIS; z++)
-                    for (int x = 0; x < GameWorld.VIS; x++)
+                for (int z = 0; z < world.VIS; z++)
+                    for (int x = 0; x < world.VIS; x++)
                     {
                         var c = new Vector2((x + 0.5f) * cell, (z + 0.5f) * cell);
                         bool near = false;
                         foreach (var f in before) if ((c - f.pos).magnitude < 30f) near = true;
-                        if (!near && grid[1][z * GameWorld.VIS + x] != 0) { grid[1][z * GameWorld.VIS + x] = 0; forgot++; }
+                        if (!near && grid[1][z * world.VIS + x] != 0) { grid[1][z * world.VIS + x] = 0; forgot++; }
                     }
             }
             var F = world.factions[1];
@@ -4583,14 +4595,29 @@ namespace StarForge.EditorTools
         public static int Count = 200;
         /// <summary>With the new combat's walls placed on each map and the NavMesh rebuilt (phase 5).</summary>
         public static bool Cover;
+        /// <summary>The layout of the next sweep; the 1 v 1 field if none is set.</summary>
+        public static MapLayout On;
         /// <summary>The finished report: the scene reload at the end takes this trial with it.</summary>
         public static string Last;
+
+        /// <summary>Where the NavMesh is by each place of this map; places it is not by are left out.</summary>
+        internal static List<Vector3> PlacesOn(MapInfo info, int mask)
+        {
+            var at = new List<Vector3>();
+            foreach (var p in info.Layout.places)
+                if (UnityEngine.AI.NavMesh.SamplePosition(info.Ground(p), out var hit, 8f, mask)) at.Add(hit.position);
+            return at;
+        }
 
         IEnumerator Start()
         {
             var info = MapInfo.Instance;
             bool cover = Cover;
             Cover = false;
+            var on = On ?? MapLayout.Pair;
+            On = null;
+            var walks = new List<float>();   // on foot from each base to the nearest other
+            long bakeMs = 0, allMs = 0;
             var rt = info != null ? info.GetComponent<MapRuntime>() : null;
             if (rt == null || rt.kit == null) { report = "no map runtime"; yield break; }
             int count = Count, mask = GameWorld.GroundAreas;
@@ -4608,10 +4635,11 @@ namespace StarForge.EditorTools
                 uint seed = (uint)rng.Next(1, int.MaxValue);
                 MapGenerator.Result r = null;
                 string threw = null;
-                try { r = MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false); }
+                try { r = MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false, on); }
                 catch (System.Exception e) { threw = $"{e.GetType().Name}: {e.Message}"; }
                 done++;
                 if (threw != null) { bad.Append($"\n{seed}: Generate threw {threw}"); notJoined++; yield return null; continue; }
+                bakeMs += r.navMs; allMs += r.heightsMs + r.splatMs + r.objectsMs + r.navMs;
                 var problems = new List<string>();
                 if (cover && surface != null)
                 {
@@ -4645,30 +4673,41 @@ namespace StarForge.EditorTools
                     }
                 }
                 if (r.unreachable.Count > 0) { unreachable++; problems.Add($"{r.unreachable.Count} places the generator could not join"); }
-                if (r.corridors >= 4) { corridorsMaxed++; problems.Add($"{r.corridors} corridors carved (the limit)"); }
-                if (r.oreSites < 4 || r.homeForced || r.scatteredOre < MapGenerator.ScatteredOre)
+                if (r.corridorsUsedUp) { corridorsMaxed++; problems.Add($"{r.corridors} corridors carved (the limit)"); }
+                if (r.OreShort)
                 { fewExp++; problems.Add($"ore short: {r.oreSites} Foundry sites, {r.scatteredOre} scattered{(r.homeForced ? ", home layout forced" : "")}"); }
-                Vector3 a3 = default, b3 = default;
-                bool aOn = UnityEngine.AI.NavMesh.SamplePosition(info.Ground(info.StartPos(0)), out var ha, 8f, mask);
-                bool bOn = UnityEngine.AI.NavMesh.SamplePosition(info.Ground(info.StartPos(1)), out var hb, 8f, mask);
-                if (aOn) a3 = ha.position; if (bOn) b3 = hb.position;
-                if (!aOn || !bOn) { offMesh++; problems.Add($"start position off the NavMesh ({(aOn ? "" : "A ")}{(bOn ? "" : "B")})"); }
+                var bases = PlacesOn(info, mask);
+                if (bases.Count < on.places.Length) { offMesh++; problems.Add($"{on.places.Length - bases.Count} places off the NavMesh"); }
                 else
                 {
-                    UnityEngine.AI.NavMesh.CalculatePath(a3, b3, mask, path);
-                    if (path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) { notJoined++; problems.Add($"no ground path A to B ({path.status})"); }
-                    if (cover)
+                    int apart = 0, footApart = 0;
+                    for (int i = 1; i < bases.Count; i++)
                     {
-                        UnityEngine.AI.NavMesh.CalculatePath(a3, b3, GameWorld.FootAreas, path);
-                        if (path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) { footCut++; problems.Add($"no soldier's path A to B ({path.status})"); }
+                        if (!MapGenerator.WayThere(on, path, bases[0], bases[i], mask)) apart++;
+                        if (!cover) continue;
+                        if (!MapGenerator.WayThere(on, path, bases[0], bases[i], GameWorld.FootAreas)) footApart++;
+                    }
+                    if (apart > 0) { notJoined++; problems.Add($"no ground path from the first place to {apart} of the others"); }
+                    if (footApart > 0) { footCut++; problems.Add($"no soldier's path from the first place to {footApart} of the others"); }
+                    for (int i = 0; i < on.starts; i++)
+                    {
+                        float least = float.MaxValue;
+                        for (int j = 0; j < on.starts; j++)
+                        {
+                            if (i == j) continue;
+                            UnityEngine.AI.NavMesh.CalculatePath(bases[i], bases[j], mask, path);
+                            if (path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                            float len = 0f;
+                            for (int c = 1; c < path.corners.Length; c++) len += (path.corners[c] - path.corners[c - 1]).magnitude;
+                            least = Mathf.Min(least, len);
+                        }
+                        if (least < float.MaxValue) walks.Add(least);
                     }
                     int cut = 0, pocketed = 0;
                     bool Joined(Vector3 to)
                     {
-                        UnityEngine.AI.NavMesh.CalculatePath(a3, to, mask, path);
-                        if (path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) return true;
-                        UnityEngine.AI.NavMesh.CalculatePath(b3, to, mask, path);
-                        return path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+                        foreach (var from in bases) if (MapGenerator.WayThere(on, path, from, to, mask)) return true;
+                        return false;
                     }
                     foreach (Transform o in info.oreRoot)
                     {
@@ -4683,6 +4722,7 @@ namespace StarForge.EditorTools
                 }
                 if (problems.Count > 0) bad.Append($"\n{seed}: {string.Join("; ", problems)}");
                 report = $"staging ({done}/{count})";
+                if (k % 20 == 19) yield return Resources.UnloadUnusedAssets();   // the old maps' terrain, textures and meshes
                 yield return null;
             }
             if (cover)
@@ -4690,8 +4730,10 @@ namespace StarForge.EditorTools
                 MapGenerator.CoverRoot(info, true);
                 bad.Insert(0, $"\nwith cover: {clusters} clusters, {pieces} pieces, {runs} runs of wall, {ditchCount} ditches in all ({clusters / Mathf.Max(1f, done):0.0} clusters and {ditchCount / Mathf.Max(1f, done):0.0} ditches a map); {dropped} clusters dropped to keep a way open; seeds with fewer than 8 clusters {fewCover}; wall middles a ground unit stands on {centresOpen}; seeds with no soldier's path between the bases {footCut}; ditches a ground unit goes round {ditchRound} ({ditchUnsampled} with no ground NavMesh beside them to try)");
             }
-            report = $"{done} random map seeds in {Time.realtimeSinceStartup - t0:0} s: bases not joined by ground {notJoined}, a start position off the NavMesh {offMesh}, " +
-                     $"seeds with ore seams no base reaches {oreCut} (with an outcrop's nearest ground a pocket, reached from another side: {orePocketed}), places the generator could not join {unreachable}, corridor limit used up {corridorsMaxed}, ore short (under 4 Foundry sites, scattered short or home forced) {fewExp}" + bad;
+            walks.Sort();
+            string far = walks.Count > 0 ? $"{walks[walks.Count / 2]:0} m on foot from a base to the nearest other (median; {walks[0]:0}-{walks[walks.Count - 1]:0})" : "no walks";
+            report = $"{done} random map seeds, {on.name}, in {Time.realtimeSinceStartup - t0:0} s ({allMs / Mathf.Max(1, done)} ms a map, {bakeMs / Mathf.Max(1, done)} of it the NavMesh; {far}): bases not joined by ground {notJoined}, a start position off the NavMesh {offMesh}, " +
+                     $"seeds with ore seams no base reaches {oreCut} (with an outcrop's nearest ground a pocket, reached from another side: {orePocketed}), places the generator could not join {unreachable}, corridor limit used up {corridorsMaxed}, ore short (under {on.ring * on.bigRings} Foundry sites, scattered short or home forced) {fewExp}" + bad;
             Last = report;
             Debug.Log("[MapSweep] " + report);
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);

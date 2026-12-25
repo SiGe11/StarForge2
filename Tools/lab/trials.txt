@@ -13,6 +13,8 @@ AuditTrials.Conceal ; fast ; - ; 11 s: forgotten after 8.0 s, reaction 0.90 s, a
 AuditTrials.Evidence ; fast ; - ; 6 s: 17.2 / 17.3 / 17.0 s, the Editor's record to the digit
 BayEdgeCases.RunJustOutside ; fast ; - ; 30 s: bay destroyed at 175 s (Editor 170-181)
 BugTrials.Harvest ; fast ; - ; 14 s: its old target needs the LegacyGuild switch
+BugTrials.MapSweepCoverFour ; fast ; random map seeds ; 350-820 s (--seconds 2400): 0 not joined, 0 ore out of reach, 0 clusters dropped, ore short 0; its report is BugTrials.MapSweepReport
+BugTrials.MapSweepCoverThree ; fast ; random map seeds ; the same: 0, 0, 0, ore short 2
 BugTrials.MemoryFile ; fast ; - ; 6 s: ok, in the run's own home folder
 BugTrials.Targeting ; fast ; - ; 21 s: PASS
 CheatTrials.Late ; fast ; - ; 54 s: errors 0
@@ -32,6 +34,8 @@ OreTrials.Reach ; fast ; - ; 6 s: ok
 PetitionTrials.Run ; fast ; - ; 47 s: 0 failed; sensible 24/24 granted, reckless 0/12, both sides
 RosterTrials.Plane ; fast ; - ; 18 s: both down at 44.6 s, 0 errors
 RosterTrials.Smoke ; fast ; - ; 42 s: ok
+SanctuaryTrials.SweepHouseFour ; fast ; the house placed on ; 370 s: 94 % placed, 188 of 189 from every base; its report is SanctuaryTrials.SweepHouseReport
+SanctuaryTrials.SweepHouseThree ; fast ; the house placed on ; 332 s: 82 % placed, 164 of 164
 SayWhyTrials.Run ; fast ; - ; 16 s: ok
 SeasonTrials.SaveFile ; fast ; - ; 4 s: 0 failed
 SurfaceTrials.Live ; fast ; - ; 36 s: 0 faults

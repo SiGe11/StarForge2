@@ -313,7 +313,7 @@ namespace StarForge.Game
 
         /// <summary>Open, dry, walkable ground 45-120 m from team 0's start, off the line between the two
         /// starts (the armies' way) and clear of ore, spots 40 m apart: from the map alone, so both arms of a
-        /// pair stage on the same ground. The bases sit ~60 m from the map's corners (MapGenerator.BaseA), so
+        /// pair stage on the same ground. The bases sit ~60 m from the map's corners (MapLayout.Pair), so
         /// there is no ground behind a base: the flanks are used. Rules relax in steps until 4 spots are found;
         /// the log names the step and counts each refusal.</summary>
         void PickSpots()

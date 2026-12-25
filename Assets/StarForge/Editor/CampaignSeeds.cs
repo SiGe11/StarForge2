@@ -94,7 +94,7 @@ namespace StarForge.EditorTools
                 string stem = "Temp/campaign_map_" + seed;
                 File.WriteAllBytes(stem + ".png", FromAbove(info, 1024));
                 var sb = new StringBuilder();
-                for (int t = 0; t < 2; t++) { var p = info.StartPos(t); sb.AppendLine($"base {p.x:0.0} {p.y:0.0} {info.Ground(p).y:0.0}"); }
+                for (int t = 0; t < info.startLocations.Length; t++) { var p = info.StartPos(t); sb.AppendLine($"base {p.x:0.0} {p.y:0.0} {info.Ground(p).y:0.0}"); }
                 foreach (Transform o in info.oreRoot)
                     if (o.gameObject.activeInHierarchy) sb.AppendLine($"ore {o.position.x:0.0} {o.position.z:0.0} {o.position.y:0.0}");
                 File.WriteAllText(stem + ".txt", sb.ToString());

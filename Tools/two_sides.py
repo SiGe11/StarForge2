@@ -12,7 +12,7 @@ import os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WHERE = ("Assets/StarForge/Scripts", "Assets/StarForge/UI")
-LIMIT = 63   # lines, not counting ALLOWED
+LIMIT = 62   # lines, not counting ALLOWED
 
 SIDE = r"\b\w*(?:[tT]eam|[sS]ide)"
 PATTERNS = [

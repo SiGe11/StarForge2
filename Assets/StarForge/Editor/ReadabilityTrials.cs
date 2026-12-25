@@ -690,10 +690,10 @@ namespace StarForge.EditorTools
                 {
                     var p = new Vector2(x, z);
                     if (!map.InBounds(p, 40f) || map.WaterDepth(p) > -0.6f) continue;
-                    if ((p - map.StartPos(0)).magnitude < 75f || (p - map.StartPos(1)).magnitude < 75f) continue;
+                    if (map.BaseDistance(p) < 75f) continue;
                     Vector3 n = map.NormalAt(p);
                     if (n.y < 0.97f) continue;
-                    var splat = MapGenerator.SplatAt(p.x, p.y, map.HeightAt(p), n);
+                    var splat = MapGenerator.SplatAt(map.Layout, p.x, p.y, map.HeightAt(p), n);
                     bool crownsNear = CrownWithin(veg, p, 12f, near);
                     float central = -(p - centre).magnitude;
                     int cell = veg.GrassIndex(p);
@@ -717,11 +717,11 @@ namespace StarForge.EditorTools
                 {
                     var p = new Vector2(x, z);
                     if (!map.InBounds(p, 40f) || map.WaterDepth(p) > -0.6f || map.NormalAt(p).y < 0.97f) continue;
-                    if ((p - map.StartPos(0)).magnitude < 75f || (p - map.StartPos(1)).magnitude < 75f) continue;
+                    if (map.BaseDistance(p) < 75f) continue;
                     if ((p - spots[2]).magnitude < 40f) continue;
                     int cell = veg.GrassIndex(p);
                     if (cell < 0 || veg.GrassFuel(cell) < 100 || CrownWithin(veg, p, 14f, near)) continue;
-                    var splat = MapGenerator.SplatAt(p.x, p.y, map.HeightAt(p), map.NormalAt(p));
+                    var splat = MapGenerator.SplatAt(map.Layout, p.x, p.y, map.HeightAt(p), map.NormalAt(p));
                     if (splat.x < 0.6f) continue;
                     cands++;
                     float d = (p - spots[0]).magnitude;

@@ -23,6 +23,9 @@ namespace StarForge.Game
         public static bool aiMemory = true;
         /// <summary>The map to build when the scene starts; 0 makes a new one every time (MapRuntime).</summary>
         public static uint mapSeed;
+        /// <summary>How many bases that map has and where: the 1 v 1 field, whatever else is chosen, for the benchmark and
+        /// the evaluation (MapRuntime).</summary>
+        public static MapLayout mapLayout = MapLayout.Pair;
         public static bool skipMenu;
         public static bool spectate;
         /// <summary>The match seed (AI decisions, spawn order). Only used as given when

@@ -118,6 +118,7 @@ namespace StarForge.EditorTools
 
         static bool settingsSaved, sSpectate, sFixedSeed, sMemory, sSkipMenu, sNoMechs;
         static uint sSeed, sMapSeed;
+        static MapLayout sMapLayout;
         static int sPlayerWing, sAcrossWing;
         static StarForge.AI.AIDifficulty sDifficulty;
 
@@ -131,7 +132,7 @@ namespace StarForge.EditorTools
             sSkipMenu = MatchSettings.skipMenu; sSeed = MatchSettings.seed; sMapSeed = MatchSettings.mapSeed;
             sDifficulty = MatchSettings.difficulty;
             sPlayerWing = MatchSettings.playerWing; sAcrossWing = MatchSettings.acrossWing;
-            sNoMechs = MatchSettings.noMechs;
+            sNoMechs = MatchSettings.noMechs; sMapLayout = MatchSettings.mapLayout;
         }
 
         static void RestoreSettings()
@@ -142,13 +143,15 @@ namespace StarForge.EditorTools
             MatchSettings.skipMenu = sSkipMenu; MatchSettings.seed = sSeed; MatchSettings.difficulty = sDifficulty;
             MatchSettings.mapSeed = sMapSeed;
             MatchSettings.playerWing = sPlayerWing; MatchSettings.acrossWing = sAcrossWing;
-            MatchSettings.noMechs = sNoMechs;
+            MatchSettings.noMechs = sNoMechs; MatchSettings.mapLayout = sMapLayout;
         }
 
         /// <summary>For checks: what an agent's play session will be put back to.</summary>
         public static string HeldSettings() => settingsSaved
-            ? $"saved: spectate {sSpectate}, fixedSeed {sFixedSeed}, seed {sSeed}, mapSeed {sMapSeed}, memory {sMemory}, difficulty {sDifficulty}, wings {sPlayerWing}/{sAcrossWing}; now: spectate {MatchSettings.spectate}, fixedSeed {MatchSettings.fixedSeed}, seed {MatchSettings.seed}, mapSeed {MatchSettings.mapSeed}, wings {MatchSettings.playerWing}/{MatchSettings.acrossWing}"
-            : $"nothing saved; now: spectate {MatchSettings.spectate}, fixedSeed {MatchSettings.fixedSeed}, seed {MatchSettings.seed}, mapSeed {MatchSettings.mapSeed}, memory {MatchSettings.aiMemory}, difficulty {MatchSettings.difficulty}, wings {MatchSettings.playerWing}/{MatchSettings.acrossWing}";
+            ? $"saved: spectate {sSpectate}, fixedSeed {sFixedSeed}, seed {sSeed}, mapSeed {sMapSeed}, memory {sMemory}, difficulty {sDifficulty}, wings {sPlayerWing}/{sAcrossWing}, layout {LayoutName(sMapLayout)}; now: spectate {MatchSettings.spectate}, fixedSeed {MatchSettings.fixedSeed}, seed {MatchSettings.seed}, mapSeed {MatchSettings.mapSeed}, wings {MatchSettings.playerWing}/{MatchSettings.acrossWing}, layout {LayoutName(MatchSettings.mapLayout)}"
+            : $"nothing saved; now: spectate {MatchSettings.spectate}, fixedSeed {MatchSettings.fixedSeed}, seed {MatchSettings.seed}, mapSeed {MatchSettings.mapSeed}, memory {MatchSettings.aiMemory}, difficulty {MatchSettings.difficulty}, wings {MatchSettings.playerWing}/{MatchSettings.acrossWing}, layout {LayoutName(MatchSettings.mapLayout)}";
+
+        static string LayoutName(MapLayout l) => (l ?? MapLayout.Pair).name;
 
         static AgentInbox()
         {
@@ -666,7 +669,7 @@ namespace StarForge.EditorTools
                 if (h < map.waterLevel + 0.4f) continue;
                 var nrm = td.GetInterpolatedNormal(mid.x / map.mapSize, mid.y / map.mapSize);
                 if (nrm.y < 0.86f) continue;
-                var w = MapGenerator.SplatAt(mid.x, mid.y, h, nrm);
+                var w = MapGenerator.SplatAt(map.Layout, mid.x, mid.y, h, nrm);
                 float fuel = Mathf.Clamp01(w.x * 1.1f + w.y * 0.25f) * (1f - veg.Wetness(mid) * 0.95f);
                 if (fuel * 255f >= 25f) { oldBurn++; if (tufts == 0) oldBare++; }
             }
@@ -1145,14 +1148,15 @@ namespace StarForge.EditorTools
         /// NavMesh; cyan, only the NavMesh walks it (the grid's margin, or ground the grid
         /// never reached); yellow, only the grid (where trees have grown since); grey, open but
         /// not reached; red, closed by scenery or a boulder; black, too steep or too deep. Base
-        /// A is white, ore fields and base B blue when the grid reached them and magenta when
-        /// not, and the NavMesh's own path to base B is white (red where the grid had it closed).</summary>
+        /// A is white, ore fields and the other places blue when the grid reached them and magenta when
+        /// not, and the NavMesh's own paths to those places are white (red where the grid had them closed).</summary>
         public static string GroveGridReport()
         {
             var cells = MapGenerator.groveGrid;
             var map = MapInfo.Instance;
             if (cells == null || map == null) return "no grid: run GroveGrid first";
-            int n = (int)MapGenerator.Size, mask = GameWorld.GroundAreas, navOnly = 0, gridOnly = 0;
+            var places = map.Layout.places;
+            int n = (int)map.mapSize, mask = GameWorld.GroundAreas, navOnly = 0, gridOnly = 0;
             var px = new Color32[n * n];
             for (int z = 0; z < n; z++)
                 for (int x = 0; x < n; x++)
@@ -1195,7 +1199,8 @@ namespace StarForge.EditorTools
                     }
             }
             int missed = 0;
-            var targets = new System.Collections.Generic.List<Vector2> { MapGenerator.BaseB };
+            var targets = new System.Collections.Generic.List<Vector2> ();
+            for (int i = 1; i < places.Length; i++) targets.Add(places[i]);
             foreach (Transform o in map.oreRoot) targets.Add(new Vector2(o.position.x, o.position.z));
             foreach (var t in targets)
             {
@@ -1203,14 +1208,15 @@ namespace StarForge.EditorTools
                 if (!ok) missed++;
                 Mark(t, ok ? new Color32(40, 80, 255, 255) : new Color32(255, 0, 255, 255));
             }
-            Mark(MapGenerator.BaseA, new Color32(255, 255, 255, 255));
+            Mark(places[0], new Color32(255, 255, 255, 255));
 
-            string route = "no path to base B";
+            string route = "";
             var path = new UnityEngine.AI.NavMeshPath();
-            if (UnityEngine.AI.NavMesh.SamplePosition(map.Ground(MapGenerator.BaseA), out var a, 8f, mask) &&
-                UnityEngine.AI.NavMesh.SamplePosition(map.Ground(MapGenerator.BaseB), out var b, 8f, mask) &&
-                UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, mask, path))
+            for (int p = 1; p < places.Length; p++)
             {
+                if (!UnityEngine.AI.NavMesh.SamplePosition(map.Ground(places[0]), out var a, 8f, mask) ||
+                    !UnityEngine.AI.NavMesh.SamplePosition(map.Ground(places[p]), out var b, 8f, mask) ||
+                    !UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, mask, path)) { route += $"; no path to place {p}"; continue; }
                 var cs = path.corners;
                 int closed = 0;
                 for (int k = 0; k + 1 < cs.Length; k++)
@@ -1227,7 +1233,7 @@ namespace StarForge.EditorTools
                         px[qz * n + qx] = shut ? new Color32(255, 0, 0, 255) : new Color32(255, 255, 255, 255);
                     }
                 }
-                route = $"NavMesh path to base B {path.status}, through {closed} cells the grid had closed";
+                route += $"; NavMesh path to place {p} {path.status}, through {closed} cells the grid had closed";
             }
 
             const int S = 3;
@@ -1240,15 +1246,20 @@ namespace StarForge.EditorTools
             var outPath = Path.GetFullPath($"Temp/grove_grid_{map.seed}.png");
             File.WriteAllBytes(outPath, tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
-            return $"{outPath}: {missed} of {targets.Count} ore fields and base B not reached by the grid; {navOnly} cells only the NavMesh walks, " +
-                   $"{gridOnly} only the grid; {route}";
+            return $"{outPath}: {missed} of {targets.Count} ore fields and other places not reached by the grid; {navOnly} cells only the NavMesh walks, " +
+                   $"{gridOnly} only the grid{route}";
         }
 
         /// <summary>Regenerates the map (and its NavMesh) on 40 seeds -- the ones that used to
         /// lose every grove, a few that did not, the default and a fixed random draw -- and
         /// reports groves dropped, blocking trees, passes the grove check took from the NavMesh,
         /// places no unit can reach and each map's expansions; then reloads the scene. Play mode.</summary>
-        public static string GroveBatch()
+        public static string GroveBatch() => GroveBatch(MapLayout.Pair);
+        /// <summary>The same 40 seeds on the field for three bases, and for four.</summary>
+        public static string GroveBatchThree() => GroveBatch(MapLayout.Three);
+        public static string GroveBatchFour() => GroveBatch(MapLayout.Four);
+
+        static string GroveBatch(MapLayout on)
         {
             if (!EditorApplication.isPlaying) return "not playing";
             var info = MapInfo.Instance;
@@ -1262,11 +1273,11 @@ namespace StarForge.EditorTools
             int withDrops = 0, cut = 0, totalDrops = 0, minBlock = int.MaxValue, maxBlock = 0, sumBlock = 0, gridWrong = 0, fewExp = 0, carved = 0;
             foreach (var seed in seeds)
             {
-                var r = MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false);
+                var r = MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false, on);
                 sb.Append($"\n{seed}: {r.plants} plants, {r.blockingPlants} blocking, {r.grovesDropped} dropped, " +
                           $"{r.navLinks} NavMesh links, {r.unreachable.Count} unreachable, {r.corridors} carved, objects {r.objectsMs} ms, " +
                           $"ore {r.homeOre} home{(r.homeForced ? " (forced)" : "")} + {r.scatteredOre} scattered, {r.oreSites} Foundry sites");
-                if (r.oreSites < 4 || r.homeForced || r.scatteredOre < MapGenerator.ScatteredOre) fewExp++;
+                if (r.OreShort) fewExp++;
                 if (r.navLinks > 0) gridWrong++;
                 if (r.corridors > 0) carved++;
                 if (r.unreachable.Count > 0) cut++;
@@ -1275,7 +1286,7 @@ namespace StarForge.EditorTools
                 minBlock = Mathf.Min(minBlock, r.blockingPlants); maxBlock = Mathf.Max(maxBlock, r.blockingPlants); sumBlock += r.blockingPlants;
             }
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
-            return $"{seeds.Count} seeds: {cut} with places no unit reaches, {gridWrong} needing NavMesh links, {carved} carved a corridor, {withDrops} dropped any grove ({totalDrops} drops in all), {fewExp} with ore short (under 4 Foundry sites, scattered short or home forced), " +
+            return $"{seeds.Count} seeds, {on.name}: {cut} with places no unit reaches, {gridWrong} needing NavMesh links, {carved} carved a corridor, {withDrops} dropped any grove ({totalDrops} drops in all), {fewExp} with ore short (under {on.ring * on.bigRings} Foundry sites, scattered short or home forced), " +
                    $"blocking trees {minBlock}-{maxBlock}, mean {sumBlock / (float)seeds.Count:0}" + sb;
         }
 
@@ -2180,7 +2191,7 @@ namespace StarForge.EditorTools
             {
                 var b = new Vector2((float)rng.NextDouble() * world.MapSize, (float)rng.NextDouble() * world.MapSize);
                 if (!map.InBounds(b, 20f) || map.WaterDepth(b) > -0.3f) continue;
-                if ((b - map.StartPos(0)).magnitude < 45f || (b - map.StartPos(1)).magnitude < 45f) continue;
+                if (map.BaseDistance(b) < 45f) continue;
                 var bunk = world.Spawn(StarForge.Sim.UnitType.Trooper, 0, b);
                 if (bunk == null) continue;
                 for (int k = 0; k < 48; k++)
@@ -2369,7 +2380,7 @@ namespace StarForge.EditorTools
                 var gc = veg.GrassCentre(cell);
                 var c = new Vector2(gc.x, gc.z);
                 if (!map.InBounds(c, 20f)) continue;
-                if ((c - map.StartPos(0)).magnitude < 45f || (c - map.StartPos(1)).magnitude < 45f) continue;
+                if (map.BaseDistance(c) < 45f) continue;
                 bool clash = false;
                 foreach (var u in used) if ((u - c).magnitude < 26f) { clash = true; break; }
                 if (clash) continue;
@@ -2742,9 +2753,11 @@ namespace StarForge.EditorTools
                 var rng = new System.Random((int)seed);
                 int mapOld = 0, mapPts = 0, mapNew = 0;
                 var where = new StringBuilder();
-                for (int t = 0; t < 2; t++)
+                for (int t = 0; t < world.SideCount; t++)
+                    for (int foe = 0; foe < world.SideCount; foe++)
                 {
-                    Vector2 home = world.Map.StartPos(t), enemy = world.Map.StartPos(1 - t);
+                    if (!world.AtWar(t, foe)) continue;
+                    Vector2 home = world.Map.StartPos(t), enemy = world.Map.StartPos(foe);
                     Vector2 dir = (enemy - home).normalized, side = new Vector2(-dir.y, dir.x);
                     Vector2 guard = home + dir * 16f;
                     // The ore their main Foundry mines, as the Workers wave aims at it.

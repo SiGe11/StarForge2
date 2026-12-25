@@ -246,7 +246,7 @@ namespace StarForge.View
             return !NavMesh.Raycast(map.Ground(a), end, out _, Ground);
         }
 
-        float BaseDistance(Vector2 p) => Mathf.Min((p - map.StartPos(0)).magnitude, (p - map.StartPos(1)).magnitude);
+        float BaseDistance(Vector2 p) => map.BaseDistance(p);
 
         float DangerDistance(Vector2 p)
         {

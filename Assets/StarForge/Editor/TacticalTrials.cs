@@ -182,7 +182,7 @@ namespace StarForge.EditorTools
 
         protected bool WalkClear(Vector2 p) =>
             map.InBounds(p, 12f) && map.WaterDepth(p) < -0.3f && world.Walkable(p, 1f) &&
-            (p - map.StartPos(0)).magnitude > 45f && (p - map.StartPos(1)).magnitude > 45f;
+            map.BaseDistance(p) > 45f;
 
         /// <summary>A straight run of open, nearly level ground this long, nothing in the way of a round.</summary>
         protected bool FindRange(System.Random rng, float length, out Vector2 at, out Vector2 dir)

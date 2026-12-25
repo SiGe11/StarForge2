@@ -134,7 +134,7 @@ namespace StarForge.EditorTools
                 wall = new Vector2((float)rng.NextDouble(), (float)rng.NextDouble()) * w.MapSize;
                 float a = (float)rng.NextDouble() * Mathf.PI * 2f;
                 to = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                if (!w.Map.InBounds(wall, 40f) || (wall - gun).magnitude < 60f || (wall - w.Map.StartPos(0)).magnitude < 55f || (wall - w.Map.StartPos(1)).magnitude < 55f) continue;
+                if (!w.Map.InBounds(wall, 40f) || (wall - gun).magnitude < 60f || w.Map.BaseDistance(wall) < 55f) continue;
                 if (!w.CanPlace(UnitType.Bunkhouse, wall)) continue;
                 float h0 = w.Map.Ground(wall - to * 24f).y, h1 = w.Map.Ground(wall).y;
                 bool open = true;

@@ -81,7 +81,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 29 | Cutscene: walk a Trooper, drive a Mauler | Modes | done (c7d57ac, 2026-12-20, through 79; the Mauler drives beside, it cannot fire blind) | Opus 5.5 · high · no |
 | 30 | Tutorial as the first mission | Modes | merged into 31 (the author's card, 2026-12-19; campaign mission T, phase 2) | - |
 | 31 | Campaign (27 levels) | Modes | in progress (4da2c14, 2026-12-23; the author plays the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations, levels) · no |
-| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); 32b: build 1 of 8 done; left: builds 2-8) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
+| 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); 32b: builds 1 and 2 of 8 done; left: builds 3-8) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
 | 34 | Research: a research house and research points | Rules | in progress (34a done 2026-12-23: [design](research-design.md)); next: 34b, three builds | Opus 5.6 · max (design), high (builds 1, 2), medium (build 3) · no |
 | 35 | The books readable in the game | Content | open | Opus 5.6 · medium · no |
@@ -857,6 +857,16 @@ What the next builds stand on: World notes, "Sides and pacts"; `GameBootstrap.tr
 - An AoE player beat every enemy beside an allied AI and the match never ended ([forum](https://forums.ageofempires.com/t/allied-victory-not-working-for-me/202993), summary): used, a pact is one number a side carries and cannot be one-sided.
 - Return to the Roots shared the fog between allies but not what stood in it ([643064](https://bugs.launchpad.net/bugs/643064)): used, the grids and the spotted flags moved to pacts together, `Sight` tests both.
 - AoE II stops a fallen player's units (summary): not used, his answer has them fight on.
+
+**Build 2 done (WORKSHA, 2026-12-25): the field.** Map layouts for three and four bases on 320 m, ore in rings, the fair draw, grids and previews by the map's size; the menu still offers only the 1 v 1 field, whose maps are the same to the bit.
+What build 3 stands on: MapGen notes, "Layouts". **For build 3:** whatever sets `mapSeed` must set `mapLayout` too (`Campaign.cs`, the Season's start and the setup in `MenuController`); a ground order over ~440 m of winding way can end short (`Unit.KeepGoing`). Numbers: docs/measurements.md, "The field".
+
+**Looked (2026-12-23, build 2):**
+- 0 A.D. [player.js](https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/maps/random/rmgen-common/player.js) has an arrangement with allies closest: used, allies are neighbours.
+- The same file only logs a start resource it could not place; an [AoE II mapper](https://forums.ageofempires.com/t/random-map-scripts-how-can-i-prevent-bad-resource-spawns/137679) had seeds where some got no gold: used, sweeps count forced home ore and the poorest share.
+- 0 A.D. [library.js](https://raw.githubusercontent.com/0ad/0ad/master/binaries/data/mods/public/maps/random/rmgen/library.js) scales counts with area: used, factor 1 at 256 m.
+- Three bases on a square stretch unevenly ([TL](https://tl.net/forum/sc2-maps/207097-symmetry-in-3-player-maps), summary only): used as a check on ore and walking distance.
+- Unity's NavMesh bake blocks the main thread and grows with terrain ([Unity](https://discussions.unity.com/t/navmeshsurface-build-time-too-slow-on-large-terrain/935594)): used, MapSweep prints its ms.
 
 ### 33. Multiplayer (several modes)
 From notes: "Campaign. Multiplayer."; "multi of several kinds: Mech, 4 players etc."

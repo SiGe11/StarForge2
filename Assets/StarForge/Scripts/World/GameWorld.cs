@@ -187,11 +187,14 @@ namespace StarForge.World
     [DefaultExecutionOrder(-50)]
     public sealed partial class GameWorld : MonoBehaviour
     {
-        public const int VIS = 64;
+        /// <summary>Cells a side of the fog grid, 4 m each on every field (64 on the 1 v 1 one).</summary>
+        public int VIS { get; private set; } = 64;
+        const float VisMetres = 4f, GridMetres = 8f;
         public const int MaxSupply = 200;
         /// <summary>What a side can train up to: its Bunkhouses' worth to the ceiling, and what the cheat gave on top.</summary>
         public int SupplyCap(int team) => Mathf.Min(factions[team].supplyCap, team < rules.SideCount ? rules.Side(team).supply : MaxSupply) + factions[team].cheatSupply;
-        const int GRID = 32;
+        /// <summary>Cells a side of the unit hash, 8 m each on every field.</summary>
+        int GRID = 32;
 
         public static GameWorld Instance { get; private set; }
 
@@ -245,9 +248,9 @@ namespace StarForge.World
         public event Action<float> Ticked;
 
         // Reached by a side's number; the sides of one pact have the same grid (BeginSides).
-        byte[][] vis = { new byte[VIS * VIS], new byte[VIS * VIS] };
-        byte[][] explored = { new byte[VIS * VIS], new byte[VIS * VIS] };
-        float[][] lastSeen = { new float[VIS * VIS], new float[VIS * VIS] };
+        byte[][] vis;
+        byte[][] explored;
+        float[][] lastSeen;
         float visTimer;
         /// <summary>Goes up each time the sides' sight is worked out, the only time the
         /// visibility grid changes: what reads it every frame can skip the frames between.</summary>
@@ -300,7 +303,7 @@ namespace StarForge.World
         /// <summary>Which stretches of the NavMesh join up (see NearestReachable).</summary>
         public NavIslands Islands { get; private set; }
 
-        readonly int[] gridHead = new int[GRID * GRID];
+        int[] gridHead;
         /// <summary>Units the spatial hash holds: those after it were spawned since it was built.</summary>
         int gridCount;
         int[] gridNext = new int[1024];
@@ -317,7 +320,7 @@ namespace StarForge.World
             // path and stood still meanwhile. A thousand finishes nearly all of them in
             // the frame they are asked for.
             NavMesh.pathfindingIterationsPerFrame = 1000;
-            foreach (var seen in lastSeen) Array.Fill(seen, -1f);
+            SizeGrids();
 
             // Crushed boulders rebuild NavMesh tiles at runtime. Work on a copy of
             // the baked data, before any agent is placed on it: rebuilding the
@@ -341,6 +344,20 @@ namespace StarForge.World
                 GroundShape.Deformed += OnGroundDeformed;
             }
             Plants = map != null ? map.GetComponentInChildren<Vegetation>() : null;
+        }
+
+        /// <summary>The grids over the field keep their cells in metres, so a man sees and is found the same on a bigger
+        /// one: it has more of them. The map stands before this wakes (MapRuntime).</summary>
+        void SizeGrids()
+        {
+            float size = map != null ? map.mapSize : MapLayout.Pair.size;
+            VIS = Mathf.RoundToInt(size / VisMetres);
+            GRID = Mathf.RoundToInt(size / GridMetres);
+            gridHead = new int[GRID * GRID];
+            vis = new[] { new byte[VIS * VIS], new byte[VIS * VIS] };
+            explored = new[] { new byte[VIS * VIS], new byte[VIS * VIS] };
+            lastSeen = new[] { new float[VIS * VIS], new float[VIS * VIS] };
+            foreach (var seen in lastSeen) Array.Fill(seen, -1f);
         }
 
         /// <summary>A plant or rock no longer blocks its ground: rebuild the NavMesh tiles

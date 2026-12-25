@@ -183,17 +183,18 @@ namespace StarForge.Game
         }
 
         // ---------------------------------------------------------------- the area's picture (setup)
-        static readonly Dictionary<uint, Texture2D> previews = new Dictionary<uint, Texture2D>();
+        static readonly Dictionary<(uint, string), Texture2D> previews = new Dictionary<(uint, string), Texture2D>();
 
         /// <summary>The terrain of the area <paramref name="seed"/> from above, on the CPU, without loading it: the heightfield
-        /// pass of the generator (water, hillshade, a dot a base). Ore and plants are not in it. Cached by seed (the setup asks
-        /// for the same two each time it opens).</summary>
-        public static Texture2D AreaPreview(uint seed, int res = 112)
+        /// pass of the generator (water, hillshade, a dot a base). Ore and plants are not in it. Cached by seed and
+        /// layout (the setup asks for the same two each time it opens).</summary>
+        public static Texture2D AreaPreview(uint seed, MapLayout layout = null, int res = 112)
         {
-            if (previews.TryGetValue(seed, out var have) && have != null) return have;
-            var gen = new HeightfieldGenerator();
-            gen.Generate(seed, MapGenerator.BaseA, MapGenerator.BaseB);
-            float size = HeightfieldGenerator.SIZE, step = size / res;
+            var on = layout ?? MapLayout.Pair;
+            if (previews.TryGetValue((seed, on.name), out var have) && have != null) return have;
+            var gen = new HeightfieldGenerator(on);
+            gen.Generate(seed);
+            float size = on.size, step = size / res;
             var tex = new Texture2D(res, res, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[res * res];
             for (int j = 0; j < res; j++)
@@ -214,8 +215,9 @@ namespace StarForge.Game
                     var land = Color.Lerp(new Color(0.34f, 0.40f, 0.26f), new Color(0.62f, 0.58f, 0.46f), tall);
                     px[j * res + i] = new Color(land.r * shade, land.g * shade, land.b * shade, 1f);
                 }
-            foreach (var b in new[] { MapGenerator.BaseA, MapGenerator.BaseB })
+            for (int k = 0; k < on.starts; k++)
             {
+                var b = on.places[k];
                 int bx = Mathf.RoundToInt(b.x / step), by = Mathf.RoundToInt(b.y / step);
                 for (int j = -2; j <= 2; j++)
                     for (int i = -2; i <= 2; i++)
@@ -232,7 +234,7 @@ namespace StarForge.Game
                 foreach (var t in previews.Values) if (t != null) { if (Application.isPlaying) UnityEngine.Object.Destroy(t); else UnityEngine.Object.DestroyImmediate(t); }
                 previews.Clear();
             }
-            previews[seed] = tex;
+            previews[(seed, on.name)] = tex;
             return tex;
         }
 

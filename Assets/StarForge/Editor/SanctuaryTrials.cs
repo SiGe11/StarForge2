@@ -38,12 +38,17 @@ namespace StarForge.EditorTools
         /// way is cut. Then SweepHouseReport. Targets: placed on 80%+; bases joined, ore reached, a soldier's way from
         /// each base into both courts on every seed with the house; 0 vehicle ways in; 0 cover or ditches on it;
         /// 0 grounds points over Rubble, Vault or Wall; cloisters placed on 50%+ of the asks.</summary>
-        public static string SweepHouse()
+        public static string SweepHouse() => SweepHouse(MapLayout.Pair);
+        public static string SweepHouseThree() => SweepHouse(MapLayout.Three);
+        public static string SweepHouseFour() => SweepHouse(MapLayout.Four);
+
+        static string SweepHouse(MapLayout on)
         {
             if (!Application.isPlaying) return "error: play mode only";
             foreach (var old in Object.FindObjectsByType<SanctuarySweep>()) Object.Destroy(old.gameObject);
             new GameObject("SanctuarySweep").AddComponent<SanctuarySweep>();
             SanctuarySweep.Last = null;
+            SanctuarySweep.On = on;
             return "started";
         }
 
@@ -430,6 +435,7 @@ namespace StarForge.EditorTools
     {
         public static string Last, Progress = "running: staging";
         public static int Count = 200;
+        public static MapLayout On = MapLayout.Pair;
 
         IEnumerator Start()
         {
@@ -450,22 +456,29 @@ namespace StarForge.EditorTools
             var bad = new System.Text.StringBuilder();
             System.Array.Clear(MapGenerator.CloisterFails, 0, 4);
             float t0 = Time.realtimeSinceStartup;
-            bool Joins(Vector3 a, Vector3 to)
-            {
-                UnityEngine.AI.NavMesh.CalculatePath(a, to, ground, path);
-                return path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
-            }
+            bool Joins(Vector3 a, Vector3 to) => MapGenerator.WayThere(On, path, a, to, ground);
             bool Complete(Vector3 a, Vector2 b2, int mask, int sampleMask, float near = 1.5f)
             {
                 if (!UnityEngine.AI.NavMesh.SamplePosition(info.Ground(b2), out var hb, near, sampleMask)) return false;
                 UnityEngine.AI.NavMesh.CalculatePath(a, hb.position, mask, path);
                 return path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
             }
+            // A way the search gives up on and then goes on with is open ground (a soldier sent there stops short of the court):
+            // counted apart.
+            int gaveUp = 0;
+            bool Walks(Vector3 b, Vector2 court)
+            {
+                if (Complete(b, court, foot, courtArea)) return true;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(info.Ground(court), out var hc, 1.5f, courtArea) ||
+                    !MapGenerator.WayThere(On, path, b, hc.position, foot)) return false;
+                gaveUp++;
+                return true;
+            }
             for (int k = 0; k < Count; k++)
             {
                 uint seed = (uint)rng.Next(1, int.MaxValue);
                 string err = null;
-                try { MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false); }
+                try { MapGenerator.Generate(info, rt.kit, seed, bakeNavMesh: true, sharedMaterials: false, On); }
                 catch (System.Exception e) { err = e.GetType().Name; }
                 done++;
                 if (err != null) { threw++; bad.Append($"\n{seed}: Generate threw {err}"); yield return null; continue; }
@@ -488,9 +501,9 @@ namespace StarForge.EditorTools
                 }
                 MapGenerator.OpenCutWays(info, surface, walls);
                 var problems = new List<string>();
-                bool aOn = UnityEngine.AI.NavMesh.SamplePosition(info.Ground(info.StartPos(0)), out var ha, 8f, ground);
-                bool bOn = UnityEngine.AI.NavMesh.SamplePosition(info.Ground(info.StartPos(1)), out var hb, 8f, ground);
-                if (!aOn || !bOn || !Complete(ha.position, new Vector2(hb.position.x, hb.position.z), ground, ground)) { notJoined++; problems.Add("bases not joined"); }
+                var bases = MapSweepTrial.PlacesOn(info, ground);
+                bool allOn = bases.Count == info.Layout.places.Length;
+                if (!allOn || !bases.TrueForAll(b => Joins(bases[0], b))) { notJoined++; problems.Add("bases not joined"); }
                 else
                 {
                     int cut = 0;
@@ -498,7 +511,7 @@ namespace StarForge.EditorTools
                     {
                         var g = new Vector2(o.position.x, o.position.z);
                         // Within a Digger's reach on any side (MapGenerator.OreReached: a seam's carves can pocket one side).
-                        if (!MapGenerator.OreReached(info, g, to => Joins(ha.position, to) || Joins(hb.position, to))) cut++;
+                        if (!MapGenerator.OreReached(info, g, to => bases.Exists(b => Joins(b, to)))) cut++;
                     }
                     if (cut > 0) { oreCut++; problems.Add($"{cut} ore seams no base reaches"); }
                 }
@@ -507,13 +520,12 @@ namespace StarForge.EditorTools
                     placed++;
                     plantsCleared += s.plantsCleared.Count; rocksCleared += s.bouldersCleared.Count;
                     Vector2 c0 = s.ToWorld(-6f, -3f), c1 = s.ToWorld(6f, -3f), outside = s.ToWorld(Sanctuary.GateX[0], -Sanctuary.HalfZ - 8f);
-                    if (aOn && bOn)
+                    if (allOn)
                     {
-                        bool inA = Complete(ha.position, c0, foot, courtArea) && Complete(ha.position, c1, foot, courtArea);
-                        bool inB = Complete(hb.position, c0, foot, courtArea) && Complete(hb.position, c1, foot, courtArea);
-                        if (inA && inB) footIn++; else problems.Add($"a soldier cannot walk into both courts (from A {inA}, from B {inB})");
-                        if (Complete(ha.position, c0, heavy, courtArea) || Complete(ha.position, c1, heavy, courtArea) ||
-                            Complete(ha.position, c0, ground, courtArea)) { vehicleIn++; problems.Add("a vehicle's way into a court"); }
+                        int shut = bases.FindAll(b => !Walks(b, c0) || !Walks(b, c1)).Count;
+                        if (shut == 0) footIn++; else problems.Add($"a soldier cannot walk into both courts (from {shut} of {bases.Count} places)");
+                        if (Complete(bases[0], c0, heavy, courtArea) || Complete(bases[0], c1, heavy, courtArea) ||
+                            Complete(bases[0], c0, ground, courtArea)) { vehicleIn++; problems.Add("a vehicle's way into a court"); }
                     }
                     // Out again from a court, on foot and as a Digger (the turn-out's walk).
                     if (UnityEngine.AI.NavMesh.SamplePosition(info.Ground(c0), out var hc, 1.5f, courtArea))
@@ -536,13 +548,14 @@ namespace StarForge.EditorTools
                 }
                 if (problems.Count > 0) bad.Append($"\n{seed}: {string.Join("; ", problems)}");
                 Progress = $"running: {done}/{Count}, placed {placed}";
+                if (k % 20 == 19) yield return Resources.UnloadUnusedAssets();   // the old maps' terrain, textures and meshes
                 yield return null;
             }
             MapGenerator.CoverRoot(info, true);
-            Last = $"{done} seeds in {Time.realtimeSinceStartup - t0:0} s: the house placed on {placed} ({placed * 100 / Mathf.Max(1, done)}%; want 80%+), " +
+            Last = $"{done} seeds, {On.name}, in {Time.realtimeSinceStartup - t0:0} s: the house placed on {placed} ({placed * 100 / Mathf.Max(1, done)}%; want 80%+), " +
                    $"taken away for a cut way {dropped}; fails over all tries: base {fails[0]}, ore {fails[1]}, ground {fails[2]}, slope {fails[3]}, scenery {fails[4]}; " +
                    $"cleared {plantsCleared} plants and {rocksCleared} rocks ({plantsCleared / Mathf.Max(1f, placed):0} and {rocksCleared / Mathf.Max(1f, placed):0.0} a house); " +
-                   $"bases not joined {notJoined}, seeds with ore cut {oreCut} (want 0); with the house: soldiers into both courts from both bases {footIn}/{placed}, " +
+                   $"bases not joined {notJoined}, seeds with ore cut {oreCut} (want 0); with the house: soldiers into both courts from every base {footIn}/{placed} (ways the search gave up on and went on with: {gaveUp}), " +
                    $"out again {footOut}/{placed}, Diggers with no way out {diggerOut}, vehicle ways in {vehicleIn} (want 0), cover pieces on it {coverOn}, ditches on it {ditchOn}, " +
                    $"grounds points over Rubble/Vault/Wall {badArea} (want 0); cloisters {cloisterGot} of {cloisterAsk} asked ({cloisterGot * 100 / Mathf.Max(1, cloisterAsk)}%), " +
                    $"cloister fails: spacing {MapGenerator.CloisterFails[0]}, open {MapGenerator.CloisterFails[1]}, shape {MapGenerator.CloisterFails[2]}, pieces {MapGenerator.CloisterFails[3]}; " +

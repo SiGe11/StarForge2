@@ -95,10 +95,17 @@ namespace StarForge.EditorTools
 
             // And the map is still one piece for ground units.
             var path = new NavMeshPath();
-            bool linked = NavMesh.SamplePosition(map.Ground(map.StartPos(0)), out var a0, 12f, ground)
-                       && NavMesh.SamplePosition(map.Ground(map.StartPos(1)), out var a1, 12f, ground)
-                       && NavMesh.CalculatePath(a0.position, a1.position, ground, path)
-                       && path.status == NavMeshPathStatus.PathComplete;
+            bool Linked(int mask)
+            {
+                var places = map.Layout.places;
+                if (!NavMesh.SamplePosition(map.Ground(places[0]), out var from, 12f, mask)) return false;
+                for (int i = 1; i < places.Length; i++)
+                    if (!NavMesh.SamplePosition(map.Ground(places[i]), out var to, 12f, mask)
+                        || !NavMesh.CalculatePath(from.position, to.position, mask, path)
+                        || path.status != NavMeshPathStatus.PathComplete) return false;
+                return true;
+            }
+            bool linked = Linked(ground);
             sb.Append(linked ? "; bases connected for ground units" : "; BASES NOT CONNECTED for ground units");
 
             // Ore and structures carve the NavMesh as obstacles, at runtime only.
@@ -132,10 +139,7 @@ namespace StarForge.EditorTools
                         if (w.height <= MapGenerator.VaultHigh) { low++; if (!vehicle && soldier) lowOk++; }
                         else { tall++; if (!vehicle && !soldier) tallOk++; }
                     }
-                    bool footLinked = NavMesh.SamplePosition(map.Ground(map.StartPos(0)), out var f0, 12f, foot)
-                                   && NavMesh.SamplePosition(map.Ground(map.StartPos(1)), out var f1, 12f, foot)
-                                   && NavMesh.CalculatePath(f0.position, f1.position, foot, path)
-                                   && path.status == NavMeshPathStatus.PathComplete;
+                    bool footLinked = Linked(foot);
                     sb.Append($"; low walls a soldier vaults and no vehicle crosses {lowOk}/{low}, ruin walls no one crosses {tallOk}/{tall}; bases {(footLinked ? "connected" : "NOT CONNECTED")} for soldiers");
                 }
             }

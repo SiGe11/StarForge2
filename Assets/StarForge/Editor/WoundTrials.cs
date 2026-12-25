@@ -735,7 +735,7 @@ namespace StarForge.EditorTools
             Vector2 at = default, dir = default;
             bool fieldA = false;
             for (int k = 0; k < 40 && !fieldA; k++)
-                if (FindField(rng, out at, out dir) && (at - map.StartPos(0)).magnitude > 95f && (at - map.StartPos(1)).magnitude > 95f) fieldA = true;
+                if (FindField(rng, out at, out dir) && map.BaseDistance(at) > 95f) fieldA = true;
             if (!fieldA) { report = "no open field found 95 m from both bases"; yield break; }
             Vector2 side = new Vector2(-dir.y, dir.x);
             // A hospital behind each line (forward hospitals: the drags are short enough to watch).
@@ -808,7 +808,7 @@ namespace StarForge.EditorTools
             bool found = false;
             for (int k = 0; k < 30 && !found; k++)
                 if (FindField(rng, out at2, out dir2) && (at2 - at).magnitude > 80f &&
-                    (at2 - map.StartPos(0)).magnitude > 95f && (at2 - map.StartPos(1)).magnitude > 95f) found = true;
+                    map.BaseDistance(at2) > 95f) found = true;
             if (!found) { sb.Append("part B: no second field"); report = sb.ToString(); yield break; }
             Vector2 side2 = new Vector2(-dir2.y, dir2.x);
             Unit hb = null;

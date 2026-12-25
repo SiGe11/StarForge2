@@ -394,7 +394,7 @@ namespace StarForge.EditorTools
             {
                 var c = new Vector2((float)rng.NextDouble() * world.MapSize, (float)rng.NextDouble() * world.MapSize);
                 if (!map.InBounds(c, 40f) || map.WaterDepth(c) > -0.3f) continue;
-                if ((c - map.StartPos(0)).magnitude < 60f || (c - map.StartPos(1)).magnitude < 60f) continue;
+                if (map.BaseDistance(c) < 60f) continue;
                 Vector3 n = map.NormalAt(c);
                 float a = Mathf.Acos(Mathf.Clamp01(n.y)) * Mathf.Rad2Deg;
                 if (a < minDeg || a > maxDeg) continue;

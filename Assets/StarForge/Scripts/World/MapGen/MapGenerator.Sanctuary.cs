@@ -34,7 +34,8 @@ namespace StarForge.World
         public static bool SanctuaryDrawn(uint mapSeed) => NightRules.Hash(mapSeed ^ SanctSalt) % 1000u < 500u;
 
         /// <summary>Places the house on open ground beside the line between the bases, its gates toward that
-        /// line, clear of ore, rocks, trees and scenery, with its NavMesh volumes and its runs for sight
+        /// line (with more than two places near the map's centre, its gates toward it: beside no two bases' line more
+        /// than another's), clear of ore, rocks, trees and scenery, with its NavMesh volumes and its runs for sight
         /// (<paramref name="sightRuns"/>). Null when the kit has no house or no spot fits. <paramref name="near"/>: a mission's
         /// chosen place, tried outwards from it to 24 m, under the same checks.</summary>
         public static Sanctuary PlaceSanctuary(MapInfo info, MapKit kit, uint mapSeed, List<CoverWall> sightRuns, Vector2? near = null)
@@ -46,7 +47,9 @@ namespace StarForge.World
             foreach (var p in kit.cover) if (p != null && p.name == "VESPER_HOUSE" && p.prefab != null) piece = p;
             if (piece == null) return null;
             var rng = new Rng(mapSeed ^ SanctSalt);
-            Vector2 A = info.StartPos(0), B = info.StartPos(1), mid = (A + B) * 0.5f;
+            var on = info.Layout;
+            bool central = on.places.Length > 2;
+            Vector2 A = on.places[0], B = on.places[1], mid = central ? on.Centre : (A + B) * 0.5f;
             Vector2 axis = (B - A).normalized, perp = new Vector2(-axis.y, axis.x);
             float span = (B - A).magnitude;
             var stands = new List<Vector3>(1024);
@@ -66,18 +69,23 @@ namespace StarForge.World
             {
                 float side = rng.F01() < 0.5f ? -1f : 1f;
                 Vector2 c = mid + axis * (rng.Range(-0.3f, 0.3f) * span) + perp * (side * rng.Range(22f, 110f));
+                if (central)
+                {
+                    float a = rng.Range(0f, TAU);   // outward as the tries go on
+                    c = mid + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rng.Range(14f, 30f + 50f * tries / 800f);
+                }
                 if (near.HasValue)
                 {
                     float a = tries * 2.399963f, r = 24f * Mathf.Sqrt(tries / 800f);
                     c = near.Value + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                     side = Vector2.Dot(c - mid, perp) < 0f ? -1f : 1f;
                 }
-                if ((c - A).magnitude < 62f || (c - B).magnitude < 62f) { SanctFails[0]++; continue; }
+                if (on.Nearest(c) < 62f) { SanctFails[0]++; continue; }
                 bool bad = false;
                 foreach (var o in ore) if ((o - c).magnitude < HouseFromOre) { bad = true; break; }
                 if (bad) { SanctFails[1]++; continue; }
-                // Gates toward the line between the bases: local -Z points at it, so +Z points away.
-                Vector2 away = perp * side;
+                // Gates toward the line between the bases (or the centre): local -Z points at it, so +Z points away.
+                Vector2 away = central && (c - mid).sqrMagnitude > 1f ? (c - mid).normalized : perp * side;
                 var s = new Sanctuary(c, Mathf.Atan2(away.x, away.y) * Mathf.Rad2Deg + rng.Range(-20f, 20f));
                 // Open, dry, near level: every 2 m over the plan and 3 m round it.
                 float lo = float.MaxValue, hi = float.MinValue;
@@ -130,8 +138,7 @@ namespace StarForge.World
         {
             if (!NavMesh.SamplePosition(info.Ground(info.StartPos(0)), out var ha, 8f, GameWorld.GroundAreas)) return true;
             if (!NavMesh.SamplePosition(info.Ground(p), out var hp, 1.5f, mask)) return false;
-            NavMesh.CalculatePath(ha.position, hp.position, mask, joinPath);
-            return joinPath.status == NavMeshPathStatus.PathComplete;
+            return WayThere(info.Layout, joinPath, ha.position, hp.position, mask);
         }
 
         /// <summary>After the NavMesh is rebuilt with the house: whether a soldier from base A cannot walk into either
@@ -144,8 +151,7 @@ namespace StarForge.World
                 if (!NavMesh.SamplePosition(info.Ground(court), out _, 1.5f, 1 << SanctuaryArea)) return true;
                 if (!NavMesh.SamplePosition(info.Ground(info.StartPos(0)), out var ha, 8f, GameWorld.GroundAreas)) return false;
                 NavMesh.SamplePosition(info.Ground(court), out var hc, 1.5f, 1 << SanctuaryArea);
-                NavMesh.CalculatePath(ha.position, hc.position, GameWorld.FootAreas, joinPath);
-                if (joinPath.status != NavMeshPathStatus.PathComplete) return true;
+                if (!WayThere(info.Layout, joinPath, ha.position, hc.position, GameWorld.FootAreas)) return true;
             }
             return false;
         }

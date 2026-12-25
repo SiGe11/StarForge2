@@ -1,7 +1,7 @@
 // FogOfWarRenderer.cs — uploads the player's visibility grid for the full-screen
-// fog pass. The simulation grid is 64x64 and flips in discrete steps on its own
+// fog pass. The simulation grid is 64x64 (on the 1 v 1 field) and flips in discrete steps on its own
 // timer, so each texel is eased toward its target rather than copied (a straight
-// copy pops open four metres at a time) and upsampled to 128 for softer edges.
+// copy pops open four metres at a time) and upsampled to twice that for softer edges.
 //
 // The upsampled targets change only when a cell of the grid does (a few times a
 // second at most), so they are kept, and worked out again only for the texels
@@ -22,8 +22,7 @@ namespace StarForge.View
         public int team;
         public bool fogEnabled = true;
 
-        const int R = 128;
-        const int N = GameWorld.VIS;
+        [System.NonSerialized] int N, R;   // cells a side of the grid (GameWorld.VIS), texels a side: two a cell
         Texture2D tex;
         float[] seen, known;
         Color32[] pixels;
@@ -72,6 +71,8 @@ namespace StarForge.View
         void Awake()
         {
             if (world == null) world = FindAnyObjectByType<GameWorld>();
+            N = world != null ? world.VIS : 64;   // GameWorld wakes before this
+            R = N * 2;
             glareCount = 0;   // a rematch reloads the scene with the clock running on
             tex = new Texture2D(R, R, TextureFormat.RGBA32, false, true)
             {
@@ -98,7 +99,7 @@ namespace StarForge.View
             tap0 = new int[R]; tap1 = new int[R]; tapW = new float[R];
             texLo = new int[N]; texHi = new int[N];
             int n = N;
-            float scale = (float)GameWorld.VIS / R;
+            float scale = (float)n / R;
             for (int c = 0; c < n; c++) { texLo[c] = R; texHi[c] = -1; }
             for (int t = 0; t < R; t++)
             {

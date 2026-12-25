@@ -249,9 +249,9 @@ namespace StarForge.EditorTools
             if ((int)fVersion.GetValue(fog) != w.VisVersion) { orderLate++; return; }
             fogFrames++;
             if (w.VisVersion != lastVersion) { fogUpdates++; lastVersion = w.VisVersion; }
-            const int R = 128;
+            int R = w.VIS * 2;
             int team = fog.team;
-            float scale = (float)GameWorld.VIS / R;
+            float scale = (float)w.VIS / R;
             for (int z = 0; z < R; z++)
                 for (int x = 0; x < R; x++)
                 {
@@ -267,7 +267,7 @@ namespace StarForge.EditorTools
         // FogOfWarRenderer.Sample as it was before the targets were kept (b0a6396).
         float LegacySample(int team, int kind, float gx, float gz)
         {
-            int n = GameWorld.VIS;
+            int n = w.VIS;
             gx = Mathf.Clamp(gx, 0f, n - 1.001f);
             gz = Mathf.Clamp(gz, 0f, n - 1.001f);
             int x0 = (int)gx, z0 = (int)gz;

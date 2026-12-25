@@ -279,7 +279,7 @@ namespace StarForge.EditorTools
             for (int tries = 0; tries < 300 && cands.Count > 0; tries++)
             {
                 var c = cands[rng.Next(cands.Count)];
-                if ((c - map.StartPos(0)).magnitude < 60f || (c - map.StartPos(1)).magnitude < 60f || !map.InBounds(c, 40f)) continue;
+                if (map.BaseDistance(c) < 60f || !map.InBounds(c, 40f)) continue;
                 var fd = (map.StartPos(1) - c).normalized;
                 var g = c - fd * 6f;
                 if (!world.Walkable(g, 0.8f) || !world.Walkable(g - fd * 25f, 1f) || map.WaterDepth(g) > -0.3f) continue;

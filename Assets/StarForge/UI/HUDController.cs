@@ -1161,13 +1161,13 @@ namespace StarForge.UI
             {
                 fogCompositeT = 0.3f;
                 int team = player != null ? player.team : 0;
-                float cellPerPx = (float)GameWorld.VIS / MinimapRes;
+                float cellPerPx = (float)world.VIS / MinimapRes;
                 for (int y = 0; y < MinimapRes; y++)
                 {
-                    int cz = Mathf.Min(GameWorld.VIS - 1, (int)(y * cellPerPx));
+                    int cz = Mathf.Min(world.VIS - 1, (int)(y * cellPerPx));
                     for (int x = 0; x < MinimapRes; x++)
                     {
-                        int cx = Mathf.Min(GameWorld.VIS - 1, (int)(x * cellPerPx));
+                        int cx = Mathf.Min(world.VIS - 1, (int)(x * cellPerPx));
                         float k = MatchSettings.spectate ? 1f
                                 : world.VisibleCell(team, cx, cz) != 0 ? 1f
                                 : world.ExploredCell(team, cx, cz) != 0 ? 0.45f : 0.1f;

@@ -968,7 +968,7 @@ namespace StarForge.EditorTools
             {
                 var p = new Vector2((float)rng.NextDouble() * world.MapSize, (float)rng.NextDouble() * world.MapSize);
                 if (!map.InBounds(p, 40f) || map.WaterDepth(p) > -0.3f || !world.Walkable(p, 1f)) continue;
-                if ((p - map.StartPos(0)).magnitude < 60f || (p - map.StartPos(1)).magnitude < 60f) continue;
+                if (map.BaseDistance(p) < 60f) continue;
                 if (world.Sight.WoodsAt(p) < 0.6f) continue;
                 at = p;
                 return true;
@@ -1155,7 +1155,7 @@ namespace StarForge.EditorTools
             // side with the Wain mostly holds the field: the check is the litters, not the fight).
             var fieldsAt = new List<(Vector2 at, Vector2 dir)>();
             for (int k = 0; k < 120 && fieldsAt.Count < 4; k++)
-                if (FindField(rng, out var a, out var d) && (a - map.StartPos(0)).magnitude > 95f && (a - map.StartPos(1)).magnitude > 95f &&
+                if (FindField(rng, out var a, out var d) && map.BaseDistance(a) > 95f &&
                     !fieldsAt.Exists(q => (q.at - a).magnitude < 60f)) fieldsAt.Add((a, d));
             if (fieldsAt.Count == 0) { report = "no open field 95 m from both bases"; yield break; }
             var struckN = new int[2];
@@ -1366,7 +1366,7 @@ namespace StarForge.EditorTools
             Vector2 at = default, dir = default;
             bool found = false;
             for (int k = 0; k < 40 && !found; k++)
-                found = FindField(rng, out at, out dir) && (at - map.StartPos(0)).magnitude > 90f && (at - map.StartPos(1)).magnitude > 90f;
+                found = FindField(rng, out at, out dir) && map.BaseDistance(at) > 90f;
             if (!found) { report = "no open field 90 m from both bases"; yield break; }
             Vector2 side = new Vector2(-dir.y, dir.x);
             Vector2 kAt = world.NearestReachable(map.StartPos(0), at - dir * 20f);

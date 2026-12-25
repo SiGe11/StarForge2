@@ -436,12 +436,12 @@ namespace StarForge.EditorTools
             float want = c > 0f ? c : c < 0f ? Season.OreScaleOf(seed) : 1f;
             int cap = Mathf.RoundToInt(Unit.NodeCapacity * want);
             int wrong = 0, atA = 0, atB = 0, sumA = 0, sumB = 0, unmatched = 0;
-            Vector2 baseA = w.Map.StartPos(0), baseB = w.Map.StartPos(1), centre = (baseA + baseB) * 0.5f;
+            Vector2 baseA = w.Map.StartPos(0), baseB = w.Map.StartPos(1);   // a season is played on the 1 v 1 field
             foreach (var nd in w.OreNodes)
             {
                 if (nd.oreLeft > cap || nd.oreLeft < cap - 200) wrong++;   // the first Diggers have already taken a load
                 if ((nd.pos - baseA).sqrMagnitude < (nd.pos - baseB).sqrMagnitude) { atA++; sumA += nd.oreLeft; } else { atB++; sumB += nd.oreLeft; }
-                Vector2 twin = centre * 2f - nd.pos;
+                Vector2 twin = w.Map.Layout.Twin(nd.pos);
                 bool found = false;
                 foreach (var o in w.OreNodes) if (o != nd && (o.pos - twin).sqrMagnitude < 3f * 3f) { found = true; break; }
                 if (!found) unmatched++;

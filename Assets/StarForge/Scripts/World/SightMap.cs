@@ -18,8 +18,8 @@ namespace StarForge.World
 {
     public sealed class SightMap
     {
-        const int N = 256;
-        const int LeafN = 64, LeafShift = 2;     // a leaf cell is 4 ground cells, the fog grid's cell
+        const int LeafShift = 2;                 // a leaf cell is 4 ground cells, the fog grid's cell
+        readonly int N, LeafN;                   // ground cells (1 m) and leaf cells a side, by the field's size
         const float RefreshEvery = 2f;
         // Metres of it a line of sight gets through: a tree a cell makes 16 m of wood opaque.
         const float TreeLeaf = 1f / 16f, BushLeaf = 1f / 24f, SnagLeaf = 1f / 48f;
@@ -27,12 +27,8 @@ namespace StarForge.World
         const float SmokeLeaf = 0.3f, SmokeTop = 5f;
 
         readonly float cell, inv;
-        readonly float[] ground = new float[(N + 1) * (N + 1)];
-        readonly float[] standing = new float[N * N];
-        readonly float[] leaves = new float[LeafN * LeafN];
-        readonly float[] leafTop = new float[LeafN * LeafN];
-        readonly List<int>[] trunks = new List<int>[LeafN * LeafN];
-        readonly List<int>[] plantsIn = new List<int>[LeafN * LeafN];
+        readonly float[] ground, standing, leaves, leafTop;
+        readonly List<int>[] trunks, plantsIn;
         float nextRefresh;
 
         /// <summary>Every structure on the map, as of the last Refresh.</summary>
@@ -44,6 +40,16 @@ namespace StarForge.World
 
         public SightMap(MapInfo map)
         {
+            N = Mathf.RoundToInt(map.mapSize);
+            LeafN = N >> LeafShift;
+            ground = new float[(N + 1) * (N + 1)];
+            standing = new float[N * N];
+            leaves = new float[LeafN * LeafN];
+            leafTop = new float[LeafN * LeafN];
+            trunks = new List<int>[LeafN * LeafN];
+            plantsIn = new List<int>[LeafN * LeafN];
+            wallsIn = new List<CoverWall>[LeafN * LeafN];
+            sweepMark = new int[LeafN * LeafN];
             cell = map.mapSize / N;
             inv = 1f / cell;
             for (int z = 0; z <= N; z++)
@@ -86,7 +92,7 @@ namespace StarForge.World
         public void StampHulk(Hulk h) => Stamp(h.at, h.radius, h.height);
 
         List<CoverWall> walls;
-        readonly List<CoverWall>[] wallsIn = new List<CoverWall>[LeafN * LeafN];
+        readonly List<CoverWall>[] wallsIn;
         int wallMark;
         /// <summary>Every run of cover as of the last Refresh: the match's walls and the fallen trunks.</summary>
         public readonly List<CoverWall> Runs = new List<CoverWall>(192);
@@ -488,7 +494,7 @@ namespace StarForge.World
         }
 
         // ------------------------------------------------------------ what a unit can see of the ground
-        readonly int[] sweepMark = new int[GameWorld.VIS * GameWorld.VIS];
+        readonly int[] sweepMark;
         int sweepId;
 
         /// <summary>The fog cells an eye sees, into <paramref name="cells"/>; how many. Rays out from it,

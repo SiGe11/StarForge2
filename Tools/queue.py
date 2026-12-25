@@ -1163,6 +1163,9 @@ def match_settings(text):
     s = {"spectate": m.group(1), "fixedSeed": m.group(2), "mapSeed": m.group(4)}
     if m.group(2) == "True":
         s["seed"] = m.group(3)
+    layout = re.search(r"now: spectate[^;]*?, layout (\w+)", text)   # an older AgentInbox names none
+    if layout:
+        s["mapLayout"] = layout.group(1)
     return s
 
 
