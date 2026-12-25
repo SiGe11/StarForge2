@@ -177,16 +177,20 @@ def full_read(ti, path):
     return (off or 1) <= 1 and (lim is None or lim >= n)
 
 
-def monthly_notice(root):
-    """The monthly full-screen test is due: this session tells the author (Tools/monthly_run.py due; he asked to be told,
-    2026-12-25). Silent when it is not, and when the tool fails."""
+def due_notices(root):
+    """What is due and falls to a session as it starts (the author's words, 2026-12-25): to tell him of the monthly full-screen test,
+    to keep this week's build. Silent when nothing is, and when a tool fails."""
     import subprocess
-    try:
-        r = subprocess.run([sys.executable, os.path.join(root, "Tools", "monthly_run.py"), "due"], capture_output=True, text=True, timeout=8)
-    except (OSError, subprocess.SubprocessError):
-        return
-    if r.returncode == 0 and r.stdout.strip():
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "[StarForge] " + r.stdout.strip()}}))
+    said, asked = [], []
+    for tool in ("monthly_run.py", "quiet_cost.py"):
+        try: asked.append(subprocess.Popen([sys.executable, os.path.join(root, "Tools", tool), "due"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True))
+        except OSError: pass
+    for p in asked:
+        try: out = p.communicate(timeout=4)[0].strip()
+        except subprocess.SubprocessError:
+            p.kill(); continue
+        if p.returncode == 0 and out: said.append("[StarForge] " + out)
+    if said: print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(said)}}))
 
 
 def main():
@@ -200,7 +204,7 @@ def main():
     ev = d.get("hook_event_name", "")
     if ev in ("SessionStart", "PostCompact"):
         if ev == "SessionStart" and d.get("source") != "compact":
-            monthly_notice(root)
+            due_notices(root)
         # A resumed session's transcript still holds the notes it was given; only a new
         # context (startup, /clear, compaction) needs them again.
         if ev == "SessionStart" and d.get("source") == "resume":

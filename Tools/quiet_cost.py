@@ -8,6 +8,8 @@
   python3 Tools/quiet_cost.py look NAME [--look x,z,zoom]  pictures of one build, no HUD: the four views at 40 s, or a spot
   python3 Tools/quiet_cost.py flicker NAME [--look ...]    sixty frames of a still view, vibrating pixels counted (analyse_burst.py)
   python3 Tools/quiet_cost.py read RUN_DIR                 a finished measurement again
+  python3 Tools/quiet_cost.py week                         keep one build of this week, if none is kept yet (the hook at a session's start asks for it)
+  python3 Tools/quiet_cost.py weeks                        the builds kept since the anchor, oldest first, with the game's commits between them
   python3 Tools/quiet_cost.py log | --selftest
 
 Use it for every change that may cost frame time, in the background (`run_in_background`), at any time. `switch` when the
@@ -31,6 +33,9 @@ drawn frame, one value a moment), each with its 95% interval:
   unclear  the interval reaches over the limit: run again by itself (--tries), then said so
 Exit 0 ok, 1 over, 3 parted or unclear, 2 nothing measured (macOS's GPU counter silent too). `total` is over at +2 ms: the
 way from 42 fps to the 33 fps bar is 6.5.
+One build a week stays between two anchors (Builds/quiet/week-YYYYMMDD.app, the author's word 2026-12-25), so a slowdown the
+monthly run finds is halved down to a week: the measure-performance skill, "A miss, and nobody knows why". `total` leaves a copy
+of its own build when one is due.
 Not seen here: the HUD, frame pacing, stutters, heat, what a change does at load, and a fight's crowd (--fights adds moments
 of 300-480 s, only for a switch: two builds' matches have parted by then). The monthly full-screen run (Tools/monthly_run.py) has those.
 Results: Builds/quiet/log.jsonl (git-ignored), each with who was at the Mac: a number taken beside nobody proves nothing
@@ -50,6 +55,7 @@ GPU_LIMIT, CPU_LIMIT, TOTAL_LIMIT = 0.5, 2.0, 2.0       # ms, %, ms; a single vi
 GPU_SILENT = 0.5        # ms: no view of the map draws in less, so the counter was not read
 MOMENTS = 4             # the still moments of a run (QuietCost.cs: 40-160 s)
 ANCHOR = "anchor"
+WEEK, WEEKS, ROOM = 7 * 86400, 5, 5 << 30      # s between two weekly builds, how many stay, bytes that must be free for one (264 MB)
 T95 = [0, 12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.20, 2.18, 2.16, 2.14, 2.13, 2.12, 2.11, 2.10, 2.09, 2.09,
        2.08, 2.07, 2.07, 2.06, 2.06, 2.06, 2.05, 2.05, 2.05, 2.04]
 EXC = re.compile(r"^([A-Za-z.+]*Exception|Unhandled Exception)(:| )")
@@ -326,14 +332,84 @@ def snap(name, replace=False):
     return dest
 
 
+def drop(name):
+    shutil.rmtree(os.path.join(KEEP, name + ".app"), ignore_errors=True)
+    with contextlib.suppress(OSError): os.remove(os.path.join(KEEP, name + ".json"))
+
+
+def weekly(name): return re.fullmatch(r"week-\d{8}", name) is not None
+
+
+def weeks():
+    """[(when it was built, name)] of the anchor and the weekly builds, oldest first."""
+    return sorted(((note_of(n) or {}).get("time") or os.path.getmtime(os.path.join(KEEP, n + ".app")), n) for n in kept() if n == ANCHOR or weekly(n))
+
+
+def week_due():
+    """The newest of them is a week old and the game has changed since."""
+    if not (have := weeks()): return False
+    when, name = have[-1]
+    if time.time() - when < WEEK: return False
+    was = note_of(name)
+    return not was or bool(differ(was, tree()))
+
+
+def thin():
+    """The builds left over: a weekly one older than the anchor, then above WEEKS the one whose neighbours lie closest together, never
+    the newest, so that those left still span the time since the anchor."""
+    have = weeks()
+    if ANCHOR in (names := [n for _, n in have]):
+        for n in names[:names.index(ANCHOR)]:
+            if not in_use(os.path.join(KEEP, n + ".app")): drop(n)
+    while True:
+        have = weeks()
+        if sum(weekly(n) for _, n in have) <= WEEKS: break
+        gaps = [(have[i + 1][0] - have[max(i - 1, 0)][0], n) for i, (_, n) in enumerate(have[:-1]) if weekly(n) and not in_use(os.path.join(KEEP, n + ".app"))]
+        if not gaps: break
+        drop(min(gaps)[1])
+
+
+def keep_week(made=None):
+    """This week's build, when it is due: a copy of MADE (a build of the tree as it is), else a fresh one."""
+    os.makedirs(KEEP, exist_ok=True)
+    with open(os.path.join(KEEP, "week.lock"), "w") as lock:
+        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError: return "another session is keeping this week's build"
+        if not week_due(): return "no weekly build is due"
+        if shutil.disk_usage(KEEP).free < ROOM: return f"no weekly build kept: under {ROOM >> 30} GB free"
+        name = time.strftime("week-%Y%m%d")
+        dest = os.path.join(KEEP, name + ".app")
+        if made:
+            part = dest + ".part"       # a copy cut short must not count as this week's
+            shutil.rmtree(part, ignore_errors=True)
+            r = subprocess.run(["cp", "-Rc", made, part], capture_output=True, text=True)      # an APFS clone: no time, no room until MADE goes
+            if r.returncode: shutil.rmtree(part, ignore_errors=True); return f"no weekly build kept: {r.stderr.strip()[-200:]}"
+            shutil.copyfile(made[:-4] + ".json", dest[:-4] + ".json")
+            os.rename(part, dest)
+        else: snap(name, True)
+        thin()
+        return f"this week's build is {name}"
+
+
+NOTICE = ("This week's build of the game is not kept yet (one a week, so that a slowdown can be traced to its week). Once, beside your work: "
+          "`python3 Tools/quiet_cost.py week` with run_in_background. Nothing to tell the author unless it fails.")
+
+
+def cmd_weeks():
+    have = [(time.strftime("%F", time.localtime(t)), n, (note_of(n) or {}).get("head")) for t, n in weeks()] + [(time.strftime("%F"), "the tree now", tree()["head"])]
+    for i, (day, name, head) in enumerate(have):
+        was = have[i - 1][2] if i else None
+        r = subprocess.run(["git", "-C", ROOT, "rev-list", "--count", f"{was}..{head}", "--", "Assets", "Packages", "ProjectSettings"], capture_output=True, text=True) if was and head else None
+        print(f"{day}  {name:14} {(head or '?')[:7]}" + (f"  {r.stdout.strip()} commits to the game since {was[:7]}" if r and not r.returncode else ""))
+    return 0
+
+
 class Fresh:
     """A build of the tree for one measurement, gone after it; or the one asked for."""
     def __init__(self, app): self.app, self.name = app, f"tree-{os.getpid()}"
     def __enter__(self): return app_of(self.app) if self.app else snap(self.name)
     def __exit__(self, *_):
-        if self.app: return
-        shutil.rmtree(os.path.join(KEEP, self.name + ".app"), ignore_errors=True)
-        with contextlib.suppress(OSError): os.remove(os.path.join(KEEP, self.name + ".json"))
+        if not self.app: drop(self.name)
 
 
 def record(kind, what, r, v):
@@ -424,7 +500,7 @@ def cmd_flicker(name, extra):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", nargs="?", choices=["snap", "builds", "switch", "total", "look", "flicker", "read", "log"])
+    ap.add_argument("cmd", nargs="?", choices=["snap", "builds", "switch", "total", "look", "flicker", "read", "log", "week", "weeks", "due"])
     ap.add_argument("what", nargs="*")
     ap.add_argument("--app", help="the build to use (default: a fresh one of the tree)")
     ap.add_argument("--tries", type=int, default=3, help="runs at most while the answer is unclear (default 3, half a minute each)")
@@ -439,7 +515,14 @@ def main(argv=None):
     extra = (["-sfquietfights"] if a.fights else []) + (["-sflook", a.look] if a.look else []) + a.flags.split()
     if a.cmd is None or len(a.what) != {"snap": 1, "builds": 2, "switch": 1, "look": 1, "flicker": 1, "read": 1}.get(a.cmd, 0) or (a.fights and a.cmd != "switch"):
         ap.print_usage(); return 2
-    if a.cmd == "snap": snap(a.what[0], a.replace); return 0
+    if a.cmd == "snap":
+        if weekly(a.what[0]): raise SystemExit("week-YYYYMMDD are the weekly builds: `week` keeps one, take another name")
+        snap(a.what[0], a.replace); return 0
+    if a.cmd == "week": print(keep_week()); return 0
+    if a.cmd == "weeks": return cmd_weeks()
+    if a.cmd == "due":
+        if week_due(): print(NOTICE)
+        return 0
     if a.cmd == "switch":
         with Fresh(a.app) as app: return cmd_switch(a.what[0], app, a.tries, extra)
     if a.cmd == "builds": return cmd_builds(*a.what, a.tries, extra=extra)
@@ -447,7 +530,10 @@ def main(argv=None):
     if a.cmd == "flicker": return cmd_flicker(a.what[0], extra)
     if a.cmd == "total":
         app_of(ANCHOR)
-        with Fresh(a.app) as app: return cmd_builds(ANCHOR, app, a.tries, "total", TOTAL_LIMIT, extra)
+        with Fresh(a.app) as app:
+            code = cmd_builds(ANCHOR, app, a.tries, "total", TOTAL_LIMIT, extra)
+            if not a.app: print(keep_week(app))
+            return code
     if a.cmd == "log":
         if os.path.exists(LOG):
             with open(LOG) as f:
@@ -541,7 +627,34 @@ def selftest():
         os.makedirs(os.path.join(d, "x.app")); os.makedirs(os.path.join(d, ANCHOR + ".app"))
         with open(os.path.join(d, "x.json"), "w") as f: json.dump({"session": "somebody", "at": "now", "time": time.time()}, f)
         check("another session's" in (refuse("x") or "") and refuse("x", True) is None and refuse("y") is None and "anchor" in (refuse(ANCHOR) or ""), "another session's build and the anchor are not overwritten")
-        KEEP = keep
+        for n in ("x", ANCHOR): drop(n)
+        def build(name, days):
+            os.makedirs(os.path.join(KEEP, name + ".app"))
+            with open(os.path.join(KEEP, name + ".json"), "w") as f: json.dump({"at": "", "time": time.time() - days * 86400, "head": "h", "files": {"A": name}}, f)
+        global tree
+        real, tree = tree, lambda: {"head": "h", "files": {"A": "now"}}
+        names = lambda: [n for _, n in weeks()]
+        check(not week_due(), "without an anchor no weekly build is due")
+        build(ANCHOR, 6); check(not week_due(), "nor six days after it")
+        drop(ANCHOR); build(ANCHOR, 8); check(week_due(), "after eight days one is")
+        tree = lambda: {"head": "h", "files": {"A": ANCHOR}}
+        check(not week_due(), "but not of an unchanged game")
+        tree = lambda: {"head": "h", "files": {"A": "now"}}
+        build("tree-1", 0)
+        with open(os.path.join(KEEP, "tree-1.app", "f"), "w") as f: f.write("game")
+        said, today = keep_week(os.path.join(KEEP, "tree-1.app")), time.strftime("week-%Y%m%d")
+        drop("tree-1")
+        check(names() == [ANCHOR, today] and os.path.exists(os.path.join(KEEP, today + ".app", "f")) and note_of(today)["files"] == {"A": "tree-1"}, f"it is a copy of a build made anyway, and outlives it: {said}")
+        check(keep_week() == "no weekly build is due", "one a week")
+        for n in (ANCHOR, today): drop(n)
+        build(ANCHOR, 50)
+        for d_ in (43, 36, 29, 22, 15, 8): build(f"week-000000{d_:02}", d_)
+        thin(); left = names()
+        check(len(left) == WEEKS + 1 and left[0] == ANCHOR and left[-1] == "week-00000008", f"six weeks without a monthly run: {WEEKS} stay, the newest among them")
+        thin(); check(names() == left, "and no more go")
+        drop(ANCHOR); build(ANCHOR, 20); thin()
+        check(names() == [ANCHOR, "week-00000015", "week-00000008"], "a new anchor clears those before it")
+        tree, KEEP = real, keep
     a, b = {"head": "h", "files": {"A": "1", "B": "1"}}, {"head": "h", "files": {"A": "1", "B": "2", "C": "gone"}}
     check(differ(a, b) == ["B", "C"] and differ(a, a) == [], "what two builds differ in")
     check(judge(0.3, 0.4, 0.5) == "unclear" and judge(0.6, 0.7, 0.5) == "unclear" and judge(0.2, 0.2, 0.5) == "ok" and judge(0.6, 0.3, 0.5) == "OVER", "the verdict's edges")

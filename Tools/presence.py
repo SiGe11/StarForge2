@@ -4,11 +4,12 @@
   presence.py            HERE or AWAY and why (exit 0 HERE, 1 AWAY)
   presence.py away|here  he told a session that he leaves / is back or at the Mac: his word goes before the clock
   presence.py wait       ends when he is back; a session with held questions runs it in the background and asks when it ends
+  presence.py ask        he asked this session, from his phone, whether it has questions: its cards go through for 15 min
   presence.py --selftest
 
 AWAY: he said he leaves and has touched nothing since; or the screen is locked; or no key, mouse or trackpad for 10 min with
 no video or call on. What he writes from his phone touches no key here, so it does not make him HERE.
-.claude/hooks/presence.py refuses AskUserQuestion while this says AWAY."""
+.claude/hooks/presence.py refuses AskUserQuestion while this says AWAY and he has not asked for the questions."""
 import json, os, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +21,7 @@ IDLE = 10 * 60          # s without a touch; Slack's own limit
 GRACE = 3 * 60          # s he may still use the Mac after "I'm leaving"
 SAID = 60 * 60          # s "I'm here" holds without a touch (he sits at the Mac with his phone)
 LOOK = 20               # s between two looks of `wait`
+ASKED = 15 * 60         # s a session's cards go through after he asked it for its questions
 
 
 def span(s):
@@ -50,6 +52,19 @@ def say(said):
     tmp = f"{WORD}.{os.getpid()}"
     with open(tmp, "w") as f: json.dump({"said": said, "at": time.time()}, f)
     os.replace(tmp, WORD)
+
+
+def asked(session, now=None):
+    """He asked this session for its questions a moment ago."""
+    try: return 0 <= (now or time.time()) - os.path.getmtime(f"{WORD}.ask-{session}") < ASKED
+    except OSError: return False
+
+
+def ask(session):
+    folder, name = os.path.split(WORD)
+    for f in os.listdir(folder):      # those of sessions long done
+        if f.startswith(name + ".ask-") and time.time() - os.path.getmtime(os.path.join(folder, f)) > ASKED: os.remove(os.path.join(folder, f))
+    open(f"{WORD}.ask-{session}", "w").close()
 
 
 def state():
@@ -98,11 +113,16 @@ def selftest():
 
     # the hook, as Claude Code calls it, with each answer
     hook = os.path.join(ROOT, ".claude", "hooks", "presence.py")
-    for s, tool, denied in (("AWAY", "AskUserQuestion", True), ("HERE", "AskUserQuestion", False), ("AWAY", "Bash", False)):
-        r = subprocess.run([sys.executable, hook], input=json.dumps({"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {}}), capture_output=True, text=True, env={**os.environ, "SF_PRESENCE_TEST": s})
+    ask("selftest")
+    for s, tool, session, denied in (("AWAY", "AskUserQuestion", "x", True), ("HERE", "AskUserQuestion", "x", False), ("AWAY", "Bash", "x", False),
+                                     ("AWAY", "AskUserQuestion", "selftest", False)):
+        r = subprocess.run([sys.executable, hook], input=json.dumps({"hook_event_name": "PreToolUse", "session_id": session, "tool_name": tool, "tool_input": {}}), capture_output=True, text=True, env={**os.environ, "SF_PRESENCE_TEST": s})
         said = json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"] if r.stdout.strip() else None
         ok = r.returncode == 0 and not r.stderr and said == ("deny" if denied else None)
-        bad += not ok; print("ok  " if ok else "FAIL", f"hook, {s}, {tool}: {said or 'let through'}", r.stderr.strip()[-200:])
+        bad += not ok; print("ok  " if ok else "FAIL", f"hook, {s}, {tool}{', he asked for the questions' if session == 'selftest' else ''}: {said or 'let through'}", r.stderr.strip()[-200:])
+    ok = asked("selftest") and not asked("x") and not asked("selftest", time.time() + ASKED + 5)
+    os.remove(f"{WORD}.ask-selftest")
+    bad += not ok; print("ok  " if ok else "FAIL", "his asking opens that session alone, for a quarter of an hour")
     print(f"{bad} failed")
     return bad > 0
 
@@ -111,6 +131,10 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["--selftest"]: sys.exit(selftest())
     if a in (["away"], ["here"]): say(a[0].upper())
+    elif a == ["ask"]:
+        me = os.environ.get("SF_SESSION")
+        if not me: sys.exit("no SF_SESSION: run it from the session he asked")
+        ask(me); print("his cards from this session go through for 15 min"); sys.exit(0)
     elif a == ["wait"]: print(wait(), flush=True); sys.exit(0)
     elif a: sys.exit(__doc__)
     s, why = state()

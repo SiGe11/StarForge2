@@ -90,6 +90,13 @@ def apps(only):
     return sorted({app_of(f)[0] for s in (only or ORDER) for _, f in SETS[s][1]})
 
 
+def play_builds(new, old):
+    """The month's sets with two other kept builds in place of today's and the anchor."""
+    for s in ("month", "monthmech", "monthsmoke"):
+        secs, vs = SETS[s]
+        SETS[s] = (secs, [(n, [{"@month": "@" + new, "@anchor": "@" + old}.get(f[0], f[0])] + f[1:]) for n, f in vs])
+
+
 def plan(only):
     out = []
     for s in (list(dict.fromkeys(only)) if only else ORDER):
@@ -399,6 +406,7 @@ def main(argv=None):
     ap.add_argument("--budget-min", type=float, default=0)
     ap.add_argument("--dir", default=os.path.join(ROOT, "Builds/fps_batch_2026-12"))
     ap.add_argument("--only", nargs="*", choices=list(SETS))
+    ap.add_argument("--builds", nargs=2, metavar=("NEW", "OLD"), help="the month's sets play Builds/quiet/NEW.app against OLD.app")
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--quiet-wait-min", type=float, default=40)
     ap.add_argument("--allow-editor", action="store_true", help="an idle Editor may stay open")
@@ -407,6 +415,7 @@ def main(argv=None):
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest: return selftest()
+    if a.builds: play_builds(*a.builds)
     global ALLOW_EDITOR, PLAYED
     ALLOW_EDITOR, PLAYED = a.allow_editor, apps(a.only)
     d = os.path.abspath(a.dir)     # the player writes no report to a relative -sfbenchout (two runs lost, 2026-12-22)

@@ -316,6 +316,7 @@ def accept(d):
     os.rename(now, anchor)
     if os.path.exists(now[:-4] + ".json"): os.replace(now[:-4] + ".json", anchor[:-4] + ".json")
     quiet_cost.record("anchor", os.path.basename(d), {"n": 0}, "accepted")
+    quiet_cost.thin()       # the weekly builds before it have done their work
     print("today's build is the anchor now")
     return 0
 
