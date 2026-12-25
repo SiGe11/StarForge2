@@ -168,6 +168,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 116 | Hills stop tower shells | World | open (2026-12-23, the author's card) | Opus 5.6 · high · no |
 | 117 | The Mech-Hunter strong enough for today's Mech | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
 | 118 | Scorcher and Thumper: weak in battle too? | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
+| 119 | A lone deserter falls before he fires back | World | open (2026-12-26, the author's word) | Opus 5.6 · medium · no |
 
 ---
 
@@ -1761,6 +1762,17 @@ Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (The other four types; Ba
 Check: the mixed fights, before and after; `RosterTrials.Duels` once at the end; one Editor Full, which 117 may share, only when a number changed.
 Model: Opus 5.6 · high (balance).
 
+### 119. A lone deserter falls before he fires back
+The author's word, 2026-12-26: "add the lone deserter to the backlog" (found while the trials' counts of wounded men were mended, be1a063).
+A deserter cut off from the camp is meant to defend his spot. In `MoraleTrials.Stranded` two enemy Troopers go at one from 18 m: over four runs (map 1000, 2026-12-25) he fired 1, 0, 0 and 1 shots (target more than 0) and was down after 3-6 s. The recorded 4-5 shots are from before 2026-10-21, so from before the tactical combat.
+Likely cause, read in the code and not measured: `Unit.TickDeserter` gives him a target only once an enemy hit has raised the alarm (`GameWorld.DeserterHit`, `CampAlarm` 8 s, `AlarmReach` 30 m), so he starts to turn and aim when he is already under two rifles.
+First step, no rule change: many fights instead of one, with a loyal Trooper on Hold on the same spot as the control. If the loyal man falls about as fast, the trial is out of date and only the trial changes. If the deserter alone is helpless, a card: leave it, or let him answer sooner (a near miss, or an armed enemy close by whom he sees).
+Stays as it is: running, he does not stop to fight; he never fires on his own Mech (12 is about that); a hit far off does not wake him.
+Looked (2026-12-26): in Medieval: Total War an army with no way out gains morale and fights harder ([fan wiki](https://forums.totalwar.org/wiki/index.php/MTW_Morale), read as a search summary only): used, a man cut off who answers fits the genre. No source found on routed men who turn and fight.
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Deserters; the Morale checks), `Assets/StarForge/Editor/CLAUDE.md` (Trials).
+Check: `MoraleTrials.Stranded` over at least 20 fights with the control, share of fights in which he fires (proposed target 3 of 4, confirmed on the card if a rule changes); if a rule changes also `Desert`, `PunishInterrupted`, `BugTrials.CampDrift`.
+Model: Opus 5.6 · medium (one trial, one short rule).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1839,7 +1851,8 @@ menu and UI files: 9, 35, 48, 96, 111;
 103 never beside 65 (`View/Fauna.cs`);
 107 never beside 65, 103 (`View/Fauna.cs`);
 109a never beside 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
-110b never beside 107 (shaders).
+110b never beside 107 (shaders);
+119 never beside 12 (`World/Unit.cs`, the deserters).
 A change to the seed-1000 map (24, 27 (done)) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 
@@ -1891,4 +1904,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 116 added 2026-12-23 (the author's card, from 105): hills stop tower shells; needs nothing, blocks nothing; wants one Editor Full, which 115 may share.
 117 added 2026-12-26 (the author's card): the Mech-Hunter's lance raised to match the stronger Mech; needs nothing, blocks nothing; may share one Editor Full with 118.
 118 added 2026-12-26 (the author's card): whether the Scorcher and the Thumper are weak in battle, then tuning; needs nothing, blocks nothing; may share one Editor Full with 117.
+119 added 2026-12-26 (the author's word): a lone deserter falls before he fires back; needs nothing, blocks nothing.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.

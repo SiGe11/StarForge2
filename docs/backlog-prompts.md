@@ -97,6 +97,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 116 | Hills stop tower shells | Opus 5.6 · high | yes | Editor Full |
 | 117 | The Mech-Hunter strong enough for today's Mech | Opus 5.6 · high | yes | Editor Full |
 | 118 | Scorcher and Thumper: weak in battle too? | Opus 5.6 · high | yes | Editor Full, if tuned |
+| 119 | A lone deserter falls before he fires back | Opus 5.6 · medium | yes | none |
 
 ---
 
@@ -202,7 +203,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 7. Morale round: Scorcher fuel bursts (7), deserters answer the Mech (12), celebrants and wounded Scorchers (22)
 Opus 5.6 · high, reviewer xhigh. One session for the three (same morale, wounds and celebrant code).
 
-Relations: needs none; never beside 9b, 14, 32b, 53, 89, 92 (`AI/MechBrain.cs` and celebrant items); before none.
+Relations: needs none; never beside 9b, 14, 32b, 53, 89, 92 (`AI/MechBrain.cs` and celebrant items), 119 (`World/Unit.cs`, the deserters); before none.
 ```text
 Backlog items 7, 12 and 22 in /Users/sige/starforge, one morale and wounds round: a Scorcher's fuel can burst when hit (7), deserters answer the Mech (12), celebrants steady soldiers and comrades are reluctant to carry a wounded Scorcher (22). Read items 7, 12, 22 with python3 Tools/backlog.py show N (one call each) and the area notes for World (morale, fire, wounds), AI (MechBrain) and View.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 7 12 22, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1374,4 +1375,20 @@ Checks: those fights with Tools/lab.py, before and after a change; RosterTrials.
 Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 118 to done (<work sha>, <date>); no push.
 End with "DONE 118: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 118: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 119. A lone deserter falls before he fires back
+Opus 5.6 · medium, reviewer only if a rule changes.
+
+Relations: needs none; never beside 12 (`World/Unit.cs`, the deserters); before none.
+```text
+Backlog item 119 in /Users/sige/starforge: say with numbers whether a lone deserter can answer an attack at all, then mend the trial or, on the author's card, the rule. Read item 119 with python3 Tools/backlog.py show 119.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 119, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 119's index status to in progress (<this session's title>, <date>); then measure, no rule change.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: MoraleTrials.Stranded over at least 20 fights, a loyal Trooper on Hold on the same spot as the control. Both fall alike: only the trial changes. The deserter alone is helpless: a card with the numbers first. Out: deserters and their own Mech (12), men still running.
+Checks: the share of fights in which he fires, before and after, with Tools/lab.py --fast; if a rule changes also MoraleTrials.Desert, PunishInterrupted and BugTrials.CampDrift, and the reviewer.
+Rules: verify-change, editor-queue; BugTrial.Out, not Unit.Live, for who still fights; docs/gameplay.md if what the player sees changes.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 119 to done (<work sha>, <date>); no push.
+End with "DONE 119: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 119: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
