@@ -312,7 +312,7 @@ The draft's six formats stand (15.1), all in the headless player (`player_eval.p
 
 ### 8.4 Cost
 
-Four staffs and four brains have never run together. Today two of each together stay under 6 ms a step at p99. After build 3 and again after 4: `-sfbench 240 -sfskipto mech` on the built player with four sides, against the **33 fps** bar, while the author is away. The report gains events a second, which 33 needs. If it misses, in this order: one influence field a pact, sight budgets, slower clocks for sides 2 and 3. A lower supply cap would come last, and only on the author's card.
+Four staffs and four brains have never run together. Today two of each together stay under 6 ms a step at p99. After build 3 and again after 4: `-sfbench 240 -sfskipto mech` on the built player with four sides, against the **33 fps** bar, in the monthly run or on his word (full screen). The report gains events a second, which 33 needs. If it misses, in this order: one influence field a pact, sight budgets, slower clocks for sides 2 and 3. A lower supply cap would come last, and only on the author's card.
 
 ## 9. Build sessions
 

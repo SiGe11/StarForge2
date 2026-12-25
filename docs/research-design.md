@@ -160,7 +160,7 @@ The last sentence says that something is kept back. It does not say what, so sec
 | 9 | A Quick after builds 1 and 2, one Full after build 2 | 19 of 20 won or better; mean win times within a tenth of 402 / 504 / 323 / 360 s |
 | 10 | Frame rate in the built player, every outcrop read and stakes out, as a pair | 33 fps, and no loss beyond the noise between pairs |
 
-The scripted opponents do no research. So an evaluation shows only what research costs the staff, and the league shows what it is worth. Checks 6, 7, 9 (the Full) and 10 are heavy: only while the author is away, and on his word.
+The scripted opponents do no research. So an evaluation shows only what research costs the staff, and the league shows what it is worth. Checks 6, 7, 9 (the Full) and 10 are long runs beside him (low priority), on his word.
 
 ## 12. Build sessions
 

@@ -58,7 +58,7 @@ Compile first (a queue job). Then obsolete-API warnings, staged as always. Then 
 | `CameraKeyTrials.Run` | input | |
 | release build (`StarForge/Build macOS Player`), then a copy with `-sfbench 20 -sfmute` | hardened signing still runs | |
 | Build step 5 after a played match with fights and Mechs | shader variants of the new pipeline, else the player hitches | |
-| gallery old against new, and an fps pair old player against new, alternating (`measure-performance`; only while he is away) | look and cost. Bar: 33 fps | |
+| gallery old against new, and an fps pair old player against new, alternating (`measure-performance`; full screen, so on his word or in the monthly run; before it `Tools/quiet_cost.py`, old player against new) | look and cost. Bar: 33 fps | |
 | an Editor Full, once, at the end | minor or major only | |
 
 `which_checks.py <changed paths>` adds what the fixes need. Level 4: `reviewer` on your fixes, not on Unity's own rewrite.

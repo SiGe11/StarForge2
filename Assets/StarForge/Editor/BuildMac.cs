@@ -34,6 +34,9 @@ namespace StarForge.EditorTools
         /// user's Builds/Quenchstone.app is never replaced by it, and runs go from a copy of it. Never shipped, so it
         /// keeps its old name (player_eval.py and the queue's snapshots look for it).</summary>
         public const string EvalPath = "Builds/eval/StarForge.app";
+        /// <summary>The trials' player (Tools/lab.py, Game/LabRunner.cs): the eval build with nothing stripped, because the
+        /// trials, loaded at run time, call engine parts the game does not. Never shipped, never measured.</summary>
+        public const string LabPath = "Builds/lab/StarForge.app";
         public const string IconPath = "Assets/StarForge/Art/AppIcon.png";
 
         /// <summary>Everything a release makes. Its packed folder and zip are named by <see cref="GameVersion"/>.</summary>
@@ -146,6 +149,19 @@ namespace StarForge.EditorTools
             return $"{s.result}: {s.outputPath}, {s.totalTime.TotalSeconds:0}s, {s.totalErrors} errors{id}";
         }
 
+        /// <summary>Builds <see cref="LabPath"/>; the stripping level goes back to the players' own.</summary>
+        public static string BuildLab()
+        {
+            var target = NamedBuildTarget.Standalone;
+            var was = PlayerSettings.GetManagedStrippingLevel(target);
+            try
+            {
+                var s = Build(false, LabPath, whole: true).summary;
+                return $"{s.result}: {s.outputPath}, {s.totalTime.TotalSeconds:0}s, {s.totalErrors} errors" + (s.result == BuildResult.Succeeded ? GiveOwnId(LabPath) : "");
+            }
+            finally { PlayerSettings.SetManagedStrippingLevel(target, was); AssetDatabase.SaveAssets(); }   // the build saved the settings with it off
+        }
+
         /// <summary>BuildEval, then an APFS clone of it under Builds/eval/snap/&lt;stamp&gt;/ for the queue's player lane
         /// (`queue.py player-eval`): the clone is taken inside the job, so a later build cannot replace it before the
         /// run starts. Last line `snapshot: &lt;absolute path&gt;` on success; the queue removes the folder after the run.</summary>
@@ -189,14 +205,14 @@ namespace StarForge.EditorTools
             catch (Exception e) { return ", bundle id: " + e.Message; }
         }
 
-        public static BuildReport Build(bool preferIl2Cpp, string output = OutputPath, bool release = false)
+        public static BuildReport Build(bool preferIl2Cpp, string output = OutputPath, bool release = false, bool whole = false)
         {
             var target = NamedBuildTarget.Standalone;
             bool il2cpp = preferIl2Cpp && Il2CppAvailable();
             PlayerSettings.SetScriptingBackend(target, il2cpp ? ScriptingImplementation.IL2CPP : ScriptingImplementation.Mono2x);
             if (il2cpp) PlayerSettings.SetIl2CppCodeGeneration(target, Il2CppCodeGeneration.OptimizeSpeed);
             UnityEditor.OSXStandalone.UserBuildSettings.architecture = OSArchitecture.ARM64;
-            PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.Low);
+            PlayerSettings.SetManagedStrippingLevel(target, whole ? ManagedStrippingLevel.Disabled : ManagedStrippingLevel.Low);
             PlayerSettings.bundleVersion = PlayerSettings.macOS.buildNumber = GameVersion();
             PlayerSettings.SetApplicationIdentifier(target, "com.starforge.game");
             // CPU, GPU and present-wait times per frame (FrameTimingManager) for the

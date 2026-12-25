@@ -18,8 +18,10 @@ Checks:
   throttle   editor only: EditorThrottle.State's answer, passed in by editor.sh (--throttle). Not NoThrottling:
              refused (behind another app the run is ~25% slower: Scripts/Game/CLAUDE.md); never set here, so the
              user's Editor preference changes only by the documented call.
-  keep-awake a caffeinate holding display and idle-system sleep off on behalf of PID or one of its ancestors (the
-             queue runner's own counts). --fix starts `caffeinate -dims -w PID`; refused if still not held.
+  keep-awake a caffeinate holding idle-system sleep off on behalf of PID or one of its ancestors (the queue
+             runner's own counts); for the editor the display's too, which stalls it. A -batchmode player shows
+             nothing, so its display may go dark. --fix starts `caffeinate -dims -w PID` (player: `-i`); refused if
+             still not held.
   front      editor: refused while a windowed (not -batchmode) Quenchstone/StarForge player runs and the Editor is
              not the front app (behind a player the Editor crawled: 18 s of play in ten minutes); never brings an
              app forward itself (the user may be at the Mac). Otherwise not required: the Editor keeps its speed
@@ -74,8 +76,8 @@ def ancestors(pid):
     return out
 
 
-def keep_awake(hold):
-    """The caffeinate pid holding display and idle-system sleep off on behalf of hold or an ancestor, or None."""
+def keep_awake(hold, display=True):
+    """The caffeinate pid holding idle-system sleep (and the display's) off on behalf of hold or an ancestor, or None."""
     if os.environ.get("SF_PREFLIGHT_NO_CAFFEINATE"):
         return "faked"
     chain = set(ancestors(hold))
@@ -94,7 +96,7 @@ def keep_awake(hold):
         elif not line.startswith("\t"):
             cur = None
     for cpid, (who, kinds) in held.items():
-        if who in chain and {"PreventUserIdleDisplaySleep", "PreventUserIdleSystemSleep"} <= kinds:
+        if who in chain and {"PreventUserIdleSystemSleep"} | ({"PreventUserIdleDisplaySleep"} if display else set()) <= kinds:
             return cpid
     return None
 
@@ -136,7 +138,7 @@ def check(kind, throttle=None, hold=None, fix=False):
     else:
         notes.append("screen unlocked" if locked is False else "screen unread")
     on = display_on()
-    if on is False and fix:
+    if on is False and fix and kind == "editor":
         run(["caffeinate", "-u", "-t", "2"], timeout=5)
         time.sleep(0.5)
         on = display_on()
@@ -156,21 +158,22 @@ def check(kind, throttle=None, hold=None, fix=False):
             else:
                 refusals.append(f"EditorThrottle.State could not be read ({t or 'no answer'}): the Editor may not be answering")
     if hold:
-        c = keep_awake(hold)
+        lit = kind == "editor"
+        c = keep_awake(hold, lit)
         for _ in range(10):         # a caffeinate the caller has just started takes a moment to assert
             if c:
                 break
             time.sleep(0.1)
-            c = keep_awake(hold)
+            c = keep_awake(hold, lit)
         if c is None and fix and not os.environ.get("SF_PREFLIGHT_NO_CAFFEINATE"):
             try:
-                subprocess.Popen(["caffeinate", "-dims", "-w", str(hold)], stdout=subprocess.DEVNULL,
+                subprocess.Popen(["caffeinate", "-dims" if lit else "-i", "-w", str(hold)], stdout=subprocess.DEVNULL,
                                  stderr=subprocess.DEVNULL, start_new_session=True)
             except OSError:
                 pass
             for _ in range(20):
                 time.sleep(0.1)
-                c = keep_awake(hold)
+                c = keep_awake(hold, lit)
                 if c:
                     fixed.append("keep-awake started")
                     break
@@ -178,7 +181,7 @@ def check(kind, throttle=None, hold=None, fix=False):
             notes.append(f"keep-awake caffeinate {c} (for pid {hold} or its parents)")
         else:
             notes.append("keep-awake NOT held")
-            refusals.append(f"no caffeinate holds display and idle sleep off for pid {hold}: the Mac may sleep under the run")
+            refusals.append(f"no caffeinate holds {'display and ' if lit else ''}idle sleep off for pid {hold}: the Mac may sleep under the run")
     wp = windowed_players()
     if kind == "editor" and wp:
         fa = front_app()

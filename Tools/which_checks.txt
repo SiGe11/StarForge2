@@ -108,7 +108,7 @@ Resources/Campaign/|Scripts/Campaign/Missions/ ; 2 ; each ; LoreTrials.Slice ; l
 UI/(MenuController\.Campaign|SFSeamChart)|Scripts/Campaign/CampaignData ; 3 ; each ; CampaignTrials.Camp ; 2 ; at the menu; read Temp/camp_*.png
 UI/HUDController\.Mission                   ; 3 ; each ; CampaignTrials.Triggers ; log ; read Temp/campaign_*.png
 Scripts/Game/GameBootstrap                  ; 3 ; each ; MenuTrials.Walk ; log ;
-Scripts/View/                               ; 3 ; if ; one fps run (fps_batch.py --only one) ; 8 ; it adds work every frame
+Scripts/View/                               ; 3 ; if ; quiet_cost.py (switch, or builds before after) ; 2 ; it adds work every frame; any time, no window
 Scripts/View/(AdaptiveResolution|Display|QualityController|RenderTune) ; 3 ; each ; ResolutionTrials.AdaptiveClimb ; log ;
 Scripts/View/(FXDirector|DebrisBurst|UnitWreck|CreatureCorpse|ContactRelay|RoofGun|IroncladLegs) ; 3 ; each ; FxLook.Run ; log ; read the captures
 Scripts/View/FXDirector\.(Tactical|MG)      ; 3 ; each ; ReadabilityTrials.WingTags ; log ;
@@ -117,7 +117,7 @@ Scripts/View/AudioDirector                  ; 3 ; each ; AgentPlay.RifleCheck ; 
 Scripts/View/AudioDirector                  ; 3 ; if ; AudioTrials.Pan ; 1 ; the loops, their places or PanOf changed
 (Scripts/View/AudioDirector|Editor/AudioMixerBuilder|Resources/Audio/) ; 3 ; if ; AudioTrials.Bench ; 2 ; buses, limiter, ducks, zoom or sliders changed
 (Scripts/View/AudioDirector|Editor/AudioMixerBuilder|Resources/Audio/) ; 3 ; if ; AudioTrials.Fight ; 1 ; the limiter or a loud sound's level changed
-Scripts/View/(QualityController|AdaptiveResolution|DisplaySettings|RenderTune) ; 3 ; end ; one fps run a preset it changes (fps_batch.py --only one) ; 8 ; measure-performance skill
+Scripts/View/(QualityController|AdaptiveResolution|DisplaySettings|RenderTune) ; 3 ; end ; quiet_cost.py builds before after ; 2 ; and the monthly run shows the preset in play: say in the report that it changed
 Scripts/View/(MechView|MechBannerCloth|OrderStandards) ; 3 ; each ; BannerClothCheck.Report ; log ;
 Scripts/View/MechWreck                      ; 3 ; each ; MechDeathTrials.Look ; log ;
 Scripts/View/InfantryCape                   ; 3 ; each ; RosterTrials.CapeCloth ; log ;
@@ -139,11 +139,11 @@ StarForge/UI/(StaffRead|LoreText|IronLedger) ; 3 ; each ; LoreTrials.StaffReadCh
 
 # --- Shaders, generators, trials, tools
 StarForge/Shaders/                          ; 3 ; each ; ModelSheet.SheetC ; log ; edit mode; units only, else the shader's Look trial
-StarForge/Shaders/                          ; 3 ; if ; one fps run (fps_batch.py --only one) ; 8 ; it costs more a pixel or a vertex
+StarForge/Shaders/                          ; 3 ; if ; quiet_cost.py (switch, or builds before after) ; 2 ; it costs more a pixel or a vertex
 StarForge/Editor/(\w*(Builder|Factory|Library|Assembler|Setup|Postprocessor)|ShaderWarmup) ; 3 ; each ; its Build step and every later one ; 5 ; then the check of what it makes
 StarForge/Editor/                           ; 2 ; each ; the changed trial or helper itself ; log ;
 StarForge/(Data/(?!Units/)|Prefabs/|Map/|Art/|Resources/|Audio/|Scenes/) ; 2 ; each ; the generator's own check (area notes) ; 1 ; a new asset: check_licences.py
-(^ProjectSettings/(Quality|Graphics|URP)|^Assets/Settings/|StarForge/Settings/) ; 3 ; end ; one fps run (fps_batch.py --only one) ; 8 ; and look at a gallery
+(^ProjectSettings/(Quality|Graphics|URP)|^Assets/Settings/|StarForge/Settings/) ; 3 ; end ; quiet_cost.py builds before after ; 2 ; and look at its pictures (-sfquietshots)
 ^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; each ; player Quick ; 2 ; queue.py player-eval quick
 ^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; end ; Editor Full ; 8 ;
 ^Packages/                                  ; 3 ; each ; player Quick ; 2 ; and a player build

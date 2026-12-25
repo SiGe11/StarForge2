@@ -71,6 +71,42 @@ From 1e1c012 (2026-12-15) to 4f72c9e the project ran on Unity's placeholder back
 
 *What a Full can show* (binomial, 20 games): a build that truly wins 80 % scores 18 or more with probability 0.21 and 17 or more with 0.41; one that wins 50 % practically never.
 
+### Game: The quiet cost check and trials without the Editor (2026-12-25)
+
+*`Tools/quiet_cost.py`*, seed and map 1000, AC 100 % charged, the Editor open and idle; build A the tree of 1bb8ccb with three sessions' unfinished work, build B the same made cheaper to draw and dearer to play on purpose (the known change: render scale 0.7275 for 0.75, shadows to 75 m for 150, 200,000 turns of an empty loop a frame; instructions a frame, B to A: drawing +2.20 M, playing -2.11 M). GPU ms a frame and CPU work, 95 % interval, one run each; limits +0.5 ms (a single view +1.0) and +2 %.
+
+**The author was away and the screen locked for the first group**; the second was taken while he watched a video at the Mac (01:09-01:12, unlocked, other programs at 75-115 % of a core). Only the second, and the last two rows (the same day, 15:06, while he browsed), say that it works beside him.
+
+| pair | who was there | verdict | GPU | CPU work | wall |
+|---|---|---|---|---|---|
+| A against itself | nobody, locked | ok | +0.09 +-0.08 ms | -0.2 +-1.4 % | 45 s |
+| B to A | nobody, locked | OVER | +0.76 +-0.26 | +0.2 +-0.8 | 40 s |
+| A to B | nobody, locked | ok | -0.82 +-0.27 | -0.1 +-1.6 | 39 s |
+| `switch none` | nobody, locked | ok | -0.03 +-0.23 | +0.4 +-1.3 | 32 s |
+| `switch shadows` | nobody, locked | OVER | +0.25 +-0.26 | +6.4 +-1.4 | |
+| `switch scale3` (3 % more render scale) | nobody, locked | OVER | +0.66 +-0.19 | +0.7 +-1.8 | |
+| A against itself, a trial player beside it | nobody, locked | unclear | -0.16 +-0.40 | +0.5 +-1.2 | 61 s |
+| B to A, the same | nobody, locked | unclear | +0.50 +-0.67 | -0.0 +-1.3 | 49 s |
+| A against itself | unlocked, he was on his phone | ok | +0.13 +-0.26 | +0.1 +-0.9 | 37 s |
+| **A against itself** | **he watched a video** | ok | +0.10 +-0.30 | +0.7 +-1.2 | 43 s |
+| **B to A** | **he watched a video** | OVER | +0.83 +-0.30 | +0.1 +-0.3 | 43 s |
+| **B to A, again** | **he watched a video** | OVER | +0.84 +-0.29 | -0.3 +-0.5 | 41 s |
+| **A to B** | **he watched a video** | ok | -0.54 +-0.29 | -0.2 +-0.6 | 43 s |
+| **the finished tree against itself** | **he browsed, 15:06** (other programs 107 %) | ok | +0.06 +-0.22 | +0.1 +-1.0 | 39 s |
+| **the reference build to the finished tree** | **he browsed, 15:07** (109 %) | ok | -0.27 +-0.27 | +0.1 +-1.7 | 43 s |
+
+- **Beside a video the answer is the same as on the idle Mac**, at about the same width. Not tried: a game, a video call, an export.
+- **Two matches of one build can part** (2 of the 17 pairs recorded, both with other programs at 178-188 % of a core and both at the fourth moment, one of them a build against itself): Unity's crowd, as in the evaluations (Game: The eval step pin and the headless player); the pin is on here too. The tool had called that "the change alters the match"; now it runs again and says so only when every run parts. Control: a build against itself, one side under the Ironclad probe (`-sfironclads 6`, whose match stands still): parted before the first moment in both runs, though other programs took 180-291 % of a core, and said so.
+- Beside our own trials the interval doubles and one run cannot tell: the tool says "unclear" and runs again, up to three runs. The sign of the known change came out right in every valid run.
+- The CPU's interval was three times too narrow until the review (the four views of a moment share one reading of the match); the table has the corrected ones, read again from the same recordings.
+- Two builds measured before the map was pinned read the wrong sign (-0.81 for +0.76): each player had drawn its own random map.
+- Flicker with no window (`flicker`), wood view, two runs of one build (nobody there): 0.304 % and 0.303 % of pixels vibrating, 525 and 515 flashes. It is not the full-screen number: compare quiet with quiet.
+
+*Trials in a windowless player (`Tools/lab.py`)*, 33 of them once each or more, the readings in `Tools/lab/trials.txt`; most were run while the author was away, five beside him (2026-12-25, 15:08-15:15): their results are the simulation's, only the wall times could differ. Against the Editor: `AuditTrials.Evidence` 17.2 / 17.3 / 17.0 s, the recorded figures exactly; `AuditTrials.Conceal` 8.0 s and 0.90 s, as recorded; `BayEdgeCases.RunJustOutside` the bay destroyed at 175 s, an Editor control the same night 181, on record 170-172. `--fast` against the clock: `GuildTrials.Run` both ways on three maps, how near a Trooper came to the peg 0.0 / 0.0 m (seed 1000), 2.8 / 2.8 (seed 2), 9.3 / 9.3 (seed 1588457540), the hull a Prospector's targets lost 98 / 87 %, 98 / 98, 98 / 98: the map decides, not the mode. Wall time: 13-18 s fast, 75-126 s by the clock, about 150 in the Editor; the 33 trials sum to about 16 minutes, one after the other. With his video, the Editor and the sessions open macOS reports memory at warning, and the trials then go one at a time (seen 01:15).
+- Found on the way: a trial that restarts the match crashed the player in the GPU Resident Drawer (off there now; `PetitionTrials.Run` 0 failed since); three trials at once took the 8 GB to the warning level (two places since).
+- `TacticalTrials.FightWalls` reads NOT JUDGED on map 1000 (15 fights, 151 s): since the wounded (2026-11-25) a man lying wounded counts as live in the trial, so no side is ever out. The trial's fault, not the player's; not mended.
+- Not there: pictures of the screen and the HUD (`FaunaTrials.Birds`, `FxLook.Run`: their numbers are read, their pictures want the Editor), and whatever needs assets or imports.
+
 ### Engine upgrade 6000.6.12f1 (2026-12-09)
 Editor and player on 6000.6.12f1 (tree 96fa588 + dirty files, AC 100% charged, 0 exceptions). `SeasonTrials.Run` 0 failed. `MenuTrials.Walk` (queue job, 30 s): 0 outside and 0 labels too wide on every page, tab step 1 2 3 4 0 4 3 2 1 0, Deploy, pause, surrender and battlefield view as specified. Player-lane Quick (`queue.py player-eval quick`): 4/4 won (Rusher 407 s, Macro 368, Turtle 338, Harasser 382), 18.4x, 88 s wall, peak RSS 402 MB, 0 exceptions, isolation checks clean: inside the 2026-12-04 range (17.6-18.3x, 78-120 s). Release player rebuilt (Mono, 241.5 MB): hardened runtime ok, `codesign --verify --deep --strict` ok, flags `adhoc,runtime`, entitlements allow-jit and disable-library-validation only; a copy ran `-sfbench 20 -sfmute` to the end (exit 0, 1110 frames, avg 55.4 fps; a smoke test, not a baseline: not taken in an alternating pair). fps and Full-eval baselines not re-taken (the author's card).
 

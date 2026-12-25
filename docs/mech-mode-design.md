@@ -139,7 +139,7 @@ One flag a side, "steered", on the match state. `UnitDef.Autonomous` is shared b
 | 8 | The opponent's memory file before and after a match | Byte for byte the same |
 | 9 | Known trials: `MechDuel.Run*Fresh*`, `MechDesigns.ArmourySurvey`, `BayEdgeCases.Run`, `PetitionTrials.Run`, `CreedTrials.Yeomen`, `ThirdPersonTrials.Run`, `MoraleTrials`, `MenuTrials.Walk` | As recorded |
 | 10 | Frame rate from behind the Mech, in the built player | 33 fps |
-| 11 | Quick after each build; one Full after the last (only while the author is away) | As recorded |
+| 11 | Quick after each build; one Full after the last (any time) | As recorded |
 
 ## 9. Build sessions
 

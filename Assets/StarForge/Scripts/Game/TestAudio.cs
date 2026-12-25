@@ -10,7 +10,7 @@ namespace StarForge.Game
     /// mixer still run, so frame times compare with runs made before it.</summary>
     static class TestAudio
     {
-        static readonly string[] TestFlags = { "-sfbench", "-sfgallery", "-sfgalleryquick", "-sfburst", "-sfshot", "-sfscreentest", "-sfeval", "-sfleague" };
+        static readonly string[] TestFlags = { "-sfbench", "-sfgallery", "-sfgalleryquick", "-sfburst", "-sfshot", "-sfscreentest", "-sfeval", "-sfleague", "-sfquiet", "-sflab" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Apply()

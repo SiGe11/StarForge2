@@ -1558,7 +1558,7 @@ Looked (2026-12-22): WildMesh_3D on Sketchfab, CC BY 4.0 by its API record: doe 
 by the author's own word. Sketchfab downloads need a signed-in account: the author's step. The procedural deer was rejected as home-made.
 First a rig test in Blender (doe first) and a picture for his card, then the build: `Tools/pack_fauna.py`, `Editor/SceneAssembler.BuildFauna`, `View/Fauna.cs`, a Sketchfab rule in
 `check_licences.py`, and the first CC BY entry in the register, the README, `LICENSES/` and the Credits. View only; whether they join a cheater's reckoning is his call.
-Check: `FaunaTrials` with the new kinds, `check_licences.py` online, an fps pair while he is away. Never beside 65 (`View/Fauna.cs`).
+Check: `FaunaTrials` with the new kinds, `check_licences.py` online, `Tools/quiet_cost.py`. Never beside 65 (`View/Fauna.cs`).
 Model: Opus 5.6 · medium.
 
 ### 104. Own models for the wing units: Pathfinder, Yeoman, Douser, Wain
@@ -1566,7 +1566,7 @@ From the review of unfinished work (2026-12-22, the author's word "add the item"
 Looked (2026-12-22): the four are defined in `PrefabBuilder` (the `Def` rows, lines 121-127) and have no builder in `Tools/blender/build_roster.py`; the Kestrel and the Swift each have one, built from a concept sheet (2026-12-15). No concept sheet for these four exists in `Art/Source/llm/ConceptArt/`, and `docs/lore/prompts.md` has no prompt for them. Item 51 covers their doctrines and companies, not their models.
 Open, for the design card: which of the four get a model of their own (the Pathfinder and the Yeoman are infantry: their own parts on the Trooper frame, or a type of their own); the wing colour and the lore of each (lore section 13 first); whether a Build 2-4 round is worth it for four models that differ from the Trooper, Thumper and Hauler by a few parts.
 Design first: the lore read, a prompt for each in `docs/lore/prompts.md`, a sheet per unit (the `gemini` skill, into `Art/Source/llm/`), then a card on which get a model. Build: `build_roster.py` builders after the concept-sheet detail, Build step 2, the frames and the unit icons re-rendered. The shared parts and the infantry's second armour layer stay as they are.
-Check: `check_parts.py -- <names> --against <a committed copy>` with no new flag or flush face; `ModelSheet` A against C, every model not re-materialled reads exactly 0; a picture of each unit on the author's card; `preview_model.py` for each. Triangle counts recorded in `docs/measurements.md`; an fps pair only if a unit's count rises by more than a fifth (while the author is away).
+Check: `check_parts.py -- <names> --against <a committed copy>` with no new flag or flush face; `ModelSheet` A against C, every model not re-materialled reads exactly 0; a picture of each unit on the author's card; `preview_model.py` for each. Triangle counts recorded in `docs/measurements.md`; `Tools/quiet_cost.py` only if a unit's count rises by more than a fifth.
 Area notes: `Tools/blender/CLAUDE.md`, `Assets/StarForge/Editor/CLAUDE.md`, `Assets/StarForge/Scripts/World/CLAUDE.md`. Never beside 2, 3, 4, 10, 34, 86 (the roster round: `build_roster.py`, one Build 2-4).
 Model: Opus 5.6 xhigh (the design card), Opus 5.6 · medium (the build, after the card).
 
@@ -1585,7 +1585,7 @@ Traps: a cheater's reckoning enlists every animal, so roosting birds must still 
 animals and lights too; no new alpha test, and a glow of a few pixels flickers. Birds **heard** at night stay with 65.
 Area notes: View, Shaders, Editor, `Tools/blender`. Check: a trial on forced day, night and Quenching maps (`NightRules.Force`): 0 birds out at full night,
 birds back after lauds, more wolves and foxes moving by night than by day, a night reckoning still enlists all; day captures of flowers unchanged against
-before; a burst with no new flicker; `check_licences.py`; an fps pair while he is away. Never beside 65, 103 (`View/Fauna.cs`).
+before; a burst with no new flicker; `check_licences.py`; `Tools/quiet_cost.py`. Never beside 65, 103 (`View/Fauna.cs`).
 Model: Opus 5.6 · medium (look and View code with a named check).
 
 ### 108. Santa hats at Christmas
@@ -1626,7 +1626,7 @@ preset; fire randomness stays on its own stream; a changed structure model wants
 Beside 15 (battle damage on buildings: holes, torn plates; burn marks are here) and 7 (a Scorcher's fuel bursting: that fire hurts men too).
 Area notes: World (Fire, Navigation areas), View (Fire on buildings and plants, Kept results, Fauna), Shaders, `Tools/blender`.
 Check a: before/after captures of a burning pine, broadleaf and bush at five moments, with the drawn height of the burnt stem at 100% of the tree's; a building
-before, during and after a long fire (gallery `5b_fire`, `5c_burnt`, `5g`-`5j`); `FireDebrisTrials.Run` within its caps; `FaunaTrials`; a burst; an fps pair while he is away.
+before, during and after a long fire (gallery `5b_fire`, `5c_burnt`, `5g`-`5j`); `FireDebrisTrials.Run` within its caps; `FaunaTrials`; a burst; `Tools/quiet_cost.py`.
 Check b: a new trial with burning ground across an ordered way: 0 Troopers walk in, all arrive once it is out or by the way round, none stuck; men set in a fire
 lose health and are out within a few seconds; a Scorcher and a Mauler cross unhurt; then one Editor Full (heavy).
 a never beside 14, 15, 17, 65, 85, 87, 103, 107; b never beside 32, 88.
@@ -1640,7 +1640,7 @@ each weakness named with its picture, what would mend it, its likely cost and wh
 builds the picks. Items that already own a weakness are named, not repeated (15, 17, 24, 103, 104, 107, 109).
 Looked (2026-12-23), the backlog only: already tried and not taken, do not propose again: MetalFX, GTAO, AgX (70), Surface Cache GI (71). The bar is 33 fps on the
 MacBook Neo, with no quality given up for fps. The outside look (how current RTS games are judged on looks) is stage a's first step.
-No blocker, but the audit gains from seeing the new trees (27, done) in the game. Check: every view covered by a capture; each pick with a before/after pair; one fps pair for the round, while he is away.
+No blocker, but the audit gains from seeing the new trees (27, done) in the game. Check: every view covered by a capture; each pick with a before/after pair; `Tools/quiet_cost.py` for the round.
 b never beside 14, 15, 17, 85, 87, 107, 109.
 Model: Opus 5.6 · high for the audit, medium for the picks.
 

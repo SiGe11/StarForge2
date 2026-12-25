@@ -290,7 +290,7 @@ extended); each has its number.
   entrants, the same AI under each wing, every ordered pairing (12) on 30 seeds: 360 games, 180
   an entrant. By the league's own measure (338 Elo a game) that parts two ratings about 70 Elo
   apart at two standard errors: a 60:40 edge. At 20-90 s a game it is 2 to 9 hours of the
-  headless player, a heavy run for a time the author is away.
+  headless player, a long run beside him.
 - **Pass:** no two wings further apart than two standard errors of their difference. With six
   pairs one false alarm in four runs is to be expected, so a pair that fails narrowly is played
   again on 30 fresh seeds before anything is changed. A wing that fails has its company's own

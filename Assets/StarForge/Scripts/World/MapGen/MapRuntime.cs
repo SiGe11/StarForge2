@@ -48,9 +48,9 @@ namespace StarForge.World
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-sfseed" && i + 1 < args.Length && uint.TryParse(args[i + 1], out uint s) && s != 0) return s;
-                if (args[i] == "-sfbench" || args[i] == "-sfgallery") fixedMap = true;
+                if (args[i] == "-sfbench" || args[i] == "-sfgallery" || args[i] == "-sfquiet") fixedMap = true;
             }
-            // A benchmark, gallery or evaluation plays map 1000 whatever a trial left in mapSeed (a static
+            // A benchmark, gallery, quiet cost check or evaluation plays map 1000 whatever a trial left in mapSeed (a static
             // that outlives play sessions: a stale UseSeed1000-style seed used to take the evaluation's first map).
             if (fixedMap || AIEvalRunner.Pending) return MapGenerator.DefaultSeed;
             if (MatchSettings.mapSeed != 0) return MatchSettings.mapSeed;

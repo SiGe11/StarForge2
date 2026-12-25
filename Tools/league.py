@@ -28,7 +28,7 @@ entrants never meet each other. Every pairing is played on every seed with sides
 
 Each game is one launch of the eval player (`-batchmode -sfmute -sfleague <cap> -sfleagueseed <seed> -sfside0/1 <spec>
 [-sfdoctrine0/1 <json>] -sfevalout <game.json>`), muted (-sfmute: never sound unless a test needs it), one at a time, under the player lane's lock (.git/sf_queue/player.lock),
-caffeinate and a watchdog, with player_eval.py's isolation checks (the clone's launch counter rises; the user's prefs,
+at low priority (Tools/background_run.py; `queue.py pause` stops it, `resume` goes on), `caffeinate -i` and a watchdog, with player_eval.py's isolation checks (the clone's launch counter rises; the user's prefs,
 the AI memory file and the Editor's default report unchanged; exceptions in the log). Results go to DIR/games/<id>.json;
 a stopped league resumes where it stopped (a game with a result and no failed check is not played again; a
 failed one is, and is never rated). The app is cloned once into
@@ -197,15 +197,17 @@ def play(app, dirpath, gid, a, b, seed, k, cfg, timeout):
             cmd += [f"-sfdoctrine{t}", e["doctrine"]]
     if a.get("wing"):
         cmd += ["-sfwing0", a["wing"], "-sfwing1", b["wing"]]
+    pe.background_run.hold()
+    # What the game must leave alone, as it is after a pause: he may have played in it.
     before_prefs, before_files, before_sessions = pe.user_prefs(), {p: pe.digest(p) for p in pe.WATCHED}, pe.eval_sessions()
     others = pe.other_games(os.path.join(dirpath, "app"))
+    look = lambda: others.extend(o for o in pe.other_games(os.path.join(dirpath, "app")) if o not in others)
     t0 = time.time()
-    p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    awake = subprocess.Popen(["caffeinate", "-dims", "-w", str(p.pid)])
+    p = subprocess.Popen(pe.background_run.low(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     try:
-        code = p.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL); p.wait(); code = 124
+        code = pe.background_run.wait(p, timeout, look=look)
+        if code is None:
+            os.killpg(p.pid, signal.SIGKILL); p.wait(); code = 124
     except BaseException:
         try:
             os.killpg(p.pid, signal.SIGKILL)
@@ -213,8 +215,6 @@ def play(app, dirpath, gid, a, b, seed, k, cfg, timeout):
             pass
         p.wait()
         raise
-    finally:
-        awake.terminate()
     if code < 0:
         code = 128 - code
     checks = []
@@ -226,13 +226,13 @@ def play(app, dirpath, gid, a, b, seed, k, cfg, timeout):
         checks.append(f"{exc} exceptions")
     if pe.eval_sessions() <= before_sessions:
         checks.append("isolation unproven")
-    others += [o for o in pe.other_games(os.path.join(dirpath, "app")) if o not in others]
+    look()
     after_prefs = pe.user_prefs()
     changed = sorted(x for x in set(before_prefs) | set(after_prefs) if before_prefs.get(x) != after_prefs.get(x))
     if changed and not others:
         checks.append("user prefs changed: " + ", ".join(changed))
     after_files = {q: pe.digest(q) for q in pe.WATCHED}
-    if any(before_files[m] != after_files[m] for m in pe.MEMORIES):
+    if any(before_files[m] != after_files[m] for m in pe.MEMORIES) and not pe.his_game(others):
         checks.append("AI memory changed")
     moved = [r for r in pe.DEFAULT_REPORTS if before_files[r] != after_files[r]]
     if moved and pe.writer_of(moved[0]) != "an Editor evaluation":

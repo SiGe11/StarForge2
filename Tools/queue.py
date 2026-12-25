@@ -32,6 +32,9 @@ memory pressure.
                                     130 cancelled or runner stopped, 142 over its time budget; await's own: 124
                                     timed out (await again), 3 unknown job
   queue.py status | cancel ID | stats [--day YYYY-MM-DD] | release
+  queue.py pause | resume           for the user, any time: every windowless test player stops where it stands and no
+                                    job, eval or league game starts until `resume` (Tools/background_run.py). The
+                                    Editor's running job goes on to its end: a play mode cannot be frozen safely
   queue.py own SID MINUTES [LABEL]  Tools/lock.sh own: sets Temp/EDITOR_OWNER unless another session's is live
   queue.py runner [--max-jobs N] [--idle-exit S]    the loop by hand, e.g. in a Terminal tab (closing the tab or
                                     Ctrl-C ends the running step and the play mode it started)
@@ -768,6 +771,33 @@ def cmd_await(a):
         time.sleep(1)
 
 
+# ---------------------------------------------------------------- pause (the user's, Tools/background_run.py)
+def pausing():
+    """The pause module, its flag in this queue's folder (a selftest's is its own)."""
+    if TOOLS not in sys.path:
+        sys.path.insert(0, TOOLS)
+    import background_run
+    background_run.flag = lambda: os.path.join(QDIR, "PAUSED")
+    return background_run
+
+
+def cmd_pause(a):
+    os.makedirs(QDIR, exist_ok=True)
+    n = pausing().pause()
+    print(f"testing paused: {n} windowless player{'' if n == 1 else 's'} stopped where it stood, nothing new starts.")
+    r = read_json(RUNNING)
+    if isinstance(r, dict) and not job_problem(r):
+        print(f"The Editor finishes the job it is on ('{r['label']}', {short(r['session'])}, est {r['minutes']:.0f} min).")
+    print("Go on with: python3 Tools/queue.py resume")
+    return 0
+
+
+def cmd_resume(a):
+    n = pausing().resume()
+    print(f"testing goes on: {n} player{'' if n == 1 else 's'} running again, {len(pending_jobs())} job(s) waiting")
+    return 0
+
+
 # ---------------------------------------------------------------- player lane (plan B5, E5)
 SNAPSHOT_CALL = "StarForge.EditorTools.BuildMac.BuildEvalSnapshot"
 PLAYER_LOCK = os.path.join(QDIR, "player.lock")     # flock: one player eval at a time
@@ -819,7 +849,7 @@ def preflight_player():
 def cmd_player_eval(a):
     """Editor lane: one short job builds the eval player and clones it (BuildMac.BuildEvalSnapshot), so a later build
     cannot replace it. Player lane (this process; player.lock keeps it to one): waits for memory pressure, runs
-    player_eval.py on the clone (its own caffeinate), removes the clone. The Editor lane runs other jobs meanwhile."""
+    player_eval.py on the clone (low priority, its own caffeinate), removes the clone. The Editor lane runs other jobs meanwhile."""
     if any(x.startswith("--a") for x in a.extra):     # argparse takes any prefix of --app
         print("refused: player-eval runs the snapshot its build job takes; --app is not passed through", file=sys.stderr)
         return 2
@@ -947,6 +977,8 @@ def lane_holder(label):
 
 def cmd_status(a):
     hb = heartbeat()
+    if pausing().paused():
+        print(f"testing is {pausing().paused()} (the user's: `queue.py resume` ends it)")
     if runner_live():
         print(f"runner: up (pid {hb[0]})")
     else:
@@ -1280,6 +1312,8 @@ class Runner:
 
     def blocked(self):
         """Why the next job must not start now, or None. Cheap checks first: `state` asks the Editor."""
+        if pausing().paused():
+            return f"testing is {pausing().paused()} (`queue.py resume`)"
         if lock_live("QUIET"):
             return "quiet window (Temp/QUIET)"
         o = lock_live("EDITOR_OWNER")
@@ -2043,7 +2077,7 @@ def cmd_selftest(a):
     open(fake_off, "w").write(FAKE_OFFLINE)
     env = {k: v for k, v in os.environ.items() if not k.startswith("SF_")}
     env.update(SF_QUEUE_PROJECT=tmp, FAKE_DIR=tmp, SF_QUEUE_NO_RAM_GUARD="1", SF_QUEUE_NO_CAFFEINATE="1",
-               SF_QUEUE_SELFTEST_CRASH="X", SF_QUEUE_NO_SPAWN="1", SF_QUEUE_IDLE_EXIT="3", SF_QUEUE_SCRIPT_QUIET="1",
+               SF_PAUSE_PLAYERS="", SF_QUEUE_SELFTEST_CRASH="X", SF_QUEUE_NO_SPAWN="1", SF_QUEUE_IDLE_EXIT="3", SF_QUEUE_SCRIPT_QUIET="1",
                SF_QUEUE_EDITOR=f"{shlex.quote(sys.executable)} {shlex.quote(fake)}",
                SF_QUEUE_OFFLINE=f"{shlex.quote(sys.executable)} {shlex.quote(fake_off)}")
     me = [sys.executable, os.path.abspath(__file__)]
@@ -2167,6 +2201,20 @@ def cmd_selftest(a):
         c, out = q("submit", "--label", "ev", "--minutes", "1", "--", "eval quick-unpinned")
         check(c == 0 and "raised to 10 min" in out, "eval quick-unpinned is a step (the step pin's A/B), 10 min at least")
         q("cancel", out.split()[0])
+        # the user's pause: a player stops where it stands, no job starts, and both go on after `resume`
+        napper = subprocess.Popen(["sleep", "60"])
+        procs.append(napper)
+        state_of = lambda: subprocess.run(["ps", "-o", "state=", "-p", str(napper.pid)], capture_output=True, text=True).stdout.strip()[:1]
+        c, out = q("pause", SF_PAUSE_PLAYERS=str(napper.pid))
+        check(c == 0 and "1 windowless player stopped" in out and state_of() == "T", "pause stops a running player")
+        jid = submit("held", "sessA", "state")
+        held = runner("--max-jobs", "1")
+        check(until(lambda: "testing is paused" in (read(".git/sf_queue/WAITING") or "")) and not res(jid), "paused: a waiting job does not start")
+        check("testing is paused" in q("status")[1], "status says testing is paused")
+        c, out = q("resume", SF_PAUSE_PLAYERS=str(napper.pid))
+        check(c == 0 and state_of() != "T" and until(lambda: res(jid).get("exit") == 0, 20), "resume: the player and the job go on")
+        held.wait(20)
+        napper.kill()
         ids = {"A": submit("A", "sessA", "play", "call StarForge.Fake.Slow", "wait StarForge.Fake.Report", "stop"),
                "B": submit("B", "sessB", "call StarForge.Fake.Fail"),
                "C": submit("C", "sessB", "state"),
@@ -2257,9 +2305,9 @@ def cmd_selftest(a):
         ra, rb = (read_json(os.path.join(qd, "results", ids[k] + ".json")) for k in ("A", "B"))
         check(ra["started"] < rb["started"], "first in, first out")
         check(rb["started"] - ra["ended"] < 5, f"gap between jobs {rb['started'] - ra['ended']:.1f} s (< 5)")
-        check(calls.count("BugTrials.Statics") == 8, "statics read before and after each of the 4 jobs that ran")
+        check(calls.count("BugTrials.Statics") == 10, "statics read before and after each of the 5 jobs that ran")
         c, out = q("stats")
-        check("4 jobs ran (2 ok, 2 failed), 9 not run" in out, "stats counts the day")
+        check("5 jobs ran (3 ok, 2 failed), 9 not run" in out, "stats counts the day")
         # 5. an idle runner lets a hand-left play be stopped directly
         r2 = runner("--idle-exit", "4")
         until(lambda: os.path.exists(os.path.join(qd, "RUNNER")))
@@ -2849,6 +2897,8 @@ def main():
     s.add_argument("--max-jobs", type=int, default=0)
     s.add_argument("--idle-exit", type=float, default=0)
     s.add_argument("--wait-lock", type=float, default=0, help="seconds to wait for a runner that is leaving")
+    sub.add_parser("pause")
+    sub.add_parser("resume")
     sub.add_parser("selftest")
     s = sub.add_parser("player-eval")
     s.add_argument("kind", choices=["quick", "full"])
@@ -2862,7 +2912,7 @@ def main():
     a = ap.parse_args()
     return {"submit": cmd_submit, "window": cmd_window, "await": cmd_await, "status": cmd_status, "cancel": cmd_cancel,
             "stats": cmd_stats, "runner": cmd_runner, "own": cmd_own, "release": cmd_release,
-            "selftest": cmd_selftest, "player-eval": cmd_player_eval}[a.cmd](a)
+            "pause": cmd_pause, "resume": cmd_resume, "selftest": cmd_selftest, "player-eval": cmd_player_eval}[a.cmd](a)
 
 
 if __name__ == "__main__":

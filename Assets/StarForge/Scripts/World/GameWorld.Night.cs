@@ -83,7 +83,7 @@ namespace StarForge.World
         public static float ForceDarkeningAt = -1f;
 
         static readonly string[] TestFlags = { "-sfbench", "-sfgallery", "-sfgalleryquick", "-sfburst", "-sfshot", "-sfscreentest",
-                                               "-sflook", "-sfvegprobe", "-sfrigprobe", "-sfironclads" };
+                                               "-sflook", "-sfvegprobe", "-sfrigprobe", "-sfironclads", "-sflab" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()

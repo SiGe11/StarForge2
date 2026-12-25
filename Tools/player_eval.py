@@ -12,8 +12,9 @@
 never the user's Builds/Quenchstone.app). It APFS-clones that app into a run folder (a later build cannot replace a
 running eval's binary), gives the copy its own bundle id (com.starforge.eval, re-signed ad hoc) so the engine's
 PlayerPrefs writes (session counters, Screenmanager keys) land in that id's plist and never in the user's
-com.starforge.game.plist, and runs it with -batchmode -sfeval -sfevalout -logFile under caffeinate,
-/usr/bin/time -l and a watchdog. It prints the report's summary, exit code, wall time, peak RSS, exceptions in
+com.starforge.game.plist, and runs it with -batchmode -sfeval -sfevalout -logFile at low priority (Tools/background_run.py:
+beside the user's work; `queue.py pause` stops it where it stands, `queue.py resume` goes on), /usr/bin/time -l, a watchdog
+that counts only its running time, and `caffeinate -i` (no idle sleep; the display may go dark). It prints the report's summary, exit code, wall time, peak RSS, exceptions in
 the log, and whether the user's prefs, the AI memory file and the Editor's default report stayed unchanged.
 A run stopped part-way (SIGTERM, the watchdog, a crash) keeps its clone and the player's per-game journal
 (report.journal/) and prints how to go on: `run KIND --resume RUN_DIR` launches the same clone with the same flags
@@ -32,9 +33,11 @@ wall clock round it, and which units differ there when it lies in both traces' p
 `run` moves that window to the step, in every game). --loose leaves those inputs on the wall clock (the eval pins
 them to the step: GameWorld.Repeatable), to show which of them breaks repeatability.
 """
-import argparse, glob, hashlib, json, os, plistlib, re, shlex, shutil, signal, subprocess, sys, time
+import argparse, glob, hashlib, json, os, plistlib, re, shlex, shutil, signal, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "Tools"))
+import background_run
 EVAL_ID = "com.starforge.eval"
 USER_ID = "com.starforge.game"
 # productName names the save folder: Quenchstone since 2026-12-04 (the game's title), StarForge before. Both are
@@ -77,6 +80,11 @@ def eval_sessions():
         return int(r.stdout.strip())
     except ValueError:
         return 0
+
+
+def his_game(others):
+    """One of them with a window: his own game, which may save a match or a setting of his at any time."""
+    return [o for o in others if "-batchmode" not in o]
 
 
 def other_games(run_dir):
@@ -324,8 +332,7 @@ def cmd_run(args):
         print(f"no player at {app}: editor.sh call StarForge.EditorTools.BuildMac.BuildEval"); return 2
     # Pre-flight (backlog 68): a keep-awake for this script's whole life (the player's own follows below), then the
     # checks; refused (68) before any clone is made. Its line goes into run.txt with the rest.
-    hold = subprocess.Popen(["caffeinate", "-dims", "-w", str(os.getpid())], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    sys.path.insert(0, os.path.join(ROOT, "Tools"))
+    hold = subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         import preflight
         pf_code, pf_lines = preflight.check("player", hold=os.getpid(), fix=True)
@@ -369,8 +376,6 @@ def cmd_run(args):
               (["-sfevalloose", args.loose] if args.loose else []) + (["-sfevaldetail", str(args.detail)] if args.detail is not None else []) + (["-sfevaldrawn"] if args.drawn else []) + shlex.split(args.engine)
         with open(os.path.join(run_dir, "launch.json"), "w") as f:     # what --resume launches again
             json.dump({"kind": kind, "cmd": cmd}, f)
-    before_prefs, before_files, before_sessions = user_prefs(), {p: digest(p) for p in WATCHED}, eval_sessions()
-    others = other_games(run_dir)
     # The scripts' assembly dates the build: a cached rebuild leaves Info.plist as it was.
     built = os.path.join(app, "Contents", "Resources", "Data", "Managed", "Assembly-CSharp.dll")
     if not os.path.exists(built):
@@ -388,15 +393,22 @@ def cmd_run(args):
         raise SystemExit(128 + sig)
     for sig in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, stop)
-    p = subprocess.Popen(["/usr/bin/time", "-l"] + cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
-    awake = subprocess.Popen(["caffeinate", "-dims", "-w", str(p.pid)])
+    hold.terminate()          # background_run.wait keeps the Mac awake from here on, but not through a pause
+    background_run.hold()
+    # What the run must leave alone, as it is after a pause: he may have played in it.
+    before_prefs, before_files, before_sessions = user_prefs(), {p: digest(p) for p in WATCHED}, eval_sessions()
+    others = other_games(run_dir)
+    look = lambda: others.extend(o for o in other_games(run_dir) if o not in others)
+    said = tempfile.TemporaryFile("w+", errors="replace")     # a file, not a pipe: background_run.wait reads nothing
+    p = subprocess.Popen(["/usr/bin/time", "-l"] + background_run.low(cmd), stdout=said, stderr=subprocess.STDOUT, text=True, start_new_session=True)
     try:
-        out, _ = p.communicate(timeout=args.timeout)
-        code = p.returncode
-    except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL)
-        out, _ = p.communicate()
-        code = 124
+        code = background_run.wait(p, args.timeout, look=look)
+        if code is None:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            code = 124
+        said.seek(0)
+        out = said.read()
     except BaseException:
         try:
             os.killpg(p.pid, signal.SIGKILL)
@@ -405,8 +417,6 @@ def cmd_run(args):
         if not resumable(run_dir, kind) and not args.keep:
             shutil.rmtree(os.path.join(run_dir, "StarForge.app"), ignore_errors=True)
         raise
-    finally:
-        awake.terminate()
     crashed = code < 0   # /usr/bin/time dies of the signal that killed the player
     if crashed:
         code = 128 - code
@@ -427,7 +437,7 @@ def cmd_run(args):
     sessions = eval_sessions()
     info.append(f"isolation: {EVAL_ID} launches {before_sessions} -> {sessions}" + ("" if sessions > before_sessions else " UNPROVEN (the engine's launch keys went elsewhere?)"))
     if sessions <= before_sessions: failed.append("isolation")
-    others += [o for o in other_games(run_dir) if o not in others]
+    look()
     after_prefs, after_files = user_prefs(), {p: digest(p) for p in WATCHED}
     changed = sorted(k for k in set(before_prefs) | set(after_prefs) if before_prefs.get(k) != after_prefs.get(k))
     if not changed:
@@ -438,6 +448,8 @@ def cmd_run(args):
         info.append(f"user prefs ({USER_ID}): CHANGED {', '.join(changed)}"); failed.append("prefs")
     if all(before_files[m] == after_files[m] for m in MEMORIES):
         info.append("AI memory: unchanged")
+    elif his_game(others):
+        info.append("AI memory: changed while his own game ran (this player has it off)")
     else:
         info.append("AI memory: CHANGED (this player, or the Editor or the user's game saving a match meanwhile)"); failed.append("memory")
     moved = [r for r in DEFAULT_REPORTS if before_files[r] != after_files[r]]

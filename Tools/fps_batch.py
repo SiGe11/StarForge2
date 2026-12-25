@@ -23,7 +23,7 @@ Unit = one pair (A then B, same build, same minutes). The 4-run mirror a/b/b/a i
   and writes a made-up report, to test the journal (use with --dir /tmp/x). No player built: exit 2.
   --selftest: checks in a temp dir with the host stubbed; no player, no queue, no probe of this Mac.
 """
-import argparse, contextlib, fcntl, hashlib, io, json, os, re, shlex, shutil, signal, subprocess, sys, tempfile, time
+import argparse, contextlib, fcntl, hashlib, io, json, os, plistlib, re, shlex, shutil, signal, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "Builds/Quenchstone.app")
@@ -36,6 +36,7 @@ CPU_OK = ("Quenchstone", "WindowServer", "coreaudiod", "kernel_task", "caffeinat
           "Claude", "coreduetd", "AppleSunriseWLAN", "airportd", "Wi-Fi", "Finder", "ControlCenter", "corespotlightd", "suggestd",
           "ps", "lsappinfo", "sysctl", "pmset", "zsh", "bash", "Terminal", "launchd", "mds", "mds_stores", "mdworker")
 
+KEPT = os.path.join(ROOT, "Builds/quiet")      # builds kept by Tools/quiet_cost.py: a variant whose first flag is "@name" plays Builds/quiet/name.app
 FAR = ["-sflook", "0,0,150"]
 # name: (secs, [(variant, extra flags)]) ; the pair is (first, second), x2 is the mirror
 SKIP = ["-sfskipto", "mech"]
@@ -49,6 +50,10 @@ SETS = {
     # the scale held where the far pairs of 2026-12-22 ran: under the controller a cost goes to the scale, not to the ms read
     "abfar": (420, [("ab", FAR + ["-sfholdscale", "1.0", "-sfab", "markers"])]),
     "onemech": (240, [("plain", SKIP)]),
+    # the monthly run (Tools/monthly_run.py): today's build against last month's, a full-screen match and a Mech fight
+    "month": (420, [("new", ["@month"]), ("old", ["@anchor"])]),
+    "monthmech": (240, [("new", ["@month"] + SKIP), ("old", ["@anchor"] + SKIP)]),
+    "monthsmoke": (20, [("new", ["@month"]), ("old", ["@anchor"])]),
     "smoke": (20, [("plain", [])]),      # does a benchmark still run and report: no fps number
     # its controls: nothing switched must read 0, the scale (0.64 of the pixels) must read a clear cost
     "abscale": (200, [("ab", FAR + ["-sfholdscale", "1.0", "-sfab", "scale"])]),
@@ -68,6 +73,21 @@ SKIP_COST = 75                   # what -sfskipto mech takes to play the match's
 def cost_min(name, order):
     secs, vs = SETS[name]
     return sum(secs + OVERHEAD + (SKIP_COST if SKIP[0] in dict(vs)[v] else 0) for v in order) / 60.0
+
+
+def app_of(flags):
+    """(the app a variant plays, its executable, its flags without the "@name")."""
+    if not flags or not flags[0].startswith("@"): return APP, EXE, list(flags)
+    app = os.path.join(KEPT, flags[0][1:] + ".app")
+    try:
+        with open(os.path.join(app, "Contents/Info.plist"), "rb") as f: name = plistlib.load(f)["CFBundleExecutable"]
+    except (OSError, KeyError, ValueError): name = "Quenchstone"        # not there: build_id says so before a run
+    return app, os.path.join(app, "Contents/MacOS", name), list(flags[1:])
+
+
+def apps(only):
+    """Every app the sets asked for play."""
+    return sorted({app_of(f)[0] for s in (only or ORDER) for _, f in SETS[s][1]})
 
 
 def plan(only):
@@ -148,7 +168,12 @@ def editor_open():
 
 
 def foreign_names():
-    return sorted({os.path.basename(c) for _, c in procs() if FOREIGN.search(c)})
+    """Programs a run must not share the Mac with: browsers under test, and our own windowless players (a trial of
+    Tools/lab.py takes no lane), which CPU_OK passes by their name."""
+    names = {os.path.basename(c) for _, c in procs() if FOREIGN.search(c)}
+    if any(re.search(r"\.app/Contents/MacOS/(Quenchstone|StarForge) .*-batchmode", l) for l in sh("ps", "-axo", "args=").splitlines()):
+        names.add("a windowless player")
+    return sorted(names)
 
 
 def foreign_cpu(unity=True):
@@ -170,6 +195,7 @@ def front_name():
     return m.group(1) if m else "?"
 
 
+PLAYED = []            # the apps of the sets asked for (main); empty: APP
 ALLOW_EDITOR = False   # --allow-editor: an idle Editor may stay open (its CPU still counts as foreign load)
 
 
@@ -191,8 +217,12 @@ def quiet_reason():
 def build_id(fake):
     if fake: return "fake"
     h = hashlib.sha1()
-    files = [SEAL] if os.path.exists(SEAL) else sorted(os.path.join(r, f) for r, _, fs in os.walk(DATA) for f in fs)
-    if not files: return None          # no player: the hash of nothing would read as another build
+    files = []
+    for app in PLAYED or [APP]:
+        seal, data = (SEAL, DATA) if app == APP else (os.path.join(app, "Contents/_CodeSignature/CodeResources"), os.path.join(app, "Contents/Resources/Data"))
+        more = [seal] if os.path.exists(seal) else sorted(os.path.join(r, f) for r, _, fs in os.walk(data) for f in fs)
+        if not more: return None          # no player: the hash of nothing would read as another build
+        files += more
     try:
         for p in files:
             with open(p, "rb") as f:
@@ -306,7 +336,8 @@ def run_one(d, pair, variant, secs, flags, a, bid):
         nap(2)
         write_text_atomic(out, f"run: -sfbench {secs} fake\navg 24.00 ms (41.7 fps)\nlowest render scale 0.80, average 0.90\n")
         return finish(0)
-    cmd = [EXE, "-sfbench", str(secs), "-sfplay", "-sfmute", *flags, "-sfbenchout", out]
+    app, exe, flags = app_of(flags)
+    cmd = [exe, "-sfbench", str(secs), "-sfplay", "-sfmute", *flags, "-sfbenchout", out]
     p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         t0 = clock(); opened = False; notfront = 0; hot = 0; blind = 0
@@ -314,7 +345,7 @@ def run_one(d, pair, variant, secs, flags, a, bid):
             nap(15)
             t = clock() - t0
             if not opened and t >= 12:
-                try: subprocess.run(["open", "-a", APP], timeout=10)
+                try: subprocess.run(["open", "-a", app], timeout=10)
                 except (OSError, subprocess.SubprocessError) as e: log(f"{base}: open -a failed: {e}")   # not in front: tainted below
                 opened = True
             if t < 25: continue
@@ -376,13 +407,13 @@ def main(argv=None):
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest: return selftest()
-    global ALLOW_EDITOR
-    ALLOW_EDITOR = a.allow_editor
+    global ALLOW_EDITOR, PLAYED
+    ALLOW_EDITOR, PLAYED = a.allow_editor, apps(a.only)
     d = os.path.abspath(a.dir)     # the player writes no report to a relative -sfbenchout (two runs lost, 2026-12-22)
     jp = os.path.join(d, "journal.json")
     bid = build_id(a.fake)
     if bid is None:
-        log(f"no player build at {APP}: nothing run"); return 2
+        log(f"no player build at {', '.join(p for p in PLAYED if not os.path.isdir(p)) or APP}: nothing run"); return 2
     j = json.loads(read_text(jp)) if os.path.exists(jp) else {"build": bid, "pairs": {}}
     old = j["build"] if j["build"] != bid else None
     if old: j = {"build": bid, "pairs": {}}
@@ -421,10 +452,12 @@ def main(argv=None):
         finally: lane.close()
 
 
-def not_ready(lane, a):
+def not_ready(lane, a, name):
     """Why the pair cannot start yet: the player lane is taken, or the Mac is not quiet."""
     try: fcntl.flock(lane, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError: return "player lane busy"
+    # Said before the wait for quiet: a trial of Tools/lab.py reads it and starts no player, which would hold this pair up.
+    lane.seek(0); lane.truncate(); lane.write(f"pid {os.getpid()} session fps-batch what fps {name}\n"); lane.flush()
     return None if a.fake else quiet_reason()
 
 
@@ -443,14 +476,13 @@ def run_pairs(a, d, jp, j, bid, todo, lane):
                 if why := take_turn(name, cost + QUIET_IN_TURN + 5, a, lambda: late(cost)):
                     log(f"{name}: {why}: stop"); return 0 if why.startswith("no time") else 4
                 w0 = time.time()
-                while (r := not_ready(lane, a)) and time.time() - w0 < (6 if a.fake else (QUIET_IF_WANTED if editor_wanted() else QUIET_IN_TURN) * 60):
+                while (r := not_ready(lane, a, name)) and time.time() - w0 < (6 if a.fake else (QUIET_IF_WANTED if editor_wanted() else QUIET_IN_TURN) * 60):
                     time.sleep(1 if a.fake else 20)
                 if r:
                     waited += (time.time() - w0) / 60
                     if waited >= a.quiet_wait_min:
                         log(f"quiet wait over {a.quiet_wait_min:.0f} min ({r}): stop"); return 4
                     log(f"{name}: not ready ({r}): the turn goes back"); continue
-                lane.seek(0); lane.truncate(); lane.write(f"pid {os.getpid()} session fps-batch what fps {name}\n"); lane.flush()
                 if late(cost):
                     log(f"{name}: no time left after waiting: stop"); return 0
                 if (now := build_id(a.fake)) != bid:
@@ -700,6 +732,8 @@ def selftest():
             check(real_quiet() is None, "F5 a high load alone does not hold a run")
             probe["ps"] = " 90.0 /usr/local/bin/busy\n"
             check((real_quiet() or "").startswith("foreign cpu 90%"), "F5 a busy foreign program holds a run, Editor or not")
+            probe["ps"] = "/x/Builds/lab/place0.app/Contents/MacOS/Quenchstone -batchmode -sflab A.Run\n 1.0 /sbin/launchd\n"
+            check("a windowless player" in (real_quiet() or ""), "F5 a trial in a windowless player holds a run")
             probe["ps"] = ""
             check(real_quiet() == "ps unreadable", "F5 quiet_reason: an empty ps is not a quiet Mac")
             asked = []

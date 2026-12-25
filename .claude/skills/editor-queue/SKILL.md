@@ -10,6 +10,9 @@ description: Drive the one shared StarForge Unity Editor through the job queue (
 - Never Edit/Write `Assets/**/*.cs` directly: stage it (below). The hook refuses such a write while a job runs; when none runs it lets it through, but the write still recompiles under whoever plays next.
 - Subagents read only; the main session submits jobs and takes windows.
 
+## Does it need the Editor at all?
+A play-mode trial usually does not: `python3 Tools/lab.py run <Type>.<Run> --fast` plays it in a player with no window (the `verify-change` skill, 2b). The Editor is for compiling and staging, builds, Build steps, edit-mode checks, pictures of the Game view, and trials that end there with exit 3.
+
 ## A job (the normal path)
 ```
 python3 Tools/queue.py submit --label "<what>" --minutes <est> [--stage Assets/X.cs=<copy>]... [--delete Assets/Y.cs]... -- <step> <step> ...
@@ -41,7 +44,8 @@ Non-StarForge `call`, `UnityEditor.PackageManager.Client.Resolve`, a script eval
 - Editor eval: `submit --label "<what>" -- "eval quick"` (~1-2 min since 2026-12-22, display parts off) / `"eval full"` (~8 min pinned on an idle Mac, 2026-12-16; Fulls stay in the Editor: the author's card of 2026-12-16 after backlog 68's parity runs) / `"eval quick-unpinned"` (step-pin A/B only). Never change scale, caps or seeds.
 - Player eval lane (the default for Quicks): `python3 Tools/queue.py player-eval quick|full [--max-pressure 2] [--pressure-wait 30] [-- <player_eval.py run args>]` in the background. Short Editor job builds + snapshots the player, then runs it outside the Editor (one at a time). Memory guard default level 2 (warn); `--max-pressure 1` stricter; 4 always refused; stays high for `--pressure-wait` min -> **69**. Exits with the run's code (player_eval.py 2/3/68/124, 128+N), the build job's, 2 for no snapshot, 68 the pre-flight refused. No `--app`. Meanwhile submit no job that plays with AI memory on (it fails the player run's check, 3).
 - **A stopped evaluation resumes at its next whole game** (130/142/75, a stop, the Editor or Mac going down): submit `-- "eval resume"` (Editor run) or `queue.py player-eval quick|full -- --resume RUN_DIR` (the player run's `resumable:` line names the folder). The interrupted game is played again from its start, never mid-match. Refused when the code changed since (a fresh run then); a fresh `eval quick|full` drops the old journal. Benchmarks, galleries and trials restart.
-- **Heavy runs need a GO**: Full eval (Editor or player), fps benchmarks/galleries: only while the user says he is away or when he starts it (ask with AskUserQuestion; no orchestrator since 2026-12-20). fps work: `measure-performance` skill (player is `Builds/Quenchstone.app`).
+- **Evaluations, leagues and trials run at any time, he is taken to be at the Mac** (the author's word, 2026-12-25; no GO): players run without a window at low priority (`Tools/background_run.py`). **`python3 Tools/queue.py pause`** stops every such player on the spot and starts no further job until `resume` (an Editor job already running goes on to its end: a play mode cannot be frozen); `status` says when it is paused. Only he pauses, or a session he tells to: never `resume` over his pause.
+- **Frame cost: `python3 Tools/quiet_cost.py`** (any time). A windowed or full-screen fps run, burst or gallery: only the monthly run (`Tools/monthly_run.py`) or on his word. Skill: `measure-performance`.
 
 ## Result codes (`await` exit)
 | 0 | ok (window: granted) | 64 | refused by the runner (bad job file) |
@@ -55,7 +59,7 @@ Non-StarForge `call`, `UnityEditor.PackageManager.Client.Resolve`, a script eval
 | 68 | the pre-flight refused an evaluation (`eval` step or player-eval): its `preflight refused:` lines say why | 5 | player-eval `--resume`: the player refused the journal (other code or settings): run it fresh |
 
 ## Keeping the Mac awake
-The runner holds `caffeinate` while a job runs, and `player_eval.py` its own. A direct player run (benchmark, gallery, `-sfplay`) needs yours: `caffeinate -dims -t <s>` in the background, kill only that pid after.
+The runner holds `caffeinate` while a job runs, and `player_eval.py`, `league.py`, `quiet_cost.py` and `monthly_run.py` their own (windowless players let the display go dark). A direct player run (benchmark, gallery, `-sfplay`) needs yours: `caffeinate -dims -t <s>` in the background, kill only that pid after. Nothing keeps the Mac awake between runs.
 
 ## Token-lean habits
 - All edits first, then ONE job (compile + play + trial + stop); no compile-then-resubmit ping-pong, no sleep/poll loops, no repeated `status`.

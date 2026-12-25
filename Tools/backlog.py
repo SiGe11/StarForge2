@@ -853,7 +853,7 @@ def cmd_parallel(bl, args):
             if ea and eb:
                 p('   both drive the Editor: the queue serialises their jobs (slower, not wrong)')
             if ha and hb:
-                p('   two heavy runs: one at a time, only while the author is away')
+                p('   two heavy runs: one at a time (the player lane sees to it)')
             for s in sh:
                 p(f'   synergy: {s}')
             if nv and sh:

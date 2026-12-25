@@ -1,0 +1,39 @@
+# lab.py's table of trials that have run in the player with no window, checked against the trial's own targets.
+# name ; how ; done-pattern ; what it read there (2026-12-25, tree 1bb8ccb; s = wall time)
+# how: fast = with --fast; clock = without (it times something by the real clock); editor = only in the Editor (refused, exit 3).
+#      fast@1000 = the trial wants that map (else --seed, else random as in the Editor).
+# done-pattern: a regex for a report whose progress texts lab.py cannot tell from its last (lab.py --help), else -
+# A trial not here simply runs; add it with its reading once its numbers were checked.
+AgentPlay.BuildingFireTrial ; fast ; ^Expected share caught ; 59 s: 9 buildings reached by the fire, 4 caught (44 %, expected 39 % from the heat at the walls); its progress text can stand still for 11 s
+AgentPlay.FireTrial ; fast ; fires\. Plants ; 27 s: median 2 plants, mean 17.7, 59 % burnt
+AgentPlay.OrderTrial ; fast ; ^(?!measuring|running) ; 44 s: 82 orders, 4 dropped, 14 stands on a random map (its target of 0 is read on map 1000)
+AllyTrials.Sides ; fast ; - ; 13 s: all ok
+AllyTrials.Sight ; fast ; - ; 6 s: all ok
+AuditTrials.Conceal ; fast ; - ; 11 s: forgotten after 8.0 s, reaction 0.90 s, as recorded from the Editor
+AuditTrials.Evidence ; fast ; - ; 6 s: 17.2 / 17.3 / 17.0 s, the Editor's record to the digit
+BayEdgeCases.RunJustOutside ; fast ; - ; 30 s: bay destroyed at 175 s (Editor 170-181)
+BugTrials.Harvest ; fast ; - ; 14 s: its old target needs the LegacyGuild switch
+BugTrials.MemoryFile ; fast ; - ; 6 s: ok, in the run's own home folder
+BugTrials.Targeting ; fast ; - ; 21 s: PASS
+CheatTrials.Late ; fast ; - ; 54 s: errors 0
+CreedTrials.State ; fast ; - ; 7 s: ok
+DefenceTrials.BraceFight ; fast ; - ; 51 s: errors 0
+FaunaTrials.Birds ; fast ; - ; 60 s: 0 outward frames while soaring; its pictures are of the screen: Editor
+FriendFire.Rounds ; fast ; - ; 39 s: ok
+FriendFire.SpendTable ; fast ; - ; 5 s: ok
+FxLook.Run ; fast ; - ; 32 s: its numbers; its pictures are of the screen: Editor
+GuildTrials.Run ; fast@1000 ; - ; 13 s (75 by the clock): the Trooper over the peg 0.0 m, the Prospector's target 87-98 % of its hull lost; on other maps the Trooper may be sent round the peg (2.8 m, 9.3 m), the same fast and by the clock
+MapChecks.Report ; fast ; - ; 10 s: as in the Editor
+MathChecks.Run ; clock ; - ; 55 s: 0 mismatches
+MechSpeech.Check ; fast ; - ; 7 s: ok
+MoraleTrials.Desert ; fast ; - ; 15 s: 0 alarms from deserters
+NightTrials.Truce ; fast ; - ; 13 s: 0 shots and 0 hits in the truce, 140 shots in 15 s after lauds
+OreTrials.Reach ; fast ; - ; 6 s: ok
+PetitionTrials.Run ; fast ; - ; 47 s: 0 failed; sensible 24/24 granted, reckless 0/12, both sides
+RosterTrials.Plane ; fast ; - ; 18 s: both down at 44.6 s, 0 errors
+RosterTrials.Smoke ; fast ; - ; 42 s: ok
+SayWhyTrials.Run ; fast ; - ; 16 s: ok
+SeasonTrials.SaveFile ; fast ; - ; 4 s: 0 failed
+SurfaceTrials.Live ; fast ; - ; 36 s: 0 faults
+WoundTrials.Field ; fast ; - ; 33 s: 0 target frames
+TacticalTrials.FightWalls ; fast@1000 ; - ; 151 s: 5 fields, 15 fights, NOT JUDGED: nobody is ever out, since a wounded man (rule of 2026-11-25) counts as live in the trial; not the lab's doing, the trial wants mending

@@ -88,6 +88,7 @@ namespace StarForge.Game
         const float AbScale = 0.75f;
         const int AbMinPairs = 8;
         string abName;
+        string quiet;   // -sfquiet <switch|none|build>: QuietCost measures with no window; this run only sets the match up
         float abBlock = 10f;
         int abNow = -1;
         readonly List<double> abMs = new List<double>(), abScale = new List<double>();
@@ -99,6 +100,9 @@ namespace StarForge.Game
             // A cost that must show, the method's other control: the held scale against 0.8 of it (0.64 of the pixels).
             ["scale"] = on => { if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset u) u.renderScale = holdScale * (on ? 1f : 0.8f); },
             ["markers"] = on => FXDirector.MarkersForce = on ? -1 : 0,
+            // A small cost and a middling one with a known truth, for the windowless check's own controls (QuietCost).
+            ["scale3"] = on => { if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset u) u.renderScale = holdScale * (on ? 1f : 0.97f); },
+            ["shadows"] = on => { if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset u) u.shadowDistance = on ? 150f : 75f; },
             // The soldiers' aim and arms over the walk, and the rigged falls (backlog 25, 26), against the look before them.
             ["soldiers"] = on => SoldierRigView.OldLook = !on,
         };
@@ -163,6 +167,12 @@ namespace StarForge.Game
                         abBlock = Mathf.Max(3f * AbSettle, abS);
                     if (AbSwitches.ContainsKey(abName)) { if (holdScale <= 0f) holdScale = AbScale; }
                     else Debug.LogError($"[Benchmark] -sfab {abName}: no such switch ({string.Join(", ", AbSwitches.Keys)})");
+                }
+                else if (args[i] == "-sfquiet" && i + 1 < args.Length)
+                {
+                    quiet = args[i + 1];
+                    active = true;
+                    if (holdScale <= 0f) holdScale = AbScale;
                 }
                 else if (args[i] == "-sfburstbase") burstBase = true;
                 else if (args[i] == "-sfvegprobe")
@@ -398,11 +408,22 @@ namespace StarForge.Game
                 holdCamera = true;
                 StartCoroutine(VegProbe());
             }
-            if (active && lookSet && galleryDir == null && rig != null)
+            if (active && lookSet && galleryDir == null && quiet == null && rig != null)
             {
                 holdCamera = true;
                 StartCoroutine(LookAt());
             }
+#if !QUENCHSTONE_RELEASE
+            if (active && quiet != null)
+            {
+                Action<bool> onOff = null;
+                bool known = quiet == "build" || quiet == "none" || quiet == "look" || AbSwitches.TryGetValue(quiet, out onOff);
+                if (!known) { Debug.LogError($"[Quiet] no such switch: {quiet} (build, look, {string.Join(", ", AbSwitches.Keys)})"); Application.Quit(2); }
+                else gameObject.AddComponent<QuietCost>().Begin(world, rig, quiet, onOff, lookSet ? new Vector3(lookAt.x, lookAt.y, lookZoom) : (Vector3?)null);
+                enabled = false;
+                return;
+            }
+#endif
             if (active && galleryDir != null)
             {
                 Directory.CreateDirectory(galleryDir);
@@ -880,6 +901,12 @@ namespace StarForge.Game
         void TrackAction()
         {
             if (world == null || rig == null) return;
+            rig.CenterOn(ArmyCentre(world));
+        }
+
+        /// <summary>Where the fighting is: the middle of everybody's fighters, the map's with none.</summary>
+        internal static Vector2 ArmyCentre(GameWorld world)
+        {
             // Frame whichever army is largest, so the benchmark measures fights
             // rather than an empty corner of the map.
             // A Mech counts as a dozen units: where one walks, the fighting is.
@@ -892,7 +919,7 @@ namespace StarForge.Game
                     sum += u.pos * k;
                     n += k;
                 }
-            rig.CenterOn(n > 0f ? sum / n : new Vector2(world.MapSize * 0.5f, world.MapSize * 0.5f));
+            return n > 0f ? sum / n : new Vector2(world.MapSize * 0.5f, world.MapSize * 0.5f);
         }
 
         readonly System.Collections.Generic.List<float> mechFrames = new System.Collections.Generic.List<float>(4096);
