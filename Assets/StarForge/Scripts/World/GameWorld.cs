@@ -295,6 +295,8 @@ namespace StarForge.World
         NavMeshSurface navSurface;
         float navRebuildIn = -1f, navRebuildNotBefore;
         AsyncOperation navRebuild;
+        /// <summary>A path request asked now may be thrown away when this ends.</summary>
+        public bool NavRebuilding => navRebuild != null && !navRebuild.isDone;
 
         /// <summary>The map's trees and bushes (may be empty on an old map).</summary>
         public Vegetation Plants { get; private set; }

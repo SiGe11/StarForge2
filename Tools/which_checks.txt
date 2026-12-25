@@ -63,6 +63,7 @@ Scripts/World/.*Rubble                      ; 3 ; each ; FireDebrisTrials.Run ; 
 Scripts/World/.*Cheat                       ; 3 ; each ; CheatTrials.Late ; log ;
 Scripts/World/.*SayWhy                      ; 3 ; each ; SayWhyTrials.Run ; log ;
 Scripts/World/.*Sanctuary                   ; 3 ; each ; MapChecks.Report ; log ; and SanctuaryTrials
+Scripts/World/Unit\.cs                      ; 3 ; if ; NavTrials.Rebuild ; 1 ; MoveTo, AskWay, NoteWay or KeepGoing changed (held map: TacticalTrials.UseSeed1000), then OrderTrial and StallTrial too
 Scripts/World/(NavIslands|Boulder|MapInfo)  ; 3 ; each ; AgentPlay.OrderTrial ; log ;
 Scripts/World/(NavIslands|Boulder|MapInfo)  ; 3 ; each ; AgentPlay.StallTrial ; log ;
 Scripts/World/(NavIslands|Boulder|MapInfo)  ; 3 ; each ; MapChecks.Report ; log ;

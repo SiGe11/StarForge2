@@ -322,8 +322,8 @@ namespace StarForge.World
 
         /// <summary>Done with the fetch. Dropped, the man lies where he is. Handed over (or the man gone), he goes back
         /// to his order, or to where he left from if it was to stand; under fire or stuck he takes up his order where he
-        /// is; a new order keeps the way it gave him (a Halt here left a Move with no path, which KeepGoing reads
-        /// as arrived: the reviewer's find).</summary>
+        /// is; a new order keeps the way it gave him (a Halt here left a Move with no path, which KeepGoing then read
+        /// as arrived; it would now cost him the asking again).</summary>
         internal void EndAid(bool dropped, AidEnd why)
         {
             var man = aiding;

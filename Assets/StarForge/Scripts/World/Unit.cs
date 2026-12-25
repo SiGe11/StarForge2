@@ -105,6 +105,15 @@ namespace StarForge.World
         GameWorld world;
         NavMeshObstacle obstacle;
         int pathRetries;
+        Vector2 pathFor, pathEnd;   // where MoveTo last asked to go, and where the way it got ends (as near as the ground allows)
+        bool pathEndKnown, pathAsked;   // pathAsked: the goal is by some NavMesh, so an answer is due
+        bool wayBefore;   // he still walks the way before his last request
+        bool askOut, askQuiet;   // a request Unity took, its answer not yet read; asked with no rebuild running
+        int askRebuild;   // the rebuilds started when he asked
+        int endAnswers; float endSince;   // answers, asked from the end of his way, that gave no other; when the first came
+        Vector2 stillAt; float stillFor;  // on a Move he has kept within a metre of here for so long
+        int keepRebuild;   // the rebuild his refusals are counted from
+        int keepEmpty, keepRefused; float keepTimer;   // KeepGoing's own, afresh with every MoveTo: empty answers, requests Unity did not take
         float fleeStall;   // a fleeing deserter's seconds on a path without getting nearer the corner it steers for (held by the crowd)
         float fleeBest;    // the nearest it has been to the corner it is steering for
         Vector2 fleeCorner;  // that corner (a new one, or a new route, starts the count afresh)
@@ -246,6 +255,18 @@ namespace StarForge.World
 
         public void MoveTo(Vector2 dest)
         {
+            keepEmpty = keepRefused = 0;
+            keepTimer = 0f;
+            endAnswers = 0;
+            pathEndKnown = false;
+            AskWay(dest);
+        }
+
+        void AskWay(Vector2 dest)
+        {
+            if ((pathFor - dest).sqrMagnitude > 0.01f) pathEndKnown = false;
+            pathFor = dest;
+            pathAsked = wayBefore = askOut = false;
             if (def.flying) { flyGoal = world.ClampToMap(dest); flyHasGoal = true; return; }
             if (agent == null || !agent.enabled) return;
             if (!agent.isOnNavMesh)
@@ -254,7 +275,15 @@ namespace StarForge.World
                 agent.Warp(h.position);
             }
             agent.isStopped = false;
-            agent.SetDestination(world.Map.Ground(dest));
+            pathAsked = agent.SetDestination(world.Map.Ground(dest));
+            askOut = pathAsked && agent.pathPending;
+            askQuiet = !world.NavRebuilding;
+            askRebuild = GameWorld.NavRebuildsStarted;
+            if (!agent.pathPending && agent.hasPath)
+            {
+                Vector3 e = agent.pathEndPosition;
+                wayBefore = (new Vector2(e.x, e.z) - dest).sqrMagnitude > 2.25f;
+            }
         }
 
         /// <summary>To the ground of its own it can reach nearest the outcrop. Sent at the middle, the NavMesh's nearest
@@ -358,7 +387,7 @@ namespace StarForge.World
                 if (resumeMove) { resumeMove = false; MoveTo(orderPos); }
                 else KeepGoing(dt);
             }
-            else if (agent != null && agent.enabled && agent.isOnNavMesh && agent.hasPath) pathRetries = 0;
+            else if (order == Order.Move) NoteWay(dt, !SoldierBusy && SquadLetsMove());
 
             if (def.fixedWing) TickPlane(dt);
             else if (def.flying) TickFlight(dt);
@@ -483,37 +512,85 @@ namespace StarForge.World
             if (!mech.Landed || dying) return;
             if (order == Order.Move && Arrived() && Dist(orderPos) < 4f) order = Order.Idle;
             if (order == Order.Move && !Moving) KeepGoing(dt);
-            else if (agent != null && agent.enabled && agent.isOnNavMesh && agent.hasPath) pathRetries = 0;
+            else NoteWay(dt, true);
             UpdateFacing(dt);
         }
 
-        /// <summary>A move order with no path and none coming. That is arrival only at the
-        /// goal or at the end of a partial path (as near as the ground allows). The
-        /// other way to lose a path is a NavMesh rebuild under it -- a tree felled or a
-        /// rock crushed anywhere along the way, and a Mauler fells its own -- and taking
-        /// that for arrival dropped the order: the unit stood where it was until ordered
-        /// again. So it asks for the path again, and gives up only if it keeps getting
-        /// none (the goal cannot be reached at all).</summary>
+        /// <summary>His request was answered, not thrown away by a rebuild (which leaves no path, or the way before).</summary>
+        bool Answered()
+        {
+            if (!askOut) return false;
+            askOut = false;
+            return askQuiet && askRebuild == GameWorld.NavRebuildsStarted;
+        }
+
+        /// <summary>At the end of his way: by it, or, where it ends short of the goal, pressed still within 4 m of it by those
+        /// there before him (at a goal the 4 m are the goal's own rule). Still by his own ground covered, not the distance left: a way may wind round close past its end.</summary>
+        bool AtWayEnd(float dt)
+        {
+            if ((pos - stillAt).sqrMagnitude > 1f) { stillAt = pos; stillFor = 0f; }
+            else stillFor += dt;
+            float d = Dist(pathEnd);
+            return d < 1.5f || (d < 4f && stillFor > 1.5f && (pathEnd - pathFor).sqrMagnitude > 2.25f);
+        }
+
+        /// <summary>Asked from there, two answers EndSpan s apart gave no other end. Apart: while Unity plans anew an agent
+        /// can hold a short way ending at its own feet for a second or more.</summary>
+        bool NoOtherEnd()
+        {
+            if (Answered() && ++endAnswers == 1) endSince = world.time;
+            return endAnswers >= 2 && world.time - endSince >= EndSpan;
+        }
+
+        /// <summary>On his way: where the way ends, kept for KeepGoing (an agent whose path is gone no longer says).
+        /// A request refused while he still walks the way before leaves that way in place: its end is not
+        /// this goal's, so he asks again as he goes. At the end of a way short of the goal he asks here too:
+        /// jostled by the others there he may hold his path for good, and KeepGoing never runs.
+        /// <paramref name="free"/>: he may walk now (no cover, no squad turn).</summary>
+        void NoteWay(float dt, bool free)
+        {
+            if (order != Order.Move || agent == null || !agent.enabled || !agent.isOnNavMesh || !agent.hasPath) return;
+            keepEmpty = keepRefused = 0;
+            if (agent.pathPending) { wayBefore = false; return; }
+            if (!wayBefore)
+            {
+                if (agent.pathStatus == NavMeshPathStatus.PathInvalid) return;
+                Vector3 e = agent.pathEndPosition;
+                pathEnd = new Vector2(e.x, e.z);
+                pathEndKnown = true;
+                if (!AtWayEnd(dt)) { endAnswers = 0; askOut = false; return; }
+                if (Dist(orderPos) < 4f || (pathFor - orderPos).sqrMagnitude > 0.01f) return;
+                if (NoOtherEnd()) { Halt(); order = Order.Idle; return; }
+            }
+            if ((!free && !wayBefore) || (keepTimer -= dt) > 0f) return;
+            keepTimer = KeepAsking;
+            AskWay(pathFor);
+        }
+
+        /// <summary>A move order with no path and none coming. That is arrival only at the goal, or at
+        /// the end of the way he had there (as near as the ground allows) once two answers asked for
+        /// there gave no other: while Unity plans anew an agent can hold a short way ending at its own
+        /// feet, and one lost then ended the order in mid-field. The other way to lose a path is a NavMesh
+        /// rebuild (a tree felled or a rock crushed along the way; a Mauler fells its own), so it asks for
+        /// the path again, and gives up only if it keeps getting none (the goal cannot be reached at all).
+        /// A request a rebuild threw away is no answer (Answered). Nor is one Unity did not take, as for a
+        /// second or more after a rebuild (SetDestination says true, nothing is pending): asked again, faster,
+        /// until PathRefusedFor s have gone by with no new rebuild. Never judged by agent.destination: with no
+        /// path that is the agent's own position (backlog 115).</summary>
         void KeepGoing(float dt)
         {
-            bool atEnd = Dist(orderPos) < 4f;
-            if (!atEnd && agent != null && agent.enabled && agent.isOnNavMesh)
-            {
-                Vector3 d = agent.destination - transform.position;
-                atEnd = agent.pathStatus == NavMeshPathStatus.PathPartial || new Vector2(d.x, d.z).sqrMagnitude < 1.5f * 1.5f;
-            }
-            if (atEnd || pathRetries >= 4)
-            {
-                order = Order.Idle;
-                pathRetries = 0;
-            }
-            else if ((repathTimer -= dt) <= 0f)
-            {
-                MoveTo(orderPos);
-                repathTimer = 0.4f;
-                pathRetries++;
-            }
+            if (keepRebuild != GameWorld.NavRebuildsStarted) { keepRebuild = GameWorld.NavRebuildsStarted; keepRefused = keepEmpty = 0; }
+            bool atEnd = pathEndKnown && (pathFor - orderPos).sqrMagnitude < 0.01f && AtWayEnd(dt);
+            if (askOut && !atEnd && Answered()) keepEmpty++;
+            if (Dist(orderPos) < 4f || (atEnd && NoOtherEnd()) || keepEmpty >= 4 || keepRefused * RefusedAsking >= PathRefusedFor) { order = Order.Idle; return; }
+            if ((keepTimer -= dt) > 0f) return;
+            AskWay(orderPos);
+            keepTimer = KeepAsking;
+            if (!pathAsked) keepEmpty++;
+            else if (!agent.pathPending && !agent.hasPath) { keepRefused++; keepEmpty = 0; keepTimer = RefusedAsking; }
         }
+
+        const float KeepAsking = 0.4f, RefusedAsking = 0.1f, PathRefusedFor = 10f, EndSpan = 2f;
 
         void UpdateFacing(float dt)
         {
@@ -740,8 +817,8 @@ namespace StarForge.World
         }
 
         /// <summary>It throws down its oath (GameWorld.Morale): off to <paramref name="slot"/>,
-        /// its place in the camp, with a clean count of path retries (one carried over from a
-        /// move order would have it settle mid-field after a single lost path).</summary>
+        /// its place in the camp, with a clean count of path retries (one carried over
+        /// would have it settle mid-field after a single lost path).</summary>
         public void BeginDesertion(Vector2 slot)
         {
             if (aiding != null) EndAid(true, AidEnd.Deserted);   // the man he was dragging lies where he is (GameWorld.Wounds)
@@ -1101,8 +1178,9 @@ namespace StarForge.World
             else
             {
                 n.order = Order.Move;
-                n.orderPos = rallyPt;
-                n.MoveTo(rallyPt);
+                // With no rally point set, to ground of its own: the spot by the door can lie on a closed-off pocket.
+                n.orderPos = rallySet || d.flying ? rallyPt : world.NearestReachable(n, rallyPt);
+                n.MoveTo(n.orderPos);
             }
             world.Raise(new GameEvent { kind = GameEventKind.UnitReady, unit = n, type = what, team = team, pos = n.Ground });
         }

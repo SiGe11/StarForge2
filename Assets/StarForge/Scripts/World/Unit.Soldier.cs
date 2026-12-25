@@ -30,7 +30,7 @@ namespace StarForge.World
         [System.NonSerialized] public Squad squad;
         [System.NonSerialized] public int fireTeam;
         [System.NonSerialized] public int squadMark;
-        /// <summary>A Move stopped for his turn: the way goes on from here (KeepGoing would read the stop as the end).</summary>
+        /// <summary>A Move stopped for his turn: the way goes on from here (at once, where KeepGoing would come to it by asking again).</summary>
         [System.NonSerialized] bool resumeMove;
         /// <summary>Double right-click: he runs, looks for no cover and only being pinned stops him.</summary>
         [System.NonSerialized] public bool hurry;

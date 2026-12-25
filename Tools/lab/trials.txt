@@ -6,7 +6,7 @@
 # A trial not here simply runs; add it with its reading once its numbers were checked.
 AgentPlay.BuildingFireTrial ; fast ; ^Expected share caught ; 59 s: 9 buildings reached by the fire, 4 caught (44 %, expected 39 % from the heat at the walls); its progress text can stand still for 11 s
 AgentPlay.FireTrial ; fast ; fires\. Plants ; 27 s: median 2 plants, mean 17.7, 59 % burnt
-AgentPlay.OrderTrial ; fast ; ^(?!measuring|running) ; 44 s: 82 orders, 4 dropped, 14 stands on a random map (its target of 0 is read on map 1000)
+AgentPlay.OrderTrial ; fast ; orders dropped far from goal ; target 0 dropped on map 1000 (--seed 1000), men struck down or deserting counted apart
 AllyTrials.Sides ; fast ; - ; 13 s: all ok
 AllyTrials.Sight ; fast ; - ; 6 s: all ok
 AuditTrials.Conceal ; fast ; - ; 11 s: forgotten after 8.0 s, reaction 0.90 s, as recorded from the Editor

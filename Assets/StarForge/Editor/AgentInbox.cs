@@ -2914,7 +2914,8 @@ namespace StarForge.EditorTools
         readonly System.Collections.Generic.List<float> probeWaits = new System.Collections.Generic.List<float>();
         readonly System.Collections.Generic.Dictionary<string, int> standCauses = new System.Collections.Generic.Dictionary<string, int>();
         readonly System.Collections.Generic.List<float> stands = new System.Collections.Generic.List<float>();
-        int frames, pendingSum, pendingMax, offMesh, dropped, unitsMax;
+        int frames, pendingSum, pendingMax, offMesh, dropped, struck, unitsMax;
+        readonly StringBuilder droppedWho = new StringBuilder();
         readonly System.Collections.Generic.Dictionary<string, int> requestsBy = new System.Collections.Generic.Dictionary<string, int>();
         // Every new move or attack-move goal, checked against the NavMesh's islands
         // (NavIslands): is it on ground joined to where the unit stands, and which of
@@ -3136,7 +3137,12 @@ namespace StarForge.EditorTools
 
                     // An order dropped far from where it was going.
                     if (lastOrder.TryGetValue(u.id, out var was) && was == StarForge.Sim.Order.Move &&
-                        u.order == StarForge.Sim.Order.Idle && u.Dist(u.orderPos) > 4f) dropped++;
+                        u.order == StarForge.Sim.Order.Idle && u.Dist(u.orderPos) > 4f) 
+                    {
+                        if (u.wounded || u.deserted) struck++;
+                        else if (dropped++ < 8)
+                            droppedWho.Append($" [{u.Type}#{u.id} side {u.team} at {world.time:0}s, {u.Dist(u.orderPos):0.0} m from its goal, goal from {Source(u)}, joined {world.Islands.Connected(u.pos, u.orderPos, IslandMask(u))}, {u.mode}, {u.agent.velocity.magnitude:0.0} m/s, path {u.agent.hasPath} {u.agent.pathStatus}]");
+                    }
                     lastOrder[u.id] = u.order;
 
                     AuditGoal(world, u);
@@ -3269,7 +3275,8 @@ namespace StarForge.EditorTools
             float P(System.Collections.Generic.List<float> l, float q) => l.Count == 0 ? 0f : l[Mathf.Min(l.Count - 1, (int)(q * l.Count))];
             var o = new StringBuilder();
             o.Append($"iterationsPerFrame={UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame} frames={frames} units<= {unitsMax} ");
-            o.Append($"pending/frame mean {(float)pendingSum / Mathf.Max(1, frames):0.0} max {pendingMax}; offMesh agent-frames {offMesh}; move orders dropped far from goal {dropped}\n");
+            o.Append($"pending/frame mean {(float)pendingSum / Mathf.Max(1, frames):0.0} max {pendingMax}; offMesh agent-frames {offMesh}; move orders dropped far from goal {dropped}, ended by being struck down or deserting {struck}\n");
+            if (dropped > 0) o.Append($"  dropped:{droppedWho}\n");
             o.Append($"path waits (any agent, n={waits.Count}): p50 {P(waits, 0.5f):0.00}s p90 {P(waits, 0.9f):0.00}s p99 {P(waits, 0.99f):0.00}s max {P(waits, 1f):0.00}s\n");
             o.Append($"probe orders (n={probeWaits.Count}): p50 {P(probeWaits, 0.5f):0.00}s p90 {P(probeWaits, 0.9f):0.00}s max {P(probeWaits, 1f):0.00}s\n");
             o.Append($"RunWave re-order loop (wave on, an idle unit in the army): team 0 {loopFrames[0]} frames, team 1 {loopFrames[1]} of {frames}\n");
@@ -3340,7 +3347,7 @@ namespace StarForge.EditorTools
             var starts = new System.Collections.Generic.List<float>();
             var stands = new System.Collections.Generic.List<float>();
             var log = new StringBuilder();
-            int orders = 0, drops = 0, logged = 0;
+            int orders = 0, drops = 0, struck = 0, logged = 0;
             float lastRebuildDone = -99f; bool rebuilding = false;
             var near = new System.Collections.Generic.List<int>();
             float until = world.time + seconds * Time.timeScale, nextOrder = world.time + 1f;
@@ -3420,8 +3427,10 @@ namespace StarForge.EditorTools
                     }
                     if (lastOrder.TryGetValue(u.id, out var was) && was == StarForge.Sim.Order.Move && u.order == StarForge.Sim.Order.Idle && u.Dist(u.orderPos) > 4f)
                     {
-                        drops++;
-                        if (logged++ < 25) log.Append("DROPPED ").AppendLine(Describe(u));
+                        // Struck down (or running) he has lost his order by the rules: not one dropped.
+                        bool fallen = u.wounded || u.deserted;
+                        if (fallen) struck++; else drops++;
+                        if (logged++ < 25 || !fallen) log.Append(fallen ? "STRUCK DOWN OR DESERTED " : "DROPPED ").AppendLine(Describe(u));
                     }
                     lastOrder[u.id] = u.order;
                     if (going && v < 0.15f)
@@ -3447,7 +3456,7 @@ namespace StarForge.EditorTools
             starts.Sort(); stands.Sort();
             float P(System.Collections.Generic.List<float> l, float q) => l.Count == 0 ? 0f : l[Mathf.Min(l.Count - 1, (int)(q * l.Count))];
             report = $"{orders} orders; start latency (game s) p50 {P(starts, 0.5f):0.00} p90 {P(starts, 0.9f):0.00} max {P(starts, 1f):0.00}; " +
-                     $"stood >1.5s while ordered {stands.Count}x (p50 {P(stands, 0.5f):0.0}s max {P(stands, 1f):0.0}s); orders dropped far from goal {drops}\n" + log;
+                     $"stood >1.5s while ordered {stands.Count}x (p50 {P(stands, 0.5f):0.0}s max {P(stands, 1f):0.0}s); orders dropped far from goal {drops}; ended by being struck down or deserting {struck}\n" + log;
         }
     }
 
