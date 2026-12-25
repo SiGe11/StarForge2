@@ -99,7 +99,8 @@ namespace StarForge.EditorTools
         /// <summary>The fight's A/B on twelve fields, to tell the two apart (no both-thinking pass).</summary>
         public static string FightWide() { TacticalFightTrial.Fields = 12; return Stage<TacticalFightTrial>("Fight"); }
         /// <summary>The same fight with the six behind a wall of the map's (phase 5): the eight come from its
-        /// far side. Target: the six win 4 of 5 with both thinking.</summary>
+        /// far side. Target: the six win about half with both thinking (the author's, 2026-11-20: not to be tuned
+        /// further). As in Fight, a man struck down is out of the fight.</summary>
         public static string FightWalls()
         {
             TacticalFightTrial.AtWalls = true;
@@ -1250,20 +1251,20 @@ namespace StarForge.EditorTools
             while (world.time - t0 < 120f)
             {
                 int a = 0, b = 0;
-                foreach (var u in six) if (Unit.Live(u)) { a++; frames++; if (u.mode == SoldierMode.InCover) cover++; if (u.mode == SoldierMode.ToCover) run++; if (u.mode == SoldierMode.Pinned) pinned++; }
-                foreach (var u in eight) if (Unit.Live(u)) b++;
+                foreach (var u in six) if (!Out(u)) { a++; frames++; if (u.mode == SoldierMode.InCover) cover++; if (u.mode == SoldierMode.ToCover) run++; if (u.mode == SoldierMode.Pinned) pinned++; }
+                foreach (var u in eight) if (!Out(u)) b++;
                 if (diag)
                 {
                     float dtw = world.time - tPrev;
                     tPrev = world.time;
-                    if (seen8 < 0f) foreach (var e in eight) if (Unit.Live(e) && world.Sees(0, e)) { seen8 = world.time - t0; break; }
+                    if (seen8 < 0f) foreach (var e in eight) if (!Out(e) && world.Sees(0, e)) { seen8 = world.time - t0; break; }
                     for (int i = 0; i < 6; i++)
                     {
                         var u = six[i];
-                        if (!Unit.Live(u)) { if (hpWas[i] > 0f) { hB[lastB[i]] += hpWas[i]; hpWas[i] = 0f; } continue; }
+                        if (Out(u)) { if (hpWas[i] > 0f) { hB[lastB[i]] += hpWas[i]; hpWas[i] = 0f; } continue; }
                         Unit near = null;
                         float nd = float.MaxValue;
-                        foreach (var e in eight) if (Unit.Live(e)) { float dd = (e.pos - u.pos).magnitude; if (dd < nd) { nd = dd; near = e; } }
+                        foreach (var e in eight) if (!Out(e)) { float dd = (e.pos - u.pos).magnitude; if (dd < nd) { nd = dd; near = e; } }
                         if (near == null) continue;
                         int bk = DiagBucket(u, near);
                         tB[bk] += dtw;
@@ -1278,8 +1279,8 @@ namespace StarForge.EditorTools
                 yield return null;
             }
             int left = 0, right = 0;
-            foreach (var u in six) if (Unit.Live(u)) left++;
-            foreach (var u in eight) if (Unit.Live(u)) right++;
+            foreach (var u in six) if (!Out(u)) left++;
+            foreach (var u in eight) if (!Out(u)) right++;
             string won = right == 0 && left > 0 ? "six" : left == 0 && right > 0 ? "eight" : "no one";
             if (won == "six") score[0]++; else if (won == "eight") score[1]++;
             string Modes(int team)
@@ -1340,7 +1341,7 @@ namespace StarForge.EditorTools
             sb.AppendLine($"  thrown in all: {world.ThrownCount[1]} frags, {world.ThrownCount[2]} smoke, {world.ThrownCount[3]} flash; {world.FragFriendAtLanding} frags landed with a friend in reach, {world.FriendHurt} friends hurt, {world.Stunned} men stunned, {world.PistolShots} pistol rounds, {world.Stabs} stabs");
             // Nothing fought, or no fight decided, is no result ("won 0 of 0" read as one).
             string unjudged = sites.Count == 0 ? "NOT JUDGED: no field found, nothing was fought\n" : both[0] + both[1] == 0 ? "NOT JUDGED: no fight was decided\n" : "";
-            sb.Insert(0, unjudged + $"map {map.seed}, {sites.Count} fields, the same ones each time: six {(atWalls ? "behind a wall" : "among cover")} against eight coming over open ground, both thinking, won {both[0]} of {sites.Count} (target 4 of 5)" + (bothOnly ? "\n" : $"; plain six against plain eight {plain[0]}; thinking six against plain eight, who feel no fire at all, {thinking[0]}\n"));
+            sb.Insert(0, unjudged + $"map {map.seed}, {sites.Count} fields, the same ones each time: six {(atWalls ? "behind a wall" : "among cover")} against eight coming over open ground, both thinking, won {both[0]} of {sites.Count} (target {(atWalls ? "about half" : "4 of 5")})" + (bothOnly ? "\n" : $"; plain six against plain eight {plain[0]}; thinking six against plain eight, who feel no fire at all, {thinking[0]}\n"));
             report = sb.ToString();
             ReleaseStatics();
         }

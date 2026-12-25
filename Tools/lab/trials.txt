@@ -36,4 +36,7 @@ SayWhyTrials.Run ; fast ; - ; 16 s: ok
 SeasonTrials.SaveFile ; fast ; - ; 4 s: 0 failed
 SurfaceTrials.Live ; fast ; - ; 36 s: 0 faults
 WoundTrials.Field ; fast ; - ; 33 s: 0 target frames
-TacticalTrials.FightWalls ; fast@1000 ; - ; 151 s: 5 fields, 15 fights, NOT JUDGED: nobody is ever out, since a wounded man (rule of 2026-11-25) counts as live in the trial; not the lab's doing, the trial wants mending
+TacticalTrials.Fight ; fast@1000 ; thrown in all ; 249 s (another run beside it): 5 fields, 15 of 15 fights decided; both thinking, the six won 3 of 5
+TacticalTrials.FightNone ; fast@1000 ; thrown in all ; 28 s: NOT JUDGED: no field found, as it should
+TacticalTrials.FightWalls ; fast@1000 ; - ; 132 s: 5 fields, 15 of 15 fights decided; both thinking, the six won 1 of 5, and 2 of 5 in FightWallsDiag (target about half; over six maps 7 of 18, 2 undecided). Before 2026-12-25 a wounded man counted as live: 2 of 15 decided, NOT JUDGED
+TacticalTrials.FightWallsDiag ; fast ; thrown in all ; 30-72 s: the both-thinking pass alone, none to five fields a map; seeds 1000-1005: the six won 6 of 13, 2 undecided at 120 s (1003 has no field: NOT JUDGED)
