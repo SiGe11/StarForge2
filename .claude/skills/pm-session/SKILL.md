@@ -12,7 +12,7 @@ description: Hand out Quenchstone's backlog - pick the next docs/backlog.md item
 - **Finish first:** `backlog.py deps` lists the in-progress items, then the ready ones in the order of work, then the blocked ones and why. Items stay coarse: one session per item or merged group (a merged item goes with its host), not per sub-step.
 - **One session per file area:** `backlog.py parallel <running> <candidate>` before every hand-out; never a pair it calls CONFLICT. Prefer one Editor-heavy session beside docs-only or Editor-light ones (the `backlog` skill, section 6).
 - **Game changes before more campaign** (the author's card, 2026-12-23): offer no 31c, 59 or 96 while a rule, unit, Mech, map, combat, morale, fire or AI item is live (the list: backlog, "Game changes first").
-- Skip `parked`, `done` and `dropped`, and items marked "needs the author's card" until he has answered (ask him by `AskUserQuestion` card, by the USER line).
+- Skip `parked`, `done` and `dropped`, and items marked "needs the author's card" until he has answered (ask him by `AskUserQuestion` card while `Tools/presence.py` says HERE).
 
 ## 2. Hand out
 - **Model and effort: the index's "Model · effort · ultracode" column**, unchanged (choosing or changing one: the `backlog` skill, section 4). A "design first" item gets its design session first (Opus 5.6 xhigh; 32 and 34 max), and that session ends in a card to the author, not code.

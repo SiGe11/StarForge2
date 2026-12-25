@@ -195,7 +195,7 @@ def around():
     for l in sh("ps", "-axo", "pcpu=,args=").split("\n"):
         cpu, _, args = l.strip().partition(" ")
         if cpu and "-batchmode" not in args: others += float(cpu.replace(",", "."))
-    shows = [l for l in sh("pmset", "-g", "assertions").split("\n") if "PreventUserIdleDisplaySleep named" in l and not re.search(r"\((caffeinate|Quenchstone|StarForge|Unity)\)", l)]
+    shows = [l for l in sh("pmset", "-g", "assertions").split("\n") if "PreventUserIdleDisplaySleep named" in l and not re.search(r"\((caffeinate|Quenchstone|StarForge|Unity|Claude)\)", l)]
     return {"video": bool(shows), "idle": None if idle is None else round(idle), "locked": bool(re.search(r'"CGSSessionScreenIsLocked"\s*=\s*Yes', sh("ioreg", "-n", "Root", "-d1", "-w0"))), "others": round(others)}
 
 

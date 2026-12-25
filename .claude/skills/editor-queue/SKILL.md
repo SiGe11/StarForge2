@@ -59,7 +59,7 @@ Non-StarForge `call`, `UnityEditor.PackageManager.Client.Resolve`, a script eval
 | 68 | the pre-flight refused an evaluation (`eval` step or player-eval): its `preflight refused:` lines say why | 5 | player-eval `--resume`: the player refused the journal (other code or settings): run it fresh |
 
 ## Keeping the Mac awake
-The runner holds `caffeinate` while a job runs, and `player_eval.py`, `league.py`, `quiet_cost.py` and `monthly_run.py` their own (windowless players let the display go dark). A direct player run (benchmark, gallery, `-sfplay`) needs yours: `caffeinate -dims -t <s>` in the background, kill only that pid after. Between runs nothing does while he is at the Mac; while the USER line is not HERE each working session holds it for its whole round (CLAUDE.md, "The Mac must not sleep").
+The runner holds `caffeinate` while a job runs, and `player_eval.py`, `league.py`, `quiet_cost.py` and `monthly_run.py` their own (windowless players let the display go dark). A direct player run (benchmark, gallery, `-sfplay`) needs yours: `caffeinate -dims -t <s>` in the background, kill only that pid after. Between runs each working session holds it for its whole round (CLAUDE.md, "The Mac must not sleep").
 
 ## Token-lean habits
 - All edits first, then ONE job (compile + play + trial + stop); no compile-then-resubmit ping-pong, no sleep/poll loops, no repeated `status`.
