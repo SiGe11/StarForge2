@@ -3284,6 +3284,7 @@ namespace StarForge.EditorTools
             waits.Sort(); probeWaits.Sort(); stands.Sort();
             float P(System.Collections.Generic.List<float> l, float q) => l.Count == 0 ? 0f : l[Mathf.Min(l.Count - 1, (int)(q * l.Count))];
             var o = new StringBuilder();
+            if (goalsSeen < 200) o.Append($"NOT JUDGED: only {goalsSeen} goals given in the whole match: ");
             o.Append($"iterationsPerFrame={UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame} frames={frames} units<= {unitsMax} ");
             o.Append($"pending/frame mean {(float)pendingSum / Mathf.Max(1, frames):0.0} max {pendingMax}; offMesh agent-frames {offMesh}; move orders dropped far from goal {dropped}, ended by being struck down or deserting {struck}\n");
             if (dropped > 0) o.Append($"  dropped:{droppedWho}\n");
@@ -3315,6 +3316,8 @@ namespace StarForge.EditorTools
     {
         public string report = "starting";
         public float seconds = 180f;
+        /// <summary>Fewer arrivals than this and the run says nothing about lost orders.</summary>
+        const int OrdersEnded = 20;
 
         System.Collections.IEnumerator Start()
         {
@@ -3357,7 +3360,7 @@ namespace StarForge.EditorTools
             var starts = new System.Collections.Generic.List<float>();
             var stands = new System.Collections.Generic.List<float>();
             var log = new StringBuilder();
-            int orders = 0, drops = 0, struck = 0, logged = 0;
+            int orders = 0, drops = 0, struck = 0, logged = 0, given = 0, came = 0;
             float lastRebuildDone = -99f; bool rebuilding = false;
             var near = new System.Collections.Generic.List<int>();
             float until = world.time + seconds * Time.timeScale, nextOrder = world.time + 1f;
@@ -3417,7 +3420,7 @@ namespace StarForge.EditorTools
                     int first = rng.Next(army.Count);
                     for (int k = 0; k < n; k++) pick.Add(army[(first + k) % army.Count]);
                     world.CmdMove(pick, goal, false);
-                    foreach (var u in pick) { orderedAt[u.id] = world.time; started.Remove(u.id); standSince.Remove(u.id); }
+                    foreach (var u in pick) { orderedAt[u.id] = world.time; started.Remove(u.id); standSince.Remove(u.id); if (u.Dist(goal) > 8f) given++; }
                     orders++;
                 }
 
@@ -3442,6 +3445,7 @@ namespace StarForge.EditorTools
                         if (fallen) struck++; else drops++;
                         if (logged++ < 25 || !fallen) log.Append(fallen ? "STRUCK DOWN OR DESERTED " : "DROPPED ").AppendLine(Describe(u));
                     }
+                    else if (was == StarForge.Sim.Order.Move && u.order == StarForge.Sim.Order.Idle) came++;
                     lastOrder[u.id] = u.order;
                     if (going && v < 0.15f)
                     {
@@ -3463,9 +3467,13 @@ namespace StarForge.EditorTools
                 yield return null;
             }
             Time.timeScale = 1f;
+            // Those still at it when the time is up: an army that never moved stood once, for good, and read as 0 dropped (2026-12-26).
+            int still = 0, never = 0;
+            foreach (var kv in standSince) if (world.time - kv.Value > 1.5f) { still++; stands.Add(world.time - kv.Value); }
+            foreach (var kv in orderedAt) if (!started.Contains(kv.Key) && world.time - kv.Value > 2f && world.units.Exists(x => x != null && x.id == kv.Key && !x.dying)) { never++; starts.Add(world.time - kv.Value); }
             starts.Sort(); stands.Sort();
             float P(System.Collections.Generic.List<float> l, float q) => l.Count == 0 ? 0f : l[Mathf.Min(l.Count - 1, (int)(q * l.Count))];
-            report = $"{orders} orders; start latency (game s) p50 {P(starts, 0.5f):0.00} p90 {P(starts, 0.9f):0.00} max {P(starts, 1f):0.00}; " +
+            report = $"{(came < OrdersEnded ? "NOT JUDGED: hardly anybody got anywhere: " : "")}{came} of {given} sent over 8 m came to their goal (the rest got a new order on the way), {still} still standing and {never} never started at the end; {orders} orders; start latency (game s) p50 {P(starts, 0.5f):0.00} p90 {P(starts, 0.9f):0.00} max {P(starts, 1f):0.00}; " +
                      $"stood >1.5s while ordered {stands.Count}x (p50 {P(stands, 0.5f):0.0}s max {P(stands, 1f):0.0}s); orders dropped far from goal {drops}; ended by being struck down or deserting {struck}\n" + log;
         }
     }

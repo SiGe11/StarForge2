@@ -6,8 +6,8 @@
 # A trial not here simply runs; add it with its reading once its numbers were checked.
 AgentPlay.BuildingFireTrial ; fast ; ^Expected share caught ; 59 s: 9 buildings reached by the fire, 4 caught (44 %, expected 39 % from the heat at the walls); its progress text can stand still for 11 s
 AgentPlay.FireTrial ; fast ; fires\. Plants ; 27 s: median 2 plants, mean 17.7, 59 % burnt
-AgentPlay.OrderTrial ; bare ; orders dropped far from goal ; 34 s (60 with the display parts on, 228 in the Editor): target 0 dropped on map 1000 (--seed 1000), men struck down or deserting counted apart
-AgentPlay.StallTrial ; bare ; cut off ; 39-60 s (78-81 with the display parts on, 264 in the Editor): target 0 goals cut off; its Mech halting by itself reads as an order dropped (0-4); stands over 1 s 27-79 here with either display (the notes' 12-53 are the Editor's): docs/measurements.md, Game: Faster tests
+AgentPlay.OrderTrial ; bare ; orders dropped far from goal ; 61 of 209 men sent came to their goal (NOT JUDGED under 20), 4 still standing at the end; 22-34 s (60 with the display parts on, 228 in the Editor): target 0 dropped on map 1000 (--seed 1000), men struck down or deserting counted apart
+AgentPlay.StallTrial ; bare ; cut off ; 3528 goals given (NOT JUDGED under 200); 39-60 s (78-81 with the display parts on, 264 in the Editor): target 0 goals cut off; its Mech halting by itself reads as an order dropped (0-4); stands over 1 s 27-79 here with either display (the notes' 12-53 are the Editor's): docs/measurements.md, Game: Faster tests
 AllyTrials.Sides ; fast ; - ; 13 s: all ok
 AllyTrials.Sight ; fast ; - ; 6 s: all ok
 AuditTrials.Conceal ; fast ; - ; 11 s: forgotten after 8.0 s, reaction 0.90 s, as recorded from the Editor
