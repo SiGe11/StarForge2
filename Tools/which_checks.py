@@ -11,6 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLE = os.path.join(ROOT, "Tools/which_checks.txt")
 LOG = os.path.join(ROOT, ".git/sf_queue/log.tsv")
 LAB = os.path.join(ROOT, "Tools/lab/trials.txt")
+DISPLAY = r"Shaders/[^/]+$|View/(FXDirector|GroundMask|FogOfWarRenderer|VegetationRenderer|GroundScatter|Fauna)\."   # off in a bare trial and an evaluation
+PICTURES = r"\w+\.\w*(Look|SheetC|WingTags|RunFog|RunTactical|Birds)\w*$|(FxLook|GroundLook)\.Run$"
 LONG = 3.0          # min: longer than this runs once, at the end (the author's card, 2026-12-26)
 TYPICAL = 1.0       # min: a trial the log does not name (the log's median trial is half a minute, plus the compile)
 CODE = (".cs", ".shader", ".hlsl", ".compute", ".py", ".sh")
@@ -39,11 +41,12 @@ def labels():
 
 
 def lab(check, notes={}):
-    """Minutes the check takes without the Editor (Tools/lab.py --fast), by its row's reading; None when it has none."""
+    """Minutes the check takes without the Editor (Tools/lab.py --fast), by its row's reading; None when it has none, or
+    when what counts are its pictures, which only the Editor takes."""
     if not notes:
         for l in open(LAB):
             c = l.split(" ; ", 3)
-            if len(c) == 4 and c[1].split("@")[0] in ("fast", "bare"): notes[c[0]] = c[3]
+            if len(c) == 4 and c[1].split("@")[0] in ("fast", "bare") and "of the screen: Editor" not in c[3]: notes[c[0]] = c[3]
     m = re.match(r"(?:\d+-)?(\d+) s\b", notes.get(check, ""))
     return max(0.5, int(m[1]) / 60) if m else None
 
@@ -124,6 +127,12 @@ def selftest():
         if mins != "log": float(mins)
     files = [os.path.relpath(f, ROOT) for d in ("Scripts", "UI", "Editor", "Shaders") for f in glob.glob(os.path.join(ROOT, f"Assets/StarForge/{d}/**/*"), recursive=True) if f.endswith(CODE)]
     bad += [f"no row: {f}" for f in files if not any(r[0].search(f) for r in rows)]
+    # the author, 2026-12-26: whoever touches smoke, fire, fog, plants or the ground looks at them
+    unseen = lambda f, rs: re.search(DISPLAY, f) and not any(r[2] != "if" and re.match(PICTURES, r[3]) and r[0].search(f) for r in rs)
+    bad += [f"no check that shows it, only trials with the display off: {f}" for f in files if unseen(f, rows)]
+    if not unseen("Assets/StarForge/Shaders/SF_Smoke.shader", [r for r in rows if "SmokeLook" not in r[3]]): bad.append("a display file without its picture check goes unseen")
+    parts = re.findall(r"^\s*Off<(\w+)>\(\);", open(os.path.join(ROOT, "Assets/StarForge/Scripts/Game/Undrawn.cs")).read(), re.M)
+    bad += [f"Undrawn.cs switches off {p}, DISPLAY does not know it" for p in parts or ["nothing it can read"] if p != "Camera" and not re.search(DISPLAY, f"View/{p}.cs")]
     tracked = git("ls-files").splitlines()
     bad += [f"row matches no file: {r[0].pattern}" for r in rows if not any(r[0].search(f) for f in tracked)]
     # every check verify-change's own table names is somewhere in this one
@@ -133,7 +142,7 @@ def selftest():
     own, free = parse_status("session x\n  whole   A/a.cs\n          note one\n  replay  B/b c.cs\n          note\n  refuse  C.md\n\n1 changed path(s) no ledger claims (x):\n  D/d.py\n")
     if (own, free) != (["A/a.cs", "B/b c.cs", "C.md"], ["D/d.py"]): bad.append(f"session_commit's status misread: {own} {free}")
     if [once("each", "A.B", 4), once("each", "A.B", 2), once("each", "its Build step", 5), once("if", "A.B", 9)] != ["end", "each", "each", "if"]: bad.append("a long trial is not put off to the end")
-    if not lab("AgentPlay.OrderTrial") or lab("BugTrials.Statics"): bad.append("the lab's times are misread")
+    if not lab("AgentPlay.OrderTrial") or lab("BugTrials.Statics") or lab("FxLook.Run"): bad.append("the lab's times are misread")
     if only_comments(["* (1f + HullPerLevel * n)"], "//") or not only_comments(["/// why", ""], "//"): bad.append("only_comments misreads a line")
     print("\n".join(sorted(set(bad))) or f"ok: {len(rows)} rows, {len(files)} scripts, every named check exists")
     return 1 if bad else 0

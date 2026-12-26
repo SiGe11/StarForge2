@@ -521,7 +521,7 @@ def lab_hint(steps):
             rows = [l.split(" ; ") for l in f if " ; " in l and not l.startswith("#")]
     except OSError:
         return None
-    known, seed = {r[0] for r in rows if r[1].split("@")[0] in ("fast", "bare")}, ""
+    known, seed = {r[0] for r in rows if r[1].split("@")[0] in ("fast", "bare") and "of the screen: Editor" not in r[-1]}, ""
     if "play" not in steps:
         return None
     for s in steps:
@@ -2232,8 +2232,9 @@ def cmd_selftest(a):
         q("cancel", out.split()[0])
         order, held = "call StarForge.EditorTools.AgentPlay.OrderTrial", "call StarForge.EditorTools.TacticalTrials.UseSeed1000"
         check("OrderTrial --fast --seed 1000 (" in (lab_hint([held, "play", order, "stop"]) or ""), "a job the lab could run gets the hint, its held map with it")
-        check(lab_hint(["play", "call StarForge.X.Switch", order]) is None and lab_hint([order]) is None and lab_hint(["play", "call StarForge.X.Y"]) is None,
-              "no hint after another call, without a play, for an unknown trial")
+        check(lab_hint(["play", "call StarForge.X.Switch", order]) is None and lab_hint([order]) is None and lab_hint(["play", "call StarForge.X.Y"]) is None
+              and lab_hint(["play", "call StarForge.EditorTools.FxLook.Run"]) is None,
+              "no hint after another call, without a play, for an unknown trial, or for one whose pictures only the Editor takes")
         # the user's pause: a player stops where it stands, no job starts, and both go on after `resume`
         napper = subprocess.Popen(["sleep", "60"])
         procs.append(napper)

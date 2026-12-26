@@ -969,6 +969,9 @@ the unit's pixels within 30° of its side's hue; dE = CIELAB distance to the gro
   live enemy in sight (732-736 and 361-365 px), two runs. The key read back held and released in three
   runs; a fourth, with the user typing at the Mac, read not held (a real keyboard's state wins). Keys are named as on an international (US)
   keyboard (the user's call, 2026-12-08); on an Apple ISO board Backquote is the key beside left Shift.
+- Again on 2026-12-26 (with visible damage and two peers' uncommitted work in the tree): held, 2 of 1008 cases under the 0.6 target, both
+  the red Skitter by night at zoom 150 (0.571 on stony ground, 0.586 on burnt, 111-112 px); dE min 35.7; the rest as above. Cause not looked
+  for. Fog: 0 px for a never-seen enemy at both zooms and for one where we had looked before, a remembered Bunkhouse 3149 px at L* 28 against 48.
 - Not yet measured: the cost on the built player (held and not held), waiting for the user to be away.
 
 ### Game: Old-aim baselines

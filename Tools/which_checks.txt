@@ -73,6 +73,7 @@ Scripts/World/SightMap                      ; 3 ; each ; DefenceTrials.FogFire ;
 Scripts/World/(Vegetation|Wind)             ; 3 ; each ; AgentPlay.FireTrial ; log ; and BuildingFireTrial if buildings burn otherwise
 Scripts/World/(Vegetation|Wind)             ; 3 ; each ; AgentPlay.FellTrial ; log ;
 Scripts/World/(Vegetation|Wind)             ; 3 ; each ; MathChecks.Run ; 1 ;
+Scripts/World/(Vegetation|Wind)             ; 3 ; each ; AgentPlay.TreeLook ; 1 ; in the Editor, read Temp/trees_*.png; a building's fire: AgentPlay.BuildingFireLook
 Scripts/World/GroundDeformer                ; 3 ; each ; ReloadGuardTrials.Deformer ; log ;
 Scripts/World/(UnitView|SoldierRigView)     ; 3 ; each ; SurfaceTrials.Live ; log ;
 (View/(LooseParts|FXDirector.Damage)|World/UnitView|SF_Unit|DamageTrials|SFAssetPostprocessor) ; 3 ; each ; DamageTrials.Look ; 1 ; read Temp/damage_look_*.png; Check and Sheet in edit mode first, Reimport after a change of LooseParts
@@ -118,7 +119,7 @@ UI/HUDController\.Mission                   ; 3 ; each ; CampaignTrials.Triggers
 Scripts/Game/GameBootstrap                  ; 3 ; each ; MenuTrials.Walk ; log ;
 Scripts/View/                               ; 3 ; if ; quiet_cost.py (switch, or builds before after) ; 2 ; it adds work every frame; any time, no window
 Scripts/View/(AdaptiveResolution|Display|QualityController|RenderTune) ; 3 ; each ; ResolutionTrials.AdaptiveClimb ; log ;
-Scripts/View/(FXDirector|DebrisBurst|UnitWreck|CreatureCorpse|ContactRelay|RoofGun|IroncladLegs) ; 3 ; each ; FxLook.Run ; log ; read the captures
+Scripts/View/(FXDirector\.cs|DebrisBurst|UnitWreck|CreatureCorpse|ContactRelay|RoofGun|IroncladLegs) ; 3 ; each ; FxLook.Run ; 1 ; in the Editor, read Temp/fx_*.png (lab.py gives its numbers alone)
 Scripts/View/FXDirector\.(Tactical|MG)      ; 3 ; each ; ReadabilityTrials.WingTags ; log ;
 Scripts/View/AudioDirector                  ; 3 ; each ; AgentPlay.AudioReport ; log ;
 Scripts/View/AudioDirector                  ; 3 ; each ; AgentPlay.RifleCheck ; log ;
@@ -127,7 +128,12 @@ Scripts/View/AudioDirector                  ; 3 ; if ; AudioTrials.Pan ; 1 ; the
 (Scripts/View/AudioDirector|Editor/AudioMixerBuilder|Resources/Audio/) ; 3 ; if ; AudioTrials.Fight ; 1 ; the limiter or a loud sound's level changed
 Scripts/View/(QualityController|AdaptiveResolution|DisplaySettings|RenderTune) ; 3 ; end ; quiet_cost.py builds before after ; 2 ; and the monthly run shows the preset in play: say in the report that it changed
 Scripts/View/(MechView|MechBannerCloth|OrderStandards) ; 3 ; each ; BannerClothCheck.Report ; log ;
-Scripts/View/MechWreck                      ; 3 ; each ; MechDeathTrials.Look ; log ;
+Scripts/View/(MechWreck|FXDirector\.Mech)   ; 3 ; each ; MechDeathTrials.Look ; log ; in the Editor, read Temp/mechdeath_*.png
+Scripts/View/FXDirector\.(Roster|MG|Mech)   ; 3 ; each ; RosterTrials.ShotLook ; log ; in the Editor, read Temp/shot_*.png
+Scripts/View/FXDirector\.MG                 ; 3 ; each ; DefenceTrials.MGLook ; log ; in the Editor, read its pictures
+Scripts/View/FXDirector\.(Night|Celebrants) ; 3 ; each ; NightTrials.Look ; log ; in the Editor, read Temp/night_*.png; the lamps at a Quenching: NightTrials.LookLiturgy
+Scripts/View/FXDirector\.(Weather|Ground)   ; 3 ; each ; GroundLook.Run ; log ; in the Editor, read Temp/ground_*.png
+Scripts/View/FXDirector\.Tactical           ; 3 ; if ; ReadabilityTrials.RunTactical ; 3 ; an outline, a tag or a marker is drawn otherwise
 Scripts/View/InfantryCape                   ; 3 ; each ; RosterTrials.CapeCloth ; log ;
 Scripts/World/SoldierRigView|Editor/SoldierRigBuilder|_RIG\.fbx|build_soldier_rig ; 3 ; each ; SoldierAnimTrials.Bench ; log ; edit mode, seconds
 Scripts/World/SoldierRigView|Editor/SoldierRigBuilder|_RIG\.fbx|build_soldier_rig ; 3 ; each ; SoldierAnimTrials.Steps ; log ; read Temp/steps_new.png
@@ -136,7 +142,7 @@ Scripts/View/(SoldierFall|SoldierBones|UnitWreck) ; 3 ; each ; SoldierAnimTrials
 Scripts/View/CreatureCorpse                 ; 3 ; each ; SoldierAnimTrials.Creatures ; log ; read Temp/creatures_new.png
 Scripts/View/SantaHat                       ; 3 ; each ; SantaHatTrials.Check ; log ;
 Scripts/View/SantaHat                       ; 3 ; each ; SantaHatTrials.Look ; log ; read Temp/santa_sheet.png
-Scripts/View/Fauna                          ; 3 ; each ; FaunaTrials.Birds ; log ;
+Scripts/View/Fauna                          ; 3 ; each ; FaunaTrials.Birds ; 1 ; in the Editor, read its pictures (lab.py gives its numbers alone)
 Scripts/View/(Ground|Vegetation|Atmosphere|Grade|FogOf|Shader|Surface|TacticalFeature|AssetWarmup) ; 3 ; each ; GroundLook.Run ; log ; read the captures
 Scripts/View/(RTSCamera|FollowCamera|PlayerController|WalkCutscene) ; 3 ; each ; CameraKeyTrials.Run ; log ;
 Scripts/View/(Wing|Emblems)                 ; 3 ; each ; WingTrials.Check ; log ;
@@ -146,7 +152,21 @@ StarForge/UI/(Menu|StarForgeMenu|Intro)     ; 3 ; each ; MenuTrials.Walk ; log ;
 StarForge/UI/(StaffRead|LoreText|IronLedger) ; 3 ; each ; LoreTrials.StaffReadCheck ; log ; edit mode; the ledger: LoreTrials.Iron
 
 # --- Shaders, generators, trials, tools
-StarForge/Shaders/                          ; 3 ; each ; ModelSheet.SheetC ; log ; edit mode; units only, else the shader's Look trial
+StarForge/Shaders/(SF_Unit|SFPasses)        ; 3 ; each ; ModelSheet.SheetC ; log ; edit mode, against SheetA from before; units only
+# Rule trials and evaluations run with the display off (Undrawn.cs): whoever touches smoke, fire, fog, ground or plants looks at them (the author, 2026-12-26).
+# Each look on the held map and in a play of its own (`call ...TacticalTrials.UseSeed1000`, play, look, wait, stop, `ClearSeed`): a free map hid the
+# smoke behind a hill, and SmokeLook's fire burns the trees PressureLook would show.
+(Shaders/SF_(Smoke|Particle|Billboard)\.|Textures/(smoke_puffs|particles|clouds)\.) ; 3 ; each ; AgentPlay.SmokeLook ; 1 ; in the Editor, read Temp/smoke_*.png
+(Shaders/SF_Flipbook\.|Textures/(fx_|flames|explosion)) ; 3 ; each ; FxLook.Run ; 1 ; in the Editor, read Temp/fx_*.png (lab.py gives its numbers alone)
+(Shaders/SF_Flipbook\.|Textures/fx_flame|View/FXDirector\.cs) ; 3 ; each ; AgentPlay.BuildingFireLook ; 1 ; in the Editor, read Temp/building_burn_*.png
+(Shaders/(SF_Tree|SF_Wind|SFPasses)\.|View/VegetationRenderer|Textures/(foliage_|Leaves/)) ; 3 ; each ; AgentPlay.TreeLook ; 1 ; in the Editor, read Temp/trees_*.png
+Shaders/(SF_Wind|SF_Grass)\.                ; 3 ; each ; AgentPlay.PressureLook ; 1 ; in the Editor, read Temp/pressure_*.png
+(Shaders/SF_(Grass|Meadow|Terrain|Rock|GroundDecal|Water|WaterRipple)\.|Textures/(turf_|ground_|water_|scorch|terrain-macro|Terrain/|Rocks/)) ; 3 ; each ; GroundLook.Run ; log ; in the Editor, read Temp/ground_*.png
+(Shaders/SF_FogOfWar\.|View/(FogOfWarRenderer|TacticalFeature)|Textures/fog_) ; 3 ; each ; ReadabilityTrials.RunFog ; 1 ; the fog on, unseen enemies draw nothing
+Shaders/SF_Tactical\.                       ; 3 ; each ; ReadabilityTrials.RunTactical ; 3 ;
+(StarForge/Shaders/|Art/Textures/|Scripts/View/(FXDirector|GroundMask|FogOf|Vegetation|GroundScatter)) ; 3 ; end ; quiet_cost.py look NAME ; 2 ; no window: four views of the build, read them beside the build from before; flicker NAME too where a pattern, a leaf or grass changed
+Scripts/View/                               ; 3 ; end ; SurfaceTrials.Live ; log ; a whole match with everything drawn: 0 faults, 0 exceptions
+Scripts/(World/(GameWorld|Unit)|Sim/)       ; 3 ; if ; SurfaceTrials.Live ; log ; an event, or a field a view reads, is new or changed (rule trials and evaluations draw nothing)
 StarForge/Shaders/                          ; 3 ; if ; quiet_cost.py (switch, or builds before after) ; 2 ; it costs more a pixel or a vertex
 StarForge/Editor/(\w*(Builder|Factory|Library|Assembler|Setup|Postprocessor)|ShaderWarmup) ; 3 ; each ; its Build step and every later one ; 5 ; then the check of what it makes
 StarForge/Editor/                           ; 2 ; end ; the changed trial or helper itself ; log ; once, on the final code: no run of the old trial beside it, its reading stands in lab/trials.txt or measurements.md

@@ -736,7 +736,13 @@ namespace StarForge.EditorTools
             if (!EditorApplication.isPlaying) return "not playing";
             var go = new GameObject("BuildingFireLook");
             go.AddComponent<BuildingFireLooker>();
-            return "photographing; Temp/building_burn_*.png in about 20 s";
+            return "looking; call BuildingFireLookReport in about 20 s";
+        }
+
+        public static string BuildingFireLookReport()
+        {
+            var l = UnityEngine.Object.FindAnyObjectByType<BuildingFireLooker>();
+            return l == null ? "no look running" : l.report;
         }
 
         public static string BuildingFireTrialReport()
@@ -1557,6 +1563,7 @@ namespace StarForge.EditorTools
                 yield return new WaitForSecondsRealtime(wait);
                 ScreenCapture.CaptureScreenshot($"Temp/smoke_{name}.png");
             }
+            yield return null;   // the capture is taken at the frame's end: the camera may not jump before
             Time.timeScale = 1f;
 
             // A tree burning: the long, slow column.
@@ -2302,14 +2309,16 @@ namespace StarForge.EditorTools
         }
     }
 
-    /// <summary>Lights one plant at a time and counts what each fire takes with it.</summary>
+    /// <summary>Lights the player's Foundry and a Bunkhouse beside it, and photographs them.</summary>
     public sealed class BuildingFireLooker : MonoBehaviour
     {
+        public string report = "looking";
+
         System.Collections.IEnumerator Start()
         {
             var boot = StarForge.Game.GameBootstrap.Instance;
             var world = StarForge.World.GameWorld.Instance;
-            if (boot == null || world == null) yield break;
+            if (boot == null || world == null) { report = "no world"; yield break; }
             if (!world.running)
             {
                 StarForge.Game.MatchSettings.aiMemory = false;
@@ -2321,7 +2330,7 @@ namespace StarForge.EditorTools
             StarForge.World.Unit foundry = null;
             foreach (var u in world.units)
                 if (u != null && !u.dying && u.team == 0 && u.Type == StarForge.Sim.UnitType.Foundry) { foundry = u; break; }
-            if (foundry == null || rig == null) yield break;
+            if (foundry == null || rig == null) { report = "no Foundry or camera"; yield break; }
             var home = foundry.pos;
             var side = world.NearestWalkable(home + new Vector2(11f, -7f), 6f);
             var hut = world.Spawn(StarForge.Sim.UnitType.Bunkhouse, 0, side, true);
@@ -2338,7 +2347,8 @@ namespace StarForge.EditorTools
                 ScreenCapture.CaptureScreenshot($"Temp/building_burn_{name}.png");
             }
             yield return new WaitForSecondsRealtime(0.5f);
-            Debug.Log($"[BuildingFireLook] Foundry {foundry.hp / foundry.MaxHp * 100f:0.0}% health, Bunkhouse {hut.hp / hut.MaxHp * 100f:0.0}% after 12 s of burning");
+            report = $"Foundry {foundry.hp / foundry.MaxHp * 100f:0.0}% health, Bunkhouse {hut.hp / hut.MaxHp * 100f:0.0}% after 12 s of burning; Temp/building_burn_*.png";
+            Debug.Log("[BuildingFireLook] " + report);
             rig.scripted = false;
         }
     }
