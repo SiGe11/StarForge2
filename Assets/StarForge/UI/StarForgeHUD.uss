@@ -827,14 +827,16 @@
 }
 
 .command-card {
-    /* Four 70 px slots a row and the padding: at 290 only three fitted, and a twelve-card
-       card ran a row past the panel. */
+    /* Four 70 px slots a row, centred with 16 px to spare and no side padding: margins and padding are rounded
+       to whole screen pixels, so a slot takes up to 72 px at some scales, and with 4 px to spare a row then
+       held only three (RosterTrials.CardFit). */
     width: 296px;
     height: 230px;
     flex-direction: row;
     flex-wrap: wrap;
     align-content: flex-start;
-    padding: 6px;
+    justify-content: center;
+    padding: 6px 0;
 }
 
 /* No orders to give (nothing of ours selected): the card is not drawn, its place kept. */

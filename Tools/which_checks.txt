@@ -153,6 +153,7 @@ Scripts/View/(RTSCamera|FollowCamera|PlayerController|WalkCutscene) ; 3 ; each ;
 Scripts/View/(Wing|Emblems)                 ; 3 ; each ; WingTrials.Check ; log ;
 StarForge/UI/(HUD|StarForgeHUD|SF_Panel)    ; 3 ; each ; BugTrials.Cards ; log ;
 StarForge/UI/(HUD|StarForgeHUD|SF_Panel)    ; 3 ; each ; BugTrials.HudAlloc ; log ;
+StarForge/UI/(StarForgeHUD|SF_Panel)|UI/HUDController\.cs ; 3 ; each ; RosterTrials.CardFit ; log ; the command card at 129 window sizes and three interface sizes
 StarForge/UI/(Menu|StarForgeMenu|Intro)     ; 3 ; each ; MenuTrials.Walk ; log ;
 StarForge/UI/(StaffRead|LoreText|IronLedger) ; 3 ; each ; LoreTrials.StaffReadCheck ; log ; edit mode; the ledger: LoreTrials.Iron
 

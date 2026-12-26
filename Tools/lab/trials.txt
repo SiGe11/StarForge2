@@ -53,6 +53,7 @@ TacticalTrials.FightNone ; fast@1000 ; thrown in all ; 28 s: NOT JUDGED: no fiel
 TacticalTrials.FightWalls ; bare@1000 ; - ; 36 s (132 with the display parts on, a run beside it): 5 fields, 15 of 15 fights decided; both thinking, the six won 2 of 5 and 1 of 5, and 2 of 5 in FightWallsDiag (target about half; over six maps 7 of 18, 2 undecided). Before 2026-12-25 a wounded man counted as live: 2 of 15 decided, NOT JUDGED
 TacticalTrials.FightWallsDiag ; bare ; thrown in all ; 30-72 s: the both-thinking pass alone, none to five fields a map; seeds 1000-1005: the six won 6 of 13, 2 undecided at 120 s (1003 has no field: NOT JUDGED)
 TacticalTrials.Squads ; fast ; four held by a Mauler ; 71 s: over half moving 0.3-3.7 % of the contact frames (target under 5 %), the click selects as many as still stand; four men against ten sent no report in 2 runs of 5 (all down first; three of four still up)
+RosterTrials.CardFit ; fast@1000 ; layouts with a button hidden ; 38 s: 0 of 387 layouts with a button of the command card hidden (55 before 2026-12-27); a Garrison training, picked with a Trooper, fills all 12 slots
 RosterTrials.Duels ; fast ; equal-ore duels ; 491 s (--seconds 1500): 136 fights, none ends 16-0, 0 errors; docs/measurements.md, Wider roster
 RosterTrials.DuelsRocketeer ; fast ; equal-ore duels ; 49 s: 16 fights, the Rocketeer 10-6, no fight run to the 80 s cap (5 of 16 while the struck down counted as up)
 RosterTrials.Hunter ; fast ; allowed again ; 47-75 s: Ironclad down in 2 shots, a bare Mech in 9; the fair fight lost, the Mech at 27-34 %

@@ -214,6 +214,11 @@ namespace StarForge.EditorTools
         /// and the HUD's own slot layout: rows and columns, all inside the panel.</summary>
         public static string BuildMenu() => Start<RosterBuildMenu>("build menu");
         public static string BuildMenuReport() => Report<RosterBuildMenu>();
+        /// <summary>The command card at every screen shape and interface size (the HUD laid out into a texture, no window
+        /// needed): its twelve slots in 4 columns and 3 rows, inside the card, each taking the click at its middle.
+        /// Target: 0 layouts with a button hidden.</summary>
+        public static string CardFit() => Start<RosterCardFit>("card fit");
+        public static string CardFitReport() => Report<RosterCardFit>();
         /// <summary>Photographs of each Biolab creature's blow (Temp/strike_<Type>.png, four frames from the
         /// strike on) and the body's furthest throw forward, up and its head's pitch.</summary>
         public static string StrikeLook() => Start<RosterStrikeLook>("strike look");
@@ -1172,6 +1177,109 @@ namespace StarForge.EditorTools
             ReleaseStatics();
             report = sb.ToString();
         }
+    }
+
+    public sealed class RosterCardFit : BugTrial
+    {
+        UnityEngine.UIElements.PanelSettings ps;
+        float scale0;
+        RenderTexture target0, rt;
+
+        IEnumerator Start()
+        {
+            yield return EnsureMatch();
+            var pc = Object.FindAnyObjectByType<StarForge.View.PlayerController>();
+            var doc = Object.FindAnyObjectByType<UnityEngine.UIElements.UIDocument>();
+            if (!Ready || pc == null || doc == null) { report = "NOT JUDGED: no match, player controller or HUD"; yield break; }
+            var sb = new StringBuilder();
+            HoldStatics();
+            ps = doc.panelSettings; scale0 = ps.scale; target0 = ps.targetTexture;
+            int bad = 0, looks = 0;
+            try
+            {
+                if (!FindField(new System.Random(9157), out var at, out _)) { report = "NOT JUDGED: no open field found"; yield break; }
+                var cards = new List<CardAction>();
+                Unit most = null; int mostCards = -1;
+                sb.Append("cards:");
+                foreach (var t in new[] { UnitType.Foundry, UnitType.Garrison, UnitType.Workshop, UnitType.Airfield, UnitType.Biolab, UnitType.Armory, UnitType.MechBay })
+                {
+                    var u = Put(t, pc.team, at);
+                    pc.Selection.Clear(); pc.Selection.Add(u);
+                    pc.BuildCard(cards);
+                    sb.Append($" {t} {cards.Count}");
+                    if (t == UnitType.Garrison || t == UnitType.Workshop)
+                    {
+                        // At work, a soldier picked along: his orders, what it trains and its cancel.
+                        var man = Put(UnitType.Trooper, pc.team, at + new Vector2(8f, 0f));
+                        world.factions[pc.team].ore += 1000;
+                        world.CmdTrain(u, t == UnitType.Garrison ? UnitType.Trooper : UnitType.Mauler);
+                        pc.Selection.Add(man); pc.BuildCard(cards);
+                        sb.Append($" (training, with a Trooper, {cards.Count}: the last {cards[cards.Count - 1].title})");
+                        man.BeginDeath();
+                        pc.Selection.Clear(); pc.Selection.Add(u); pc.BuildCard(cards);
+                    }
+                    if (cards.Count > mostCards) { if (most != null) most.BeginDeath(); most = u; mostCards = cards.Count; } else u.BeginDeath();
+                }
+                pc.Selection.Clear(); pc.Selection.Add(most);
+                sb.AppendLine($"; the {most.Type}'s up");
+                // The intro clip lies over the HUD until it has run.
+                var intro = doc.rootVisualElement.Q("introClip");
+                if (intro != null) intro.style.display = DisplayStyle.None;
+                yield return Wait(1f);
+                var sizes = new List<Vector2Int>(ScreenSizes);
+                // A window dragged to any width: every 7th pixel, at the Neo's shape.
+                for (int w = 1024; w <= 1820; w += 7) sizes.Add(new Vector2Int(w, Mathf.RoundToInt(w * 0.626f)));
+                foreach (float ui in new[] { 1f, 0.9f, 0.8f })
+                    foreach (var s in sizes)
+                    {
+                        ps.scale = scale0 / DisplaySettings.UiSize * ui;   // the saved interface size is in scale0 already
+                        if (rt != null) { ps.targetTexture = null; rt.Release(); Destroy(rt); }
+                        rt = new RenderTexture(s.x, s.y, 24);
+                        ps.targetTexture = rt;
+                        for (int f = 0; f < 3; f++) yield return null;
+                        var card = doc.rootVisualElement.Q("commandCard");
+                        var box = card.worldBound;
+                        int all = 0, inside = 0, clicks = 0; string over = null;
+                        var cols = new HashSet<int>(); var rows = new HashSet<int>();
+                        foreach (var ch in card.Children())
+                        {
+                            all++;
+                            var b = ch.worldBound;
+                            cols.Add(Mathf.RoundToInt(ch.layout.x)); rows.Add(Mathf.RoundToInt(ch.layout.y));
+                            if (b.xMin >= box.xMin - 0.5f && b.yMin >= box.yMin - 0.5f && b.xMax <= box.xMax + 0.5f && b.yMax <= box.yMax + 0.5f) inside++;
+                            var hit = card.panel.Pick(b.center);
+                            if (hit != null && (hit == ch || ch.Contains(hit)) && doc.rootVisualElement.worldBound.Contains(b.center)) clicks++;
+                            else over = hit == null ? "nothing" : $"{hit.GetType().Name} '{hit.name}' {string.Join('.', hit.GetClasses())}";
+                        }
+                        looks++;
+                        bool fine = all == 12 && inside == 12 && clicks == 12 && cols.Count == 4 && rows.Count == 3;
+                        if (!fine) bad++;
+                        if (!fine || System.Array.IndexOf(ScreenSizes, s) >= 0)
+                            sb.AppendLine($"{(fine ? "ok    " : "HIDDEN")} {s.x}x{s.y} at {ui * 100f:0}%: {card.scaledPixelsPerPoint:0.000} px a point, card {box.width:0.0}x{box.height:0.0}, {cols.Count} x {rows.Count}, {inside} inside, {clicks} take a click{(over != null ? ", else " + over : "")}");
+                    }
+            }
+            finally { Back(); ClearSpawned(); ReleaseStatics(); }
+            sb.Append($"{(bad > 0 ? "FAIL " : "")}layouts with a button hidden: {bad} of {looks}");
+            report = sb.ToString();
+        }
+
+        static readonly Vector2Int[] ScreenSizes =
+        {
+            new Vector2Int(1024, 768), new Vector2Int(1280, 720), new Vector2Int(1280, 800), new Vector2Int(1366, 768), new Vector2Int(1440, 900),
+            new Vector2Int(1600, 1200), new Vector2Int(1920, 1080), new Vector2Int(1920, 1200), new Vector2Int(2256, 1504), new Vector2Int(2560, 1080),
+            new Vector2Int(2560, 1440), new Vector2Int(2816, 1762), new Vector2Int(3440, 1440), new Vector2Int(3840, 2160), new Vector2Int(5120, 1440),
+        };
+
+        void Back()
+        {
+            if (ps == null) return;
+            // Gone before us at the play's end, DisplayModes has put the shared asset's own scale back.
+            if (Object.FindAnyObjectByType<DisplayModes>() != null) ps.scale = scale0;
+            ps.targetTexture = target0; ps = null;
+            if (rt != null) { rt.Release(); Destroy(rt); rt = null; }
+        }
+
+        protected override void OnDestroy() { Back(); base.OnDestroy(); }
     }
 
     public sealed class RosterBuildMenu : BugTrial
