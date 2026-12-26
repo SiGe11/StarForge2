@@ -101,6 +101,9 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 120 | The red Skitter hard to tell by night from far out | Opus 5.6 · medium | yes | none |
 | 121 | A squad's own smoke silences its call for aircraft | Opus 5.6 · high | yes | none |
 | 122 | A light vehicle shut in by its own parked army | Opus 5.6 · high | yes | Editor Full |
+| 123 | A move order that ends a few metres short in a fight | Opus 5.6 · high | yes | Editor Full if the rule changes |
+| 124 | A thrown soldier's joints stretch for a moment | Opus 5.6 · medium | yes | none |
+| 125 | No night reading for the Sentinel and the Mech Bay in the recognition test | Opus 5.6 · medium | yes | with 120 |
 
 ---
 
@@ -206,7 +209,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 7. Morale round: Scorcher fuel bursts (7), deserters answer the Mech (12), celebrants and wounded Scorchers (22)
 Opus 5.6 · high, reviewer xhigh. One session for the three (same morale, wounds and celebrant code).
 
-Relations: needs none; never beside 9b, 14, 32b, 53, 89, 92 (`AI/MechBrain.cs` and celebrant items), 119, 122 (`World/Unit.cs`, the deserters); before none.
+Relations: needs none; never beside 9b, 14, 32b, 53, 89, 92 (`AI/MechBrain.cs` and celebrant items), 119, 122, 123 (`World/Unit.cs`, the deserters); before none.
 ```text
 Backlog items 7, 12 and 22 in /Users/sige/starforge, one morale and wounds round: a Scorcher's fuel can burst when hit (7), deserters answer the Mech (12), celebrants steady soldiers and comrades are reluctant to carry a wounded Scorcher (22). Read items 7, 12, 22 with python3 Tools/backlog.py show N (one call each) and the area notes for World (morale, fire, wounds), AI (MechBrain) and View.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 7 12 22, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -482,7 +485,7 @@ Done (6835c42 sweep, 60d0c20 design): no prompt.
 ### 32b. General alliances and 2 v 2: build, eight sessions
 Opus 5.6 · xhigh for builds 1, 3 and 4, high for 2 and 5 to 8; reviewer xhigh on all. One prompt for eight sessions: put the build's number for `<n>`, in the order of the design's section 9 (build 2 may run beside build 1).
 
-Relations: needs 32a (done); never beside 2, 3, 4, 5b, 6, 7, 9b, 12, 14, 22, 23b, 24, 34, 53, 85, 86, 88, 89 (alone on AI, World and MapGen), 109b, 122 (World rules); before 31c, 33.
+Relations: needs 32a (done); never beside 2, 3, 4, 5b, 6, 7, 9b, 12, 14, 22, 23b, 24, 34, 53, 85, 86, 88, 89 (alone on AI, World and MapGen), 109b, 122, 123 (World rules); before 31c, 33.
 ```text
 Backlog item 32 in /Users/sige/starforge, build <n> of 8: general alliances, as section 9 of docs/alliances-design.md describes that build. Read item 32 with python3 Tools/backlog.py show 32, the whole design, the rows of docs/alliances-sweep.md the design gives build <n>, and for builds 4 to 7 docs/two-vs-two-ai.md as the design amends it.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 32, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1253,7 +1256,7 @@ Opus 5.6 · high for stage a (an audit, no edits), medium for stage b. The audit
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 110a; never beside 14, 15, 17, 34b, 85, 87b, 109a (the `FXDirector` set), 107, 120 (shaders); before none.
+Relations (b): needs 110a; never beside 14, 15, 17, 34b, 85, 87b, 109a (the `FXDirector` set), 107, 120, 124 (shaders, wrecks); before none.
 ```text
 Backlog item 110 in /Users/sige/starforge: find what looks weakest in the game, then mend what the author picks. Read item 110 with python3 Tools/backlog.py show 110.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 110, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1383,7 +1386,7 @@ End with "DONE 118: <shas>; check: <named check + number>; open: <items or none>
 ### 119. A lone deserter falls before he fires back
 Opus 5.6 · medium, reviewer only if a rule changes.
 
-Relations: needs none; never beside 12, 122 (`World/Unit.cs`, the deserters); before none.
+Relations: needs none; never beside 12, 122, 123 (`World/Unit.cs`, the deserters); before none.
 ```text
 Backlog item 119 in /Users/sige/starforge: say with numbers whether a lone deserter can answer an attack at all, then mend the trial or, on the author's card, the rule. Read item 119 with python3 Tools/backlog.py show 119.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 119, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1399,7 +1402,7 @@ End with "DONE 119: <shas>; check: <named check + number>; open: <items or none>
 ### 120. The red Skitter hard to tell by night from far out
 Opus 5.6 · medium, reviewer only if a shader every unit uses changes.
 
-Relations: needs none; never beside 110b (shaders); before none.
+Relations: needs none; never beside 110b (shaders), 125 (`Editor/ReadabilityTrials.cs`); before none.
 ```text
 Backlog item 120 in /Users/sige/starforge: in the held tactical view every unit reads as its side's, the red Skitter by night at the farthest zoom too. Read item 120 with python3 Tools/backlog.py show 120.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 120, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1431,7 +1434,7 @@ End with "DONE 121: <shas>; check: <named check + number>; open: <items or none>
 ### 122. A light vehicle shut in by its own parked army
 Opus 5.6 · high, reviewer by CLAUDE.md's rule. May share its Editor Full with 117 or 118.
 
-Relations: needs none; never beside 12, 119 (`World/Unit.cs`), 32b (World rules); before none.
+Relations: needs none; never beside 12, 119, 123 (`World/Unit.cs`), 32b (World rules); before none.
 ```text
 Backlog item 122 in /Users/sige/starforge: a unit sent out of its own parked army gets out. Read item 122 with python3 Tools/backlog.py show 122.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 122, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1442,4 +1445,51 @@ Checks: the new trial over three maps (0 of 60 shut in after 20 s, none standing
 Rules: verify-change, editor-queue; never read "no path" as arrival; docs/gameplay.md if what the player sees changes.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 122 to done (<work sha>, <date>); no push.
 End with "DONE 122: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 122: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 123. A move order that ends a few metres short in a fight
+Opus 5.6 · high, reviewer by CLAUDE.md's rule if the rule changes. Good beside no other World session.
+
+Relations: needs none; never beside 12, 119, 122 (`World/Unit.cs`), 32b (World rules); before none.
+```text
+Backlog item 123 in /Users/sige/starforge: a man sent somewhere ends his order at the goal, or the test can say why not. Read item 123 with python3 Tools/backlog.py show 123.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 123, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 123's index status to in progress (<this session's title>, <date>); then let OrderTrial say how each short end came about, no rule change yet.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: the end of a Move short of its goal. The trial's count if the ground allows no nearer; else the smallest change to NoteWay/KeepGoing. Out: spacing at a goal, stops under fire, item 122.
+Checks: AgentPlay.OrderTrial on maps 1000-1003 (0 dropped, each short end explained), NavTrials.Rebuild (0 dropped), StallTrial (0 cut off); one Editor Full only if the rule changes; reviewer then.
+Rules: verify-change, editor-queue; never read "no path" as arrival.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 123 to done (<work sha>, <date>); no push.
+End with "DONE 123: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 123: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 124. A thrown soldier's joints stretch for a moment
+Opus 5.6 · medium, reviewer (a View change).
+
+Relations: needs none; never beside 110b (the `UnitWreck` set); before none.
+```text
+Backlog item 124 in /Users/sige/starforge: no soldier's joint comes apart as he is thrown, or the author says it does not matter. Read item 124 with python3 Tools/backlog.py show 124.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 124, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 124's index status to in progress (<this session's title>, <date>); then name the joint and photograph the worst moment, close up and from the match camera. Not to be seen from the match camera: a card with both pictures, before any change.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: the stretch as a limp soldier strikes the ground, all six kinds. Out: the falls themselves, wounds, the old look.
+Checks: SoldierAnimTrials.Falls on maps 1000-1002 (no gap over 8 cm in 189 falls, no other miss more), Rough, GroundLook, pictures looked at; Tools/quiet_cost.py if the physics step changes.
+Rules: verify-change; test all six kinds; a trial that draws needs its display parts on.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 124 to done (<work sha>, <date>); no push.
+End with "DONE 124: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 124: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 125. No night reading for the Sentinel and the Mech Bay in the recognition test
+Opus 5.6 · medium, no reviewer (trial code). Its last run may serve 120, if both are done one after the other.
+
+Relations: needs none; never beside 120 (`Editor/ReadabilityTrials.cs`); before none.
+```text
+Backlog item 125 in /Users/sige/starforge: the recognition test reads the Sentinel and the Mech Bay by night too. Read item 125 with python3 Tools/backlog.py show 125.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 125, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 125's index status to in progress (<this session's title>, <date>); then count which cases the trial skips and why.
+Scope: ReadabilityTrials alone: both buildings read by night, a skipped unit reads NOT JUDGED. Out: any change to how they look (a miss is a card), item 120.
+Checks: ReadabilityTrials.RunTactical once at the end in the Editor (0 cases skipped, night rows for every type, the two shares written down in docs/measurements.md), its pictures looked at.
+Rules: verify-change, editor-queue; trial code alone gets no before and after runs.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 125 to done (<work sha>, <date>); no push.
+End with "DONE 125: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 125: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

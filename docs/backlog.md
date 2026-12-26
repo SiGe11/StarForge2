@@ -172,6 +172,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 120 | The red Skitter hard to tell by night from far out | View | open (2026-12-26, the author's word) | Opus 5.6 · medium · no |
 | 121 | A squad's own smoke silences its call for aircraft | World / AI | open (2026-12-26, the author's word) | Opus 5.6 · high · no |
 | 122 | A light vehicle shut in by its own parked army | World | open (2026-12-26, the author's word) | Opus 5.6 · high · no |
+| 123 | A move order that ends a few metres short in a fight | World | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
+| 124 | A thrown soldier's joints stretch for a moment | View | open (2026-12-26, the author's card) | Opus 5.6 · medium · no |
+| 125 | No night reading for the Sentinel and the Mech Bay in the recognition test | View / tests | open (2026-12-26, the author's card) | Opus 5.6 · medium · no |
 
 ---
 
@@ -1814,6 +1817,41 @@ Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Navigation areas, Defenc
 Check: a new trial with the case above over at least three maps: 0 of 60 over 25 m from the goal after 20 s, none standing over 1.5 s, the parked units back within 1 m of their places or no more than 3 m moved; `AgentPlay.OrderTrial` with 0 dropped; one Editor Full; the cost check (`Tools/quiet_cost.py`) if it looks for neighbours every frame.
 Model: Opus 5.6 · high (a World rule for every unit, avoidance).
 
+### 123. A move order that ends a few metres short in a fight
+The author's card, 2026-12-26: "All three" (small findings of the tests, asked whether they go on the list). Found by `AgentPlay.OrderTrial`.
+Now and then a Trooper's Move ends 4 to 6 m before its goal and he stands there without an order: none to two of about 80 orders a run, maps 1000-1003 (4.0, 5.1, 5.1 and 5.7 m short; two were still walking at about 1.5 m/s). 4 m is the game's own measure of having arrived. A player hardly sees it; what matters is whether the same rule can end a longer way.
+Likely cause, read and not measured: `Unit.NoteWay` and `KeepGoing` end the order at the end of his way (within 1.5 m, or 4 m when others press him still) once two answers, 2 s apart, give no other end. So his way itself ended short: because the goal's ground was taken after the order (a crater, a wreck, a stone), then the end is right and the trial wrong to call it dropped; or because a short way was read as the last word while Unity planned anew.
+First step: `OrderTrial` writes for each such end which branch ended it, where his way ended and what lies on the goal. Then the smaller cure: the trial counts "as near as the ground allows" apart, or the rule asks once more.
+Out: how men spread at a goal, men stopping under fire (as designed), a vehicle shut in (122).
+Looked (2026-12-26): when many are sent to one point only one can stand on it and the rest bunch up ([The Maestros](https://www.moddb.com/news/the-maestros-rts-group-pathfinding-movement), search excerpt): not used, `CmdMove` gives each his own place already. Nothing found on what distance other games count as arrived.
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Navigation areas: a rebuild takes the path; OrderTrial and StallTrial).
+Check: `AgentPlay.OrderTrial` on maps 1000-1003 (lab, about 30 s each): 0 dropped, each end short of the goal explained; `NavTrials.Rebuild` 0 dropped; `StallTrial` 0 cut off; one Editor Full only if the rule changes.
+Model: Opus 5.6 · high (a World rule every order runs through; the first step may show there is nothing to change).
+
+### 124. A thrown soldier's joints stretch for a moment
+The author's card, 2026-12-26: "All three" (small findings of the tests, asked whether they go on the list). Found by `SoldierAnimTrials.Falls`.
+A soldier thrown by a tank's shell can look pulled apart at a joint for a moment as he strikes the ground: 8.6, 9.1 and 10.1 cm for "Mauler, front" at 0.8-1.2 s on three runs, and once 12.1 cm for one killed crouching (limit 8 cm; 1 or 2 of 63 falls a map).
+Not known: which joint (the trial gives the widest gap, not its place), and whether it shows from the match camera.
+First step: the trial names the joint, and a close picture of the worst moment beside one from the match camera. Not to be seen from there: put it to the author with the pictures before anything is changed.
+Here already, each found by the same trial (View notes, Ragdolls): projection at 2 cm, 24 solver steps, preprocessing off, slow push-out (1.5 m/s), arms no lighter than a third of the trunk.
+Looked (2026-12-26): Unity's own list for limbs that stretch under a great force is projection, preprocessing off, more solver steps, slower push-out and no body ten times another's mass ([Ragdoll stability](https://docs.unity3d.com/Manual/RagdollStability.html), search excerpt): used already, all of it but the masses, which are to be measured (kit against forearm). So a new cure is more likely the blow itself: how fast he may strike the ground, or a smaller physics step for his first second.
+Area notes: `Assets/StarForge/Scripts/View/CLAUDE.md` (Ragdolls, ground strikes, weather).
+Check: `SoldierAnimTrials.Falls` on maps 1000-1002: no gap over 8 cm in 189 falls and no other miss more than before; `Rough` and `GroundLook` as before; its pictures looked at.
+Model: Opus 5.6 · medium (one file, a named check).
+
+### 125. No night reading for the Sentinel and the Mech Bay in the recognition test
+The author's card, 2026-12-26: "All three" (small findings of the tests, asked whether they go on the list). Found by `ReadabilityTrials.RunTactical`.
+The test that measures how well a unit stands out from the ground gives no line for the Sentinel and the Mech Bay by night ("night side none"); by day both are fine (0.97 and 0.99). So nobody knows how they read by night, and the test says nothing about it.
+Known: it happened before and was laid to their renderers being swapped; since then they are gathered again at dusk, and the lines are still missing. So that was not it.
+A guess, not measured: the two are the only structures with a gun, and the dusk is played at 3x to 95 s of match time with both sides' standing there. They may have destroyed each other: the test skips a dead unit without a word.
+First step: count the skipped cases with why (dead, not drawn, off the picture). Then hold their fire or stand them apart, and read the two by night.
+A test that leaves out a unit says NOT JUDGED for it (as the other trials since 2026-12-26), so the next gap shows by itself.
+If one of the two misses its target by night, that is a finding of its own: a card, not a change here.
+Looked (2026-12-26): a known fix in a trial of ours, no web search.
+Area notes: `Assets/StarForge/Scripts/View/CLAUDE.md` (Readability), `Assets/StarForge/Editor/CLAUDE.md` (Trials).
+Check: `ReadabilityTrials.RunTactical` (Editor, 152 s; may be the run 120 ends with): 0 cases skipped, night rows for every unit type, both buildings' colour share 0.6 or more, or the miss named; the plain mode's rows too.
+Model: Opus 5.6 · medium (trial code, one cause to find).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1895,7 +1933,8 @@ menu and UI files: 9, 35, 48, 96, 111;
 109a never beside 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
 110b never beside 107 (shaders);
 119 never beside 12 (`World/Unit.cs`, the deserters);
-121 never beside 34, 85, 88 (`World/GameWorld.Squads.cs`, smoke); 122 never beside 12, 119 (`World/Unit.cs`), 32 (World rules).
+121 never beside 34, 85, 88 (`World/GameWorld.Squads.cs`, smoke); 122 never beside 12, 119, 123 (`World/Unit.cs`), 32 (World rules); 123 never beside 12, 119, 122 (`World/Unit.cs`), 32 (World rules);
+124 never beside 110b (`View/UnitWreck.cs`, `View/SoldierFall.cs`); 125 never beside 120 (`Editor/ReadabilityTrials.cs`).
 A change to the seed-1000 map (24, 27 (done)) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 
@@ -1951,4 +1990,7 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 120 added 2026-12-26 (the author's word, from the picture tests): the red Skitter hard to tell by night from far out; needs nothing, blocks nothing. A look item, not a game change.
 121 added 2026-12-26 (the author's word, from the tests): a squad's own smoke silences its call for aircraft; needs nothing, blocks nothing.
 122 added 2026-12-26 (the author's word, from the tests): a light vehicle shut in among its own standing units; needs nothing, blocks nothing; may share one Editor Full with 117 or 118.
+123 added 2026-12-26 (the author's card, from the tests): a Move that ends 4-6 m short; needs nothing, blocks nothing; small, may end with the first step.
+124 added 2026-12-26 (the author's card, from the tests): a thrown soldier's joints stretch for a moment; needs nothing, blocks nothing; small, may end with the first step.
+125 added 2026-12-26 (the author's card, from the tests): the recognition test reads nothing by night for two buildings; needs nothing, blocks nothing; may share one run with 120.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.
