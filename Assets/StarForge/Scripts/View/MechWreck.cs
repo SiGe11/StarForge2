@@ -75,6 +75,7 @@ namespace StarForge.View
             }
             return best == float.MaxValue ? 0f : best;
         }
+        const float Burnt = 0.95f;      // _Damage as the core goes: the end of the throes
         const float BurnFor = 40f, LieFor = 55f, SinkFor = 7f;
         /// <summary>How far the knees give before the core goes.</summary>
         const float ThroeFold = 0.32f;
@@ -100,6 +101,7 @@ namespace StarForge.View
 
         static readonly int BurnId = Shader.PropertyToID("_Burn");
         static readonly int DamageId = Shader.PropertyToID("_Damage");
+        static readonly int WreckId = Shader.PropertyToID("_Wreck");
         static readonly int FlashId = Shader.PropertyToID("_FlashColor");
         static PhysicsMaterial heavyMat;
 
@@ -410,7 +412,7 @@ namespace StarForge.View
                 // A dull glow in the cracks for the first seconds after, not a hull of lava.
                 float s = Since;
                 burn = Mathf.Lerp(0.35f, 0.16f, Mathf.Clamp01(s / 1.2f)) * (1f - Mathf.Clamp01(s / 9f));
-                damage = 0.95f * Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(s / (BurnFor * 0.6f)));
+                damage = Burnt * Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(s / (BurnFor * 0.6f)));
             }
             foreach (var r in renderers)
             {
@@ -418,6 +420,8 @@ namespace StarForge.View
                 r.GetPropertyBlock(mpb);
                 mpb.SetFloat(BurnId, burn);
                 mpb.SetFloat(DamageId, damage);
+                // As black as the core burnt it, for good (as UnitWreck): by _Damage alone it went pale as it cooled.
+                mpb.SetFloat(WreckId, detonated ? Burnt : 0f);
                 mpb.SetColor(FlashId, flash);
                 r.SetPropertyBlock(mpb);
             }

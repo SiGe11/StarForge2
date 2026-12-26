@@ -69,7 +69,7 @@ namespace StarForge.EditorTools
         {
             if (EditorApplication.isPlaying) return "edit mode only";
             var sb = new StringBuilder();
-            bool dark = Shoot("wrecks", new[] { "MAULER_HULL", "MAULER_TURRET", "LANCER_HULL", "SWIFT", "SKIMMER", "WORKER" }, 2.6f, sb, null, true);
+            bool dark = Shoot("wrecks", new[] { "MAULER_HULL", "MAULER_TURRET", "LANCER_HULL", "SWIFT", "SKIMMER", "WORKER", "MECH_FRAME_HEAVY", "MECH_LEGS_BIPED", "MECH_W_MORTAR" }, 2.6f, sb, null, true);
             return (dark ? "PASS: every wreck stays as black as it burnt\n" : "FAIL: a wreck goes pale as it cools\n") + sb;
         }
 
@@ -129,6 +129,13 @@ namespace StarForge.EditorTools
                                 mpb.SetFloat("_Torn", k < 2 ? 0f : 0.85f);
                                 mpb.SetFloat("_Wreck", k < 2 ? 0f : 0.9f);
                                 if (k < 2) mpb.SetVector("_DamageSeed", Vector4.zero);
+                                if (models[m].StartsWith("MECH_"))      // MechWreck's own: 0.95, cooled 0.57, char alone
+                                {
+                                    mpb.SetFloat("_Damage", k == 0 ? 0f : k == 2 ? 0.95f : 0.57f);
+                                    mpb.SetFloat("_Torn", 0f);
+                                    mpb.SetFloat("_Wreck", k < 2 ? 0f : 0.95f);
+                                    mpb.SetVector("_DamageSeed", Vector4.zero);
+                                }
                             }
                             r.SetPropertyBlock(mpb);
                         }

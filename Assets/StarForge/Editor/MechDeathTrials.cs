@@ -60,7 +60,7 @@ namespace StarForge.EditorTools
             string tag = night ? "night" : "day";
             if (night) NightRules.Force = 1;
             yield return EnsureMatch();
-            if (!Ready) { report = "no match running"; yield break; }
+            if (!Ready) { report = "NOT JUDGED: no match running"; yield break; }
             HoldStatics();
             if (night)
             {
@@ -68,7 +68,7 @@ namespace StarForge.EditorTools
                 report = "running: waiting for the dusk";
                 Time.timeScale = 4f;
                 while (Ready && world.time < 95f) yield return null;
-                if (!Ready) { report = "no match running"; ReleaseStatics(); yield break; }
+                if (!Ready) { report = "NOT JUDGED: no match running"; ReleaseStatics(); yield break; }
             }
             var fx = Object.FindAnyObjectByType<FXDirector>();
             var rig = Object.FindAnyObjectByType<RTSCamera>();
@@ -76,7 +76,7 @@ namespace StarForge.EditorTools
             var sb = new StringBuilder();
             using (var errors = new RosterTrials.ErrorCount())
             {
-                if (!FindField(new System.Random(night ? 17 : 5), out var b, out var d)) { report = "no field"; ReleaseStatics(); yield break; }
+                if (!FindField(new System.Random(night ? 17 : 5), out var b, out var d)) { report = "NOT JUDGED: no field"; ReleaseStatics(); yield break; }
                 var design = new MechDesign { locomotion = night ? MechLocomotion.Tracks : MechLocomotion.Biped, frame = MechFrame.Heavy, utility = MechUtility.Sensors,
                                               className = "Death", pilot = "Trial", callsign = "TRIAL", order = "trials" };
                 design.weapons.AddRange(new[] { MechWeapon.Gatling, MechWeapon.Laser, MechWeapon.Missiles, MechWeapon.Mortar });
@@ -89,7 +89,7 @@ namespace StarForge.EditorTools
                 report = "running: staging";
                 yield return new WaitForSecondsRealtime(2f);
                 var mv = m.GetComponent<MechView>();
-                if (mv == null || !mv.Shown) { report = $"the Mech is not shown (view {(mv != null)})"; rig.scripted = wasScripted; ReleaseStatics(); yield break; }
+                if (mv == null || !mv.Shown) { report = $"NOT JUDGED: the Mech is not shown (view {(mv != null)})"; rig.scripted = wasScripted; ReleaseStatics(); yield break; }
 
                 // Riflemen round it (the breach's blast should take the near ones) and the Mauler that kills it.
                 Vector2 side = new Vector2(-d.y, d.x);
@@ -125,6 +125,8 @@ namespace StarForge.EditorTools
                 bool detonatedOnTime = false;
                 var warmLine = new StringBuilder();
                 int skipFrames = 0;
+                float blackMin = 9f, charFirst = -1f, charNow = 0f; int bare = 0;      // the hull since the core: _Wreck at its least, _Damage first and last
+                var block = new MaterialPropertyBlock();
                 Vector3 standAt = w != null ? w.transform.GetChild(0).position : Vector3.zero;
                 for (int k = 0; k < names.Length; k++)
                 {
@@ -141,6 +143,15 @@ namespace StarForge.EditorTools
                         if (w != null && !w.Detonated && since > 0.6f) { float lo = w.LowestAboveGround(); floatMax = Mathf.Max(floatMax, lo); floatMin = Mathf.Min(floatMin, lo); }
                         if (w != null && w.Detonated && !detonatedOnTime) detonatedOnTime = Mathf.Abs(since - coreAt) < 0.25f;
                         whineMax = Mathf.Max(whineMax, AudioDirector.CoreWhinePitch);
+                        if (w != null && w.Detonated && since > coreAt + 0.2f)
+                            foreach (var r in w.GetComponentsInChildren<MeshRenderer>())
+                            {
+                                r.GetPropertyBlock(block);
+                                if (!block.HasFloat("_Damage")) { bare++; blackMin = 0f; continue; }      // a piece the wreck's block never reached
+                                blackMin = Mathf.Min(blackMin, block.HasFloat("_Wreck") ? block.GetFloat("_Wreck") : 0f);
+                                charNow = block.GetFloat("_Damage");
+                                if (charFirst < 0f) charFirst = charNow;
+                            }
                         yield return null;
                     }
                     if (noShots) { warmLine.Append($"{names[k]} -; "); continue; }
@@ -166,10 +177,12 @@ namespace StarForge.EditorTools
                     sb.AppendLine($"the wreck's ground now: seen by the side {world.Visible(0, new Vector2(rp.x, rp.z))} (the fog lifts by Glare only on screen)");
                 }
                 sb.AppendLine($"worst Editor frame in the first {coreAt + 3f:0.0} s: {worst:0} ms at {worstAt:0.00} s (kill 0, core {coreAt:0.00}); gen-0 GCs by then {gcAtWorst}, in all {System.GC.CollectionCount(0) - gc0}{(noShots ? "; no captures" : "")}");
+                if (w == null) sb.AppendLine("NOT JUDGED: the Mech left no wreck");
                 if (w != null)
                 {
                     float throw_ = 0f;
                     foreach (Transform c in w.transform) throw_ = Mathf.Max(throw_, new Vector2(c.position.x - standAt.x, c.position.z - standAt.z).magnitude);
+                    sb.AppendLine($"{(blackMin >= 0.85f && blackMin <= 1f ? "PASS" : "FAIL")}: the hull stays as black as the core burnt it: _Wreck at its least {blackMin:0.00} (target 0.85), {(bare > 0 ? $"{bare} readings with nothing written, " : "")}while _Damage cooled {charFirst:0.00} -> {charNow:0.00}");
                     sb.AppendLine($"lowest part over the ground in the throes after 0.6 s: {floatMin:0.00} to {floatMax:0.00} m (0 resting, + floating over the crater)");
                     sb.AppendLine($"wreck: sagged {sagMax:0.00} m in the throes, core on time {detonatedOnTime}, {w.transform.childCount} pieces, farthest {throw_:0.0} m, " +
                                   $"{w.fires.Count} fires, heat now {w.Heat:0.00}");
@@ -177,8 +190,8 @@ namespace StarForge.EditorTools
                 sb.AppendLine($"core blasts shown {FXDirector.CoreBlasts - cores0}, hard landings {FXDirector.landings - landings0}, queued sounds played {AudioDirector.LaterPlayed - played0}, " +
                               $"reactor scream up to pitch {whineMax:0.00}");
                 int dead = 0;
-                foreach (var u in spawned) if (u != m && u != killer && !Unit.Live(u)) dead++;
-                sb.Append($"riflemen killed by the breach {dead} of {spawned.Count - 2}; errors {errors.count}" + (errors.first != null ? " first: " + errors.first.Split('\n')[0] : ""));
+                foreach (var u in spawned) if (u != m && u != killer && Out(u)) dead++;
+                sb.Append($"riflemen killed or struck down by the breach {dead} of {spawned.Count - 2}; errors {errors.count}" + (errors.first != null ? " first: " + errors.first.Split('\n')[0] : ""));
             }
             rig.scripted = wasScripted;
             ClearSpawned();
