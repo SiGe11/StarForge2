@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What a change costs a frame, measured with no window, beside whoever works at the Mac, in about a minute.
+"""What a change costs a frame, measured with no window, beside whoever works at the Mac: a minute when it is calm, up to ten beside other runs.
 
   python3 Tools/quiet_cost.py snap NAME [--replace]        build the tree through the Editor queue, keep it as Builds/quiet/NAME.app
   python3 Tools/quiet_cost.py builds BEFORE AFTER          two builds (a kept name or a path), running at once and drawing in turns
@@ -156,9 +156,9 @@ def say(what, r, v):
     if not r.get("n"):
         print(f"{what}: " + (f"parted  before the first moment ({APART[r['partings'] > 1]}): nothing to compare; a switch says what it costs" if "same" in r
                              else "nothing measured" + (f": {r['why']}" if r.get("why") else "")), flush=True); return
-    print(f"{what}: {v}  GPU {r['gpu']:+.2f} ms +-{r['gpu_ci']:.2f}, CPU work {r['cpu']:+.1f}% +-{r['cpu_ci']:.1f} (M instructions a frame: drawing {r['draw']:+.2f}, playing {r['play']:+.2f})  ({r['n']} pictures; GPU by view: "
+    print(f"{what}: {v}  GPU {r['gpu']:+.2f} ms +-{r['gpu_ci']:.2f}, CPU work {r['cpu']:+.1f}% +-{r['cpu_ci']:.1f} (M instructions a frame: drawing {r.get('draw', 0):+.2f}, playing {r.get('play', 0):+.2f})  ({r['n']} pictures; GPU by view: "
           + ", ".join(f"{k} {x:+.2f}" for k, x in r["views"].items()) + (f", each +-{r['view_ci']:.2f}" if "view_ci" in r else "") + ")"
-          + (f"\n  the same match at {r['same']} of {r['of']} moments, and only those are read: {APART[r['partings'] > 1]}" if "same" in r else "")
+          + (f"\n  the same match at {r['same']} of {r['of']} moments, and only those are read: {APART[r.get('partings', 0) > 1]}" if "same" in r else "")
           + (f"\n  {r['crowd']} run(s) parted, one played alike to the end: Unity's crowd, not the change" if "crowd" in r else "")
           + (f"\n  ended early: {r['early']}" if r.get("early") else ""), flush=True)
 
@@ -169,6 +169,12 @@ def app_of(name):
     if not os.path.isdir(p):
         raise SystemExit(f"no player {p}" + ("" if name.endswith(".app") else f" (kept: {', '.join(kept()) or 'none'}; `snap {name}` makes one)"))
     return os.path.abspath(p)
+
+
+def called(app):
+    """A build's name for the log: a kept one's own, else its folder too (every build of a job is called StarForge.app)."""
+    name = os.path.basename(app)[:-4]
+    return name if os.path.dirname(app) == KEEP else f"{os.path.basename(os.path.dirname(app))}/{name}"
 
 
 def kept():
@@ -455,7 +461,7 @@ def cmd_switch(name, app, tries, extra):
 
 def cmd_builds(before, after, tries, kind="builds", limit=GPU_LIMIT, extra=()):
     a, b = app_of(before), app_of(after)
-    what = f"{os.path.basename(a)[:-4]} -> {os.path.basename(b)[:-4]}"
+    what = f"{called(a)} -> {called(b)}"
     notes = [note_of(os.path.basename(x)[:-4]) for x in (a, b)]
     if all(notes):
         d = differ(*notes)
@@ -545,7 +551,7 @@ def main(argv=None):
     for p in sorted(os.listdir(a.what[0])):
         if m := re.fullmatch(r"(\d+)(before|after)?\.csv", p): runs.setdefault(m[1], []).append(os.path.join(a.what[0], p))
     r = read([load(*ps) for ps in runs.values()])
-    v = verdict(r); say(os.path.basename(a.what[0].rstrip("/")), r, v)
+    v = verdict(r, TOTAL_LIMIT if a.what[0].rstrip("/").endswith("-total") else GPU_LIMIT); say(os.path.basename(a.what[0].rstrip("/")), r, v)
     return EXITS.get(v, 2)
 
 
@@ -611,6 +617,11 @@ def selftest():
             said.append((len(had), code))
         LOG = log
         check(said[0] == (2, 3) and said[1][0] >= 2 and said[1][1] == 0, f"it runs again after a parting, twice at most for a changed match {said}")
+        with contextlib.redirect_stdout(io.StringIO()) as out:      # a line of the log's first hour, and one of 25 December
+            say("A -> A", {"n": 16, "gpu": 0.1, "gpu_ci": 0.5, "cpu": 3.0, "cpu_ci": 1.6, "views": {"base": 0.1}}, "OVER")
+            say("anchor -> tree", {"n": 16, "gpu": 0.2, "gpu_ci": 0.5, "cpu": 0.3, "cpu_ci": 1.3, "same": 3, "of": 4, "views": {"base": 0.1}}, "parted")
+        check("OVER" in out.getvalue() and "3 of 4 moments" in out.getvalue(), "the log's oldest lines can be read")
+        check((called("/x/job-1/StarForge.app"), called(os.path.join(os.path.dirname(LOG), "anchor.app"))) == ("job-1/StarForge", "anchor"), "the log says which build it was")
         r = read([sample(d, "e.csv", (14, 32), (14, 32), marks="a b", end="the match was over")])
         check(verdict(r) == "unclear" and r["early"] == "the match was over", "nor is a match that ended early")
         r = read([sample(d, "e.csv", (14, 32), (14, 32), marks="a b", end="the match was over") for _ in range(2)])

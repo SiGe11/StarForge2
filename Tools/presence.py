@@ -28,6 +28,8 @@ LOOK = 20               # s between two looks of `wait`
 ASKED = 15 * 60         # s a session's cards go through after he asked it for its questions
 KEPT = os.path.join(ROOT, ".git", "sf_presence.kept")      # one file a session: what it could not ask him
 ORPHAN = 12 * 3600      # s after which another session asks what the closed one could not
+LIKE = 0.34             # share of the shorter text's words at which an answered question is a kept one, asked again
+PLAIN = set("the and for not now may shall should would which what how that this with was are has have you his him its yes keep kept back leave recommended choose chose instead".split())
 
 
 def span(s):
@@ -98,12 +100,35 @@ def keep(session, text, listed=False):
     write(session, d)
 
 
-def settle(session, told_only=False, answered=False):
+def settle(session, told_only=False):
     d = kept(session)
     d["items"] = [i for i in d["items"] if told_only and not i.get("told")]
-    if answered: d["answered"] = time.time()
-    if d["items"] or answered: write(session, d)
+    if d["items"]: write(session, d)
     elif os.path.exists(kept_file(session)): os.remove(kept_file(session))
+
+
+def words(text): return set(re.findall(r"[^\W_]{3,}", text.lower())) - PLAIN
+
+
+def answered(session, questions):
+    """He has answered a card: each question on it settles the one kept question it is likest to (they are asked again in other words),
+    and a list it speaks of. What no question fits stays kept: a card holds four, and it may have been about something else."""
+    d = kept(session)
+    for q in questions:
+        said = words(f"{q.get('question')} {q.get('header')} " + " ".join(str(o.get("label")) for o in q.get("options") or []))
+        like = lambda i: len(said & words(i["text"])) / max(1, min(len(said), len(words(i["text"]))))
+        told = [i for i in d["items"] if i.get("told") and like(i) >= LIKE]
+        best = max((i for i in told if not i.get("list")), key=like, default=None)
+        gone = [i for i in told if i.get("list") or i is best]
+        d["items"] = [i for i in d["items"] if not any(i is g for g in gone)]
+    d["answered"] = time.time()
+    write(session, d)
+
+
+def more(session):
+    """After the reminder he answered a card, and a question that was kept is still open: remind once or twice more, then it is the session's word."""
+    d = kept(session)
+    return d.get("answered", 0) > d.get("reminded", 0) and any(1 <= int(i.get("told") or 0) < 3 and not i.get("list") for i in d["items"])
 
 
 def alive(pid):
@@ -115,13 +140,14 @@ def reminder(session, who="you"):
     """What a session is handed when he is back, or None."""
     d = kept(session)
     if not d["items"]: return None
-    for i in d["items"]: i["told"] = True
+    for i in d["items"]: i["told"] = int(i.get("told") or 0) + 1
+    d["reminded"] = time.time()
     write(session, d)
     return ("The author is at the Mac again. While he was away " + who + " could not ask him this:\n" + "\n".join("- " + i["text"] for i in d["items"]) +
             "\nAsk him now by AskUserQuestion, before other work (not if he is just leaving), also what was decided by a safe default since (\"I chose X: keep it, or Y?\"). "
             "What matters to him: what a player sees or feels, a rule or number of the game, a target taken or missed, a cost, a licence, anything hard to undo. "
             "Not file names, tools or the order of work. Leave out what he has answered in text. A list in the closing message does not replace the card. "
-            f"Nothing left that matters: `python3 Tools/presence.py settled{'' if who == 'you' else ' ' + session}`.")
+            f"A question that is still here though he has answered it, or nothing left that matters: `python3 Tools/presence.py settled{'' if who == 'you' else ' ' + session}`.")
 
 
 def orphans(now=None):
@@ -225,9 +251,35 @@ def selftest():
         check("Wide or narrow?" in call("HERE", "Stop").get("reason", ""), "and the turn does not end without the card")
         call("HERE", "PostToolUse", **q)
         check(kept(me)["items"] == [], "his answer settles it")
+        # more than one card holds, asked again in other words
+        Q = lambda t, *o: {"question": t, "options": [{"label": x} for x in o]}
+        six = [Q("Should the Lancer cost 180 ore?", "Yes", "No"), Q("Which roof for the Foundry, flat or gabled?", "Flat", "Gabled"), Q("Delete the old wind sounds?", "Delete", "Keep"),
+               Q("May rain put out burning grass?", "Rain stops it", "No"), Q("How many Diggers at the start?", "Four", "Six"), Q("Shall the menu music be quieter?", "Quieter", "As now")]
+        for i in range(0, 6, 3): call("AWAY", "PreToolUse", tool_name="AskUserQuestion", tool_input={"questions": six[i:i + 3]})
+        call("HERE", "Stop")
+        call("HERE", "PostToolUse", tool_name="AskUserQuestion", tool_input={"questions": [Q("Something else: which map next?", "Moor", "Coast")]})
+        check(len(kept(me)["items"]) == 6, "a card about something else settles none of six")
+        again = [Q("I set the Lancer to 180 ore: keep it?", "Keep 180", "Back to 200"), Q("The Foundry has a flat roof now. Keep it, or gabled?", "Flat", "Gabled"),
+                 Q("The old wind sounds are still there. Delete them?", "Delete", "Keep"), Q("Burning grass goes out in rain now: keep it?", "Keep", "No")]
+        call("HERE", "PostToolUse", tool_name="AskUserQuestion", tool_input={"questions": again})
+        left = [i["text"][:12] for i in kept(me)["items"]]
+        check(left == ["How many Dig", "Shall the me"], f"a card with four of six leaves two kept: {left}")
+        check("How many Diggers" in call("HERE", "Stop", stop_hook_active=True).get("reason", ""), "and the turn does not end without them")
+        check(call("HERE", "Stop", stop_hook_active=True) == {} and kept(me)["items"] == [], "unless the session finds, reminded again, that they do not matter")
+        settle(me)
+        call("HERE", "PostToolUse", **q)
         listed = "Done.\n\n**Decided without you** (tell me)\n- **Passes:** narrow ones no longer count."
         check(call("HERE", "Stop", last_assistant_message=listed) == {}, "a list after his answer is only a report")
-        settle(me); os.path.exists(kept_file(me)) and os.remove(kept_file(me))
+        write(me, {"items": [], "answered": time.time() - 40 * 60})
+        check(call("AWAY", "Stop", last_assistant_message=listed) != {} and "Passes" in str(kept(me)["items"]), "a list made while he is away is kept, though he answered a card 40 min before")
+        check("Passes" in call("HERE", "UserPromptSubmit", prompt="x")["hookSpecificOutput"]["additionalContext"], "and handed back when he returns")
+        write(me, {"items": [], "answered": time.time() - 40 * 60})
+        check("Passes" in call("HERE", "Stop", last_assistant_message=listed).get("reason", ""), "nor does that old card excuse it while he is here")
+        for text in ("Decided while you were away:\n- **Passes:** narrow", "Decided without you - Passes are narrow", "**Decisions without you:** Passes", "| Decided without you | Why |\n|---|---|\n| Passes | narrow |",
+                     "## Decided without you\n\n| Choice | Why |\n|---|---|\n| Passes | narrow |"):
+            settle(me)
+            check("Passes" in call("HERE", "Stop", last_assistant_message=text).get("reason", ""), f"a list too: {text.splitlines()[0]}")
+        settle(me)
         check("Passes" in call("HERE", "Stop", last_assistant_message=listed).get("reason", ""), "a list without a card is sent back")
         check(call("HERE", "Stop", stop_hook_active=True, last_assistant_message=listed) == {} and kept(me)["items"] == [], "once: nothing in it mattered")
         for text in ("**Decided without you:** none", 'It goes under "Decided without you": each choice.', "Nothing was decided without you today."):

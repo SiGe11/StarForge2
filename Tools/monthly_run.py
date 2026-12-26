@@ -174,6 +174,7 @@ def needs():
            if not os.path.isdir(os.path.join(quiet_cost.KEEP, n + ".app"))]
     if "AC Power" not in fps_batch.batt_line(): out.append("not on the charger")
     if fps_batch.screen_locked(): out.append("the screen is locked (a locked screen caps the player at 20 fps)")
+    if quiet_cost.around()["video"]: out.append("a video or a call is on (or another program keeps the display on): full screen would lie over it")
     if quiet_cost.background_run.paused(): out.append("testing is paused (queue.py resume)")
     if who := lane_taken(): out.append(f"the player lane is taken ({who}): an evaluation, a league or a cost check goes on")
     if shutil.disk_usage(ROOT).free < 3 << 30: out.append("under 3 GB free")
@@ -446,6 +447,7 @@ def main():
               (f" left of the run begun {os.path.basename(d)}" if d else ", two hours at most, or in parts"))
         return 2 if why else 0
     d = os.path.abspath(a.where or a.dir or (unfinished() if a.cmd == "run" else newest()) or os.path.join(HOME, time.strftime("%Y-%m-%d")))
+    if a.cmd in ("report", "accept") and not os.path.isdir(d): print("no monthly run yet"); return 2
     return {"run": lambda: run(d, a.budget_min), "report": lambda: report(d), "accept": lambda: accept(d)}[a.cmd]()
 
 

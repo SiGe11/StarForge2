@@ -126,7 +126,9 @@ def selftest():
         if re.fullmatch(r"\w+\.\w+", check) and check not in have: bad.append(f"no such check: {check}")
         if mins != "log": float(mins)
     files = [os.path.relpath(f, ROOT) for d in ("Scripts", "UI", "Editor", "Shaders") for f in glob.glob(os.path.join(ROOT, f"Assets/StarForge/{d}/**/*"), recursive=True) if f.endswith(CODE)]
-    bad += [f"no row: {f}" for f in files if not any(r[0].search(f) for r in rows)]
+    probe = "Assets/StarForge/Scripts/World/NoSuchScript.cs"      # a row that takes any script at all says nothing about one: it does not count
+    own_rows = [r for r in rows if not r[0].search(probe)]
+    bad += [f"no row: {f}" for f in files if not any(r[0].search(f) for r in own_rows)]
     # the author, 2026-12-26: whoever touches smoke, fire, fog, plants or the ground looks at them
     unseen = lambda f, rs: re.search(DISPLAY, f) and not any(r[2] != "if" and re.match(PICTURES, r[3]) and r[0].search(f) for r in rs)
     bad += [f"no check that shows it, only trials with the display off: {f}" for f in files if unseen(f, rows)]

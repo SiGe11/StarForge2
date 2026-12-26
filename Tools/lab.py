@@ -13,7 +13,8 @@ through the Editor queue (about 20 s of the Editor), so a rule still staged goes
 --stage`). A run has its own home folder and preferences, both empty: nothing of his is read or written, and no static
 is left behind for the next run. A trial the table calls `bare` reads only rules: with --fast its display parts are off as
 in an evaluation (about 40 % less time), unless --drawn. Relative paths (Temp/...) are the repository's, as in the Editor.
-Exit 0 finished (read the numbers), 1 it did not start, INCOMPLETE or an exception, 2 nothing ran or no report was found
+Exit 0 finished (read the numbers), 1 it did not start, INCOMPLETE, an exception, or a line of its own that begins with FAIL,
+NOT JUDGED or VOID, 2 nothing ran or no report was found
 for it, 3 the trial needs the Editor (assets, imports, windows: run it as a queue job), 4 it cannot tell whether the report
 is the last one, 124 out of time. `queue.py pause` holds it. A report is taken for the last when it no longer says that it is
 at work and has read the same for 3 s; that is known to hold only for the trials in Tools/lab/trials.txt. Any other is watched
@@ -193,6 +194,11 @@ def tidy():
     for old in runs[:-KEEP_RUNS]: shutil.rmtree(os.path.join(HOME, "runs", old), ignore_errors=True)
 
 
+def unmet(said):
+    """The first line in which the report itself says that it failed or tested nothing, or None."""
+    return next((l for l in said.split("\n") if re.match(r"(FAIL(ED)?(?! 0\b)|NOT JUDGED|VOID|INCOMPLETE)\b", l)), None)
+
+
 def run(name, report, until, seconds, use, add, fast=False, seed=None, bare=None):
     if not re.fullmatch(r"[\w.]+\.\w+", name): print(f"not Type.Method: {name}"); return 2
     how, its_seed, pattern, note = known().get(name.replace("StarForge.EditorTools.", ""), ("", None, None, ""))
@@ -233,6 +239,7 @@ def run(name, report, until, seconds, use, add, fast=False, seed=None, bare=None
         with open(out, errors="replace") as f: first, _, said = f.read().partition("\n")
         code = int(first)                                  # the player kills itself once it is written
         print(said.rstrip())
+        if code == 0 and (no := unmet(said)): code = 1; print(f"[lab] by its own words: {no[:160]}")
     elif os.path.exists(out + ".now"):
         with open(out + ".now", errors="replace") as f: print("still at " + f.read().rstrip())
     where = os.path.relpath(d, ROOT)
@@ -261,6 +268,9 @@ def selftest():
     check(re.search(r"busy='([^']+)'", sh)[1] == re.search(r'Busy = new Regex\(@"([^"]+)"', cs)[1], "the player tells a running trial as editor.sh does")
     check(run("x.y", None, None, 1, ["Assets/StarForge/Scripts/A.cs=b"], []) == 2, "a staged rule is refused")
     source = "".join(open(os.path.join(d, f), errors="replace").read() for t in ("Editor", "Scripts") for d, _, fs in os.walk(os.path.join(ROOT, "Assets/StarForge", t)) for f in fs if f.endswith(".cs"))
+    says = [("staging\nPASS: 0 dropped\n  FAIL one row of a table", None), ("staging\nFAIL 2: Temp/x.png", "FAIL 2: Temp/x.png"), ("ok   a\nFAIL b\n1 failed", "FAIL b"),
+            ("NOT JUDGED: map 1000", "NOT JUDGED: map 1000"), ("FAIL 0: Temp/x.png", None), ("0 failed of 46, errors 0", None), ("FAILED", "FAILED")]
+    check(all(unmet(t) == want for t, want in says), "a report that says itself that it failed, or tested nothing, does not end with 0")
     gone = [n for n, (how, *_) in known().items() if how not in ("bare", "fast", "clock", "editor") or not all(re.search(p, source) for p in (rf"class {n.split('.')[0]}\b", rf"static string {n.split('.')[1]}\("))]
     check(not gone, f"every trial in the table exists ({', '.join(gone) or len(known())})")
     print(f"{len(failed)} failed")

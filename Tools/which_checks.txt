@@ -76,7 +76,7 @@ Scripts/World/(Vegetation|Wind)             ; 3 ; each ; MathChecks.Run ; 1 ;
 Scripts/World/(Vegetation|Wind)             ; 3 ; each ; AgentPlay.TreeLook ; 1 ; in the Editor, read Temp/trees_*.png; a building's fire: AgentPlay.BuildingFireLook
 Scripts/World/GroundDeformer                ; 3 ; each ; ReloadGuardTrials.Deformer ; log ;
 Scripts/World/(UnitView|SoldierRigView)     ; 3 ; each ; SurfaceTrials.Live ; log ;
-(View/(LooseParts|FXDirector.Damage)|World/UnitView|SF_Unit|DamageTrials|SFAssetPostprocessor) ; 3 ; each ; DamageTrials.Look ; 1 ; read Temp/damage_look_*.png; Check and Sheet in edit mode first, Reimport after a change of LooseParts
+(View/(LooseParts|FXDirector.Damage|UnitWreck|MechWreck)|World/UnitView|SF_Unit|DamageTrials|SFAssetPostprocessor) ; 3 ; each ; DamageTrials.Look ; 1 ; read Temp/damage_look_*.png; Check and Sheet in edit mode first, Reimport after a change of LooseParts
 Scripts/World/MapGen/                       ; 3 ; each ; MapChecks.Report ; log ;
 Scripts/World/MapGen/                       ; 3 ; each ; AgentPlay.GroveBatch ; log ;
 Scripts/World/MapGen/                       ; 3 ; each ; MapPrint.Pair ; 1 ; the 1 v 1 field the same as before, where it should be: compare the two answers
@@ -175,7 +175,9 @@ StarForge/(Data/(?!Units/)|Prefabs/|Map/|Art/|Resources/|Audio/|Scenes/) ; 2 ; e
 ^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; each ; player Quick ; 2 ; queue.py player-eval quick
 ^ProjectSettings/(NavMeshAreas|TimeManager|DynamicsManager|TagManager) ; 4 ; end ; Editor Full ; 8 ;
 ^Packages/                                  ; 3 ; each ; player Quick ; 2 ; and a player build
-^ProjectSettings/ProjectVersion             ; 4 ; each ; GroundLook.Run ; log ; an engine upgrade: the upgrade-dependency skill has the whole list; this one shows the physics engine
+^ProjectSettings/(ProjectVersion|DynamicsManager) ; 4 ; each ; GroundLook.Run ; log ; an engine upgrade: the upgrade-dependency skill has the whole list; this one shows the physics engine
 ^ProjectSettings/ProjectVersion             ; 4 ; each ; player Quick ; 2 ; and a player build
 (Editor/BuildMac|Scripts/Game/DevFlags)\.cs$|^CHANGELOG\.md$|^docs/release-readme\.txt$ ; 2 ; if ; Tools/check_release.py ; 3 ; a public download is to be made: after BuildMac.BuildRelease, then --control on the test build
 ^Tools/.*\.(py|sh|cs)$                      ; 2 ; each ; its --selftest, --dry-run or controls ; 1 ;
+Scripts/Game/(LabRunner|Undrawn)\.cs|Tools/lab\.py|Tools/lab/EditorStandIn ; 2 ; each ; AuditTrials.Evidence ; log ; lab.py run ... --fast: 17.2 / 17.3 / 17.0 s; then AgentPlay.OrderTrial bare and with --drawn
+Scripts/Game/QuietCost\.cs|Tools/quiet_cost\.py ; 2 ; each ; quiet_cost.py builds anchor anchor ; 1 ; ok or unclear, never OVER; and read its pictures (-sfquietshots)
