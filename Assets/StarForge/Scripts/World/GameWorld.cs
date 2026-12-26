@@ -26,6 +26,9 @@ namespace StarForge.World
         /// burst on the ground short of it or where it used to be.</summary>
         public int shellHits, shellMisses;
 
+        // ---- research (GameWorld.Survey): bearings in hand, all it ever took, sheets drawn, ore spent on them
+        public int bearings, bearingsTaken, sheetsDrawn, surveyOreSpent;
+
         // ---- the testing cheat (GameWorld.Cheat)
         /// <summary>This side used it: its win will be taken away.</summary>
         public bool cheater;
@@ -108,7 +111,11 @@ namespace StarForge.World
         /// <summary>A field celebrant fell to a stray round or burst (GameWorld.Celebrants): <c>team</c> hers, <c>pos</c> where.</summary>
         CelebrantFell,
         /// <summary>The field net says why something the player asked was declined (GameWorld.SayWhy): <c>text</c>, <c>pos</c> where.</summary>
-        Why
+        Why,
+        /// <summary>A Surveyor's bearing (GameWorld.Survey): <c>pos</c> the outcrop, <c>index</c> the side's bearings now.</summary>
+        BearingTaken,
+        /// <summary>A sheet drawn at the Survey Post: <c>index</c> which (SurveySheet), <c>text</c> says so.</summary>
+        SheetDrawn
     }
 
     /// <summary>What a Mech's AI tells its side (MechBrain).</summary>
@@ -469,6 +476,7 @@ namespace StarForge.World
             BeginOre(seed);
             BeginWounds(seed);
             BeginGuild();
+            BeginSurvey();
             BeginRubble();
             RebuildGrid();
             Sight.Refresh(this, true);
@@ -797,6 +805,7 @@ namespace StarForge.World
             TickMorale();
             TickWounds(dt);
             TickGuild();
+            TickSurvey();
 
             visTimer -= dt;
             if (visTimer <= 0f) { UpdateVisibility(); visTimer = 0.12f; }
@@ -1958,6 +1967,7 @@ namespace StarForge.World
             if (!CanPlace(what, where)) return Refuse(team, "Cannot build there");
             if (what == UnitType.FieldHospital && !NearOwnWorks(team, where)) return Refuse(team, "A field hospital must stand near your own structures");
             if (what == UnitType.FieldHospital && HospitalsOf(team) >= HospitalsMax) return Refuse(team, "Two field hospitals stand already: dismantle one first");
+            if (what == UnitType.SurveyPost && PostsOf(team) > 0) return Refuse(team, OnePost);
 
             factions[team].ore -= D.cost;
             // Structures sit square to the map so a base reads as planned.
@@ -2009,7 +2019,7 @@ namespace StarForge.World
                 string why = HunterBarred(team);
                 if (why != null) return Refuse(team, why);
             }
-            if (WingCreed.WingOf(what) >= 0)   // a wing's own company (backlog 51c)
+            if (WingCreed.WingOf(what) >= 0 || what == UnitType.Surveyor)   // a wing's own company (backlog 51c); two Surveyors a side
             {
                 string why = TrainBarred(team, what);
                 if (why != null) return Refuse(team, why);
@@ -2054,8 +2064,9 @@ namespace StarForge.World
                 if (hovered.Type == UnitType.Ore)
                 {
                     CmdHarvest(sel, hovered);
+                    CmdSurvey(sel, hovered);
                     var rest = new List<Unit>();
-                    foreach (var u in sel) if (Unit.Live(u) && !u.def.harvester && u.def.IsMobile) rest.Add(u);
+                    foreach (var u in sel) if (Unit.Live(u) && !u.def.harvester && u.Type != UnitType.Surveyor && u.def.IsMobile) rest.Add(u);
                     if (rest.Count > 0) CmdMove(rest, worldPos, false);
                     return;
                 }

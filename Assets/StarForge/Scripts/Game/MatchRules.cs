@@ -75,6 +75,17 @@ namespace StarForge.Game
 
         public bool Allows(UnitType t) => allowed == null || allowed.Contains(t);
 
+        HashSet<SurveySheet> sheets;   // null: all four
+        /// <summary>Only these sheets may be drawn at this side's Survey Post (added to what was allowed before; none named: none).</summary>
+        public SideRules Sheets(params SurveySheet[] which)
+        {
+            sheets ??= new HashSet<SurveySheet>();
+            foreach (var s in which) sheets.Add(s);
+            return this;
+        }
+
+        public bool Allows(SurveySheet s) => sheets == null || sheets.Contains(s);
+
         /// <summary>Soldiers and no base: nothing to build, nothing to build with, and the side stands while anyone does.</summary>
         public SideRules UnitsOnly()
         {
@@ -117,6 +128,8 @@ namespace StarForge.Game
 
         /// <summary>Every outcrop's size against the usual, one factor for the whole field, so twins stay twins.</summary>
         public float oreScale = 1f;
+        /// <summary>Seconds a Surveyor reads an outcrop; 0 the usual (GameWorld.SurveyReadTime).</summary>
+        public float readTime;
 
         /// <summary>The opposing staff's grade; null: the setup's.</summary>
         public AIDifficulty? grade;
@@ -146,6 +159,9 @@ namespace StarForge.Game
             if (t == UnitType.FieldHospital && !wounds) return true;
             return team >= 0 && team < sides.Count && !sides[team].Allows(t);
         }
+
+        /// <summary>The same for a sheet of the Survey Post (GameWorld.SheetBarred).</summary>
+        public bool Bars(int team, SurveySheet s) => team >= 0 && team < sides.Count && !sides[team].Allows(s);
 
         /// <summary>The match's night, when the rules name one; false: the map and the gate decide (NightRules.ForMatch).</summary>
         public bool TrySky(out NightPlan plan)

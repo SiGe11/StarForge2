@@ -13,7 +13,8 @@ using StarForge.World;
 namespace StarForge.View
 {
     public enum CardKind { None, Build, Train, AttackMove, Stop, Hold, CancelQueue, CancelConstruction, CancelPlacement, MechUpgrade, CancelUpgrade, Info,
-                           ArmyUpgrade, CancelResearch, BuildMenu, MenuBack, FireAt, Dismantle, StrikePlan }
+                           ArmyUpgrade, CancelResearch, BuildMenu, MenuBack, FireAt, Dismantle, StrikePlan,
+                           DrawSheet, CancelSheet }
 
     /// <summary>Which of the Digger's build cards is open (StarCraft's basic/advanced structures).</summary>
     public enum BuildMenu { None, Basic, Advanced }
@@ -33,6 +34,7 @@ namespace StarForge.View
         public bool enabled;
         public MechUpgrade upgrade;
         public ArmyUpgrade armyUpgrade;
+        public SurveySheet sheet;
         public BuildMenu menu;
         /// <summary>Shown where the cost goes, for a card that costs nothing.</summary>
         public string caption;
@@ -643,6 +645,11 @@ namespace StarForge.View
                 ArmoryCard(into, F, own);
                 return;
             }
+            if (structureType == UnitType.SurveyPost && !mixedStructures && !anyIncomplete && !anyMobile)
+            {
+                SurveyCard(into, F, own);
+                return;
+            }
             // The field hospital's one order (the user's, 2026-12-02): struck for half its cost.
             if (structureType == UnitType.FieldHospital && !mixedStructures && !anyIncomplete && !anyMobile)
             {
@@ -712,8 +719,8 @@ namespace StarForge.View
             if (Open(Defs.AdvancedBuildings) > 0) into.Add(new CardAction { kind = CardKind.BuildMenu, menu = BuildMenu.Advanced, hotkey = 'V', title = "Advanced structures", icon = Defs.Get(UnitType.Armory).icon, caption = "ADV", enabled = true,
                 body = Open(Defs.AdvancedBuildings) < Defs.AdvancedBuildings.Length - (world.TechBarred(team, UnitType.MechBay) ? 1 : 0) ? "What may be raised here."
                     : world.TechBarred(team, UnitType.MechBay)
-                    ? "Armory, Airfield, Biolab and Field Hospital: research, aircraft, creatures and the wounded."
-                    : "Armory, Airfield, Biolab, Mech Bay and Field Hospital: research, aircraft, creatures, your Mech and the wounded." });
+                    ? "Armory, Airfield, Biolab, Survey Post and Field Hospital: research, aircraft, creatures, bearings and the wounded."
+                    : "Armory, Airfield, Biolab, Survey Post, Mech Bay and Field Hospital: research, aircraft, creatures, bearings, your Mech and the wounded." });
         }
 
         int Open(UnitType[] types)
@@ -758,6 +765,7 @@ namespace StarForge.View
             if (once) req += F.bayLost ? "\nYour Mech Bay was destroyed; it can never be raised again." : "\nYou have raised your Mech Bay: there is only ever one.";
             bool full = t == UnitType.FieldHospital && world.HospitalsOf(team) >= GameWorld.HospitalsMax;
             if (full) req += "\nTwo field hospitals stand already: dismantle one first.";
+            if (t == UnitType.SurveyPost && world.PostsOf(team) > 0) { full = true; req += $"\n{GameWorld.OnePost}."; }
             return new CardAction
             {
                 kind = CardKind.Build, type = t, hotkey = d.hotkey, title = "Build " + d.displayName,
@@ -891,6 +899,7 @@ namespace StarForge.View
                         : d.requires != UnitType.None && !world.HasComplete(team, d.requires) ? $"Requires a {Defs.Get(d.requires).displayName}"
                         : c.type == UnitType.MechBay && F.bayPlaced ? (F.bayLost ? "The Mech Bay is lost and cannot be raised again" : "Only one Mech Bay can be raised")
                         : c.type == UnitType.FieldHospital && world.HospitalsOf(team) >= GameWorld.HospitalsMax ? "Two field hospitals stand already: dismantle one first"
+                        : c.type == UnitType.SurveyPost && world.PostsOf(team) > 0 ? GameWorld.OnePost
                         : F.ore < d.cost ? "Not enough ore" : null;
                     if (why != null) world.Raise(new GameEvent { kind = GameEventKind.Refused, team = team, text = why });
                     else { PlacingType = c.type; AttackMoveArmed = false; }
@@ -937,6 +946,7 @@ namespace StarForge.View
                 case CardKind.CancelResearch:
                     foreach (var u in own) if (u.Type == UnitType.Armory && u.researchLine >= 0) { world.CmdCancelArmoryResearch(u); break; }
                     break;
+                case CardKind.DrawSheet: case CardKind.CancelSheet: ExecuteSheet(c, own); break;
             }
         }
 

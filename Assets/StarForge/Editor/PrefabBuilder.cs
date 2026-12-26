@@ -126,6 +126,12 @@ namespace StarForge.EditorTools
                     "The Bearers' own, the cart: an armoured wagon with two litters, which fires nothing. Men struck down are carried to it and stand again at a third of their strength. Two at most."),
                 Def(UnitType.Yeoman,    "Yeoman",     false, false, 0.58f,  55, 6.0f,  9.0f, 16f,  7, 0.70f, 0f,   30, 18,  80, 1, 0, 'Y',
                     "The Returners' own: capes of the second stripe detailed to the knight. From his landing to his fall they are his and take no orders of yours; before and after, they are riflemen like any. Four at most. Requires a Mech Bay."),
+
+                // ---- research (backlog 34, World/GameWorld.Survey)
+                Def(UnitType.SurveyPost,"Survey Post",true,  false, 2.4f,  600, 0, 0, 0, 0, 0, 0, 20, 25, 125, 0, 0, 'T',
+                    "The Host's surveyors draw their sheets here, for bearings and ore. Two steps, one of two sheets each: the one you do not pick is gone for the match. One at a time. Requires a Garrison."),
+                Def(UnitType.Surveyor,  "Surveyor",   false, false, 0.58f,  55, 6.0f,  9.0f, 15f,  9, 0.55f, 0f,   45, 14,  50, 1, 0, 'Y',
+                    "Stands by an outcrop for 15 s and takes its bearing, once an outcrop. By himself he reads those on your half that look safe; right-click an outcrop to send him to any. Falls back from the enemy. Two at most."),
             };
             Find(defs, UnitType.Worker).producer = UnitType.Foundry;
             Find(defs, UnitType.Trooper).producer = UnitType.Garrison;
@@ -203,6 +209,8 @@ namespace StarForge.EditorTools
             R(UnitType.Douser,    d => { d.producer = UnitType.Garrison; d.requires = UnitType.None; d.weapon = WeaponKind.Auto; d.hitsAir = true; d.upgradeClass = UnitClass.Infantry; });
             // Unarmed, takes orders: not a harvester (Unit.Guild reads harvester as "the guild's").
             R(UnitType.Wain,      d => { d.producer = UnitType.Garrison; d.requires = UnitType.None; d.weapon = WeaponKind.Auto; d.hitsAir = false; d.harvester = false; d.heavyArmour = true; d.upgradeClass = UnitClass.Vehicle; });
+            R(UnitType.SurveyPost,d => { d.requires = UnitType.Garrison; });
+            R(UnitType.Surveyor,  d => { d.producer = UnitType.SurveyPost; d.requires = UnitType.None; d.weapon = WeaponKind.Auto; d.hitsAir = true; d.upgradeClass = UnitClass.Infantry; });
             R(UnitType.Yeoman,    d => { d.producer = UnitType.Garrison; d.requires = UnitType.MechBay; d.weapon = WeaponKind.Auto; d.hitsAir = true; d.upgradeClass = UnitClass.Infantry; });
         }
 
@@ -288,6 +296,9 @@ namespace StarForge.EditorTools
                 // The wings' companies wear the nearest kit for now (own models: a follow-up).
                 case UnitType.Pathfinder: case UnitType.Yeoman: return "TROOPER";
                 case UnitType.Douser: return "THUMPER";
+                // Research's stand-ins until their own models (backlog 34, build 3).
+                case UnitType.Surveyor: return "TROOPER";
+                case UnitType.SurveyPost: return "BUNKHOUSE";
                 case UnitType.Wain: return "HAULER";
                 // The Biolab's animals are skinned FBXs of their own (CreatureBody, Art/Fauna/), not ModelFactory models.
                 case UnitType.Skitter: case UnitType.Spitter: case UnitType.Razorwing: case UnitType.Gorehorn: return null;

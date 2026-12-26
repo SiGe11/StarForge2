@@ -151,6 +151,7 @@ namespace StarForge.World
         /// nothing. What the match's own rules bar is TechBarred (GameWorld.Rules).</summary>
         public string TrainBarred(int team, UnitType type)
         {
+            if (type == UnitType.Surveyor) return SurveyorsOf(team) >= SurveyorsMax ? "Two Surveyors at most in the field and on order" : null;
             int wing = WingCreed.WingOf(type);
             if (wing < 0) return null;
             if (!IsSide(team) || !WingCreed.Active) return "Raised only by a wing's own doctrine";

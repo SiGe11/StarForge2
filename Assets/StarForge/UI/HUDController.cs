@@ -29,7 +29,7 @@ namespace StarForge.UI
 
         VisualElement root, hud, inspector, tooltip, alerts, commandCard;
         VisualElement singleInfo, multiGrid, queue, selectionPanel;
-        Label oreLabel, supplyLabel, clockLabel, perfLabel, intelLabel, oreRateLabel;
+        Label oreLabel, supplyLabel, bearingLabel, clockLabel, perfLabel, intelLabel, oreRateLabel;
         Label unitName, unitStats, unitStatus, selectionHint;
         Label tooltipTitle, tooltipCost, tooltipBody;
         Label inspStrategy, inspReason, inspStats;
@@ -126,6 +126,9 @@ namespace StarForge.UI
             selectionPanel = root.Q("selectionPanel");
             HoverTip(root.Q("oreResource"), 0);
             HoverTip(root.Q("supplyResource"), 1);
+            bearingResource = root.Q("bearingResource");
+            bearingLabel = root.Q<Label>("bearingLabel");
+            HoverTip(bearingResource, 2);
             clockLabel = root.Q<Label>("clockLabel");
             perfLabel = root.Q<Label>("perfLabel");
             intelLabel = root.Q<Label>("intelLabel");
@@ -288,6 +291,7 @@ namespace StarForge.UI
                 supplyLabel.text = $"{F.supplyUsed} / {cap}";
                 supplyLabel.EnableInClassList("resource-value--warn", F.supplyUsed >= cap);
             }
+            UpdateBearings(F);
             SampleOreRate(F.oreMined);
             int t = Mathf.FloorToInt(world.time);
             // Paused the time scale is 0: the clock keeps the speed the match resumes at.
@@ -395,7 +399,7 @@ namespace StarForge.UI
                 string owner = (s.team == 1 ? "  · ENEMY" : "") + (s.deserted ? "  · DESERTER" : "") + (s.wounded ? "  · WOUNDED" : "");
                 string rank = s.rank > 0 ? "  " + new string('★', s.rank) : "";
                 unitName.text = d.displayName + rank + owner;
-                if (d.type == UnitType.Ore) unitStats.text = $"{s.oreLeft} ore remaining";
+                if (d.type == UnitType.Ore) unitStats.text = $"{s.oreLeft} ore remaining" + BearingText(s);
                 else if (s.mech != null && s.mech.design != null)
                 {
                     var core = s.mech;
@@ -412,10 +416,11 @@ namespace StarForge.UI
 
             var F = s.team < 2 ? world.factions[s.team] : null;
             bool armory = s.Type == UnitType.Armory && s.researchLine >= 0 && s.team == player.team;
-            bool research = armory || s.Type == UnitType.MechBay && F != null && F.researching >= 0 && s.team == player.team;
+            bool sheet = s.sheetDrawing >= 0 && s.team == player.team;
+            bool research = armory || sheet || s.Type == UnitType.MechBay && F != null && F.researching >= 0 && s.team == player.team;
             bool producing = s.team == player.team && s.queue.Count > 0;
             // An Armory's line is told from the bay's upgrade of the same number.
-            int researchNow = !research ? -1 : armory ? 100 + s.researchLine : F.researching;
+            int researchNow = !research ? -1 : sheet ? 200 + s.sheetDrawing : armory ? 100 + s.researchLine : F.researching;
             bool same = s == queueFor && researchNow == queueResearch && queueShown.Count == (producing ? s.queue.Count : 0);
             for (int i = 0; same && i < queueShown.Count; i++) same = queueShown[i] == s.queue[i];
             if (!same)
@@ -437,7 +442,7 @@ namespace StarForge.UI
                     researchBar.style.height = 8;
                     researchBar.style.marginRight = 8;
                     researchBar.FillColor = new Color(1f, 0.71f, 0.28f);
-                    string what = armory ? GameWorld.ArmyUpgradeOf((ArmyUpgrade)s.researchLine).name : MechParts.Upgrade((MechUpgrade)F.researching).name;
+                    string what = sheet ? GameWorld.SheetOf((SurveySheet)s.sheetDrawing).name : armory ? GameWorld.ArmyUpgradeOf((ArmyUpgrade)s.researchLine).name : MechParts.Upgrade((MechUpgrade)F.researching).name;
                     var slot = new Label(what.ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
                     slot.AddToClassList("comms-hint");
                     row.Add(researchBar);
@@ -461,7 +466,8 @@ namespace StarForge.UI
                     }
             }
             if (researchBar != null)
-                researchBar.Value = armory ? 1f - Mathf.Clamp01(s.researchLeft / Mathf.Max(0.01f, s.researchTotal))
+                researchBar.Value = sheet ? 1f - Mathf.Clamp01(s.sheetLeft / Mathf.Max(0.01f, s.sheetTotal))
+                                  : armory ? 1f - Mathf.Clamp01(s.researchLeft / Mathf.Max(0.01f, s.researchTotal))
                                            : 1f - Mathf.Clamp01(F.researchLeft / Mathf.Max(0.01f, F.researchTotal));
             if (queueBar != null) queueBar.Value = 1f - Mathf.Clamp01(s.queueTimer / Mathf.Max(0.01f, Defs.Get(s.queue[0]).buildTime));
         }
@@ -521,6 +527,7 @@ namespace StarForge.UI
                 if (!u.Complete) return $"Under construction · {u.buildProgress * 100f:0}%";
                 if (u.team != player.team && !MatchSettings.spectate) return "";   // what it makes is not ours to see
                 if (u.queue.Count > 0) return $"Training {Defs.Get(u.queue[0]).displayName} · {u.queueTimer / world.TrainRate(u.team):0}s";
+                if (u.sheetDrawing >= 0) return $"Drawing the {GameWorld.SheetOf((SurveySheet)u.sheetDrawing).name} · {u.sheetLeft:0}s";
                 if (u.researchLine >= 0) return $"Researching {GameWorld.ArmyUpgradeOf((ArmyUpgrade)u.researchLine).name} · {u.researchLeft:0}s";
                 if (u.Spared)
                 {
@@ -550,6 +557,7 @@ namespace StarForge.UI
             {
                 case Order.Harvest: return u.working ? "Mining" : "Heading to ore";
                 case Order.Return: return world.NearestDropoff(u) == null ? $"Holding {u.carrying} ore · no Foundry" : $"Returning {u.carrying} ore";
+                case Order.Survey: return u.working ? $"Reading the outcrop · {Mathf.CeilToInt(world.ReadTime - u.readFor)}s" : "Heading to an outcrop";
                 case Order.Build: return u.working ? "Constructing" : "Moving to build site";
                 case Order.Attack: return "Attacking";
                 case Order.AttackMove: return u.target != null ? "Engaging" : "Attack-moving";
@@ -638,7 +646,7 @@ namespace StarForge.UI
         int oreSampleHead = -1, oreSampleCount;
         float nextOreSample;
         int shownRate = int.MinValue;   // as shown; -1 until 10 s are sampled
-        int hoveredResource = -1;       // 0 ore, 1 supply
+        int hoveredResource = -1;       // 0 ore, 1 supply, 2 bearings
         int tipResource = -1, tipA, tipB;
         bool selectionEmpty, cardEmpty;
 
@@ -671,6 +679,7 @@ namespace StarForge.UI
         {
             int team = player != null ? player.team : 0;
             var F = world.factions[team];
+            if (hoveredResource == 2) { BearingTooltip(F); return; }
             int a = hoveredResource == 0 ? shownRate : F.supplyUsed;
             int b = hoveredResource == 0 ? 0 : world.SupplyCap(team);
             if (hoveredResource == tipResource && a == tipA && b == tipB) return;
@@ -752,6 +761,9 @@ namespace StarForge.UI
                     break;
                 case GameEventKind.ArmyUpgradeComplete when e.team == me:
                     Dispatch("ARMORY", e.text, "alert--good", 2.6f);
+                    break;
+                case GameEventKind.SheetDrawn when e.team == me:
+                    Dispatch("THE SURVEY POST", e.text, "alert--good", 2.6f);
                     break;
                 case GameEventKind.Desertion:
                     if (e.team == me)

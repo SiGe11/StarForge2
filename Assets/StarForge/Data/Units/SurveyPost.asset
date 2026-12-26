@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bea8dcdffa772411b8732f9c9b8585a7, type: 3}
+  m_Name: SurveyPost
+  m_EditorClassIdentifier: Assembly-CSharp::StarForge.Sim.UnitDef
+  type: 38
+  displayName: Survey Post
+  blurb: 'The Host''s surveyors draw their sheets here, for bearings and ore. Two steps, one of two sheets each: the one you do not pick is gone for the match. One at a time. Requires a Garrison.'
+  building: 1
+  neutral: 0
+  radius: 2.4
+  hp: 600
+  speed: 0
+  turnRate: 0
+  range: 0
+  damage: 0
+  cooldown: 0
+  splash: 0
+  sight: 20
+  bonusVsWorkers: 1
+  weapon: 0
+  hitsAir: 0
+  hitsGround: 1
+  minRange: 0
+  vsLight: 1
+  vsHeavy: 1
+  vsStructure: 1
+  vsAir: 1
+  vsMech: 1
+  bounces: 0
+  ignite: 0
+  upgradeClass: 0
+  harvester: 0
+  builder: 0
+  carry: 8
+  harvestTime: 1.6
+  heavyArmour: 0
+  flying: 0
+  fixedWing: 0
+  altitude: 0
+  organic: 0
+  buildTime: 25
+  cost: 125
+  supplyCost: 0
+  supplyGive: 0
+  hotkey: 84
+  producer: -1
+  requires: 5
+  prefabs:
+  - {fileID: 4510241373650911909, guid: 03c418540a37844d0a90d0fe628a09f1, type: 3}
+  - {fileID: 7706762381600996527, guid: de1392291ff6347b0ba832af7341b017, type: 3}
+  icon: {fileID: 2800000, guid: 05c23837eac8e44dda5ea87b7897b0ac, type: 3}
+  visualRadius: 2.614
+  visualHeight: 1.75

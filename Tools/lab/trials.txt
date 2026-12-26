@@ -42,6 +42,11 @@ SayWhyTrials.Run ; fast ; - ; 16 s: ok
 SeasonTrials.SaveFile ; fast ; - ; 4 s: 0 failed
 TacticalTrials.Restart ; bare ; match 2: ; 18 s: three matches in a row, squads, rounds and reports in each
 SurfaceTrials.Live ; fast ; - ; 36 s: 0 faults
+SurveyTrials.Guns ; fast@1000 ; ^errors ; 46 s: 0 failed (a gun unseen without the sheet, shown at its shot and 5.0 s after the last with it)
+SurveyTrials.Rules ; bare@1000 ; ^errors ; 40 s: 0 failed of 51
+SurveyTrials.Stake ; bare@1000 ; ^errors ; 447 s beside other runs (--seconds 1200): 63 % of 40 fights won with the stakes (target 60-70), 197 of 243 men still by them after 10 s
+SurveyTrials.Watch ; bare@1000 ; ^errors ; 22-46 s: 32 of 32 standing at 15 m seen (31 in one run of two), 0 lying at 8 m; 8 outcrops have no clear place
+SurveyTrials.WatchCost ; clock@1000 ; ms a second in turn ; 108 s, alone: 40 outcrops watching for both sides, sight -4.9% (target +10 at most)
 WoundTrials.Field ; bare ; both parts: ; 23 s: 0 target frames (its report says "so far" to the end, which reads as busy without the pattern)
 TacticalTrials.Fight ; fast@1000 ; thrown in all ; 249 s (another run beside it): 5 fields, 15 of 15 fights decided; both thinking, the six won 3 of 5
 TacticalTrials.FightNone ; fast@1000 ; thrown in all ; 28 s: NOT JUDGED: no field found, as it should

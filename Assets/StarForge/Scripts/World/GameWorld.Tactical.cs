@@ -380,6 +380,7 @@ namespace StarForge.World
             float tSpeed = t.Velocity.magnitude;
             k *= 1f + 0.08f * tSpeed;
             k *= 1f - 0.1f * Mathf.Min(s.rank, 3);
+            if (s.Staked) k *= StakeSpread;   // GameWorld.Survey
             return (gun > 0f ? gun : s.def.shotSpread) * k;
         }
 
@@ -581,7 +582,7 @@ namespace StarForge.World
             Vector3 up = Vector3.Cross(dir, right);
             Gauss(out float ex, out float ey);
             float sd = s.def.shotSpread * TacticalRules.BlindSpreadMul * (s.posture == Posture.Prone ? 0.7f : s.posture == Posture.Crouch ? 0.85f : 1f)
-                       * (1f + 1.2f * Mathf.Min(1f, s.suppression));
+                       * (1f + 1.2f * Mathf.Min(1f, s.suppression)) * (s.Staked ? StakeSpread : 1f);
             dir = (dir + right * (ex * sd) + up * (ey * sd)).normalized;
             Vector3 far = muzzle + dir * Mathf.Max(s.def.range * 1.25f, dist + 6f);
             float stop = Sight.FirstStop(muzzle, far, Plants, boulders);
@@ -762,11 +763,13 @@ namespace StarForge.World
         }
 
         /// <summary>A gun gives away where it is: to any enemy that could see it standing up, at once.
-        /// (One already known keeps being known by the usual looks, now that it shows.)</summary>
-        public void RevealShooter(Unit s)
+        /// (One already known keeps being known by the usual looks, now that it shows.) <paramref name="at"/> whom it fires
+        /// at; null (into smoke, at the ground): the point <paramref name="spot"/>. Only the Gun Sheet asks.</summary>
+        public void RevealShooter(Unit s, Unit at, Vector2 spot)
         {
             s.firedAt = time;
             if (!IsSide(s.team)) return;
+            if (sheetSides[(int)SurveySheet.Gun] != 0 && OnGunSheet(s.Type)) GunSheetShows(s, at, spot);
             int own = pactOf[s.team], local = PactOf(LocalSide);
             foreach (int pact in pacts)
             {
@@ -1228,6 +1231,7 @@ namespace StarForge.World
         // ------------------------------------------------------------ sight
         const float SpotHold = 1.2f;          // a side keeps knowing for this long after it last saw it: four passes at 8x, and some over
         const float SpotAlways = 4f;          // anything this near with a clear line is seen, however it lies
+        const float StillHides = 0.85f;       // a man standing still, on top of his posture
         const float FiredShows = 3f;          // a gun gives its owner away for this long
         const float ViewOverGround = 1f;      // a fog cell shows if this much over its ground can be seen
         const float WalkedForNewView = 2.5f;
@@ -1251,7 +1255,7 @@ namespace StarForge.World
             if (soldier)
             {
                 k = e.posture == Posture.Prone ? 0.4f : e.posture == Posture.Crouch ? 0.7f : 1f;
-                if (e.Velocity.sqrMagnitude < 0.25f) k *= 0.85f;
+                if (e.Velocity.sqrMagnitude < 0.25f) k *= StillHides;
             }
             if (!e.def.flying) k *= 1f - (soldier ? 0.5f : 0.25f) * Sight.WoodsAt(e.pos);
             return k;
@@ -1302,6 +1306,7 @@ namespace StarForge.World
             float k = Conceal(e);
             var last = e.SeenLastBy(pact);
             if (Unit.Live(last) && Notices(last, e, k, pact)) { e.Spot(pact, time + SpotHold, last); return; }
+            if (watching.Count > 0 && Watched(e, k, pact)) { e.Spot(pact, time + SpotHold, null); return; }   // the Watch Sheet
             if (!scan) return;
             CellRange(e.pos, 62f, out int x0, out int x1, out int z0, out int z1);
             for (int z = z0; z <= z1; z++)
@@ -1389,6 +1394,7 @@ namespace StarForge.World
                 }
             }
             if (Flares.Count > 0) StampFlares();   // the ground a flare lights, every side's (GameWorld.Companies)
+            if (watching.Count > 0) StampWatch();   // the outcrops that keep watch (GameWorld.Survey)
             VisVersion++;
 
             TickSpotting();

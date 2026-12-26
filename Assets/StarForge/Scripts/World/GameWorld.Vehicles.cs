@@ -281,7 +281,7 @@ namespace StarForge.World
             }
             Tracer(s, muzzle, end, stopped, true);
             SuppressAlong(s, muzzle, end);
-            RevealShooter(s);
+            RevealShooter(s, t, t.pos);
             Vector2 to = t.pos - s.pos;
             Vector3 dir = to.sqrMagnitude > 1e-4f ? new Vector3(to.x, 0f, to.y).normalized : Vector3.forward;
             Raise(new GameEvent { kind = GameEventKind.Fire, unit = s, type = s.Type, team = s.team, pos = muzzle, dir = dir, projectileKind = ProjMG });

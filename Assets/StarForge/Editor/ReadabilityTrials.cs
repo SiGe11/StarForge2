@@ -125,7 +125,7 @@ namespace StarForge.EditorTools
         static readonly UnitType[] Structures =
         {
             UnitType.Foundry, UnitType.Bunkhouse, UnitType.Garrison, UnitType.Sentinel, UnitType.Workshop,
-            UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.MechBay, UnitType.FieldHospital,
+            UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.MechBay, UnitType.FieldHospital, UnitType.SurveyPost,
         };
         static readonly UnitType[] Infantry =
             { UnitType.Trooper, UnitType.Thumper, UnitType.Scorcher, UnitType.Marksman, UnitType.Rocketeer, UnitType.Gunner };

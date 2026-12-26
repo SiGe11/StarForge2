@@ -162,6 +162,7 @@ namespace StarForge.World
             hp = complete ? d.hp : d.hp * 0.08f;
             rally = pos + new Vector2(0f, d.radius + 4f);
             researchLine = -1;
+            ClearSurvey();
             flyHasGoal = false;
             flyVel = Vector2.zero;
             runOut = dip = 0f;
@@ -343,6 +344,7 @@ namespace StarForge.World
                 if (!Complete) return;
                 if (def.Armed) UpdateCombat(dt);
                 if (researchLine >= 0) world.TickArmory(this, dt);
+                if (sheetDrawing >= 0) world.TickSheet(this, dt);
                 UpdateProduction(dt);
                 return;
             }
@@ -357,7 +359,8 @@ namespace StarForge.World
                 hp = Mathf.Min(MaxHp, hp + 0.8f * rank * dt);
 
             TickGuildLook();
-            bool fleeing = def.harvester && WorkerFlees();
+            bool fleeing = (def.harvester || Type == UnitType.Surveyor) && WorkerFlees();
+            if (!fleeing && Type == UnitType.Surveyor) TickSurveyor(dt);
             if (!fleeing && order == Order.Build) UpdateBuild(dt);
             if (!fleeing && (order == Order.Harvest || order == Order.Return)) UpdateHarvest(dt);
             UpdateCombat(dt);
@@ -683,10 +686,10 @@ namespace StarForge.World
                 else if (world.NearestEnemyInReach(this, TacticalRules.PistolRange, true) == null && BlindFire(dt)) return;
             }
             // Auto-acquire unless explicitly told to move without engaging.
-            bool acquires = (order != Order.Move || Careful) && order != Order.Harvest && order != Order.Return && order != Order.Build;
-            // An armed worker (the Prospector) at its work shoots back at what comes into its
+            bool acquires = (order != Order.Move || Careful) && order != Order.Harvest && order != Order.Return && order != Order.Build && order != Order.Survey;
+            // An armed worker (the Prospector; the Surveyor) at its work shoots back at what comes into its
             // reach, and keeps working: it neither chases nor drops the load.
-            if (!acquires && def.harvester && def.weapon != WeaponKind.Auto && (order == Order.Harvest || order == Order.Return))
+            if (!acquires && ((def.harvester && def.weapon != WeaponKind.Auto && (order == Order.Harvest || order == Order.Return)) || order == Order.Survey))
             {
                 if (!Live(target) || world.Allied(target.team, team) || target.inGrounds || target.wounded || target.Spared || Dist(target) - target.def.radius > def.range || !GameWorld.CanHit(this, target))
                     target = world.NearestEnemyInReach(this, def.range, false);
@@ -960,8 +963,9 @@ namespace StarForge.World
             if (Live(target) && StarForge.Sim.TacticalRules.AntiArmour(def.weapon)) world.WarnArmour(this, target);
             // Pinned flat he gets off fewer rounds.
             cooldown = Mathf.Min(cooldown, 0f) + def.cooldown * (mode == SoldierMode.Pinned ? 1.8f : 1f);
-            world.Fire(this, target);
-            world.RevealShooter(this);
+            var at = target;   // the round may kill him, and then target is let go
+            world.Fire(this, at);
+            world.RevealShooter(this, at, at.pos);
             SpendRound();
         }
 
@@ -1175,7 +1179,8 @@ namespace StarForge.World
                 if (n.harvestNode != null) n.MoveToOre(n.harvestNode);
                 else if (n.Guild) n.order = Order.Idle;
             }
-            else
+            // A Surveyor with no rally point set goes to his work by himself (Unit.TickSurveyor).
+            else if (what != UnitType.Surveyor || rallySet)
             {
                 n.order = Order.Move;
                 // With no rally point set, to ground of its own: the spot by the door can lie on a closed-off pocket.

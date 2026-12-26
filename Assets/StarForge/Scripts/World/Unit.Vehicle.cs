@@ -36,11 +36,11 @@ namespace StarForge.World
         {
             float now = world.time;
             if (now < workerFleeUntil) return true;
-            if (order != Order.Harvest && order != Order.Return && order != Order.Build && order != Order.Idle) return false;
+            if (order != Order.Harvest && order != Order.Return && order != Order.Build && order != Order.Idle && order != Order.Survey) return false;
             if (now < workerLookAt) return false;
             workerLookAt = now + 0.5f;
             // The Prospector's gun answers first; a Digger's cutter is no gun.
-            if (def.Armed && Type != UnitType.Worker && hp > MaxHp * 0.4f) return false;
+            if (def.Armed && Type != UnitType.Worker && Type != UnitType.Surveyor && hp > MaxHp * 0.4f) return false;
             var th = world.NearestThreat(this, TacticalRules.WorkerFleeReach);
             if (th == null || th.def.building) return false;
             // By its own Foundry it works on: the army defends the base, and the economy is what it fights with.
@@ -58,6 +58,7 @@ namespace StarForge.World
             workerFlightsLately++;
             workerFleeUntil = now + 5f;
             world.WorkerFlights++;
+            if (Type == UnitType.Surveyor) SurveyorRan(goal);
             return true;
         }
 

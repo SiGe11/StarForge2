@@ -121,10 +121,23 @@
     rotate: 0deg;
 }
 
+/* Bearings: an open ring, neither the ore's lozenge nor the supply's disc. */
+.resource-icon--bearing {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 3px;
+    border-color: #d8f8ff;
+    border-radius: 7px;
+    rotate: 0deg;
+}
+
 .resource-value {
     -unity-font: url("project://database/Assets/StarForge/UI/Fonts/RobotoMono-Bold.ttf");
     font-size: 18px;
     min-width: 70px;
+}
+
+.resource-value--bearing {
+    min-width: 30px;
 }
 
 .resource-value--warn {

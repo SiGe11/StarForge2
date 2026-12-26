@@ -163,9 +163,9 @@ namespace StarForge.Sim
                 d.vsSoldier = 1f / keep;
                 d.pistolInside = 5f;
             }
-            else if (d.type == UnitType.Pathfinder || d.type == UnitType.Douser)
+            else if (d.type == UnitType.Pathfinder || d.type == UnitType.Douser || d.type == UnitType.Surveyor)
             {
-                // Backlog 51c: a pistol is their gun (the flare and the smoke shell are side arms of their own).
+                // Backlog 51c, 34: a pistol is their gun (the flare and the smoke shell are side arms of their own).
                 d.speed = 3.5f;
                 d.range = PistolRange;
                 d.damage = PistolDamage;

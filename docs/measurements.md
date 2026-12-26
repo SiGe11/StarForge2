@@ -456,6 +456,16 @@ Offline port of `Generate`/`Compose`/`Score` (it reproduces `MechDesigns.Armoury
 `MechDuel.RunBaseFreshAllMaulers` on 2026-12-20 (fights `Generate` designs, so the change cannot move it): 8.1 Maulers over twelve designs (3 Light 7.0, 3 Medium 8.3, 6 Heavy 8.5). Weighted by pick shares the fielded bare Mech is ~8.2 before, ~8.0 after (2% lighter, inside the duel's noise): `MechArmyValue` not re-derived.
 Silhouettes repeat whatever the frame: a launcher on a top mount on 82-84% of picked Mechs, an autocannon or rotary cannon on an arm on 75-79%; the trials' fixed designs 777 and 4711 are both autocannon-rotary-missile types, so most Mechs in our own captures look alike.
 
+### World: Research (backlog 34, build 1, 2026-12-26)
+Map 1000, in the lab player (`Editor/SurveyTrials.cs`).
+- `SurveyTrials.Rules`: 0 failed of 51: two Surveyors left alone take 7 bearings in the 110 s after they were ordered; a reading takes 15.0 s; with the stakes a standing man at 20 m is hit by 79% of rounds against 68%.
+- `SurveyTrials.Stake`: 40 fights of 8 Troopers with stakes against 8 without, 35 m, open ground: 63% won (a draw is half; target 60-70), 203 men left against 153. After 10 s 197 of 243 men still stood by their stakes.
+- `SurveyTrials.Guns`: a Thumper behind a ridge and a Marksman at 54 m: unseen without the sheet, with it shown at the shot and until 5.0 s after the last.
+- `SurveyTrials.Watch`: 32 outcrops (8 more had no place in the open with no other outcrop nearer): a man standing at 15 m seen by 32 (31 in the run before), one lying at 8 m by none. In light woods (0.33) the standing man is not seen at 15 m.
+- `SurveyTrials.WatchCost` (real clock, alone, 16 blocks off-on-on-off, medians): 40 outcrops watching for both sides, 113 units: sight 4.99 ms a second against 5.25 without, -4.9% (target +10% at most).
+- **A match without a Survey Post plays as before** (two Fulls of the build before against two of this one, same five maps; the author's card, 2026-12-26: old and new must part no sooner than old and old). First step that differs, over 20 games: earliest 34.1 s in every pairing; median 85.6 s old/old, 73.3 new/new, 77.4-85.9 old/new. Last 10 s mark still equal: mean 87.5 s old/old, 86.5 new/new, 84.5-89.5 old/new. (An early first difference can close again: `player_eval.py diff` reports the first, the 10 s digests show the last.)
+- Evaluations: Fulls before 20/20 twice, after 19/20 twice (both misses Macro 5 at the 900 s cap, which the Full of 2026-12-08 has too); Quick after 4/4; 0 exceptions in all.
+
 ### World: Night truce
 
 *From the World notes (The truce is one flag every gun asks), trimmed 2026-12-01:*

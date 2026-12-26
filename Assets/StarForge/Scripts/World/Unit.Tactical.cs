@@ -60,7 +60,7 @@ namespace StarForge.World
 
         public void Spot(int pact, float until, Unit by)
         {
-            spotted[pact] = until;
+            spotted[pact] = Mathf.Max(until, gunShownUntil[pact]);   // the Gun Sheet's 5 s are not cut short (Unit.Survey)
             seer[pact] = by;
         }
 
@@ -237,7 +237,7 @@ namespace StarForge.World
                 world.FireBlind(this, blindAt);
             }
             blindShotAt = now;
-            world.RevealShooter(this);
+            world.RevealShooter(this, null, blindAt);
             SpendRound();
             return true;
         }

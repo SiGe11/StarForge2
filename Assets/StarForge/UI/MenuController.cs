@@ -2262,6 +2262,11 @@ namespace StarForge.UI
             endOppOfficer.style.display = endNoteTitle.style.display = endNote.style.display = show;
 
             VsRow("ORE MINED", F.oreMined, E.oreMined);
+            if (F.bearingsTaken + E.bearingsTaken + F.sheetsDrawn + E.sheetsDrawn > 0)
+            {
+                VsRow("BEARINGS TAKEN", F.bearingsTaken, E.bearingsTaken);
+                VsRow("SHEETS DRAWN", F.sheetsDrawn, E.sheetsDrawn);
+            }
             VsRow("UNITS PRODUCED", F.unitsProduced, E.unitsProduced);
             VsRow("STRUCTURES BUILT", F.structuresBuilt, E.structuresBuilt);
             VsRow("UNITS DESTROYED", F.killed, E.killed);

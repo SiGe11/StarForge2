@@ -155,6 +155,7 @@ namespace StarForge.World
             if (!CanPlace(what, where, team, true)) return Refuse(team, "Cannot build there");
             if (what == UnitType.FieldHospital && !NearOwnWorks(team, where)) return Refuse(team, "A field hospital must stand near your own structures");
             if (what == UnitType.FieldHospital && HospitalsOf(team) >= HospitalsMax) return Refuse(team, "Two field hospitals stand already: dismantle one first");
+            if (what == UnitType.SurveyPost && PostsOf(team) > 0) return Refuse(team, OnePost);
 
             factions[team].ore -= D.cost;
             // Drawn here, as CmdBuild drew it when the site went up at the order: the match's stream keeps its order.

@@ -1211,6 +1211,29 @@ namespace StarForge.EditorTools
             sb.AppendLine($"Workshop + a Trooper: {cards.Count} cards:{Line(cards)}; hotkeys twice: {(dup.Length == 0 ? "none" : dup.ToString())}");
             pc.Selection.Clear();
             shop.BeginDeath(); world.Damage(rifle, 1e6f, rifle.pos, null);
+            // The Survey Post with a Surveyor and a Trooper: its sheets beside their orders.
+            var post = world.Spawn(UnitType.SurveyPost, pc.team, world.NearestWalkable(digger.pos + new Vector2(-12f, 0f), 6f), true);
+            var man = world.Spawn(UnitType.Surveyor, pc.team, world.NearestWalkable(digger.pos + new Vector2(0f, -6f), 4f), true);
+            rifle = world.Spawn(UnitType.Trooper, pc.team, world.NearestWalkable(digger.pos + new Vector2(0f, 6f), 4f), true);
+            foreach (var with in new[] { new[] { post }, new[] { post, man, rifle } })
+            {
+                pc.Selection.Clear(); pc.Selection.AddRange(with);
+                pc.BuildCard(cards);
+                keys.Clear(); dup.Clear();
+                foreach (var c in cards) if (c.hotkey != '\0' && !keys.Add(c.hotkey)) dup.Append(c.hotkey);
+                sb.AppendLine($"Survey Post{(with.Length > 1 ? ", a Surveyor, a Trooper" : "")}: {cards.Count} cards:{Line(cards)}; hotkeys twice: {(dup.Length == 0 ? "none" : dup.ToString())}");
+            }
+            // A sheet being drawn: its own bar.
+            world.factions[pc.team].bearings = 5; world.factions[pc.team].ore += 100;
+            pc.Selection.Clear(); pc.Selection.Add(post);
+            bool drawing = world.CmdDrawSheet(post, SurveySheet.Watch);
+            yield return Wait(4f);
+            var hud = Object.FindAnyObjectByType<StarForge.UI.HUDController>();
+            var bar = typeof(StarForge.UI.HUDController).GetField("researchBar", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(hud) as StarForge.UI.BarElement;
+            pc.BuildCard(cards);
+            sb.AppendLine($"Survey Post drawing {drawing}: bar {(bar != null ? bar.Value : -1f):0.00} for {1f - post.sheetLeft / post.sheetTotal:0.00} done, {cards.Count} cards:{Line(cards)}");
+            pc.Selection.Clear();
+            post.BeginDeath(); world.Damage(man, 1e6f, man.pos, null); world.Damage(rifle, 1e6f, rifle.pos, null);
             // Every production card against the twelve slots.
             var most = new StringBuilder();
             foreach (var t in new[] { UnitType.Foundry, UnitType.Garrison, UnitType.Workshop, UnitType.Airfield, UnitType.Biolab })

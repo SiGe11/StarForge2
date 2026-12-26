@@ -222,7 +222,7 @@ namespace StarForge.AI
                 // In sight since when (Reactable): a break of over SightGap starts it again.
                 inSight[e.id] = inSight.TryGetValue(e.id, out var seenRec) && now - seenRec.last <= SightGap ? (seenRec.since, now) : (now, now);
                 // A fighting unit of theirs seen on our half for the first time: into the flow.
-                if (!e.def.building && !e.def.harvester && e.Type != UnitType.Mech &&
+                if (e.def.IsArmy &&
                     (e.pos - Home).sqrMagnitude < (e.pos - theirs).sqrMagnitude && cameAtUs.Add(e.id))
                     commitFlow += Defs.ArmyValue(e.Type);
                 // Their Mech: its guns are on the outside, so seeing it is knowing what it
@@ -328,7 +328,7 @@ namespace StarForge.AI
                 }
                 var D = Defs.Get(r.type);
                 // The Mech is nobody's style: it is left out of the read of the player.
-                if (!D.building && !D.harvester && r.type != UnitType.Mech)
+                if (D.IsArmy)
                 {
                     float dHome = (r.pos - Home).magnitude;
                     if (dHome < 70f) s.eArmyNearOurBase += Defs.ArmyValue(r.type);

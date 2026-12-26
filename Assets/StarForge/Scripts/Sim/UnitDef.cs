@@ -28,6 +28,8 @@ namespace StarForge.Sim
         FieldHospital,
         // The wings' own companies (backlog 51c, World/WingCreed): each trained only by its wing, at the Garrison, capped.
         Pathfinder, Douser, Wain, Yeoman,
+        // Research (backlog 34, GameWorld.Survey): the post that draws sheets, and the men who read the ore for it.
+        SurveyPost, Surveyor,
         Count
     }
 
@@ -39,7 +41,7 @@ namespace StarForge.Sim
     public enum WeaponKind { Auto = 0, Rifle, Mortar, Flamer, Sniper, Cannon, Flak, Rockets, Needle, Claws, Acid, Glaive,
                              Bazooka, Battery, Gore, Lance, MachineGun }
 
-    public enum Order { Idle = 0, Move, AttackMove, Attack, Harvest, Return, Build, Hold }
+    public enum Order { Idle = 0, Move, AttackMove, Attack, Harvest, Return, Build, Hold, Survey }
 
     [CreateAssetMenu(menuName = "StarForge/Unit Definition", fileName = "UnitDef")]
     public sealed class UnitDef : ScriptableObject
@@ -109,8 +111,8 @@ namespace StarForge.Sim
         /// <summary>Takes no orders from its side: the Mech, which its own AI drives
         /// (AI/MechBrain). Selection shows it; commands skip it.</summary>
         public bool Autonomous => type == UnitType.Mech;
-        /// <summary>Fighting units: not workers (the armed Prospector included: it mines), not the Mech.</summary>
-        public bool IsArmy => !building && !neutral && !harvester && type != UnitType.Mech;
+        /// <summary>Fighting units: not workers (the armed Prospector included: it mines), not the Surveyor, not the Mech.</summary>
+        public bool IsArmy => !building && !neutral && !harvester && type != UnitType.Mech && type != UnitType.Surveyor;
         public bool IsMobile => !building && !neutral;
         /// <summary>Armour class for the Mech's weapons: infantry, Diggers, Skimmers, aircraft
         /// and creatures are light; tanks, Haulers, Mechs and structures heavy.</summary>
@@ -219,13 +221,13 @@ namespace StarForge.Sim
 
         public static readonly UnitType[] Buildable =
             { UnitType.Bunkhouse, UnitType.Garrison, UnitType.Workshop, UnitType.Sentinel, UnitType.Foundry, UnitType.MechBay,
-              UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.FieldHospital };
+              UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.FieldHospital, UnitType.SurveyPost };
         /// <summary>The Digger's two build cards (StarCraft's basic and advanced structures): the
         /// economy and the core army, and the tech.</summary>
         public static readonly UnitType[] BasicBuildings =
             { UnitType.Foundry, UnitType.Bunkhouse, UnitType.Garrison, UnitType.Sentinel, UnitType.Workshop };
         public static readonly UnitType[] AdvancedBuildings =
-            { UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.MechBay, UnitType.FieldHospital };
+            { UnitType.Armory, UnitType.Airfield, UnitType.Biolab, UnitType.MechBay, UnitType.FieldHospital, UnitType.SurveyPost };
 
         /// <summary>A worker type: mines ore (Digger, Hauler, Prospector).</summary>
         public static bool IsWorkerType(UnitType t) => t >= 0 && t < UnitType.Count && Get(t) != null && Get(t).harvester;

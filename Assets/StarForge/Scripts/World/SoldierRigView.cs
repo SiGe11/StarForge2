@@ -94,7 +94,7 @@ namespace StarForge.World
         {
             int side = Mathf.Clamp(u.team, 0, 1);
             // The wings' companies (backlog 51c) wear the nearest kind's rig until they have their own.
-            var kind = u.Type == UnitType.Pathfinder || u.Type == UnitType.Yeoman ? UnitType.Trooper
+            var kind = u.Type == UnitType.Pathfinder || u.Type == UnitType.Yeoman || u.Type == UnitType.Surveyor ? UnitType.Trooper
                 : u.Type == UnitType.Douser ? UnitType.Thumper : u.Type;
             var prefab = Resources.Load<GameObject>(kind == UnitType.Trooper ? $"SoldierRig_T{side}" : $"SoldierRig_{kind}_T{side}");
             return prefab == null ? null : new SoldierRigView(u, parts, prefab);

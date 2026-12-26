@@ -16,6 +16,10 @@
           <ui:VisualElement class="resource-icon resource-icon--supply" />
           <ui:Label name="supplyLabel" class="resource-value" text="5 / 10" />
         </ui:VisualElement>
+        <ui:VisualElement name="bearingResource" class="resource" style="display: none;">
+          <ui:VisualElement class="resource-icon resource-icon--bearing" />
+          <ui:Label name="bearingLabel" class="resource-value resource-value--bearing" text="0" />
+        </ui:VisualElement>
         <ui:Label name="clockLabel" class="clock" text="0:00" />
         <ui:VisualElement class="top-bar-spacer" picking-mode="Ignore" />
         <ui:Label name="intelLabel" class="intel" text="" />

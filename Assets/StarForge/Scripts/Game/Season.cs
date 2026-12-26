@@ -114,6 +114,7 @@ namespace StarForge.Game
             if (rank < 2 || rank > 3 || (int)type < 0 || type >= UnitType.Count) return false;   // None and Count are declared values too
             // Yeomen are raised at the second stripe, so only a third makes one a veteran worth carrying (backlog 51c).
             if (type == UnitType.Yeoman && rank < 3) return false;
+            if (type == UnitType.Surveyor) return false;   // nothing of the research goes on with a season (backlog 34)
             var def = Defs.Get(type);
             return def != null && InfantryCape.Eligible(def);
         }

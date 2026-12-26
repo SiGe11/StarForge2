@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace StarForge.World
 {
-    public enum WhyCause : byte { PlanUnderGun, NoAimWounded, NoAimHospital, LaneHeld, KnightsMen }
+    public enum WhyCause : byte { PlanUnderGun, NoAimWounded, NoAimHospital, LaneHeld, KnightsMen, NoWayToOutcrop }
 
     public sealed partial class GameWorld
     {
@@ -14,7 +14,7 @@ namespace StarForge.World
         readonly Dictionary<long, float> whySaid = new Dictionary<long, float>();
         float whyLast = -999f;
         /// <summary>Lines told, by cause (trials read these).</summary>
-        public readonly int[] WhysSaid = new int[5];
+        public readonly int[] WhysSaid = new int[6];
 
         /// <summary>Forget what was told (BeginMatch: a new match on this world).</summary>
         void ResetWhys() { whySaid.Clear(); whyLast = -999f; System.Array.Clear(WhysSaid, 0, WhysSaid.Length); }
