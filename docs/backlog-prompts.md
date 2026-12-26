@@ -96,8 +96,9 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 115 | An order dropped at a NavMesh rebuild | Opus 5.6 · medium | yes | Editor Full |
 | 116 | Hills stop tower shells | Opus 5.6 · high | yes | Editor Full |
 | 117 | The Mech-Hunter strong enough for today's Mech | Opus 5.6 · high | yes | Editor Full |
-| 118 | Scorcher and Thumper: weak in battle too? | Opus 5.6 · high | yes | Editor Full, if tuned |
+| 118 | Scorcher and Thumper: weak in battle too? Do Skimmer raids pay? | Opus 5.6 · high | yes | Editor Full, if tuned |
 | 119 | A lone deserter falls before he fires back | Opus 5.6 · medium | yes | none |
+| 120 | The red Skitter hard to tell by night from far out | Opus 5.6 · medium | yes | none |
 
 ---
 
@@ -1250,7 +1251,7 @@ Opus 5.6 · high for stage a (an audit, no edits), medium for stage b. The audit
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 110a; never beside 14, 15, 17, 34b, 85, 87b, 109a (the `FXDirector` set), 107 (shaders); before none.
+Relations (b): needs 110a; never beside 14, 15, 17, 34b, 85, 87b, 109a (the `FXDirector` set), 107, 120 (shaders); before none.
 ```text
 Backlog item 110 in /Users/sige/starforge: find what looks weakest in the game, then mend what the author picks. Read item 110 with python3 Tools/backlog.py show 110.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 110, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1361,16 +1362,16 @@ Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 117 to d
 End with "DONE 117: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 117: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
 
-### 118. Scorcher and Thumper: weak in battle too?
+### 118. Scorcher and Thumper: weak in battle too? Do Skimmer raids pay?
 Opus 5.6 · high, reviewer by CLAUDE.md's rule. May share its Editor Full with 117.
 
 Relations: needs none; never beside 117 (`Editor/PrefabBuilder.cs`); before none.
 ```text
-Backlog item 118 in /Users/sige/starforge: say with numbers whether the Scorcher and the Thumper are weak in real battles, then raise them if the author wants it. Read item 118 with python3 Tools/backlog.py show 118.
+Backlog item 118 in /Users/sige/starforge: say with numbers whether the Scorcher and the Thumper are weak in real battles and whether Skimmer raids pay, then raise them if the author wants it. Read item 118 with python3 Tools/backlog.py show 118.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 118, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 118's index status to in progress (<this session's title>, <date>); then measure, no tuning.
 Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Scope: mixed armies of equal ore with and without each unit, against infantry in cover, on several maps; then a card with the numbers (leave, or what to raise). Out: other units' numbers, new abilities.
+Scope: mixed armies of equal ore with and without the Scorcher and the Thumper, against infantry in cover, on several maps; for the Skimmer its raids on Diggers instead (AIReview.RaidTrial, the ore both sides lose); then a card with the numbers (leave, or what to raise). Out: other units' numbers, new abilities.
 Checks: those fights with Tools/lab.py, before and after a change; RosterTrials.Duels once at the end; one Editor Full only when a number changed; reviewer.
 Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 118 to done (<work sha>, <date>); no push.
@@ -1391,4 +1392,20 @@ Checks: the share of fights in which he fires, before and after, with Tools/lab.
 Rules: verify-change, editor-queue; BugTrial.Out, not Unit.Live, for who still fights; docs/gameplay.md if what the player sees changes.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 119 to done (<work sha>, <date>); no push.
 End with "DONE 119: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 119: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 120. The red Skitter hard to tell by night from far out
+Opus 5.6 · medium, reviewer only if a shader every unit uses changes.
+
+Relations: needs none; never beside 110b (shaders); before none.
+```text
+Backlog item 120 in /Users/sige/starforge: in the held tactical view every unit reads as its side's, the red Skitter by night at the farthest zoom too. Read item 120 with python3 Tools/backlog.py show 120.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 120, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 120's index status to in progress (<this session's title>, <date>); then find out which of its pixels miss and why, no change yet.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: the tactical view's colour on the unit, for every red unit alike. Out: the Skitter's own look without the key (a card if the cause lies there), the markers, new keys or settings.
+Checks: ReadabilityTrials.RunTactical once at the end in the Editor (0 of 1,008 cases under 0.6, dE 30 or more) and its pictures looked at; RunMarkers if the shared colours move; Tools/quiet_cost.py if the shader costs more a pixel.
+Rules: verify-change, editor-queue; no shader keyword without Build step 5; side colours go by wing, not by team.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 120 to done (<work sha>, <date>); no push.
+End with "DONE 120: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 120: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

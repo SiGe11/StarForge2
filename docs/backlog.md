@@ -167,8 +167,9 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 115 | An order dropped when the NavMesh is rebuilt | World | done (e11e503, 2026-12-25) | Opus 5.6 · medium · no |
 | 116 | Hills stop tower shells | World | open (2026-12-23, the author's card) | Opus 5.6 · high · no |
 | 117 | The Mech-Hunter strong enough for today's Mech | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
-| 118 | Scorcher and Thumper: weak in battle too? | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
+| 118 | Scorcher and Thumper: weak in battle too? Do Skimmer raids pay? | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
 | 119 | A lone deserter falls before he fires back | World | open (2026-12-26, the author's word) | Opus 5.6 · medium · no |
+| 120 | The red Skitter hard to tell by night from far out | View | open (2026-12-26, the author's word) | Opus 5.6 · medium · no |
 
 ---
 
@@ -1752,14 +1753,16 @@ Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (The Mech-Hunter), `Asset
 Check: `RosterTrials.Hunter` (a bare Mech in about 6 shots, down with 4 Troopers beside it, an Ironclad still in 2, 0 errors); `AuditTrials.HunterOdds`; one Editor Full, which 118 may share.
 Model: Opus 5.6 · high (balance, and the Mech's brain reads the number).
 
-### 118. Scorcher and Thumper: weak in battle too?
+### 118. Scorcher and Thumper: weak in battle too? Do Skimmer raids pay?
 The author's card, 2026-12-26: "Put it on the list": first whether they are also weak in real battles, then tune if needed.
 `RosterTrials.Duels` (all 136 equal-ore pairs, one run, 2026-12-25): Scorcher 2-14, Thumper 1-13-2; in the round before the tactical combat 9-7 and 6-9. The target (every type wins some, none all) still holds.
 Looked (2026-12-26): equal-cost duels are a poor measure of a unit's worth in a real fight ([Spring forum](https://springrts.com/phpbb/viewtopic.php?p=465346)): used, hence battles first. Hard counters trade best by design ([Game Developer](https://www.gamedeveloper.com/design/in-defense-of-hard-counters-in-real-time-strategy-games)): used, each is judged against what it is for.
 First step, no tuning: mixed armies of equal ore, with and without the unit, against infantry in cover (the Thumper's and the Scorcher's prey), several maps; whether the AI's armies that hold them win less. Then a card with the numbers: leave, or what to raise.
 Trap: the Thumper throws over cover and the Scorcher must get close; since the tactical combat a duel in the open suits neither.
+**The Skimmer (the author's card, 2026-12-26: "Test its real job").** 2-13-1 in the same duels, 2-14 before the tactical combat, so weak in a fight all along and kept as a raider (75 ore, double damage to Diggers). Question here: do its raids pay? `AIReview.RaidTrial` read about one Skimmer lost for each Digger killed; measure anew, over several maps, the ore a raid costs both sides (units lost, Diggers killed, minutes of digging lost) and whether an AI that raids wins more. Nothing changes before he has seen the numbers.
+Looked (2026-12-26): a raid's worth is also what it forces the other side to build and do, not only the workers killed ([Stormgate thread](https://lr.in.psf.lt/r/Stormgate/comments/1du1xzr/risk_vs_reward), search excerpt): used, digging time lost and guns built at home count too.
 Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (The other four types; Balance is measured, not guessed), `docs/measurements.md` (Wider roster).
-Check: the mixed fights, before and after; `RosterTrials.Duels` once at the end; one Editor Full, which 117 may share, only when a number changed.
+Check: the mixed fights, before and after; `AIReview.RaidTrial` over several maps for the Skimmer; `RosterTrials.Duels` once at the end; one Editor Full, which 117 may share, only when a number changed.
 Model: Opus 5.6 · high (balance).
 
 ### 119. A lone deserter falls before he fires back
@@ -1772,6 +1775,17 @@ Looked (2026-12-26): in Medieval: Total War an army with no way out gains morale
 Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Deserters; the Morale checks), `Assets/StarForge/Editor/CLAUDE.md` (Trials).
 Check: `MoraleTrials.Stranded` over at least 20 fights with the control, share of fights in which he fires (proposed target 3 of 4, confirmed on the card if a rule changes); if a rule changes also `Desert`, `PunishInterrupted`, `BugTrials.CampDrift`.
 Model: Opus 5.6 · medium (one trial, one short rule).
+
+### 120. The red Skitter hard to tell by night from far out
+The author's word, 2026-12-26: "Create backlog items from your non testing related findings" (found by `ReadabilityTrials.RunTactical`).
+With the tactical view held (the key that paints every unit in its side's colour), zoomed out to 150 m by night, a red Skitter reads as red in 0.57 of its pixels on stony ground and 0.59 on burnt (target 0.6 or more; 111-112 pixels in all). The other 1,006 of 1,008 cases hold. It was the weakest case before too: 0.64 on 2026-12-08.
+Not known: why it fell. Changed in between: the Skitter's own body (9048cc2, 2026-12-09) and its drawn hide (f774b10, 2026-12-15). Fully held, the colour covers the unit (`SF_Tactical`, alpha 1), so its own body does not show through. A guess, not measured: the misses are its rim, which blends with the ground beside it (0.76 render scale, upscaled), and thin legs are nearly all rim; the night's blue grade then turns that mix away from red.
+First step: a map of the pixels that miss (rim or middle), by night and by day, beside a red Trooper. Then the smallest cure, for every red unit alike, not for the Skitter alone.
+Not this item: how it looks with the view not held (by night a Skitter hardly stands out from the ground at all, dE about 2: the art's, known since 2026-12-08), unless he wants that changed: a card once the cause is known.
+Looked (2026-12-26): players know small units from far out by outline and light against dark before colour ([Team Fortress 2 and Overwatch compared](https://medium.com/@xavierck/character-readability-in-team-fortress-2-and-overwatch-68c41d454465), search excerpt): used, lightness is measured beside the colour. Supreme Commander shows symbols instead of units from far out ([Sins of a Solar Empire II forum](https://forums.sinsofasolarempire2.com/472689), search excerpt): already here (the far-zoom markers), and they show without the key.
+Area notes: `Assets/StarForge/Scripts/View/CLAUDE.md` (Readability), `Assets/StarForge/Shaders/CLAUDE.md` (The tactical view).
+Check: `ReadabilityTrials.RunTactical` (Editor, 152 s): 0 of 1,008 cases under 0.6, dE 30 or more; its pictures looked at; `RunMarkers` unchanged if the shared colours move.
+Model: Opus 5.6 · medium (one shader or one colour table, a named check).
 
 ## Not listed: already in the game
 
@@ -1847,6 +1861,7 @@ menu and UI files: 9, 35, 48, 96, 111;
 88 with 90 (combat and morale files);
 113 never beside 9b (the view from behind the Mech);
 34 never beside 9, 48, 111 (`UI/HUDController.cs`);
+117 never beside 118 (`Editor/PrefabBuilder.cs`); 120 never beside 110b (shaders);
 53 never beside 7, 9, 12, 14, 22; 85 never beside 10; 2 never beside 17; 5 never beside 2, 3, 4, 10, 34, 86;
 103 never beside 65 (`View/Fauna.cs`);
 107 never beside 65, 103 (`View/Fauna.cs`);
@@ -1905,4 +1920,5 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 117 added 2026-12-26 (the author's card): the Mech-Hunter's lance raised to match the stronger Mech; needs nothing, blocks nothing; may share one Editor Full with 118.
 118 added 2026-12-26 (the author's card): whether the Scorcher and the Thumper are weak in battle, then tuning; needs nothing, blocks nothing; may share one Editor Full with 117.
 119 added 2026-12-26 (the author's word): a lone deserter falls before he fires back; needs nothing, blocks nothing.
+120 added 2026-12-26 (the author's word, from the picture tests): the red Skitter hard to tell by night from far out; needs nothing, blocks nothing. A look item, not a game change.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.
