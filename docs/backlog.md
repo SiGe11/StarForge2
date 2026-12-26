@@ -83,7 +83,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 31 | Campaign (27 levels) | Modes | in progress (4da2c14, 2026-12-23; the author plays the slice; design: [docs/campaign/](campaign/campaign-design.md)) | Opus 5.6 · xhigh (design), high (phase 1 foundations, levels) · no |
 | 32 | 2 v 2 and four-player maps, allied Mechs | Modes | in progress (32a done 2026-12-23: [sweep](alliances-sweep.md), [design](alliances-design.md); 32b: builds 1 and 2 of 8 done; left: builds 3-8) | Opus 5.6 · high (sweep, with scouts), max (design), xhigh (builds 1, 3, 4), high (builds 2, 5-8) · no |
 | 33 | Multiplayer (several modes) | Modes | partly done: first audit 122d0b5 (2026-12-09); second audit after 32; parked | Opus 5.6 · high (re-check, with scouts), xhigh (verdict), feasibility study only · no |
-| 34 | Research: a research house and research points | Rules | in progress (34a done 2026-12-23: [design](research-design.md)); next: 34b, three builds | Opus 5.6 · max (design), high (builds 1, 2), medium (build 3) · no |
+| 34 | Research: a research house and research points | Rules | in progress (34a done 2026-12-23: [design](research-design.md)); 34b: build 1 of 3 done; left: builds 2 and 3 | Opus 5.6 · max (design), high (builds 1, 2), medium (build 3) · no |
 | 35 | The books readable in the game | Content | open | Opus 5.6 · medium · no |
 | 36 | More music (third-party) | Audio | open | Sonnet 5.6 · medium · no |
 | 37 | Own music: LilyPond score, MuseScore 4 render | Audio | parked (experiment, until the author has time to listen) | Opus 5.6 · medium · no |
@@ -906,6 +906,11 @@ Looked (2026-12-23): research houses that make points by time let players rush o
 Looked (2026-12-23): scholars stand on special places, and each unlock costs more than the last ([Northgard](https://www.gamepressure.com/northgard-game-guide/lore/z5ab0b)): used, the work is out at the ore and the second step is dearer.
 Looked (2026-12-23): scholars speed up research by sitting in a building ([Age of Empires IV](https://www.pcgamesn.com/age-of-empires-4/delhi-sultanate-guide)): not used, upkeep the enemy can do nothing about.
 Looked (2026-12-23): posts of 1914-18 crossed bearings on a gun's flash to place it ([flash spotting](https://warfarehistorynetwork.com/article/locating-enemies-on-the-western-front/)): used, the points' name and the Gun Sheet.
+Looked (2026-12-26): several automatic scouts sent out from one base clump and search the same ground ([Galactic Civilizations](https://forums.stardock.com/408946/scout-ship-ai)): used, each Surveyor claims his outcrop and the second takes another.
+Looked (2026-12-26): most players asked were against automatic scouting ([Age of Empires forum](https://forums.ageofempires.com/t/please-do-not-implement-auto-scouting/72029), read as a search excerpt): used, he works by himself on his own half only and an order always comes first.
+Looked (2026-12-26): a counter-battery tower marks the gun that fired and artillery answers it first ([Warzone 2100 guide](https://betaguide.wz2100.net/sensorguide.html), search excerpt): used in part, the Gun Sheet only shows the gun and forces no target.
+Looked (2026-12-26): a bonus for standing still lost its need for cover ([Company of Heroes 2 patch](https://coh2.org/news/109167/summer-2021-balance-patch-beta), search excerpt): used, the stakes ask for stillness and not for cover.
+**Build 1 done (583fb6c, 2026-12-26)**: the rules, stand-in models, the HUD and `SurveyTrials` (readings: docs/measurements.md › World: Research). Its cards, 2026-12-26: a Surveyor sent to an outcrop reads its whole seam; after running he shuns that seam for 30 s; "plays as before" is judged by old and new parting no sooner than old and old.
 Model: Opus 5.6 max for the design, Opus 5.6 high for builds 1 and 2, Opus 5.6 medium for build 3, reviewer xhigh on 1 and 2 (his card, 2026-12-23).
 
 ### 35. The books readable in the game

@@ -63,6 +63,11 @@ Scripts/World/.*Friends                     ; 3 ; each ; FriendFire.Rounds ; log
 Scripts/World/.*Rubble                      ; 3 ; each ; FireDebrisTrials.Run ; log ;
 Scripts/World/.*Cheat                       ; 3 ; each ; CheatTrials.Late ; log ;
 Scripts/World/.*SayWhy                      ; 3 ; each ; SayWhyTrials.Run ; log ;
+(Survey(Trials)?\.cs|Scripts/World/GameWorld\.Ore\.cs)$ ; 3 ; each ; SurveyTrials.Rules ; log ; research: readings, the post, its sheets
+Scripts/World/(GameWorld\.(Survey|Tactical)|Unit\.Survey) ; 3 ; each ; SurveyTrials.Guns ; log ; what the Gun Sheet shows
+Scripts/World/GameWorld\.(Survey|Tactical) ; 3 ; each ; SurveyTrials.Watch ; log ; what a read outcrop sees
+Scripts/World/GameWorld\.(Survey|Tactical) ; 3 ; if ; SurveyTrials.WatchCost ; 2 ; UpdateSight, TrySpot or the Watch Sheet changed (by the real clock)
+Scripts/World/.*Survey|Sim/TacticalRules    ; 3 ; if ; SurveyTrials.Stake ; log ; a man's spread or the stakes' share changed
 Scripts/World/.*Sanctuary                   ; 3 ; each ; MapChecks.Report ; log ; and SanctuaryTrials
 Scripts/World/Unit\.cs                      ; 3 ; if ; NavTrials.Rebuild ; 1 ; MoveTo, AskWay, NoteWay or KeepGoing changed (held map: TacticalTrials.UseSeed1000), then OrderTrial and StallTrial too
 Scripts/World/(NavIslands|Boulder|MapInfo)  ; 3 ; each ; AgentPlay.OrderTrial ; log ;
