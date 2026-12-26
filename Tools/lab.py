@@ -212,6 +212,7 @@ def run(name, report, until, seconds, use, add, fast=False, seed=None, bare=None
     d = os.path.join(HOME, "runs", time.strftime("%Y%m%d-%H%M%S-") + name.replace("StarForge.EditorTools.", "") + f"-{os.getpid()}")
     os.makedirs(os.path.join(d, "home", "Library", "Preferences"))
     tidy()
+    background_run.hold(clock=not fast)                    # a compile takes a core or two: not beside a cost check
     k = fingerprint()
     if not compile_trials(d, use, add): return 2
     out = os.path.join(d, "said.txt")
@@ -227,7 +228,7 @@ def run(name, report, until, seconds, use, add, fast=False, seed=None, bare=None
         app, bundle = own_app(i)
         argv.insert(0, os.path.join(app, "Contents", "MacOS", "Quenchstone"))
         subprocess.run(["defaults", "delete", bundle], stderr=subprocess.DEVNULL)     # the last trial's preferences
-        background_run.hold()
+        background_run.hold(clock=not fast)
         t0 = time.time()
         p = subprocess.Popen(background_run.low(argv), cwd=ROOT, env={**os.environ, "CFFIXED_USER_HOME": os.path.join(d, "home")},
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

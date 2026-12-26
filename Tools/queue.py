@@ -1343,6 +1343,8 @@ class Runner:
         """Why the next job must not start now, or None. Cheap checks first: `state` asks the Editor."""
         if pausing().paused():
             return f"testing is {pausing().paused()} (`queue.py resume`)"
+        if pausing().measuring(soon=True):
+            return f"a cost check has the Mac to itself for about a minute ({pausing().measuring(soon=True)})"
         if lock_live("QUIET"):
             return "quiet window (Temp/QUIET)"
         o = lock_live("EDITOR_OWNER")
@@ -1393,8 +1395,9 @@ class Runner:
             open(os.path.join(QDIR, "gap.done"), "w").close()       # selftest: a window opens in the gap, once
             own("sessGap", 0.2, "selftest gap")
         # a window granted between blocked() and running.json passed the hook as its owner's: give way to it
+        # (or a cost check that saw no job, because it looked before running.json was there)
         o = lock_live("EDITOR_OWNER")
-        if lock_live("QUIET") or (o and o[0] != "queue-runner"):
+        if lock_live("QUIET") or (o and o[0] != "queue-runner") or pausing().measuring(soon=True):
             remove(RUNNING)
             return None
         if not remove(os.path.join(PENDING, job["id"] + ".json")):

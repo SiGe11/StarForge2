@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What a change costs a frame, measured with no window, beside whoever works at the Mac: a minute when it is calm, up to ten beside other runs.
+"""What a change costs a frame, measured with no window, beside whoever works at the Mac, other test runs standing still: about 40 s a run, three at most.
 
   python3 Tools/quiet_cost.py snap NAME [--replace]        build the tree through the Editor queue, keep it as Builds/quiet/NAME.app
   python3 Tools/quiet_cost.py builds BEFORE AFTER          two builds (a kept name or a path), running at once and drawing in turns
@@ -66,6 +66,7 @@ class Samples(dict):
     """{(t, view): {"on"|"off": [(gpu ms, M instructions) a frame, a block each]}}; two builds' files make one."""
     moments = same = 0      # how many moments were measured, and at how many of them two builds showed the same match
     early = None            # why it ended before the last
+    twins = False           # two builds' files: the nth block of each played the same frames of the same match
     beside = ""             # who and what else was at the Mac
 
 
@@ -79,7 +80,7 @@ def load(*paths):
         for r in csv.DictReader(l for l in lines if l and not l.startswith("#")):
             n = float(r["n"])
             out.setdefault((float(r["t"]), r["view"]), {}).setdefault(r["what"], []).append((float(r["gpu_ns"]) / n / 1e6, float(r["instructions"]) / n / 1e6))
-    out.moments = max(map(len, marks))
+    out.moments, out.twins = max(map(len, marks)), len(paths) > 1
     # Two builds play the same match until a rule differs or Unity's crowd parts them; then the views show other things.
     while out.same < min(map(len, marks)) and len({m[out.same] for m in marks}) == 1: out.same += 1
     if len(paths) > 1:
@@ -91,6 +92,21 @@ def load(*paths):
 def mid(blocks, i):
     """A block that shared the GPU with somebody's window reads high, never low: the middle, not the mean."""
     return st.median(b[i] for b in blocks)
+
+
+def of_view(d):
+    """CPU work of a still view: what another program adds (pages fetched back) only adds, so the lower of the two middle blocks."""
+    return st.median_low(b[1] for b in d["on"]) - st.median_low(b[1] for b in d["off"])
+
+
+def of_match(match, twins):
+    """CPU work of the played frames. A match does not stand still (15 to 23 M instructions from its first block to its last at
+    160 s), so two builds are compared block by block. By the blocks' middles two of seven checks of a build
+    against itself stayed unclear after three runs, with this and `of_view` none, and 3% more work was found as before (26 runs
+    read again, 2026-12-26)."""
+    if not match: return 0.0
+    if twins and len(match["on"]) == len(match["off"]): return st.median(a[1] - b[1] for a, b in zip(match["on"], match["off"]))
+    return mid(match["on"], 1) - mid(match["off"], 1)
 
 
 def interval(xs):
@@ -111,9 +127,8 @@ def read(runs):
             for v, d in at.items():
                 views.setdefault(v, []).append(mid(d["on"], 0) - mid(d["off"], 0))
                 silent.append(min(mid(d["on"], 0), mid(d["off"], 0)))       # two builds are two players: one counter can fail alone
-            on, off = (mid(match[w], 1) if match else 0.0 for w in ("on", "off"))
-            draw.append(st.mean(mid(d["on"], 1) - mid(d["off"], 1) for d in at.values())); play.append(on - off)
-            base.append(st.mean(mid(d["off"], 1) for d in at.values()) + off)
+            draw.append(st.mean(map(of_view, at.values()))); play.append(of_match(match, r.twins))
+            base.append(st.mean(mid(d["off"], 1) for d in at.values()) + (mid(match["off"], 1) if match else 0.0))
     parted = [r for r in runs if r.same < r.moments]
     apart = {"same": min(r.same for r in parted), "of": parted[0].moments, "partings": len(parted)} if parted else {}
     if parted and any(r.same == r.moments and not r.early for r in runs): apart = {"crowd": len(parted)}     # played alike to the end once: Unity's crowd parted the others
@@ -147,6 +162,14 @@ def verdict(r, gpu_limit=GPU_LIMIT):
     if "same" in r: said.add("parted")
     if r.get("early") and r.get("seen", r.get("moments", MOMENTS)) < MOMENTS: said.add("unclear")       # no run reached the last moment
     return next(v for v in ("OVER", "parted", "unclear", "ok") if v in said)
+
+
+def sure(r, gpu_limit=GPU_LIMIT):
+    """An OVER whose interval clears the limit too, in at least one of its readings. The others are run again: with six readings
+    a check, one harmless change in seven read over at its first run (the build against itself did, 2026-12-26)."""
+    over = lambda x, ci, limit: x - ci >= limit
+    return (over(r["gpu"], r["gpu_ci"], gpu_limit) or over(r["cpu"], r["cpu_ci"], CPU_LIMIT if gpu_limit == GPU_LIMIT else CPU_LIMIT * 4)
+            or any(over(x, r["view_ci"], gpu_limit * 2) for x in r["views"].values()))
 
 
 APART = {True: "the change alters the match", False: "a changed rule or only Unity's crowd, a second run tells"}
@@ -221,8 +244,12 @@ def beside(seen):
 
 
 def play(what, sides, secs=600):
-    """One measurement: a player for each (app, csv, flags), at once; its samples, or None."""
+    """One measurement: a player for each (app, csv, flags), at once; its samples, or None. The other test runs stand still for it."""
     background_run.hold()
+    with background_run.alone(what) as way: return played(what, sides, secs, way)
+
+
+def played(what, sides, secs, way=None):
     t0, players, seen = time.time(), [], []
     look = lambda: seen.append(around())
     try:
@@ -244,7 +271,7 @@ def play(what, sides, secs=600):
             ok = False
     if not ok: return None
     got = load(*(out for _, out, _ in sides))
-    got.beside = beside(seen)
+    got.beside = beside(seen) + (f", {way} beside it" if way else "")      # the ten minutes of waiting were not enough
     print(f"  {time.time() - t0:.0f} s, {got.beside}" + (f", the same match at {got.same} of {got.moments} moments" if len(sides) > 1 else ""), flush=True)
     return got
 
@@ -437,7 +464,8 @@ def measure(kind, what, once, limit, tries):
         r = got
         v = verdict(r, limit)
         say(what, r, v)
-        if v not in ("unclear", "parted") or r.get("partings", 0) > 1: break
+        if v == "ok" or v == "OVER" and sure(r, limit) or r.get("partings", 0) > 1: break
+        if v == "OVER": print("  only just over: " + ("run again" if i + 1 < tries else f"still so after {tries} runs"), flush=True)
     record(kind, what, r, v)
     return EXITS.get(v, 2)
 
@@ -586,6 +614,9 @@ def selftest():
         check(verdict(r) == "OVER" and 0.7 < r["gpu"] < 1.7, f"1.2 ms of GPU reads OVER with somebody's window in the way ({r['gpu']:+.2f} ms)")
         r = read([sample(d, "i.csv", (14, 34), (14, 32))])
         check(verdict(r) == "OVER" and 3 < r["cpu"] < 6, f"2 M instructions a frame read OVER ({r['cpu']:+.1f}%)")
+        climb = lambda *more: {"on": [(0, 15.1 + (more[0] if more else 0)), (0, 16.0), (0, 17.8), (0, 22.8)], "off": [(0, 15.1), (0, 15.9), (0, 17.7), (0, 22.7)]}
+        check(abs(of_match(climb(8.0), True)) < 0.2 and of_match(climb(8.0), False) > 0.5, "two builds' played blocks are compared one by one, a spike in one of them is no cost")
+        check(of_match({"on": [(0, x[1] + 1) for x in climb()["on"]], "off": climb()["off"]}, True) > 1 and of_view({"on": [(0, 33), (0, 34), (0, 33), (0, 41)], "off": [(0, 32)] * 4}) == 1, "and a cost in every block is one")
         r = read([sample(d, "g.csv", (12.5, 32), (14, 32), 0.15)])
         check(verdict(r) == "ok" and r["gpu"] < -1, f"a change that saves is ok: {r['gpu']:+.2f} ms")
         a, b = sample(d, "a.csv", (14, 32), (14, 32)), sample(d, "b.csv", (15.2, 32), (15.2, 32))
@@ -611,6 +642,12 @@ def selftest():
         check(verdict(r) == "parted" and r["partings"] == 2, "parted twice is a changed match")
         global LOG
         log, LOG, said = LOG, os.path.join(d, "log.jsonl"), []
+        near, far = {"n": 16, "gpu": 0.28, "gpu_ci": 0.47, "cpu": -0.8, "cpu_ci": 1.9, "view_ci": 0.91, "views": {"wood": 1.03, "far": 0.15}}, {"n": 16, "gpu": 0.83, "gpu_ci": 0.30, "cpu": 0.1, "cpu_ci": 0.3, "view_ci": 0.6, "views": {"wood": 0.9}}
+        calm = {**near, "n": 32, "gpu": 0.05, "gpu_ci": 0.3, "cpu": 0.1, "cpu_ci": 1.0, "view_ci": 0.5, "views": {"wood": 0.3}}
+        for runs, want in (([near, calm], (2, 0)), ([far], (1, 1)), ([near, near, near], (3, 1))):
+            had = []
+            with contextlib.redirect_stdout(io.StringIO()): code = measure("builds", "x -> y", lambda i: (had.append(1), runs[i])[1], GPU_LIMIT, 3)
+            check((len(had), code) == want, f"an OVER that only just is one is run again, a clear one is not {(len(had), code)}")
         for runs in ([pair, pair, pair], [pair, whole, whole]):
             had = []
             with contextlib.redirect_stdout(io.StringIO()): code = measure("builds", "x -> y", lambda i: (had.append(runs[i]()), read(had))[1], GPU_LIMIT, 3)

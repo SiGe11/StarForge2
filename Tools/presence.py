@@ -10,7 +10,7 @@
   presence.py --selftest
 
 AWAY: he said he leaves and has touched nothing since; or the screen is locked; or no key, mouse or trackpad for 10 min with
-no video or call on. What he writes from his phone touches no key here, so it does not make him HERE.
+no video or call on, or for two hours with one. What he writes from his phone touches no key here, so it does not make him HERE.
 .claude/hooks/presence.py refuses AskUserQuestion while this says AWAY and he has not asked for the questions, and keeps the
 questions, so that the session asks them when he is back, also those it has decided by a safe default ("make sure they ask", his
 word 2026-12-25)."""
@@ -24,6 +24,7 @@ WORD = os.path.join(ROOT, ".git", "sf_presence.json")      # shared by the sessi
 IDLE = 10 * 60          # s without a touch; Slack's own limit
 GRACE = 3 * 60          # s he may still use the Mac after "I'm leaving"
 SAID = 60 * 60          # s "I'm here" holds without a touch (he sits at the Mac with his phone)
+FILM = 2 * 60 * 60      # s a video, a call or any program that keeps the display on speaks for him (his card, 2026-12-26)
 LOOK = 20               # s between two looks of `wait`
 ASKED = 15 * 60         # s a session's cards go through after he asked it for its questions
 KEPT = os.path.join(ROOT, ".git", "sf_presence.kept")      # one file a session: what it could not ask him
@@ -44,7 +45,7 @@ def decide(now, idle, locked, video, word):
     if locked: return "AWAY", "the screen is locked"
     if idle < IDLE: return "HERE", f"keys, mouse or trackpad used {span(idle)} ago"
     if said == "HERE" and now - at < SAID: return "HERE", f"he said so {span(now - at)} ago"
-    if video: return "HERE", f"a video or call is on (nothing touched for {span(idle)})"
+    if video and idle < FILM: return "HERE", f"a video or call is on (nothing touched for {span(idle)})"
     return "AWAY", f"nothing touched for {span(idle)}"
 
 
@@ -194,6 +195,7 @@ def selftest():
         ("reading, 9 min", 9 * m, False, False, None, "HERE"),
         ("left without a word, 11 min", 11 * m, False, False, None, "AWAY"),
         ("watching a video, 50 min", 50 * m, False, True, None, "HERE"),
+        ("a video left running, 2.1 h", 126 * m, False, True, None, "AWAY"),
         ("locked the screen and left", 5, True, False, None, "AWAY"),
         ("said he leaves, last key as he sent it", 60, False, False, ("AWAY", 60), "AWAY"),
         ("said he leaves, packs up for 2 min", 1, False, False, ("AWAY", 2 * m), "AWAY"),
