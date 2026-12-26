@@ -170,6 +170,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 118 | Scorcher and Thumper: weak in battle too? Do Skimmer raids pay? | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
 | 119 | A lone deserter falls before he fires back | World | open (2026-12-26, the author's word) | Opus 5.6 · medium · no |
 | 120 | The red Skitter hard to tell by night from far out | View | open (2026-12-26, the author's word) | Opus 5.6 · medium · no |
+| 121 | A squad's own smoke silences its call for aircraft | World / AI | open (2026-12-26, the author's word) | Opus 5.6 · high · no |
+| 122 | A light vehicle shut in by its own parked army | World | open (2026-12-26, the author's word) | Opus 5.6 · high · no |
 
 ---
 
@@ -1787,6 +1789,31 @@ Area notes: `Assets/StarForge/Scripts/View/CLAUDE.md` (Readability), `Assets/Sta
 Check: `ReadabilityTrials.RunTactical` (Editor, 152 s): 0 of 1,008 cases under 0.6, dE 30 or more; its pictures looked at; `RunMarkers` unchanged if the shared colours move.
 Model: Opus 5.6 · medium (one shader or one colour table, a named check).
 
+### 121. A squad's own smoke silences its call for aircraft
+The author's word, 2026-12-26: "Dont forget to add backlog item for all new findings" (found by `TacticalTrials.Squads`, then a probe of its own).
+Soldiers held down by a tank are meant to report "we need air support" (docs/gameplay.md). The call needs 8 s in contact with a heavy enemy **in sight** within 45 m (`GameWorld.Squads.Report`, `NeedAirAfter`). Pinned men throw their smoke after 4-6 s, the smoke hides the tank from them, and the call never comes.
+Measured (map 1000, four Troopers 26 m before a Mauler on Hold, 25 s, men who cannot die): with their smoke grenades the tank is out of sight after 4.1-5.3 s and 0 of 3 squads called (0 of 3 again in a first run); without them it stays in sight and 3 of 3 called, after 8.3-9.0 s. The smoke was their own every time, none of the tank's. With real health two of the four fall within 3-4 s and "fall back" comes at once, as meant.
+It is not dead in a real match: in two AI matches (maps 1000 and 1001, about 11 min) both sides together called for aircraft 12 and 11 times. But of all half-second looks at a squad 8 s in contact with a tank or Mech within 45 m, 18% and 23% had none of them in sight.
+A cure to try: a heavy enemy the side saw in the last seconds, and whose last seen spot is within 45 m, still counts. That stays fog-fair: only what the side saw, where it saw it.
+Trap: the AI hears its own side's calls and sends up to three aircraft (`Commander.HearSquad`), so this changes how it plays; the "outvalued" report waits while the air call can still come, so the two must stay in order. 85 (less smoke) changes how often it happens: whoever comes second measures again.
+Looked (2026-12-26): Company of Heroes 2 made all smoke block sight, on both sides alike ([PCGamesN](https://www.pcgamesn.com/company-heroes-2-hands-smoke-gets-your-eyes), search excerpt): used, the smoke stays as it is and only the report remembers. Its players complain of squads lost with no word ([forum](https://www.coh2.org/topic/103358/title/post/798266), search excerpt): used, a report that fails when it is needed most is worth mending. No source found on calls that remember an enemy last seen.
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Squads, Reports, Smoke), `Assets/StarForge/Scripts/AI/CLAUDE.md` (hearing its own reports).
+Check: a part added to `TacticalTrials.Squads`: men who cannot die held by a Mauler with their smoke, at least 6 fields, target: each calls once within 12 s; a tank gone out of reach or dead: 0 calls; four against ten still "fall back" first; `Tools/ai_invariants`; the number of air calls and of aircraft sent in an AI match before and after; one Quick.
+Model: Opus 5.6 · high (a World rule the AI acts on).
+
+### 122. A light vehicle shut in by its own parked army
+The author's word, 2026-12-26: "Dont forget to add backlog item for all new findings" (found by `AgentPlay.OrderTrial`, then a probe of its own).
+A Skimmer standing in the middle of its own parked army and sent out alone often cannot get out. Measured (5 Maulers, 8 Troopers and 4 Skimmers sent together to open ground and stopped there; then one Skimmer at a time sent 40 m through the group, about 4 s of driving): after 20 s, 8 of 20 were not at the goal on map 1000 and 9 of 20 on map 1002, those nine with over 25 m still to go. They creep at 0.3-2 m/s, drive 10-29 m going round in the group, and two stood quite still for the whole time. In `OrderTrial` Skimmers stood 4-12 s beside a Mauler of their own on all of maps 1000-1002.
+One vehicle parked in front is no trouble: past a single idle Mauler, Skimmer or a Mauler on Hold it was in 0.9-1.6 s, 12 of 12. It takes a ring of them.
+Likely cause, read and not measured: units avoid each other by NavMeshAgent avoidance alone (`Unit.cs`, priorities 10 Mech, 30 Mauler, 50 men, 60 Skimmer and Skitter: the light vehicle always gives way), and nothing tells a parked friend to step aside.
+First step: which of them stop it (tanks, men, other Skimmers), whether Troopers and Maulers get shut in as well, and how much room the group's places leave (`CmdMove`'s slots against the units' radii). Then a card with two or three cures and what they look like.
+Out: units in a fight, on Hold or bracing (they stay where they are), Diggers (they ignore each other on purpose), enemies.
+Traps: a step aside must not end or change an order, wake a defence position, break a squad or start a chain through the whole army; both sides by the same rule.
+Looked (2026-12-26): StarCraft II lets a moving unit push idle friends aside, never units on hold ([pathing review](https://howtorts.github.io/2014/01/06/pathing-literature-review.html), [a rebuild of it](https://github.com/davudk/pathfinding-demo), search excerpts): used as the first cure to show. The Fertile Crescent goes round standing units and asks them to give way only when there is no other path ([devlog](https://lincread.itch.io/the-fertile-crescent/devlog/53276/improving-pathfinding), search excerpt): used as the second.
+Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Navigation areas, Defence positions, Squads).
+Check: a new trial with the case above over at least three maps: 0 of 60 over 25 m from the goal after 20 s, none standing over 1.5 s, the parked units back within 1 m of their places or no more than 3 m moved; `AgentPlay.OrderTrial` with 0 dropped; one Editor Full; the cost check (`Tools/quiet_cost.py`) if it looks for neighbours every frame.
+Model: Opus 5.6 · high (a World rule for every unit, avoidance).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1867,7 +1894,8 @@ menu and UI files: 9, 35, 48, 96, 111;
 107 never beside 65, 103 (`View/Fauna.cs`);
 109a never beside 107 (`SF_Tree`), 65, 103 (`View/Fauna.cs`); 109b never beside 32, 88 (World rules);
 110b never beside 107 (shaders);
-119 never beside 12 (`World/Unit.cs`, the deserters).
+119 never beside 12 (`World/Unit.cs`, the deserters);
+121 never beside 34, 85, 88 (`World/GameWorld.Squads.cs`, smoke); 122 never beside 12, 119 (`World/Unit.cs`), 32 (World rules).
 A change to the seed-1000 map (24, 27 (done)) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 
@@ -1921,4 +1949,6 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 118 added 2026-12-26 (the author's card): whether the Scorcher and the Thumper are weak in battle, then tuning; needs nothing, blocks nothing; may share one Editor Full with 117.
 119 added 2026-12-26 (the author's word): a lone deserter falls before he fires back; needs nothing, blocks nothing.
 120 added 2026-12-26 (the author's word, from the picture tests): the red Skitter hard to tell by night from far out; needs nothing, blocks nothing. A look item, not a game change.
+121 added 2026-12-26 (the author's word, from the tests): a squad's own smoke silences its call for aircraft; needs nothing, blocks nothing.
+122 added 2026-12-26 (the author's word, from the tests): a light vehicle shut in among its own standing units; needs nothing, blocks nothing; may share one Editor Full with 117 or 118.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.

@@ -99,6 +99,8 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 118 | Scorcher and Thumper: weak in battle too? Do Skimmer raids pay? | Opus 5.6 · high | yes | Editor Full, if tuned |
 | 119 | A lone deserter falls before he fires back | Opus 5.6 · medium | yes | none |
 | 120 | The red Skitter hard to tell by night from far out | Opus 5.6 · medium | yes | none |
+| 121 | A squad's own smoke silences its call for aircraft | Opus 5.6 · high | yes | none |
+| 122 | A light vehicle shut in by its own parked army | Opus 5.6 · high | yes | Editor Full |
 
 ---
 
@@ -204,7 +206,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 7. Morale round: Scorcher fuel bursts (7), deserters answer the Mech (12), celebrants and wounded Scorchers (22)
 Opus 5.6 · high, reviewer xhigh. One session for the three (same morale, wounds and celebrant code).
 
-Relations: needs none; never beside 9b, 14, 32b, 53, 89, 92 (`AI/MechBrain.cs` and celebrant items), 119 (`World/Unit.cs`, the deserters); before none.
+Relations: needs none; never beside 9b, 14, 32b, 53, 89, 92 (`AI/MechBrain.cs` and celebrant items), 119, 122 (`World/Unit.cs`, the deserters); before none.
 ```text
 Backlog items 7, 12 and 22 in /Users/sige/starforge, one morale and wounds round: a Scorcher's fuel can burst when hit (7), deserters answer the Mech (12), celebrants steady soldiers and comrades are reluctant to carry a wounded Scorcher (22). Read items 7, 12, 22 with python3 Tools/backlog.py show N (one call each) and the area notes for World (morale, fire, wounds), AI (MechBrain) and View.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 7 12 22, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -480,7 +482,7 @@ Done (6835c42 sweep, 60d0c20 design): no prompt.
 ### 32b. General alliances and 2 v 2: build, eight sessions
 Opus 5.6 · xhigh for builds 1, 3 and 4, high for 2 and 5 to 8; reviewer xhigh on all. One prompt for eight sessions: put the build's number for `<n>`, in the order of the design's section 9 (build 2 may run beside build 1).
 
-Relations: needs 32a (done); never beside 2, 3, 4, 5b, 6, 7, 9b, 12, 14, 22, 23b, 24, 34, 53, 85, 86, 88, 89 (alone on AI, World and MapGen), 109b (World rules); before 31c, 33.
+Relations: needs 32a (done); never beside 2, 3, 4, 5b, 6, 7, 9b, 12, 14, 22, 23b, 24, 34, 53, 85, 86, 88, 89 (alone on AI, World and MapGen), 109b, 122 (World rules); before 31c, 33.
 ```text
 Backlog item 32 in /Users/sige/starforge, build <n> of 8: general alliances, as section 9 of docs/alliances-design.md describes that build. Read item 32 with python3 Tools/backlog.py show 32, the whole design, the rows of docs/alliances-sweep.md the design gives build <n>, and for builds 4 to 7 docs/two-vs-two-ai.md as the design amends it.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 32, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -515,7 +517,7 @@ Done (3dfb1ef): no prompt.
 ### 34b. Research: build, three sessions
 Opus 5.6 · high for builds 1 and 2, medium for 3; reviewer xhigh on 1 and 2. One prompt for three sessions, one after the other: put the build's number for `<n>`, in the order of the design's section 12.
 
-Relations: needs 34a (done); never beside 2, 3, 4, 5b, 9b, 10, 14, 15, 17, 23b, 32b, 48, 53, 85, 86, 87b, 88, 104, 109a, 110b, 111b (roster, `AI/Commander.cs`, `UI/HUDController.cs` and `FXDirector` items); before 31c.
+Relations: needs 34a (done); never beside 2, 3, 4, 5b, 9b, 10, 14, 15, 17, 23b, 32b, 48, 53, 85, 86, 87b, 88, 104, 109a, 110b, 111b, 121 (roster, `AI/Commander.cs`, `UI/HUDController.cs` and `FXDirector` items); before 31c.
 ```text
 Backlog item 34 in /Users/sige/starforge, build <n> of 3: Research, as section 12 of docs/research-design.md describes that build. Read item 34 with python3 Tools/backlog.py show 34 and the whole design; for build 1 also docs/gameplay.md (the Armory's upgrades), for build 2 docs/ai.md.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 34, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -937,7 +939,7 @@ Done (2026-12-21; done by Gemini, needs review): no prompt.
 ### 85. Less smoke, unlocked at the Armory, and playable inside it
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs none; never beside 2, 3, 4, 10, 14, 15, 17, 23b, 32b, 34, 53, 86, 87b, 88 (`AI/Commander.cs`, roster and `FXDirector` items), 109a, 110b (`FXDirector`); before none.
+Relations: needs none; never beside 2, 3, 4, 10, 14, 15, 17, 23b, 32b, 34, 53, 86, 87b, 88 (`AI/Commander.cs`, roster and `FXDirector` items), 109a, 110b (`FXDirector`), 121 (smoke, the squads' reports); before none.
 ```text
 Backlog item 85 in /Users/sige/starforge: smoke is rarer, unlocked at the Armory, and a fight inside it can be read and played. Read item 85 with python3 Tools/backlog.py show 85 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 85, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -987,7 +989,7 @@ End with "DONE 87: <shas>; check: <named check + number>; open: <items or none>"
 ### 88. Squads sometimes do something clever
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs none; never beside 2, 3, 4, 23b, 32b, 34, 53, 85, 86, 90 (World combat and morale, `AI/Commander.cs`), 109b (World rules); before none.
+Relations: needs none; never beside 2, 3, 4, 23b, 32b, 34, 53, 85, 86, 90 (World combat and morale, `AI/Commander.cs`), 109b (World rules), 121 (`World/GameWorld.Squads.cs`); before none.
 ```text
 Backlog item 88 in /Users/sige/starforge: a squad now and then pulls off something clever on its own. Read item 88 with python3 Tools/backlog.py show 88 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 88, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1381,7 +1383,7 @@ End with "DONE 118: <shas>; check: <named check + number>; open: <items or none>
 ### 119. A lone deserter falls before he fires back
 Opus 5.6 · medium, reviewer only if a rule changes.
 
-Relations: needs none; never beside 12 (`World/Unit.cs`, the deserters); before none.
+Relations: needs none; never beside 12, 122 (`World/Unit.cs`, the deserters); before none.
 ```text
 Backlog item 119 in /Users/sige/starforge: say with numbers whether a lone deserter can answer an attack at all, then mend the trial or, on the author's card, the rule. Read item 119 with python3 Tools/backlog.py show 119.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 119, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1408,4 +1410,36 @@ Checks: ReadabilityTrials.RunTactical once at the end in the Editor (0 of 1,008 
 Rules: verify-change, editor-queue; no shader keyword without Build step 5; side colours go by wing, not by team.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 120 to done (<work sha>, <date>); no push.
 End with "DONE 120: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 120: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 121. A squad's own smoke silences its call for aircraft
+Opus 5.6 · high, reviewer by CLAUDE.md's rule.
+
+Relations: needs none; never beside 34b, 85, 88 (`World/GameWorld.Squads.cs`, smoke); before none.
+```text
+Backlog item 121 in /Users/sige/starforge: a squad held down by a tank calls for aircraft also when its own smoke hides the tank. Read item 121 with python3 Tools/backlog.py show 121.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 121, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 121's index status to in progress (<this session's title>, <date>); then add the measured case to TacticalTrials.Squads and see it fail.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: the report's rule in GameWorld.Squads, for both sides alike and only from what the side has seen. Out: the smoke itself (85), what the AI does with a call, new reports.
+Checks: TacticalTrials.Squads with the new part (each of at least 6 squads calls once within 12 s; 0 calls when the tank is gone; four against ten still fall back first), Tools/ai_invariants, air calls and aircraft sent in an AI match before and after, one Quick; reviewer.
+Rules: AI invariants (sight only through Sees and Visible); verify-change, editor-queue; docs/gameplay.md and docs/ai.md if what they say changes.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 121 to done (<work sha>, <date>); no push.
+End with "DONE 121: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 121: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 122. A light vehicle shut in by its own parked army
+Opus 5.6 · high, reviewer by CLAUDE.md's rule. May share its Editor Full with 117 or 118.
+
+Relations: needs none; never beside 12, 119 (`World/Unit.cs`), 32b (World rules); before none.
+```text
+Backlog item 122 in /Users/sige/starforge: a unit sent out of its own parked army gets out. Read item 122 with python3 Tools/backlog.py show 122.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 122, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 122's index status to in progress (<this session's title>, <date>); then build the trial from the item's case and find out who stops whom, no rule change yet.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: parked friends making way for a moving one, for every ground unit and both sides. A card with two or three cures and what each looks like before one is built. Out: units in a fight, on Hold or bracing, Diggers, enemies, new keys.
+Checks: the new trial over three maps (0 of 60 shut in after 20 s, none standing over 1.5 s, nobody displaced over 3 m), AgentPlay.OrderTrial (0 dropped), DefenceTrials for men in position, one Editor Full, Tools/quiet_cost.py; reviewer.
+Rules: verify-change, editor-queue; never read "no path" as arrival; docs/gameplay.md if what the player sees changes.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 122 to done (<work sha>, <date>); no push.
+End with "DONE 122: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 122: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
