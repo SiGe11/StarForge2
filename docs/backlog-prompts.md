@@ -104,6 +104,8 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 123 | A move order that ends a few metres short in a fight | Opus 5.6 · high | yes | Editor Full if the rule changes |
 | 124 | A thrown soldier's joints stretch for a moment | Opus 5.6 · medium | yes | none |
 | 125 | No night reading for the Sentinel and the Mech Bay in the recognition test | Opus 5.6 · medium | yes | with 120 |
+| 126 | Only the lampwarden wears white: soldiers' shirts dyed | Opus 5.6 · medium | yes | none |
+| 127 | The download says why the system blocks it | Opus 5.6 · medium | yes | release build |
 
 ---
 
@@ -761,7 +763,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 40b. Windows build: fixes from the author's test
 Opus 5.6 · medium. After the author has run 40a's build on his PC.
 
-Relations: needs 40a; never beside none; before 98.
+Relations: needs 40a; never beside none; before 98, 127.
 ```text
 Backlog item 40 in /Users/sige/starforge, second part: fix what the author's Windows test found. Read item 40 with python3 Tools/backlog.py show 40, docs/building.md, the author's test results (he gives the paths or pastes them) and the area notes for the areas the faults fall in.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 40, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -948,7 +950,7 @@ Backlog item 85 in /Users/sige/starforge: smoke is rarer, unlocked at the Armory
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 85, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
 First step: set 85's index status to in progress (<this session's title>, <date>).
 Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Scope: open with one card on the item's three open points. Decided (2026-12-22): less smoke, and a side researches it (Armory) before its units use it. The silhouette comes from last-known information only, for the player and the AI alike. Out of scope: 14 part (b), the research house (34).
+Scope: open with one card on the item's open points. Decided (2026-12-22 and 27): a side buys smoke at the Armory before its units use it, and after that it is still rare (a squad in real trouble); both the staff and the player's own soldiers act against smoke by themselves; a click on a cloud fires into it. The silhouette comes from last-known information only, for the player and the AI alike. Out of scope: 14 part (b), the research house (34).
 Checks: the item's smoke trial, both sides; the AI-invariants check; a Full evaluation (any time); reviewer at effort xhigh.
 Rules: licences, lore, AI invariants, verify-change where they apply; Editor only through queue.py; an AskUserQuestion card for anything that needs the author's word.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 85 to done (<work sha>, <date>); no push.
@@ -1128,7 +1130,7 @@ Done (91ce483): no prompt.
 ### 98. Signed downloads and installers, macOS and Windows
 Opus 5.6 · medium.
 
-Relations: needs 97 (done); needs later 40 (the Windows half; the macOS half can go first); never beside none; before 99 (and before the page of 45 goes public).
+Relations: needs 97 (done); needs later 40 (the Windows half; the macOS half can go first); never beside 127 (`Editor/BuildMac.cs`, the release texts); before 99 (and before the page of 45 goes public).
 ```text
 Backlog item 98 in /Users/sige/starforge: players download a signed game that macOS and Windows open without a warning. Read item 98 with python3 Tools/backlog.py show 98 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 98, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1492,4 +1494,35 @@ Checks: ReadabilityTrials.RunTactical once at the end in the Editor (0 cases ski
 Rules: verify-change, editor-queue; trial code alone gets no before and after runs.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 125 to done (<work sha>, <date>); no push.
 End with "DONE 125: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 125: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 126. Only the lampwarden wears white: soldiers' shirts dyed
+Opus 5.6 · medium, no reviewer (one colour).
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 126 in /Users/sige/starforge: in the prologue's walk only the lampwarden is in white. Read item 126 with python3 Tools/backlog.py show 126.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 126, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 126's index status to in progress (<this session's title>, <date>); then photograph the walk as it is and name every figure in white.
+Scope: the shirts of soldiers out of their iron, undyed brown-grey (his card, 2026-12-27), in all three rigs. A card with before and after pictures before it goes in. Out: the alb, the veil, the hospital's sheets, the shirt's cut.
+Checks: CampaignTrials.SliceWalk pictures measured (shirts at most 60% of the alb's brightness in the same light, apart from the trousers, no other figure in white), ModelSheet A against C (untouched models exactly 0).
+Rules: lore, blender-scripting, verify-change; Editor only through queue.py.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 126 to done (<work sha>, <date>); no push.
+End with "DONE 126: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 126: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 127. The download says why the system blocks it
+Opus 5.6 · medium, no reviewer. If 98 is done first, only the Windows half is left.
+
+Relations: needs none; needs later 40 (the Windows text); never beside 98 (`Editor/BuildMac.cs`, the release texts); before none.
+```text
+Backlog item 127 in /Users/sige/starforge: a player whose Mac stops the game learns why, and how to open it, before giving up. Read item 127 with python3 Tools/backlog.py show 127.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 127, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 127's index status to in progress (<this session's title>, <date>); then open a really quarantined copy of the release and write down the system's messages word for word.
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: one short plain text in four places (his card, 2026-12-27): the read-me, the README, docs/store-draft.md and the window of a macOS disk image made here, unsigned. A card with the text and a picture of the window before it goes in. Out: signing and accounts (98), Windows until 40, Terminal commands, switching a protection off.
+Checks: Tools/check_release.py with the disk image in it; the quoted message is the real one and the steps open the app (his clicks in System Settings, one card); the four places agree.
+Rules: licences for anything drawn, lore for names, editor-queue; docs/releasing.md and docs/building.md kept current; nothing is uploaded.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 127 to done (<work sha>, <date>); no push.
+End with "DONE 127: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 127: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

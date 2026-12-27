@@ -175,6 +175,8 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 123 | A move order that ends a few metres short in a fight | World | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
 | 124 | A thrown soldier's joints stretch for a moment | View | open (2026-12-26, the author's card) | Opus 5.6 · medium · no |
 | 125 | No night reading for the Sentinel and the Mech Bay in the recognition test | View / tests | open (2026-12-26, the author's card) | Opus 5.6 · medium · no |
+| 126 | Only the lampwarden wears white: soldiers' shirts dyed | View / Campaign | open (2026-12-27, the author's card) | Opus 5.6 · medium · no |
+| 127 | The download says why the system blocks it | Release | open (2026-12-27, the author's card) | Opus 5.6 · medium · no |
 
 ---
 
@@ -585,6 +587,11 @@ some after, on both sides; clouds alive per minute of fighting before and after 
 silhouette stays at the old place; the AI-invariants check clean; a Full evaluation.
 Never beside 14, 15 or 17 (`FXDirector`), nor beside another `AI/Commander.cs` or roster item.
 Model: Opus 5.6 · high, reviewer xhigh.
+**From notes (2026-12-27): "fust tovabbra is szar, csak néha legyen és ai tegyen valamit ellen, a saját ai is, meg lehessen kattintani és akkor lodozzunk belfele"** (smoke is still bad: only now and then; the AI should do something against it, his own side's too; let him click it, and then we shoot into it).
+**The author's card (2026-12-27): Armory and rare.** No smoke until it is bought, and after that still only now and then: a squad in real trouble, not every pinned one. That answers how much is left in part (b).
+Two parts more: (e) **both sides act against smoke by themselves**: the opposing staff, and the player's own soldiers without an order. There already: rifles and machine guns fire a few seconds at where a man was lost in smoke, mortars lob, and the staff has recon by fire (`Commander.ReconFire`), so first measure how often either happens and why he does not see it, then add what is missing (go round, fall back out of it, fire into it longer). (f) **a click on a cloud fires into it**: with armed units selected, the cloud itself is the target, through the order that exists (`CmdFireAt`, today only F and then a point).
+For the first card, with the open points above: what counts as real trouble, and what a right-click on smoke means when he wants to walk through it.
+Check, besides those above: a click on a cloud gives the order and rounds go in (0 out of own smoke); in a trial with an enemy lost behind smoke, each side acts within a few seconds, only on what it has seen.
 
 ### 87. Physics realism: audit, then the picks
 From notes (2026-12-22): "Fizika realizmus". **The author's card (2026-12-22): all of it, a general audit first**: vehicles (weight,
@@ -911,6 +918,8 @@ Looked (2026-12-26): most players asked were against automatic scouting ([Age of
 Looked (2026-12-26): a counter-battery tower marks the gun that fired and artillery answers it first ([Warzone 2100 guide](https://betaguide.wz2100.net/sensorguide.html), search excerpt): used in part, the Gun Sheet only shows the gun and forces no target.
 Looked (2026-12-26): a bonus for standing still lost its need for cover ([Company of Heroes 2 patch](https://coh2.org/news/109167/summer-2021-balance-patch-beta), search excerpt): used, the stakes ask for stillness and not for cover.
 **Build 1 done (583fb6c, 2026-12-26)**: the rules, stand-in models, the HUD and `SurveyTrials` (readings: docs/measurements.md › World: Research). Its cards, 2026-12-26: a Surveyor sent to an outcrop reads its whole seam; after running he shuns that seam for 30 s; "plays as before" is judged by old and new parting no sooner than old and old.
+**From notes (2026-12-27): "survey post meg bunkhouse nezzen mar ki mashogy, surveyor maga is mashogy"** (the Survey Post and the Bunkhouse should look different, the Surveyor too). Today the Post draws the Bunkhouse's model and the Surveyor the Trooper's (`PrefabBuilder`, the stand-ins of build 1). **The author's card, 2026-12-27: the Post and the Surveyor get models of their own, the Bunkhouse stays as it is.** That is build 3's "Models"; its done means both are told from the Bunkhouse and the Trooper at match zoom (`ReadabilityTrials`), with pictures on a card before they go in.
+Looked (2026-12-27): flash-spotting posts of 1914-18 had an instrument like a theodolite and a telephone line to a switchboard ([Tactical Notebook](https://tacticalnotebook.substack.com/p/sound-and-flash), search excerpt): an idea for the shapes, an instrument on a tripod for the Post's roof and the Surveyor's back.
 Model: Opus 5.6 max for the design, Opus 5.6 high for builds 1 and 2, Opus 5.6 medium for build 3, reviewer xhigh on 1 and 2 (his card, 2026-12-23).
 
 ### 35. The books readable in the game
@@ -1540,7 +1549,7 @@ stapled `.dmg`. Windows: an installer and an Authenticode signature on it and on
 certificate or signing service, or a store that signs), read from the vendors' pages. He makes the accounts and keeps the keys:
 no session ever asks for one, and none goes into the repo. A signature lessens SmartScreen's warning, it may not end it at once.
 Check: on macOS `spctl --assess` accepts the downloaded, quarantined app and `stapler validate` passes; on his Windows PC
-`signtool verify /pa` passes, and install, start and uninstall work. Needs 40 and 97 (done). Comes before 99 and before 45's public page.
+`signtool verify /pa` passes, and install, start and uninstall work. Needs 40 and 97 (done). Comes before 99 and before 45's public page. Never beside 127 (the unsigned disk image and its text).
 Model: Opus 5.6 · medium.
 
 ### 99. Final licence and legal review before release
@@ -1857,6 +1866,32 @@ Area notes: `Assets/StarForge/Scripts/View/CLAUDE.md` (Readability), `Assets/Sta
 Check: `ReadabilityTrials.RunTactical` (Editor, 152 s; may be the run 120 ends with): 0 cases skipped, night rows for every unit type, both buildings' colour share 0.6 or more, or the miss named; the plain mode's rows too.
 Model: Opus 5.6 · medium (trial code, one cause to find).
 
+### 126. Only the lampwarden wears white: soldiers' shirts dyed
+From notes (2026-12-27): "Prologue: only lampwarden wears white, no?" Yes: the lore has the field celebrants as "the only white figures on a battlefield" (section 4, In the field).
+Today the first walk breaks it: Cade, the replacements off the lift and the mender wear shirts of the same palette slot, `linen`, as the celebrants' alb (`Tools/blender/build_shirt_rig.py`, `SHIRT`; `build_celebrant_rig.py`, `LINEN`), so in the picture they are as pale as Averil.
+**The author's card (2026-12-27): dye the shirts.** Soldiers out of their iron wear undyed brown-grey shirts wherever they appear (the three `ShirtRig` prefabs; later mission 11's walk uses the same ones). Not the wing's colour. The item opens with a picture for him.
+In: the shirt's colour, three rigs. Out: the alb, veil and the hospital's sheets (they stay `linen`), the cut of the shirt, new figures.
+Seen on the way: Averil walks in the vigil-sister's figure (`FirstWalk.cs`, `Nun`), with a cantor's red-brown cord; a lampwarden's is gold and her veil falls to the waist (lore, section 4, Vestments). Settle it in the same round, on the picture card.
+Traps: the trousers and the kitbag are `canvas`, already brown-grey, so the shirt must still stand apart from them; a new palette slot goes into `sf_model.MATERIALS` and `SFMaterialLibrary` alike, and no other model may change.
+Looked (2026-12-27): the game's own files only (above); a known fix, no web search.
+Area notes: `Tools/blender/CLAUDE.md` (Soldiers out of their iron), `Assets/StarForge/Scripts/Campaign/CLAUDE.md` (walks on foot).
+Check: `CampaignTrials.SliceWalk`, its `Temp/walk_*.png` measured: in the same light the shirts at most 60% as bright as Averil's alb, and told apart from the trousers; every other figure in white in the walk named, target none; `ModelSheet` A against C, untouched models exactly 0. The pictures go on a card.
+Model: Opus 5.6 · medium (one colour, a named check).
+
+### 127. The download says why the system blocks it
+From notes (2026-12-27): "Installers: explain why its blocked by OS."
+The release read-me (`docs/release-readme.txt`) gives the steps on macOS (Privacy & Security, Open Anyway) and one line of why; nobody has yet tried them on a quarantined copy (docs/building.md). The release is a zip; there is no disk image and no Windows build.
+**The author's card (2026-12-27): "in the installer window too".** Four places, one short text: the read-me, the GitHub page (README), the itch.io page (`docs/store-draft.md`), and the window of a macOS disk image, whose background shows the steps. That disk image is made here, unsigned; 98 signs it later.
+What the text says, in plain words: the system stops every app whose maker has not paid for a certificate and had it checked; that is the case here because the game is free; the message is not a virus found; how to open it; how to check the file (SHA-256) and where the source is. True to the letter: never "it is safe because we say so", never a hint to switch the protection off, no Terminal commands.
+Windows: a later part, needs 40 (the Windows build): the text goes into the same places then.
+98 (signing) takes most of the macOS warning away: if 98 is done first, this shrinks to the Windows half.
+Looked (2026-12-27): macOS opens such an app through Privacy & Security, Open Anyway ([Apple](https://support.apple.com/en-us/102445), looked up for 45): used, the steps stay.
+Looked (2026-12-27): players of unsigned itch.io games on macOS 15 also report "is damaged and can't be opened", with no Open Anyway (posts on itch.io, search summary only, no single post read): used, the first step tries a really downloaded copy and notes the message word for word.
+Looked (2026-12-27): on Windows the warning is about reputation, not a virus found; an unsigned file starts from zero with every version, and a paid certificate no longer ends it at once ([Microsoft](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation), search excerpt): used for the Windows text; it also bears on 98.
+Area notes: `Assets/StarForge/Editor/CLAUDE.md` (Two macOS players), `docs/releasing.md`.
+Check: `Tools/check_release.py` passes with the disk image in it; an app from a quarantined copy of the image shows the message the text quotes, and the steps open it (the clicks in System Settings are his, one card); the same facts in all four places; a picture of the window on the card.
+Model: Opus 5.6 · medium.
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1939,7 +1974,8 @@ menu and UI files: 9, 35, 48, 96, 111;
 110b never beside 107 (shaders);
 119 never beside 12 (`World/Unit.cs`, the deserters);
 121 never beside 34, 85, 88 (`World/GameWorld.Squads.cs`, smoke); 122 never beside 12, 119, 123 (`World/Unit.cs`), 32 (World rules); 123 never beside 12, 119, 122 (`World/Unit.cs`), 32 (World rules);
-124 never beside 110b (`View/UnitWreck.cs`, `View/SoldierFall.cs`); 125 never beside 120 (`Editor/ReadabilityTrials.cs`).
+124 never beside 110b (`View/UnitWreck.cs`, `View/SoldierFall.cs`); 125 never beside 120 (`Editor/ReadabilityTrials.cs`);
+127 never beside 98 (`Editor/BuildMac.cs`, the release texts).
 A change to the seed-1000 map (24, 27 (done)) invalidates fps and evaluation baselines: re-take
 them once after both. The design of the alliances keeps that map as it is.
 
@@ -1998,4 +2034,6 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 123 added 2026-12-26 (the author's card, from the tests): a Move that ends 4-6 m short; needs nothing, blocks nothing; small, may end with the first step.
 124 added 2026-12-26 (the author's card, from the tests): a thrown soldier's joints stretch for a moment; needs nothing, blocks nothing; small, may end with the first step.
 125 added 2026-12-26 (the author's card, from the tests): the recognition test reads nothing by night for two buildings; needs nothing, blocks nothing; may share one run with 120.
+126 added 2026-12-27 (the author's note and card): soldiers' shirts dyed, so that only the lampwarden wears white; needs nothing, blocks nothing. A look item, not a game change.
+127 added 2026-12-27 (the author's note and card): the download says why the system blocks it; needs nothing, its Windows text waits for 40; never beside 98. His notes of that day also extend 34 (models, build 3) and 85 (smoke).
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.
