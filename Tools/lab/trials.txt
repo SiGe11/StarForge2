@@ -4,6 +4,7 @@
 #      fast@1000 = the trial wants that map (else --seed, else random as in the Editor).
 # done-pattern: a regex for a report whose progress texts lab.py cannot tell from its last (lab.py --help), else -
 # A trial not here simply runs; add it with its reading once its numbers were checked.
+AIReview.Perceive ; fast ; ^(PASS|FAIL|NOT JUDGED|INCOMPLETE) ; 82-98 s: 0 of 3808 and of 5458 ticks with a spotted man not remembered (2026-12-29; it ends at 480 s of match time since then, and counts the spotted, not all on ground in view: that read 64-76 % held)
 AgentPlay.BuildingFireTrial ; fast ; ^Expected share caught ; 59 s: 9 buildings reached by the fire, 4 caught (44 %, expected 39 % from the heat at the walls); its progress text can stand still for 11 s
 AgentPlay.FireTrial ; fast ; fires\. Plants ; 27 s: median 2 plants, mean 17.7, 59 % burnt
 AgentPlay.OrderTrial ; bare ; orders dropped far from goal ; 61 of 209 men sent came to their goal (NOT JUDGED under 20), 4 still standing at the end; 22-34 s (60 with the display parts on, 228 in the Editor): target 0 dropped on map 1000 (--seed 1000), men struck down or deserting counted apart
@@ -17,6 +18,7 @@ BugTrials.Harvest ; fast ; - ; 14 s: its old target needs the LegacyGuild switch
 BugTrials.MapSweepCoverFour ; fast ; random map seeds ; 350-820 s (--seconds 2400): 0 not joined, 0 ore out of reach, 0 clusters dropped, ore short 0; its report is BugTrials.MapSweepReport
 BugTrials.MapSweepCoverThree ; fast ; random map seeds ; the same: 0, 0, 0, ore short 2
 BugTrials.MemoryFile ; fast ; - ; 6 s: ok, in the run's own home folder
+BugTrials.Sight ; fast ; the finished bay about 4|no quiet field|^no ; 10-22 s: 5 of 5 spotted men remembered (8 of 8 on two other fields), the bay's site 0.00, finished 3.99-4.00
 BugTrials.Targeting ; bare ; - ; 18 s: PASS
 CheatTrials.Late ; fast ; - ; 54 s: errors 0
 CreedTrials.State ; fast ; - ; 7 s: ok

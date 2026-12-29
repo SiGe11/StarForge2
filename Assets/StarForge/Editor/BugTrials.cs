@@ -1210,51 +1210,82 @@ namespace StarForge.EditorTools
             HoldStatics();
             try
             {
-                // A clump: ten riflemen within a few metres, in sight of one of theirs 25 m off.
-                if (!FindField(rng, out var b, out var d)) { report = "no open field found"; yield break; }
-                var eye = Put(UnitType.Trooper, 1, b + d * 25f);
-                world.CmdHold(new List<Unit> { eye });
+                // A clump: ten riflemen within a few metres, one of theirs 25 m off, on a field where he spots at least five
+                // and sees the ground of five (else nothing could be dropped as gone). Spotted (Sees) is what Perception reads;
+                // a man on ground in view may still be hidden there.
+                Vector2 b = default, d = default;
+                Unit eye = null;
                 var clump = new List<Unit>();
-                for (int i = 0; i < 10; i++)
-                {
-                    float a = i * 2.39996f, r = 1.1f * Mathf.Sqrt(i + 0.5f);
-                    clump.Add(Put(UnitType.Trooper, 0, b + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r));
-                }
-                world.CmdHold(clump);
-                yield return Wait(1f);
-                ai.Perception.Update(0.1f);
-                int seen = 0;
+                int spotted = 0, held = 0, inView = 0, fields = 0;
                 float spread = 0f;
-                foreach (var u in clump)
+                while ((spotted < 5 || inView < 5) && fields < 20 && incomplete == null)
                 {
-                    if (world.Visible(1, u.pos)) seen++;
-                    spread = Mathf.Max(spread, (u.pos - b).magnitude);
+                    if (fields++ > 0) { ClearSpawned(); yield return Wait(1f); }
+                    if (!FindField(rng, out b, out d)) break;
+                    eye = Put(UnitType.Trooper, 1, b + d * 25f);
+                    eye.hp = 100000f;   // ten rifles on him: he must still be looking at the later passes
+                    world.CmdHold(new List<Unit> { eye });
+                    clump.Clear();
+                    for (int i = 0; i < 10; i++)
+                    {
+                        float a = i * 2.39996f, r = 1.1f * Mathf.Sqrt(i + 0.5f);
+                        clump.Add(Put(UnitType.Trooper, 0, b + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r));
+                    }
+                    world.CmdHold(clump);
+                    yield return Wait(1f);
+                    ai.Perception.Update(0.1f);
+                    spotted = Spotted(clump);
+                    held = TroopersNear(ai, b);
+                    inView = 0; spread = 0f;
+                    foreach (var u in clump)
+                    {
+                        if (world.Visible(1, u.pos)) inView++;
+                        spread = Mathf.Max(spread, (u.pos - b).magnitude);
+                    }
                 }
-                sb.AppendLine($"clump: 10 Troopers within {spread:0.0} m of its middle, {seen} in team 1's sight; " +
-                              $"Perception remembers {TroopersNear(ai, b)} there");
+                sb.AppendLine($"clump (field {fields}): 10 Troopers within {spread:0.0} m of its middle, {spotted} spotted by team 1 " +
+                              $"({inView} on ground in its view); Perception remembers {held} there");
                 // A few passes more: nothing dropped as "looked, and it is gone".
                 for (int k = 0; k < 5; k++) { yield return Wait(0.3f); ai.Perception.Update(0.3f); }
-                sb.AppendLine($"  five passes later: {TroopersNear(ai, b)}");
+                int spotted5 = Spotted(clump), held5 = TroopersNear(ai, b);
+                sb.AppendLine($"  five passes later: {spotted5} spotted, {held5} remembered, the spotter {(eye == null || Out(eye) ? "down" : "up")}");
+                sb.AppendLine($"{(spotted < 5 || inView < 5 || eye == null || Out(eye) ? "NOT JUDGED" : held == spotted && held5 >= spotted5 && held5 <= 10 ? "PASS" : "FAIL")}: " +
+                              "every spotted man remembered as one, and still so five passes later");
                 ClearSpawned();
                 yield return Wait(2f);
 
-                // A Mech Bay 28 m from one of theirs: in its sight, out of the gun's 24 m.
-                if (!FindField(rng, out var c, out var e)) { sb.AppendLine("no second field found"); report = sb.ToString(); yield break; }
-                var eye2 = Put(UnitType.Trooper, 1, c + e * 28f);
-                world.CmdHold(new List<Unit> { eye2 });
-                yield return Wait(1f);
-                float bare = ThreatAt(ai, c);
-                var bay = Put(UnitType.MechBay, 0, c, false);
-                yield return Wait(1f);
-                float atSite = ThreatAt(ai, c);
-                string siteSeen = BayMemory(ai, c);
-                // Finished in place (not through CompleteConstruction: that would start team 0's drop).
-                bay.buildProgress = 1f;
-                bay.hp = bay.MaxHp;
-                yield return Wait(1f);
-                float atBay = ThreatAt(ai, c);
-                sb.AppendLine($"threat channel at the bay's spot: nothing there {bare:0.00}, a site {atSite:0.00} ({siteSeen}), " +
-                              $"the finished bay {atBay:0.00} ({BayMemory(ai, c)})");
+                // A Mech Bay 28 m from one of theirs: in its sight, out of the gun's 24 m, clear of what is remembered of the clump.
+                Vector2 c = default, e = default;
+                Unit bay = null;
+                float bare = 0f;
+                fields = 0;
+                while ((bay == null || bare > 0.05f || !world.Sees(1, bay)) && fields < 20 && incomplete == null)
+                {
+                    if (fields++ > 0) { ClearSpawned(); bay = null; yield return Wait(1f); }
+                    if (!FindField(rng, out c, out e)) break;
+                    var eye2 = Put(UnitType.Trooper, 1, c + e * 28f);
+                    world.CmdHold(new List<Unit> { eye2 });
+                    yield return Wait(1f);
+                    bare = ThreatAt(ai, c);
+                    bay = Put(UnitType.MechBay, 0, c, false);
+                    yield return Wait(1f);
+                }
+                if (bay == null || bare > 0.05f || !world.Sees(1, bay)) sb.AppendLine("NOT JUDGED: no quiet field where the bay was seen");
+                else
+                {
+                    float atSite = ThreatAt(ai, c);
+                    string siteSeen = BayMemory(ai, c);
+                    // Finished in place (not through CompleteConstruction: that would start team 0's drop).
+                    bay.buildProgress = 1f;
+                    bay.hp = bay.MaxHp;
+                    yield return Wait(1f);
+                    float atBay = ThreatAt(ai, c);
+                    string baySeen = BayMemory(ai, c);
+                    sb.AppendLine($"threat channel at the bay's spot (field {fields}): nothing there {bare:0.00}, a site {atSite:0.00} ({siteSeen}), " +
+                                  $"the finished bay {atBay:0.00} ({baySeen})");
+                    sb.AppendLine($"{(atSite < 0.05f && atBay > 3f && siteSeen == "remembered as a site" && baySeen == "remembered finished" ? "PASS" : "FAIL")}: " +
+                                  "a site is no threat, the finished bay about 4");
+                }
             }
             finally
             {
@@ -1262,6 +1293,14 @@ namespace StarForge.EditorTools
                 ReleaseStatics();
             }
             report = sb.ToString();
+        }
+
+        /// <summary>The men of the clump still in the fight whom team 1 knows of: whom Perception takes in.</summary>
+        int Spotted(List<Unit> men)
+        {
+            int n = 0;
+            foreach (var u in men) if (!Out(u) && world.Sees(1, u)) n++;
+            return n;
         }
 
         static int TroopersNear(Commander ai, Vector2 at)

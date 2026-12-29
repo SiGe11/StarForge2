@@ -2,10 +2,11 @@
 // inbox (Tools/editor.sh call StarForge.EditorTools.AIReview.<Method>).
 //
 //   Perceive / PerceiveReport   an AI-vs-AI match at 8x on the evaluation's first seed (or
-//                               the match already running): every tick, each Commander's
-//                               enemy army units in sight against the memory entries it holds
-//                               as in sight now. With one entry per unit the two agree; when a
-//                               clump folded into one entry, the AI saw a rush as a raid.
+//                               the match already running), for 480 s of match time or to its
+//                               end: every tick, each Commander's spotted enemy army units
+//                               against the memory entries it holds as in sight now. Target: the
+//                               two agree in every tick; when a clump folded into one entry, the
+//                               AI saw a rush as a raid.
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -36,7 +37,7 @@ namespace StarForge.EditorTools
         public static string PerceiveReport()
         {
             var p = Object.FindAnyObjectByType<PerceptionProbe>();
-            return p == null ? "no probe running" : p.Report();
+            return p == null ? "no probe running" : p.Read();
         }
 
         /// <summary>Side raids in an AI-vs-AI match at 8x (seed 1000), both sides given a taste for
@@ -675,15 +676,24 @@ namespace StarForge.EditorTools
     {
         readonly long[] ticks = new long[2], under = new long[2];
         readonly double[] truth = new double[2], held = new double[2], truthV = new double[2], heldV = new double[2], oldHeld = new double[2];
+        /// <summary>Men on ground in view, spotted or not: what this probe counted until 2026-12-29.</summary>
+        readonly long[] onGround = new long[2];
         readonly List<Vector2> oldPos = new List<Vector2>();
         readonly List<UnitType> oldType = new List<UnitType>();
         readonly int[] worstTruth = new int[2], worstHeld = new int[2];
         GameWorld world;
 
+        /// <summary>Match seconds watched: the waves of both sides have met by then.</summary>
+        const float Span = 480f;
+        /// <summary>Ticks with an enemy in sight a side needs before its count says anything.</summary>
+        const int LeastTicks = 200;
+        float endAt, lastTime, lastMoved;
+        string final;
+
         IEnumerator Start()
         {
             var boot = GameBootstrap.Instance;
-            if (boot == null) yield break;
+            if (boot == null) { final = "NOT JUDGED: no match to watch"; yield break; }
             if (GameWorld.Instance == null || !GameWorld.Instance.running)
             {
                 MatchSettings.spectate = true;
@@ -697,14 +707,44 @@ namespace StarForge.EditorTools
             }
             world = GameWorld.Instance;
             Time.timeScale = 8f;
+            endAt = world.time + Span; lastTime = world.time; lastMoved = Time.realtimeSinceStartup;
+            watching = true;
             world.Ticked += OnTick;
+        }
+
+        bool watching;
+
+        void Update()
+        {
+            if (!watching) return;
+            if (world != null && world.time != lastTime) { lastTime = world.time; lastMoved = Time.realtimeSinceStartup; }
+            bool stuck = world == null || world != GameWorld.Instance || Time.realtimeSinceStartup - lastMoved > 30f;
+            if (!stuck && world.winner < 0 && world.time < endAt) return;
+            final = (stuck && (world == null || world.winner < 0) ? "INCOMPLETE (the match stopped or was replaced)\n" : "") + Report() + Verdict();
+            Stop();
+        }
+
+        void Stop()
+        {
+            if (!watching) return;
+            watching = false;
+            if (world != null) world.Ticked -= OnTick;
+            Time.timeScale = 1f;   // its 8x
         }
 
         void OnDestroy()
         {
-            if (world != null) world.Ticked -= OnTick;
+            Stop();
             MatchSettings.spectate = false;   // the trial's, not the next match's
-            Time.timeScale = 1f;   // its 8x
+        }
+
+        public string Read() => final ?? "running: " + Report();
+
+        string Verdict()
+        {
+            if (ticks[0] < LeastTicks || ticks[1] < LeastTicks) return $"NOT JUDGED: under {LeastTicks} ticks with an enemy in sight on a side";
+            long missed = under[0] + under[1];
+            return $"{(missed == 0 ? "PASS" : "FAIL")}: {missed} of {ticks[0] + ticks[1]} ticks with a spotted man not remembered as his own";
         }
 
         void OnTick(float dt)
@@ -763,14 +803,16 @@ namespace StarForge.EditorTools
         {
             if (c == null) return;
             int t = c.Team;
-            int n = 0, m = 0;
+            int n = 0, m = 0, g = 0;
             float nv = 0f, mv = 0f;
             oldPos.Clear();
             oldType.Clear();
             foreach (var e in world.units)
             {
                 if (e == null || e.dying || e.team != 1 - t || !e.def.IsArmy) continue;
-                if (!world.Visible(t, e.pos)) continue;
+                if (world.Visible(t, e.pos)) g++;
+                // Whom Perception takes in (Observe): spotted, and still in the war.
+                if (!world.Sees(t, e) || e.inGrounds || e.deserted || e.wounded || e.Spared) continue;
                 n++;
                 nv += Defs.ArmyValue(e.Type);
                 // The matching Perception had before: each sighting folded into the first entry
@@ -788,6 +830,7 @@ namespace StarForge.EditorTools
             }
             if (n == 0) return;
             ticks[t]++;
+            onGround[t] += g;
             truth[t] += n; held[t] += m; oldHeld[t] += oldPos.Count;
             truthV[t] += nv; heldV[t] += mv;
             if (m < n) under[t]++;
@@ -800,10 +843,10 @@ namespace StarForge.EditorTools
             sb.AppendLine($"match time {(world != null ? world.time : 0f):0}s{(world != null && world.winner >= 0 ? $", won by team {world.winner}" : "")}");
             for (int t = 0; t < 2; t++)
             {
-                if (ticks[t] == 0) { sb.AppendLine($"team {t}: no enemy army in sight yet"); continue; }
-                sb.AppendLine($"team {t}: {ticks[t]} ticks with enemy army in sight; in sight {truth[t] / ticks[t]:0.0} units on average, " +
+                if (ticks[t] == 0) { sb.AppendLine($"team {t}: no enemy army spotted yet"); continue; }
+                sb.AppendLine($"team {t}: {ticks[t]} ticks with enemy army spotted; spotted {truth[t] / ticks[t]:0.0} units on average ({onGround[t] / (double)ticks[t]:0.0} on ground in view), " +
                               $"held as in sight {held[t] / ticks[t]:0.0} ({100 * held[t] / truth[t]:0}% of the units, {100 * heldV[t] / truthV[t]:0}% of the value); " +
-                              $"under-counted in {100.0 * under[t] / ticks[t]:0}% of ticks; worst {worstHeld[t]} held of {worstTruth[t]} in sight; " +
+                              $"under-counted in {100.0 * under[t] / ticks[t]:0}% of ticks; worst {worstHeld[t]} held of {worstTruth[t]} spotted; " +
                               $"the old first-come matching would hold {oldHeld[t] / ticks[t]:0.0} ({100 * oldHeld[t] / truth[t]:0}%)");
             }
             var boot = GameBootstrap.Instance;

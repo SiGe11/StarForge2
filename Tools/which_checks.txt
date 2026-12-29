@@ -11,6 +11,7 @@ Scripts/AI/(MechBrain|MechDoctrine)        ; 4 ; each ; BayEdgeCases.RunJustOuts
 Scripts/AI/(MechBrain|MechDoctrine)        ; 4 ; end  ; BayEdgeCases.RunAll ; 5 ;
 Scripts/AI/Perception                      ; 4 ; each ; AuditTrials.Conceal ; log ;
 Scripts/AI/Perception                      ; 4 ; each ; AIReview.Perceive ; log ;
+Scripts/AI/(Perception|InfluenceMap)       ; 4 ; each ; BugTrials.Sight ; log ;
 Scripts/AI/Perception                      ; 4 ; if ; BugTrials.OreMemory ; log ; how it reads ore changed (Perception.Ore, ExpansionSite, OreByFoundries)
 Scripts/AI/Commander\.cs                   ; 4 ; if ; BugTrials.IncomeGone ; log ; the Digger reserve, OreOver, EconomyDead or saving for a Foundry changed
 Scripts/AI/Commander\.cs                   ; 4 ; if ; BugTrials.LongMatchDryStallMap ; log ; what a side does once the ore is gone changed (OreOver, EconomyDead); then LongMatch
