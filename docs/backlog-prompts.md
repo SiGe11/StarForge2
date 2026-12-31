@@ -106,6 +106,7 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 125 | No night reading for the Sentinel and the Mech Bay in the recognition test | Opus 5.6 · medium | yes | with 120 |
 | 126 | Only the lampwarden wears white: soldiers' shirts dyed | Opus 5.6 · medium | yes | none |
 | 127 | The download says why the system blocks it | Opus 5.6 · medium | yes | release build |
+| 130 | Why the due weekly maintenance was not handed out | Opus 5.6 · medium | no | none |
 
 ---
 
@@ -1525,4 +1526,18 @@ Checks: Tools/check_release.py with the disk image in it; the quoted message is 
 Rules: licences for anything drawn, lore for names, editor-queue; docs/releasing.md and docs/building.md kept current; nothing is uploaded.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 127 to done (<work sha>, <date>); no push.
 End with "DONE 127: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 127: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 130. Why the due weekly maintenance was not handed out
+Opus 5.6 · medium. Priority (the author, 2026-12-31).
+
+Relations: needs none; never beside none; before none.
+```text
+Backlog item 130 in /Users/sige/starforge: find why a session asked for a backlog item did not hand out the due weekly maintenance, and fix the cause. Read item 130 with python3 Tools/backlog.py show 130.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 130, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 130's index status to in progress (<this session's title>, <date>).
+Scope: find the session in the transcripts and say what it was asked, ran and saw; test the item's first-look findings, do not assume them. Fix the cause in the skill, tool or hook that failed, as small as will hold. Make the run due every two weeks instead of weekly (the author, 2026-12-31; the places are in the item). Out: running the maintenance itself, game code.
+Checks: item 130's Check line; `backlog.py lint` 0 errors.
+Commit: checkpoint skill, only your hunks, then set 130 to done (<work sha>, <date>); no push.
+End with "DONE 130: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 130: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```

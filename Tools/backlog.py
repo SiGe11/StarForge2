@@ -740,6 +740,13 @@ def cmd_deps(bl, args):
     due = maintenance_due()
     if due:
         p(due + '\n')
+    marked = [it for it in live if '**priority**' in it.status.lower()]
+    if marked:
+        p('== Priority (the author\'s mark: hand these out before anything else)')
+        for it in sorted(marked, key=lambda x: x.num):
+            bk = bl.blockers(it.num)
+            p(f'{it.num:>3} {it.title}  [{it.model}]' + (f' -- blocked: {"; ".join(bk)}' if bk else f' -- {it.status[:80]}'))
+        p('')
     p('== In progress (finish these first: "start finishing, stop starting")')
     for it in sorted(prog, key=lambda x: x.num):
         p(f'{it.num:>3} {it.title} -- {it.status[:120]}')

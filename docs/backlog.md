@@ -177,6 +177,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 125 | No night reading for the Sentinel and the Mech Bay in the recognition test | View / tests | open (2026-12-26, the author's card) | Opus 5.6 · medium · no |
 | 126 | Only the lampwarden wears white: soldiers' shirts dyed | View / Campaign | open (2026-12-27, the author's card) | Opus 5.6 · medium · no |
 | 127 | The download says why the system blocks it | Release | open (2026-12-27, the author's card) | Opus 5.6 · medium · no |
+| 130 | Why the due weekly maintenance was not handed out (priority) | Process / Tools | open (**priority**, 2026-12-31) | Opus 5.6 · medium · no |
 
 ---
 
@@ -1892,6 +1893,16 @@ Area notes: `Assets/StarForge/Editor/CLAUDE.md` (Two macOS players), `docs/relea
 Check: `Tools/check_release.py` passes with the disk image in it; an app from a quarantined copy of the image shows the message the text quotes, and the steps open it (the clicks in System Settings are his, one card); the same facts in all four places; a picture of the window on the card.
 Model: Opus 5.6 · medium.
 
+### 130. Why the due weekly maintenance was not handed out
+From notes (2026-12-31): "add a prio backlog item: investiage why session didnt gave me the maintanence prompt, but it was due, when i asked for backlog item."
+**Priority:** first in the order of work (the author, 2026-12-31). Small.
+A session asked for a backlog item did not give item 114's prompt although the weekly run was due (last run 2026-12-23). Find which session, what it was asked, what it ran and what it saw; then fix the cause so that any such question, while the run is due, gets it named first with its model, effort and prompt.
+Looked (2026-12-31, repo only, a first look, the cause not yet proven): the `pm-session` skill, which answers "what next", does not mention maintenance or item 114; `backlog.py deps` and `lint` print `maintenance due` as one line apart from the ready list, and 114 is not in the order of work;
+the session-start notices (`.claude/hooks/area_notes.py` `due_notices`) ask `monthly_run.py`, `quiet_cost.py` and `presence.py`, not the weekly run. Related: the same day another session, asked to "get" the run, started it instead of handing over the prompt.
+**Cadence (the author, 2026-12-31):** "we should run it once in two weeks". The maintenance run goes from weekly to every two weeks: due 14 days after the last `Weekly maintenance:` commit (`MAINTENANCE_DAYS` in `Tools/backlog.py`, item 114's text and prompt, the `backlog` skill, section 7). The commit subject stays as it is, since the tool searches for it.
+Check: the cause is named from that session's transcript; with the last `Weekly maintenance:` commit 14 or more days old, what a "what next" session reads puts the run first, and says nothing when it is not due (both shown by output).
+Model: Opus 5.6 medium (tools and docs needing judgement, no game code).
+
 ## Not listed: already in the game
 
 Notes from 2026-12-08 that the game already covers (where to look). Reopen as a new item if the
@@ -1945,11 +1956,13 @@ combat, morale, fire or AI behaviour is done, then the campaign goes on. Held ti
 (31b) finishes and commits. Counted: 2-7, 9, 10, 12, 14, 17, 22-24, 32, 34, 53, 85, 86, 88-91, 109b, 116 and 87's rule
 picks. A new item of that kind joins this list; a look, sound, UI or platform item does not.
 
-**Order of work (a guess at the author's taste below rank 5):** 32 (its eight builds); 9 (card, then build); 34 (its three
+**Order of work (a guess at the author's taste below rank 5):** 130 first (priority, the author, 2026-12-31); then 32 (its eight builds); 9 (card, then build); 34 (its three
 builds). Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
 morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 109, 116, 87. Then the rest of the campaign: 31c,
 59, 96. Not game changes, so not bound by this: 15, 36, 39, 43, 44, 46 and the others.
 Among the last things (the author, 2026-12-23): 40, and with it what needs a Windows build (98's Windows half).
+
+130 added 2026-12-31 (the author): priority, why the due weekly run was not handed out; needs nothing, blocks nothing.
 
 **Dependencies:** 4 before 5; 31 phase 1 before the
 slice; 9 before 10 and campaign Act II; 32 before 33 and Act III.
