@@ -93,7 +93,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 41 | Engine and tool upgrades | Maintenance | done (1e1c012, 2026-12-15): on 6000.7.0f1; follow-ups 69-72 | Sonnet 5.5 · medium · no |
 | 42 | Full project audit | Audit | open | Opus 5.6 · high, with scouts · no (delta only) |
 | 43 | Study ~50 RTS reviews, audit the game against them | Research | open | Sonnet 5.6 · medium reads, Opus 5.6 · high synthesis · no |
-| 44 | GDPR and EU cookie law check | Compliance | open | Opus 5.6 · medium · no |
+| 44 | GDPR and EU cookie law check | Compliance | done (e3f65d1, 2026-12-28; made with Gemini, reviewed in 132) | Opus 5.6 · medium · no |
 | 45 | A normal game, not an experiment | Release | done (d62372c, 2026-12-23) | Opus 5.6 · medium · no |
 | 46 | Guerrilla marketing plan | Release | open | Opus 5.6 · medium · no |
 | 47 | Project-manager session and backlog workflow | Process | done (032a2c1, 2026-12-09) | Opus 5.5 · high · no |
@@ -151,7 +151,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 99 | Final licence and legal review before release | Release / Legal | open (2026-12-22) | Opus 5.6 · high · no |
 | 100 | Backlog skill: dependencies in the prompt, list upkeep, research first | Process / Tools | done (ec35eab, 304b467, 2026-12-22) | Sonnet 5.5 · high · no |
 | 101 | Every task starts with research (a skill?) | Process / Tools | done (d10b3b6, 2026-12-22): one CLAUDE.md line, measured by 102 | Opus 5.5 · high · no |
-| 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (not before 10 sessions since 2026-12-22) | Sonnet 5.6 · medium · no |
+| 102 | Does "look before you make" pay? Re-check after 10 sessions | Process / Tools | open (due: 22 sessions on 2026-12-31) | Sonnet 5.6 · medium · no |
 | 103 | Doe, elk and bear in the wildlife | Look | open (2026-12-22, the author's pick; he downloads the models) | Opus 5.6 · medium · no |
 | 104 | Own models for the wing units: Pathfinder, Yeoman, Douser, Wain | Units / Look | open (2026-12-22; design first: a card) | Opus 5.6 xhigh (design), Opus 5.6 · medium (build) · no |
 | 105 | Guns on a wall: what is left, and two trials that test nothing | World / Tools | done (0bcf63f, 2026-12-23) | Opus 5.6 · high · no |
@@ -163,7 +163,7 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 111 | UX run: audit, then the picks | UI | open (2026-12-23; audit first) | Opus 5.6 · high (audit), medium (picks) · no |
 | 112 | Linux build (Ubuntu at least) | Platform | parked (the author, 2026-12-23: among the last things) | Opus 5.6 · medium · no |
 | 113 | Third-person-only effects (ringing ears after a blast) | Audio / View | open (2026-12-23; a card first) | Opus 5.6 · medium · no |
-| 114 | Weekly maintenance: tools, backlog, backups, disk, licences | Process / Tools | open (weekly; last run 2026-12-23) | Opus 5.6 · medium · no |
+| 114 | Weekly maintenance: tools, backlog, backups, disk, licences | Process / Tools | open (weekly; last run 2026-12-31) | Opus 5.6 · medium · no |
 | 115 | An order dropped when the NavMesh is rebuilt | World | done (e11e503, 2026-12-25) | Opus 5.6 · medium · no |
 | 116 | Hills stop tower shells | World | open (2026-12-23, the author's card) | Opus 5.6 · high · no |
 | 117 | The Mech-Hunter strong enough for today's Mech | Units | open (2026-12-26, the author's card) | Opus 5.6 · high · no |
@@ -177,7 +177,10 @@ Notes already covered by the game are under [Not listed: already in the game](#n
 | 125 | No night reading for the Sentinel and the Mech Bay in the recognition test | View / tests | open (2026-12-26, the author's card) | Opus 5.6 · medium · no |
 | 126 | Only the lampwarden wears white: soldiers' shirts dyed | View / Campaign | open (2026-12-27, the author's card) | Opus 5.6 · medium · no |
 | 127 | The download says why the system blocks it | Release | open (2026-12-27, the author's card) | Opus 5.6 · medium · no |
+| 128 | Code review bugs: AI sight, spatial queries, morale, leaks | World / AI / View | open (2026-12-28) | Opus 5.6 · high · no |
+| 129 | Code review improvements: allocations, caching, O(N²) scan | World / AI / View | open (2026-12-28) | Opus 5.6 · high · no |
 | 130 | Why the due weekly maintenance was not handed out (priority) | Process / Tools | open (**priority**, 2026-12-31) | Opus 5.6 · medium · no |
+| 132 | Review the privacy check, close its network gap | Compliance | open (2026-12-31, the author's card) | Opus 5.6 · medium · no |
 
 ---
 
@@ -497,7 +500,7 @@ Looked (2026-12-24): Left 4 Dead 2 cuts wounds by pixel discard and had to mend 
 Looked (2026-12-24): fire or smoke on a building only damaged reads as burning ([0 A.D. ticket](https://trac.wildfiregames.com/ticket/131?version=14)): used, damage alone adds no flames.
 Looked (2026-12-24): ambientCG and Poly Haven (CC0) hold cracked concrete and rust, no bullet, torn-plate or wound decals: not used; the author's own damage mask is.
 **The author's picks (cards, 2026-12-24):** vehicles first if a round cannot hold all, then structures, then soldiers; wounds are dark, restrained blood, no gore; the fps pair waited until the author said they were away (2026-12-25; by then `quiet_cost.py` had taken the pair's place, the full screen is the monthly run's).
-Model: Opus 5.6 medium.
+**Done (8021e54, 2026-12-25):** vehicles, structures and soldiers; what shipped and its checks are in the commit, the numbers in `docs/measurements.md`. Left: a full-screen fps number, by the monthly run.
 
 ### 16. Missed rounds mark the ground
 From notes: "missing hits also mark ground".
@@ -671,10 +674,10 @@ Deaths look weak. Better falls for soldiers and creatures (third-party animation
 checked, before home-made ones), working with the ragdoll and the cape's bunching.
 **The author's pick (card of 97, 2026-12-22), to be judged in the game:** Quaternius's Universal Animation Library from his own CC0 upload on OpenGameArt
 (<https://opengameart.org/content/universal-animation-library>; not from his site, whose newer licence forbids passing the files on).
-Model: Opus 5.6 medium.
 Looked (2026-12-23): a fall reads best begun as a clip and gone limp within ~0.15 s, and carrying each limb's speed over matters most ([ragdoll hand-off](https://docs.vulkan.org/tutorial/latest/Advanced_glTF/Physics_Integration/04_ragdoll_handoff.html)): used, the limp body starts with the speeds measured in the clip.
 Looked (2026-12-23): `AnimatorUtility.DeoptimizeTransformHierarchy` gives a hidden skeleton back at run time but starts the Animator over ([Unity](https://docs.unity3d.com/ScriptReference/AnimatorUtility.DeoptimizeTransformHierarchy.html)): used, only for a man seen to die, his pose put back.
 Looked (2026-12-23): the CC0 set holds one death, `Death01` ([Universal Animation Library](https://opengameart.org/content/universal-animation-library)): used, with KayKit's `Death_A`/`Death_B` for the other falls.
+Model: Opus 5.6 medium.
 
 ### 26. Layered soldier animation (aim over legs)
 From notes: "skeletal animation?".
@@ -682,10 +685,10 @@ Soldiers are rigged but play one clip at a time: no blend trees, no upper body a
 walking legs. Add layers so a man walks and aims, runs and reloads.
 **The author's pick (card of 97, 2026-12-22), to be judged in the game:** 100STYLE motion capture, its `Crouched_*` walks and runs (CC BY 4.0, Ian Mason,
 <https://www.ianxmason.com/100style/>); its licence check needs a page rule in `check_licences.py`.
-Model: Opus 5.6 medium.
 Looked (2026-12-23): a mask does not stop the hips turning the trunk; it has to be put right in the clips ([Unity forum](https://discussions.unity.com/t/animation-mask-for-upper-body-and-hip-rotation/916068)): used, the aim is baked against each walk's own hips.
 Looked (2026-12-23): a synced layer shares the base layer's states and timing ([Unity manual](https://docs.unity3d.com/Manual/AnimationLayers.html)): used for the aim; the reload and the pistol run on a free layer.
 Looked (2026-12-23): 100STYLE has crouched walks and runs every way ([100STYLE](https://www.ianxmason.com/100style/)): used for the steps back and sideways.
+Model: Opus 5.6 medium.
 
 ### 27. Better-looking trees
 From notes: "the trees are still really ugly".
@@ -797,7 +800,6 @@ answered and its lore additions approved on 2026-12-09 (cards); the lines are in
 Model: Opus 5.6 xhigh for design, high for phase 1 foundations and for levels (levels were medium until 2026-12-23: the slice's review found two high-severity defects in mission state and endings).
 **The author's cards, 2026-12-23:** the slice (31b) finishes; 31c, 59 and 96 wait for the game changes ("Game changes first").
 **96 (2026-12-22): a prologue on Matins before mission T**, designed on its own, built in phase 2; phase 1 comes before 96's build.
-
 **Phase 1 done (1d266b9, 2026-12-23)**, with 11 in it: rules a match can set, the mission director, objectives and dialogue panels, the text table, the sealed save, the staff's orders, the cheat gate, the seed search and the trials ([campaign/where-it-stands.md](campaign/where-it-stands.md)). **The author's word (card, 2026-12-23): not every unit need be available in every mission, and some have units only, no buildings.** Next: phase 2, the slice.
 Looked: `Season` (carry, seal), `NightRules`, `EvalOverrides`, `HUDController.UX` (alerts), `LoreText`; no mission, objective or text-table code existed, and no package was taken.
 Looked (2026-12-23, on top of [campaign-research.md](campaign/campaign-research.md)): players object to long missions that cannot be saved, above all when quitting loses the progress ([Broken Arrow](https://www.gamepressure.com/newsroom/can-you-save-during-a-mission-in-broken-arrow-campaign-players-ar/z180e4), search summaries only).
@@ -819,6 +821,7 @@ waves tied partly to the player's progress ([Opening Gambit](https://strategywik
 - "Take your plqce, left of maud: mi? Hova alljak? Nem egyertelmu.": the objective does not say where to stand; show the spot.
 - Mission T teaches nothing: "nem magyaráz el semmit. pl h sz egységeink h mozognak, dupla clicc szaladás etc. el kell mindent szépen magyarázni": explain everything properly, how units are moved and double-click to run among it. This outweighs the 2026-12-23 finding above, "not every key taught up front", as far as T goes.
 - Mission T is too hard: "meg nehéz megcsinálni, legyilkoltak egyből": he was killed at once.
+
 ### 32. 2 v 2 and four-player maps, allied Mechs
 From notes: "4-player map, friendly (2v2): Mechs talk to each other, can use an ally's Mech Bay;
 one notch weaker, so the player still matters"; "not only blue and red, because coop 4 is coming".
@@ -1450,6 +1453,74 @@ The Editor has only Mac build support installed (checked 2026-12-23).
 Needs 40's first part (the build menu entry and the Mac-only list).
 Model: Opus 5.6 medium (like 40: a scoped build with a named check, then fixes from his test).
 
+### 128. Code review bugs: AI sight, spatial queries, morale, leaks
+From notes (2026-12-28): "search the project for possbile bugs and possible improvements. create a new backlog entry for the bugs and a new one for the improvements if found any".
+Read-only code review across `Scripts/World/`, `Scripts/AI/`, `Scripts/Game/`, `Scripts/Campaign/` and `Scripts/View/` (non-UI). Each finding below was verified against the cited lines; none overlapped an existing open backlog item (`backlog.py find`).
+
+**High**
+- **Fog-of-war invariant violation (`AI/Commander.cs:1685-1699, 1323-1331, 1299`):** `SafeOreNear` iterates `w.units` up to 110 m from `home` and filters `n.dying || n.Type != UnitType.Ore || n.oreLeft <= 0` without checking `w.Visible(team, n.pos)` or using `Perception.Ore` (unlike `ExpansionSite` at line 1398). `RunMacro` step 6 (1325) does the same within 50 m of home / 25 m of an own Foundry, and step 5c (1299) reads `n.oreLeft <= 0` directly on the remembered `Unit n`.
+
+**Medium**
+- **Wrong allegiance check in Mech focus-fire (`AI/Commander.cs:3025-3033`):** checks `e.team == team` instead of `!w.AtWar(team, e.team)` when prioritizing enemy Mechs within 30 m (the adjacent non-Mech loop at 3037 and harass loop at 2422 use `!w.AtWar`). Any allied or neutral Mech would be prioritized and focus-fired.
+- **Unchecked `foe.mech.design` dereference (`AI/MechBrain.cs:1025-1030`):** line 1026 null-checks `fd != null`, but lines 1028-1029 unconditionally dereference `fd.className`, `WeaponsOf(fd)` (`d.weapons.Count`), and `MechParts.Covers(fd, true)`.
+- **Incomplete `Perception.Init` reset (`AI/Perception.cs:17-18, 76-100, 324-325, 426`):** `eMechAntiLight`, `eMechHpFrac`, `eMechDesignKnown` and `mechSeenFalling` are never reset on `Init()`, so a reused `Perception` instance leaks enemy Mech state into `Snap`/`Forgotten`.
+- **`EnemiesNear` spatial-hash radius mismatch (`World/GameWorld.cs:1206-1219`):** `CellRange(u.pos, radius, ...)` omits the `+ 3f` used in the distance test `r2 = (radius + 3f) * (radius + 3f)`, silently missing enemies in the outer 3 m ring whose center sits in an adjacent cell.
+- **`UnitsNear` omits `LargestRadius` (`World/GameWorld.cs:1225-1238`):** `CellRange(p, radius, ...)` can skip large structures (`radius` up to 5 m) overlapping `radius` when their center is outside the cell box.
+- **Morale crisis counts third-party fights as dealt damage (`World/GameWorld.Morale.cs:264-268`):** in `Crisis(int t, ...)`, `else if (!Allied(l.team, t)) dealt += l.value;` inflates `dealt` on 3- or 4-way matches with losses between two other warring sides, suppressing desertion.
+- **Uncollected `Texture2D` leak (`View/FogOfWarRenderer.cs:77-82, 220`):** `Awake()` creates `tex = new Texture2D(...)` and has no `OnDestroy()` to destroy it (unlike `GroundMask.cs:108-111`).
+- **Uncollected synthesized `AudioClip` leaks (`View/AudioDirector.cs:162, 921-945`):** `Synthesize()` creates 12 runtime `AudioClip`s with no `OnDestroy()` to destroy them.
+
+**Low**
+- **Uncollected shell-casing `Material` and `Mesh` (`View/FXDirector.Mech.cs:128-132`):** `BuildCasingMesh()` and `new Material(debrisMaterial)` are never stored or destroyed on teardown.
+- **`CmdCancelTrain` leaves `supplyUsed` stale (`World/GameWorld.cs:2038-2047`):** refunds ore immediately without decrementing `factions[team].supplyUsed` (compare `CmdTrain` at 2029-2032), so cancelling and re-queueing in the same tick can falsely fail with `"Not enough supply"`.
+- **`BeginHulks` leaks `NavMeshObstacle` blockers (`World/GameWorld.Hulks.cs:27-32`):** calls `Hulks.Clear()` without calling `Destroy(h.blocker)` as `RetireHulk` (80-87) does.
+- **`SightMap.FirstStop` skips trunks in the starting leaf cell (`World/SightMap.cs:389-414`):** `WallsStop` runs for the starting cell before the loop, but the trunk check only runs from `s = 1`, missing trunks in `a`'s starting cell when step 1 crosses a cell edge.
+- **Action budget charged before confirming `Cmd*` success (`AI/Commander.cs:1891-1894, 1925-1928, 1959-1962`; `AI/Commander.Petition.cs:231-236`):** `Pay(2, ...)` and `Budget.Note(w.time)` run before checking whether `CmdArmoryResearch` / `CmdMechUpgrade` / `CmdMechPetition` returned `true` (and `AskRaw` pushes `askNotBefore` forward even on failure).
+- **Incomplete `Commander.Init` reset (`AI/Commander.cs:236-278`):** ~30 match-state fields are not cleared on `Init()` (safe only while every match constructs a fresh `Commander`).
+- **Missing `rig != null` guard (`View/PlayerController.cs:232`):** Spacebar camera-center calls `rig.CenterOn(...)` without guarding `rig != null`.
+- **Unfreed static `Season.previews` `Texture2D` cache (`Game/Season.cs:94-101, 187-199`):** `ResetStatics()` does not clear or destroy cached previews under domain reload off.
+- **Unsubscribed anonymous `SceneManager.sceneLoaded` listener (`View/SurfaceCacheTune.cs:157`):** dev-flag `-sfscgi` stacks a listener per play session with domain reload off.
+- **Unchecked `Screen.height` division (`View/RTSCamera.cs:177`):** `distance * 1.1f / Screen.height` lacks `Mathf.Max(1, Screen.height)`.
+
+Looked (2026-12-28): repo read-only review across `World/`, `AI/`, `Game/`, `Campaign/`, `View/`; no web lookup needed (known bug fixes).
+Area notes: `Scripts/AI/CLAUDE.md`, `Scripts/World/CLAUDE.md`, `Scripts/View/CLAUDE.md`, `Scripts/Game/CLAUDE.md`.
+Check: verify each fix against a targeted check (`ai_invariants/check.py` and `controls.py` for `Commander`/`SightMap`, play-mode trial for `CmdCancelTrain`/`BeginHulks`/`EnemiesNear`/`UnitsNear`/morale crisis, leak check across two scene reloads, and an Editor Quick/Full evaluation for the AI and World rule changes).
+Note: touches shared files (`AI/Commander.cs`, `AI/MechBrain.cs`, `View/AudioDirector.cs`, `View/FXDirector.cs`); check `SESSION_TABLE.md` and `backlog.py parallel` before starting.
+Never beside 129 (same files across `World/`, `AI/`, `View/`).
+Model: Opus 5.6 · high (AI invariants, World spatial queries and morale rules, plus Editor Full gate).
+
+### 129. Code review improvements: allocations, caching, O(N²) scan
+From notes (2026-12-28): "search the project for possbile bugs and possible improvements. create a new backlog entry for the bugs and a new one for the improvements if found any".
+Read-only code review across `Scripts/World/`, `Scripts/AI/`, `Scripts/Game/`, `Scripts/Campaign/` and `Scripts/View/` (non-UI). Each item below was verified against the cited lines; none overlapped an existing open backlog item (`backlog.py find`).
+
+**High**
+- **O(N²) `IncomingForce` scan (`AI/MechBrain.cs:1115-1139, 711-722`):** iterates all `w.units` and calls `DistToBase(e.pos, out _)`, which iterates all `w.units` again every `0.25f` s (`0.12f` s in combat) whenever `now - lastDefendAdvice > 45f`. Caching own buildings into a scratch list once per call reduces it from O(N²) to O(N × B).
+
+**Medium**
+- **Cache `GroundAreas` / `FootAreas` bitmasks (`World/GameWorld.cs:276-300`):** performs 3–4 `NavMesh.GetAreaFromName` string lookups per access across 36 call sites (including `Walkable` called 21 times per `CanPlace` and `Unit.Init`). Cache once instead.
+- **`NearestFreeNode` scans `units` up to `2 * N + 64 * N` times (`World/GameWorld.cs:1282-1310`):** `GameWorld.OreNodes` (`World/GameWorld.Ore.cs:18`) already exists; iterate `OreNodes` and count harvester assignments in a single pass (O(OreNodes + N)).
+- **Per-pass `List<Unit>` allocations in `Commander.RunMacro` (`AI/Commander.cs:358, 377-387, 813-814, 1314-1315, 1466`):** `OwnOf(UnitType.Foundry)`, `OwnHarvesters()`, `idle`, and `IncomeGone()` allocate new lists every `0.28f` s macro pass / 1 s check; reuse scratch lists like `OwnOfInto`.
+- **Per-call `params` array and temp collections in `Weighted` / `BuyResearch` (`AI/Commander.cs:1783-1796, 1910-1921`):** `Weighted(params (UnitType t, float w)[])` allocates on every pick; `BuyResearch` allocates a `List` and `new[]` inside its `foreach` loop every macro pass when an Armory is idle.
+- **Wasteful `Describe()` allocations inside `FindPrey` (`AI/MechBrain.cs:833-839, 1471-1496`):** calls `Describe(e.pos, 20f)` (`UnitsNear`, `new List<string>()`, string join) for every intermediate winning candidate instead of once after the loop (and even on the silent opponent Mech).
+
+**Low**
+- **Avoid `.ToArray()` on `UnitsNear` in Mech death/landing (`World/GameWorld.cs:681`, `World/GameWorld.Mech.cs:246`):** use a dedicated scratch list like `crashBuf` / `rubbleBuf`.
+- **Hoist `(b2 - a2).normalized` and deduplicate `Valid(g, g.target)` (`World/GameWorld.Mech.cs:386-402`, `World/Mech/MechCore.cs:322-326`):** `Railgun` recomputes the normalized direction per unit; `TickGuns` evaluates `Valid(g, g.target)` twice on consecutive lines.
+- **Unguarded `guesses[0]` in `Perception.Observe` (`AI/Perception.cs:337, 345`):** compare lines 152 and 286, which guard `guesses.Count > 0 ? guesses[0] : Home`.
+- **`ScriptedOpponent.Update` allocations (`AI/ScriptedOpponent.cs:46-52, 62-63, 121, 129, 163`):** copies `w.units.ToArray()` and allocates 5–6 lists every `0.5f` s (eval/test opponent only).
+- **`CampaignData.Save()` omits `SaveSeal.MarkSealed("campaign")` (`Campaign/CampaignData.cs:146, 178-182`):** inconsistent with `Season.Save()` and `AIMemory`, leaving `SaveSeal.SealedBefore("campaign")` permanently `false`.
+- **`CampaignData.Sane()` doesn't write back `Clean(r.id, 16)` (`Campaign/CampaignData.cs:205`):** validates without trimming/assigning, unlike lines 219–220, 229–230, 245–247.
+- **Per-key-press `List<CardAction>` allocation (`View/PlayerController.cs:256-257`):** reuse a `readonly List<CardAction>` field and `Clear()`.
+- **Dev-flag resource cleanup (`View/VegetationRenderer.cs:104-108`, `Game/QuietCost.cs:244`):** destroy `-sfnograze` `foliageMaterial` in `OnDestroy()` and old `QuietCost.frame` before replacing on resize.
+- **Document/allowlist `Environment.GetCommandLineArgs()` (`View/DisplaySettings.cs:58-66`):** reads Unity's `-screen-*` flags directly; worth documenting beside `DevFlags.cs:5-6` so `BuildRelease` checks remain clear.
+
+Looked (2026-12-28): repo read-only review across `World/`, `AI/`, `Game/`, `Campaign/`, `View/`; no web lookup needed (known allocation/caching cleanups).
+Area notes: `Scripts/AI/CLAUDE.md`, `Scripts/World/CLAUDE.md`, `Scripts/View/CLAUDE.md`, `Scripts/Campaign/CLAUDE.md`.
+Check: measure GC allocation and frame cost with `python3 Tools/quiet_cost.py` (no regression; expect lower allocations in AI/World ticks), plus a play-mode trial for `NearestFreeNode`, `GroundAreas`, `IncomingForce`, and `CampaignData.Save`/`Sane`.
+Note: touches shared files (`AI/Commander.cs`, `AI/MechBrain.cs`, `World/GameWorld.cs`); check `SESSION_TABLE.md` and `backlog.py parallel` before starting.
+Never beside 128 (same files across `World/`, `AI/`, `View/`).
+Model: Opus 5.6 · high (cross-file `World/` and `AI/` performance changes).
+
 ## Audits and research
 
 ### 42. Full project audit
@@ -1471,7 +1542,17 @@ From notes: "check GDPR and the e-cookie law".
 Check what the game and its pages store or send (saves, AI memory of the player, any web page
 or store page) against the GDPR and the ePrivacy (cookie) rules; write what applies and fix gaps.
 Model: Opus 5.6 medium (audit 2026-12-09: small if the game sends nothing over the network (unverified)).
-Its result goes into the final review: comes before 99.
+Its result goes into the final review (99).
+Done (e3f65d1, 2026-12-28, made with Gemini, not reviewed: 132): [gdpr-and-privacy-check.md](gdpr-and-privacy-check.md). The game's own code makes no network call and all saves stay local; the test build contacts two Unity servers at start. The release build does not (found 2026-12-31).
+
+### 132. Review the privacy check, close its network gap
+The author's card, 2026-12-31 (weekly maintenance): commit 44's check and "add a fix item". The check was made with Gemini and nobody has reviewed it.
+**Smaller than the card said:** Gap 1 (Unity's own reporting at start, `config.uca.cloud.unity3d.com`, `cdp.cloud.unity3d.com`) was measured on `Builds/Quenchstone.app`, the test build. The release build is made with engine diagnostics off: on 2026-12-31 `Tools/check_release.py` found no Unity service address in it and saw no connection at the title.
+To do: read the document against the code and the official texts it cites; rewrite Gap 1 and the summary for the build players get; look for connections during a match too, not only at the title; finish the privacy line for `docs/store-draft.md` and the README (Gap 3); decide by card whether the test build and a build made from the public source also stop reporting (`submitAnalytics` in `ProjectSettings.asset`, `UnityConnectSettings.asset`).
+Comes before 99. Never beside 98, 127 (`Editor/BuildMac.cs`, the release texts), if the build changes.
+Looked (2026-12-31): the repo only: `BuildMac.BuildRelease` and `check_release.py`'s `diagnostics` already cover the release build: used. No web search yet: the review reads the official texts.
+Check: `check_release.py` on a fresh release build: 0 Unity addresses, 0 connections at the title and in a match; the same count for the test build if he wants it silent; every claim of the document traced to a file or a source.
+Model: Opus 5.6 · medium (documents needing judgement, a named check).
 
 ## Release and process
 
@@ -1558,13 +1639,13 @@ From notes (2026-12-22): "Release vegso elott egy alapos licence es jogi check m
 licence and legal check, reviewed).
 The last gate: everything that ships, read against its source page and terms: assets, fonts, packages, Unity's terms, generated
 pictures, voices and sounds (each tool's terms on output), the name Quenchstone (a trademark search), the store page's claims,
-the privacy result of 44, and the licence of 97 as shipped, credits in the game included. Checked on the built player, not only
+the privacy result of 44 (as reviewed by 132), and the licence of 97 as shipped, credits in the game included. Checked on the built player, not only
 the tree. A second, independent reading by `reviewer`. It is a careful check, not a lawyer's opinion: the report lists what a
 lawyer should see.
 Check: `check_licences.py` online passes; every file in the build traced to a register line; each finding fixed or on a card.
 Left by 97 (2026-12-22): how far copyright, and so our licence, covers pictures made with an image model and code written by Claude; whether an outside contribution needs
 a written grant to the author (none has been merged so far); store copy protection beside CC BY and CC BY-NC assets (their terms forbid it).
-Needs 44, 97 (done) and 98. The last gate before anything is published, the public page of 45 included; 46 follows it.
+Needs 44 (done), 97 (done), 98 and 132. The last gate before anything is published, the public page of 45 included; 46 follows it.
 Model: Opus 5.6 · high.
 
 ### 101. Every task starts with research
@@ -1709,43 +1790,36 @@ From notes (2026-12-23): "maintenence: Checking updatws of deependencies or our 
 5. **Security and licences:** Unity's advisory page, each new entry judged against our Editor version and what the game uses; `check_licences.py` with its network half (the push check runs `--offline` only).
 6. **Claude's notes, when the last audit is 4 or more weeks old:** CLAUDE.md, area notes, skills and memory for rules that are stale, contradict each other or name files that are gone (`/doctor prompt-audit` if the session can run it, else by hand). Proposals only.
 **Out:** game code, upgrades, fps runs and evaluations. A finding that is real work becomes a backlog item.
-**Last run:** 2026-12-23 (the first). **Last notes audit:** 2026-12-23 (by hand: names of files and symbols, old rules), so the next is due from 2027-01-20.
-1. *Updates:* 0 tools moved. New: macOS 27.3.1 (27.3 of 14 Dec fixes 268 CVEs, 27.3.1 of 21 Dec 2 more, one a certificate check on the network) with the Command Line Tools 27.3: **upgrade, the one worth a session**. Wait or stay: `com.unity.pipeline` 1.2.0 (18 Dec, two breaking changes; 1.1.0 is
-   old enough but brings nothing we need), `com.unity.ide.visualstudio` 2.0.31 (21 Dec), `actions/checkout` v4.4.0 (pinned v4.2.2; no advisory listed). Current: Unity 6000.7.1f1, Unity CLI, Blender 5.3.1, Python 3.15.3, git, gh, uv, git-lfs, ffmpeg, whisper.cpp. **Pillow 11.3.0 has open advisories** (one critical, GHSA-5x8w-8jj5-q52h, up to
-   12.3.0), and Pillow 13 needs Python 3.11 or later while the packers run on the system's 3.9: low risk (they open pictures we chose), but the way out is a venv for them.
-2. *Backlog:* lint 0/0, 66 live items, no long-idle item, nothing blocked by a finished one; 102 not due (7 of 10 sessions). 63 shortened. Item 104 and its relations were written on 2026-12-22 by a session that has ended and never committed: the committed file alone lints 1 error ("104: missing from the index").
-3. *Backup:* 120 commits not on origin (oldest 2026-12-19), no Time Machine destination, no external disk; only on this Mac: `Art/Source` 8.8 GB, `docs/lore/auxiliary` 3 MB, the project memory 0.5 MB. Uncommitted with no running owner: `FX_HealthBars.mat`, `ProjectAuditorSettings.asset`, `ProjectSettings.asset`, item 104.
-4. *Disk:* 14 GB free (94%), `Builds/` 3.8 GB (1.7 GB of it 27's, in use), `Art/Source/staged/` 2.2 GB. Offered for deletion, 2.0 GB.
-5. *Security and licences:* one Unity advisory newer than October, Java4Shell (17 Nov): not ours (needs Android Build Support on an x86 CPU). Brotli and eMudhra: the tables name 6000.7.0a1-0b6 affected, 0b7 fixed. `check_licences.py` online: 0 problems, 0 warnings, 385 files.
-6. *Notes audit:* 30 note and skill files (689 KB), 94 memory files. Proposals: the 33 fps bar of 2026-12-20 is still 35 in `Scripts/Game/CLAUDE.md` (lines 37, 39, 54) and `Scripts/View/CLAUDE.md` (line 41); the backlog skill and `backlog.py` give the two files' sizes as 115 and 155 KB (now 178 and 166); `HUDController.LostContactLine` in the View notes is `LostContactLines` in the code.
-**His cards (2026-12-23, evening):** pushed up to 7981fee (134 commits; the GitHub page says "source available"); 2.0 GB of old captures and builds deleted (`Builds/r70` too: `docs/measurements.md` still names it); item 104, Unity's three files and the notes fixes committed (7981fee, 5269784, c704e1e).
-A venv with a current Pillow got its own session, done the same day: `Tools/py`, Python 3.15, Pillow 13.0.0, numpy 2.5.5. Pillow's one open advisory (GHSA-rr9w-vmjp-9cg9, ImageMath, no fix yet) does not reach us: look for its fix. **He updates macOS to 27.3.1 himself, and backs up to an external disk himself**: the next run checks what moved with macOS (`upgrade_check.py versions`) and asks only whether the backup was made.
+**Last run:** 2026-12-31 (the second; the first, 2026-12-23: commit 7981fee and this item's history). **Last notes audit:** 2026-12-23 (by hand: names of files and symbols, old rules), so the next is due from 2027-01-20.
+1. *Updates:* 0 tools moved. macOS 27.3.1 still not installed (270 CVEs, first run; on 27.2.1; put off by his card). Stay: `com.unity.pipeline` 1.2.0 (object ids become text, two breaking changes, nothing we need), `com.unity.ide.visualstudio` 2.0.31 (editor project files only: with the
+   next Unity upgrade), `actions/checkout` v4.4.0 (no advisory). Wait: numpy 2.6.0 (28 Dec, under 7 days). Current: Unity 6000.7.1f1, Unity CLI, Blender 5.3.1, Python, git, gh, uv, git-lfs, ffmpeg, whisper.cpp, Pillow 13.0.0 (GHSA-rr9w-vmjp-9cg9 still has no fix and does not reach us).
+2. *Backlog:* lint 0 errors, 18 warnings before, 0 after; 77 live items (66), no long-idle item, none blocked by a finished one; 102 is due (`look_first.py`: 22 sessions since the rule, 10 wanted). 15, 44 and 115 closed off. Items 128, 129 and 44's check had lain uncommitted since 2026-12-28, from sessions that have ended: committed. 132 added.
+3. *Backup:* 4 commits not on origin (oldest 2026-12-27), pushed; no Time Machine destination; only on this Mac: `Art/Source` 7.4 GB (6.9 after the deletion), `docs/lore/auxiliary` 3 MB, the project memory 0.5 MB. The other uncommitted files belong to the running 32b and 91.
+4. *Disk:* 17 GB free (92%), `Builds/` 4.2 GB (32b's `lab-b3` 1.0 GB, in use), `Art/Source/staged/` 0.8 GB. Deleted by his card, 0.95 GB: AI traces and night benchmark of 24 Nov, menu pictures, evaluation runs of 3-9 Dec, picture copies git holds, the clones of the unused history clean-up (its script stays), `Builds/Quenchstone.zip`.
+5. *Security and licences:* no new Unity advisory (Java4Shell still the newest). `check_licences.py` online: 0 problems, 0 warnings, 387 files. `check_release.py` on the release build of 2026-12-23: 0 Unity addresses, no connection at the title; its one FAIL is a `THIRD-PARTY.md` older than the tree's (build it anew before any upload).
+6. *Notes audit:* not due.
+**His cards (2026-12-31):** macOS and the backup: not now (ask again next run); delete, commit and push: yes; the privacy check committed, its follow-up is 132. His cadence, every two weeks, is built by 130.
+**What the builds are for (he asked, 2026-12-31: are old zips kept on purpose?), so that the next run need not look again:** no. Until d62372c (2026-12-23) every Mac build wrote `Builds/Quenchstone.zip`; now only the release build makes a zip, in `Builds/release/`. Tests use `Builds/Quenchstone.app` (`-sf` runs, the monthly run),
+`Builds/eval/StarForge.app` (evaluations, leagues), `Builds/lab/` (`lab.py`: its app and the `place*.app` copies), `Builds/quiet/` (`quiet_cost.py`: `anchor.app` and up to five weekly builds, kept on purpose). Keep those and the newest release; `Builds/eval/runs` older than two weeks may be offered, except runs a doc names (`20261223-211654-full`).
 Looked (2026-12-23): a week is the usual wait before taking a new release ([Datadog](https://securitylabs.datadoghq.com/articles/dependency-cooldowns/)): used, the 7 days; the page gives no exception for security fixes, that part is ours.
 Looked (2026-12-23): Unity's Brotli and eMudhra advisories of October name 6000.7.0b7 as fixed ([Brotli](https://unity.com/en/security/unity-brotli-decoder-vulnerability), [eMudhra](https://unity.com/en/security/unity-emudhra-compromise)), so 6000.7.1f1
 should have both; neither page names it. No feed was found: used, a look every week.
 Looked (2026-12-23): Claude Code's docs advise reviewing CLAUDE.md periodically and have `/doctor prompt-audit` ([memory](https://code.claude.com/docs/en/memory.md)); Addy Osmani runs his every few weeks to monthly ([post](https://addyosmani.com/blog/audit-your-agent-files/)): used, every 4 weeks.
 Looked (2026-12-23): scheduled reviews get forgotten ([Unabyss](https://unabyss.com/blog/keep-claude-md-fresh), which sells a memory product): used, the due note. Closing tickets with no activity for 90 days ([checklist](https://app.manifest.ly/public/checklists/7028c04d857f83b725259738917b91be?modal=true)): not used, dropping is his card.
 Looked (2026-12-23): a local scheduled task runs only with the app open and the Mac awake, and stalls on a permission prompt ([docs](https://code.claude.com/docs/en/desktop-scheduled-tasks)): not used, he starts it.
-State on 2026-12-23 after the cards, to compare with: 0 tools moved, lint 0 errors, 0 commits not pushed at the push (origin at 7981fee), no Time Machine destination (he backs up by hand), 16 GB free (93% full), `Builds/` 1.8 GB, `Art/Source/staged/` 0.8 GB, licences 0/0, 1 new advisory (not ours).
+State on 2026-12-31 after the cards, to compare with (2026-12-23 in brackets): 0 tools moved (0), lint 0/0 (0 errors), 0 commits not pushed at the push (0), no Time Machine destination (none), 17 GB free, 92% full (16 GB, 93%), `Builds/` 3.8 GB (1.8), `Art/Source/staged/` 0.3 GB (0.8), licences 0 problems, 0 warnings, 387 files (0/0), 0 new advisories (1, not ours).
 Check: the report has a line with a number for each part, beside the last run's; `lint` 0 errors and 0 warnings; `check_licences.py` exits 0; nothing installed, pushed or deleted without his card.
 Model: Opus 5.6 medium (tools and docs needing judgement, no game code).
 
 ### 115. An order dropped when the NavMesh is rebuilt
 Found by 32's build 1 (2026-12-23), not by the author: now and then a man sent somewhere stops far from it and stands until ordered again. Older than that build: `OrderTrial` on map 1000 dropped 0-3
 of about 57 orders in five runs of the old code and 6, 1 and 3 in three of the new, 29-137 m short of the goal. Most fall on the tick of a NavMesh rebuild ("rebuilt 0.0s ago" in the trial's DROPPED lines).
-**The likely cause (read, not yet shown by a run):** `Unit.KeepGoing` takes a man for arrived when he is within 1.5 m of `agent.destination`, and an agent with no path returns its own position there
-([Unity](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AI.NavMeshAgent-destination.html)). A rebuild takes the path, so the test passes at once, and the four retries written for this case never run.
 Looked (2026-12-23): the way out is to judge by the goal `MoveTo` last asked for, not by the agent: used, to try first. `KeepGoing`'s own note says "no path" is never arrival, so the rule stays and its test changes.
-Second, smaller: a man who lets a target go waits up to 1.2 s for his next path (`StallTrial`: 12-53 stands over 1 s, p90 2.4-5.4 s). Measure how much of that the first fix takes away before touching it.
 Looked (2026-12-23): Recast's crowd keeps the target and replans when a path goes invalid ([DetourCrowd](https://raw.githubusercontent.com/recastnavigation/recastnavigation/main/DetourCrowd/Source/DetourCrowd.cpp)): used. 0 A.D. judges by distance to the goal and caps failures ([CCmpUnitMotion](https://docs.wildfiregames.com/pyrogenesis/CCmpUnitMotion_8h_source.html)): used. Units retrying for ever slowed 0 A.D. ([1200](https://trac.wildfiregames.com/ticket/1200)): the cap stays.
 **Cause shown (2026-12-23, `NavTrials.Rebuild`, map 1000):** a rebuild landing on a path request still being worked out throws the request away (a man already on his way Unity re-paths itself: 0 taken in 20 rebuilds). Old code: 13 taken, 13 orders dropped, `agent.destination` at the man himself in all 13; every one had a goal cut off from him.
-**Done (2026-12-25).** A Move ends at its goal; where the ground stops short of it, once two answers 2 s apart gave no other end; or when no way comes at all. Answers are counted, never requests: one thrown away by a rebuild is none, and one Unity refuses (up to ~1.3 s after a rebuild) is asked again. A man jostled at such an end ends his order too: he stayed in Move and held his fire. The author's card (2026-12-25): with no rally point set a new unit goes to ground it can reach.
+**Done (e11e503, 2026-12-25).** A Move ends at its goal; where the ground stops short of it, once two answers 2 s apart gave no other end; or when no way comes at all. Answers are counted, never requests: one thrown away by a rebuild is none, and one Unity refuses (up to ~1.3 s after a rebuild) is asked again. A man jostled at such an end ends his order too: he stayed in Move and held his fire. The author's card (2026-12-25): with no rally point set a new unit goes to ground it can reach.
 Checks on the final code, map 1000: `NavTrials.Rebuild` 31 paths taken in 2 runs, 0 dropped (old code: every one); `OrderTrial` 0 dropped in 3 runs (219 orders); `StallTrial` 0 of 2,448 goals cut off, 0 dropped; Editor Full 19 of 20, 0 exceptions. Many of the old "drops" were men struck down, now counted apart.
 The 1.2 s wait after a target is let go stays: the stands did not ask for it. Not seen in any trial: a new order refused while the man still walks his old way (handled in `NoteWay`).
-Decided: nothing. Out of 32 on purpose: every build of 32 must leave a 1 v 1 as it was, and this changes one (for both sides alike).
-Area notes: `Assets/StarForge/Scripts/World/CLAUDE.md` (Navigation areas).
-Check: a staged rebuild under walking men (the old code drops orders, the new none); `AgentPlay.OrderTrial` on map 1000, 0 dropped in 3 runs; `StallTrial` 0 goals cut off; one Editor Full.
-Model: Opus 5.6 · medium (one rule, cause known).
 
 ### 116. Hills stop tower shells
 From 105 (2026-12-23), the author's card: "Add a backlog item", to "Should hills protect vehicles from towers?".
@@ -1959,8 +2033,8 @@ picks. A new item of that kind joins this list; a look, sound, UI or platform it
 **Order of work (a guess at the author's taste below rank 5):** 130 first (priority, the author, 2026-12-31); then 32 (its eight builds); 9 (card, then build); 34 (its three
 builds). Then: 2, 3, 4, then 5, 6; 7, 12, 22 as one
 morale round; 10 with 9; 23; 17, 24; 14, 53, 85, 86, 88, 89, 90, 91, 109, 116, 87. Then the rest of the campaign: 31c,
-59, 96. Not game changes, so not bound by this: 15, 36, 39, 43, 44, 46 and the others.
-Among the last things (the author, 2026-12-23): 40, and with it what needs a Windows build (98's Windows half).
+59, 96. Not game changes, so not bound by this: 36, 39, 43, 46 and the others.
+Among the last things (the author, 2026-12-23): 40, and with it what needs a Windows build (98's Windows half, 112).
 
 130 added 2026-12-31 (the author): priority, why the due weekly run was not handed out; needs nothing, blocks nothing.
 
@@ -1972,7 +2046,7 @@ slice; 9 before 10 and campaign Act II; 32 before 33 and Act III.
 `AI/MechBrain.cs`: 7, 9, 12, 14, 22, 32, 89;
 roster (one roster session, one Build 2-4): 2, 3, 4, 10, 34, 86, 104;
 MapGen and NavMesh: 5, 6, 24, 32;
-`View/FXDirector.cs`: 14, 15, 17, 34, 85, 87, 109, 110;
+`View/FXDirector.cs`: 14, 17, 34, 85, 87, 109, 110;
 `View/AudioDirector.cs`: 60, 61, 64, 65, 113;
 menu and UI files: 9, 35, 48, 96, 111;
 61 with 62; 92 with 22 (celebrants); 93 with 95 (Build steps 1-2);
@@ -1988,9 +2062,10 @@ menu and UI files: 9, 35, 48, 96, 111;
 119 never beside 12 (`World/Unit.cs`, the deserters);
 121 never beside 34, 85, 88 (`World/GameWorld.Squads.cs`, smoke); 122 never beside 12, 119, 123 (`World/Unit.cs`), 32 (World rules); 123 never beside 12, 119, 122 (`World/Unit.cs`), 32 (World rules);
 124 never beside 110b (`View/UnitWreck.cs`, `View/SoldierFall.cs`); 125 never beside 120 (`Editor/ReadabilityTrials.cs`);
-127 never beside 98 (`Editor/BuildMac.cs`, the release texts).
-A change to the seed-1000 map (24, 27 (done)) invalidates fps and evaluation baselines: re-take
-them once after both. The design of the alliances keeps that map as it is.
+127 never beside 98 (`Editor/BuildMac.cs`, the release texts); 132 never beside 98, 127 (the same);
+128 never beside 129 (`World/`, `AI/`, `View/` code-review fixes).
+A change to the seed-1000 map (24; the new trees are in, 91910c1) invalidates fps and evaluation baselines: re-take
+them once after 24. The design of the alliances keeps that map as it is.
 
 **Merges and drops:** 30 is merged into 31 (campaign phase 2); 11 is built in 31 phase 1's session as a `MatchRules`
 switch (still shown on the setup screen); 13 into 8; 10 into 9's round;
@@ -2049,4 +2124,7 @@ Order among them: 97 (done) before 98 before 99, all before 45's page goes publi
 125 added 2026-12-26 (the author's card, from the tests): the recognition test reads nothing by night for two buildings; needs nothing, blocks nothing; may share one run with 120.
 126 added 2026-12-27 (the author's note and card): soldiers' shirts dyed, so that only the lampwarden wears white; needs nothing, blocks nothing. A look item, not a game change.
 127 added 2026-12-27 (the author's note and card): the download says why the system blocks it; needs nothing, its Windows text waits for 40; never beside 98. His notes of that day also extend 34 (models, build 3) and 85 (smoke).
+128 added 2026-12-28 (code review): possible bugs found across `World/`, `AI/`, `Game/` and `View/`; needs nothing, blocks nothing; never beside 129.
+129 added 2026-12-28 (code review): possible improvements (allocations, caching, O(N²) scan, hygiene) across `World/`, `AI/`, `Game/`, `Campaign/` and `View/`; needs nothing, blocks nothing; never beside 128.
+132 added 2026-12-31 (the author's card, from 114): the privacy check reviewed; needs nothing, comes before 99; never beside 98, 127.
 Models and efforts, 2026-12-22 (the author's cards, for 5.6): builds one level down, design stages xhigh (32 and 34 stay max), ultracode sweeps replaced by Opus high with `scout` subagents, 56 to Sonnet 5.6 medium; reviewer rules unchanged. Recalculated the same day on his word (quality where it is worth the tokens): every row that was Sonnet high, and 60, 63 and 64, run on Opus 5.6 medium. Basis and when to raise a row: the `backlog` skill, section 4. Fable is not used (his word, the same day). Checked again 2026-12-23 against Anthropic's guides and the 5.6 sessions so far (his word): 31's levels and 87's audit to high, 62 from Sonnet to Opus medium, 32b's builds 2 and 5 to 8 from xhigh to high; the rest stays.

@@ -42,7 +42,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 7 | Morale round: 7 + 12 + 22 | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
 | 9a / 9b / 9c | Mech mode: design (done) / build, three sessions / parts (10) | Opus 5.6 · xhigh / Opus 5.6 · high / Opus 5.6 · high | no / yes / yes | 9b: Full eval after build 3, fps after build 1 |
 | 14 | Mech spots through smoke (part b) | Opus 5.6 · high | yes | Quick eval |
-| 15 | Visible damage | Opus 5.6 · medium | yes | fps pair |
 | 17 | Air dogfights | Opus 5.6 · high, reviewer xhigh | yes | Full eval |
 | 23a / 23b | Walls and AI base layout: design / build | Opus 5.6 · xhigh / Opus 5.6 · high | no / yes | 23b: Full eval |
 | 24 | Natural cover and ruins | Opus 5.6 · high | yes | baselines after |
@@ -57,7 +56,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 40a / 40b | Windows: cross-build / fixes | Opus 5.6 · medium | yes | player build |
 | 42 | Delta audit | Opus 5.6 · high, with scouts | no | none |
 | 43a / 43b | RTS reviews: reads / synthesis | Sonnet 5.6 · medium / Opus 5.6 · high | no | none |
-| 44 | GDPR and cookie law check | Opus 5.6 · medium | no | none |
 | 46 | Guerrilla marketing plan | Opus 5.6 · medium | no | none |
 | 48 | Tooltips and learn-to-play hints | Opus 5.6 · medium | yes | none |
 | 53 | AI building rings, home defence reach | Opus 5.6 · high, reviewer xhigh | yes | Macro x5, Quick |
@@ -93,7 +91,6 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 112 | Linux build (Ubuntu at least) | Opus 5.6 · medium | yes | player build |
 | 113 | Third-person-only effects | Opus 5.6 · medium | yes | none |
 | 114 | Weekly maintenance | Opus 5.6 · medium | no | none |
-| 115 | An order dropped at a NavMesh rebuild | Opus 5.6 · medium | yes | Editor Full |
 | 116 | Hills stop tower shells | Opus 5.6 · high | yes | Editor Full |
 | 117 | The Mech-Hunter strong enough for today's Mech | Opus 5.6 · high | yes | Editor Full |
 | 118 | Scorcher and Thumper: weak in battle too? Do Skimmer raids pay? | Opus 5.6 · high | yes | Editor Full, if tuned |
@@ -106,7 +103,10 @@ prompt: the `backlog` skill, section 3; `python3 Tools/backlog.py show N` prints
 | 125 | No night reading for the Sentinel and the Mech Bay in the recognition test | Opus 5.6 · medium | yes | with 120 |
 | 126 | Only the lampwarden wears white: soldiers' shirts dyed | Opus 5.6 · medium | yes | none |
 | 127 | The download says why the system blocks it | Opus 5.6 · medium | yes | release build |
+| 128 | Code review bugs: AI sight, spatial queries, morale, leaks | Opus 5.6 · high | yes | Editor Quick/Full |
+| 129 | Code review improvements: allocations, caching, O(N²) scan | Opus 5.6 · high | yes | quiet_cost.py |
 | 130 | Why the due weekly maintenance was not handed out | Opus 5.6 · medium | no | none |
+| 132 | Review the privacy check, close its network gap | Opus 5.6 · medium | yes | release build |
 
 ---
 
@@ -329,7 +329,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ### 14. Smoke: the Mech spots through it (part b only)
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs none; never beside 7, 9b, 12, 15, 17, 22, 32b, 34b, 53, 85, 87b, 89 (`AI/MechBrain.cs` and `FXDirector` items), 109a, 110b (`FXDirector`); before none.
+Relations: needs none; never beside 7, 9b, 12, 17, 22, 32b, 34b, 53, 85, 87b, 89 (`AI/MechBrain.cs` and `FXDirector` items), 109a, 110b (`FXDirector`); before none.
 ```text
 Backlog item 14 in /Users/sige/starforge, part (b) only: the Mech's sensors see through smoke. Read item 14 with python3 Tools/backlog.py show 14 and the area notes for World (sight rules), AI and View (smoke).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 14, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -343,20 +343,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 15. Visible damage on structures, vehicles, soldiers
-Opus 5.6 · medium.
-
-Relations: needs none; never beside 14, 17, 34b, 85, 87b (the `FXDirector` set), 109a, 110b (`FXDirector`); before none.
-```text
-Backlog item 15 in /Users/sige/starforge: Visible damage on structures, vehicles and soldiers. Read item 15 with python3 Tools/backlog.py show 15 and the area notes for View, Shaders and Editor.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 15, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 15's index status to in progress (<this session's title>, <date>).
-Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Damage shows and grows with lost health: scorch and holes on buildings, dents, torn plates and lost parts on vehicles, wounds on soldiers. Presentation only: UnitView never writes to the Unit. Third-party decals or textures (licence checked and recorded) before home-made. New shader keywords need a played match and Build step 5; alpha test stays on tree foliage only. Say on a card which of the three (structures, vehicles, soldiers) comes first if the round cannot hold all.
-Checks: the AgentPlay *Look captures read as PNGs at three health levels, AgentPlay.FXCounts, then `Tools/quiet_cost.py` before and after (measure-performance skill); reviewer at default effort.
-Work by the project's rules (licences, lore, AI invariants, verify-change, Definition of done); Editor only through queue.py; ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 15 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 15: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 15: <why>").
-```
+Done (8021e54): no prompt.
 
 ### 16. Missed rounds mark the ground
 No own session: in the [fire and debris round (19)](#19-fire-and-debris-round-burning-buildings-19-debris-with-weight-20-missed-rounds-16).
@@ -364,7 +351,7 @@ No own session: in the [fire and debris round (19)](#19-fire-and-debris-round-bu
 ### 17. Better air dogfights
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs none; never beside 2, 14, 15, 34b, 85, 87b (the `FXDirector` set), 109a, 110b (`FXDirector`); before none.
+Relations: needs none; never beside 2, 14, 34b, 85, 87b (the `FXDirector` set), 109a, 110b (`FXDirector`); before none.
 ```text
 Backlog item 17 in /Users/sige/starforge: Better air dogfights. Read item 17 with python3 Tools/backlog.py show 17 and the area notes for World (flight rules), AI and View.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 17, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -523,7 +510,7 @@ Done (3dfb1ef): no prompt.
 ### 34b. Research: build, three sessions
 Opus 5.6 · high for builds 1 and 2, medium for 3; reviewer xhigh on 1 and 2. One prompt for three sessions, one after the other: put the build's number for `<n>`, in the order of the design's section 12.
 
-Relations: needs 34a (done); never beside 2, 3, 4, 5b, 9b, 10, 14, 15, 17, 23b, 32b, 48, 53, 85, 86, 87b, 88, 104, 109a, 110b, 111b, 121 (roster, `AI/Commander.cs`, `UI/HUDController.cs` and `FXDirector` items); before 31c.
+Relations: needs 34a (done); never beside 2, 3, 4, 5b, 9b, 10, 14, 17, 23b, 32b, 48, 53, 85, 86, 87b, 88, 104, 109a, 110b, 111b, 121 (roster, `AI/Commander.cs`, `UI/HUDController.cs` and `FXDirector` items); before 31c.
 ```text
 Backlog item 34 in /Users/sige/starforge, build <n> of 3: Research, as section 12 of docs/research-design.md describes that build. Read item 34 with python3 Tools/backlog.py show 34 and the whole design; for build 1 also docs/gameplay.md (the Armory's upgrades), for build 2 docs/ai.md.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 34, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -876,19 +863,7 @@ End by setting the item's index row (done, or what is left), updating your SESSI
 ```
 
 ### 44. GDPR and EU cookie law check
-Opus 5.6 · medium. No Editor.
-
-Relations: needs none; never beside none; before 99.
-```text
-Backlog item 44 in /Users/sige/starforge: a GDPR and ePrivacy (cookie law) check. Read item 44 with python3 Tools/backlog.py show 44, SECURITY.md and docs/store-draft.md.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 44, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 44's index status to in progress (<this session's title>, <date>).
-Establish facts first: what the game stores (saves, the service record, the AI's memory of the player, the Season, settings, logs, and where), and whether anything is sent over the network (grep the runtime code and Packages/manifest.json for web requests, analytics, crash reporting, Unity services; say what Unity itself may send from a player build). Then the pages: the GitHub repo and the planned itch.io page (item 45). Read the current official texts and guidance rather than answer from memory, and cite them. Write a short note under docs/ (what is stored, what is sent, what applies, the gaps, a proposed privacy line for the store page and the README) and fix small gaps; a gap that is real work becomes a backlog item. Say plainly that this is a technical check, not legal advice.
-Checks: the grep results listed in the note with file:line; a player run's network use with a windowless player.
-Work by the project's rules (verify-change, Definition of done); ask the author by AskUserQuestion card for anything that needs his word.
-Commit only your files (checkpoint skill; docs/backlog.md with only your hunks), then a follow-up commit setting 44 to done (<work sha>, <date>); no push.
-End by setting the item's index row (done, or what is left), updating your SESSION_TABLE.md line, and closing your message with "DONE 44: <shas>; check: network calls found <n>, stored data <list>; open: <items or none>" (or "BLOCKED 44: <why>").
-```
+Done (e3f65d1): no prompt. Its review is 132.
 
 ## Release and process
 
@@ -945,7 +920,7 @@ Done (2026-12-21; done by Gemini, needs review): no prompt.
 ### 85. Less smoke, unlocked at the Armory, and playable inside it
 Opus 5.6 · high, reviewer xhigh.
 
-Relations: needs none; never beside 2, 3, 4, 10, 14, 15, 17, 23b, 32b, 34, 53, 86, 87b, 88 (`AI/Commander.cs`, roster and `FXDirector` items), 109a, 110b (`FXDirector`), 121 (smoke, the squads' reports); before none.
+Relations: needs none; never beside 2, 3, 4, 10, 14, 17, 23b, 32b, 34, 53, 86, 87b, 88 (`AI/Commander.cs`, roster and `FXDirector` items), 109a, 110b (`FXDirector`), 121 (smoke, the squads' reports); before none.
 ```text
 Backlog item 85 in /Users/sige/starforge: smoke is rarer, unlocked at the Armory, and a fight inside it can be read and played. Read item 85 with python3 Tools/backlog.py show 85 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 85, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -979,7 +954,7 @@ Opus 5.6 · high for stage a (an audit, read-only on the code). Stage b: medium 
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 87a; never beside 14, 15, 17, 34b, 85 (the `FXDirector` set and the rig), 109a, 110b (`FXDirector`); before none.
+Relations (b): needs 87a; never beside 14, 17, 34b, 85 (the `FXDirector` set and the rig), 109a, 110b (`FXDirector`); before none.
 ```text
 Backlog item 87 in /Users/sige/starforge: what moves in the game behaves as if it had weight. Read item 87 with python3 Tools/backlog.py show 87 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 87, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1131,7 +1106,7 @@ Done (91ce483): no prompt.
 ### 98. Signed downloads and installers, macOS and Windows
 Opus 5.6 · medium.
 
-Relations: needs 97 (done); needs later 40 (the Windows half; the macOS half can go first); never beside 127 (`Editor/BuildMac.cs`, the release texts); before 99 (and before the page of 45 goes public).
+Relations: needs 97 (done); needs later 40 (the Windows half; the macOS half can go first); never beside 127 (`Editor/BuildMac.cs`, the release texts), 132 (`Editor/BuildMac.cs`); before 99 (and before the page of 45 goes public).
 ```text
 Backlog item 98 in /Users/sige/starforge: players download a signed game that macOS and Windows open without a warning. Read item 98 with python3 Tools/backlog.py show 98 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 98, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1147,7 +1122,7 @@ End with "DONE 98: <shas>; check: <named check + number>; open: <items or none>"
 ### 99. Final licence and legal review before release
 Opus 5.6 · high. The last step before anything is published.
 
-Relations: needs 44, 97 (done), 98; never beside none; before 46 (and before the page of 45 goes public).
+Relations: needs 44 (done), 97 (done), 98, 132; never beside none; before 46 (and before the page of 45 goes public).
 ```text
 Backlog item 99 in /Users/sige/starforge: nothing ships whose rights are not checked and written down. Read item 99 with python3 Tools/backlog.py show 99 (index row, card answers, dependencies).
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 99, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1239,7 +1214,7 @@ Done (a7f4784): no prompt.
 ### 109. Fire that burns for real: trees, burnt buildings, men keep out
 Opus 5.6 · medium for stage a (the look); high, reviewer xhigh, for stage b (a World rule). One stage a session.
 
-Relations (a): needs none; never beside 14, 15, 17, 34b, 85, 87b, 110b (the `FXDirector` set), 65, 103 (`View/Fauna.cs`), 107 (both); before none.
+Relations (a): needs none; never beside 14, 17, 34b, 85, 87b, 110b (the `FXDirector` set), 65, 103 (`View/Fauna.cs`), 107 (both); before none.
 
 Relations (b): needs none; never beside 32b, 88 (World rules); before none.
 ```text
@@ -1259,7 +1234,7 @@ Opus 5.6 · high for stage a (an audit, no edits), medium for stage b. The audit
 
 Relations (a): needs none; never beside none; before none.
 
-Relations (b): needs 110a; never beside 14, 15, 17, 34b, 85, 87b, 109a (the `FXDirector` set), 107, 120, 124 (shaders, wrecks); before none.
+Relations (b): needs 110a; never beside 14, 17, 34b, 85, 87b, 109a (the `FXDirector` set), 107, 120, 124 (shaders, wrecks); before none.
 ```text
 Backlog item 110 in /Users/sige/starforge: find what looks weakest in the game, then mend what the author picks. Read item 110 with python3 Tools/backlog.py show 110.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 110, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1323,20 +1298,7 @@ End with "DONE 114: <sha>; check: <the numbers>; open: <items or none>" (or "BLO
 ```
 
 ### 115. An order dropped when the NavMesh is rebuilt
-Opus 5.6 · medium, reviewer by CLAUDE.md's rule. May share its Editor Full with 116.
-
-Relations: needs none; never beside none; before none.
-```text
-Backlog item 115 in /Users/sige/starforge: a man sent somewhere gets there or as near as the ground allows, also when the NavMesh is rebuilt under his way. Read item 115 with python3 Tools/backlog.py show 115.
-Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 115, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
-First step: set 115's index status to in progress (<this session's title>, <date>); then show the cause with a staged rebuild under walking men, before any rule changes.
-Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
-Scope: Unit.KeepGoing no longer reads a lost path as arrival. The 1.2 s wait after letting a target go only if the numbers still ask for it. Out: how the NavMesh is baked or rebuilt.
-Checks: the new trial (old code drops orders, new none); AgentPlay.OrderTrial on map 1000, 0 dropped in 3 runs; StallTrial 0 goals cut off; one Editor Full at the end; reviewer.
-Rules: verify-change, editor-queue; AI invariants; a card for anything that needs the author's word.
-Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 115 to done (<work sha>, <date>); no push.
-End with "DONE 115: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 115: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
-```
+Done (e11e503): no prompt.
 
 ### 116. Hills stop tower shells
 Opus 5.6 · high, reviewer by CLAUDE.md's rule. May share its Editor Full with 115.
@@ -1515,7 +1477,7 @@ End with "DONE 126: <shas>; check: <named check + number>; open: <items or none>
 ### 127. The download says why the system blocks it
 Opus 5.6 · medium, no reviewer. If 98 is done first, only the Windows half is left.
 
-Relations: needs none; needs later 40 (the Windows text); never beside 98 (`Editor/BuildMac.cs`, the release texts); before none.
+Relations: needs none; needs later 40 (the Windows text); never beside 98 (`Editor/BuildMac.cs`, the release texts), 132 (`Editor/BuildMac.cs`); before none.
 ```text
 Backlog item 127 in /Users/sige/starforge: a player whose Mac stops the game learns why, and how to open it, before giving up. Read item 127 with python3 Tools/backlog.py show 127.
 Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 127, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
@@ -1526,6 +1488,36 @@ Checks: Tools/check_release.py with the disk image in it; the quoted message is 
 Rules: licences for anything drawn, lore for names, editor-queue; docs/releasing.md and docs/building.md kept current; nothing is uploaded.
 Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 127 to done (<work sha>, <date>); no push.
 End with "DONE 127: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 127: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 128. Code review bugs: AI sight, spatial queries, morale, leaks
+Opus 5.6 · high, reviewer xhigh for `AI/` and `World/` rule fixes. Check `SESSION_TABLE.md` for peers touching `AI/Commander.cs`, `AI/MechBrain.cs`, `World/GameWorld.cs`, `View/AudioDirector.cs`, or `View/FXDirector.cs`.
+
+Relations: needs none; never beside 129 (same files across `World/`, `AI/`, `View/`); before none.
+```text
+Backlog item 128 in /Users/sige/starforge: fix the verified bugs from the 2026-12-28 code review. Read item 128 with python3 Tools/backlog.py show 128.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 128, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 128's index status to in progress (<this session's title>, <date>); re-verify each listed line still exists before editing.
+Scope: fix the High, Medium and Low bugs listed in item 128 (starting with fog-of-war ore reads, Mech focus-fire allegiance, `foe.mech.design` null deref, `EnemiesNear`/`UnitsNear` spatial-hash padding, morale crisis third-party damage, and `Texture2D`/`AudioClip`/casing leaks). Out: item 129's allocation/caching improvements, unrelated refactors.
+Checks: `Tools/ai_invariants/check.py` and `controls.py`; targeted play-mode trials for `CmdCancelTrain`, `BeginHulks`, `EnemiesNear`/`UnitsNear`, morale crisis, and resource destruction across two scene reloads; one Editor Quick/Full eval for the AI and World rule changes; `reviewer` (`effort: "xhigh"` for AI/World rule changes).
+Rules: AI invariants, verify-change, editor-queue; Editor only through queue.py; cards for any behaviour change that is not a clear bug fix.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 128 to done (<work sha>, <date>); no push.
+End with "DONE 128: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 128: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 129. Code review improvements: allocations, caching, O(N²) scan
+Opus 5.6 · high. Check `SESSION_TABLE.md` for peers touching `AI/Commander.cs`, `AI/MechBrain.cs`, `World/GameWorld.cs`, `View/PlayerController.cs`, or `Campaign/CampaignData.cs`.
+
+Relations: needs none; never beside 128 (same files across `World/`, `AI/`, `View/`); before none.
+```text
+Backlog item 129 in /Users/sige/starforge: land the verified performance and hygiene improvements from the 2026-12-28 code review. Read item 129 with python3 Tools/backlog.py show 129.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 129, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 129's index status to in progress (<this session's title>, <date>); re-verify each listed line still exists before editing.
+Scope: fix the items listed in item 129 (`IncomingForce` O(N²) scan, `GroundAreas`/`FootAreas` caching, `NearestFreeNode` via `OreNodes`, `Commander`/`MechBrain`/`ScriptedOpponent`/`PlayerController` scratch-list reuse, `Railgun`/`TickGuns` hoisting, `Perception.Observe` guard, `CampaignData` seal/trim consistency, dev-flag cleanup, `DisplaySettings` note). Out: behaviour changes, item 128's bug fixes.
+Checks: `python3 Tools/quiet_cost.py` (no frame-cost regression; record allocation numbers), play-mode trial confirming `NearestFreeNode`, `GroundAreas`, `IncomingForce`, and `CampaignData.Save`/`Sane` match prior behaviour; `reviewer` (`effort: "high"`).
+Rules: AI invariants, verify-change, measure-performance, editor-queue; Editor only through queue.py.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 129 to done (<work sha>, <date>); no push.
+End with "DONE 129: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 129: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
 
 ### 130. Why the due weekly maintenance was not handed out
@@ -1540,4 +1532,20 @@ Scope: find the session in the transcripts and say what it was asked, ran and sa
 Checks: item 130's Check line; `backlog.py lint` 0 errors.
 Commit: checkpoint skill, only your hunks, then set 130 to done (<work sha>, <date>); no push.
 End with "DONE 130: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 130: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
+```
+
+### 132. Review the privacy check, close its network gap
+Opus 5.6 · medium.
+
+Relations: needs none; never beside 98, 127 (`Editor/BuildMac.cs`, the release texts); before 99.
+```text
+Backlog item 132 in /Users/sige/starforge: docs/gdpr-and-privacy-check.md is reviewed and true of the build players get. Read item 132 with python3 Tools/backlog.py show 132.
+Before starting: check Art/Source/staged/SESSION_TABLE.md and python3 Tools/backlog.py parallel <running> 132, add your line with `touches: <files/areas>`; if it overlaps a RUNNING session's, message that session once (≤3 lines) to settle order, else no message; then go on.
+First step: set 132's index status to in progress (<this session's title>, <date>).
+Research first (CLAUDE.md): before the first draft or edit, web research on how other games or tools do this (inspiration, known traps), on top of any Looked line in the item; show the author 3-5 findings with links and what each changes here; record them as Looked.
+Scope: the document checked against the code and the official texts; Gap 1 and the summary rewritten for the release build; the privacy line for the store draft and the README. One card: should the test build and builds from the public source stop reporting too? Out: a lawyer's opinion.
+Checks: check_release.py on a fresh release build (0 Unity addresses, 0 connections at the title and in a match); each claim traced to a file or source.
+Rules: licences, verify-change, editor-queue; Editor only through queue.py; a card for the author's word.
+Commit: checkpoint skill, docs/backlog.md with only its hunks, then set 132 to done (<work sha>, <date>); no push.
+End with "DONE 132: <shas>; check: <named check + number>; open: <items or none>" (or "BLOCKED 132: <why>") as the last line of your closing message, and update your line in SESSION_TABLE.md.
 ```
