@@ -1,7 +1,7 @@
 # Security
 
 Quenchstone is a single-player and AI-versus-AI game. It has no server, no account, no chat and **no network code of its own**
-(its own scripts open no connection, though Unity's engine analytics setting is not measured; there is nothing to log in to). Everything below is about what the files on your own
+(its own scripts open no connection. Unity's engine would report to Unity by default: the release build is made with that off, holds no Unity service address, and opened no connection at the title when checked on 2026-12-31, `Tools/check_release.py`. A build you make yourself from the source with the default settings does try to reach `config.uca.cloud.unity3d.com` and `cdp.cloud.unity3d.com` at start: `docs/gdpr-and-privacy-check.md`). Everything below is about what the files on your own
 machine can and cannot do.
 
 ## What the game protects
